@@ -1,10 +1,187 @@
 ---
 /**
- * Footer: site footer landmark (phase 04 T4 fills it). Placeholder for T1.
+ * Footer: site footer landmark (Brief §3). Socials (external ones get rel="noopener noreferrer"
+ * and ↗ via Link), resume download, credit line, a CSS-only reduced-motion indicator, the global
+ * sound toggle (`soundToggle` behavior → `sound` mute) and a magnetic back-to-top button.
+ * Not persisted: it re-renders per page and its behaviors re-attach on `astro:page-load`.
+ *
+ * Props: none. Customization: `--footer-*` tokens below.
  */
+import Button from '@ui/components/Button.astro';
+import Icon from '@ui/components/Icon.astro';
+import Link from '@ui/components/Link.astro';
 import { site } from '@ui/lib/content';
+import { resolveSocials } from '@core/content/selectors';
+import type { IconName } from '@ui/components/icons';
+
+const socials = resolveSocials(site.socials, site.profile);
+const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer container">
-  <p>© {site.profile.name}</p>
+<footer class="site-footer">
+  <div class="footer container">
+    <div class="footer__row">
+      <ul class="footer__socials cluster" role="list" aria-label="Elsewhere">
+        {socials.map((s) => (
+          <li>
+            <Link href={s.href} variant="muted" class="footer__social">
+              <Icon name={s.icon as IconName} />
+              {s.label}
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Link href={site.profile.resume} variant="muted" class="footer__social" download>
+            <Icon name="download" />
+            Resume (PDF)
+          </Link>
+        </li>
+      </ul>
+      <Button
+        href="#main"
+        variant="ghost"
+        size="sm"
+        behaviors={['magnetic']}
+        class="footer__top"
+        data-back-to-top
+      >
+        Back to top
+        <Icon name="arrow-right" slot="icon-right" class="footer__top-icon" />
+      </Button>
+    </div>
+
+    <div class="footer__row footer__meta">
+      <p class="footer__credit">
+        © {year} {site.profile.name}. Designed and built by {site.profile.name}.
+      </p>
+      <div class="footer__status cluster">
+        <p class="footer__motion">
+          <span class="footer__dot" aria-hidden="true"></span>
+          <span class="footer__motion-full">Motion: full</span>
+          <span class="footer__motion-reduced">Motion: reduced</span>
+        </p>
+        <button
+          class="footer__sound"
+          type="button"
+          aria-pressed="false"
+          data-behavior="soundToggle"
+          data-sound="off"
+        >
+          <Icon name="sound-off" class="footer__sound-off" />
+          <Icon name="sound-on" class="footer__sound-on" />
+          <span>Sound</span>
+        </button>
+      </div>
+    </div>
+  </div>
 </footer>
+
+<style>
+  .site-footer {
+    --footer-fg: var(--color-text-muted);
+    --footer-border: var(--color-border);
+    margin-block-start: var(--space-section);
+    border-block-start: 1px solid var(--footer-border);
+    background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  }
+  .footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block: var(--space-10);
+    color: var(--footer-fg);
+    font-size: var(--text-sm);
+  }
+  .footer__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .footer__socials {
+    --cluster-space: var(--space-5);
+    margin: 0;
+    padding: 0;
+  }
+  .footer :global(.footer__social) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+  }
+  .footer :global(.footer__top-icon) {
+    rotate: -90deg;
+  }
+  .footer__meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+  .footer__credit {
+    margin: 0;
+  }
+  .footer__motion {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .footer__dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-success);
+  }
+  .footer__motion-reduced {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .footer__motion-full {
+      display: none;
+    }
+    .footer__motion-reduced {
+      display: inline;
+    }
+    .footer__dot {
+      background: var(--color-amber);
+    }
+  }
+  .footer__sound {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--space-10);
+    padding: var(--space-1) var(--space-3);
+    font: inherit;
+    color: var(--footer-fg);
+    background: none;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+  .footer__sound:hover {
+    color: var(--color-text);
+    border-color: var(--color-primary);
+  }
+  .footer__sound:active {
+    scale: 0.97;
+  }
+  .footer__sound[aria-pressed='true'] {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  .footer__sound :global(.footer__sound-on),
+  .footer__sound[aria-pressed='true'] :global(.footer__sound-off) {
+    display: none;
+  }
+  .footer__sound[aria-pressed='true'] :global(.footer__sound-on) {
+    display: inline-block;
+  }
+  /* No JS: the toggle cannot work, so it is not offered. */
+  :global(.no-js) .footer__sound {
+    display: none;
+  }
+</style>
