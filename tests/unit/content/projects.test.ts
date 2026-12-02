@@ -18,11 +18,13 @@ describe('project content', () => {
   });
 
   it('the five resume projects are public, featured and linked to a scene prop', () => {
-    const pub = projects.filter((p) => p.data.visibility === 'public');
-    expect(pub.map((p) => p.data.slug).sort()).toEqual(RESUME_SLUGS);
-    for (const p of pub) {
-      expect(p.data.featured, p.data.slug).toBe(true);
-      expect(p.data.sceneProp, p.data.slug).toBeDefined();
+    // Other projects may be added (see src/content/README.md); these five must stay.
+    for (const slug of RESUME_SLUGS) {
+      const p = projects.find((x) => x.data.slug === slug)?.data;
+      expect(p, slug).toBeDefined();
+      expect(p!.visibility, slug).toBe('public');
+      expect(p!.featured, slug).toBe(true);
+      expect(p!.sceneProp, slug).toBeDefined();
     }
   });
 
