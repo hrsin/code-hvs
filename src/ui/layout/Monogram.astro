@@ -34,7 +34,9 @@ const paths = [
   focusable="false"
   {...rest}
 >
-  {paths.map((d, i) => <path d={d} pathLength="1" style={`--i: ${i}`} />)}
+  {paths.map((d, i) => (
+    <path d={d} pathLength="1" style={`--i: ${i}`} />
+  ))}
 </svg>
 
 <style>

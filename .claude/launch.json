@@ -4,24 +4,13 @@
     {
       "name": "astro-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "4321"
-      ],
+      "runtimeArgs": ["run", "dev", "--", "--port", "4321"],
       "port": 4321
     },
     {
       "name": "astro-preview-4331",
       "runtimeExecutable": "npx",
-      "runtimeArgs": [
-        "astro",
-        "preview",
-        "--port",
-        "4331"
-      ],
+      "runtimeArgs": ["astro", "preview", "--port", "4331"],
       "port": 4331
     }
   ]

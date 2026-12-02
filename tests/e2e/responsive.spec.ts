@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures';
-import { ROUTES } from './smoke.spec';
+import { ROUTES } from './routes';
 
 /** 200% browser zoom at 1280×800 lays out like a 640×400 CSS-pixel viewport. */
 const SIZES = [
@@ -14,15 +14,22 @@ async function layoutIssues(page: Page) {
   return page.evaluate(() => {
     const doc = document.documentElement;
     const issues: string[] = [];
-    if (doc.scrollWidth > doc.clientWidth) issues.push(`horizontal overflow ${doc.scrollWidth}>${doc.clientWidth}`);
+    if (doc.scrollWidth > doc.clientWidth)
+      issues.push(`horizontal overflow ${doc.scrollWidth}>${doc.clientWidth}`);
     const header = document.getElementById('site-header')!.getBoundingClientRect();
     const h1 = document.querySelector('h1')!.getBoundingClientRect();
     if (h1.top < header.bottom) issues.push(`h1 under the nav (${h1.top} < ${header.bottom})`);
     // Anything visible poking past the right edge (ignores fixed decorative layers).
     for (const el of document.querySelectorAll<HTMLElement>('main *, footer *, header *')) {
       const r = el.getBoundingClientRect();
-      if (r.width && r.right > doc.clientWidth + 1 && getComputedStyle(el).visibility !== 'hidden') {
-        issues.push(`${el.tagName.toLowerCase()}.${el.className} overflows by ${Math.round(r.right - doc.clientWidth)}px`);
+      if (
+        r.width &&
+        r.right > doc.clientWidth + 1 &&
+        getComputedStyle(el).visibility !== 'hidden'
+      ) {
+        issues.push(
+          `${el.tagName.toLowerCase()}.${el.className} overflows by ${Math.round(r.right - doc.clientWidth)}px`,
+        );
         break;
       }
     }
@@ -52,15 +59,21 @@ for (const size of SIZES) {
       for (let i = 0; i < 8 && !inMain; i++) {
         await page.keyboard.press('Tab');
         inMain = await page.evaluate(() => !!document.activeElement?.closest('main'));
-        const inHeader = await page.evaluate(() => !!document.activeElement?.closest('#site-header'));
-        if (!inMain) expect(inHeader, 'focus left the header for somewhere other than main').toBe(true);
+        const inHeader = await page.evaluate(
+          () => !!document.activeElement?.closest('#site-header'),
+        );
+        if (!inMain)
+          expect(inHeader, 'focus left the header for somewhere other than main').toBe(true);
       }
       expect(inMain).toBe(true);
       // Focus stays visible: the focused element is inside the viewport and has an outline.
       const ring = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;
         const r = el.getBoundingClientRect();
-        return { outline: getComputedStyle(el).outlineStyle, inView: r.top >= 0 && r.bottom <= innerHeight };
+        return {
+          outline: getComputedStyle(el).outlineStyle,
+          inView: r.top >= 0 && r.bottom <= innerHeight,
+        };
       });
       expect(ring.outline).not.toBe('none');
       expect(ring.inView).toBe(true);

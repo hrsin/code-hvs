@@ -51,7 +51,10 @@ test('after a navigation: focus on the new h1 and the route is announced', async
   await page.waitForURL('**/experience');
   await expect(page.locator('h1')).toBeFocused();
   await expect(page.locator('.astro-route-announcer')).toHaveText(/Experience/);
-  await expect(page.locator('.astro-route-announcer')).toHaveAttribute('aria-live', /polite|assertive/);
+  await expect(page.locator('.astro-route-announcer')).toHaveAttribute(
+    'aria-live',
+    /polite|assertive/,
+  );
   await expectSettled(page);
 });
 

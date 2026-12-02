@@ -12,7 +12,9 @@ const props = Astro.props;
 
 <div class="cursor" data-cursor-root data-state="default" aria-hidden="true" {...props}>
   <div class="cursor__ring" data-cursor-ring>
-    <span class="cursor__shape"><span class="cursor__label" data-cursor-label></span></span>
+    <span class="cursor__shape">
+      <span class="cursor__label" data-cursor-label></span>
+    </span>
   </div>
   <div class="cursor__dot" data-cursor-dot></div>
 </div>

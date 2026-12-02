@@ -93,7 +93,12 @@ export interface RunLoaderOpts {
   short?: boolean;
 }
 
-export function runLoader({ el, source, main, short = hasBootedThisSession() }: RunLoaderOpts): LoaderRun {
+export function runLoader({
+  el,
+  source,
+  main,
+  short = hasBootedThisSession(),
+}: RunLoaderOpts): LoaderRun {
   const minMs = short ? LOADER_TIMING.shortMinMs : LOADER_TIMING.minMs;
   const gate = gateProgress(source, { minMs, maxMs: LOADER_TIMING.maxMs });
   main?.setAttribute('aria-busy', 'true');

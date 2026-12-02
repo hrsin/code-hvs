@@ -55,7 +55,9 @@ describe('loaderSequence', () => {
     expect(unsub).toHaveBeenCalled();
     expect(intro.progress()).toBe(1); // a skip/early finish completes the intro instantly
     const outro: FakeTimeline = registry.timelines[1]!;
-    const shutterMoves = outro.calls.filter(([m, , v]) => m === 'to' && (v as { yPercent?: number }).yPercent);
+    const shutterMoves = outro.calls.filter(
+      ([m, , v]) => m === 'to' && (v as { yPercent?: number }).yPercent,
+    );
     expect(shutterMoves).toHaveLength(2);
     await flush();
     expect(done).toBe(false);

@@ -1,15 +1,5 @@
 import { expect, test } from './fixtures';
-
-/** Every route in Brief §3 (one project slug stands in for /projects/[slug]). */
-export const ROUTES = [
-  '/',
-  '/projects',
-  '/projects/six-layer-ecu',
-  '/experience',
-  '/skills',
-  '/contact',
-  '/lab',
-] as const;
+import { ROUTES } from './routes';
 
 for (const route of ROUTES) {
   test(`${route} responds 200 and has exactly one h1`, async ({ page }) => {

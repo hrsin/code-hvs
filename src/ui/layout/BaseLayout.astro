@@ -87,7 +87,9 @@ const ogImage = image ? new URL(image, siteUrl).href : undefined;
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
     <IconSprite />
     <SceneCanvas transition:persist="scene-canvas" />
     <Nav transition:persist="site-header" />

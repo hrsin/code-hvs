@@ -17,7 +17,10 @@ const {
 
 function manual() {
   let cb: (p: number) => void = () => {};
-  return { source: { subscribe: (f: (p: number) => void) => ((cb = f), () => {}) }, emit: (p: number) => cb(p) };
+  return {
+    source: { subscribe: (f: (p: number) => void) => ((cb = f), () => {}) },
+    emit: (p: number) => cb(p),
+  };
 }
 
 beforeEach(() => {
