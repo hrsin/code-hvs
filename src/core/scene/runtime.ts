@@ -6,8 +6,17 @@ import { createEmitter } from '@core/utils/emitter';
 import { devWarn } from '@core/utils/env';
 import { createLookInput } from './cameraInput';
 import { createCameraRig } from './cameraRig';
+import { readBrowserOverride, readSignals } from './deviceSignals';
 import { createEngine, type Engine, type EngineOptions } from './engine';
 import { createInertHandle } from './inertHandle';
+import {
+  createFpsProbe,
+  downgrade,
+  resolveTier,
+  TIER_CONFIG,
+  type DeviceSignals,
+  type FpsProbe,
+} from './quality';
 import { createTestScene } from './testScene';
 import { testTheme } from './themes/testTheme';
 import type { QualityTier, SceneEvents, SceneHandle, SceneOptions, SceneTheme } from './types';
@@ -16,6 +25,8 @@ import { getWaypoint, LANDING_PATH } from './waypoints';
 export interface RuntimeDeps {
   /** Injected in tests. */
   createRenderer?: EngineOptions['createRenderer'];
+  signals?: () => DeviceSignals;
+  override?: () => QualityTier | null;
 }
 
 export function mountScene(
@@ -27,14 +38,21 @@ export function mountScene(
   const fail = (code: SceneEvents['error']['code'], message: string, cause?: unknown) =>
     queueMicrotask(() => events.emit('error', { code, message, cause }));
 
-  let tier: QualityTier = options.quality && options.quality !== 'auto' ? options.quality : 'high';
+  const decision = resolveTier(
+    options.quality ?? 'auto',
+    (deps.override ?? readBrowserOverride)(),
+    deps.signals ?? readSignals,
+  );
+  let tier: QualityTier = decision.tier;
+  if (decision.unsupported) fail('webgl-unsupported', 'WebGL2 is unavailable');
   if (tier === 'off') return createInertHandle('off', events);
+  const initial = TIER_CONFIG[tier];
 
   let engine: Engine;
   try {
     engine = createEngine(canvas, {
-      antialias: tier === 'high',
-      maxDpr: tier === 'high' ? 2 : tier === 'medium' ? 1.5 : 1,
+      antialias: initial.antialias,
+      maxDpr: initial.maxDpr,
       createRenderer: deps.createRenderer,
       onContextLost: () => events.emit('contextLost', {}),
       onContextRestored: () => events.emit('contextRestored', {}),
@@ -55,9 +73,27 @@ export function mountScene(
   });
   rig.update(0, 0); // place the camera before the first frame
 
+  const applyTier = (next: QualityTier, reason: 'set' | 'probe') => {
+    if (next === tier) return;
+    tier = next;
+    if (next === 'off') engine.pause('tier-off');
+    else {
+      engine.resume('tier-off');
+      engine.setMaxDpr(TIER_CONFIG[next].maxDpr);
+    }
+    events.emit('tier', { tier, reason });
+  };
+
+  // The probe starts after `ready`, so loading and shader compiles never count against the device.
+  let probe: FpsProbe | null = null;
   let fps = 60;
   engine.onFrame((dt, elapsed) => {
     if (dt > 0) fps += (1 / dt - fps) * 0.05;
+    if (probe && probe.feed(dt) !== 'pending') {
+      const verdict = probe.feed(0);
+      probe = null;
+      if (verdict === 'downgrade') applyTier(downgrade(tier), 'probe');
+    }
     rig.update(dt, elapsed);
     content.update(dt, elapsed);
   });
@@ -67,6 +103,7 @@ export function mountScene(
     if (disposed) return;
     events.emit('progress', { value: 1 });
     events.emit('ready', { tier });
+    if (decision.auto) probe = createFpsProbe();
   });
 
   return {
@@ -81,8 +118,8 @@ export function mountScene(
       engine.renderer.toneMappingExposure = next.exposure;
     },
     setQuality(next) {
-      tier = next;
-      events.emit('tier', { tier, reason: 'set' });
+      probe = null; // an explicit choice ends automatic tuning
+      applyTier(next, 'set');
     },
     getQuality: () => tier,
     on: (event, cb) => events.on(event, cb),

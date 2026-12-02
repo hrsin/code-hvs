@@ -1,0 +1,114 @@
+import type { DeviceSignals } from '@core/scene/quality';
+import { mountScene } from '@core/scene/runtime';
+import type { QualityTier, SceneOptions } from '@core/scene/types';
+import { describe, expect, it, vi } from 'vitest';
+import { createFakeRenderer } from '../../helpers/fakeRenderer';
+
+const DESKTOP: DeviceSignals = { webgl2: true, cores: 12, memory: 8, gpu: 'RTX' };
+
+function mount(
+  options: SceneOptions = {},
+  {
+    signals = DESKTOP,
+    override = null,
+  }: { signals?: DeviceSignals; override?: QualityTier | null } = {},
+) {
+  const fake = createFakeRenderer();
+  const handle = mountScene(document.createElement('canvas'), options, {
+    createRenderer: () => fake.renderer,
+    signals: () => signals,
+    override: () => override,
+  });
+  return { fake, handle };
+}
+
+const tick = () => Promise.resolve();
+
+describe('mountScene', () => {
+  it('emits progress then ready, and disposes cleanly', async () => {
+    const { fake, handle } = mount();
+    const order: string[] = [];
+    handle.on('progress', () => order.push('progress'));
+    handle.on('ready', () => order.push('ready'));
+    const disposed = vi.fn();
+    handle.on('disposed', disposed);
+    await tick();
+    expect(order).toEqual(['progress', 'ready']);
+    fake.loop()!(0);
+    expect(handle.stats().geometries).toBeGreaterThan(0);
+    handle.dispose();
+    expect(fake.live.geometries.size).toBe(0);
+    expect(disposed).toHaveBeenCalledWith({ geometries: 0, textures: 0 });
+  });
+
+  it('reports webgl-unsupported and returns an inert handle when the renderer throws', async () => {
+    const handle = mountScene(
+      document.createElement('canvas'),
+      {},
+      {
+        createRenderer: () => {
+          throw new Error('no webgl2');
+        },
+        signals: () => DESKTOP,
+        override: () => null,
+      },
+    );
+    const onError = vi.fn();
+    handle.on('error', onError);
+    await tick();
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'webgl-unsupported' }));
+    expect(handle.getQuality()).toBe('off');
+  });
+
+  it('missing WebGL2 → off with an error; chosen off → off without one', async () => {
+    const a = mount({}, { signals: { webgl2: false } });
+    const errA = vi.fn();
+    a.handle.on('error', errA);
+    const b = mount({ quality: 'off' });
+    const errB = vi.fn();
+    b.handle.on('error', errB);
+    await tick();
+    expect(a.handle.getQuality()).toBe('off');
+    expect(errA).toHaveBeenCalled();
+    expect(b.handle.getQuality()).toBe('off');
+    expect(errB).not.toHaveBeenCalled();
+    expect(b.fake.renderer.setAnimationLoop).not.toHaveBeenCalled(); // no renderer at all
+  });
+
+  it('detects the tier, and the URL/storage override beats the option', () => {
+    expect(mount().handle.getQuality()).toBe('high');
+    expect(mount({}, { signals: { ...DESKTOP, cores: 4 } }).handle.getQuality()).toBe('medium');
+    expect(mount({ quality: 'high' }, { override: 'low' }).handle.getQuality()).toBe('low');
+  });
+
+  it('the FPS probe steps an auto tier down once when frames are slow', async () => {
+    const { fake, handle } = mount();
+    const onTier = vi.fn();
+    handle.on('tier', onTier);
+    await tick(); // ready → probe starts
+    const loop = fake.loop()!;
+    for (let t = 0; t < 4000; t += 40) loop(t); // 25 fps for 4 s
+    expect(onTier).toHaveBeenCalledTimes(1);
+    expect(onTier).toHaveBeenCalledWith({ tier: 'medium', reason: 'probe' });
+    expect(fake.renderer.setPixelRatio).toHaveBeenLastCalledWith(expect.any(Number));
+  });
+
+  it('no probe when the tier was chosen', async () => {
+    const { fake, handle } = mount({ quality: 'high' });
+    const onTier = vi.fn();
+    handle.on('tier', onTier);
+    await tick();
+    const loop = fake.loop()!;
+    for (let t = 0; t < 4000; t += 40) loop(t);
+    expect(onTier).not.toHaveBeenCalled();
+  });
+
+  it('setQuality off pauses the loop; back on resumes it', () => {
+    const { fake, handle } = mount();
+    handle.setQuality('off');
+    expect(fake.loop()).toBeNull();
+    handle.setQuality('low');
+    expect(fake.loop()).toBeTypeOf('function');
+    expect(handle.getQuality()).toBe('low');
+  });
+});
