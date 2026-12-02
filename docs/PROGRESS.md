@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 03-content-layer
-- **Current task:** T2
+- **Current task:** T3
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** finish T2 (see board)
-- **Last verify result:** PASS (2026-12-02, phase-03 T1)
-- **Last commit:** ebc7ace
+- **Next step (precise):** finish T3 (see board)
+- **Last verify result:** PASS (2026-12-02, phase-03 T2)
+- **Last commit:** c398299
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -30,8 +30,8 @@
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Schemas: core zod types (`src/core/content/types.ts`) re-used by `src/content.config.ts` (ADR-010); valid/invalid tests — DONE ebc7ace
-- [ ] T2 — Site data: profile, socials, achievements, education, nav, flags — IN PROGRESS @ 2026-12-02 23:17
-- [ ] T3 — Experience: 3 role JSON files (lead/daq/bms), verbatim bullets 4/4/3, highlights, skills — TODO
+- [x] T2 — Site data: profile, socials, achievements, education, nav, flags — DONE c398299
+- [ ] T3 — Experience: 3 role JSON files (lead/daq/bms), verbatim bullets 4/4/3, highlights, skills — IN PROGRESS @ 2026-12-02 23:18
 - [ ] T4 — Projects: 5 Markdown files + `lab-sample.md`; TODO(owner) prompts listed — TODO
 - [ ] T5 — Skills: `skills.json` groups with `usedIn[]`; referential-integrity test — TODO
 - [ ] T6 — Selectors (`src/core/content/selectors.ts`) + `src/ui/lib/content.ts` adapter; tests — TODO
@@ -104,6 +104,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:15 | phase-03 | T1 | IN PROGRESS | owner said go (resume projects only; repos question open) | —
 2026-12-02 23:17 | phase-03 | T1 | DONE | core schemas + src/content.config.ts (ADR-010); 10 schema tests | ebc7ace
 2026-12-02 23:17 | phase-03 | T2 | IN PROGRESS | started | —
+2026-12-02 23:18 | phase-03 | T2 | DONE | 6 site files; values pinned to resume by test | c398299
+2026-12-02 23:18 | phase-03 | T3 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
