@@ -1,0 +1,290 @@
+/*
+ * Button styles. Level 1 (global): edit the --btn-* component tokens below; every button changes.
+ * Level 2 (variant): [data-variant] / [data-size] blocks reassign the same tokens.
+ * Level 3 (instance): inline --btn-* from the `tokens` prop or `style` wins over both.
+ * Only component tokens defaulting to semantic tokens; no raw colours, durations or z-indexes.
+ * `.is-hover` / `.is-focus` / `.is-active` force states for the /lab/ui playground.
+ */
+.btn {
+  --btn-bg: var(--color-primary);
+  --btn-bg-hover: color-mix(in oklab, var(--btn-bg) 78%, var(--color-text));
+  --btn-fg: var(--color-on-primary);
+  --btn-fg-hover: var(--btn-fg);
+  --btn-border: transparent;
+  --btn-border-hover: var(--btn-border);
+  --btn-radius: var(--radius-md);
+  --btn-glow: var(--glow-primary);
+  --btn-glow-active: var(--glow-primary-tight);
+  --btn-inner: 0 0 0 0 transparent;
+  --btn-font: var(--font-body);
+  --btn-weight: var(--weight-semibold);
+  --btn-tracking: var(--tracking-normal);
+  --btn-case: none;
+  --btn-font-size: var(--text-base);
+  --btn-pad-y: var(--space-3);
+  --btn-pad-x: var(--space-5);
+  --btn-gap: var(--space-2);
+  --btn-min-h: calc(var(--space-10) + var(--space-1));
+  --btn-lift: calc(var(--space-1) * -0.5);
+  --btn-press: 0.97;
+  --btn-dur: var(--dur-fast);
+  --btn-ease: var(--ease-out);
+  --btn-chamfer: var(--radius-chamfer);
+
+  /* Internal state; components set the public tokens above, states switch these. */
+  --_bg: var(--btn-bg);
+  --_fg: var(--btn-fg);
+  --_border: var(--btn-border);
+  --_glow: 0 0 0 0 transparent;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--btn-gap);
+  min-height: var(--btn-min-h);
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  font-family: var(--btn-font);
+  font-size: var(--btn-font-size);
+  font-weight: var(--btn-weight);
+  letter-spacing: var(--btn-tracking);
+  text-transform: var(--btn-case);
+  line-height: var(--leading-snug);
+  color: var(--_fg);
+  background: var(--_bg);
+  border: 1px solid var(--_border);
+  border-radius: var(--btn-radius);
+  box-shadow: var(--_glow), var(--btn-inner);
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--btn-dur) var(--btn-ease),
+    color var(--btn-dur) var(--btn-ease),
+    border-color var(--btn-dur) var(--btn-ease),
+    box-shadow var(--btn-dur) var(--btn-ease),
+    filter var(--btn-dur) var(--btn-ease),
+    transform var(--btn-dur) var(--btn-ease),
+    scale var(--dur-instant) var(--btn-ease),
+    opacity var(--btn-dur) var(--btn-ease);
+}
+
+.btn__label,
+.btn__icon {
+  display: inline-flex;
+  align-items: center;
+  transition: opacity var(--btn-dur) var(--btn-ease);
+}
+
+/* ---- Sizes ---- */
+.btn[data-size='sm'] {
+  --btn-font-size: var(--text-sm);
+  --btn-pad-y: var(--space-2);
+  --btn-pad-x: var(--space-3);
+  --btn-gap: var(--space-1);
+  --btn-min-h: var(--space-8);
+  --btn-chamfer: var(--radius-md);
+}
+
+.btn[data-size='lg'] {
+  --btn-font-size: var(--text-lg);
+  --btn-pad-y: var(--space-4);
+  --btn-pad-x: var(--space-8);
+  --btn-gap: var(--space-3);
+  --btn-min-h: calc(var(--space-12) + var(--space-1));
+}
+
+/* ---- Variants ---- */
+.btn[data-variant='ghost'] {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--color-surface-2);
+  --btn-fg: var(--color-text);
+  --btn-fg-hover: var(--color-primary);
+  --btn-border: var(--color-border-strong);
+  --btn-border-hover: var(--color-primary);
+}
+
+.btn[data-variant='danger'] {
+  --btn-bg: var(--color-danger);
+  --btn-fg: var(--color-on-danger);
+  --btn-glow: var(--glow-danger);
+  --btn-glow-active: var(--glow-danger);
+}
+
+.btn[data-variant='link'] {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-fg: var(--color-primary);
+  --btn-fg-hover: var(--color-primary-hover);
+  --btn-glow: 0 0 0 0 transparent;
+  --btn-glow-active: 0 0 0 0 transparent;
+  --btn-pad-x: 0;
+  --btn-pad-y: 0;
+  --btn-min-h: auto;
+  --btn-lift: 0px;
+  --btn-press: 1;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+}
+
+/* HUD: chamfered frame drawn by two clipped layers so focus rings and glows aren't clipped. */
+.btn[data-variant='hud'] {
+  --btn-bg: var(--color-primary-soft);
+  --btn-bg-hover: color-mix(in oklab, var(--color-primary) 22%, transparent);
+  --btn-fg: var(--color-primary);
+  --btn-fg-hover: var(--color-primary-hover);
+  --btn-border: var(--color-primary);
+  --btn-radius: var(--radius-none);
+  --btn-inner: var(--glow-primary-inset);
+  --btn-font: var(--font-mono);
+  --btn-weight: var(--weight-medium);
+  --btn-tracking: var(--tracking-wide);
+  --btn-case: uppercase;
+  --_chamfer: polygon(
+    var(--btn-chamfer) 0,
+    100% 0,
+    100% calc(100% - var(--btn-chamfer)),
+    calc(100% - var(--btn-chamfer)) 100%,
+    0 100%,
+    0 var(--btn-chamfer)
+  );
+
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(var(--_glow));
+}
+
+.btn[data-variant='hud']::before,
+.btn[data-variant='hud']::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  clip-path: var(--_chamfer);
+  transition: background-color var(--btn-dur) var(--btn-ease);
+}
+
+.btn[data-variant='hud']::before {
+  inset: -1px;
+  background: var(--_border);
+}
+
+.btn[data-variant='hud']::after {
+  inset: 0;
+  /* Translucent fill over the page colour, so the border layer underneath doesn't show through. */
+  background-color: var(--color-bg);
+  background-image: linear-gradient(var(--_bg), var(--_bg));
+  box-shadow: var(--btn-inner);
+}
+
+/* ---- States ---- */
+@media (hover: hover) {
+  .btn:hover:not([aria-disabled='true']) {
+    --_bg: var(--btn-bg-hover);
+    --_fg: var(--btn-fg-hover);
+    --_border: var(--btn-border-hover);
+    --_glow: var(--btn-glow);
+    transform: translateY(var(--btn-lift));
+  }
+}
+
+.btn.is-hover {
+  --_bg: var(--btn-bg-hover);
+  --_fg: var(--btn-fg-hover);
+  --_border: var(--btn-border-hover);
+  --_glow: var(--btn-glow);
+  transform: translateY(var(--btn-lift));
+}
+
+.btn[data-variant='link']:is(:hover, .is-hover) {
+  text-decoration-color: currentColor;
+}
+
+.btn:focus-visible,
+.btn.is-focus {
+  --_glow: var(--btn-glow);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.btn:active:not([aria-disabled='true']),
+.btn.is-active {
+  --_glow: var(--btn-glow-active);
+  scale: var(--btn-press);
+}
+
+.btn[aria-disabled='true'] {
+  --_glow: 0 0 0 0 transparent;
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn[aria-busy='true'] {
+  opacity: 1;
+  cursor: progress;
+}
+
+/* Loading: keep the label in the accessibility tree (opacity, not visibility) and its width. */
+.btn[aria-busy='true'] > .btn__label,
+.btn[aria-busy='true'] > .btn__icon {
+  opacity: 0;
+}
+
+.btn__loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.btn__loader > i {
+  width: 0.45em;
+  height: 0.9em;
+  background: currentColor;
+  animation: btn-loader var(--dur-cinematic) var(--ease-in-out) infinite alternate;
+}
+
+.btn__loader > i:nth-child(2) {
+  animation-delay: calc(var(--dur-cinematic) / 3);
+}
+
+.btn__loader > i:nth-child(3) {
+  animation-delay: calc(var(--dur-cinematic) / 3 * 2);
+}
+
+@keyframes btn-loader {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Form result: brief colour flash. */
+.btn[data-state='success'] {
+  --btn-bg: var(--color-success);
+  --btn-fg: var(--color-on-success);
+  --btn-border: var(--color-success);
+  animation: btn-flash var(--dur-slow) var(--ease-out);
+}
+
+.btn[data-state='error'] {
+  --btn-bg: var(--color-danger);
+  --btn-fg: var(--color-on-danger);
+  --btn-border: var(--color-danger);
+  animation: btn-flash var(--dur-slow) var(--ease-out);
+}
+
+@keyframes btn-flash {
+  from {
+    filter: brightness(1.6);
+  }
+}

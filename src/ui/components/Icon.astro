@@ -1,0 +1,72 @@
+---
+/**
+ * Icon: an inline SVG referencing the shared sprite (IconSprite, rendered once by BaseLayout).
+ *
+ * Props
+ * - name: IconName (github, linkedin, mail, download, arrow-right, external, copy, check, x, menu,
+ *         sound-on, sound-off)
+ * - label?: string  (gives the icon role="img" + an accessible name; omit for decorative icons,
+ *                    which are aria-hidden)
+ * - size?: 'sm' | 'md' | 'lg' | 'xl'   (relative to the surrounding font size; default 'md')
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ *
+ * Customization levels
+ * 1. Global: edit the glyphs in IconSprite.astro or `--icon-size` below.
+ * 2. Variant: `size`.
+ * 3. Instance: `style="--icon-size: 2em; color: var(--color-accent)"`, `class`, `behaviors`.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+import type { IconName } from './icons';
+
+interface Props extends BehaviorProps {
+  name: IconName;
+  label?: string;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  name,
+  label,
+  size = 'md',
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<svg
+  class:list={['icon', className]}
+  data-size={size}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  {...behaviorAttrs(behaviors, behaviorOpts)}
+  {...rest}
+>
+  <use href={`#i-${name}`} />
+</svg>
+
+<style>
+  .icon {
+    --icon-size: 1.25em;
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    vertical-align: -0.2em;
+  }
+  .icon[data-size='sm'] {
+    --icon-size: 1em;
+  }
+  .icon[data-size='lg'] {
+    --icon-size: 1.5em;
+  }
+  .icon[data-size='xl'] {
+    --icon-size: 2em;
+  }
+</style>

@@ -1,0 +1,123 @@
+---
+/**
+ * Button: the primary interactive primitive (Brief §6).
+ *
+ * Props
+ * - variant?: 'primary' | 'ghost' | 'hud' | 'danger' | 'link'   (default 'primary')
+ * - size?: 'sm' | 'md' | 'lg'                                   (default 'md')
+ * - as?: 'button' | 'a'          (default: 'a' when `href` is set, else 'button')
+ * - href?: string                (renders a link)
+ * - type?: 'button' | 'submit' | 'reset'   (default 'button'; buttons only)
+ * - disabled?: boolean           (aria-disabled, stays focusable; clicks are blocked globally)
+ * - loading?: boolean            (aria-busy, "▮▮▮" HUD progress replaces the label visually)
+ * - state?: 'success' | 'error'  (brief colour flash after a form submit)
+ * - tokens?: { bg, bg-hover, fg, fg-hover, border, border-hover, radius, glow, glow-active, font }
+ *            token names, e.g. { bg: 'accent' } → --btn-bg: var(--color-accent). Setting only
+ *            `bg` also picks the matching `on-<bg>` text colour and `glow-<bg>` when they exist.
+ * - behaviors?, behaviorOpts?    (extra behaviors; default ripple, plus scramble on `hud`;
+ *                                 '-ripple' removes a default)
+ * - class?, style?, ...rest      (passed through: aria-*, data-*, id, target, rel, …)
+ * Slots: default (label, plain text keeps scramble working), `icon-left`, `icon-right`.
+ *
+ * Customization levels
+ * 1. Global: edit `button.css` component tokens (or the design tokens they default to).
+ * 2. Variant: `variant` / `size` (data-variant / data-size selectors in `button.css`).
+ * 3. Instance: `tokens`, `style="--btn-bg: …"`, `class`, `behaviors`, slots.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+import { componentTokenStyle, hasToken, mergeStyle } from '@ui/lib/tokenStyle';
+import type { ButtonSize, ButtonTokenKey, ButtonVariant } from './types';
+import './button.css';
+
+interface Props extends BehaviorProps {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  as?: 'button' | 'a';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  loading?: boolean;
+  state?: 'success' | 'error';
+  tokens?: Partial<Record<ButtonTokenKey, string>>;
+  class?: string;
+  style?: string | Record<string, string>;
+  [attr: string]: unknown;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  as,
+  href,
+  type = 'button',
+  disabled = false,
+  loading = false,
+  state,
+  tokens,
+  behaviors,
+  behaviorOpts,
+  class: className,
+  style,
+  ...rest
+} = Astro.props;
+
+const Tag = as ?? (href ? 'a' : 'button');
+const isLink = Tag === 'a';
+const inactive = disabled || loading;
+
+// A bare `bg` override brings its readable text colour and glow along (accent → on-accent, glow-accent).
+const resolved: Partial<Record<ButtonTokenKey, string>> = { ...tokens };
+if (tokens?.bg && !tokens.fg && hasToken('color', `on-${tokens.bg}`))
+  resolved.fg = `on-${tokens.bg}`;
+if (tokens?.bg && !tokens.glow && hasToken('glow', tokens.bg)) resolved.glow = tokens.bg;
+
+const tokenStyle = componentTokenStyle('btn', resolved, {
+  bg: 'color',
+  'bg-hover': 'color',
+  fg: 'color',
+  'fg-hover': 'color',
+  border: 'color',
+  'border-hover': 'color',
+  radius: 'radius',
+  glow: 'glow',
+  'glow-active': 'glow',
+  font: 'font',
+});
+
+const defaults = variant === 'link' ? [] : variant === 'hud' ? ['ripple', 'scramble'] : ['ripple'];
+---
+
+<Tag
+  class:list={['btn', className]}
+  data-variant={variant}
+  data-size={size}
+  data-state={state}
+  href={isLink && !disabled ? href : undefined}
+  type={isLink ? undefined : type}
+  aria-disabled={inactive ? 'true' : undefined}
+  aria-busy={loading ? 'true' : undefined}
+  style={mergeStyle(tokenStyle, style)}
+  {...behaviorAttrs(behaviors, behaviorOpts, defaults)}
+  {...rest}
+>
+  {Astro.slots.has('icon-left') && (
+    <span class="btn__icon" aria-hidden="true">
+      <slot name="icon-left" />
+    </span>
+  )}
+  <span class="btn__label" data-scramble-target={variant === 'hud' ? '' : undefined}>
+    <slot />
+  </span>
+  {Astro.slots.has('icon-right') && (
+    <span class="btn__icon" aria-hidden="true">
+      <slot name="icon-right" />
+    </span>
+  )}
+  {loading && (
+    <span class="btn__loader" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </span>
+  )}
+</Tag>

@@ -1,11 +1,12 @@
 {
-  "$description": "Shadows and neon glows. Brief §5 glows, plus a tight glow (pressed state), a danger glow and three elevation shadows.",
+  "$description": "Shadows and neon glows. Brief §5 glows, plus a tight glow (pressed state), an inset HUD glow, a danger glow and three elevation shadows.",
   "primitive": {
     "glow": {
       "cyan": "0 0 12px rgb(34 211 238 / 0.45)",
       "cyan-tight": "0 0 6px rgb(34 211 238 / 0.6)",
       "magenta": "0 0 12px rgb(240 56 155 / 0.45)",
-      "rose": "0 0 12px rgb(244 63 94 / 0.45)"
+      "rose": "0 0 12px rgb(244 63 94 / 0.45)",
+      "cyan-inset": "inset 0 0 12px rgb(34 211 238 / 0.25)"
     },
     "drop": {
       "sm": "0 1px 2px rgb(0 0 0 / 0.4)",
@@ -18,7 +19,8 @@
       "primary": "{shadow.glow.cyan}",
       "primary-tight": "{shadow.glow.cyan-tight}",
       "accent": "{shadow.glow.magenta}",
-      "danger": "{shadow.glow.rose}"
+      "danger": "{shadow.glow.rose}",
+      "primary-inset": "{shadow.glow.cyan-inset}"
     },
     "shadow": {
       "sm": "{shadow.drop.sm}",
