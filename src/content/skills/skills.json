@@ -1,0 +1,78 @@
+{
+  "groups": [
+    {
+      "id": "software",
+      "label": "Software",
+      "items": [
+        {
+          "name": "Python (Tkinter, data pipelines)",
+          "usedIn": ["lap-analysis-toolchain", "daq", "bms"]
+        },
+        { "name": "Rust" },
+        { "name": "C/C++" },
+        { "name": "Git" },
+        { "name": "Linux & Shell Scripting" },
+        { "name": "React", "usedIn": ["orion-website", "verse-job-tracker"] },
+        { "name": "JavaScript", "usedIn": ["orion-website"] },
+        { "name": "Node.js", "usedIn": ["orion-website"] },
+        { "name": "Flutter" },
+        { "name": "Dart" }
+      ]
+    },
+    {
+      "id": "embedded",
+      "label": "Embedded & Firmware",
+      "items": [
+        { "name": "RTOS" },
+        { "name": "STM32CubeIDE" },
+        { "name": "Arduino", "usedIn": ["six-layer-ecu", "lead"] },
+        { "name": "SPI/I2C/UART" },
+        { "name": "Mixed-Signal Multi-Layer PCB Design", "usedIn": ["six-layer-ecu", "lead"] },
+        { "name": "Altium" }
+      ]
+    },
+    {
+      "id": "data-networking",
+      "label": "Data & Networking",
+      "items": [
+        {
+          "name": "CAN Bus / DBC (Vector CANalyzer, CANdb++)",
+          "usedIn": ["six-layer-ecu", "lead", "daq", "bms"]
+        },
+        { "name": "asammdf GUI" },
+        { "name": "ROS" },
+        { "name": "SQL", "usedIn": ["verse-job-tracker"] }
+      ]
+    },
+    {
+      "id": "ai-ml",
+      "label": "AI/ML",
+      "items": [
+        { "name": "PyTorch" },
+        { "name": "NumPy" },
+        { "name": "Pandas" },
+        { "name": "scikit-learn" },
+        {
+          "name": "Data Analysis & Visualization",
+          "usedIn": ["lap-analysis-toolchain", "daq", "bms"]
+        },
+        { "name": "RAG" },
+        { "name": "Docker" },
+        { "name": "ML fundamentals" }
+      ]
+    },
+    {
+      "id": "web-design",
+      "label": "Web/Design",
+      "note": "Demonstrated by this site.",
+      "items": [
+        { "name": "Astro" },
+        { "name": "TypeScript" },
+        { "name": "Three.js/WebGL" },
+        { "name": "GSAP" },
+        { "name": "Design systems" },
+        { "name": "Motion design" }
+      ]
+    }
+  ]
+}
