@@ -1,0 +1,27 @@
+{
+  "$description": "Motion. Brief §5. Durations become 0ms under prefers-reduced-motion (generated CSS) and via the reducedMotion helper in JS.",
+  "primitive": {
+    "duration": { "80": "80ms", "150": "150ms", "250": "250ms", "450": "450ms", "900": "900ms" },
+    "curve": {
+      "expo-out": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "in-out": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "back-out": "cubic-bezier(0.3, 1.5, 0.6, 1)",
+      "linear": "linear"
+    }
+  },
+  "semantic": {
+    "dur": {
+      "instant": "{motion.duration.80}",
+      "fast": "{motion.duration.150}",
+      "base": "{motion.duration.250}",
+      "slow": "{motion.duration.450}",
+      "cinematic": "{motion.duration.900}"
+    },
+    "ease": {
+      "out": "{motion.curve.expo-out}",
+      "in-out": "{motion.curve.in-out}",
+      "snap": "{motion.curve.back-out}",
+      "linear": "{motion.curve.linear}"
+    }
+  }
+}

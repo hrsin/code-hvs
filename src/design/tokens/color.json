@@ -1,0 +1,44 @@
+{
+  "$description": "Colour. Brief §5. Primitives are the raw palette; semantic roles reference them as {color.<path>}. Components use semantic tokens only.",
+  "primitive": {
+    "neutral": {
+      "950": "#07080B",
+      "900": "#0E1016",
+      "850": "#151821",
+      "800": "#232734",
+      "700": "#353B4D",
+      "500": "#6B7285",
+      "400": "#9AA1B2",
+      "100": "#E6E8EE"
+    },
+    "cyan": { "950": "#041014", "400": "#22D3EE", "300": "#67E8F9" },
+    "magenta": { "500": "#F0389B" },
+    "amber": { "500": "#F5A524" },
+    "green": { "400": "#34D399" },
+    "rose": { "500": "#F43F5E" }
+  },
+  "semantic": {
+    "color": {
+      "bg": "{color.neutral.950}",
+      "surface-1": "{color.neutral.900}",
+      "surface-2": "{color.neutral.850}",
+      "border": "{color.neutral.800}",
+      "border-strong": "{color.neutral.700}",
+      "text": "{color.neutral.100}",
+      "text-muted": "{color.neutral.400}",
+      "text-faint": "{color.neutral.500}",
+      "primary": "{color.cyan.400}",
+      "primary-hover": "{color.cyan.300}",
+      "primary-soft": "rgb(34 211 238 / 0.1)",
+      "on-primary": "{color.cyan.950}",
+      "accent": "{color.magenta.500}",
+      "on-accent": "{color.neutral.950}",
+      "amber": "{color.amber.500}",
+      "success": "{color.green.400}",
+      "danger": "{color.rose.500}",
+      "on-danger": "{color.neutral.950}",
+      "focus": "{color.cyan.400}",
+      "scrim": "rgb(7 8 11 / 0.72)"
+    }
+  }
+}

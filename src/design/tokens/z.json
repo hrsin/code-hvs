@@ -1,0 +1,27 @@
+{
+  "$description": "Z-index scale. Brief §5, plus toast and tooltip layers between overlay and loader.",
+  "primitive": {
+    "layer": {
+      "0": 0,
+      "10": 10,
+      "100": 100,
+      "500": 500,
+      "600": 600,
+      "700": 700,
+      "1000": 1000,
+      "1100": 1100
+    }
+  },
+  "semantic": {
+    "z": {
+      "canvas": "{z.layer.0}",
+      "content": "{z.layer.10}",
+      "nav": "{z.layer.100}",
+      "overlay": "{z.layer.500}",
+      "toast": "{z.layer.600}",
+      "tooltip": "{z.layer.700}",
+      "loader": "{z.layer.1000}",
+      "cursor": "{z.layer.1100}"
+    }
+  }
+}
