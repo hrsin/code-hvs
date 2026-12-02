@@ -1,0 +1,128 @@
+---
+/**
+ * Text: polymorphic typography primitive. Visual style (`variant`) is independent of the element
+ * (`as`), so a <p> can look like a heading and an <h2> like a label.
+ *
+ * Props
+ * - as?: any HTML tag (default: 'p' for body/muted/display/h*, 'span' for mono/label)
+ * - variant?: 'display' | 'h1' | 'h2' | 'h3' | 'h4' | 'body' | 'muted' | 'mono' | 'label'
+ *             (default 'body')
+ * - tone?: 'default' | 'muted' | 'faint' | 'primary' | 'accent' | 'amber'  (colour override)
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ * Slot: default.
+ *
+ * Customization levels
+ * 1. Global: --text-* scale tokens, or the variant table in this file's <style>.
+ * 2. Variant: `variant` / `tone`.
+ * 3. Instance: `style="--t-size: var(--text-xl)"`, `class`, `behaviors={['scramble']}`.
+ */
+import type { HTMLTag } from 'astro/types';
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+import type { TextTone, TextVariant } from './types';
+
+interface Props extends BehaviorProps {
+  as?: HTMLTag;
+  variant?: TextVariant;
+  tone?: TextTone;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  as,
+  variant = 'body',
+  tone,
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = as ?? (variant === 'mono' || variant === 'label' ? 'span' : 'p');
+---
+
+<Tag
+  class:list={['text', className]}
+  data-variant={variant}
+  data-tone={tone}
+  {...behaviorAttrs(behaviors, behaviorOpts)}
+  {...rest}
+>
+  <slot />
+</Tag>
+
+<style>
+  .text {
+    --t-font: var(--font-body);
+    --t-size: var(--text-base);
+    --t-weight: var(--weight-regular);
+    --t-leading: var(--leading-body);
+    --t-tracking: var(--tracking-normal);
+    --t-case: none;
+    --t-color: var(--color-text);
+
+    font-family: var(--t-font);
+    font-size: var(--t-size);
+    font-weight: var(--t-weight);
+    line-height: var(--t-leading);
+    letter-spacing: var(--t-tracking);
+    text-transform: var(--t-case);
+    color: var(--t-color);
+  }
+  .text:is([data-variant='display'], [data-variant^='h']) {
+    --t-font: var(--font-display);
+    --t-weight: var(--weight-bold);
+    --t-leading: var(--leading-display);
+    --t-tracking: var(--tracking-tight);
+  }
+  .text[data-variant='display'] {
+    --t-size: var(--text-6xl);
+  }
+  .text[data-variant='h1'] {
+    --t-size: var(--text-5xl);
+  }
+  .text[data-variant='h2'] {
+    --t-size: var(--text-4xl);
+  }
+  .text[data-variant='h3'] {
+    --t-size: var(--text-2xl);
+    --t-weight: var(--weight-semibold);
+  }
+  .text[data-variant='h4'] {
+    --t-size: var(--text-xl);
+    --t-weight: var(--weight-semibold);
+    --t-leading: var(--leading-snug);
+  }
+  .text[data-variant='muted'] {
+    --t-color: var(--color-text-muted);
+  }
+  .text[data-variant='mono'] {
+    --t-font: var(--font-mono);
+    --t-size: var(--text-sm);
+  }
+  .text[data-variant='label'] {
+    --t-font: var(--font-mono);
+    --t-size: var(--text-xs);
+    --t-weight: var(--weight-medium);
+    --t-tracking: var(--tracking-wider);
+    --t-case: uppercase;
+    --t-color: var(--color-text-muted);
+  }
+  .text[data-tone='muted'] {
+    --t-color: var(--color-text-muted);
+  }
+  /* Faint is AA only for large text (Brief §5): keep it to captions at display sizes. */
+  .text[data-tone='faint'] {
+    --t-color: var(--color-text-faint);
+  }
+  .text[data-tone='primary'] {
+    --t-color: var(--color-primary);
+  }
+  .text[data-tone='accent'] {
+    --t-color: var(--color-accent);
+  }
+  .text[data-tone='amber'] {
+    --t-color: var(--color-amber);
+  }
+</style>

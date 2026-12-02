@@ -41,6 +41,7 @@ export const PAIRS: Pair[] = [
   { fg: 'on-primary', bg: 'primary-hover', level: 'body' },
   { fg: 'on-accent', bg: 'accent', level: 'body' },
   { fg: 'on-danger', bg: 'danger', level: 'body' },
+  { fg: 'on-success', bg: 'success', level: 'body' },
 ];
 
 export function hexToRgb(hex: string): [number, number, number] {

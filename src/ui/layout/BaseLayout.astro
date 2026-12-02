@@ -10,6 +10,7 @@
  * - preloadDisplayFont?: boolean (default true; the hero headline uses Chakra Petch 700)
  */
 import '@design/styles/index.css';
+import IconSprite from '@ui/components/IconSprite.astro';
 import displayFont from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
 
 interface Props {
@@ -37,6 +38,7 @@ const { title, description, preloadDisplayFont = true } = Astro.props;
     <slot name="head" />
   </head>
   <body>
+    <IconSprite />
     <slot />
     <script>
       import { bootBehaviors } from '@ui/lib/bootBehaviors';

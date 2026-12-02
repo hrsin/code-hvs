@@ -11,11 +11,23 @@
       "400": "#9AA1B2",
       "100": "#E6E8EE"
     },
-    "cyan": { "950": "#041014", "400": "#22D3EE", "300": "#67E8F9" },
-    "magenta": { "500": "#F0389B" },
-    "amber": { "500": "#F5A524" },
-    "green": { "400": "#34D399" },
-    "rose": { "500": "#F43F5E" }
+    "cyan": {
+      "950": "#041014",
+      "400": "#22D3EE",
+      "300": "#67E8F9"
+    },
+    "magenta": {
+      "500": "#F0389B"
+    },
+    "amber": {
+      "500": "#F5A524"
+    },
+    "green": {
+      "400": "#34D399"
+    },
+    "rose": {
+      "500": "#F43F5E"
+    }
   },
   "semantic": {
     "color": {
@@ -35,6 +47,7 @@
       "on-accent": "{color.neutral.950}",
       "amber": "{color.amber.500}",
       "success": "{color.green.400}",
+      "on-success": "{color.neutral.950}",
       "danger": "{color.rose.500}",
       "on-danger": "{color.neutral.950}",
       "focus": "{color.cyan.400}",

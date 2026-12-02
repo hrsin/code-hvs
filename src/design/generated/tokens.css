@@ -16,6 +16,7 @@
   --color-on-accent: #07080B;
   --color-amber: #F5A524;
   --color-success: #34D399;
+  --color-on-success: #07080B;
   --color-danger: #F43F5E;
   --color-on-danger: #07080B;
   --color-focus: #22D3EE;
@@ -88,6 +89,7 @@
   --glow-primary-tight: 0 0 6px rgb(34 211 238 / 0.6);
   --glow-accent: 0 0 12px rgb(240 56 155 / 0.45);
   --glow-danger: 0 0 12px rgb(244 63 94 / 0.45);
+  --glow-primary-inset: inset 0 0 12px rgb(34 211 238 / 0.25);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 8px 24px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 24px 64px rgb(0 0 0 / 0.55);

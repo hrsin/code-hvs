@@ -1,0 +1,124 @@
+---
+/**
+ * Link: text link. Internal links are plain anchors (Astro view transitions pick them up);
+ * external links (other origins, mailto:, or `external`) open in a new tab with
+ * rel="noopener noreferrer", an ↗ icon and a screen-reader "(opens in a new tab)" hint.
+ *
+ * Props
+ * - href: string
+ * - variant?: 'default' | 'muted' | 'nav'   (default 'default')
+ * - external?: boolean   (force external treatment; auto-detected otherwise)
+ * - newTab?: boolean     (external only; default true, false for mailto:/tel:)
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ * Slot: default (link text).
+ *
+ * Customization levels
+ * 1. Global: the --link-* tokens in this file's <style>.
+ * 2. Variant: `variant`.
+ * 3. Instance: `style="--link-fg: var(--color-accent)"`, `class`, `behaviors={['scramble']}`.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+import Icon from './Icon.astro';
+
+interface Props extends BehaviorProps {
+  href: string;
+  variant?: 'default' | 'muted' | 'nav';
+  external?: boolean;
+  newTab?: boolean;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  href,
+  variant = 'default',
+  external,
+  newTab,
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const site = Astro.site?.host ?? 'code-hvs.com';
+const isScheme = /^(mailto|tel):/i.test(href);
+const isOtherOrigin = /^https?:\/\//i.test(href) && new URL(href).host !== site;
+const isExternal = external ?? (isScheme || isOtherOrigin);
+const opensTab = isExternal && (newTab ?? !isScheme);
+---
+
+<a
+  class:list={['link', className]}
+  data-variant={variant}
+  href={href}
+  target={opensTab ? '_blank' : undefined}
+  rel={isExternal ? 'noopener noreferrer' : undefined}
+  {...behaviorAttrs(behaviors, behaviorOpts)}
+  {...rest}
+>
+  <slot />
+  {opensTab && (
+    <>
+      <Icon name="external" size="sm" class="link__ext" />
+      <span class="visually-hidden">(opens in a new tab)</span>
+    </>
+  )}
+</a>
+
+<style>
+  .link {
+    --link-fg: var(--color-primary);
+    --link-fg-hover: var(--color-primary-hover);
+    --link-decoration: currentColor;
+    --link-decoration-rest: color-mix(in oklab, currentColor 35%, transparent);
+    --link-dur: var(--dur-fast);
+
+    color: var(--link-fg);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--link-decoration-rest);
+    text-underline-offset: 0.22em;
+    border-radius: var(--radius-sm);
+    transition:
+      color var(--link-dur) var(--ease-out),
+      text-decoration-color var(--link-dur) var(--ease-out),
+      text-underline-offset var(--link-dur) var(--ease-out);
+  }
+  .link[data-variant='muted'] {
+    --link-fg: var(--color-text-muted);
+    --link-fg-hover: var(--color-text);
+  }
+  .link[data-variant='nav'] {
+    --link-fg: var(--color-text);
+    --link-fg-hover: var(--color-primary);
+    --link-decoration-rest: transparent;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+  .link:hover,
+  .link.is-hover {
+    color: var(--link-fg-hover);
+    text-decoration-color: var(--link-decoration);
+    text-underline-offset: 0.3em;
+  }
+  .link:focus-visible,
+  .link.is-focus {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    color: var(--link-fg-hover);
+  }
+  .link:active,
+  .link.is-active {
+    color: var(--color-accent);
+  }
+  .link[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .link__ext {
+    margin-inline-start: 0.15em;
+  }
+</style>

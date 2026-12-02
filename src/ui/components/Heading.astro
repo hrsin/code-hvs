@@ -1,0 +1,37 @@
+---
+/**
+ * Heading: a semantic h1–h6 whose look can differ from its level (outline stays correct while
+ * the design picks any size). Built on Text.
+ *
+ * Props
+ * - level: 1 | 2 | 3 | 4 | 5 | 6
+ * - variant?: 'display' | 'h1' | 'h2' | 'h3' | 'h4' | 'label'  (default: h<level>, h4 for 5–6)
+ * - tone?: Text tones
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ * Slot: default.
+ *
+ * Customization levels
+ * 1. Global: the Text variant table or --text-* tokens.
+ * 2. Variant: `variant` / `tone`.
+ * 3. Instance: `style="--t-size: …"`, `class`, `behaviors={['scramble']}`.
+ */
+import Text from './Text.astro';
+import type { TextTone, TextVariant } from './types';
+import type { BehaviorProps } from '@ui/lib/behaviorAttrs';
+
+interface Props extends BehaviorProps {
+  level: 1 | 2 | 3 | 4 | 5 | 6;
+  variant?: Extract<TextVariant, 'display' | 'h1' | 'h2' | 'h3' | 'h4' | 'label'>;
+  tone?: TextTone;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const { level, variant, ...rest } = Astro.props;
+const visual = variant ?? (level <= 4 ? (`h${level}` as 'h1' | 'h2' | 'h3' | 'h4') : 'h4');
+---
+
+<Text as={`h${level}`} variant={visual} {...rest}>
+  <slot />
+</Text>

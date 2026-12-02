@@ -10,13 +10,11 @@ const scale = ['6xl', '5xl', '4xl', '3xl', '2xl', 'xl', 'lg', 'base', 'sm', 'xs'
     <h1>UI lab</h1>
     <section class="stack" aria-labelledby="type-h">
       <h2 id="type-h">Type scale</h2>
-      {
-        scale.map((step) => (
-          <p class="sample" style={`font-size: var(--text-${step})`}>
-            <span class="tag">--text-{step}</span> Signal acquired
-          </p>
-        ))
-      }
+      {scale.map((step) => (
+        <p class="sample" style={`font-size: var(--text-${step})`}>
+          <span class="tag">--text-{step}</span> Signal acquired
+        </p>
+      ))}
       <p class="sample body">
         Body (Inter): the quick brown fox jumps over the lazy dog. 0123456789.
       </p>

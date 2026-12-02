@@ -19,6 +19,7 @@ export const tokens = {
     'on-accent': '#07080B',
     amber: '#F5A524',
     success: '#34D399',
+    'on-success': '#07080B',
     danger: '#F43F5E',
     'on-danger': '#07080B',
     focus: '#22D3EE',
@@ -115,6 +116,7 @@ export const tokens = {
     'primary-tight': '0 0 6px rgb(34 211 238 / 0.6)',
     accent: '0 0 12px rgb(240 56 155 / 0.45)',
     danger: '0 0 12px rgb(244 63 94 / 0.45)',
+    'primary-inset': 'inset 0 0 12px rgb(34 211 238 / 0.25)',
   },
   shadow: {
     sm: '0 1px 2px rgb(0 0 0 / 0.4)',
