@@ -28,3 +28,28 @@ test('mount/dispose ×10 renders each time and leaks nothing', async ({ page }) 
     .annotations.push({ type: 'cycle', description: text.split('\n').reverse().join(' | ') });
   expect(errors).toEqual([]);
 });
+
+test('setWaypoint flies over --dur-cinematic', async ({ page }) => {
+  await page.goto('/lab/scene');
+  const log = page.locator('[data-harness-log]');
+  await expect(log).toContainText('ready tier=', { timeout: 15_000 });
+  await page.locator('[data-harness-waypoint="projects"]').click();
+  await expect(log).toContainText('arrived projects in', { timeout: 5000 });
+  const ms = Number(/arrived projects in (\d+)ms/.exec((await log.textContent()) ?? '')?.[1]);
+  expect(ms).toBeGreaterThan(700);
+  expect(ms).toBeLessThan(2000);
+  await page.screenshot({ path: test.info().outputPath('projects-waypoint.png') });
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('setWaypoint is an instant cut', async ({ page }) => {
+    await page.goto('/lab/scene');
+    const log = page.locator('[data-harness-log]');
+    await expect(log).toContainText('ready tier=', { timeout: 15_000 });
+    await page.locator('[data-harness-waypoint="skills"]').click();
+    await expect(log).toContainText('arrived skills in', { timeout: 5000 });
+    const ms = Number(/arrived skills in (\d+)ms/.exec((await log.textContent()) ?? '')?.[1]);
+    expect(ms).toBeLessThan(100);
+  });
+});

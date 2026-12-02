@@ -3,7 +3,8 @@
  * exercised in isolation (mount/dispose cycles, stats, events). Not for production pages.
  * three.js arrives through a dynamic import, as in the real adapter.
  */
-import type { SceneHandle } from '@core/scene/types';
+import { prefersReducedMotion } from '@core/motion/reducedMotion';
+import type { SceneHandle, WaypointName } from '@core/scene/types';
 
 type Api = typeof import('@core/scene/api');
 
@@ -23,7 +24,7 @@ export function initSceneHarness(root: HTMLElement): void {
   const mount = async () => {
     if (handle) return;
     const { createScene } = await load();
-    handle = createScene(canvas, { reducedMotion: false });
+    handle = createScene(canvas, { reducedMotion: prefersReducedMotion() });
     handle.on('ready', (e) => write(`ready tier=${e.tier}`));
     handle.on('error', (e) => write(`error ${e.code}: ${e.message}`));
     handle.on(
@@ -66,7 +67,20 @@ export function initSceneHarness(root: HTMLElement): void {
     },
   };
 
+  root.querySelector<HTMLInputElement>('[data-harness-scrub]')?.addEventListener('input', (e) => {
+    handle?.scrubPath(Number((e.target as HTMLInputElement).value));
+  });
+
   root.addEventListener('click', (e) => {
+    const wp = (e.target as HTMLElement).closest<HTMLElement>('[data-harness-waypoint]');
+    if (wp && handle) {
+      const name = wp.dataset.harnessWaypoint as WaypointName;
+      const t0 = performance.now();
+      void handle
+        .setWaypoint(name)
+        .then(() => write(`arrived ${name} in ${Math.round(performance.now() - t0)}ms`));
+      return;
+    }
     const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-harness-action]');
     const fn = btn && actions[btn.dataset.harnessAction ?? ''];
     if (fn) void fn();
