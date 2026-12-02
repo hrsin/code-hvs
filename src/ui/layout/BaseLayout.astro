@@ -1,0 +1,44 @@
+---
+/**
+ * BaseLayout: document shell. Loads global styles (tokens, fonts, reset, utilities), preloads the
+ * display font used by the hero/headings, and boots the behavior runtime.
+ * Phase 04 extends it (nav, loader, view transitions, persisted canvas).
+ *
+ * Props:
+ * - title: string (document title)
+ * - description?: string (meta description)
+ * - preloadDisplayFont?: boolean (default true; the hero headline uses Chakra Petch 700)
+ */
+import '@design/styles/index.css';
+import displayFont from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description?: string;
+  preloadDisplayFont?: boolean;
+}
+
+const { title, description, preloadDisplayFont = true } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    {
+      preloadDisplayFont && (
+        <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+      )
+    }
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
