@@ -141,8 +141,15 @@ test('hovering a 3D object shows the HUD tooltip; clicking it navigates', async 
       await page.mouse.move(x, y);
       await page.waitForTimeout(25);
       if (await tooltip.isVisible()) {
-        hit = { x, y };
-        break;
+        // The camera eases toward the new mouse-look; let it settle, then re-check the hover
+        // at the same point so the click cannot miss a box that drifted away.
+        await page.waitForTimeout(1500);
+        await page.mouse.move(x + 1, y);
+        await page.waitForTimeout(100);
+        if (await tooltip.isVisible()) {
+          hit = { x: x + 1, y };
+          break;
+        }
       }
     }
   }
