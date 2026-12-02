@@ -30,3 +30,6 @@ pnpm-debug.log*
 playwright-report/
 test-results/
 coverage/
+
+# Vercel adapter output
+.vercel/
