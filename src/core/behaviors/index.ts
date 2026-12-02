@@ -10,6 +10,7 @@ import * as reveal from './reveal';
 import * as ripple from './ripple';
 import * as scramble from './scramble';
 import * as sound from './sound';
+import * as soundToggle from './soundToggle';
 import * as tilt from './tilt';
 import * as tooltip from './tooltip';
 import type { Behavior } from './types';
@@ -25,6 +26,7 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   parallax,
   cursorLabel,
   sound,
+  soundToggle,
   tooltip,
   modal,
 ];
@@ -40,6 +42,7 @@ export type BehaviorName =
   | 'parallax'
   | 'cursorLabel'
   | 'sound'
+  | 'soundToggle'
   | 'tooltip'
   | 'modal';
 

@@ -136,7 +136,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:30 | phase-04 | T2 | IN PROGRESS | started | —
 2026-12-02 23:32 | phase-04 | T2 | DONE | 8 routes + 5 project pages; e2e 15/15 | 4636106
 2026-12-02 23:32 | phase-04 | T3 | IN PROGRESS | started | —
-2026-12-02 23:38 | phase-04 | T3 | DONE | nav + mobile menu; CLS 0 measured on open; e2e 21/21; 12 unit | dd4a3a2
+2026-12-02 23:38 | phase-04 | T3 | DONE | nav + mobile menu; CLS 0 measured on open; e2e 19/19; 12 unit | dd4a3a2
 2026-12-02 23:38 | phase-04 | T4 | IN PROGRESS | started | —
 
 ## Phase exit reports
