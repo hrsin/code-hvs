@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 03-content-layer
-- **Current task:** T1 — Schemas
+- **Current task:** T2
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T1 — zod schemas in `src/core/content/types.ts`, re-used by `src/content/config.ts`
-- **Last verify result:** PASS (2026-12-02, phase-03 preflight)
-- **Last commit:** 4b28d48
+- **Next step (precise):** finish T2 (see board)
+- **Last verify result:** PASS (2026-12-02, phase-03 T1)
+- **Last commit:** ebc7ace
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -29,8 +29,8 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — Schemas: core zod types (`src/core/content/types.ts`) re-used by `src/content/config.ts`; valid/invalid tests — IN PROGRESS @ 2026-12-02 23:20
-- [ ] T2 — Site data: profile, socials, achievements, education, nav, flags — TODO
+- [x] T1 — Schemas: core zod types (`src/core/content/types.ts`) re-used by `src/content/config.ts`; valid/invalid tests — DONE ebc7ace
+- [ ] T2 — Site data: profile, socials, achievements, education, nav, flags — IN PROGRESS @ 2026-12-02 23:17
 - [ ] T3 — Experience: 3 role JSON files (lead/daq/bms), verbatim bullets 4/4/3, highlights, skills — TODO
 - [ ] T4 — Projects: 5 Markdown files + `lab-sample.md`; TODO(owner) prompts listed — TODO
 - [ ] T5 — Skills: `skills.json` groups with `usedIn[]`; referential-integrity test — TODO
@@ -102,6 +102,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:11 | phase-02 | EXIT | DONE | exit checklist all ✅; tagged phase-02-complete | (this commit)
 2026-12-02 23:14 | phase-03 | — | PREFLIGHT | tag phase-02-complete present; tree clean; verify PASS; resume vs §2 cross-checked; board seeded | —
 2026-12-02 23:20 | phase-03 | T1 | IN PROGRESS | owner said go (resume projects only; repos question open) | —
+2026-12-02 23:17 | phase-03 | T1 | DONE | core schemas + src/content.config.ts (ADR-010); 10 schema tests | ebc7ace
+2026-12-02 23:17 | phase-03 | T2 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
