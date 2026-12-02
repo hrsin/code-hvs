@@ -1,0 +1,6 @@
+# Placeholder (phase 01); finalised in phase 10.
+User-agent: *
+Allow: /
+Disallow: /lab
+
+Sitemap: https://code-hvs.com/sitemap-index.xml
