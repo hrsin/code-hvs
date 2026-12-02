@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+// The loader's own timing is tested with the scene off (its scene wait is covered in
+// scene-canvas.spec.ts), so software WebGL in parallel workers can't skew the clock.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('hvs:quality', 'off');
+    } catch {
+      // storage blocked: the scene stays on, timings still within budget
+    }
+  });
+});
+
 test('first visit: loader shows, main is busy, then it leaves within 6s and the h1 is visible', async ({
   page,
 }) => {

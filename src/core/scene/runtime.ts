@@ -22,7 +22,14 @@ import {
 } from './quality';
 import { createTestScene } from './testScene';
 import { testTheme } from './themes/testTheme';
-import type { QualityTier, SceneEvents, SceneHandle, SceneOptions, SceneTheme } from './types';
+import type {
+  QualityTier,
+  SceneEvents,
+  SceneHandle,
+  SceneOptions,
+  SceneTheme,
+  WaypointName,
+} from './types';
 import { getWaypoint, LANDING_PATH } from './waypoints';
 
 export interface RuntimeDeps {
@@ -101,6 +108,10 @@ export function mountScene(
     input: createLookInput({ reducedMotion, gyro: options.flags?.gyro ?? false }),
   });
   rig.update(0, 0); // place the camera before the first frame
+  let waypoint: { name: WaypointName | null; flight: Promise<void> } = {
+    name: options.waypoint ?? 'hero',
+    flight: Promise.resolve(),
+  };
 
   const applyTier = (next: QualityTier, reason: 'set' | 'probe') => {
     if (next === tier) return;
@@ -146,10 +157,18 @@ export function mountScene(
   })();
 
   return {
-    setWaypoint: (name, opts) =>
-      disposed ? Promise.resolve() : rig.flyTo(getWaypoint(name), opts),
+    setWaypoint(name, opts) {
+      if (disposed) return Promise.resolve();
+      // Same destination again (adapters call this on several router events): keep the flight.
+      if (name === waypoint.name && !opts?.instant) return waypoint.flight;
+      const flight = rig.flyTo(getWaypoint(name), opts);
+      waypoint = { name, flight };
+      return flight;
+    },
     scrubPath(progress, path = LANDING_PATH) {
-      if (!disposed) rig.scrubPath(progress, path.map(getWaypoint));
+      if (disposed) return;
+      waypoint = { name: null, flight: Promise.resolve() };
+      rig.scrubPath(progress, path.map(getWaypoint));
     },
     setTheme(next) {
       theme = next;

@@ -137,4 +137,13 @@ describe('mountScene', () => {
     expect(fake.loop()).toBeTypeOf('function');
     expect(handle.getQuality()).toBe('low');
   });
+
+  it('setWaypoint to the current destination keeps the flight instead of restarting it', async () => {
+    const { handle } = mount();
+    const a = handle.setWaypoint('projects');
+    const b = handle.setWaypoint('projects');
+    expect(b).toBe(a);
+    await expect(handle.setWaypoint('hero', { instant: true })).resolves.toBeUndefined();
+    await expect(a).resolves.toBeUndefined(); // superseded flights still resolve
+  });
 });

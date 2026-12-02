@@ -5,7 +5,8 @@ import { stubMatchMedia } from '../../helpers/dom';
 vi.mock('gsap', async () => (await import('../../helpers/gsapMock')).gsapModule());
 vi.mock('gsap/CustomEase', async () => (await import('../../helpers/gsapMock')).customEaseModule());
 
-const { pageEnter, pageLeave, overlayWipe, enterTargets } = await import('@core/motion/presets');
+const { pageEnter, pageLeave, overlayWipe, enterTargets, fadeCut } =
+  await import('@core/motion/presets');
 const { bezierPoints, ease } = await import('@core/motion/easing');
 
 const last = (): FakeTimeline => registry.timelines[registry.timelines.length - 1]!;
@@ -142,5 +143,37 @@ describe('overlayWipe', () => {
     h.kill();
     expect(gsapStub.set).toHaveBeenCalledWith(el, expect.objectContaining({ autoAlpha: 0 }));
     expect(await settledWithin(h.finished)).toBe(true);
+  });
+});
+
+describe('fadeCut', () => {
+  it('fades out, cuts while hidden, fades back in (opacity only)', async () => {
+    const cut = vi.fn();
+    const h = fadeCut(main(), cut);
+    const tl = last();
+    expect(tl.endVars).toEqual([
+      expect.objectContaining({ opacity: 0 }),
+      expect.objectContaining({ opacity: 1 }),
+    ]);
+    expect(tl.endVars.some((v) => 'y' in v || 'x' in v || 'scale' in v)).toBe(false);
+    expect(cut).not.toHaveBeenCalled();
+    complete(tl);
+    expect(cut).toHaveBeenCalledTimes(1);
+    expect(await settledWithin(h.finished)).toBe(true);
+  });
+
+  it('kill still applies the cut exactly once and restores opacity', () => {
+    const cut = vi.fn();
+    const h = fadeCut(main(), cut);
+    h.kill();
+    h.kill();
+    expect(cut).toHaveBeenCalledTimes(1);
+    expect(gsapStub.set).toHaveBeenCalledWith(main(), { clearProps: 'opacity' });
+  });
+
+  it('no element: cuts immediately', () => {
+    const cut = vi.fn();
+    fadeCut(null, cut);
+    expect(cut).toHaveBeenCalledTimes(1);
   });
 });

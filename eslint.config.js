@@ -40,8 +40,6 @@ export default defineConfig(
       'playwright-report/',
       'test-results/',
       'coverage/',
-      // Vendored third-party decoders (three's Draco/Basis builds), copied by scripts/copy-decoders.ts.
-      'public/decoders/',
     ],
   },
   js.configs.recommended,

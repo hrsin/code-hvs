@@ -59,7 +59,10 @@ export interface SceneOptions {
   reducedMotion?: boolean;
   /** Pose to start at. Default `hero`. */
   waypoint?: WaypointName;
-  /** Base URL of self-hosted decoders (Draco, Basis). Default `/decoders/`. */
+  /**
+   * Base URL holding `draco/` and `basis/` decoder folders. Default: the copies the bundler emits
+   * from three (same origin, content-hashed, fetched only when a compressed asset needs them).
+   */
   decoderPath?: string;
   /** Feature flags the engine reads (e.g. `gyro`). Missing = off. */
   flags?: Partial<Record<'gyro', boolean>>;

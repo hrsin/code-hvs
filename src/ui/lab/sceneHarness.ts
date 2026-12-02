@@ -45,6 +45,16 @@ export function initSceneHarness(root: HTMLElement): void {
     handle = null;
     return before;
   };
+  /** Resolves on the current handle's `ready` (or after 8 s, so the cycle never hangs). */
+  const untilReady = () =>
+    new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, 8000);
+      const off = handle?.on('ready', () => {
+        clearTimeout(timer);
+        off?.();
+        setTimeout(resolve, 100); // a few frames with everything uploaded
+      });
+    });
   const heap = () => {
     // reason: performance.memory is a non-standard Chromium extension.
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
@@ -61,7 +71,7 @@ export function initSceneHarness(root: HTMLElement): void {
       write(`cycle ×10 start heap=${heap()}`);
       for (let i = 0; i < 10; i++) {
         await mount();
-        await new Promise((r) => setTimeout(r, 250));
+        await untilReady();
         const s = dispose();
         write(`#${i + 1} live=${s?.geometries}g/${s?.textures}t/${s?.programs}p calls=${s?.calls}`);
       }
