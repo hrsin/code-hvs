@@ -1,0 +1,29 @@
+---
+// Skills stub; phase 08 adds proficiency context and the tools constellation.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Tag from '@ui/components/Tag.astro';
+import { loadContent } from '@ui/lib/content';
+
+const { skills } = await loadContent();
+---
+
+<BaseLayout title="Skills · code-hvs" description="Skill groups and where they were used.">
+  <div class="container">
+    <PageIntro title="Skills" eyebrow="// stack" />
+    <div class="stack">
+      {skills.groups.map((g) => (
+        <section aria-labelledby={`skills-${g.id}`}>
+          <h2 id={`skills-${g.id}`}>{g.label}</h2>
+          <ul class="cluster" role="list">
+            {g.items.map((i) => (
+              <li>
+                <Tag>{i.name}</Tag>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

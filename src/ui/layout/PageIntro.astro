@@ -1,0 +1,49 @@
+---
+/**
+ * PageIntro: the top block of a route: mono eyebrow, the page's single <h1> (the transition
+ * system moves focus to it after navigation) and an optional lede.
+ *
+ * Props
+ * - title: string
+ * - eyebrow?: string
+ * - lede?: string
+ * - variant?: Heading variant for the h1 (default 'h1')
+ * Slot: default (extra content under the lede).
+ */
+import Heading from '@ui/components/Heading.astro';
+import Text from '@ui/components/Text.astro';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lede?: string;
+  variant?: 'display' | 'h1' | 'h2';
+}
+
+const { title, eyebrow, lede, variant = 'h1' } = Astro.props;
+---
+
+<div class="page-intro stack">
+  {eyebrow && (
+    <Text variant="label" tone="primary">
+      {eyebrow}
+    </Text>
+  )}
+  <Heading level={1} variant={variant}>
+    {title}
+  </Heading>
+  {lede && <p class="page-intro__lede">{lede}</p>}
+  <slot />
+</div>
+
+<style>
+  .page-intro {
+    --stack-space: var(--space-4);
+    padding-block: var(--space-12) var(--space-8);
+  }
+  .page-intro__lede {
+    max-width: var(--size-prose);
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+</style>
