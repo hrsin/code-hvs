@@ -1,0 +1,83 @@
+import { expect, test } from '@playwright/test';
+
+test('first visit: loader shows, main is busy, then it leaves within 6s and the h1 is visible', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const started = Date.now();
+  await page.goto('/');
+  // The hero h1 is server-rendered underneath the loader (LCP is not blocked).
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('[data-loader]')).toBeVisible();
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'true');
+  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 6000 });
+  const elapsed = Date.now() - started;
+  expect(elapsed).toBeGreaterThanOrEqual(1200);
+  expect(elapsed).toBeLessThan(6000 + 1500);
+  await expect(page.locator('main')).not.toHaveAttribute('aria-busy', /.*/);
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('html')).not.toHaveAttribute('data-scroll-lock', '');
+  expect(errors).toEqual([]);
+});
+
+test('Skip ends the loader immediately', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-loader-skip]').click();
+  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 1500 });
+  await expect(page.locator('h1')).toBeVisible();
+});
+
+test('repeat visit in the same session plays the short version', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 6000 });
+  const started = Date.now();
+  await page.reload();
+  await expect(page.locator('[data-loader]')).toHaveAttribute('data-loader-state', 'short');
+  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 2000 });
+  expect(Date.now() - started).toBeLessThan(1200);
+});
+
+test('client-side navigation never shows the loader', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 6000 });
+  await page.locator('.nav__list a', { hasText: 'Skills' }).click();
+  await page.waitForURL('**/skills');
+  await expect(page.locator('[data-loader]')).toHaveCount(0);
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('the loader only fades: no shutter movement', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __moved: boolean };
+      w.__moved = false;
+      new MutationObserver((records) => {
+        for (const r of records) {
+          const el = r.target as HTMLElement;
+          if (el.matches?.('[data-loader-shutter]') && /translate|matrix/.test(el.style.transform)) {
+            w.__moved = true;
+          }
+        }
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['style'] });
+    });
+    await page.goto('/');
+    await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 6000 });
+    expect(await page.evaluate(() => (window as unknown as { __moved: boolean }).__moved)).toBe(
+      false,
+    );
+    await expect(page.locator('h1')).toBeVisible();
+  });
+});
+
+test.describe('no JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the loader never appears and content is visible', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-loader]')).toBeHidden();
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('html')).toHaveClass(/no-js/);
+  });
+});

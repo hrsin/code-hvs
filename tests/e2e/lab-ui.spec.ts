@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /** Collect console errors and uncaught exceptions for the whole page lifetime. */
 function trackErrors(page: Page): string[] {

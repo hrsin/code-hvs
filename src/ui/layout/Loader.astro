@@ -1,5 +1,130 @@
 ---
 /**
- * Loader: boot-sequence HUD for the first visit (phase 04 T6). Placeholder until T6.
+ * Loader: the first-visit boot-sequence HUD (Brief §8.1). Monogram stroke draw, typed mono
+ * lines, progress bar, Skip button; exits with a shutter split. Policy lives in
+ * `@core/motion/loaderController` (min 1.2s / max 6s / short repeat visit / aria-busy), motion in
+ * `@core/motion/loaderSequence`; `@ui/lib/shell` starts it on a full page load and strips it from
+ * pages arriving by client-side navigation.
+ * - No JS: never shown (`.js` gate). A CSS failsafe hides it if the script never runs.
+ * - The page's real <h1> is in the HTML underneath, so LCP is never blocked by the loader.
+ * Props: none.
  */
+import Button from '@ui/components/Button.astro';
+import Monogram from './Monogram.astro';
+
+const lines = [
+  ['> INIT ECU STM32H753…', 'OK'],
+  ['> CAN-FD BUS 1 Mbps…', 'OK'],
+  ['> LIDAR MRS1000 …', 'SCANNING'],
+] as const;
 ---
+
+<div class="loader" data-loader>
+  <div class="loader__shutter loader__shutter--top" data-loader-shutter></div>
+  <div class="loader__shutter loader__shutter--bottom" data-loader-shutter></div>
+  <div class="loader__content" data-loader-content>
+    <div class="loader__hud" aria-hidden="true">
+      <Monogram class="loader__mono" data-loader-mono />
+      <ul class="loader__lines" role="list">
+        {lines.map(([text, status]) => (
+          <li data-loader-line>
+            {text} <span class="loader__ok">{status}</span>
+          </li>
+        ))}
+        <li data-loader-line>
+          &gt; LOADING WORLD … <span class="loader__ok" data-loader-pct>0%</span>
+        </li>
+      </ul>
+      <div class="loader__track"><span class="loader__bar" data-loader-bar></span></div>
+    </div>
+    <p class="visually-hidden" role="status">Loading the site</p>
+    <Button variant="ghost" size="sm" class="loader__skip" data-loader-skip>Skip intro</Button>
+  </div>
+</div>
+
+<style>
+  .loader {
+    display: none;
+  }
+  :global(.js) .loader {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-loader);
+    display: grid;
+    place-items: center;
+    /* Failsafe: if the loader script never runs, the page still becomes usable. */
+    animation: loader-failsafe var(--dur-fast) linear 7s forwards;
+  }
+  .loader__shutter {
+    position: absolute;
+    inset-inline: 0;
+    height: 50%;
+    background: var(--color-bg);
+  }
+  .loader__shutter--top {
+    top: 0;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .loader__shutter--bottom {
+    bottom: 0;
+  }
+  .loader__content {
+    position: relative;
+    display: grid;
+    gap: var(--space-8);
+    justify-items: center;
+    width: min(100% - 2 * var(--space-gutter), 28rem);
+  }
+  .loader__hud {
+    display: grid;
+    gap: var(--space-6);
+    width: 100%;
+  }
+  .loader :global(.loader__mono) {
+    justify-self: center;
+    height: var(--space-16);
+    color: var(--color-primary);
+    filter: drop-shadow(var(--glow-primary));
+  }
+  .loader :global(.loader__mono path) {
+    stroke-dashoffset: 1;
+  }
+  .loader__lines {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+  .loader__lines > li {
+    opacity: 0;
+  }
+  .loader__ok {
+    color: var(--color-success);
+  }
+  .loader__track {
+    height: 2px;
+    background: var(--color-border);
+    overflow: hidden;
+  }
+  .loader__bar {
+    display: block;
+    height: 100%;
+    background: var(--color-primary);
+    box-shadow: var(--glow-primary);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .loader :global(.loader__skip) {
+    justify-self: end;
+  }
+  @keyframes loader-failsafe {
+    to {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+</style>

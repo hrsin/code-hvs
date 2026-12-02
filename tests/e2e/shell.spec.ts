@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('shell: landmarks, skip link and js class', async ({ page }) => {
   await page.goto('/');

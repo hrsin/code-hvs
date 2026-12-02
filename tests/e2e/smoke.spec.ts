@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** Every route in Brief §3 (one project slug stands in for /projects/[slug]). */
 export const ROUTES = [

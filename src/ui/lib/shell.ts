@@ -5,6 +5,7 @@
  */
 import { createNav, type NavController } from '@core/nav';
 import { createSmoothScroll, getSmoothScroll } from '@core/motion/lenis';
+import { runLoader, windowLoadSource } from '@core/motion/loaderController';
 import { bootBehaviors } from './bootBehaviors';
 
 let booted = false;
@@ -27,6 +28,8 @@ export function bootShell(): void {
     const keep = [...document.documentElement.classList].filter((c) => c !== 'no-js');
     next.remove('no-js');
     next.add(...keep);
+    // The boot loader belongs to full page loads only.
+    e.newDocument.querySelector('[data-loader]')?.remove();
   });
   document.addEventListener('astro:after-swap', () => {
     document.documentElement.classList.replace('no-js', 'js');
@@ -43,4 +46,9 @@ export function bootShell(): void {
 
   createSmoothScroll();
   bootBehaviors();
+
+  const loader = document.querySelector<HTMLElement>('[data-loader]');
+  if (loader) {
+    runLoader({ el: loader, source: windowLoadSource(), main: document.getElementById('main') });
+  }
 }
