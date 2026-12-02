@@ -5,8 +5,8 @@
 
 ## Current state
 - **Current phase:** 05-3d-engine
-- **Current task:** — (preflight done, awaiting "go")
-- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Current task:** T1
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** On "go": start phase 05 T1 (`src/core/scene/api.ts`, `types.ts`, `src/core/utils/emitter.ts` + test)
 - **Last verify result:** PASS (2026-12-03, phase-04 T9)
 - **Last commit:** 7d6d00d
@@ -29,7 +29,7 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — Public API & types (`api.ts`, `types.ts`) + typed emitter (`src/core/utils/emitter.ts`); types compile; emitter unit test — TODO
+- [ ] T1 — Public API & types (`api.ts`, `types.ts`) + typed emitter (`src/core/utils/emitter.ts`); types compile; emitter unit test — IN PROGRESS @ 2026-12-03 00:50
 - [ ] T2 — Engine (`engine.ts`): WebGL2, sRGB, ACES, setAnimationLoop, delta, ResizeObserver + DPR cap, visibility pause, full dispose; mocked-renderer dispose test; 10× mount/dispose no memory growth — TODO
 - [ ] T3 — Camera rig (`cameraRig.ts`): yaw ±12°/pitch ±6°, exp damping, ±0.3 parallax, touch drag + drift, gyro (flag), GSAP `flyTo`, CatmullRom `scrubPath`, reduced motion; pure-fn tests — TODO
 - [ ] T4 — Waypoints (`waypoints.ts`) + `routes.ts` route→waypoint map; every §3 route maps (test) — TODO
@@ -166,6 +166,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 00:14 | phase-04 | T9 | FIX | full e2e run refused a spec importing a spec; ROUTES → tests/e2e/routes.ts; prettier; e2e 46/46 | 7d6d00d
 2026-12-03 00:16 | phase-04 | EXIT | DONE | CLS spec added (0.0008); exit checklist all ✅; tagged phase-04-complete | (this commit)
 2026-12-03 00:42 | phase-05 | — | PREFLIGHT | tag phase-04-complete present; tree clean; verify PASS; board seeded | —
+2026-12-03 00:50 | phase-05 | T1 | IN PROGRESS | owner said go | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
