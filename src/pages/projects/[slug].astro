@@ -1,0 +1,38 @@
+---
+// Project detail stub; phase 08 renders problem → approach → architecture → results.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Link from '@ui/components/Link.astro';
+import Tag from '@ui/components/Tag.astro';
+import { loadContent } from '@ui/lib/content';
+import type { Project } from '@core/content/types';
+
+export async function getStaticPaths() {
+  const { projects } = await loadContent();
+  // Lab projects render only inside /lab (Brief §12).
+  return projects
+    .filter((p) => p.visibility !== 'lab')
+    .map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={`${project.title} · code-hvs`} description={project.summary} type="article">
+  <div class="container">
+    <PageIntro title={project.title} eyebrow="// project" lede={project.summary}>
+      <ul class="cluster" role="list">
+        {project.stack.map((s) => (
+          <li>
+            <Tag>{s}</Tag>
+          </li>
+        ))}
+      </ul>
+    </PageIntro>
+    <Link href="/projects">All projects</Link>
+  </div>
+</BaseLayout>

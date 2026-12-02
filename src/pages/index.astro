@@ -1,10 +1,23 @@
 ---
-// Placeholder landing page; phase 07 replaces the content.
+// Landing stub; phase 07 builds the sections. The hero <h1> is in the HTML (LCP is text).
 import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Link from '@ui/components/Link.astro';
+import { site } from '@ui/lib/content';
+
+const { profile, nav } = site;
 ---
 
-<BaseLayout title="Harshvardhan Singh · code-hvs">
+<BaseLayout title={`${profile.name} · ${profile.domain}`} description={profile.tagline}>
   <div class="container">
-    <h1>Harshvardhan Singh</h1>
+    <PageIntro title={profile.name} eyebrow={profile.title} lede={profile.tagline} variant="display">
+      <ul class="cluster" role="list">
+        {nav.items.map((item) => (
+          <li>
+            <Link href={item.href}>{item.label}</Link>
+          </li>
+        ))}
+      </ul>
+    </PageIntro>
   </div>
 </BaseLayout>

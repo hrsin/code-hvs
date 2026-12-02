@@ -1,0 +1,20 @@
+---
+// Themed "signal lost" page (Brief §3).
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Button from '@ui/components/Button.astro';
+---
+
+<BaseLayout title="Signal lost · code-hvs" description="This page does not exist." noindex>
+  <div class="container">
+    <PageIntro
+      title="Signal lost"
+      eyebrow="// error 404"
+      lede="No transmission at this address. The link may be old or mistyped."
+    >
+      <div>
+        <Button href="/" variant="hud">Return to base</Button>
+      </div>
+    </PageIntro>
+  </div>
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+// Contact stub; phase 08 adds the form.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Link from '@ui/components/Link.astro';
+import { site } from '@ui/lib/content';
+import { resolveSocials } from '@core/content/selectors';
+
+const socials = resolveSocials(site.socials, site.profile);
+---
+
+<BaseLayout title="Contact · code-hvs" description={`Get in touch with ${site.profile.name}.`}>
+  <div class="container">
+    <PageIntro title="Contact" eyebrow="// open channel" />
+    <ul class="stack" role="list">
+      {socials.map((s) => (
+        <li>
+          <Link href={s.href}>
+            {s.label}: {s.handle}
+          </Link>
+        </li>
+      ))}
+      <li>
+        <Link href={site.profile.resume} download>
+          Resume (PDF)
+        </Link>
+      </li>
+    </ul>
+  </div>
+</BaseLayout>

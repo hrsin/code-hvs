@@ -1,0 +1,26 @@
+---
+// Experience stub; phase 08 builds the full timeline, achievements and education.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import { loadContent } from '@ui/lib/content';
+import { formatPeriod, getTimeline } from '@core/content/selectors';
+
+const { experience } = await loadContent();
+const roles = getTimeline(experience);
+---
+
+<BaseLayout title="Experience · code-hvs" description="Roles at Orion Racing India.">
+  <div class="container">
+    <PageIntro title="Experience" eyebrow="// timeline" />
+    <ol class="stack" role="list">
+      {roles.map((r) => (
+        <li id={r.anchor}>
+          <h2>{r.role}</h2>
+          <p>
+            {r.org} · {formatPeriod(r.period)}
+          </p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</BaseLayout>
