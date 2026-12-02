@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 02-design-system
-- **Current task:** T10
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T10 — /lab/ui playground
-- **Last verify result:** PASS (2026-12-02, T9)
-- **Last commit:** f646b6c
+- **Current task:** —
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Phase 02 exit checklist
+- **Last verify result:** PASS (2026-12-02, T10)
+- **Last commit:** 4b28d48
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -38,7 +38,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T7 — Behaviors batch 2: tilt, counter, parallax, cursorLabel, sound; tests — DONE 2a472b8
 - [x] T8 — Button, Link, Text, Heading, Icon + behaviorAttrs helper — DONE 2af7eba
 - [x] T9 — Section, Container, Card, Tag, Stat, TimelineItem, HudFrame, form fields, Toast(+queue), Tooltip, Modal — DONE f646b6c
-- [ ] T10 — /lab/ui playground + customization demo + Playwright smoke — IN PROGRESS @ 2026-12-02 23:06
+- [x] T10 — /lab/ui playground + customization demo + Playwright smoke — DONE 4b28d48
 
 <details><summary>Phase 01 board (archived)</summary>
 
@@ -86,6 +86,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:02 | phase-02 | T9 | IN PROGRESS | started | —
 2026-12-02 23:06 | phase-02 | T9 | DONE | 14 components; toast/tooltip/modal tests (66 total) | f646b6c
 2026-12-02 23:06 | phase-02 | T10 | IN PROGRESS | started | —
+2026-12-02 23:10 | phase-02 | T10 | DONE | /lab/ui; e2e 5/5; 360+1440 OK, no console errors | 4b28d48
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
