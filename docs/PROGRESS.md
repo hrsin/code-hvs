@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 03-content-layer
-- **Current task:** T6
+- **Current task:** T7
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** finish T6 (see board)
-- **Last verify result:** PASS (2026-12-02, phase-03 T5)
-- **Last commit:** 32ab244
+- **Next step (precise):** finish T7 (see board)
+- **Last verify result:** PASS (2026-12-02, phase-03 T6)
+- **Last commit:** b944cf0
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -34,8 +34,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T3 — Experience: 3 role JSON files (lead/daq/bms), verbatim bullets 4/4/3, highlights, skills — DONE 0df5ca7
 - [x] T4 — Projects: 5 Markdown files + `lab-sample.md`; TODO(owner) prompts listed — DONE 65c0963
 - [x] T5 — Skills: `skills.json` groups with `usedIn[]`; referential-integrity test — DONE 32ab244
-- [ ] T6 — Selectors (`src/core/content/selectors.ts`) + `src/ui/lib/content.ts` adapter; tests — IN PROGRESS @ 2026-12-02 23:21
-- [ ] T7 — `src/content/README.md` owner guide; dummy-project test then revert — TODO
+- [x] T6 — Selectors (`src/core/content/selectors.ts`) + `src/ui/lib/content.ts` adapter; tests — DONE b944cf0
+- [ ] T7 — `src/content/README.md` owner guide; dummy-project test then revert — IN PROGRESS @ 2026-12-02 23:23
 
 <details><summary>Phase 02 board (archived)</summary>
 
@@ -112,6 +112,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:20 | phase-03 | T5 | IN PROGRESS | started | —
 2026-12-02 23:21 | phase-03 | T5 | DONE | 5 groups; usedIn only where resume names the skill; integrity test proven on a broken ref | 32ab244
 2026-12-02 23:21 | phase-03 | T6 | IN PROGRESS | started | —
+2026-12-02 23:23 | phase-03 | T6 | DONE | selectors + adapter; 14 selector tests; adapter proven in temp page build | b944cf0
+2026-12-02 23:23 | phase-03 | T7 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
