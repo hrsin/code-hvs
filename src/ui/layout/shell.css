@@ -38,6 +38,11 @@ body {
   outline: none;
 }
 
+/* Headings receive programmatic focus after a route change (screen readers start there). */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 .skip-link {
   position: fixed;
   z-index: var(--z-loader);

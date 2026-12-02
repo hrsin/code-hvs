@@ -1,19 +1,69 @@
 ---
 /**
- * TransitionOverlay: persisted full-screen layer for the route-change wipe (phase 04 T7).
- * Placeholder until T7. Props: ...rest (passed through, e.g. the persist attribute).
+ * TransitionOverlay: persisted full-screen layer for the route-change "scanline wipe"
+ * (Brief §8.2). Driven by `@core/motion/transitions` (GSAP clip-path sweep; opacity-only under
+ * reduced motion). Hidden by default and never interactive, so it can never trap input even if a
+ * script fails. Decorative: aria-hidden.
+ * Props: ...rest (passed through, e.g. the persist attribute).
+ * Customization: `--overlay-bg`, `--overlay-line` below.
  */
+import Monogram from './Monogram.astro';
+
 const props = Astro.props;
 ---
 
-<div class="transition-overlay" data-transition-overlay aria-hidden="true" {...props}></div>
+<div class="transition-overlay" data-transition-overlay aria-hidden="true" {...props}>
+  <div class="transition-overlay__hud">
+    <Monogram class="transition-overlay__mono" />
+    <span>// routing</span>
+  </div>
+</div>
 
 <style>
   .transition-overlay {
+    --overlay-bg: var(--color-surface-1);
+    --overlay-line: var(--color-primary-soft);
     position: fixed;
     inset: 0;
     z-index: var(--z-overlay);
+    display: grid;
+    place-items: center;
     pointer-events: none;
     visibility: hidden;
+    opacity: 0;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(var(--space-1) - 1px),
+        var(--overlay-line) calc(var(--space-1) - 1px) var(--space-1)
+      ),
+      var(--overlay-bg);
+  }
+  /* Glowing leading edge of the sweep: right edge going forward, left edge going back. */
+  .transition-overlay::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 2px;
+    background: var(--color-primary);
+    box-shadow: var(--glow-primary);
+  }
+  .transition-overlay[data-reverse='true']::after {
+    inset-inline: 0 auto;
+  }
+  .transition-overlay__hud {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+  .transition-overlay :global(.transition-overlay__mono) {
+    height: var(--space-8);
+    color: var(--color-primary);
   }
 </style>
