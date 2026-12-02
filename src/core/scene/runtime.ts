@@ -9,6 +9,7 @@ import { createCameraRig } from './cameraRig';
 import { readBrowserOverride, readSignals } from './deviceSignals';
 import { createEngine, type Engine, type EngineOptions } from './engine';
 import { createInertHandle } from './inertHandle';
+import { createAssetLoader, type AssetLoader, type AssetLoaderOptions } from './loader';
 import {
   createFpsProbe,
   downgrade,
@@ -26,6 +27,7 @@ export interface RuntimeDeps {
   /** Injected in tests. */
   createRenderer?: EngineOptions['createRenderer'];
   signals?: () => DeviceSignals;
+  createLoader?: (renderer: Engine['renderer'], opts: AssetLoaderOptions) => AssetLoader;
   override?: () => QualityTier | null;
 }
 
@@ -63,7 +65,13 @@ export function mountScene(
   }
 
   let theme: SceneTheme = options.theme ?? testTheme;
-  const content = createTestScene(engine.scene, theme);
+  const loader = (deps.createLoader ?? createAssetLoader)(engine.renderer, {
+    decoderPath: options.decoderPath,
+    onProgress: (value) => events.emit('progress', { value }),
+    onError: (url, cause) =>
+      events.emit('error', { code: 'asset', message: `Failed to load ${url}`, cause }),
+  });
+  const content = createTestScene(engine.scene, theme, loader);
   engine.renderer.toneMappingExposure = theme.exposure;
   const reducedMotion = options.reducedMotion ?? false;
   const rig = createCameraRig(engine.camera, {
@@ -99,12 +107,20 @@ export function mountScene(
   });
 
   let disposed = false;
-  queueMicrotask(() => {
+  // Ready = assets settled + shaders compiled + one frame rendered with them.
+  void (async () => {
+    await loader.settled();
     if (disposed) return;
-    events.emit('progress', { value: 1 });
-    events.emit('ready', { tier });
-    if (decision.auto) probe = createFpsProbe();
-  });
+    await loader.compile(engine.scene, engine.camera);
+    if (disposed) return;
+    let frames = 0;
+    const off = engine.onFrame(() => {
+      if (++frames < 2) return; // the previous frame has now been drawn
+      off();
+      events.emit('ready', { tier });
+      if (decision.auto) probe = createFpsProbe();
+    });
+  })();
 
   return {
     setWaypoint: (name, opts) =>
@@ -141,6 +157,7 @@ export function mountScene(
       if (disposed) return;
       disposed = true;
       rig.dispose();
+      loader.dispose();
       const left = engine.dispose();
       if (left.geometries || left.textures) devWarn('scene dispose left GPU resources', left);
       events.emit('disposed', left);

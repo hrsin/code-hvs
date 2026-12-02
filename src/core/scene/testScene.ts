@@ -13,8 +13,11 @@ import {
   LineBasicMaterial,
   Mesh,
   MeshStandardMaterial,
+  SRGBColorSpace,
+  type Object3D,
   type Scene,
 } from 'three';
+import type { AssetLoader } from './loader';
 import type { SceneTheme } from './types';
 
 export interface TestBox {
@@ -59,7 +62,13 @@ const BOXES: ReadonlyArray<{
   { id: 'box-contact', label: 'Contact', route: '/contact', color: 'primary', at: [7, -12], h: 7 },
 ];
 
-export function createTestScene(scene: Scene, theme: SceneTheme): TestScene {
+/** Test assets (generated, see public/models/LICENSES.md); weights are their sizes in KB. */
+export const TEST_ASSETS = {
+  panel: { url: '/textures/test-panel.png', kb: 250 },
+  beacon: { url: '/models/test-beacon.glb', kb: 2 },
+} as const;
+
+export function createTestScene(scene: Scene, theme: SceneTheme, loader: AssetLoader): TestScene {
   const root = new Group();
   root.name = 'test-scene';
   const ambient = new AmbientLight();
@@ -77,6 +86,28 @@ export function createTestScene(scene: Scene, theme: SceneTheme): TestScene {
     return { mesh, id: b.id, label: b.label, route: b.route };
   });
   scene.add(root);
+
+  // Assets arrive asynchronously; the scene renders without them until then.
+  void loader
+    .texture(TEST_ASSETS.panel.url, TEST_ASSETS.panel.kb)
+    .then((tex) => {
+      tex.colorSpace = SRGBColorSpace;
+      for (const b of boxes) {
+        const mat = b.mesh.material as MeshStandardMaterial;
+        mat.emissiveMap = tex;
+        mat.needsUpdate = true;
+      }
+    })
+    .catch(() => {}); // reported through the loader's onError
+  let beacon: Object3D | null = null;
+  void loader
+    .gltf(TEST_ASSETS.beacon.url, TEST_ASSETS.beacon.kb)
+    .then((gltf) => {
+      beacon = gltf.scene;
+      beacon.position.set(7, 8.5, -12);
+      root.add(beacon);
+    })
+    .catch(() => {});
 
   const applyTheme = (t: SceneTheme) => {
     scene.background = new Color(t.background);
@@ -106,6 +137,7 @@ export function createTestScene(scene: Scene, theme: SceneTheme): TestScene {
     update(_dt, elapsed) {
       // A slow breathe so bloom and FPS probes have something moving to render.
       boxes.forEach((b, i) => (b.mesh.rotation.y = Math.sin(elapsed * 0.4 + i) * 0.3));
+      if (beacon) beacon.rotation.y = elapsed * 0.8;
     },
   };
 }

@@ -25,6 +25,7 @@ export function initSceneHarness(root: HTMLElement): void {
     if (handle) return;
     const { createScene } = await load();
     handle = createScene(canvas, { reducedMotion: prefersReducedMotion() });
+    handle.on('progress', (e) => write(`progress ${e.value.toFixed(3)}`));
     handle.on('ready', (e) => write(`ready tier=${e.tier}`));
     handle.on('error', (e) => write(`error ${e.code}: ${e.message}`));
     handle.on(

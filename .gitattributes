@@ -5,3 +5,5 @@
 *.avif binary
 *.glb binary
 *.woff2 binary
+*.wasm binary
+*.ktx2 binary
