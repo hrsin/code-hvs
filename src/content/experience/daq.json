@@ -1,0 +1,27 @@
+{
+  "org": "Orion Racing India",
+  "role": "Senior Data Acquisition Engineer",
+  "anchor": "daq",
+  "period": { "start": "2024-04", "end": "2025-01" },
+  "bullets": [
+    "Enabled real-time capture of 190+ sensor channels at 100% uptime across all FSA 2024 competition days by designing and deploying the vehicle's complete CAN-based DAQ architecture.",
+    "Reduced post-session data prep time by ~60% by configuring the data logger and authoring custom DBC files to auto-translate raw CAN frames into physical values.",
+    "Cut lap analysis time 3x by building automated Python data-filtering, decoding, and performance-evaluation pipelines used by the vehicle dynamics team.",
+    "Directly supported the FSA 2024 Endurance Event completion — a first for an Indian EV team — through the visualization and analysis tooling used throughout the competition."
+  ],
+  "highlights": [
+    "190+ sensor channels at 100% uptime",
+    "~60% less post-session data prep",
+    "3x faster lap analysis"
+  ],
+  "metrics": [
+    { "value": "190+", "label": "sensor channels at 100% uptime", "headline": 2 },
+    { "value": "~60%", "label": "less post-session data prep time" },
+    { "value": "3x", "label": "faster lap analysis" }
+  ],
+  "skills": [
+    "CAN Bus / DBC (Vector CANalyzer, CANdb++)",
+    "Python (Tkinter, data pipelines)",
+    "Data Analysis & Visualization"
+  ]
+}
