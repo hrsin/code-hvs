@@ -8,8 +8,8 @@
 - **Current task:** T9 — Shell hardening
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** T9 Shell hardening
-- **Last verify result:** PASS (2026-12-02, phase-04 T8)
-- **Last commit:** 14426f9
+- **Last verify result:** PASS (2026-12-03, phase-04 T9)
+- **Last commit:** e606fb0
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -37,7 +37,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T6 — Loader + `loaderController.ts` (progress source interface, 1.2–6s, skip, short repeat, no-js none, aria-busy, removed after); e2e — DONE 5898cfb
 - [x] T7 — Page transitions (before-preparation / after-swap / page-load), focus h1, aria-live, back/forward reverse, rapid-nav safe; e2e 5 routes — DONE d6ed0fb
 - [x] T8 — Custom cursor (`cursor.ts`): ring+dot lerp, states, pointer:fine + no reduced motion only, one rAF — DONE 14426f9
-- [ ] T9 — Shell hardening at 360/768/1280/1920 + 200% zoom; `docs/MOTION.md`; Lighthouse a11y ≥ 95 — IN PROGRESS @ 2026-12-02 23:59
+- [x] T9 — Shell hardening at 360/768/1280/1920 + 200% zoom; `docs/MOTION.md`; Lighthouse a11y ≥ 95 — DONE e606fb0
 
 <details><summary>Phase 03 board (archived)</summary>
 
@@ -148,6 +148,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:56 | phase-04 | T8 | IN PROGRESS | started | —
 2026-12-02 23:59 | phase-04 | T8 | DONE | cursor; one rAF proven in unit test; e2e 35/35 | 14426f9
 2026-12-02 23:59 | phase-04 | T9 | IN PROGRESS | started | —
+2026-12-03 00:11 | phase-04 | T9 | DONE | hardening; LH a11y 100 (/, /projects, /contact); e2e 46/46 | e606fb0
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
