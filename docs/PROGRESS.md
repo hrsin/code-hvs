@@ -8,8 +8,8 @@
 - **Current task:** T9
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** phase 05 T9 (see board)
-- **Last verify result:** PASS (2026-12-03, phase-05 T8)
-- **Last commit:** ffd691e
+- **Last verify result:** PASS (2026-12-03, phase-05 T9)
+- **Last commit:** 42b7b91
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -37,7 +37,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T6 — Asset loader (`loader.ts`): LoadingManager, GLTF + Meshopt/Draco, KTX2 (decoders in `public/`), weighted progress incl. `compileAsync`; feeds the boot ProgressSource — DONE 0530353
 - [x] T7 — Interaction (`interaction.ts`): registerInteractive, ≤1 raycast/frame on pointer move, `objectHover` (screen pos) + `objectClick`, cursor callback — DONE 8b8db6c
 - [x] T8 — Post-processing (`postfx.ts`) + ADR: selective bloom, vignette, grain, CA (high only), tier toggles; FPS + renderer.info logged — DONE ffd691e
-- [ ] T9 — UI adapter: `SceneCanvas.astro` canvas + fallback img, lazy import after first paint, waypoint per page-load, click→navigate, hover→HUD tooltip + cursor, context loss fallback; e2e canvas identity; bundle sizes recorded — IN PROGRESS @ 2026-12-03 01:15
+- [x] T9 — UI adapter: `SceneCanvas.astro` canvas + fallback img, lazy import after first paint, waypoint per page-load, click→navigate, hover→HUD tooltip + cursor, context loss fallback; e2e canvas identity; bundle sizes recorded — DONE 42b7b91
 
 <details><summary>Phase 04 board (archived)</summary>
 
@@ -184,6 +184,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 01:12 | phase-05 | T8 | IN PROGRESS | started | —
 2026-12-03 01:15 | phase-05 | T8 | DONE | postfx (ADR-014); GPU 60fps all tiers; SwiftShader auto-low | ffd691e
 2026-12-03 01:15 | phase-05 | T9 | IN PROGRESS | started | —
+2026-12-03 01:28 | phase-05 | T9 | DONE | adapter + fallbacks + lazy three (73.1 KB gzip initial); e2e 62/62 | 42b7b91
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
