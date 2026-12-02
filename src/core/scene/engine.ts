@@ -15,7 +15,7 @@ import {
   type WebGLRendererParameters,
 } from 'three';
 
-export type PauseReason = 'hidden' | 'manual' | 'context-lost' | 'offscreen';
+export type PauseReason = 'hidden' | 'manual' | 'context-lost' | 'offscreen' | 'tier-off';
 export type FrameCallback = (dt: number, elapsed: number) => void;
 
 /** Longest step fed to updates: after a stall (tab switch, GC) motion resumes instead of jumping. */
