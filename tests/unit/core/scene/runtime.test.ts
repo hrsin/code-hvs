@@ -1,4 +1,6 @@
+import type { AssetLoader, AssetLoaderOptions } from '@core/scene/loader';
 import type { DeviceSignals } from '@core/scene/quality';
+import { Group, Texture } from 'three';
 import { mountScene } from '@core/scene/runtime';
 import type { QualityTier, SceneOptions } from '@core/scene/types';
 import { describe, expect, it, vi } from 'vitest';
@@ -16,10 +18,34 @@ function mount(
   const fake = createFakeRenderer();
   const handle = mountScene(document.createElement('canvas'), options, {
     createRenderer: () => fake.renderer,
+    createLoader: stubLoader,
     signals: () => signals,
     override: () => override,
   });
   return { fake, handle };
+}
+
+/** Resolves every asset at once; compile reports 1. */
+function stubLoader(_r: unknown, opts: AssetLoaderOptions): AssetLoader {
+  return {
+    gltf: () => Promise.resolve({ scene: new Group() } as never),
+    texture: () => Promise.resolve(new Texture()),
+    ktx2: () => Promise.resolve(new Texture()),
+    settled: () => Promise.resolve(),
+    compile: () => {
+      opts.onProgress?.(1);
+      return Promise.resolve();
+    },
+    progress: () => 1,
+    dispose: vi.fn(),
+  };
+}
+
+/** Let the async ready chain (settled → compile) run, then draw two frames. */
+async function untilReady(fake: ReturnType<typeof createFakeRenderer>) {
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+  fake.loop()!(0);
+  fake.loop()!(16);
 }
 
 const tick = () => Promise.resolve();
@@ -32,9 +58,8 @@ describe('mountScene', () => {
     handle.on('ready', () => order.push('ready'));
     const disposed = vi.fn();
     handle.on('disposed', disposed);
-    await tick();
+    await untilReady(fake);
     expect(order).toEqual(['progress', 'ready']);
-    fake.loop()!(0);
     expect(handle.stats().geometries).toBeGreaterThan(0);
     handle.dispose();
     expect(fake.live.geometries.size).toBe(0);
@@ -85,7 +110,7 @@ describe('mountScene', () => {
     const { fake, handle } = mount();
     const onTier = vi.fn();
     handle.on('tier', onTier);
-    await tick(); // ready → probe starts
+    await untilReady(fake); // ready → probe starts
     const loop = fake.loop()!;
     for (let t = 0; t < 4000; t += 40) loop(t); // 25 fps for 4 s
     expect(onTier).toHaveBeenCalledTimes(1);
@@ -97,7 +122,7 @@ describe('mountScene', () => {
     const { fake, handle } = mount({ quality: 'high' });
     const onTier = vi.fn();
     handle.on('tier', onTier);
-    await tick();
+    await untilReady(fake);
     const loop = fake.loop()!;
     for (let t = 0; t < 4000; t += 40) loop(t);
     expect(onTier).not.toHaveBeenCalled();

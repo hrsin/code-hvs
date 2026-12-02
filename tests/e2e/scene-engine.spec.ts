@@ -53,3 +53,35 @@ test.describe('reduced motion', () => {
     expect(ms).toBeLessThan(100);
   });
 });
+
+test('progress tracks real asset loading (delayed texture) and reaches 1 before ready', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(r.url()));
+  // Throttle the big asset: hold it for 1.5 s so the bar visibly waits on it.
+  await page.route('**/textures/test-panel.png', async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await page.goto('/lab/scene');
+  const log = page.locator('[data-harness-log]');
+  await expect(log).toContainText('ready tier=', { timeout: 15_000 });
+  // The log is newest-first; reverse it into event order.
+  const lines = ((await log.textContent()) ?? '').split('\n').reverse();
+  const progress = lines
+    .map((l) => /^progress ([\d.]+)/.exec(l)?.[1])
+    .filter(Boolean)
+    .map(Number);
+  expect(progress.length).toBeGreaterThan(1);
+  expect(progress.at(-1)).toBe(1);
+  expect([...progress].sort((a, b) => a - b)).toEqual(progress);
+  // Mid-way values exist (not just 0 → 1): the GLB lands while the texture is held.
+  expect(progress.some((v) => v > 0 && v < 0.85)).toBe(true);
+  const readyAt = lines.findIndex((l) => l.startsWith('ready'));
+  const fullAt = lines.findIndex((l) => l === 'progress 1.000');
+  expect(fullAt).toBeLessThan(readyAt);
+  // Everything is self-hosted: no third-party origin was contacted.
+  const origin = new URL(page.url()).origin;
+  expect(requests.filter((u) => !u.startsWith(origin) && !u.startsWith('data:'))).toEqual([]);
+});

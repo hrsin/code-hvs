@@ -7,11 +7,20 @@ import { createNav, type NavController } from '@core/nav';
 import { createCursor } from '@core/cursor/cursor';
 import { createSmoothScroll, getSmoothScroll } from '@core/motion/lenis';
 import { runLoader, windowLoadSource } from '@core/motion/loaderController';
+import { combineProgress, createProgressChannel } from '@core/motion/progressChannel';
 import { createTransitionController } from '@core/motion/transitions';
 import { bootBehaviors } from './bootBehaviors';
 
 let booted = false;
 let nav: NavController | null = null;
+
+/**
+ * Scene loading progress for the boot sequence. The scene adapter (SceneCanvas) feeds it from
+ * the engine's `progress` events and completes it when there is no scene (tier off, no WebGL).
+ */
+export const sceneBootProgress = createProgressChannel();
+/** Share of the boot bar: document readiness vs. scene assets + shader compile. */
+const BOOT_WEIGHTS = { document: 1, scene: 4 } as const;
 
 export function bootShell(): void {
   if (booted) return;
@@ -72,6 +81,13 @@ export function bootShell(): void {
 
   const loader = document.querySelector<HTMLElement>('[data-loader]');
   if (loader) {
-    runLoader({ el: loader, source: windowLoadSource(), main: document.getElementById('main') });
+    const source = combineProgress([
+      [windowLoadSource(), BOOT_WEIGHTS.document],
+      [sceneBootProgress, BOOT_WEIGHTS.scene],
+    ]);
+    runLoader({ el: loader, source, main: document.getElementById('main') });
+    // TODO(phase-05/T9): SceneCanvas mounts the scene and feeds this channel; until then there
+    // is no scene to wait for.
+    sceneBootProgress.complete();
   }
 }
