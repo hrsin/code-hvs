@@ -10,6 +10,7 @@ import { readBrowserOverride, readSignals } from './deviceSignals';
 import { createEngine, type Engine, type EngineOptions } from './engine';
 import { createInertHandle } from './inertHandle';
 import { createInteraction } from './interaction';
+import { createPostFx, type PostFx } from './postfx';
 import { createAssetLoader, type AssetLoader, type AssetLoaderOptions } from './loader';
 import {
   createFpsProbe,
@@ -28,6 +29,8 @@ export interface RuntimeDeps {
   /** Injected in tests. */
   createRenderer?: EngineOptions['createRenderer'];
   signals?: () => DeviceSignals;
+  /** Tests skip the composer (it needs a real WebGL context). */
+  postfx?: boolean;
   createLoader?: (renderer: Engine['renderer'], opts: AssetLoaderOptions) => AssetLoader;
   override?: () => QualityTier | null;
 }
@@ -73,6 +76,8 @@ export function mountScene(
       events.emit('error', { code: 'asset', message: `Failed to load ${url}`, cause }),
   });
   const content = createTestScene(engine.scene, theme, loader);
+  const postfx: PostFx | null = deps.postfx === false ? null : createPostFx(engine);
+  postfx?.apply(TIER_CONFIG[tier as Exclude<QualityTier, 'off'>], theme);
   const interaction = createInteraction({
     camera: engine.camera,
     canvas,
@@ -104,6 +109,7 @@ export function mountScene(
     else {
       engine.resume('tier-off');
       engine.setMaxDpr(TIER_CONFIG[next].maxDpr);
+      postfx?.apply(TIER_CONFIG[next], theme);
     }
     events.emit('tier', { tier, reason });
   };
@@ -148,6 +154,7 @@ export function mountScene(
     setTheme(next) {
       theme = next;
       content.applyTheme(next);
+      if (tier !== 'off') postfx?.apply(TIER_CONFIG[tier], next);
       engine.renderer.toneMappingExposure = next.exposure;
     },
     setQuality(next) {
@@ -175,6 +182,7 @@ export function mountScene(
       disposed = true;
       rig.dispose();
       interaction.dispose();
+      postfx?.dispose();
       loader.dispose();
       const left = engine.dispose();
       if (left.geometries || left.textures) devWarn('scene dispose left GPU resources', left);

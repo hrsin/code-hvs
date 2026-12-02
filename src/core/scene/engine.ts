@@ -69,6 +69,8 @@ export function createEngine(canvas: HTMLCanvasElement, opts: EngineOptions): En
   const renderer = opts.createRenderer?.(params) ?? new WebGLRenderer(params);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
+  // Post-processing renders several times per frame; count the whole frame, not the last pass.
+  renderer.info.autoReset = false;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(50, 1, 0.1, 2000);
@@ -100,6 +102,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: EngineOptions): En
     const dt = last < 0 ? 0 : Math.min((time - last) / 1000, MAX_DELTA);
     last = time;
     elapsed += dt;
+    renderer.info.reset();
     for (const cb of frameCbs) cb(dt, elapsed);
     if (renderFn) renderFn(dt);
     else renderer.render(scene, camera);

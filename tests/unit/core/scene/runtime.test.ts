@@ -19,6 +19,7 @@ function mount(
   const handle = mountScene(document.createElement('canvas'), options, {
     createRenderer: () => fake.renderer,
     createLoader: stubLoader,
+    postfx: false,
     signals: () => signals,
     override: () => override,
   });
