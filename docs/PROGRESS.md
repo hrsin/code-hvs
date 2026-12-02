@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 01-bootstrap
-- **Current task:** T1
+- **Current task:** T2
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** On "go": `git init`, then T1 (scaffold Astro minimal + TS strict at repo root).
-- **Last verify result:** n/a
-- **Last commit:** n/a
+- **Next step (precise):** T2: create Brief §14 folders with READMEs + tsconfig path aliases.
+- **Last verify result:** n/a (verify added in T5)
+- **Last commit:** b8c893b
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -29,8 +29,8 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — Scaffold Astro + TypeScript strict (.nvmrc, engines, ADR-002) — IN PROGRESS @ 2026-12-02
-- [ ] T2 — Directory skeleton per Brief §14 (READMEs, path aliases) — TODO
+- [x] T1 — Scaffold Astro + TypeScript strict (.nvmrc, engines, ADR-002) — DONE b8c893b
+- [ ] T2 — Directory skeleton per Brief §14 (READMEs, path aliases) — IN PROGRESS @ 2026-12-02 22:32
 - [ ] T3 — ESLint flat + typescript-eslint + astro + Prettier; core import guard proven — TODO
 - [ ] T4 — Vitest (jsdom) sample test; Playwright smoke test via `test:e2e` — TODO
 - [ ] T5 — `npm run verify` + format, format:check, typecheck scripts — TODO
@@ -42,6 +42,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 <!-- One line per task or session event, newest last.
 Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED | note | <hash> -->
 2026-12-02 | phase-01 | — | IN PROGRESS | Preflight done; no git repo yet; task board seeded | —
+
+2026-12-02 22:32 | phase-01 | T1 | DONE | Astro 7.4.14 scaffolded; dev+build OK | b8c893b
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
