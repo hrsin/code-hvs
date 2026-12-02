@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /** Start collecting layout-shift entries (including ones flagged as input-driven). */
 async function watchShifts(page: Page) {

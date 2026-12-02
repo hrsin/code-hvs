@@ -6,16 +6,17 @@
  * Props
  * - draw?: 'hover' | 'in' | 'none'   (default 'none'; 'hover' redraws when an ancestor
  *                                     `a`/`button` is hovered or focused, 'in' draws once on mount)
- * - class?, style?
+ * - class?, style?, ...rest (e.g. data-* hooks)
  * Customization: `--mono-stroke` (width), `--mono-dur` (draw time), `color` (stroke colour).
  */
 interface Props {
   draw?: 'hover' | 'in' | 'none';
   class?: string;
   style?: string;
+  [attr: string]: unknown;
 }
 
-const { draw = 'none', class: className, style } = Astro.props;
+const { draw = 'none', class: className, style, ...rest } = Astro.props;
 const paths = [
   'M2 4V20M2 12H11M11 4V20', // H
   'M15 4L20.5 20L26 4', // V
@@ -31,6 +32,7 @@ const paths = [
   fill="none"
   aria-hidden="true"
   focusable="false"
+  {...rest}
 >
   {paths.map((d, i) => <path d={d} pathLength="1" style={`--i: ${i}`} />)}
 </svg>

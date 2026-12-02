@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('footer links are correct; external ones are safe and marked', async ({ page }) => {
   await page.goto('/');
