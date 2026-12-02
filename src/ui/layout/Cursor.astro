@@ -1,9 +1,102 @@
 ---
 /**
- * Cursor: persisted mount point for the custom cursor (phase 04 T8). Placeholder until T8.
+ * Cursor: persisted custom cursor (Brief §8.4), a lagging ring + exact dot, driven by
+ * `@core/cursor/cursor` (booted by `@ui/lib/shell`). Only shown while `<html>` has `has-cursor`
+ * (fine pointer, no reduced motion); otherwise nothing here renders and the system cursor stays.
+ * Decorative: aria-hidden, pointer-events none.
  * Props: ...rest (passed through, e.g. the persist attribute).
+ * Customization: `--cursor-size`, `--cursor-grow`, `--cursor-color` below.
  */
 const props = Astro.props;
 ---
 
-<div class="cursor" data-cursor aria-hidden="true" {...props}></div>
+<div class="cursor" data-cursor-root data-state="default" aria-hidden="true" {...props}>
+  <div class="cursor__ring" data-cursor-ring>
+    <span class="cursor__shape"><span class="cursor__label" data-cursor-label></span></span>
+  </div>
+  <div class="cursor__dot" data-cursor-dot></div>
+</div>
+
+<style>
+  .cursor {
+    --cursor-size: var(--space-8);
+    --cursor-grow: 1.75;
+    --cursor-color: var(--color-primary);
+    display: none;
+  }
+  :global(html.has-cursor) .cursor {
+    display: block;
+  }
+  /* The system cursor is hidden only while the custom one runs; text fields keep theirs. */
+  :global(html.has-cursor),
+  :global(html.has-cursor *) {
+    cursor: none;
+  }
+  :global(html.has-cursor :is(input, textarea, select, [contenteditable])) {
+    cursor: auto;
+  }
+  .cursor__ring,
+  .cursor__dot {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: var(--z-cursor);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .cursor__shape {
+    position: absolute;
+    left: calc(var(--cursor-size) / -2);
+    top: calc(var(--cursor-size) / -2);
+    display: grid;
+    place-items: center;
+    width: var(--cursor-size);
+    height: var(--cursor-size);
+    border: 1px solid var(--cursor-color);
+    border-radius: var(--radius-pill);
+    transition:
+      scale var(--dur-base) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out),
+      border-radius var(--dur-base) var(--ease-out),
+      rotate var(--dur-base) var(--ease-out);
+  }
+  .cursor__dot::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--space-1) / -2);
+    top: calc(var(--space-1) / -2);
+    width: var(--space-1);
+    height: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--cursor-color);
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  .cursor__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-on-primary);
+    scale: calc(1 / var(--cursor-grow) / 1.2);
+  }
+  .cursor[data-state='link'] .cursor__shape {
+    scale: var(--cursor-grow);
+    background: var(--color-primary-soft);
+  }
+  .cursor[data-state='label'] .cursor__shape {
+    scale: calc(var(--cursor-grow) * 1.2);
+    background: var(--cursor-color);
+  }
+  .cursor[data-state='target'] .cursor__shape {
+    border-radius: var(--radius-none);
+    rotate: 45deg;
+    scale: 0.8;
+  }
+  .cursor[data-state='hidden'] .cursor__shape,
+  .cursor[data-state='hidden'] .cursor__dot::before,
+  .cursor[data-visible='false'] .cursor__shape,
+  .cursor[data-visible='false'] .cursor__dot::before {
+    opacity: 0;
+  }
+</style>
