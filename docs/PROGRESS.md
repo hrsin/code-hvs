@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 04-shell-loader-transitions
-- **Current task:** T9 — Shell hardening
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T9 Shell hardening
+- **Current task:** — (phase 04 complete)
+- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Next: prompts/05-3d-engine.md (recommend Opus for 05–06; paste in a fresh session)
 - **Last verify result:** PASS (2026-12-03, phase-04 T9)
-- **Last commit:** e606fb0
+- **Last commit:** 7d6d00d
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -17,7 +17,7 @@
 | 01 | Bootstrap & tooling | ✅ | phase-01-complete |
 | 02 | Design system (tokens, components, behaviors) | ✅ | phase-02-complete |
 | 03 | Content layer (resume → structured data) | ✅ | phase-03-complete |
-| 04 | App shell, loader, page transitions | 🟨 | |
+| 04 | App shell, loader, page transitions | ✅ | phase-04-complete |
 | 05 | 3D engine foundation | ⬜ | |
 | 06 | 3D scene content & interactivity | ⬜ | |
 | 07 | Landing page sections | ⬜ | |
@@ -131,7 +131,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:24 | phase-03 | T7 | DONE | owner README; dummy project via README appeared in selectors, then reverted | 94c0a08
 2026-12-02 23:26 | phase-03 | EXIT | DONE | exit checklist all ✅; tagged phase-03-complete | (this commit)
 2026-12-02 23:30 | phase-04 | — | PREFLIGHT | tag phase-03-complete present; tree clean; verify PASS (109); board seeded | —
-2026-12-02 23:35 | phase-04 | T1 | IN PROGRESS | owner said go | —
+2026-12-02 23:30 | phase-04 | T1 | IN PROGRESS | owner said go | —
 2026-12-02 23:30 | phase-04 | T1 | DONE | shell + persisted layers; e2e nav identity + landmarks; 7/7 e2e | c4aa31e
 2026-12-02 23:30 | phase-04 | T2 | IN PROGRESS | started | —
 2026-12-02 23:32 | phase-04 | T2 | DONE | 8 routes + 5 project pages; e2e 15/15 | 4636106
@@ -148,7 +148,9 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:56 | phase-04 | T8 | IN PROGRESS | started | —
 2026-12-02 23:59 | phase-04 | T8 | DONE | cursor; one rAF proven in unit test; e2e 35/35 | 14426f9
 2026-12-02 23:59 | phase-04 | T9 | IN PROGRESS | started | —
-2026-12-03 00:11 | phase-04 | T9 | DONE | hardening; LH a11y 100 (/, /projects, /contact); e2e 46/46 | e606fb0
+2026-12-03 00:11 | phase-04 | T9 | DONE | hardening; LH a11y 100 (/, /projects, /contact) | e606fb0
+2026-12-03 00:14 | phase-04 | T9 | FIX | full e2e run refused a spec importing a spec; ROUTES → tests/e2e/routes.ts; prettier; e2e 46/46 | 7d6d00d
+2026-12-03 00:16 | phase-04 | EXIT | DONE | CLS spec added (0.0008); exit checklist all ✅; tagged phase-04-complete | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -222,9 +224,36 @@ Notes: `/lab/ui` is public until phase 09 (robots.txt + sitemap already exclude 
 
 Notes: the Web/Design skill group comes from Brief §2 (not the resume), so its `usedIn` lists are empty. Project body prose that is not a resume fact is a `TODO(owner):` line; phase 08 should decide how TODO lines render (hide them in production).
 
+### Phase 04 exit report (2026-12-03): PHASE 04 COMPLETE
+| Criterion | | Evidence |
+|---|---|---|
+| T1 BaseLayout: no-js→js, SEO, skip link, landmarks, ClientRouter, behaviors, persisted layers | ✅ | c4aa31e. `shell.spec`: a property set on the live `#site-header` survives a client navigation (same DOM node). Canonical, OG and Twitter tags; `noindex` prop. |
+| T2 Route stubs, all build, e2e 200 + h1 | ✅ | 4636106. `smoke.spec`: 7 routes (one project slug) give 200 and exactly one visible h1; unknown path gives 404 "Signal lost"; /lab is noindex. 13 pages built. |
+| T3 Nav (desktop + mobile), keyboard-only, no CLS on menu open (measured) | ✅ | dd4a3a2. `nav.spec`: Tab → Enter navigates and `aria-current` follows (prefix match on /projects/x); hides on scroll down, shows on scroll up, glass > 40px; menu opens by keyboard, Tab trapped, Esc restores focus, `main` inert, layout-shift total **0**, h1 box and `clientWidth` unchanged. |
+| T4 Footer, external links safe + ↗ | ✅ | e959319. `footer.spec`: GitHub/LinkedIn have `target=_blank`, `rel="noopener noreferrer"`, ↗ and the screen-reader hint; mailto and resume (200) are present; the sound toggle persists across navigation; back to top works; the motion indicator reads "reduced" under reduced motion. |
+| T5 Presets (promise + kill, reduced variants) + Lenis; unit tests with GSAP mocked | ✅ | 848339b. `presets`, `loaderSequence`, `lenis` and `easing` tests (26) mock GSAP/Lenis and cover both motion branches, kill-safety, ticker sync, scroll-lock pause and reduced-motion teardown. ADR-012. |
+| T6 Loader: 1.2–6s, skip, short repeat, no-JS none, aria-busy, removed, h1 underneath | ✅ | 5898cfb. `loader.spec`: gone within 6s (≥ 1.2s), h1 visible; Skip; repeat visit `data-loader-state=short` < 1.2s; never shown on client navigation; reduced motion: shutters never transform (fade only); JS disabled: never visible. 7 controller unit tests. |
+| T7 Transitions: leave/wipe, focus h1, announce, reverse on back, rapid navigation safe | ✅ | d6ed0fb. `transitions.spec`: 5 rapid clicks end with the overlay hidden, main opacity 1, no inline motion styles, no console errors; h1 focused; `.astro-route-announcer` (aria-live) has the title; `data-reverse=true` on back and scroll restored to 150px; reduced motion settles. |
+| T8 Cursor: states, pointer:fine + no reduced motion only, one rAF, disable restores system cursor | ✅ | 14426f9. Unit: never more than one pending frame, the loop sleeps when settled, link/hidden/label/target states, turning on reduced motion removes `has-cursor` and every listener. `cursor.spec`: grows over links; under reduced motion `body` cursor is `auto`. |
+| T9 360/768/1280/1920 + 200% zoom, MOTION.md, Lighthouse a11y ≥ 95 | ✅ | e606fb0 + 7d6d00d. `responsive.spec` (5 sizes × 7 routes): no horizontal overflow, h1 clear of the nav, focus order skip → nav → main with a visible ring. Fixed: long Tags overflowed /skills at 360px. `docs/MOTION.md`. **Lighthouse 13.6.0: accessibility 100, best practices 100, SEO 100** on `/`, `/projects`, `/contact`. |
+| `npm run verify` passes; e2e passes | ✅ | 163 unit tests, astro check 0/0/0, eslint clean, build OK; Playwright **47/47** (incl. `cls.spec`); `prettier --check .` clean. |
+| Rapid-navigation test passes | ✅ | `transitions.spec` (above) + controller unit tests: a repeat leave reuses the motion, a stale enter never resets a newer leave, the watchdog undoes a cancelled navigation. |
+| Reduced motion end to end | ✅ | Loader fades only; transitions are opacity-only and settle; Lenis and the custom cursor are off; the nav, menu and indicator are instant (0ms tokens); the footer indicator says "reduced". |
+| No CLS from loader, menu or transitions | ✅ | `cls.spec`: layout-shift total **0.0008** from first paint across the loader and 3 navigations (budget 0.05); menu open = 0. |
+| Tagged `phase-04-complete` | ✅ | Tag on the commit that adds this report. |
+
+Notes:
+- **Lighthouse here:** this machine's sandbox cannot spawn the full `chrome.exe`, so Lighthouse ran with `CHROME_PATH` set to Playwright's `chrome-headless-shell.exe` (`npx lighthouse@13.6.0`; not a project dependency). Phase 10 should re-run it in CI or a normal browser.
+- **Astro 7 runs one dev/preview server per project:** stop any `astro preview` before `npm run test:e2e`, or Playwright's webServer fails to start.
+- New behaviors: `soundToggle` and `scrollTo` (14 total). Lenis `anchors` is off (ADR-012).
+- Raw `z-index: -1` on the mobile menu panel stays inside the nav's own stacking context (same local-layer exception as the phase 02 pseudo-layers).
+
 ## Backlog (ideas parked for later; do not do them now)
 - Interactive mini-game / "stay longer" feature (explicitly deferred by owner).
 - Phase 08: project pages must not show `TODO(owner):` lines in production (strip or hide them).
+- Phase 05: replace `windowLoadSource()` in `src/ui/lib/shell.ts` with the scene loader's ProgressSource; mount the canvas into `#scene-canvas` (persisted); fly the camera to the route waypoint on `astro:before-preparation` (Brief §8.2).
+- Phase 07: scramble the hero text in on `hvs:loader-done` (Brief §8.1 "hero text scrambles in").
+- Phase 10: find the 0.0008 CLS source (likely the font swap); re-run Lighthouse with full Chrome.
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).
 
 ## Questions for owner
