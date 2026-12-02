@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 01-bootstrap
-- **Current task:** T7
+- **Current task:** T8
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T7: .env.example, .gitignore .env* rule, public/robots.txt disallow /lab.
-- **Last verify result:** PASS (2026-12-02, T6)
-- **Last commit:** f87e15d
+- **Next step (precise):** T8: copy docs/source/resume.pdf to public/resume.pdf; write root README.md.
+- **Last verify result:** PASS (2026-12-02, T7)
+- **Last commit:** 5e4c5b0
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -35,8 +35,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T4 — Vitest (jsdom) sample test; Playwright smoke test via `test:e2e` — DONE 46d78b2
 - [x] T5 — `npm run verify` + format, format:check, typecheck scripts — DONE a41eee5
 - [x] T6 — Core deps (three, gsap, lenis, zod, fonts, vercel, sitemap) + astro.config — DONE f87e15d
-- [ ] T7 — `.env.example`, `.gitignore` for `.env*`, robots.txt disallowing /lab — IN PROGRESS @ 2026-12-02 22:40
-- [ ] T8 — Copy resume to public/, root README.md — TODO
+- [x] T7 — `.env.example`, `.gitignore` for `.env*`, robots.txt disallowing /lab — DONE 5e4c5b0
+- [ ] T8 — Copy resume to public/, root README.md — IN PROGRESS @ 2026-12-02 22:40
 
 ## Session log
 <!-- One line per task or session event, newest last.
@@ -48,6 +48,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:38 | phase-01 | T4 | DONE | Vitest 4/4 pass; Playwright smoke pass | 46d78b2
 2026-12-02 22:39 | phase-01 | T5 | DONE | verify passes (check/lint/test/build) | a41eee5
 2026-12-02 22:40 | phase-01 | T6 | DONE | core deps + astro.config (static+vercel+sitemap) | f87e15d
+2026-12-02 22:40 | phase-01 | T7 | DONE | .env.example + ignore proven; robots.txt | 5e4c5b0
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
