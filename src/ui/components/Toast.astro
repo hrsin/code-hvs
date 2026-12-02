@@ -1,0 +1,123 @@
+---
+/**
+ * Toast region: render once per page (layout). Messages are added from code with
+ * `showToast(message, { tone, timeout })` from `@core/ui/toast`; this component is the polite
+ * aria-live region they appear in (danger toasts use role="alert").
+ *
+ * Props
+ * - placement?: 'bottom-end' | 'bottom-center' | 'top-end'   (default 'bottom-end')
+ * - class?, style?, ...rest
+ *
+ * Customization levels
+ * 1. Global: the --toast-* tokens in this file.
+ * 2. Variant: `placement`; per-message `tone` (info | success | danger | amber).
+ * 3. Instance: `style="--toast-width: 28rem"`, `class`.
+ */
+interface Props {
+  placement?: 'bottom-end' | 'bottom-center' | 'top-end';
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const { placement = 'bottom-end', class: className, ...rest } = Astro.props;
+---
+
+<section
+  class:list={['toasts', className]}
+  data-toast-region
+  data-placement={placement}
+  aria-label="Notifications"
+  aria-live="polite"
+  aria-relevant="additions"
+  {...rest}
+>
+  <ol role="list"></ol>
+</section>
+
+<style>
+  .toasts {
+    --toast-width: 24rem;
+    --toast-gap: var(--space-3);
+    position: fixed;
+    z-index: var(--z-toast);
+    inset-inline-end: var(--space-gutter);
+    inset-block-end: var(--space-gutter);
+    width: min(var(--toast-width), calc(100vw - 2 * var(--space-gutter)));
+    pointer-events: none;
+  }
+  .toasts[data-placement='bottom-center'] {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  .toasts[data-placement='top-end'] {
+    inset-block: var(--space-gutter) auto;
+  }
+  .toasts > ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--toast-gap);
+    margin: 0;
+    padding: 0;
+  }
+  .toasts :global(.toast) {
+    --toast-c: var(--color-primary);
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    color: var(--color-text);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border-strong);
+    border-inline-start: 3px solid var(--toast-c);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    animation: toast-in var(--dur-base) var(--ease-out);
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      translate var(--dur-base) var(--ease-out);
+  }
+  .toasts :global(.toast[data-tone='success']) {
+    --toast-c: var(--color-success);
+  }
+  .toasts :global(.toast[data-tone='danger']) {
+    --toast-c: var(--color-danger);
+  }
+  .toasts :global(.toast[data-tone='amber']) {
+    --toast-c: var(--color-amber);
+  }
+  .toasts :global(.toast[data-leaving]) {
+    opacity: 0;
+    translate: var(--space-6) 0;
+  }
+  .toasts :global(.toast__msg) {
+    flex: 1;
+    font-size: var(--text-sm);
+  }
+  .toasts :global(.toast__close) {
+    display: grid;
+    place-items: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    margin: calc(var(--space-1) * -1) 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .toasts :global(.toast__close svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .toasts :global(.toast__close:hover) {
+    color: var(--color-text);
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-4);
+    }
+  }
+</style>

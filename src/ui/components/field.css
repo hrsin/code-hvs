@@ -1,0 +1,116 @@
+/*
+ * Form field styles shared by FormField, Input, Textarea and Select.
+ * Control borders use --color-text-faint (≥3:1 on every surface, WCAG 1.4.11), not --color-border.
+ */
+.field {
+  --field-bg: var(--color-surface-1);
+  --field-fg: var(--color-text);
+  --field-border: var(--color-text-faint);
+  --field-border-hover: var(--color-text-muted);
+  --field-border-focus: var(--color-primary);
+  --field-radius: var(--radius-md);
+  --field-pad-y: var(--space-3);
+  --field-pad-x: var(--space-4);
+  --field-dur: var(--dur-fast);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field[data-invalid] {
+  --field-border: var(--color-danger);
+  --field-border-hover: var(--color-danger);
+  --field-border-focus: var(--color-danger);
+}
+
+.field__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text);
+}
+
+.field__req {
+  margin-inline-start: var(--space-1);
+  color: var(--color-accent);
+}
+
+.field__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+
+.field__control {
+  width: 100%;
+  min-height: calc(var(--space-10) + var(--space-1));
+  padding: var(--field-pad-y) var(--field-pad-x);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--field-fg);
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  transition:
+    border-color var(--field-dur) var(--ease-out),
+    box-shadow var(--field-dur) var(--ease-out),
+    background-color var(--field-dur) var(--ease-out);
+}
+
+.field__control::placeholder {
+  color: var(--color-text-muted);
+}
+
+.field__control:hover,
+.field__control.is-hover {
+  border-color: var(--field-border-hover);
+}
+
+.field__control:focus-visible,
+.field__control.is-focus {
+  outline: 2px solid var(--field-border-focus);
+  outline-offset: 2px;
+  border-color: var(--field-border-focus);
+  box-shadow: var(--glow-primary);
+}
+
+.field[data-invalid] .field__control:focus-visible {
+  box-shadow: var(--glow-danger);
+}
+
+.field__control:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+textarea.field__control {
+  resize: vertical;
+}
+
+select.field__control {
+  appearance: none;
+  padding-inline-end: calc(var(--field-pad-x) * 2.5);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-primary) 50%),
+    linear-gradient(135deg, var(--color-primary) 50%, transparent 50%);
+  background-position:
+    calc(100% - var(--field-pad-x) - var(--space-2)) 55%,
+    calc(100% - var(--field-pad-x) - var(--space-1)) 55%;
+  background-size: var(--space-1) var(--space-1);
+  background-repeat: no-repeat;
+}
+
+select.field__control option {
+  background: var(--color-surface-1);
+  color: var(--color-text);
+}

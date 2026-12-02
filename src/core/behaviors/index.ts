@@ -3,6 +3,7 @@ import * as counter from './counter';
 import * as cursorLabel from './cursorLabel';
 import * as glitch from './glitch';
 import * as magnetic from './magnetic';
+import * as modal from './modal';
 import * as parallax from './parallax';
 import { registerBehavior } from './registry';
 import * as reveal from './reveal';
@@ -10,6 +11,7 @@ import * as ripple from './ripple';
 import * as scramble from './scramble';
 import * as sound from './sound';
 import * as tilt from './tilt';
+import * as tooltip from './tooltip';
 import type { Behavior } from './types';
 
 export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
@@ -23,6 +25,8 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   parallax,
   cursorLabel,
   sound,
+  tooltip,
+  modal,
 ];
 
 export type BehaviorName =
@@ -35,7 +39,9 @@ export type BehaviorName =
   | 'counter'
   | 'parallax'
   | 'cursorLabel'
-  | 'sound';
+  | 'sound'
+  | 'tooltip'
+  | 'modal';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));

@@ -1,0 +1,107 @@
+---
+/**
+ * Tooltip: short supplementary text for a focusable trigger (the `tooltip` behavior wires
+ * aria-describedby, hover/focus show and Escape dismiss; WCAG 1.4.13). Never put essential
+ * information only in a tooltip.
+ *
+ * Props
+ * - text: string
+ * - placement?: 'top' | 'bottom'   (default 'top')
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ * Slot: default (the trigger; its first focusable element, or one marked data-tooltip-trigger).
+ *
+ * Customization levels
+ * 1. Global: the --tip-* tokens in this file.
+ * 2. Variant: `placement`.
+ * 3. Instance: `style="--tip-bg: var(--color-accent)"`, `class`, `behaviors`.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+
+interface Props extends BehaviorProps {
+  text: string;
+  placement?: 'top' | 'bottom';
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const { text, placement = 'top', behaviors, behaviorOpts, class: className, ...rest } = Astro.props;
+---
+
+<span
+  class:list={['tip', className]}
+  data-placement={placement}
+  {...behaviorAttrs(behaviors, behaviorOpts, ['tooltip'])}
+  {...rest}
+>
+  <slot />
+  <span class="tip__bubble" role="tooltip">
+    {text}
+  </span>
+</span>
+
+<style>
+  .tip {
+    --tip-bg: var(--color-surface-2);
+    --tip-fg: var(--color-text);
+    --tip-border: var(--color-primary);
+    --tip-gap: var(--space-2);
+    position: relative;
+    display: inline-flex;
+  }
+  .tip__bubble {
+    position: absolute;
+    z-index: var(--z-tooltip);
+    left: 50%;
+    bottom: 100%;
+    translate: -50% calc(var(--tip-gap) * -1 + var(--space-1));
+    width: max-content;
+    max-width: min(20rem, 80vw);
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+    white-space: normal;
+    color: var(--tip-fg);
+    background: var(--tip-bg);
+    border: 1px solid var(--tip-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--glow-primary);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      translate var(--dur-fast) var(--ease-out),
+      visibility 0s linear var(--dur-fast);
+  }
+  /* Bridge the gap so moving the pointer onto the bubble keeps it open (WCAG 1.4.13 hoverable). */
+  .tip__bubble::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--tip-gap);
+  }
+  .tip[data-placement='bottom'] .tip__bubble {
+    bottom: auto;
+    top: 100%;
+    translate: -50% calc(var(--tip-gap) - var(--space-1));
+  }
+  .tip[data-placement='bottom'] .tip__bubble::before {
+    top: auto;
+    bottom: 100%;
+  }
+  .tip[data-open] .tip__bubble,
+  .tip.is-open .tip__bubble {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    translate: -50% calc(var(--tip-gap) * -1);
+    transition-delay: 0s;
+  }
+  .tip[data-placement='bottom'][data-open] .tip__bubble,
+  .tip[data-placement='bottom'].is-open .tip__bubble {
+    translate: -50% var(--tip-gap);
+  }
+</style>

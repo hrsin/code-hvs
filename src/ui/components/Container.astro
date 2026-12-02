@@ -1,0 +1,59 @@
+---
+/**
+ * Container: centred, gutter-padded content column.
+ *
+ * Props
+ * - as?: HTML tag (default 'div')
+ * - width?: 'default' | 'prose' | 'full'   (75rem, 68ch, 100%)
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ *
+ * Customization levels
+ * 1. Global: `--size-container` / `--space-gutter` tokens.
+ * 2. Variant: `width`.
+ * 3. Instance: `style="--container-max: 60rem"`, `class`, `behaviors`.
+ */
+import type { HTMLTag } from 'astro/types';
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+
+interface Props extends BehaviorProps {
+  as?: HTMLTag;
+  width?: 'default' | 'prose' | 'full';
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  as: Tag = 'div',
+  width = 'default',
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<Tag
+  class:list={['ctr', className]}
+  data-width={width}
+  {...behaviorAttrs(behaviors, behaviorOpts)}
+  {...rest}
+>
+  <slot />
+</Tag>
+
+<style>
+  .ctr {
+    --container-max: var(--size-container);
+    width: 100%;
+    max-width: calc(var(--container-max) + 2 * var(--space-gutter));
+    margin-inline: auto;
+    padding-inline: var(--space-gutter);
+  }
+  .ctr[data-width='prose'] {
+    --container-max: var(--size-prose);
+  }
+  .ctr[data-width='full'] {
+    --container-max: 100%;
+  }
+</style>

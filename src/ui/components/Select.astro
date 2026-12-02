@@ -1,0 +1,84 @@
+---
+/**
+ * Select: labelled native <select> (wraps FormField). Native for full keyboard and screen-reader
+ * support on every platform; restyled with tokens.
+ *
+ * Props
+ * - label: string, name: string, id?: string (defaults to name)
+ * - options: { value: string; label: string; disabled?: boolean }[]
+ * - value?: string, placeholder?: string (first, empty, disabled option)
+ * - hint?, error?, required?, disabled?, fieldClass?
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest   (applied to the <select>)
+ *
+ * Customization levels
+ * 1. Global: `field.css` --field-* tokens.
+ * 2. Variant: error state.
+ * 3. Instance: `style`, `class`, `behaviors`.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+import { describedBy } from '@ui/lib/field';
+import FormField from './FormField.astro';
+
+interface Option {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+interface Props extends BehaviorProps {
+  label: string;
+  name: string;
+  id?: string;
+  options: Option[];
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  fieldClass?: string;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  label,
+  name,
+  id = name,
+  options,
+  value,
+  placeholder,
+  hint,
+  error,
+  required,
+  fieldClass,
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<FormField id={id} label={label} hint={hint} error={error} required={required} class={fieldClass}>
+  <select
+    class:list={['field__control', className]}
+    id={id}
+    name={name}
+    required={required}
+    aria-invalid={error ? 'true' : undefined}
+    aria-describedby={describedBy(id, hint, error)}
+    {...behaviorAttrs(behaviors, behaviorOpts)}
+    {...rest}
+  >
+    {placeholder && (
+      <option value="" disabled selected={!value}>
+        {placeholder}
+      </option>
+    )}
+    {options.map((o) => (
+      <option value={o.value} disabled={o.disabled} selected={o.value === value}>
+        {o.label}
+      </option>
+    ))}
+  </select>
+</FormField>
