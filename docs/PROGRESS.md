@@ -4,10 +4,10 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 03-content-layer
-- **Current task:** — (phase 03 complete)
-- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Next: prompts/04-shell-loader-transitions.md (paste in a fresh session)
+- **Current phase:** 04-shell-loader-transitions
+- **Current task:** T1 — BaseLayout
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** T1 BaseLayout (extend src/ui/layout/BaseLayout.astro)
 - **Last verify result:** PASS (2026-12-02, phase-03 T7)
 - **Last commit:** 94c0a08
 
@@ -17,7 +17,7 @@
 | 01 | Bootstrap & tooling | ✅ | phase-01-complete |
 | 02 | Design system (tokens, components, behaviors) | ✅ | phase-02-complete |
 | 03 | Content layer (resume → structured data) | ✅ | phase-03-complete |
-| 04 | App shell, loader, page transitions | ⬜ | |
+| 04 | App shell, loader, page transitions | 🟨 | |
 | 05 | 3D engine foundation | ⬜ | |
 | 06 | 3D scene content & interactivity | ⬜ | |
 | 07 | Landing page sections | ⬜ | |
@@ -29,6 +29,18 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — BaseLayout: no-js→js, SEO props, skip link, landmarks, ClientRouter, behavior init/destroy, persisted SceneCanvas/Nav/Cursor/TransitionOverlay/toasts; e2e nav node identity — IN PROGRESS @ 2026-12-02 23:35
+- [ ] T2 — Route stubs (index, projects, projects/[slug], experience, skills, contact, 404, lab/index) with h1 + content; e2e 200 + h1 — TODO
+- [ ] T3 — Nav: HVS stroke monogram, nav.json links, sliding active indicator, hud Contact, resume icon; mobile menu (morph, stagger, focus trap, Esc, scroll lock); hide-on-scroll + glass; keyboard + no CLS — TODO
+- [ ] T4 — Footer: socials, resume, credit, reduced-motion indicator, sound toggle, magnetic back-to-top; rel + ↗ on external — TODO
+- [ ] T5 — Motion presets (`src/core/motion/presets.ts`) + `lenis.ts`; unit tests with GSAP mocked — TODO
+- [ ] T6 — Loader + `loaderController.ts` (progress source interface, 1.2–6s, skip, short repeat, no-js none, aria-busy, removed after); e2e — TODO
+- [ ] T7 — Page transitions (before-preparation / after-swap / page-load), focus h1, aria-live, back/forward reverse, rapid-nav safe; e2e 5 routes — TODO
+- [ ] T8 — Custom cursor (`cursor.ts`): ring+dot lerp, states, pointer:fine + no reduced motion only, one rAF — TODO
+- [ ] T9 — Shell hardening at 360/768/1280/1920 + 200% zoom; `docs/MOTION.md`; Lighthouse a11y ≥ 95 — TODO
+
+<details><summary>Phase 03 board (archived)</summary>
+
 - [x] T1 — Schemas: core zod types (`src/core/content/types.ts`) re-used by `src/content.config.ts` (ADR-010); valid/invalid tests — DONE ebc7ace
 - [x] T2 — Site data: profile, socials, achievements, education, nav, flags — DONE c398299
 - [x] T3 — Experience: 3 role JSON files (lead/daq/bms), verbatim bullets 4/4/3, highlights, skills — DONE 0df5ca7
@@ -36,6 +48,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T5 — Skills: `skills.json` groups with `usedIn[]`; referential-integrity test — DONE 32ab244
 - [x] T6 — Selectors (`src/core/content/selectors.ts`) + `src/ui/lib/content.ts` adapter; tests — DONE b944cf0
 - [x] T7 — `src/content/README.md` owner guide; dummy-project test then revert — DONE 94c0a08
+
+</details>
 
 <details><summary>Phase 02 board (archived)</summary>
 
@@ -116,6 +130,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:23 | phase-03 | T7 | IN PROGRESS | started | —
 2026-12-02 23:24 | phase-03 | T7 | DONE | owner README; dummy project via README appeared in selectors, then reverted | 94c0a08
 2026-12-02 23:26 | phase-03 | EXIT | DONE | exit checklist all ✅; tagged phase-03-complete | (this commit)
+2026-12-02 23:30 | phase-04 | — | PREFLIGHT | tag phase-03-complete present; tree clean; verify PASS (109); board seeded | —
+2026-12-02 23:35 | phase-04 | T1 | IN PROGRESS | owner said go | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
