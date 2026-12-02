@@ -5,16 +5,16 @@
 
 ## Current state
 - **Current phase:** 01-bootstrap
-- **Current task:** T8
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 01 exit checklist.
+- **Current task:** — (phase 01 complete)
+- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** paste prompts/02-design-system.md in a fresh session
 - **Last verify result:** PASS (2026-12-02, T8)
 - **Last commit:** c4115ed
 
 ## Phase overview
 | # | Phase | Status | Tag |
 |---|-------|--------|-----|
-| 01 | Bootstrap & tooling | ⬜ | |
+| 01 | Bootstrap & tooling | ✅ | phase-01-complete |
 | 02 | Design system (tokens, components, behaviors) | ⬜ | |
 | 03 | Content layer (resume → structured data) | ⬜ | |
 | 04 | App shell, loader, page transitions | ⬜ | |
@@ -50,9 +50,28 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:40 | phase-01 | T6 | DONE | core deps + astro.config (static+vercel+sitemap) | f87e15d
 2026-12-02 22:40 | phase-01 | T7 | DONE | .env.example + ignore proven; robots.txt | 5e4c5b0
 2026-12-02 22:41 | phase-01 | T8 | DONE | resume copied; README written | c4115ed
+2026-12-02 22:42 | phase-01 | EXIT | DONE | exit checklist all ✅; tagged phase-01-complete | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
+
+### Phase 01 exit report (2026-12-02): PHASE 01 COMPLETE
+| Criterion | | Evidence |
+|---|---|---|
+| T1 Astro + TS strict; dev serves, build succeeds | ✅ | b8c893b. Astro 7.4.14, `astro/tsconfigs/strict`, `.nvmrc` 26, `engines` >=22.23.4 (ADR-002). Dev server rendered `/` in the preview pane; build OK. |
+| T2 §14 tree + aliases resolve | ✅ | 0e1fead. Every §14 folder has a README (`.gitkeep` in `public/*`, `_README.md` in pages). A build importing `@core/utils/math` rendered `clamp(5,0,1)=1`. |
+| T3 lint passes; guard proven | ✅ | 6abd843 (+ proof cf1c4f5). The fixture produced 7/7 `no-restricted-imports` errors (astro/config, astro:content, react, vue, svelte, @ui/*, ../ui/*); clean lint exits 0 once it was removed. |
+| T4 `npm run test` passes; e2e runnable | ✅ | 46d78b2. Vitest 4/4 (jsdom); `npm run test:e2e` 1/1 (200 + h1, chromium on the preview build). |
+| T5 `npm run verify` passes | ✅ | a41eee5. Exit 0: astro check 0/0/0, eslint clean, vitest 4/4, build complete. |
+| T6 deps + config; ADR | ✅ | f87e15d. three, gsap, lenis, zod, fonts, @astrojs/vercel, @astrojs/sitemap; static + Vercel adapter + sitemap (filters /lab); ADR-006. |
+| T7 env + ignore + robots | ✅ | 5e4c5b0. `git check-ignore -v .env.local` gives `.gitignore:17:.env*`; `.env.example` is tracked; robots.txt disallows /lab. |
+| T8 resume + README | ✅ | c4115ed. `public/resume.pdf` is byte-identical (cmp) and served at /resume.pdf; README renders. |
+| `npm run verify` passes (final) | ✅ | Re-run at exit: exit 0. |
+| DECISIONS updated (versions + deps) | ✅ | ADR-002 to ADR-006. |
+| No secrets committed | ✅ | `git grep -i "re_"` hits only CORE_FORBIDDEN, FUTURE_AI and the checklist text; strict `re_[A-Za-z0-9]{16,}` finds nothing. |
+| Tagged `phase-01-complete` | ✅ | Tag on the commit that adds this report. |
+
+Notes: `npm audit` reports build-time-only advisories via @astrojs/vercel (ADR-006, backlog). Prettier skips owner docs (ADR-003).
 
 ## Backlog (ideas parked for later; do not do them now)
 - Interactive mini-game / "stay longer" feature (explicitly deferred by owner).
