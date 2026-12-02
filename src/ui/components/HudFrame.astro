@@ -1,0 +1,154 @@
+---
+/**
+ * HudFrame: chamfered sci-fi panel with corner ticks (Brief §4/§6). The chamfer is a clip-path on
+ * a background layer only, so content, focus rings and glows inside are never clipped.
+ *
+ * Props
+ * - as?: HTML tag (default 'div')
+ * - label?: string     (mono caption on the top edge, e.g. "SYS.STATUS")
+ * - tone?: 'primary' | 'accent' | 'amber'   (default 'primary')
+ * - pad?: 'sm' | 'md' | 'lg'                (default 'md')
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ * Slot: default.
+ *
+ * Customization levels
+ * 1. Global: the --hud-* tokens in this file.
+ * 2. Variant: `tone`, `pad`.
+ * 3. Instance: `style="--hud-chamfer: var(--space-6)"`, `class`, `behaviors={['tilt']}`.
+ */
+import type { HTMLTag } from 'astro/types';
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+
+interface Props extends BehaviorProps {
+  as?: HTMLTag;
+  label?: string;
+  tone?: 'primary' | 'accent' | 'amber';
+  pad?: 'sm' | 'md' | 'lg';
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  as: Tag = 'div',
+  label,
+  tone = 'primary',
+  pad = 'md',
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<Tag
+  class:list={['hud', className]}
+  data-tone={tone}
+  data-pad={pad}
+  {...behaviorAttrs(behaviors, behaviorOpts)}
+  {...rest}
+>
+  <span class="hud__ticks" aria-hidden="true">
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+  </span>
+  {label && <span class="hud__label">{label}</span>}
+  <slot />
+</Tag>
+
+<style>
+  .hud {
+    --hud-c: var(--color-primary);
+    --hud-border: color-mix(in oklab, var(--hud-c) 45%, transparent);
+    --hud-bg: color-mix(in oklab, var(--color-surface-1) 85%, transparent);
+    --hud-chamfer: var(--radius-chamfer);
+    --hud-pad: var(--space-6);
+    --hud-tick: var(--space-3);
+
+    position: relative;
+    isolation: isolate;
+    padding: var(--hud-pad);
+  }
+  .hud[data-tone='accent'] {
+    --hud-c: var(--color-accent);
+  }
+  .hud[data-tone='amber'] {
+    --hud-c: var(--color-amber);
+  }
+  .hud[data-pad='sm'] {
+    --hud-pad: var(--space-4);
+  }
+  .hud[data-pad='lg'] {
+    --hud-pad: var(--space-10);
+  }
+  .hud::before,
+  .hud::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    clip-path: polygon(
+      var(--hud-chamfer) 0,
+      100% 0,
+      100% calc(100% - var(--hud-chamfer)),
+      calc(100% - var(--hud-chamfer)) 100%,
+      0 100%,
+      0 var(--hud-chamfer)
+    );
+  }
+  .hud::before {
+    inset: 0;
+    background: var(--hud-border);
+  }
+  .hud::after {
+    inset: 1px;
+    background: var(--hud-bg);
+    box-shadow: inset 0 0 var(--space-6) color-mix(in oklab, var(--hud-c) 12%, transparent);
+  }
+  .hud__ticks > i {
+    position: absolute;
+    width: var(--hud-tick);
+    height: var(--hud-tick);
+    border: 0 solid var(--hud-c);
+  }
+  .hud__ticks > i:nth-child(1) {
+    top: calc(var(--space-1) * -1);
+    right: calc(var(--space-1) * -1);
+    border-top-width: 2px;
+    border-right-width: 2px;
+  }
+  .hud__ticks > i:nth-child(2) {
+    bottom: calc(var(--space-1) * -1);
+    left: calc(var(--space-1) * -1);
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+  }
+  .hud__ticks > i:nth-child(3) {
+    top: calc(var(--hud-chamfer) * 0.3 - var(--space-1));
+    left: calc(var(--hud-chamfer) * 0.3 - var(--space-1));
+    width: var(--space-1);
+    height: var(--space-1);
+    background: var(--hud-c);
+  }
+  .hud__ticks > i:nth-child(4) {
+    bottom: calc(var(--hud-chamfer) * 0.3 - var(--space-1));
+    right: calc(var(--hud-chamfer) * 0.3 - var(--space-1));
+    width: var(--space-1);
+    height: var(--space-1);
+    background: var(--hud-c);
+  }
+  .hud__label {
+    position: absolute;
+    top: 0;
+    left: calc(var(--hud-chamfer) + var(--space-3));
+    translate: 0 -50%;
+    padding-inline: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--hud-c);
+    background: var(--color-bg);
+  }
+</style>

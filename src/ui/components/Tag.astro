@@ -1,0 +1,123 @@
+---
+/**
+ * Tag (chip): a small label for stacks, categories and statuses. Becomes a link with `href`.
+ *
+ * Props
+ * - tone?: 'default' | 'primary' | 'accent' | 'amber' | 'success'   (default 'default')
+ * - variant?: 'soft' | 'outline' | 'solid'   (default 'soft')
+ * - size?: 'sm' | 'md'
+ * - href?: string
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ * Slots: default, `icon`.
+ *
+ * Customization levels
+ * 1. Global: the --tag-* tokens in this file.
+ * 2. Variant: `tone`, `variant`, `size`.
+ * 3. Instance: `style="--tag-fg: var(--color-amber)"`, `class`, `behaviors`.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+
+interface Props extends BehaviorProps {
+  tone?: 'default' | 'primary' | 'accent' | 'amber' | 'success';
+  variant?: 'soft' | 'outline' | 'solid';
+  size?: 'sm' | 'md';
+  href?: string;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  tone = 'default',
+  variant = 'soft',
+  size = 'md',
+  href,
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+  class:list={['tag', className]}
+  data-tone={tone}
+  data-variant={variant}
+  data-size={size}
+  href={href}
+  {...behaviorAttrs(behaviors, behaviorOpts)}
+  {...rest}
+>
+  <slot name="icon" />
+  <slot />
+</Tag>
+
+<style>
+  .tag {
+    --tag-c: var(--color-text-muted);
+    --tag-on: var(--color-bg);
+    --tag-fg: var(--tag-c);
+    --tag-bg: var(--color-surface-2);
+    --tag-border: var(--color-border);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    line-height: var(--leading-snug);
+    color: var(--tag-fg);
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .tag[data-size='sm'] {
+    padding: 0 var(--space-2);
+  }
+  .tag[data-tone='primary'] {
+    --tag-c: var(--color-primary);
+    --tag-on: var(--color-on-primary);
+  }
+  .tag[data-tone='accent'] {
+    --tag-c: var(--color-accent);
+    --tag-on: var(--color-on-accent);
+  }
+  .tag[data-tone='amber'] {
+    --tag-c: var(--color-amber);
+  }
+  .tag[data-tone='success'] {
+    --tag-c: var(--color-success);
+    --tag-on: var(--color-on-success);
+  }
+  .tag:not([data-tone='default']) {
+    --tag-bg: color-mix(in oklab, var(--tag-c) 12%, transparent);
+    --tag-border: color-mix(in oklab, var(--tag-c) 40%, transparent);
+  }
+  .tag[data-variant='outline'] {
+    --tag-bg: transparent;
+    --tag-border: var(--tag-c);
+  }
+  .tag[data-variant='solid'] {
+    --tag-bg: var(--tag-c);
+    --tag-fg: var(--tag-on);
+    --tag-border: var(--tag-c);
+  }
+  a.tag:is(:hover, .is-hover) {
+    --tag-border: var(--tag-c);
+    box-shadow: var(--glow-primary);
+  }
+  a.tag:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>

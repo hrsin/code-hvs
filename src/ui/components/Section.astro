@@ -1,0 +1,99 @@
+---
+/**
+ * Section: a landmark page section with optional eyebrow + title, fluid vertical padding and the
+ * `reveal` behavior by default (pass `behaviors={['-reveal']}` to turn it off).
+ *
+ * Props
+ * - id?: string           (anchor; also seeds the heading id for aria-labelledby)
+ * - eyebrow?: string      (small mono label above the title)
+ * - title?: string
+ * - titleLevel?: 2 | 3    (default 2)
+ * - width?: Container width ('default' | 'prose' | 'full')
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ * Slots: default (content), `actions` (right of the title).
+ *
+ * Customization levels
+ * 1. Global: `--space-section` token or `--section-*` vars below.
+ * 2. Variant: `width`, `titleLevel`.
+ * 3. Instance: `style="--section-pad: var(--space-12)"`, `class`, `behaviors`.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+import Container from './Container.astro';
+import Heading from './Heading.astro';
+import Text from './Text.astro';
+
+interface Props extends BehaviorProps {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  titleLevel?: 2 | 3;
+  width?: 'default' | 'prose' | 'full';
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  id,
+  eyebrow,
+  title,
+  titleLevel = 2,
+  width = 'default',
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+const headingId = title
+  ? `${id ?? title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-title`
+  : undefined;
+---
+
+<section
+  id={id}
+  class:list={['section', className]}
+  aria-labelledby={headingId}
+  {...behaviorAttrs(behaviors, behaviorOpts, ['reveal'])}
+  {...rest}
+>
+  <Container width={width}>
+    {(eyebrow || title || Astro.slots.has('actions')) && (
+      <header class="section__head">
+        <div>
+          {eyebrow && (
+            <Text variant="label" tone="primary" class="section__eyebrow">
+              {eyebrow}
+            </Text>
+          )}
+          {title && (
+            <Heading level={titleLevel} id={headingId}>
+              {title}
+            </Heading>
+          )}
+        </div>
+        <slot name="actions" />
+      </header>
+    )}
+    <slot />
+  </Container>
+</section>
+
+<style>
+  .section {
+    --section-pad: var(--space-section);
+    --section-head-gap: var(--space-8);
+    padding-block: var(--section-pad);
+  }
+  .section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-block-end: var(--section-head-gap);
+  }
+  .section__eyebrow {
+    display: block;
+    margin-block-end: var(--space-2);
+  }
+</style>

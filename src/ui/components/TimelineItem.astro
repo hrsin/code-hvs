@@ -1,0 +1,115 @@
+---
+/**
+ * TimelineItem: one entry of an experience/education timeline. Renders an <li>; wrap items in
+ * `<ol class="timeline" role="list">` (any <ol>/<ul> works; the rail is drawn per item).
+ *
+ * Props
+ * - period: string     (e.g. "2022 – 2024")
+ * - title: string      (role)
+ * - org?: string       (organisation)
+ * - current?: boolean  (pulsing node, "Now" semantics stay in `period`)
+ * - titleLevel?: 3 | 4 (default 3)
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest   (default behavior: reveal)
+ * Slot: default (details).
+ *
+ * Customization levels
+ * 1. Global: the --tl-* tokens in this file.
+ * 2. Variant: `current`.
+ * 3. Instance: `style="--tl-node: var(--color-accent)"`, `class`, `behaviors`.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+import Heading from './Heading.astro';
+import Text from './Text.astro';
+
+interface Props extends BehaviorProps {
+  period: string;
+  title: string;
+  org?: string;
+  current?: boolean;
+  titleLevel?: 3 | 4;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  period,
+  title,
+  org,
+  current = false,
+  titleLevel = 3,
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<li
+  class:list={['tl', className]}
+  data-current={current ? '' : undefined}
+  {...behaviorAttrs(behaviors, behaviorOpts, ['reveal'])}
+  {...rest}
+>
+  <span class="tl__node" aria-hidden="true"></span>
+  <Text variant="label" tone="primary" class="tl__period">
+    {period}
+  </Text>
+  <Heading level={titleLevel} variant="h4">
+    {title}
+  </Heading>
+  {org && <Text tone="muted">{org}</Text>}
+  <div class="tl__body">
+    <slot />
+  </div>
+</li>
+
+<style>
+  .tl {
+    --tl-rail: var(--color-border-strong);
+    --tl-node: var(--color-primary);
+    --tl-indent: var(--space-8);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-inline-start: var(--tl-indent);
+    padding-block-end: var(--space-8);
+    list-style: none;
+  }
+  .tl::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--space-2) 0;
+    inset-inline-start: calc(var(--space-2) - 0.5px);
+    width: 1px;
+    background: var(--tl-rail);
+  }
+  .tl:last-child::before {
+    background: linear-gradient(var(--tl-rail), transparent);
+  }
+  .tl__node {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: var(--space-1);
+    width: var(--space-4);
+    height: var(--space-4);
+    border: 2px solid var(--tl-node);
+    background: var(--color-bg);
+    rotate: 45deg;
+  }
+  .tl[data-current] .tl__node {
+    background: var(--tl-node);
+    box-shadow: var(--glow-primary);
+    animation: tl-pulse calc(var(--dur-cinematic) * 2) var(--ease-in-out) infinite alternate;
+  }
+  @keyframes tl-pulse {
+    to {
+      box-shadow: var(--glow-primary-tight);
+    }
+  }
+  .tl__body {
+    margin-block-start: var(--space-2);
+    color: var(--color-text-muted);
+  }
+</style>

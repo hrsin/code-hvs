@@ -1,0 +1,72 @@
+---
+/**
+ * FormField: label + control slot + hint + error, wired by id. Input/Textarea/Select render it
+ * for you; use it directly only for custom controls (give the control `id={id}` and
+ * `aria-describedby={describedBy(id, hint, error)}` from `@ui/lib/field`).
+ *
+ * Props
+ * - id: string, label: string
+ * - hint?: string, error?: string   (error also sets the invalid styling)
+ * - required?: boolean              (adds a visual marker; the control carries `required`)
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
+ * Slot: default (the control).
+ *
+ * Customization levels
+ * 1. Global: the --field-* tokens in `field.css`.
+ * 2. Variant: error state.
+ * 3. Instance: `style="--field-border: …"`, `class`, `behaviors`.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+import { errorId, hintId } from '@ui/lib/field';
+import Icon from './Icon.astro';
+import './field.css';
+
+interface Props extends BehaviorProps {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  id,
+  label,
+  hint,
+  error,
+  required,
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<div
+  class:list={['field', className]}
+  data-invalid={error ? '' : undefined}
+  {...behaviorAttrs(behaviors, behaviorOpts)}
+  {...rest}
+>
+  <label class="field__label" for={id}>
+    {label}
+    {required && (
+      <span class="field__req" aria-hidden="true">
+        *
+      </span>
+    )}
+  </label>
+  <slot />
+  {hint && (
+    <p class="field__hint" id={hintId(id)}>
+      {hint}
+    </p>
+  )}
+  <p class="field__error" id={errorId(id)} hidden={!error}>
+    <Icon name="x" size="sm" />
+    {error}
+  </p>
+</div>

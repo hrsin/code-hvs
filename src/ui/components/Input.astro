@@ -1,0 +1,64 @@
+---
+/**
+ * Input: labelled text input (wraps FormField). Hint and error are linked via aria-describedby;
+ * `error` sets aria-invalid.
+ *
+ * Props
+ * - label: string, name: string, id?: string (defaults to name)
+ * - type?: 'text' | 'email' | 'url' | 'tel' | 'search' | 'password' | 'number' (default 'text')
+ * - hint?, error?, required?, disabled?, placeholder?, value?, autocomplete?
+ * - fieldClass?: string (class on the wrapper)
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest   (applied to the <input>)
+ *
+ * Customization levels
+ * 1. Global: `field.css` --field-* tokens.
+ * 2. Variant: `type`, error state.
+ * 3. Instance: `style="--field-border: …"` on the input, `class`, `behaviors`.
+ */
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+import { describedBy } from '@ui/lib/field';
+import FormField from './FormField.astro';
+
+interface Props extends BehaviorProps {
+  label: string;
+  name: string;
+  id?: string;
+  type?: 'text' | 'email' | 'url' | 'tel' | 'search' | 'password' | 'number';
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  fieldClass?: string;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  label,
+  name,
+  id = name,
+  type = 'text',
+  hint,
+  error,
+  required,
+  fieldClass,
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<FormField id={id} label={label} hint={hint} error={error} required={required} class={fieldClass}>
+  <input
+    class:list={['field__control', className]}
+    id={id}
+    name={name}
+    type={type}
+    required={required}
+    aria-invalid={error ? 'true' : undefined}
+    aria-describedby={describedBy(id, hint, error)}
+    {...behaviorAttrs(behaviors, behaviorOpts)}
+    {...rest}
+  />
+</FormField>
