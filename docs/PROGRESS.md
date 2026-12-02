@@ -5,18 +5,18 @@
 
 ## Current state
 - **Current phase:** 03-content-layer
-- **Current task:** T7
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** finish T7 (see board)
-- **Last verify result:** PASS (2026-12-02, phase-03 T6)
-- **Last commit:** b944cf0
+- **Current task:** — (phase 03 complete)
+- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Next: prompts/04-shell-loader-transitions.md (paste in a fresh session)
+- **Last verify result:** PASS (2026-12-02, phase-03 T7)
+- **Last commit:** 94c0a08
 
 ## Phase overview
 | # | Phase | Status | Tag |
 |---|-------|--------|-----|
 | 01 | Bootstrap & tooling | ✅ | phase-01-complete |
 | 02 | Design system (tokens, components, behaviors) | ✅ | phase-02-complete |
-| 03 | Content layer (resume → structured data) | 🟡 | |
+| 03 | Content layer (resume → structured data) | ✅ | phase-03-complete |
 | 04 | App shell, loader, page transitions | ⬜ | |
 | 05 | 3D engine foundation | ⬜ | |
 | 06 | 3D scene content & interactivity | ⬜ | |
@@ -35,7 +35,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T4 — Projects: 5 Markdown files + `lab-sample.md`; TODO(owner) prompts listed — DONE 65c0963
 - [x] T5 — Skills: `skills.json` groups with `usedIn[]`; referential-integrity test — DONE 32ab244
 - [x] T6 — Selectors (`src/core/content/selectors.ts`) + `src/ui/lib/content.ts` adapter; tests — DONE b944cf0
-- [ ] T7 — `src/content/README.md` owner guide; dummy-project test then revert — IN PROGRESS @ 2026-12-02 23:23
+- [x] T7 — `src/content/README.md` owner guide; dummy-project test then revert — DONE 94c0a08
 
 <details><summary>Phase 02 board (archived)</summary>
 
@@ -114,6 +114,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:21 | phase-03 | T6 | IN PROGRESS | started | —
 2026-12-02 23:23 | phase-03 | T6 | DONE | selectors + adapter; 14 selector tests; adapter proven in temp page build | b944cf0
 2026-12-02 23:23 | phase-03 | T7 | IN PROGRESS | started | —
+2026-12-02 23:24 | phase-03 | T7 | DONE | owner README; dummy project via README appeared in selectors, then reverted | 94c0a08
+2026-12-02 23:26 | phase-03 | EXIT | DONE | exit checklist all ✅; tagged phase-03-complete | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -158,8 +160,38 @@ Notes: `npm audit` reports build-time-only advisories via @astrojs/vercel (ADR-0
 
 Notes: `/lab/ui` is public until phase 09 (robots.txt + sitemap already exclude /lab; page has `noindex`). BaseLayout now renders IconSprite + Toast region and boots behaviors; phase 04 extends it.
 
+### Phase 03 exit report (2026-12-02): PHASE 03 COMPLETE
+| Criterion | | Evidence |
+|---|---|---|
+| T1 schemas in core, re-used by collections; valid + invalid tests | ✅ | ebc7ace. `src/core/content/{types,siteTypes,primitives}.ts`; `src/content.config.ts` (Astro 7 rejects `src/content/config.ts`, ADR-010). `astro check` 0/0/0; `astro sync` validates the collections. |
+| T2 site data matches resume | ✅ | c398299. `tests/unit/content/site.test.ts` pins name, location, email (`_verify: true`), phone (`showPhone: false`), domain, socials, education, nav; flags all false except `labTeaser`. |
+| T3 three roles, bullets 4 / 4 / 3, highlights, skills | ✅ | 0df5ca7. Test asserts counts, periods, and that every metric figure appears in a bullet. |
+| T4 five projects + lab sample, all validate, TODOs listed | ✅ | 65c0963. Five sections each; `featured: true`, `sceneProp` set; `lab-sample.md` (`visibility: lab`). TODOs in "Questions for owner". |
+| T5 skills `usedIn`, integrity test | ✅ | 32ab244. 5 groups; refs resolve to public slugs/anchors; role↔skill links agree both ways; test proven to fail on a broken ref (`orion-site`). |
+| T6 selectors + adapter, unit-tested incl. visibility | ✅ | b944cf0. 14 selector tests; adapter built in a throwaway page: featured order, timeline, hero stats `20x,190+,Best Firmware`, rendered headings; `lab-sample` excluded. |
+| T7 owner README; dummy project shows in `getPublicProjects` | ✅ | 94c0a08. Dummy added per README appeared in public/featured/category selectors, then removed. |
+| `npm run verify` passes | ✅ | 109 unit tests, astro check 0/0/0, eslint clean, build OK. |
+| Referential-integrity test passes | ✅ | `tests/unit/content/integrity.test.ts` (6 checks). |
+| Questions for owner updated | ✅ | Email, resume wording, per-project TODOs, GitHub repos. |
+| Tagged `phase-03-complete` | ✅ | Tag on the commit that adds this report. |
+
+**Traceability spot-check (10 items, resume → file):**
+1. Lead, Mar 2025 – Sept 2026 → `experience/lead.json` period `2025-03`–`2026-09`.
+2. 20x processing / 8x inter-node transfer → `lead.json` bullet 3 + `projects/six-layer-ecu.md` metrics.
+3. 190+ sensor channels at 100% uptime, FSA 2024 → `experience/daq.json` bullet 1, headline metric 2.
+4. ~60% less post-session data prep, custom DBC files → `daq.json` bullet 2.
+5. Lap analysis 3x faster → `daq.json` bullet 3 + `projects/lap-analysis-toolchain.md`.
+6. 40% fewer cell faults, 25% longer run time → `experience/bms.json` bullet 1.
+7. Python/Tkinter GUI, 2.5x faster debugging → `bms.json` bullet 3.
+8. Verse: React/Electron, PostgreSQL, Google Gemini → `projects/verse-job-tracker.md` stack + Approach.
+9. CGPA 8.98 / 10 (through Semester 6), Honors in DS & ML → `site/education.json`.
+10. Best Firmware Award, Formula Bharat 2026, 40+ national EV teams → `site/achievements.json`.
+
+Notes: the Web/Design skill group comes from Brief §2 (not the resume), so its `usedIn` lists are empty. Project body prose that is not a resume fact is a `TODO(owner):` line; phase 08 should decide how TODO lines render (hide them in production).
+
 ## Backlog (ideas parked for later; do not do them now)
 - Interactive mini-game / "stay longer" feature (explicitly deferred by owner).
+- Phase 08: project pages must not show `TODO(owner):` lines in production (strip or hide them).
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).
 
 ## Questions for owner
