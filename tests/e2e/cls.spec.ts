@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test';
+
+test.use({ viewport: { width: 1280, height: 800 } });
+
+/** Layout shifts are recorded from the first paint (init script), across loader and navigations. */
+test('no layout shift from the loader or from page transitions', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cls: number };
+    w.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) w.__cls += (e as unknown as { value: number }).value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  const cls = () => page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+
+  await page.goto('/'); // full first visit: loader runs
+  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 7000 });
+  expect(await cls()).toBeLessThan(0.01);
+
+  // Client-side navigations keep the same document, so the observer keeps counting.
+  for (const label of ['Projects', 'Experience', 'Skills']) {
+    await page.locator('.nav__list a', { hasText: label }).click();
+    await expect(page.locator('h1')).toHaveText(label);
+    await expect(page.locator('[data-transition-overlay]')).toBeHidden();
+  }
+  const total = await cls();
+  console.log(`CLS across loader + 3 navigations: ${total.toFixed(4)}`);
+  expect(total).toBeLessThan(0.01);
+});
