@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 02-design-system
-- **Current task:** T6
+- **Current task:** T7
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T6 — behaviors batch 1
-- **Last verify result:** PASS (2026-12-02, T5)
-- **Last commit:** 64948b2
+- **Next step (precise):** T7 — behaviors batch 2
+- **Last verify result:** PASS (2026-12-02, T6)
+- **Last commit:** 14631a7
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -34,8 +34,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T3 — Contrast checker script + Vitest; AA table — DONE 6e70cec
 - [x] T4 — reset/global/utilities CSS; @fontsource weights; display preload; type sample page — DONE 47d7c83
 - [x] T5 — Behavior runtime (types, registry, init/destroy) + reducedMotion; tests — DONE 64948b2
-- [ ] T6 — Behaviors batch 1: magnetic, ripple, reveal, scramble, glitch; tests — IN PROGRESS @ 2026-12-02 22:52
-- [ ] T7 — Behaviors batch 2: tilt, counter, parallax, cursorLabel, sound; tests — TODO
+- [x] T6 — Behaviors batch 1: magnetic, ripple, reveal, scramble, glitch; tests — DONE 14631a7
+- [ ] T7 — Behaviors batch 2: tilt, counter, parallax, cursorLabel, sound; tests — IN PROGRESS @ 2026-12-02 22:55
 - [ ] T8 — Button, Link, Text, Heading, Icon + behaviorAttrs helper — TODO
 - [ ] T9 — Section, Container, Card, Tag, Stat, TimelineItem, HudFrame, form fields, Toast(+queue), Tooltip, Modal — TODO
 - [ ] T10 — /lab/ui playground + customization demo + Playwright smoke — TODO
@@ -78,6 +78,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:50 | phase-02 | T5 | IN PROGRESS | started | —
 2026-12-02 22:52 | phase-02 | T5 | DONE | runtime + reducedMotion; 9 tests; core lint guard clean | 64948b2
 2026-12-02 22:52 | phase-02 | T6 | IN PROGRESS | started | —
+2026-12-02 22:55 | phase-02 | T6 | DONE | 5 behaviors; 11 tests incl. listener-leak + ≤3 flashes/s | 14631a7
+2026-12-02 22:55 | phase-02 | T7 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
