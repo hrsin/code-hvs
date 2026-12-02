@@ -1,0 +1,16 @@
+{
+  "$description": "Radius. Brief §5. `chamfer` is the corner cut used by the HUD variant's clip-path.",
+  "primitive": {
+    "step": { "0": "0", "4": "4px", "8": "8px", "12": "12px", "16": "16px", "full": "9999px" }
+  },
+  "semantic": {
+    "radius": {
+      "none": "{radius.step.0}",
+      "sm": "{radius.step.4}",
+      "md": "{radius.step.8}",
+      "lg": "{radius.step.16}",
+      "pill": "{radius.step.full}",
+      "chamfer": "{radius.step.12}"
+    }
+  }
+}

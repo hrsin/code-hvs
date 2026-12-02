@@ -53,3 +53,16 @@
 **Why:** These are the libraries ADR-001 already chose. Self-hosted fonts avoid a render-blocking cross-origin request (LCP budget, Brief §15) and a privacy leak.
 **Alternatives considered:** Google Fonts CDN (extra connection, privacy); `@fontsource-variable/jetbrains-mono` (smaller if many weights are needed: revisit in phase 02 when typography tokens fix the weights); `@astrojs/node` (not our host).
 **Consequences / porting notes:** `npm audit` reports high-severity advisories in `path-to-regexp` and `tar`, both pulled in only by `@astrojs/vercel`'s build-time tooling (`@vercel/routing-utils`, file tracing). They don't ship to the browser. The only offered "fix" downgrades the adapter to v8, so it was not applied. Re-audit in phase 11 (deploy). `astro preview` works with this adapter, so Playwright still tests the production build. Fonts, three, gsap, lenis and zod are framework-neutral and port unchanged.
+
+### ADR-007: Two-level design tokens and values the brief left open (2026-12-02, phase-02)
+**Decision:** Seven token files in `src/design/tokens/` (color, typography, spacing, radius, motion, z, shadow), each `{ primitive, semantic }`. `primitive` holds raw values and is **never emitted** as CSS; `semantic` is `{ group: { key: value } }` and emits `--<group>-<key>`. Semantic values are literals or `{file.path}` references into any file's primitives, validated by zod in `scripts/tokens.schema.ts` (shape, kebab-case names, references resolve, no duplicate CSS var across files).
+Values the brief does not pin, chosen here:
+- **Type scale:** fluid `clamp()` from 16px × 1.2 at 360px to 18px × 1.25 at 1440px (Utopia-style); `xs`/`sm` floored at 12/14px for legibility. Weights 400/500/600/700, leading display 1.1 / snug 1.3 / body 1.5, tracking tight/normal/wide/wider.
+- **Spacing in rem** (`--space-1` = 0.25rem = 4px at default size) so spacing follows the user's font-size setting; plus `--space-section`, `--space-gutter` (fluid) and `--size-container` (75rem), `--size-prose` (68ch).
+- **Radius:** `--radius-none`, `--radius-pill` (9999px), `--radius-chamfer` (12px corner cut for HUD clip-paths).
+- **Extra colour roles:** `--color-on-accent` and `--color-on-danger` (dark text: white on magenta/rose fails AA), `--color-primary-soft` (HUD inner tint), `--color-scrim` (modal backdrop).
+- **Extra z layers:** `--z-toast` 600 and `--z-tooltip` 700 (above overlay/modal, below loader).
+- **Shadows:** `--glow-primary-tight` (pressed state), `--glow-danger`, elevation `--shadow-sm|md|lg`. Ease `--ease-linear` added.
+**Why:** Primitive/semantic separation lets a palette tweak happen in one place while components only ever see roles. Not emitting primitives stops components from hard-wiring a raw shade.
+**Alternatives considered:** Style Dictionary / Tokens Studio format (a dependency and a heavier format for ~100 tokens); flat single-level JSON (no palette/role separation).
+**Consequences / porting notes:** Token JSON and the generated CSS/TS are framework-neutral; a port reuses them unchanged.

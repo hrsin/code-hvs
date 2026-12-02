@@ -1,0 +1,48 @@
+{
+  "$description": "Spacing. Brief §5: 4px base (space-1 = 4px to space-24 = 96px), in rem so it scales with the user font size. Plus fluid section padding and layout sizes.",
+  "primitive": {
+    "step": {
+      "0": "0",
+      "1": "0.25rem",
+      "2": "0.5rem",
+      "3": "0.75rem",
+      "4": "1rem",
+      "5": "1.25rem",
+      "6": "1.5rem",
+      "8": "2rem",
+      "10": "2.5rem",
+      "12": "3rem",
+      "16": "4rem",
+      "20": "5rem",
+      "24": "6rem"
+    },
+    "fluid": {
+      "section": "clamp(4rem, 2.6667rem + 5.9259vw, 8rem)",
+      "gutter": "clamp(1rem, 0.6667rem + 1.4815vw, 2rem)"
+    },
+    "size": { "container": "75rem", "prose": "68ch" }
+  },
+  "semantic": {
+    "space": {
+      "0": "{spacing.step.0}",
+      "1": "{spacing.step.1}",
+      "2": "{spacing.step.2}",
+      "3": "{spacing.step.3}",
+      "4": "{spacing.step.4}",
+      "5": "{spacing.step.5}",
+      "6": "{spacing.step.6}",
+      "8": "{spacing.step.8}",
+      "10": "{spacing.step.10}",
+      "12": "{spacing.step.12}",
+      "16": "{spacing.step.16}",
+      "20": "{spacing.step.20}",
+      "24": "{spacing.step.24}",
+      "section": "{spacing.fluid.section}",
+      "gutter": "{spacing.fluid.gutter}"
+    },
+    "size": {
+      "container": "{spacing.size.container}",
+      "prose": "{spacing.size.prose}"
+    }
+  }
+}

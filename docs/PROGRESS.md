@@ -5,8 +5,8 @@
 
 ## Current state
 - **Current phase:** 02-design-system
-- **Current task:** — (awaiting "go")
-- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Current task:** T1
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** T1 — token JSON files + zod schema
 - **Last verify result:** PASS (2026-12-02, phase-02 preflight)
 - **Last commit:** c4115ed
@@ -29,7 +29,7 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — Token JSON files (primitive/semantic) + zod schema — TODO
+- [ ] T1 — Token JSON files (primitive/semantic) + zod schema — IN PROGRESS @ 2026-12-02 22:45
 - [ ] T2 — Token build script → tokens.css + tokens.ts; predev/prebuild; unit test — TODO
 - [ ] T3 — Contrast checker script + Vitest; AA table — TODO
 - [ ] T4 — reset/global/utilities CSS; @fontsource weights; display preload; type sample page — TODO
@@ -67,6 +67,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:41 | phase-01 | T8 | DONE | resume copied; README written | c4115ed
 2026-12-02 22:42 | phase-01 | EXIT | DONE | exit checklist all ✅; tagged phase-01-complete | (this commit)
 2026-12-02 22:44 | phase-02 | — | PREFLIGHT | tag phase-01-complete present; tree clean; verify PASS; board seeded | —
+2026-12-02 22:45 | phase-02 | T1 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

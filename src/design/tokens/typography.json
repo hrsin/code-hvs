@@ -1,0 +1,61 @@
+{
+  "$description": "Typography. Brief §5. Fluid scale: 16px x 1.2 at 360px to 18px x 1.25 at 1440px (xs and sm floored for legibility).",
+  "primitive": {
+    "family": {
+      "chakra": "'Chakra Petch', ui-sans-serif, system-ui, sans-serif",
+      "inter": "'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
+      "jetbrains": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "scale": {
+      "-2": "clamp(0.75rem, 0.7333rem + 0.0741vw, 0.8rem)",
+      "-1": "clamp(0.875rem, 0.8583rem + 0.0741vw, 0.925rem)",
+      "0": "clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem)",
+      "1": "clamp(1.2rem, 1.1312rem + 0.3056vw, 1.4063rem)",
+      "2": "clamp(1.44rem, 1.3341rem + 0.4708vw, 1.7578rem)",
+      "3": "clamp(1.728rem, 1.5716rem + 0.6952vw, 2.1973rem)",
+      "4": "clamp(2.0736rem, 1.8493rem + 0.997vw, 2.7466rem)",
+      "5": "clamp(2.4883rem, 2.1734rem + 1.3999vw, 3.4332rem)",
+      "6": "clamp(2.986rem, 2.5508rem + 1.9341vw, 4.2915rem)",
+      "7": "clamp(3.5832rem, 2.9894rem + 2.6389vw, 5.3644rem)"
+    },
+    "weight": { "400": 400, "500": 500, "600": 600, "700": 700 },
+    "leading": { "display": 1.1, "snug": 1.3, "body": 1.5 },
+    "tracking": { "tight": "-0.01em", "normal": "0", "wide": "0.08em", "wider": "0.16em" }
+  },
+  "semantic": {
+    "font": {
+      "display": "{typography.family.chakra}",
+      "body": "{typography.family.inter}",
+      "mono": "{typography.family.jetbrains}"
+    },
+    "text": {
+      "xs": "{typography.scale.-2}",
+      "sm": "{typography.scale.-1}",
+      "base": "{typography.scale.0}",
+      "lg": "{typography.scale.1}",
+      "xl": "{typography.scale.2}",
+      "2xl": "{typography.scale.3}",
+      "3xl": "{typography.scale.4}",
+      "4xl": "{typography.scale.5}",
+      "5xl": "{typography.scale.6}",
+      "6xl": "{typography.scale.7}"
+    },
+    "weight": {
+      "regular": "{typography.weight.400}",
+      "medium": "{typography.weight.500}",
+      "semibold": "{typography.weight.600}",
+      "bold": "{typography.weight.700}"
+    },
+    "leading": {
+      "display": "{typography.leading.display}",
+      "snug": "{typography.leading.snug}",
+      "body": "{typography.leading.body}"
+    },
+    "tracking": {
+      "tight": "{typography.tracking.tight}",
+      "normal": "{typography.tracking.normal}",
+      "wide": "{typography.tracking.wide}",
+      "wider": "{typography.tracking.wider}"
+    }
+  }
+}
