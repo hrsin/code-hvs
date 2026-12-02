@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 01-bootstrap
-- **Current task:** T4
+- **Current task:** T5
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T4: Vitest (jsdom) + sample test; Playwright config + smoke test.
-- **Last verify result:** n/a (verify added in T5); lint + format:check OK
-- **Last commit:** 6abd843
+- **Next step (precise):** T5: add verify/typecheck scripts (astro check needs @astrojs/check).
+- **Last verify result:** n/a (verify added in T5); test + test:e2e pass
+- **Last commit:** 46d78b2
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -32,8 +32,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T1 — Scaffold Astro + TypeScript strict (.nvmrc, engines, ADR-002) — DONE b8c893b
 - [x] T2 — Directory skeleton per Brief §14 (READMEs, path aliases) — DONE 0e1fead
 - [x] T3 — ESLint flat + typescript-eslint + astro + Prettier; core import guard proven — DONE 6abd843
-- [ ] T4 — Vitest (jsdom) sample test; Playwright smoke test via `test:e2e` — IN PROGRESS @ 2026-12-02 22:35
-- [ ] T5 — `npm run verify` + format, format:check, typecheck scripts — TODO
+- [x] T4 — Vitest (jsdom) sample test; Playwright smoke test via `test:e2e` — DONE 46d78b2
+- [ ] T5 — `npm run verify` + format, format:check, typecheck scripts — IN PROGRESS @ 2026-12-02 22:38
 - [ ] T6 — Core deps (three, gsap, lenis, zod, fonts, vercel, sitemap) + astro.config — TODO
 - [ ] T7 — `.env.example`, `.gitignore` for `.env*`, robots.txt disallowing /lab — TODO
 - [ ] T8 — Copy resume to public/, root README.md — TODO
@@ -45,6 +45,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:32 | phase-01 | T1 | DONE | Astro 7.4.14 scaffolded; dev+build OK | b8c893b
 2026-12-02 22:33 | phase-01 | T2 | DONE | §14 skeleton + aliases; alias proven in build | 0e1fead
 2026-12-02 22:35 | phase-01 | T3 | DONE | ESLint+Prettier; guard fired 7/7 on fixture (removed) (proof in cf1c4f5) | 6abd843
+2026-12-02 22:38 | phase-01 | T4 | DONE | Vitest 4/4 pass; Playwright smoke pass | 46d78b2
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
