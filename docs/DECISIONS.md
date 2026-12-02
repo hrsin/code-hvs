@@ -38,3 +38,18 @@
 **Why:** One command is the Definition of Done in CLAUDE.md §1.2. `@types/node` is pinned to major 22 to match the `engines` floor, so the types never offer Node APIs that the minimum runtime lacks.
 **Alternatives considered:** Running `tsc --noEmit` instead of `astro check` (misses `.astro` files); reading `CI` without Node types (needs a `// reason:` escape hatch instead of real types).
 **Consequences / porting notes:** `format:check` and `test:e2e` are not part of verify (formatting is enforced by editors/CI later; e2e is slow). A port swaps `astro check` and `astro build` for the target framework's equivalents.
+
+### ADR-006: Core runtime dependencies and Astro config (2026-12-02, phase-01)
+**Decision:** Runtime dependencies, as caret ranges locked by `package-lock.json`:
+- `three` ^0.187 (+ dev `@types/three`): the vanilla WebGL engine in `src/core/scene` (ADR-001).
+- `gsap` ^3.15: timelines for the loader, page transitions and scroll (free for all uses).
+- `lenis` ^1.3: smooth scroll, which drives GSAP ScrollTrigger.
+- `zod` ^4.6: content and contact schemas, shared by Astro collections and `src/core/contact`.
+- `@fontsource/chakra-petch` (display), `@fontsource-variable/inter` (body, one variable file covers every weight) and `@fontsource/jetbrains-mono` (code/HUD): self-hosted fonts, with no third-party font CDN request.
+- `@astrojs/vercel` ^12: adapter, so routes can opt into SSR with `prerender = false`.
+- `@astrojs/sitemap` ^3.7: sitemap that filters out `/lab`.
+
+`astro.config.mjs` sets `site: 'https://code-hvs.com'`, `output: 'static'` and `adapter: vercel()`.
+**Why:** These are the libraries ADR-001 already chose. Self-hosted fonts avoid a render-blocking cross-origin request (LCP budget, Brief §15) and a privacy leak.
+**Alternatives considered:** Google Fonts CDN (extra connection, privacy); `@fontsource-variable/jetbrains-mono` (smaller if many weights are needed: revisit in phase 02 when typography tokens fix the weights); `@astrojs/node` (not our host).
+**Consequences / porting notes:** `npm audit` reports high-severity advisories in `path-to-regexp` and `tar`, both pulled in only by `@astrojs/vercel`'s build-time tooling (`@vercel/routing-utils`, file tracing). They don't ship to the browser. The only offered "fix" downgrades the adapter to v8, so it was not applied. Re-audit in phase 11 (deploy). `astro preview` works with this adapter, so Playwright still tests the production build. Fonts, three, gsap, lenis and zod are framework-neutral and port unchanged.
