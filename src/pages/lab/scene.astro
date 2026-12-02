@@ -1,0 +1,73 @@
+---
+// /lab/scene: 3D engine harness (phase 05). Temporarily public like /lab/ui; phase 09 gates /lab.
+import Button from '@ui/components/Button.astro';
+import Heading from '@ui/components/Heading.astro';
+import Text from '@ui/components/Text.astro';
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+---
+
+<BaseLayout title="Scene lab · code-hvs" description="3D engine harness." noindex>
+  <div class="harness container" data-scene-harness>
+    <Text variant="label" tone="primary">
+      /lab/scene · phase 05
+    </Text>
+    <Heading level={1} variant="h2">
+      Scene engine
+    </Heading>
+    <div class="cluster">
+      <Button data-harness-action="mount" size="sm">
+        Mount
+      </Button>
+      <Button data-harness-action="dispose" size="sm" variant="ghost">
+        Dispose
+      </Button>
+      <Button data-harness-action="cycle" size="sm" variant="ghost">
+        Mount/dispose ×10
+      </Button>
+      <Button data-harness-action="stats" size="sm" variant="ghost">
+        Stats
+      </Button>
+    </div>
+    <div class="harness__stage">
+      <canvas class="harness__canvas" data-harness-canvas></canvas>
+    </div>
+    <pre class="harness__log" data-harness-log aria-live="polite"></pre>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initSceneHarness } from '@ui/lab/sceneHarness';
+  const root = document.querySelector<HTMLElement>('[data-scene-harness]');
+  if (root) initSceneHarness(root);
+</script>
+
+<style>
+  .harness {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block: var(--space-12);
+  }
+  .harness__stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-1);
+  }
+  .harness__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .harness__log {
+    min-height: 10lh;
+    max-height: 20lh;
+    overflow: auto;
+    padding: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    background: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+  }
+</style>

@@ -6,7 +6,7 @@
 ## Current state
 - **Current phase:** 05-3d-engine
 - **Current task:** T2
-- **Status:** IN PROGRESS PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** phase 05 T2 (see board)
 - **Last verify result:** PASS (2026-12-03, phase-05 T1)
 - **Last commit:** f31b912

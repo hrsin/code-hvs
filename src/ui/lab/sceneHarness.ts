@@ -1,0 +1,75 @@
+/**
+ * Lab-only engine harness (`/lab/scene`): mounts the scene on a local canvas so the engine can be
+ * exercised in isolation (mount/dispose cycles, stats, events). Not for production pages.
+ * three.js arrives through a dynamic import, as in the real adapter.
+ */
+import type { SceneHandle } from '@core/scene/types';
+
+type Api = typeof import('@core/scene/api');
+
+export function initSceneHarness(root: HTMLElement): void {
+  const canvas = root.querySelector<HTMLCanvasElement>('[data-harness-canvas]');
+  const log = root.querySelector<HTMLElement>('[data-harness-log]');
+  if (!canvas || !log) return;
+  let api: Api | null = null;
+  let handle: SceneHandle | null = null;
+
+  const write = (line: string) => {
+    log.textContent = `${line}\n${log.textContent ?? ''}`.slice(0, 4000);
+    console.info('[scene-harness]', line);
+  };
+  const load = async () => (api ??= await import('@core/scene/api'));
+
+  const mount = async () => {
+    if (handle) return;
+    const { createScene } = await load();
+    handle = createScene(canvas, { reducedMotion: false });
+    handle.on('ready', (e) => write(`ready tier=${e.tier}`));
+    handle.on('error', (e) => write(`error ${e.code}: ${e.message}`));
+    handle.on(
+      'objectHover',
+      (e) => e.object && write(`hover ${e.object.id} @${e.x | 0},${e.y | 0}`),
+    );
+    handle.on('objectClick', (e) => write(`click ${e.id} → ${e.route ?? '—'}`));
+    handle.on('tier', (e) => write(`tier ${e.tier} (${e.reason})`));
+    handle.on('disposed', (e) => write(`disposed leaked=${e.geometries}g/${e.textures}t`));
+  };
+  const dispose = () => {
+    if (!handle) return null;
+    const before = handle.stats();
+    handle.dispose();
+    handle = null;
+    return before;
+  };
+  const heap = () => {
+    // reason: performance.memory is a non-standard Chromium extension.
+    const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+    return mem ? `${(mem.usedJSHeapSize / 1048576).toFixed(1)} MB` : 'n/a';
+  };
+
+  const actions: Record<string, () => void | Promise<void>> = {
+    mount,
+    dispose: () => void dispose(),
+    stats: () => {
+      if (handle) write(JSON.stringify(handle.stats()));
+    },
+    cycle: async () => {
+      write(`cycle ×10 start heap=${heap()}`);
+      for (let i = 0; i < 10; i++) {
+        await mount();
+        await new Promise((r) => setTimeout(r, 250));
+        const s = dispose();
+        write(`#${i + 1} live=${s?.geometries}g/${s?.textures}t/${s?.programs}p calls=${s?.calls}`);
+      }
+      write(`cycle ×10 end heap=${heap()}`);
+      await mount();
+    },
+  };
+
+  root.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-harness-action]');
+    const fn = btn && actions[btn.dataset.harnessAction ?? ''];
+    if (fn) void fn();
+  });
+  void mount();
+}
