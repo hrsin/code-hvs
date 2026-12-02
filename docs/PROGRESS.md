@@ -4,18 +4,18 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 01-bootstrap
-- **Current task:** — (phase 01 complete)
-- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** paste prompts/02-design-system.md in a fresh session
-- **Last verify result:** PASS (2026-12-02, T8)
+- **Current phase:** 02-design-system
+- **Current task:** — (awaiting "go")
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** T1 — token JSON files + zod schema
+- **Last verify result:** PASS (2026-12-02, phase-02 preflight)
 - **Last commit:** c4115ed
 
 ## Phase overview
 | # | Phase | Status | Tag |
 |---|-------|--------|-----|
 | 01 | Bootstrap & tooling | ✅ | phase-01-complete |
-| 02 | Design system (tokens, components, behaviors) | ⬜ | |
+| 02 | Design system (tokens, components, behaviors) | 🟨 | |
 | 03 | Content layer (resume → structured data) | ⬜ | |
 | 04 | App shell, loader, page transitions | ⬜ | |
 | 05 | 3D engine foundation | ⬜ | |
@@ -29,6 +29,19 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — Token JSON files (primitive/semantic) + zod schema — TODO
+- [ ] T2 — Token build script → tokens.css + tokens.ts; predev/prebuild; unit test — TODO
+- [ ] T3 — Contrast checker script + Vitest; AA table — TODO
+- [ ] T4 — reset/global/utilities CSS; @fontsource weights; display preload; type sample page — TODO
+- [ ] T5 — Behavior runtime (types, registry, init/destroy) + reducedMotion; tests — TODO
+- [ ] T6 — Behaviors batch 1: magnetic, ripple, reveal, scramble, glitch; tests — TODO
+- [ ] T7 — Behaviors batch 2: tilt, counter, parallax, cursorLabel, sound; tests — TODO
+- [ ] T8 — Button, Link, Text, Heading, Icon + behaviorAttrs helper — TODO
+- [ ] T9 — Section, Container, Card, Tag, Stat, TimelineItem, HudFrame, form fields, Toast(+queue), Tooltip, Modal — TODO
+- [ ] T10 — /lab/ui playground + customization demo + Playwright smoke — TODO
+
+<details><summary>Phase 01 board (archived)</summary>
+
 - [x] T1 — Scaffold Astro + TypeScript strict (.nvmrc, engines, ADR-002) — DONE b8c893b
 - [x] T2 — Directory skeleton per Brief §14 (READMEs, path aliases) — DONE 0e1fead
 - [x] T3 — ESLint flat + typescript-eslint + astro + Prettier; core import guard proven — DONE 6abd843
@@ -37,6 +50,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T6 — Core deps (three, gsap, lenis, zod, fonts, vercel, sitemap) + astro.config — DONE f87e15d
 - [x] T7 — `.env.example`, `.gitignore` for `.env*`, robots.txt disallowing /lab — DONE 5e4c5b0
 - [x] T8 — Copy resume to public/, root README.md — DONE c4115ed
+
+</details>
 
 ## Session log
 <!-- One line per task or session event, newest last.
@@ -51,6 +66,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:40 | phase-01 | T7 | DONE | .env.example + ignore proven; robots.txt | 5e4c5b0
 2026-12-02 22:41 | phase-01 | T8 | DONE | resume copied; README written | c4115ed
 2026-12-02 22:42 | phase-01 | EXIT | DONE | exit checklist all ✅; tagged phase-01-complete | (this commit)
+2026-12-02 22:44 | phase-02 | — | PREFLIGHT | tag phase-01-complete present; tree clean; verify PASS; board seeded | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
