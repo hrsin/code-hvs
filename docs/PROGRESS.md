@@ -4,11 +4,11 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 02-design-system
-- **Current task:** — (phase 02 complete)
-- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Next: prompts/03-content-layer.md (paste in a fresh session)
-- **Last verify result:** PASS (2026-12-02, T10)
+- **Current phase:** 03-content-layer
+- **Current task:** — (preflight done, awaiting owner "go")
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** T1 — zod schemas in `src/core/content/types.ts`, re-used by `src/content/config.ts`
+- **Last verify result:** PASS (2026-12-02, phase-03 preflight)
 - **Last commit:** 4b28d48
 
 ## Phase overview
@@ -16,7 +16,7 @@
 |---|-------|--------|-----|
 | 01 | Bootstrap & tooling | ✅ | phase-01-complete |
 | 02 | Design system (tokens, components, behaviors) | ✅ | phase-02-complete |
-| 03 | Content layer (resume → structured data) | ⬜ | |
+| 03 | Content layer (resume → structured data) | 🟡 | |
 | 04 | App shell, loader, page transitions | ⬜ | |
 | 05 | 3D engine foundation | ⬜ | |
 | 06 | 3D scene content & interactivity | ⬜ | |
@@ -29,6 +29,16 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — Schemas: core zod types (`src/core/content/types.ts`) re-used by `src/content/config.ts`; valid/invalid tests — TODO
+- [ ] T2 — Site data: profile, socials, achievements, education, nav, flags — TODO
+- [ ] T3 — Experience: 3 role JSON files (lead/daq/bms), verbatim bullets 4/4/3, highlights, skills — TODO
+- [ ] T4 — Projects: 5 Markdown files + `lab-sample.md`; TODO(owner) prompts listed — TODO
+- [ ] T5 — Skills: `skills.json` groups with `usedIn[]`; referential-integrity test — TODO
+- [ ] T6 — Selectors (`src/core/content/selectors.ts`) + `src/ui/lib/content.ts` adapter; tests — TODO
+- [ ] T7 — `src/content/README.md` owner guide; dummy-project test then revert — TODO
+
+<details><summary>Phase 02 board (archived)</summary>
+
 - [x] T1 — Token JSON files (primitive/semantic) + zod schema — DONE 97145da
 - [x] T2 — Token build script → tokens.css + tokens.ts; predev/prebuild; unit test — DONE d0f975e
 - [x] T3 — Contrast checker script + Vitest; AA table — DONE 6e70cec
@@ -39,6 +49,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T8 — Button, Link, Text, Heading, Icon + behaviorAttrs helper — DONE 2af7eba
 - [x] T9 — Section, Container, Card, Tag, Stat, TimelineItem, HudFrame, form fields, Toast(+queue), Tooltip, Modal — DONE f646b6c
 - [x] T10 — /lab/ui playground + customization demo + Playwright smoke — DONE 4b28d48
+
+</details>
 
 <details><summary>Phase 01 board (archived)</summary>
 
@@ -88,6 +100,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:06 | phase-02 | T10 | IN PROGRESS | started | —
 2026-12-02 23:10 | phase-02 | T10 | DONE | /lab/ui; e2e 5/5; 360+1440 OK, no console errors | 4b28d48
 2026-12-02 23:11 | phase-02 | EXIT | DONE | exit checklist all ✅; tagged phase-02-complete | (this commit)
+2026-12-02 23:14 | phase-03 | — | PREFLIGHT | tag phase-02-complete present; tree clean; verify PASS; resume vs §2 cross-checked; board seeded | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -137,4 +150,5 @@ Notes: `/lab/ui` is public until phase 09 (robots.txt + sitemap already exclude 
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).
 
 ## Questions for owner
+- **GitHub repos (phase 03):** should additional public repos from github.com/hrsin be listed as projects? If yes, which? (Proceeding with the 5 resume projects until answered.)
 - ~~Social icons: generic glyphs or official GitHub/LinkedIn marks?~~ **Answered 2026-12-02: keep the generic glyphs** (ADR-009).
