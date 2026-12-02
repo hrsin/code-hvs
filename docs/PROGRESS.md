@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 04-shell-loader-transitions
-- **Current task:** T6 — Initial loader
+- **Current task:** T7 — Page transitions
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T6 Initial loader
-- **Last verify result:** PASS (2026-12-02, phase-04 T5)
-- **Last commit:** 848339b
+- **Next step (precise):** T7 Page transitions
+- **Last verify result:** PASS (2026-12-02, phase-04 T6)
+- **Last commit:** 5898cfb
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -34,8 +34,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T3 — Nav: HVS stroke monogram, nav.json links, sliding active indicator, hud Contact, resume icon; mobile menu (morph, stagger, focus trap, Esc, scroll lock); hide-on-scroll + glass; keyboard + no CLS — DONE dd4a3a2
 - [x] T4 — Footer: socials, resume, credit, reduced-motion indicator, sound toggle, magnetic back-to-top; rel + ↗ on external — DONE e959319
 - [x] T5 — Motion presets (`src/core/motion/presets.ts`) + `lenis.ts`; unit tests with GSAP mocked — DONE 848339b
-- [ ] T6 — Loader + `loaderController.ts` (progress source interface, 1.2–6s, skip, short repeat, no-js none, aria-busy, removed after); e2e — IN PROGRESS @ 2026-12-02 23:48
-- [ ] T7 — Page transitions (before-preparation / after-swap / page-load), focus h1, aria-live, back/forward reverse, rapid-nav safe; e2e 5 routes — TODO
+- [x] T6 — Loader + `loaderController.ts` (progress source interface, 1.2–6s, skip, short repeat, no-js none, aria-busy, removed after); e2e — DONE 5898cfb
+- [ ] T7 — Page transitions (before-preparation / after-swap / page-load), focus h1, aria-live, back/forward reverse, rapid-nav safe; e2e 5 routes — IN PROGRESS @ 2026-12-02 23:52
 - [ ] T8 — Custom cursor (`cursor.ts`): ring+dot lerp, states, pointer:fine + no reduced motion only, one rAF — TODO
 - [ ] T9 — Shell hardening at 360/768/1280/1920 + 200% zoom; `docs/MOTION.md`; Lighthouse a11y ≥ 95 — TODO
 
@@ -142,6 +142,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:41 | phase-04 | T5 | IN PROGRESS | started | —
 2026-12-02 23:48 | phase-04 | T5 | DONE | presets + lenis + scrollTo; 146 unit, e2e 23/23; ADR-012 | 848339b
 2026-12-02 23:48 | phase-04 | T6 | IN PROGRESS | started | —
+2026-12-02 23:52 | phase-04 | T6 | DONE | loader; e2e 29/29 incl. reduced-motion + no-JS; 7 unit | 5898cfb
+2026-12-02 23:52 | phase-04 | T7 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
