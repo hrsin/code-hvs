@@ -61,6 +61,7 @@ test.describe('mobile menu', () => {
     await page.goto('/experience');
     const toggle = page.locator('[data-nav-toggle]');
     const before = await page.locator('main h1').boundingBox();
+    const widthBefore = await page.evaluate(() => document.documentElement.clientWidth);
     await watchShifts(page);
 
     await toggle.focus();
@@ -79,6 +80,8 @@ test.describe('mobile menu', () => {
 
     const after = await page.locator('main h1').boundingBox();
     expect(after).toEqual(before);
+    // scrollbar-gutter: stable keeps the gutter while the lock hides overflow.
+    expect(await page.evaluate(() => document.documentElement.clientWidth)).toBe(widthBefore);
     expect(await shiftTotal(page)).toBe(0);
 
     await page.keyboard.press('Escape');
