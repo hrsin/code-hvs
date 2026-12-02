@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 02-design-system
-- **Current task:** T8
+- **Current task:** T9
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T8 — primitive components batch 1
-- **Last verify result:** PASS (2026-12-02, T7)
-- **Last commit:** 2a472b8
+- **Next step (precise):** T9 — primitive components batch 2
+- **Last verify result:** PASS (2026-12-02, T8)
+- **Last commit:** 2af7eba
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -36,8 +36,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T5 — Behavior runtime (types, registry, init/destroy) + reducedMotion; tests — DONE 64948b2
 - [x] T6 — Behaviors batch 1: magnetic, ripple, reveal, scramble, glitch; tests — DONE 14631a7
 - [x] T7 — Behaviors batch 2: tilt, counter, parallax, cursorLabel, sound; tests — DONE 2a472b8
-- [ ] T8 — Button, Link, Text, Heading, Icon + behaviorAttrs helper — IN PROGRESS @ 2026-12-02 22:57
-- [ ] T9 — Section, Container, Card, Tag, Stat, TimelineItem, HudFrame, form fields, Toast(+queue), Tooltip, Modal — TODO
+- [x] T8 — Button, Link, Text, Heading, Icon + behaviorAttrs helper — DONE 2af7eba
+- [ ] T9 — Section, Container, Card, Tag, Stat, TimelineItem, HudFrame, form fields, Toast(+queue), Tooltip, Modal — IN PROGRESS @ 2026-12-02 23:02
 - [ ] T10 — /lab/ui playground + customization demo + Playwright smoke — TODO
 
 <details><summary>Phase 01 board (archived)</summary>
@@ -82,6 +82,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:55 | phase-02 | T7 | IN PROGRESS | started | —
 2026-12-02 22:57 | phase-02 | T7 | DONE | 5 behaviors; 16 tests; sound off by default | 2a472b8
 2026-12-02 22:57 | phase-02 | T8 | IN PROGRESS | started | —
+2026-12-02 23:02 | phase-02 | T8 | DONE | 5 primitives + helpers; JSDoc 3-level headers; 8 new tests | 2af7eba
+2026-12-02 23:02 | phase-02 | T9 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
