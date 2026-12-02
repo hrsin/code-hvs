@@ -14,3 +14,9 @@
 - GSAP is free for all uses, including the formerly paid plugins. It is the industry standard for timeline and scroll animation.
 **Alternatives considered:** Next.js + R3F (couples the 3D to React; page transitions with a persistent canvas are awkward in the App Router). Vite SPA (weaker SEO and no content collections).
 **Consequences:** All logic lives in `src/core` (framework-free). A port only rewrites `src/ui` and `src/pages`.
+
+### ADR-002: Astro 7.4.14 on Node 26 LTS (2026-12-02, phase-01)
+**Decision:** Scaffold from the Astro `minimal` template with `astro/tsconfigs/strict`. Pin `astro` to exactly `7.4.14` (latest stable at scaffold time). Local Node is pinned by `.nvmrc` to `26` (Active LTS; dev machine runs 26.14.0). `package.json` `engines.node` is `>=22.23.4`, which is Astro 7's own minimum.
+**Why:** Astro 7 is current and the brief asks for latest stable. Node 22.20 (the previous machine version) is below Astro 7's floor, so the owner upgraded to Node 26 LTS. `engines` mirrors Astro's floor instead of `>=26` so Vercel can pick any supported runtime ≥22.23.4 without failing the build.
+**Alternatives considered:** Astro 6.4.8 on Node 22.20 (avoids the upgrade but starts a new project on the previous major).
+**Consequences / porting notes:** Upgrade Astro deliberately (exact pin) and record each bump here. The template's `AGENTS.md` and `README.md` were not copied: `CLAUDE.md` governs agents and T8 writes the README.

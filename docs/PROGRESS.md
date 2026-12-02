@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 01-bootstrap
-- **Current task:** T1 (awaiting owner "go")
+- **Current task:** T1
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** On "go": `git init`, then T1 (scaffold Astro minimal + TS strict at repo root).
 - **Last verify result:** n/a
@@ -29,7 +29,7 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — Scaffold Astro + TypeScript strict (.nvmrc, engines, ADR-002) — TODO
+- [ ] T1 — Scaffold Astro + TypeScript strict (.nvmrc, engines, ADR-002) — IN PROGRESS @ 2026-12-02
 - [ ] T2 — Directory skeleton per Brief §14 (READMEs, path aliases) — TODO
 - [ ] T3 — ESLint flat + typescript-eslint + astro + Prettier; core import guard proven — TODO
 - [ ] T4 — Vitest (jsdom) sample test; Playwright smoke test via `test:e2e` — TODO
