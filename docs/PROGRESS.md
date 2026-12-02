@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 01-bootstrap
-- **Current task:** T3
+- **Current task:** T4
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T3: ESLint flat + Prettier + core import guard (prove with fixture).
-- **Last verify result:** n/a (verify added in T5); build OK
-- **Last commit:** 0e1fead
+- **Next step (precise):** T4: Vitest (jsdom) + sample test; Playwright config + smoke test.
+- **Last verify result:** n/a (verify added in T5); lint + format:check OK
+- **Last commit:** 6abd843
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -31,8 +31,8 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Scaffold Astro + TypeScript strict (.nvmrc, engines, ADR-002) — DONE b8c893b
 - [x] T2 — Directory skeleton per Brief §14 (READMEs, path aliases) — DONE 0e1fead
-- [ ] T3 — ESLint flat + typescript-eslint + astro + Prettier; core import guard proven — IN PROGRESS @ 2026-12-02 22:33
-- [ ] T4 — Vitest (jsdom) sample test; Playwright smoke test via `test:e2e` — TODO
+- [x] T3 — ESLint flat + typescript-eslint + astro + Prettier; core import guard proven — DONE 6abd843
+- [ ] T4 — Vitest (jsdom) sample test; Playwright smoke test via `test:e2e` — IN PROGRESS @ 2026-12-02 22:35
 - [ ] T5 — `npm run verify` + format, format:check, typecheck scripts — TODO
 - [ ] T6 — Core deps (three, gsap, lenis, zod, fonts, vercel, sitemap) + astro.config — TODO
 - [ ] T7 — `.env.example`, `.gitignore` for `.env*`, robots.txt disallowing /lab — TODO
@@ -44,6 +44,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 | phase-01 | — | IN PROGRESS | Preflight done; no git repo yet; task board seeded | —
 2026-12-02 22:32 | phase-01 | T1 | DONE | Astro 7.4.14 scaffolded; dev+build OK | b8c893b
 2026-12-02 22:33 | phase-01 | T2 | DONE | §14 skeleton + aliases; alias proven in build | 0e1fead
+2026-12-02 22:35 | phase-01 | T3 | DONE | ESLint+Prettier; guard fired 7/7 on fixture (removed) | 6abd843
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
