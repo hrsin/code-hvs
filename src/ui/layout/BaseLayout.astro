@@ -11,6 +11,7 @@
  */
 import '@design/styles/index.css';
 import IconSprite from '@ui/components/IconSprite.astro';
+import Toast from '@ui/components/Toast.astro';
 import displayFont from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
 
 interface Props {
@@ -40,6 +41,7 @@ const { title, description, preloadDisplayFont = true } = Astro.props;
   <body>
     <IconSprite />
     <slot />
+    <Toast />
     <script>
       import { bootBehaviors } from '@ui/lib/bootBehaviors';
       bootBehaviors();

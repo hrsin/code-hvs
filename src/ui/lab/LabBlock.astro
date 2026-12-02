@@ -1,0 +1,45 @@
+---
+/** Lab-only: a titled demo block with an optional code note. Not for production pages. */
+interface Props {
+  title: string;
+  note?: string;
+}
+const { title, note } = Astro.props;
+---
+
+<div class="lab-block">
+  <h3 class="lab-block__title">{title}</h3>
+  {note && <p class="lab-block__note">{note}</p>}
+  <div class="lab-block__demo">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .lab-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+  .lab-block__title {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .lab-block__note {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .lab-block__demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+</style>

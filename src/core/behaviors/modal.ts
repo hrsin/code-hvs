@@ -36,9 +36,14 @@ export function attach(el: HTMLElement): Cleanup {
       dialog.setAttribute('open', '');
     }
     // Explicit inert as well: covers the fallback path and older engines' partial dialog support.
-    inerted = [...document.body.children].filter(
-      (n): n is HTMLElement => n instanceof HTMLElement && !n.contains(dialog) && !n.inert,
-    );
+    // Every sibling along the dialog's ancestor chain, so it works wherever the dialog is nested.
+    inerted = [];
+    for (let node: HTMLElement = dialog; node.parentElement; node = node.parentElement) {
+      for (const sib of node.parentElement.children) {
+        if (sib !== node && sib instanceof HTMLElement && !sib.inert) inerted.push(sib);
+      }
+      if (node.parentElement === document.body) break;
+    }
     inerted.forEach((n) => (n.inert = true));
     document.documentElement.setAttribute('data-modal-open', '');
     (dialog.querySelector<HTMLElement>('[autofocus]') ?? focusables(dialog)[0] ?? dialog).focus();
