@@ -8,7 +8,9 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "predev": "npm run tokens",
     "build": "astro build",
+    "prebuild": "npm run tokens",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
@@ -19,7 +21,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "astro check",
-    "verify": "astro check && eslint . && vitest run && astro build"
+    "verify": "npm run tokens && astro check && eslint . && vitest run && astro build",
+    "tokens": "node scripts/build-tokens.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
