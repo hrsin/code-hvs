@@ -22,7 +22,8 @@
     "test:e2e": "playwright test",
     "typecheck": "astro check",
     "verify": "npm run tokens && astro check && eslint . && vitest run && astro build",
-    "tokens": "node scripts/build-tokens.ts"
+    "tokens": "node scripts/build-tokens.ts",
+    "contrast": "node scripts/check-contrast.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
