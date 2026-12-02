@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 04-shell-loader-transitions
-- **Current task:** T3 — Nav
+- **Current task:** T4 — Footer
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T3 Nav
-- **Last verify result:** PASS (2026-12-02, phase-04 T2)
-- **Last commit:** 4636106
+- **Next step (precise):** T4 Footer
+- **Last verify result:** PASS (2026-12-02, phase-04 T3)
+- **Last commit:** dd4a3a2
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -31,8 +31,8 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — BaseLayout: no-js→js, SEO props, skip link, landmarks, ClientRouter, behavior init/destroy, persisted SceneCanvas/Nav/Cursor/TransitionOverlay/toasts; e2e nav node identity — DONE c4aa31e
 - [x] T2 — Route stubs (index, projects, projects/[slug], experience, skills, contact, 404, lab/index) with h1 + content; e2e 200 + h1 — DONE 4636106
-- [ ] T3 — Nav: HVS stroke monogram, nav.json links, sliding active indicator, hud Contact, resume icon; mobile menu (morph, stagger, focus trap, Esc, scroll lock); hide-on-scroll + glass; keyboard + no CLS — IN PROGRESS @ 2026-12-02 23:32
-- [ ] T4 — Footer: socials, resume, credit, reduced-motion indicator, sound toggle, magnetic back-to-top; rel + ↗ on external — TODO
+- [x] T3 — Nav: HVS stroke monogram, nav.json links, sliding active indicator, hud Contact, resume icon; mobile menu (morph, stagger, focus trap, Esc, scroll lock); hide-on-scroll + glass; keyboard + no CLS — DONE dd4a3a2
+- [ ] T4 — Footer: socials, resume, credit, reduced-motion indicator, sound toggle, magnetic back-to-top; rel + ↗ on external — IN PROGRESS @ 2026-12-02 23:38
 - [ ] T5 — Motion presets (`src/core/motion/presets.ts`) + `lenis.ts`; unit tests with GSAP mocked — TODO
 - [ ] T6 — Loader + `loaderController.ts` (progress source interface, 1.2–6s, skip, short repeat, no-js none, aria-busy, removed after); e2e — TODO
 - [ ] T7 — Page transitions (before-preparation / after-swap / page-load), focus h1, aria-live, back/forward reverse, rapid-nav safe; e2e 5 routes — TODO
@@ -136,6 +136,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:30 | phase-04 | T2 | IN PROGRESS | started | —
 2026-12-02 23:32 | phase-04 | T2 | DONE | 8 routes + 5 project pages; e2e 15/15 | 4636106
 2026-12-02 23:32 | phase-04 | T3 | IN PROGRESS | started | —
+2026-12-02 23:38 | phase-04 | T3 | DONE | nav + mobile menu; CLS 0 measured on open; e2e 21/21; 12 unit | dd4a3a2
+2026-12-02 23:38 | phase-04 | T4 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
