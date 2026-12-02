@@ -1,4 +1,14 @@
 /* Shell layout: stacking of the persisted layers and the page landmarks. Tokens only. */
+:root {
+  /* Height of the fixed nav bar; main content starts below it. */
+  --nav-h: var(--space-16);
+}
+
+/* Scroll lock (mobile menu). The html scrollbar-gutter stays reserved, so nothing shifts. */
+html[data-scroll-lock] {
+  overflow: hidden;
+}
+
 body {
   display: flex;
   flex-direction: column;
@@ -6,19 +16,21 @@ body {
 }
 
 /* Page content sits above the fixed scene canvas. */
-.site-header,
 .site-main,
 .site-footer {
   position: relative;
   z-index: var(--z-content);
 }
 
-.site-header {
-  z-index: var(--z-nav);
-}
-
 .site-main {
   flex: 1;
+  padding-block-start: var(--nav-h);
+  /* Anchor jumps land below the fixed nav. */
+  scroll-margin-block-start: var(--nav-h);
+}
+
+:target {
+  scroll-margin-block-start: calc(var(--nav-h) + var(--space-4));
 }
 
 /* <main> receives programmatic focus after navigation; no ring for that non-interactive target. */
