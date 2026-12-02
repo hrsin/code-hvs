@@ -6,6 +6,7 @@
 import { createNav, type NavController } from '@core/nav';
 import { createSmoothScroll, getSmoothScroll } from '@core/motion/lenis';
 import { runLoader, windowLoadSource } from '@core/motion/loaderController';
+import { createTransitionController } from '@core/motion/transitions';
 import { bootBehaviors } from './bootBehaviors';
 
 let booted = false;
@@ -37,11 +38,30 @@ export function bootShell(): void {
     getSmoothScroll()?.jumpTo(window.scrollY);
     nav?.refresh();
   });
-  document.addEventListener('astro:before-preparation', () => {
-    nav?.closeMenu({ restoreFocus: false });
+  const transitions = createTransitionController({
+    overlay: document.querySelector<HTMLElement>('[data-transition-overlay]'),
+    main: () => document.getElementById('main'),
   });
+  let pending: { reverse: boolean } | null = null;
+
+  // Leave: old page out + overlay wipe in, overlapped with the fetch of the next page.
+  document.addEventListener('astro:before-preparation', (e) => {
+    nav?.closeMenu({ restoreFocus: false });
+    pending = { reverse: e.direction === 'back' };
+    const leaving = transitions.leave(pending);
+    const load = e.loader;
+    e.loader = async () => {
+      await Promise.all([load(), leaving]);
+    };
+  });
+  // Enter: overlay wipes out, the new page staggers in, focus goes to its h1. The router's
+  // announcer (.astro-route-announcer, aria-live) reads the new title.
   document.addEventListener('astro:page-load', () => {
     nav?.setActive(location.pathname);
+    if (!pending) return; // the first page load is the loader's job
+    const { reverse } = pending;
+    pending = null;
+    void transitions.enter({ reverse, focus: !location.hash });
   });
 
   createSmoothScroll();
