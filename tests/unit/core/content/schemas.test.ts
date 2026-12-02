@@ -119,6 +119,7 @@ describe('site schemas', () => {
       soundFx: false,
       labTeaser: true,
       webgpu: false,
+      gyro: false,
     };
     expect(flagsSchema.safeParse(all).success).toBe(true);
     expect(flagsSchema.safeParse({ ...all, typo: true }).success).toBe(false);
