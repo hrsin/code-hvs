@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 01-bootstrap
-- **Current task:** T2
+- **Current task:** T3
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T2: create Brief §14 folders with READMEs + tsconfig path aliases.
-- **Last verify result:** n/a (verify added in T5)
-- **Last commit:** b8c893b
+- **Next step (precise):** T3: ESLint flat + Prettier + core import guard (prove with fixture).
+- **Last verify result:** n/a (verify added in T5); build OK
+- **Last commit:** 0e1fead
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -30,8 +30,8 @@
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Scaffold Astro + TypeScript strict (.nvmrc, engines, ADR-002) — DONE b8c893b
-- [ ] T2 — Directory skeleton per Brief §14 (READMEs, path aliases) — IN PROGRESS @ 2026-12-02 22:32
-- [ ] T3 — ESLint flat + typescript-eslint + astro + Prettier; core import guard proven — TODO
+- [x] T2 — Directory skeleton per Brief §14 (READMEs, path aliases) — DONE 0e1fead
+- [ ] T3 — ESLint flat + typescript-eslint + astro + Prettier; core import guard proven — IN PROGRESS @ 2026-12-02 22:33
 - [ ] T4 — Vitest (jsdom) sample test; Playwright smoke test via `test:e2e` — TODO
 - [ ] T5 — `npm run verify` + format, format:check, typecheck scripts — TODO
 - [ ] T6 — Core deps (three, gsap, lenis, zod, fonts, vercel, sitemap) + astro.config — TODO
@@ -43,6 +43,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED | note | <hash> -->
 2026-12-02 | phase-01 | — | IN PROGRESS | Preflight done; no git repo yet; task board seeded | —
 2026-12-02 22:32 | phase-01 | T1 | DONE | Astro 7.4.14 scaffolded; dev+build OK | b8c893b
+2026-12-02 22:33 | phase-01 | T2 | DONE | §14 skeleton + aliases; alias proven in build | 0e1fead
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
