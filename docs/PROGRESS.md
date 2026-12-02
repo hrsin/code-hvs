@@ -284,7 +284,6 @@ Notes:
 ## Backlog (ideas parked for later; do not do them now)
 - Interactive mini-game / "stay longer" feature (explicitly deferred by owner).
 - Phase 08: project pages must not show `TODO(owner):` lines in production (strip or hide them).
-- Phase 05: replace `windowLoadSource()` in `src/ui/lib/shell.ts` with the scene loader's ProgressSource; mount the canvas into `#scene-canvas` (persisted); fly the camera to the route waypoint on `astro:before-preparation` (Brief §8.2).
 - Phase 07: scramble the hero text in on `hvs:loader-done` (Brief §8.1 "hero text scrambles in").
 - Phase 10: find the 0.0008 CLS source (likely the font swap); re-run Lighthouse with full Chrome.
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).

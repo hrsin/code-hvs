@@ -1,18 +1,41 @@
 ---
 /**
- * SceneCanvas: the persisted slot the WebGL scene mounts into (phase 05). For now a static
- * gradient placeholder. Fixed behind all content, decorative (aria-hidden), never focusable.
- * Rendered once by BaseLayout with `transition:persist`, so the future canvas survives navigation.
+ * SceneCanvas: the persisted slot the WebGL scene mounts into (Brief §7.1). Fixed behind all
+ * content, decorative (aria-hidden), never focusable. `src/ui/lib/scene.ts` adds the <canvas>
+ * after first paint (never on the `off` tier) and, when 3D is unavailable, a still fallback image
+ * plus a "3D off" note. The gradient backdrop stays underneath, so nothing ever flashes empty.
+ * Rendered once by BaseLayout with `transition:persist`; the hover tooltip is a sibling (it must
+ * sit above page content, outside this stacking context) and is re-rendered with each page.
  * Props: ...rest (passed through, e.g. the persist attribute).
+ * States (`data-scene-state`): idle → loading → ready | fallback | lost.
  */
 const props = Astro.props;
 ---
 
-<div class="scene-canvas" id="scene-canvas" data-scene-root aria-hidden="true" {...props}>
-  <div class="scene-canvas__placeholder"></div>
+<div
+  class="scene-canvas"
+  id="scene-canvas"
+  data-scene-root
+  data-scene-state="idle"
+  aria-hidden="true"
+  {...props}
+>
+  <div class="scene-canvas__backdrop" data-scene-backdrop></div>
+  <noscript>
+    <img class="scene-canvas__fallback" src="/scene-fallback.avif" alt="" decoding="async" />
+  </noscript>
+  <p class="scene-canvas__note">3D off</p>
 </div>
+<span class="scene-tooltip" data-scene-tooltip aria-hidden="true" hidden></span>
 
-<style>
+<script>
+  import { bootScene } from '@ui/lib/scene';
+  const root = document.querySelector<HTMLElement>('[data-scene-root]');
+  if (root) bootScene(root);
+</script>
+
+<style is:global>
+  /* Global (namespaced): the canvas, fallback image and tooltip text are created by script. */
   .scene-canvas {
     position: fixed;
     inset: 0;
@@ -20,9 +43,15 @@ const props = Astro.props;
     pointer-events: none;
     overflow: hidden;
   }
-  .scene-canvas__placeholder {
+  .scene-canvas__backdrop,
+  .scene-canvas__fallback,
+  .scene-canvas__gl {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .scene-canvas__backdrop {
     background:
       radial-gradient(60% 50% at 75% 20%, var(--color-primary-soft), transparent 70%),
       radial-gradient(
@@ -31,5 +60,57 @@ const props = Astro.props;
         transparent 70%
       ),
       linear-gradient(to bottom, var(--color-bg), var(--color-surface-1));
+  }
+  .scene-canvas__fallback {
+    object-fit: cover;
+    opacity: 0.6;
+  }
+  .scene-canvas__gl {
+    display: block;
+    opacity: 0;
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+  [data-scene-state='ready'] > .scene-canvas__gl {
+    opacity: 1;
+  }
+  [data-scene-state='lost'] > .scene-canvas__gl,
+  [data-scene-state='fallback'] > .scene-canvas__gl {
+    visibility: hidden;
+  }
+  .scene-canvas__note {
+    position: absolute;
+    inset-inline-end: var(--space-4);
+    inset-block-end: var(--space-4);
+    display: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  [data-scene-state='fallback'] > .scene-canvas__note,
+  [data-scene-state='lost'] > .scene-canvas__note {
+    display: block;
+  }
+  .scene-tooltip {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: var(--z-tooltip);
+    pointer-events: none;
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-text);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-primary);
+    box-shadow: var(--glow-primary-tight);
+    /* The script sets `translate` to the hit point; this offsets the label above-right of it. */
+    transform: translate(var(--space-3), calc(-100% - var(--space-3)));
+  }
+  .scene-tooltip[hidden] {
+    display: none;
   }
 </style>

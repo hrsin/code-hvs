@@ -9,15 +9,22 @@ export async function loaderGone(page: Page): Promise<void> {
   await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 8000 });
 }
 
-export const test = base.extend({
-  page: async ({ page }, use) => {
-    await page.addInitScript(() => {
+/**
+ * `sceneQuality`: shell specs run with the 3D scene off (`hvs:quality` = off), so six parallel
+ * workers rendering software WebGL (SwiftShader) don't starve the shell's timing tests.
+ * Scene specs opt in with `test.use({ sceneQuality: 'auto' })`.
+ */
+export const test = base.extend<{ sceneQuality: 'off' | 'auto' }>({
+  sceneQuality: ['off', { option: true }],
+  page: async ({ page, sceneQuality }, use) => {
+    await page.addInitScript((quality) => {
       try {
         sessionStorage.setItem('hvs:booted', '1');
+        if (quality === 'off') localStorage.setItem('hvs:quality', 'off');
       } catch {
         // ignore: the full loader still finishes within 6s
       }
-    });
+    }, sceneQuality);
     const goto = page.goto.bind(page);
     page.goto = async (...args: Parameters<Page['goto']>) => {
       const response = await goto(...args);

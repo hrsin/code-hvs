@@ -1,0 +1,188 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { expect, test, type Page } from './fixtures';
+
+test.use({ sceneQuality: 'auto' });
+
+const root = (page: Page) => page.locator('[data-scene-root]');
+const ready = (page: Page) =>
+  expect(root(page)).toHaveAttribute('data-scene-state', 'ready', { timeout: 15_000 });
+
+test('the canvas mounts once and survives navigation (same element, no re-creation)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page.evaluate(() => {
+    (
+      document.querySelector('[data-scene-gl]') as HTMLCanvasElement & { __probe?: number }
+    ).__probe = 7;
+  });
+  for (const label of ['Projects', 'Experience', 'Skills']) {
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('link', { name: label })
+      .click();
+    await page.waitForURL(`**/${label.toLowerCase()}`);
+    await expect(page.locator('h1')).toBeVisible();
+  }
+  const probe = await page.evaluate(() => {
+    const all = document.querySelectorAll('[data-scene-gl]');
+    return {
+      count: all.length,
+      probe: (all[0] as HTMLCanvasElement & { __probe?: number }).__probe,
+    };
+  });
+  expect(probe).toEqual({ count: 1, probe: 7 });
+  await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
+});
+
+test('initial JS excludes three.js and stays within the §15 budget', async () => {
+  const dist = 'dist';
+  const html = readFileSync(join(dist, 'index.html'), 'utf8');
+  const entries = [
+    ...html.matchAll(/<script[^>]+src="([^"]+\.js)"/g),
+    ...html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+\.js)"/g),
+  ].map((m) => m[1]!);
+  // Follow static imports only (dynamic import() is the lazy path).
+  const seen = new Set<string>();
+  const queue = [...entries];
+  while (queue.length) {
+    const url = queue.shift()!;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const code = readFileSync(join(dist, url), 'utf8');
+    const dir = url.slice(0, url.lastIndexOf('/') + 1);
+    for (const m of code.matchAll(
+      /(?:^|[;}\s])(?:import|export)\s*(?:[\w*{}\s,$]+from\s*)?["'](\.{1,2}\/[^"']+\.js)["']/g,
+    )) {
+      queue.push(new URL(m[1]!, `http://x${dir}`).pathname);
+    }
+  }
+  let gzip = 0;
+  let raw = 0;
+  for (const url of seen) {
+    const code = readFileSync(join(dist, url));
+    raw += code.length;
+    gzip += gzipSync(code).length;
+    expect(code.includes('WebGLRenderer'), `${url} must not contain three`).toBe(false);
+  }
+  test.info().annotations.push({
+    type: 'initial-js',
+    description: `${seen.size} files, ${(raw / 1024).toFixed(1)} KB raw, ${(gzip / 1024).toFixed(1)} KB gzip: ${[...seen].join(', ')}`,
+  });
+  expect(gzip).toBeLessThan(120 * 1024);
+});
+
+test('?quality=off: no canvas is ever created; the still fallback shows with a note', async ({
+  page,
+}) => {
+  await page.goto('/?quality=off');
+  await expect(root(page)).toHaveAttribute('data-scene-state', 'fallback');
+  await expect(page.locator('[data-scene-gl]')).toHaveCount(0);
+  await expect(page.locator('[data-scene-fallback]')).toBeVisible();
+  await expect(page.locator('.scene-canvas__note')).toHaveText('3D off');
+  // Remembered for the next visit, and `auto` forgets it.
+  await page.goto('/?quality=auto');
+  await ready(page);
+});
+
+test('no WebGL2: falls back without errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    // reason: the overloads make a typed wrapper impractical in a test shim.
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...rest: unknown[]
+    ) {
+      if (type === 'webgl2' || type === 'webgl') return null;
+      return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof orig;
+  });
+  await page.goto('/');
+  await expect(root(page)).toHaveAttribute('data-scene-state', 'fallback');
+  await expect(page.locator('[data-scene-gl]')).toHaveCount(0);
+  await expect(page.locator('h1')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('context loss shows the fallback; restore brings the scene back', async ({ page }) => {
+  await page.goto('/');
+  await ready(page);
+  await page.evaluate(() => {
+    const gl = (document.querySelector('[data-scene-gl]') as HTMLCanvasElement).getContext(
+      'webgl2',
+    )!;
+    (window as unknown as { __lose: WEBGL_lose_context }).__lose =
+      gl.getExtension('WEBGL_lose_context')!;
+    (window as unknown as { __lose: WEBGL_lose_context }).__lose.loseContext();
+  });
+  await expect(root(page)).toHaveAttribute('data-scene-state', 'lost');
+  await expect(page.locator('[data-scene-fallback]')).toBeVisible();
+  await expect(page.locator('.scene-canvas__note')).toBeVisible();
+  await page.evaluate(() =>
+    (window as unknown as { __lose: WEBGL_lose_context }).__lose.restoreContext(),
+  );
+  await ready(page);
+});
+
+test('hovering a 3D object shows the HUD tooltip; clicking it navigates', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/404-probe');
+  await ready(page);
+  const tooltip = page.locator('[data-scene-tooltip]');
+  let hit: { x: number; y: number } | null = null;
+  for (let y = 380; y <= 760 && !hit; y += 30) {
+    for (let x = 20; x <= 1260; x += 30) {
+      await page.mouse.move(x, y);
+      await page.waitForTimeout(25);
+      if (await tooltip.isVisible()) {
+        hit = { x, y };
+        break;
+      }
+    }
+  }
+  expect(hit, 'no scene object found under the pointer').not.toBeNull();
+  const label = (await tooltip.textContent())!.trim();
+  await expect(page.locator('html')).toHaveClass(/has-cursor/);
+  await page.mouse.click(hit!.x, hit!.y);
+  await page.waitForURL(`**/${label.toLowerCase()}`);
+  await expect(page.locator('h1')).toBeVisible();
+});
+
+test.describe('boot loader on a first visit', () => {
+  test('tracks real scene loading: a held texture keeps the bar below 100%', async ({
+    browser,
+  }) => {
+    // Fresh context, no fixture: a genuine first visit (full loader), scene on.
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route('**/textures/test-panel.png', async (route) => {
+      await held;
+      await route.continue();
+    });
+    const samples: string[] = [];
+    await page.goto('/');
+    const pct = page.locator('[data-loader-pct]');
+    // Past the 1.2 s minimum, the bar must still be waiting on the held asset.
+    for (let i = 0; i < 6; i++) {
+      await page.waitForTimeout(400);
+      samples.push((await pct.textContent())?.trim() ?? '');
+    }
+    await expect(page.locator('[data-loader]')).toBeAttached();
+    const values = samples.map((s) => parseInt(s, 10));
+    expect(Math.max(...values)).toBeLessThan(100);
+    expect(Math.max(...values)).toBeGreaterThan(0);
+    release();
+    await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 8000 });
+    await expect(page.locator('[data-scene-root]')).toHaveAttribute('data-scene-state', 'ready');
+    test.info().annotations.push({ type: 'boot %', description: samples.join(' → ') });
+    await context.close();
+  });
+});

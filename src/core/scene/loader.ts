@@ -2,7 +2,9 @@
  * Asset loader (Brief §7.1, §8.1): glTF (+ Meshopt, Draco), KTX2 and plain textures through one
  * `LoadingManager`, with a **weighted, byte-level, monotonic** progress that also counts the
  * shader compile (`renderer.compileAsync`), so the boot sequence shows real progress.
- * Draco and Basis decoders are self-hosted under `decoderPath` (scripts/copy-decoders.ts).
+ * Draco and Basis decoders are self-hosted: three's loaders reference them with
+ * `new URL(…, import.meta.url)`, so the bundler emits content-hashed same-origin copies that
+ * are fetched only when a compressed asset needs them. `decoderPath` overrides that location.
  */
 import {
   LoadingManager,
@@ -65,7 +67,7 @@ export function createAssetLoader(
   renderer: WebGLRenderer,
   opts: AssetLoaderOptions = {},
 ): AssetLoader {
-  const decoderPath = (opts.decoderPath ?? '/decoders/').replace(/\/?$/, '/');
+  const decoderPath = opts.decoderPath?.replace(/\/?$/, '/');
   const manager = new LoadingManager();
   const items = new Map<string, ProgressItem>();
   const pending = new Set<Promise<unknown>>();
@@ -85,14 +87,16 @@ export function createAssetLoader(
 
   const getKtx2 = () => {
     if (!ktx2) {
-      ktx2 = new KTX2Loader(manager).setTranscoderPath(`${decoderPath}basis/`);
+      ktx2 = new KTX2Loader(manager);
+      if (decoderPath) ktx2.setTranscoderPath(`${decoderPath}basis/`);
       ktx2.detectSupport(renderer);
     }
     return ktx2;
   };
   const getGltf = () => {
     if (!gltfLoader) {
-      draco = new DRACOLoader(manager).setDecoderPath(`${decoderPath}draco/`);
+      draco = new DRACOLoader(manager);
+      if (decoderPath) draco.setDecoderPath(`${decoderPath}draco/`);
       gltfLoader = new GLTFLoader(manager)
         .setDRACOLoader(draco)
         .setKTX2Loader(getKtx2())

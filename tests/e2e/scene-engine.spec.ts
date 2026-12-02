@@ -1,5 +1,7 @@
 import { expect, test } from './fixtures';
 
+test.use({ sceneQuality: 'auto' });
+
 /**
  * Engine proof on /lab/scene: the harness mounts and disposes the scene ten times on the same
  * canvas. Every cycle must have rendered (draw calls > 0) and leave zero GPU geometries/textures.

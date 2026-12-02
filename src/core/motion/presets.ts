@@ -111,3 +111,29 @@ export function overlayWipe(
   // A killed wipe never leaves the overlay covering the page.
   return fromTimeline(tl, hide);
 }
+
+/**
+ * Reduced-motion camera change (Brief §7.2): the scene dips out, `cut` runs while it is hidden,
+ * then it fades back. Opacity only, so it is safe under `prefers-reduced-motion`.
+ */
+export function fadeCut(el: HTMLElement | null, cut: () => void): MotionHandle {
+  if (!el) {
+    cut();
+    return settledHandle();
+  }
+  let done = false;
+  const once = () => {
+    if (done) return;
+    done = true;
+    cut();
+  };
+  const tl = gsap.timeline();
+  tl.to(el, { opacity: 0, duration: dur('fast'), ease: ease('linear') })
+    .call(once)
+    .to(el, { opacity: 1, duration: dur('base'), ease: ease('linear') });
+  // Killed midway: still land on the new view, fully visible.
+  return fromTimeline(tl, () => {
+    once();
+    gsap.set(el, { clearProps: 'opacity' });
+  });
+}

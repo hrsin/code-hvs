@@ -6,7 +6,7 @@
 import { createNav, type NavController } from '@core/nav';
 import { createCursor } from '@core/cursor/cursor';
 import { createSmoothScroll, getSmoothScroll } from '@core/motion/lenis';
-import { runLoader, windowLoadSource } from '@core/motion/loaderController';
+import { hasBootedThisSession, runLoader, windowLoadSource } from '@core/motion/loaderController';
 import { combineProgress, createProgressChannel } from '@core/motion/progressChannel';
 import { createTransitionController } from '@core/motion/transitions';
 import { bootBehaviors } from './bootBehaviors';
@@ -81,13 +81,14 @@ export function bootShell(): void {
 
   const loader = document.querySelector<HTMLElement>('[data-loader]');
   if (loader) {
-    const source = combineProgress([
-      [windowLoadSource(), BOOT_WEIGHTS.document],
-      [sceneBootProgress, BOOT_WEIGHTS.scene],
-    ]);
+    // Only the first visit waits for the scene; the short repeat version (Brief §8.1) never
+    // does, and the canvas simply fades in when it is ready.
+    const source = hasBootedThisSession()
+      ? windowLoadSource()
+      : combineProgress([
+          [windowLoadSource(), BOOT_WEIGHTS.document],
+          [sceneBootProgress, BOOT_WEIGHTS.scene],
+        ]);
     runLoader({ el: loader, source, main: document.getElementById('main') });
-    // TODO(phase-05/T9): SceneCanvas mounts the scene and feeds this channel; until then there
-    // is no scene to wait for.
-    sceneBootProgress.complete();
   }
 }
