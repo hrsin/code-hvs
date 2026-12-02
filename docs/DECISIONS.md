@@ -26,3 +26,9 @@
 **Why:** The brief (§16) requires the build to fail if core imports a framework; an ESLint rule is the cheapest enforcement and runs inside `npm run verify`. typescript-eslint's `no-explicit-any` backs CLAUDE.md §5.
 **Alternatives considered:** dependency-cruiser (more powerful graph rules, but another tool and config to port); Biome (faster, but no Astro component support yet comparable to eslint-plugin-astro).
 **Consequences / porting notes:** Prettier skips `docs/`, `prompts/`, `CLAUDE.md` and `00-HOW-TO-USE.md` so owner-authored and script-maintained docs stay byte-identical. `.gitattributes` forces LF so `format:check` passes on Windows checkouts. A port keeps the same guard by pointing the rule at the new UI layer.
+
+### ADR-004: Test stack: Vitest + jsdom, Playwright (2026-12-02, phase-01)
+**Decision:** Dev dependencies `vitest` 5, `jsdom` 31 and `@playwright/test` 1.65 (Chromium only for now). `vitest.config.ts` wraps Astro's `getViteConfig` so tsconfig aliases resolve identically in tests and builds. Unit tests live in `tests/unit/**` (or co-located `src/**/*.test.ts`); e2e lives in `tests/e2e/**`, runs against `astro build && astro preview` on port 4322, and stays out of `npm run verify` because it is slow.
+**Why:** Vitest shares Vite's resolver and transforms with Astro, so there is no second build pipeline to maintain. jsdom gives `src/core` behaviors and scene mounting a DOM. Playwright covers routes and key interactions across engines (Firefox/WebKit projects can be added in phase 10).
+**Alternatives considered:** happy-dom (faster, but less complete DOM APIs for behaviors); Jest (needs separate TS/ESM transforms); Cypress (heavier, weaker multi-browser story).
+**Consequences / porting notes:** Unit tests import only `@core/*`, so they port unchanged. Browsers live outside the repo (`%LOCALAPPDATA%\ms-playwright`); run `npx playwright install chromium` on a new machine or in CI.
