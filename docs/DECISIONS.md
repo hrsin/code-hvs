@@ -109,3 +109,15 @@ Values the brief does not pin, chosen here:
 **Why:** Brief §8 requires that no view breaks during or after an animation; a uniform handle makes that a property of every preset rather than of each call site.
 **Alternatives considered:** Astro `transition:animate` custom animations only (CSS view transitions; no fallback control or kill semantics across rapid navigations); Lenis `anchors: true` with `data-astro-reload` on hash links (breaks the persisted shell).
 **Consequences / porting notes:** Everything except `src/ui/lib/shell.ts` (event wiring) is framework-free and ports unchanged.
+
+### ADR-013: Scene contract additions, `gyro` flag and camera-rig choices (2026-12-03, phase-05)
+**Decision:**
+- **Scene API (`src/core/scene/api.ts` + `types.ts`):** Brief §7.1's `createScene(canvas, { theme, quality, reducedMotion })` is kept and extended: options `waypoint`, `decoderPath`, `flags`, `setCursor`; handle methods `scrubPath`, `getQuality`, `stats`; events `tier`, `contextLost`, `contextRestored` and `disposed` (leak report: GPU geometries/textures still counted after release). `createScene` never throws: unsupported WebGL or tier `off` returns an inert handle and emits `error` on the next microtask. `types.ts` imports nothing from three, so the UI can type against it without pulling three into the initial bundle.
+- **`gyro` flag:** added to `FLAG_NAMES` and `flags.json` (default `false`). This changes the phase-03 flags schema (strict over the flag list); call sites updated in the same task: `flags.json`, `src/content/README.md`; `site.test.ts` derives its list from `FLAG_NAMES`.
+- **Damping:** the brief's "lerp ≈ 0.06 per frame" becomes `1 − e^(−k·dt)` with `k = −60·ln(0.94) ≈ 3.71/s`, identical to 0.06 at 60 fps and frame-rate independent.
+- **`scrubPath`:** position and target each follow a CatmullRom spline parameterised by waypoint index (`getPoint`, not arc-length `getPointAt`), so both pass through a waypoint at the same progress. Under reduced motion it snaps to the nearest waypoint (static camera per waypoint, Brief §7.2).
+- **Touch:** drag-to-look listens on `window` passively (the canvas is `pointer-events: none` behind content) and never prevents scrolling; after 3 s without touch a slow Lissajous drift takes over. **Gyro** needs the flag, a coarse pointer and permission requested on the first tap (iOS `requestPermission`); it reads relative to the first orientation sample.
+- **Engine loop:** delta is clamped to 1/20 s and is 0 on the first frame after any pause, so a stall never makes the camera or animations jump.
+**Why:** the extra events and the never-throw rule let any UI adapter handle fallback without branching on whether a scene exists. The rest is what Brief §7.2 asks for, made deterministic and testable.
+**Alternatives considered:** OrbitControls (wrong interaction model: drag-orbit, not mouse-look); arc-length spline sampling (desyncs position and target between waypoints); gyro on by default (permission prompts and motion without consent).
+**Consequences / porting notes:** pure maths lives in `cameraMath.ts` (unit-tested without three). A port reuses the whole `src/core/scene` tree.

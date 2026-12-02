@@ -3,5 +3,6 @@
   "sceneThemeSwitcher": false,
   "soundFx": false,
   "labTeaser": true,
-  "webgpu": false
+  "webgpu": false,
+  "gyro": false
 }
