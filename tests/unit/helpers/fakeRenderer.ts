@@ -28,6 +28,8 @@ export function createFakeRenderer(): FakeRenderer {
     },
     render: { calls: 0, triangles: 0, frame: 0 },
     programs: [],
+    autoReset: true,
+    reset: vi.fn(),
   };
   const track = <T extends BufferGeometry | Texture>(set: Set<T>, res: T) => {
     if (set.has(res)) return;
@@ -52,6 +54,9 @@ export function createFakeRenderer(): FakeRenderer {
     setPixelRatio: vi.fn(),
     setSize: vi.fn(),
     getPixelRatio: () => 1,
+    getSize: (v: { set(x: number, y: number): unknown }) => v.set(800, 600),
+    getRenderTarget: () => null,
+    setRenderTarget: vi.fn(),
     setAnimationLoop: vi.fn((fn: ((t: number) => void) | null) => (loopFn = fn)),
     render: vi.fn((scene: Object3D) => upload(scene)),
     compileAsync: vi.fn(() => Promise.resolve()),

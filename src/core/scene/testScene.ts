@@ -18,6 +18,7 @@ import {
   type Scene,
 } from 'three';
 import type { AssetLoader } from './loader';
+import { markBloom } from './postfx';
 import type { SceneTheme } from './types';
 
 export interface TestBox {
@@ -66,7 +67,7 @@ const BOXES: ReadonlyArray<{
 
 /** Test assets (generated, see public/models/LICENSES.md); weights are their sizes in KB. */
 export const TEST_ASSETS = {
-  panel: { url: '/textures/test-panel.png', kb: 250 },
+  panel: { url: '/textures/test-panel.png', kb: 195 },
   beacon: { url: '/models/test-beacon.glb', kb: 2 },
 } as const;
 
@@ -88,6 +89,7 @@ export function createTestScene(scene: Scene, theme: SceneTheme, loader: AssetLo
     mesh.position.set(b.at[0], b.h / 2, b.at[1]);
     mesh.name = b.id;
     root.add(mesh);
+    markBloom(mesh);
     return { mesh, id: b.id, label: b.label, route: b.route };
   });
   scene.add(root);
@@ -110,6 +112,7 @@ export function createTestScene(scene: Scene, theme: SceneTheme, loader: AssetLo
     .then((gltf) => {
       beacon = gltf.scene;
       beacon.position.set(7, 8.5, -12);
+      markBloom(beacon);
       root.add(beacon);
     })
     .catch(() => {});

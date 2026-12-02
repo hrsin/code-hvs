@@ -113,3 +113,25 @@ test('test-scene boxes are hoverable and clickable; events are logged', async ({
   await page.mouse.move(box.x + 4, box.y + 4); // empty sky
   await expect(log).toContainText('hover —');
 });
+
+for (const tier of ['high', 'medium', 'low'] as const) {
+  test(`post-processing renders on ${tier} without errors (stats logged)`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.goto(`/lab/scene?quality=${tier}`);
+    const log = page.locator('[data-harness-log]');
+    await expect(log).toContainText(`ready tier=${tier}`, { timeout: 15_000 });
+    await page.waitForTimeout(2500);
+    await page.locator('[data-harness-action="stats"]').click();
+    await expect(log).toContainText('"fps"');
+    const stats = JSON.parse(/\{"fps".*\}/.exec((await log.textContent()) ?? '')![0]);
+    test.info().annotations.push({ type: 'stats', description: JSON.stringify(stats) });
+    expect(stats.tier).toBe(tier);
+    expect(stats.calls).toBeGreaterThan(0);
+    await page
+      .locator('[data-harness-canvas]')
+      .screenshot({ path: test.info().outputPath(`postfx-${tier}.png`) });
+    expect(errors).toEqual([]);
+  });
+}
