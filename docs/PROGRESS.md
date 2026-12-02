@@ -4,10 +4,10 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 04-shell-loader-transitions
-- **Current task:** — (phase 04 complete)
-- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Next: prompts/05-3d-engine.md (recommend Opus for 05–06; paste in a fresh session)
+- **Current phase:** 05-3d-engine
+- **Current task:** — (preflight done, awaiting "go")
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** On "go": start phase 05 T1 (`src/core/scene/api.ts`, `types.ts`, `src/core/utils/emitter.ts` + test)
 - **Last verify result:** PASS (2026-12-03, phase-04 T9)
 - **Last commit:** 7d6d00d
 
@@ -18,7 +18,7 @@
 | 02 | Design system (tokens, components, behaviors) | ✅ | phase-02-complete |
 | 03 | Content layer (resume → structured data) | ✅ | phase-03-complete |
 | 04 | App shell, loader, page transitions | ✅ | phase-04-complete |
-| 05 | 3D engine foundation | ⬜ | |
+| 05 | 3D engine foundation | 🟨 | |
 | 06 | 3D scene content & interactivity | ⬜ | |
 | 07 | Landing page sections | ⬜ | |
 | 08 | Detail pages & contact | ⬜ | |
@@ -29,6 +29,18 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — Public API & types (`api.ts`, `types.ts`) + typed emitter (`src/core/utils/emitter.ts`); types compile; emitter unit test — TODO
+- [ ] T2 — Engine (`engine.ts`): WebGL2, sRGB, ACES, setAnimationLoop, delta, ResizeObserver + DPR cap, visibility pause, full dispose; mocked-renderer dispose test; 10× mount/dispose no memory growth — TODO
+- [ ] T3 — Camera rig (`cameraRig.ts`): yaw ±12°/pitch ±6°, exp damping, ±0.3 parallax, touch drag + drift, gyro (flag), GSAP `flyTo`, CatmullRom `scrubPath`, reduced motion; pure-fn tests — TODO
+- [ ] T4 — Waypoints (`waypoints.ts`) + `routes.ts` route→waypoint map; every §3 route maps (test) — TODO
+- [ ] T5 — Quality tiers (`quality.ts`): detection, 2s FPS probe downgrade, tier config, `off`, `?quality=` + localStorage override; tests — TODO
+- [ ] T6 — Asset loader (`loader.ts`): LoadingManager, GLTF + Meshopt/Draco, KTX2 (decoders in `public/`), weighted progress incl. `compileAsync`; feeds the boot ProgressSource — TODO
+- [ ] T7 — Interaction (`interaction.ts`): registerInteractive, ≤1 raycast/frame on pointer move, `objectHover` (screen pos) + `objectClick`, cursor callback — TODO
+- [ ] T8 — Post-processing (`postfx.ts`) + ADR: selective bloom, vignette, grain, CA (high only), tier toggles; FPS + renderer.info logged — TODO
+- [ ] T9 — UI adapter: `SceneCanvas.astro` canvas + fallback img, lazy import after first paint, waypoint per page-load, click→navigate, hover→HUD tooltip + cursor, context loss fallback; e2e canvas identity; bundle sizes recorded — TODO
+
+<details><summary>Phase 04 board (archived)</summary>
+
 - [x] T1 — BaseLayout: no-js→js, SEO props, skip link, landmarks, ClientRouter, behavior init/destroy, persisted SceneCanvas/Nav/Cursor/TransitionOverlay/toasts; e2e nav node identity — DONE c4aa31e
 - [x] T2 — Route stubs (index, projects, projects/[slug], experience, skills, contact, 404, lab/index) with h1 + content; e2e 200 + h1 — DONE 4636106
 - [x] T3 — Nav: HVS stroke monogram, nav.json links, sliding active indicator, hud Contact, resume icon; mobile menu (morph, stagger, focus trap, Esc, scroll lock); hide-on-scroll + glass; keyboard + no CLS — DONE dd4a3a2
@@ -38,6 +50,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T7 — Page transitions (before-preparation / after-swap / page-load), focus h1, aria-live, back/forward reverse, rapid-nav safe; e2e 5 routes — DONE d6ed0fb
 - [x] T8 — Custom cursor (`cursor.ts`): ring+dot lerp, states, pointer:fine + no reduced motion only, one rAF — DONE 14426f9
 - [x] T9 — Shell hardening at 360/768/1280/1920 + 200% zoom; `docs/MOTION.md`; Lighthouse a11y ≥ 95 — DONE e606fb0
+
+</details>
 
 <details><summary>Phase 03 board (archived)</summary>
 
@@ -151,6 +165,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 00:11 | phase-04 | T9 | DONE | hardening; LH a11y 100 (/, /projects, /contact) | e606fb0
 2026-12-03 00:14 | phase-04 | T9 | FIX | full e2e run refused a spec importing a spec; ROUTES → tests/e2e/routes.ts; prettier; e2e 46/46 | 7d6d00d
 2026-12-03 00:16 | phase-04 | EXIT | DONE | CLS spec added (0.0008); exit checklist all ✅; tagged phase-04-complete | (this commit)
+2026-12-03 00:42 | phase-05 | — | PREFLIGHT | tag phase-04-complete present; tree clean; verify PASS; board seeded | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
