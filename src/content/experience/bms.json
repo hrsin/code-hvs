@@ -1,0 +1,22 @@
+{
+  "org": "Orion Racing India",
+  "role": "Senior BMS Firmware Engineer",
+  "anchor": "bms",
+  "period": { "start": "2023-09", "end": "2024-04" },
+  "bullets": [
+    "Reduced cell faults by 40% and increased average run time by 25% by implementing state-estimation and thermal-protection firmware for the vehicle's master/slave battery management system.",
+    "Developed BMS monitoring firmware for cell voltage, temperature, and HV battery parameters, achieving full compliance with Formula Student rules and successful Technical Inspection at Formula Student Austria.",
+    "Built a Python/Tkinter GUI decoding CAN-logged data into live voltage, temperature, and pack-current visualizations, cutting BMS debugging turnaround by 2.5x for the electrical and mechanical sub-teams."
+  ],
+  "highlights": ["40% fewer cell faults, 25% longer average run time", "2.5x faster BMS debugging"],
+  "metrics": [
+    { "value": "40%", "label": "fewer cell faults" },
+    { "value": "25%", "label": "longer average run time" },
+    { "value": "2.5x", "label": "faster BMS debugging turnaround" }
+  ],
+  "skills": [
+    "Python (Tkinter, data pipelines)",
+    "CAN Bus / DBC (Vector CANalyzer, CANdb++)",
+    "Data Analysis & Visualization"
+  ]
+}
