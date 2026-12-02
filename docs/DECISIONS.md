@@ -20,3 +20,9 @@
 **Why:** Astro 7 is current and the brief asks for latest stable. Node 22.20 (the previous machine version) is below Astro 7's floor, so the owner upgraded to Node 26 LTS. `engines` mirrors Astro's floor instead of `>=26` so Vercel can pick any supported runtime ≥22.23.4 without failing the build.
 **Alternatives considered:** Astro 6.4.8 on Node 22.20 (avoids the upgrade but starts a new project on the previous major).
 **Consequences / porting notes:** Upgrade Astro deliberately (exact pin) and record each bump here. The template's `AGENTS.md` and `README.md` were not copied: `CLAUDE.md` governs agents and T8 writes the README.
+
+### ADR-003: Lint, format and architecture guard tooling (2026-12-02, phase-01)
+**Decision:** Dev dependencies `eslint` 10, `@eslint/js`, `typescript-eslint` 8, `eslint-plugin-astro` 3, `globals`, `prettier` 3, `prettier-plugin-astro`, `typescript` 6 (needed by typescript-eslint, `astro check` and editors). Flat config in `eslint.config.js`. `no-restricted-imports` on `src/core/**` forbids `astro`, `astro/*`, `astro:*`, `@astrojs/*`, `react(-dom)`, `vue`, `svelte` and anything under `@ui/*` or a `ui/` path.
+**Why:** The brief (§16) requires the build to fail if core imports a framework; an ESLint rule is the cheapest enforcement and runs inside `npm run verify`. typescript-eslint's `no-explicit-any` backs CLAUDE.md §5.
+**Alternatives considered:** dependency-cruiser (more powerful graph rules, but another tool and config to port); Biome (faster, but no Astro component support yet comparable to eslint-plugin-astro).
+**Consequences / porting notes:** Prettier skips `docs/`, `prompts/`, `CLAUDE.md` and `00-HOW-TO-USE.md` so owner-authored and script-maintained docs stay byte-identical. `.gitattributes` forces LF so `format:check` passes on Windows checkouts. A port keeps the same guard by pointing the rule at the new UI layer.
