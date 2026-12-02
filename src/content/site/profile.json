@@ -1,0 +1,13 @@
+{
+  "name": "Harshvardhan Singh",
+  "title": "Software Engineer — Systems, Data Processing & Performance Optimization",
+  "tagline": "I build reliable embedded and data systems, from 6-layer ECUs to driverless perception, and the software around them.",
+  "summary": "Software engineer with hands-on experience building reliable, performance-oriented systems across embedded software, data acquisition, and intelligent applications. Strong foundation in systems programming, data processing, and hardware–software integration, with an interest in scalable infrastructure, machine learning, and data-intensive applications.",
+  "location": "Mumbai, India",
+  "email": "code.hvs@gmail.com",
+  "_verify": true,
+  "phone": "+91 7977331832",
+  "showPhone": false,
+  "domain": "code-hvs.com",
+  "resume": "/resume.pdf"
+}

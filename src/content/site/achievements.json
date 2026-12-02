@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "best-firmware",
+      "title": "Best Firmware Award",
+      "event": "Formula Bharat 2026",
+      "year": 2026,
+      "description": "Won Best Firmware Award at Formula Bharat 2026, recognizing overall embedded systems and firmware engineering excellence among 40+ national EV teams.",
+      "metrics": [
+        { "value": "Best Firmware", "label": "Formula Bharat 2026", "headline": 3 },
+        { "value": "40+", "label": "national EV teams" }
+      ]
+    },
+    {
+      "id": "fsa-2024-endurance",
+      "title": "Formula Student Austria 2024 Endurance",
+      "event": "Formula Student Austria 2024",
+      "year": 2024,
+      "description": "Led Orion Racing India's Software team as one of only 2 Indian teams (out of 60+ international entries) to qualify for and complete the Formula Student Austria 2024 Endurance Event.",
+      "metrics": [
+        { "value": "2", "label": "Indian teams to qualify for and complete it" },
+        { "value": "60+", "label": "international entries" }
+      ]
+    }
+  ]
+}

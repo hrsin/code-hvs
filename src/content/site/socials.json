@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "type": "link",
+      "id": "github",
+      "label": "GitHub",
+      "icon": "github",
+      "handle": "hrsin",
+      "url": "https://github.com/hrsin"
+    },
+    {
+      "type": "link",
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "handle": "harshvsingh2027",
+      "url": "https://www.linkedin.com/in/harshvsingh2027"
+    },
+    { "type": "email", "id": "email", "label": "Email", "icon": "mail" }
+  ]
+}
