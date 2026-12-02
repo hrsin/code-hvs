@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 05-3d-engine
-- **Current task:** T3
+- **Current task:** T4
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** phase 05 T3 (see board)
-- **Last verify result:** PASS (2026-12-03, phase-05 T2)
-- **Last commit:** dbf58dd
+- **Next step (precise):** phase 05 T4 (see board)
+- **Last verify result:** PASS (2026-12-03, phase-05 T3)
+- **Last commit:** 67db4af
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -31,8 +31,8 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Public API & types (`api.ts`, `types.ts`) + typed emitter (`src/core/utils/emitter.ts`); types compile; emitter unit test — DONE f31b912
 - [x] T2 — Engine (`engine.ts`): WebGL2, sRGB, ACES, setAnimationLoop, delta, ResizeObserver + DPR cap, visibility pause, full dispose; mocked-renderer dispose test; 10× mount/dispose no memory growth — DONE dbf58dd
-- [ ] T3 — Camera rig (`cameraRig.ts`): yaw ±12°/pitch ±6°, exp damping, ±0.3 parallax, touch drag + drift, gyro (flag), GSAP `flyTo`, CatmullRom `scrubPath`, reduced motion; pure-fn tests — IN PROGRESS @ 2026-12-03 00:53
-- [ ] T4 — Waypoints (`waypoints.ts`) + `routes.ts` route→waypoint map; every §3 route maps (test) — TODO
+- [x] T3 — Camera rig (`cameraRig.ts`): yaw ±12°/pitch ±6°, exp damping, ±0.3 parallax, touch drag + drift, gyro (flag), GSAP `flyTo`, CatmullRom `scrubPath`, reduced motion; pure-fn tests — DONE 67db4af
+- [ ] T4 — Waypoints (`waypoints.ts`) + `routes.ts` route→waypoint map; every §3 route maps (test) — IN PROGRESS @ 2026-12-03 00:56
 - [ ] T5 — Quality tiers (`quality.ts`): detection, 2s FPS probe downgrade, tier config, `off`, `?quality=` + localStorage override; tests — TODO
 - [ ] T6 — Asset loader (`loader.ts`): LoadingManager, GLTF + Meshopt/Draco, KTX2 (decoders in `public/`), weighted progress incl. `compileAsync`; feeds the boot ProgressSource — TODO
 - [ ] T7 — Interaction (`interaction.ts`): registerInteractive, ≤1 raycast/frame on pointer move, `objectHover` (screen pos) + `objectClick`, cursor callback — TODO
@@ -171,6 +171,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 00:45 | phase-05 | T2 | IN PROGRESS | started | —
 2026-12-03 00:53 | phase-05 | T2 | DONE | engine + /lab/scene harness; 10× cycle leaked 0g/0t (e2e); 181 unit | dbf58dd
 2026-12-03 00:53 | phase-05 | T3 | IN PROGRESS | started | —
+2026-12-03 00:56 | phase-05 | T3 | DONE | rig + input + pure math; gyro flag (ADR-013); 23 new tests | 67db4af
+2026-12-03 00:56 | phase-05 | T4 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
