@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 02-design-system
-- **Current task:** T2
+- **Current task:** T3
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T2 — token build script
-- **Last verify result:** PASS (2026-12-02, T1)
-- **Last commit:** 97145da
+- **Next step (precise):** T3 — contrast checker
+- **Last verify result:** PASS (2026-12-02, T2)
+- **Last commit:** d0f975e
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -30,8 +30,8 @@
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Token JSON files (primitive/semantic) + zod schema — DONE 97145da
-- [ ] T2 — Token build script → tokens.css + tokens.ts; predev/prebuild; unit test — IN PROGRESS @ 2026-12-02 22:47
-- [ ] T3 — Contrast checker script + Vitest; AA table — TODO
+- [x] T2 — Token build script → tokens.css + tokens.ts; predev/prebuild; unit test — DONE d0f975e
+- [ ] T3 — Contrast checker script + Vitest; AA table — IN PROGRESS @ 2026-12-02 22:48
 - [ ] T4 — reset/global/utilities CSS; @fontsource weights; display preload; type sample page — TODO
 - [ ] T5 — Behavior runtime (types, registry, init/destroy) + reducedMotion; tests — TODO
 - [ ] T6 — Behaviors batch 1: magnetic, ripple, reveal, scramble, glitch; tests — TODO
@@ -70,6 +70,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:45 | phase-02 | T1 | IN PROGRESS | started | —
 2026-12-02 22:47 | phase-02 | T1 | DONE | 7 token files + zod schema; 9 tests | 97145da
 2026-12-02 22:47 | phase-02 | T2 | IN PROGRESS | started | —
+2026-12-02 22:48 | phase-02 | T2 | DONE | tokens.css/ts generated; drift + change tests | d0f975e
+2026-12-02 22:48 | phase-02 | T3 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
