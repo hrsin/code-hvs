@@ -4,6 +4,7 @@
  * rewrites only this file (and the .astro markup).
  */
 import { createNav, type NavController } from '@core/nav';
+import { createSmoothScroll, getSmoothScroll } from '@core/motion/lenis';
 import { bootBehaviors } from './bootBehaviors';
 
 let booted = false;
@@ -19,10 +20,18 @@ export function bootShell(): void {
     nav.setActive(location.pathname);
   }
 
-  // The swap copies <html> attributes from the incoming document (class="no-js"); restore `js`
-  // before the first paint of the new page so JS-gated chrome stays consistent.
+  // The swap copies <html> attributes from the incoming document (class="no-js"), which would
+  // drop runtime classes (`js`, Lenis state). Carry them over before the swap.
+  document.addEventListener('astro:before-swap', (e) => {
+    const next = e.newDocument.documentElement.classList;
+    const keep = [...document.documentElement.classList].filter((c) => c !== 'no-js');
+    next.remove('no-js');
+    next.add(...keep);
+  });
   document.addEventListener('astro:after-swap', () => {
     document.documentElement.classList.replace('no-js', 'js');
+    // The router reset or restored scroll natively; Lenis must adopt it, not ease back.
+    getSmoothScroll()?.jumpTo(window.scrollY);
     nav?.refresh();
   });
   document.addEventListener('astro:before-preparation', () => {
@@ -32,5 +41,6 @@ export function bootShell(): void {
     nav?.setActive(location.pathname);
   });
 
+  createSmoothScroll();
   bootBehaviors();
 }
