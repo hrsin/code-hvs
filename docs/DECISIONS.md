@@ -92,3 +92,9 @@ Values the brief does not pin, chosen here:
 **Why:** Schemas in core survive a framework port (§16) and can be unit-tested without Astro.
 **Alternatives considered:** Enabling Astro's legacy-collections compatibility to keep `src/content/config.ts` (deprecated path, likely removed later); a `file()`-loader `site` collection (needs one schema for six differently shaped files).
 **Consequences / porting notes:** A port re-uses `src/core/content/**` and the JSON/Markdown unchanged and rewrites only `src/content.config.ts` + `src/ui/lib/content.ts`.
+
+### ADR-011: `yaml` as a dev dependency for content tests (2026-12-02, phase-03)
+**Decision:** Add `yaml` ^2.9.1 (devDependency) so Vitest can parse project front matter in `tests/unit/helpers/content.ts`. It was already installed transitively (by `@astrojs/check`) at the same version; declaring it makes the dependency explicit.
+**Why:** Content integrity tests (schema, referential integrity, selectors on real data) must read the same Markdown the site builds from, without the Astro runtime (`astro:content` is not available in Vitest).
+**Alternatives considered:** `gray-matter` (pulls `js-yaml` plus extra packages); relying on the transitive copy (breaks silently if `@astrojs/check` drops it); a hand-written front-matter parser (YAML flow syntax makes that fragile).
+**Consequences / porting notes:** Test-only; nothing ships to the browser. A port keeps the helper unchanged.
