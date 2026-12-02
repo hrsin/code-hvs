@@ -7,9 +7,9 @@
 - **Current phase:** 01-bootstrap
 - **Current task:** T8
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T8: copy docs/source/resume.pdf to public/resume.pdf; write root README.md.
-- **Last verify result:** PASS (2026-12-02, T7)
-- **Last commit:** 5e4c5b0
+- **Next step (precise):** Phase 01 exit checklist.
+- **Last verify result:** PASS (2026-12-02, T8)
+- **Last commit:** c4115ed
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -36,7 +36,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T5 — `npm run verify` + format, format:check, typecheck scripts — DONE a41eee5
 - [x] T6 — Core deps (three, gsap, lenis, zod, fonts, vercel, sitemap) + astro.config — DONE f87e15d
 - [x] T7 — `.env.example`, `.gitignore` for `.env*`, robots.txt disallowing /lab — DONE 5e4c5b0
-- [ ] T8 — Copy resume to public/, root README.md — IN PROGRESS @ 2026-12-02 22:40
+- [x] T8 — Copy resume to public/, root README.md — DONE c4115ed
 
 ## Session log
 <!-- One line per task or session event, newest last.
@@ -49,6 +49,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:39 | phase-01 | T5 | DONE | verify passes (check/lint/test/build) | a41eee5
 2026-12-02 22:40 | phase-01 | T6 | DONE | core deps + astro.config (static+vercel+sitemap) | f87e15d
 2026-12-02 22:40 | phase-01 | T7 | DONE | .env.example + ignore proven; robots.txt | 5e4c5b0
+2026-12-02 22:41 | phase-01 | T8 | DONE | resume copied; README written | c4115ed
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
