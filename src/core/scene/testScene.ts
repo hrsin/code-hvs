@@ -31,6 +31,8 @@ export interface TestScene {
   root: Group;
   boxes: TestBox[];
   applyTheme(theme: SceneTheme): void;
+  /** Hover feedback: brighter emissive. */
+  highlight(id: string, on: boolean): void;
   update(dt: number, elapsed: number): void;
 }
 
@@ -67,6 +69,9 @@ export const TEST_ASSETS = {
   panel: { url: '/textures/test-panel.png', kb: 250 },
   beacon: { url: '/models/test-beacon.glb', kb: 2 },
 } as const;
+
+const BASE_GLOW = 1.6;
+const HOVER_GLOW = 3.2;
 
 export function createTestScene(scene: Scene, theme: SceneTheme, loader: AssetLoader): TestScene {
   const root = new Group();
@@ -125,7 +130,7 @@ export function createTestScene(scene: Scene, theme: SceneTheme, loader: AssetLo
       const mat = boxes[i]!.mesh.material as MeshStandardMaterial;
       mat.color.set(t.palette.neutral);
       mat.emissive.set(t.palette[b.color]);
-      mat.emissiveIntensity = 1.6;
+      mat.emissiveIntensity = BASE_GLOW;
     });
   };
   applyTheme(theme);
@@ -134,6 +139,11 @@ export function createTestScene(scene: Scene, theme: SceneTheme, loader: AssetLo
     root,
     boxes,
     applyTheme,
+    highlight(id, on) {
+      const box = boxes.find((b) => b.id === id);
+      if (box)
+        (box.mesh.material as MeshStandardMaterial).emissiveIntensity = on ? HOVER_GLOW : BASE_GLOW;
+    },
     update(_dt, elapsed) {
       // A slow breathe so bloom and FPS probes have something moving to render.
       boxes.forEach((b, i) => (b.mesh.rotation.y = Math.sin(elapsed * 0.4 + i) * 0.3));

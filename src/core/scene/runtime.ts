@@ -9,6 +9,7 @@ import { createCameraRig } from './cameraRig';
 import { readBrowserOverride, readSignals } from './deviceSignals';
 import { createEngine, type Engine, type EngineOptions } from './engine';
 import { createInertHandle } from './inertHandle';
+import { createInteraction } from './interaction';
 import { createAssetLoader, type AssetLoader, type AssetLoaderOptions } from './loader';
 import {
   createFpsProbe,
@@ -72,6 +73,21 @@ export function mountScene(
       events.emit('error', { code: 'asset', message: `Failed to load ${url}`, cause }),
   });
   const content = createTestScene(engine.scene, theme, loader);
+  const interaction = createInteraction({
+    camera: engine.camera,
+    canvas,
+    onHover: (e) => events.emit('objectHover', e),
+    onClick: (info) => events.emit('objectClick', info),
+    setCursor: options.setCursor,
+  });
+  for (const b of content.boxes) {
+    interaction.register(b.mesh, {
+      id: b.id,
+      label: b.label,
+      route: b.route,
+      onHover: (on) => content.highlight(b.id, on),
+    });
+  }
   engine.renderer.toneMappingExposure = theme.exposure;
   const reducedMotion = options.reducedMotion ?? false;
   const rig = createCameraRig(engine.camera, {
@@ -103,6 +119,7 @@ export function mountScene(
       if (verdict === 'downgrade') applyTier(downgrade(tier), 'probe');
     }
     rig.update(dt, elapsed);
+    interaction.update();
     content.update(dt, elapsed);
   });
 
@@ -157,6 +174,7 @@ export function mountScene(
       if (disposed) return;
       disposed = true;
       rig.dispose();
+      interaction.dispose();
       loader.dispose();
       const left = engine.dispose();
       if (left.geometries || left.textures) devWarn('scene dispose left GPU resources', left);

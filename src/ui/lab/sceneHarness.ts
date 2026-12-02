@@ -14,6 +14,7 @@ export function initSceneHarness(root: HTMLElement): void {
   if (!canvas || !log) return;
   let api: Api | null = null;
   let handle: SceneHandle | null = null;
+  let lastHover: string | null = null;
 
   const write = (line: string) => {
     log.textContent = `${line}\n${log.textContent ?? ''}`.slice(0, 4000);
@@ -28,10 +29,11 @@ export function initSceneHarness(root: HTMLElement): void {
     handle.on('progress', (e) => write(`progress ${e.value.toFixed(3)}`));
     handle.on('ready', (e) => write(`ready tier=${e.tier}`));
     handle.on('error', (e) => write(`error ${e.code}: ${e.message}`));
-    handle.on(
-      'objectHover',
-      (e) => e.object && write(`hover ${e.object.id} @${e.x | 0},${e.y | 0}`),
-    );
+    handle.on('objectHover', (e) => {
+      const id = e.object?.id ?? null;
+      if (id !== lastHover) write(id ? `hover ${id} @${e.x | 0},${e.y | 0}` : 'hover —');
+      lastHover = id;
+    });
     handle.on('objectClick', (e) => write(`click ${e.id} → ${e.route ?? '—'}`));
     handle.on('tier', (e) => write(`tier ${e.tier} (${e.reason})`));
     handle.on('disposed', (e) => write(`disposed leaked=${e.geometries}g/${e.textures}t`));
