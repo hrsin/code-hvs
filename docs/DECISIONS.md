@@ -66,3 +66,9 @@ Values the brief does not pin, chosen here:
 **Why:** Primitive/semantic separation lets a palette tweak happen in one place while components only ever see roles. Not emitting primitives stops components from hard-wiring a raw shade.
 **Alternatives considered:** Style Dictionary / Tokens Studio format (a dependency and a heavier format for ~100 tokens); flat single-level JSON (no palette/role separation).
 **Consequences / porting notes:** Token JSON and the generated CSS/TS are framework-neutral; a port reuses them unchanged.
+
+### ADR-008: Font subsets, global CSS entry and an early BaseLayout (2026-12-02, phase-02)
+**Decision:** `src/design/styles/fonts.css` imports only Chakra Petch 600/700 (latin), Inter Variable `wght.css` (all scripts declared, but `unicode-range` means only latin downloads) and JetBrains Mono 400/500 (latin). `src/design/styles/index.css` is the single global entry (tokens → fonts → reset → global → utilities). A minimal `src/ui/layout/BaseLayout.astro` exists from phase 02 so `/lab/ui` and the placeholder `/` get the global styles; it preloads `chakra-petch-latin-700-normal.woff2` via a Vite `?url` import (same hashed asset the CSS references).
+**Why:** Smallest font payload that covers the typography tokens; `font-display: swap` (fontsource default) avoids FOIT. One CSS entry keeps the cascade order explicit.
+**Alternatives considered:** `@fontsource-variable/jetbrains-mono` (one file for all weights, larger than two static latin files for two weights); latin-ext subsets (not needed for current content; add if names with diacritics appear).
+**Consequences / porting notes:** Phase 04 extends BaseLayout (nav, loader, transitions) rather than replacing it. A port imports `index.css` from its root layout.

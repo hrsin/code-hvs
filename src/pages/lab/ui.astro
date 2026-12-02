@@ -1,0 +1,66 @@
+---
+// /lab/ui: design-system playground (Brief §6). Temporarily public; phase 09 gates it.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+
+const scale = ['6xl', '5xl', '4xl', '3xl', '2xl', 'xl', 'lg', 'base', 'sm', 'xs'] as const;
+---
+
+<BaseLayout title="UI lab · code-hvs" description="Design-system playground.">
+  <main class="container stack lab">
+    <h1>UI lab</h1>
+    <section class="stack" aria-labelledby="type-h">
+      <h2 id="type-h">Type scale</h2>
+      {
+        scale.map((step) => (
+          <p class="sample" style={`font-size: var(--text-${step})`}>
+            <span class="tag">--text-{step}</span> Signal acquired
+          </p>
+        ))
+      }
+      <p class="sample body">
+        Body (Inter): the quick brown fox jumps over the lazy dog. 0123456789.
+      </p>
+      <p class="sample muted">Muted body text for secondary information.</p>
+      <p class="sample mono">JetBrains Mono: &gt; INIT CAN-FD BUS 1 Mbps … OK</p>
+      <p class="sample display">Chakra Petch 600 display heading</p>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .lab {
+    padding-block: var(--space-section);
+  }
+  .sample {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-display);
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-regular);
+    color: var(--color-text-muted);
+    letter-spacing: var(--tracking-wide);
+    margin-inline-end: var(--space-3);
+  }
+  .body {
+    font-family: var(--font-body);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-body);
+  }
+  .muted {
+    font-family: var(--font-body);
+    font-weight: var(--weight-regular);
+    color: var(--color-text-muted);
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-weight: var(--weight-medium);
+    color: var(--color-primary);
+  }
+  .display {
+    font-weight: var(--weight-semibold);
+    color: var(--color-amber);
+  }
+</style>
