@@ -1,0 +1,17 @@
+dist/
+.astro/
+.vercel/
+node_modules/
+package-lock.json
+playwright-report/
+test-results/
+coverage/
+public/
+src/design/generated/
+docs/source/
+
+# Owner-authored / script-maintained docs: keep byte-identical
+docs/
+prompts/
+CLAUDE.md
+00-HOW-TO-USE.md
