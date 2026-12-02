@@ -1,0 +1,31 @@
+---
+/**
+ * SceneCanvas: the persisted slot the WebGL scene mounts into (phase 05). For now a static
+ * gradient placeholder. Fixed behind all content, decorative (aria-hidden), never focusable.
+ * Rendered once by BaseLayout with `transition:persist`, so the future canvas survives navigation.
+ * Props: ...rest (passed through, e.g. the persist attribute).
+ */
+const props = Astro.props;
+---
+
+<div class="scene-canvas" id="scene-canvas" data-scene-root aria-hidden="true" {...props}>
+  <div class="scene-canvas__placeholder"></div>
+</div>
+
+<style>
+  .scene-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-canvas);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .scene-canvas__placeholder {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 50% at 75% 20%, var(--color-primary-soft), transparent 70%),
+      radial-gradient(50% 40% at 15% 85%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 70%),
+      linear-gradient(to bottom, var(--color-bg), var(--color-surface-1));
+  }
+</style>
