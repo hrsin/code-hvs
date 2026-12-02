@@ -57,7 +57,13 @@ const aria = (href: string) => (href === current ? 'page' : undefined);
         <span class="nav__indicator" data-nav-indicator aria-hidden="true"></span>
       </div>
       {actions.map((item) => (
-        <Button variant="hud" size="sm" href={item.href} data-nav-link aria-current={aria(item.href)}>
+        <Button
+          variant="hud"
+          size="sm"
+          href={item.href}
+          data-nav-link
+          aria-current={aria(item.href)}
+        >
           {item.label}
         </Button>
       ))}
@@ -75,7 +81,11 @@ const aria = (href: string) => (href === current ? 'page' : undefined);
       aria-label="Open menu"
       data-nav-toggle
     >
-      <span class="nav__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="nav__bars" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
     </button>
 
     <div class="nav__menu" id="nav-menu" data-nav-menu inert>
@@ -89,7 +99,9 @@ const aria = (href: string) => (href === current ? 'page' : undefined);
               data-variant={item.variant}
               aria-current={aria(item.href)}
             >
-              <span class="nav__menu-index" aria-hidden="true">0{i + 1}</span>
+              <span class="nav__menu-index" aria-hidden="true">
+                0{i + 1}
+              </span>
               {item.label}
             </a>
           </li>

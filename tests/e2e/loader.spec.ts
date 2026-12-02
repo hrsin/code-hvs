@@ -56,7 +56,10 @@ test.describe('reduced motion', () => {
       new MutationObserver((records) => {
         for (const r of records) {
           const el = r.target as HTMLElement;
-          if (el.matches?.('[data-loader-shutter]') && /translate|matrix/.test(el.style.transform)) {
+          if (
+            el.matches?.('[data-loader-shutter]') &&
+            /translate|matrix/.test(el.style.transform)
+          ) {
             w.__moved = true;
           }
         }

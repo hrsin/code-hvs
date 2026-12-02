@@ -22,9 +22,8 @@ class FakeLenis {
 }
 vi.mock('lenis', () => ({ default: FakeLenis }));
 
-const { createSmoothScroll, destroySmoothScroll, shouldSmoothScroll } = await import(
-  '@core/motion/lenis'
-);
+const { createSmoothScroll, destroySmoothScroll, shouldSmoothScroll } =
+  await import('@core/motion/lenis');
 
 afterEach(() => {
   destroySmoothScroll();

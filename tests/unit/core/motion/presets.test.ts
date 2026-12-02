@@ -60,7 +60,10 @@ describe('pageLeave', () => {
     const h = pageLeave(main());
     h.kill();
     expect(last().killed).toBe(true);
-    expect(gsapStub.set).toHaveBeenCalledWith(main(), expect.objectContaining({ clearProps: expect.any(String) }));
+    expect(gsapStub.set).toHaveBeenCalledWith(
+      main(),
+      expect.objectContaining({ clearProps: expect.any(String) }),
+    );
     expect(await settledWithin(h.finished)).toBe(true);
   });
 
@@ -82,7 +85,9 @@ describe('pageEnter', () => {
     expect((to as { stagger: number }).stagger).toBeGreaterThan(0);
     gsapStub.set.mockClear();
     complete(tl);
-    expect(gsapStub.set).toHaveBeenCalledWith(expect.any(Array), { clearProps: expect.stringContaining('opacity') });
+    expect(gsapStub.set).toHaveBeenCalledWith(expect.any(Array), {
+      clearProps: expect.stringContaining('opacity'),
+    });
     expect(await settledWithin(h.finished)).toBe(true);
   });
 
@@ -116,7 +121,9 @@ describe('overlayWipe', () => {
   it('out: ends hidden', () => {
     stubMatchMedia({ reduced: false });
     overlayWipe(document.createElement('div'), 'out');
-    const set = last().calls.filter(([m]) => m === 'set').pop()!;
+    const set = last()
+      .calls.filter(([m]) => m === 'set')
+      .pop()!;
     expect(set[2]).toMatchObject({ autoAlpha: 0 });
   });
 

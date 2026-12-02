@@ -4,9 +4,9 @@ test('footer links are correct; external ones are safe and marked', async ({ pag
   await page.goto('/');
   const footer = page.locator('footer.site-footer');
   await expect(footer.locator('a[href="https://github.com/hrsin"]')).toHaveCount(1);
-  await expect(
-    footer.locator('a[href="https://www.linkedin.com/in/harshvsingh2027"]'),
-  ).toHaveCount(1);
+  await expect(footer.locator('a[href="https://www.linkedin.com/in/harshvsingh2027"]')).toHaveCount(
+    1,
+  );
   await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(1);
   await expect(footer.locator('a[href="/resume.pdf"][download]')).toHaveCount(1);
 

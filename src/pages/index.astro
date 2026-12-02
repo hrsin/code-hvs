@@ -10,7 +10,12 @@ const { profile, nav } = site;
 
 <BaseLayout title={`${profile.name} · ${profile.domain}`} description={profile.tagline}>
   <div class="container">
-    <PageIntro title={profile.name} eyebrow={profile.title} lede={profile.tagline} variant="display">
+    <PageIntro
+      title={profile.name}
+      eyebrow={profile.title}
+      lede={profile.tagline}
+      variant="display"
+    >
       <ul class="cluster" role="list">
         {nav.items.map((item) => (
           <li>

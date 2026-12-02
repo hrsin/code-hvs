@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  CURSOR_TARGET_EVENT,
-  createCursor,
-  cursorStateFor,
-} from '@core/cursor/cursor';
+import { CURSOR_TARGET_EVENT, createCursor, cursorStateFor } from '@core/cursor/cursor';
 import { CURSOR_LABEL_EVENT } from '@core/behaviors/cursorLabel';
 import { stubMatchMedia, trackListeners } from '../helpers/dom';
 
@@ -27,9 +23,15 @@ afterEach(() => {
 
 const move = (x: number, y: number, target: Element = document.body) =>
   target.dispatchEvent(
-    new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true, pointerType: 'mouse' }),
+    new PointerEvent('pointermove', {
+      clientX: x,
+      clientY: y,
+      bubbles: true,
+      pointerType: 'mouse',
+    }),
   );
-const over = (target: Element) => target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+const over = (target: Element) =>
+  target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
 
 describe('cursorStateFor', () => {
   it('maps elements to states', () => {
@@ -83,13 +85,17 @@ describe('createCursor', () => {
     over(document.getElementById('field')!);
     expect(root.dataset.state).toBe('hidden');
     over(document.getElementById('text')!);
-    document.dispatchEvent(new CustomEvent(CURSOR_LABEL_EVENT, { detail: { label: 'OPEN', target: root } }));
+    document.dispatchEvent(
+      new CustomEvent(CURSOR_LABEL_EVENT, { detail: { label: 'OPEN', target: root } }),
+    );
     expect(root.dataset.state).toBe('label');
     expect(root.querySelector('[data-cursor-label]')!.textContent).toBe('OPEN');
     document.dispatchEvent(new CustomEvent(CURSOR_TARGET_EVENT, { detail: { active: true } }));
     expect(root.dataset.state).toBe('target');
     document.dispatchEvent(new CustomEvent(CURSOR_TARGET_EVENT, { detail: { active: false } }));
-    document.dispatchEvent(new CustomEvent(CURSOR_LABEL_EVENT, { detail: { label: null, target: root } }));
+    document.dispatchEvent(
+      new CustomEvent(CURSOR_LABEL_EVENT, { detail: { label: null, target: root } }),
+    );
     expect(root.dataset.state).toBe('default');
     c.destroy();
   });

@@ -77,7 +77,10 @@ describe('transition controller', () => {
     vi.advanceTimersByTime(1000);
     expect(t.state).toBe('idle');
     expect(gsapStub.set).toHaveBeenCalledWith(overlay, expect.objectContaining({ autoAlpha: 0 }));
-    expect(gsapStub.set).toHaveBeenCalledWith(main, expect.objectContaining({ clearProps: expect.any(String) }));
+    expect(gsapStub.set).toHaveBeenCalledWith(
+      main,
+      expect.objectContaining({ clearProps: expect.any(String) }),
+    );
   });
 
   it('enter({focus:false}) leaves focus alone; focusHeading copes with no h1', () => {

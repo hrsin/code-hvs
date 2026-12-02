@@ -32,13 +32,22 @@ const lines = [
           </li>
         ))}
         <li data-loader-line>
-          &gt; LOADING WORLD … <span class="loader__ok" data-loader-pct>0%</span>
+          &gt; LOADING WORLD …{' '}
+          <span class="loader__ok" data-loader-pct>
+            0%
+          </span>
         </li>
       </ul>
-      <div class="loader__track"><span class="loader__bar" data-loader-bar></span></div>
+      <div class="loader__track">
+        <span class="loader__bar" data-loader-bar></span>
+      </div>
     </div>
-    <p class="visually-hidden" role="status">Loading the site</p>
-    <Button variant="ghost" size="sm" class="loader__skip" data-loader-skip>Skip intro</Button>
+    <p class="visually-hidden" role="status">
+      Loading the site
+    </p>
+    <Button variant="ghost" size="sm" class="loader__skip" data-loader-skip>
+      Skip intro
+    </Button>
   </div>
 </div>
 
