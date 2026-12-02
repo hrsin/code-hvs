@@ -1,0 +1,142 @@
+/**
+ * Content schemas (zod) and the plain-data types inferred from them.
+ *
+ * This is the single source of truth for the shape of everything in `src/content/**`.
+ * It is framework-free: `src/content.config.ts` (Astro) re-uses these schemas, and a
+ * port to another framework re-uses them unchanged (Brief §14, §16).
+ */
+import { z } from 'zod';
+import { kebab, metricSchema, yearMonth } from './primitives';
+
+export { metricSchema } from './primitives';
+export type { Metric } from './primitives';
+
+/** Who can see a project (Brief §12). */
+export const VISIBILITIES = ['public', 'unlisted', 'lab'] as const;
+export type Visibility = (typeof VISIBILITIES)[number];
+
+/**
+ * Project category tags. The `/projects` filter bar (Brief §10) uses `PROJECT_FILTERS`;
+ * the other tags are finer-grained labels shown on cards.
+ */
+export const PROJECT_CATEGORIES = [
+  'embedded',
+  'hardware',
+  'pcb',
+  'perception',
+  'robotics',
+  'data',
+  'python',
+  'web',
+  'ai',
+  'agentic',
+] as const;
+export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
+export const PROJECT_FILTERS = [
+  'embedded',
+  'data',
+  'web',
+  'ai',
+] as const satisfies readonly ProjectCategory[];
+
+/**
+ * Ids of the interactive 3D props (Brief §4). Phase 06 builds a prop for each id;
+ * a project's `sceneProp` says which prop links to it (ADR-010).
+ */
+export const SCENE_PROPS = [
+  'orion-ev',
+  'lidar-scanner',
+  'pcb-tower',
+  'can-stream',
+  'battery-tower',
+  'billboard',
+  'workstation',
+  'trophy',
+  'singularity',
+] as const;
+export type SceneProp = (typeof SCENE_PROPS)[number];
+
+export const periodSchema = z
+  .object({
+    start: yearMonth,
+    /** Omitted or `present` = ongoing. */
+    end: z.union([yearMonth, z.literal('present')]).optional(),
+  })
+  .refine((p) => !p.end || p.end === 'present' || p.end >= p.start, {
+    message: 'end must not be before start',
+    path: ['end'],
+  });
+export type Period = z.infer<typeof periodSchema>;
+
+/** Project Markdown front matter (Brief §14). The Markdown body holds the sections. */
+export const projectSchema = z.object({
+  title: z.string().min(1),
+  slug: kebab,
+  summary: z.string().min(1),
+  role: z.string().min(1).optional(),
+  period: periodSchema.optional(),
+  category: z.array(z.enum(PROJECT_CATEGORIES)).min(1),
+  stack: z.array(z.string().min(1)).default([]),
+  metrics: z.array(metricSchema).default([]),
+  links: z
+    .object({
+      github: z.url().optional(),
+      demo: z.url().optional(),
+      site: z.url().optional(),
+    })
+    .default({}),
+  /** Path under `public/` (e.g. `/projects/six-layer-ecu.avif`). */
+  cover: z.string().startsWith('/').optional(),
+  featured: z.boolean().default(false),
+  /** Lower comes first. */
+  order: z.number().int().min(0),
+  visibility: z.enum(VISIBILITIES).default('public'),
+  sceneProp: z.enum(SCENE_PROPS).optional(),
+});
+export type Project = z.infer<typeof projectSchema>;
+export type ProjectInput = z.input<typeof projectSchema>;
+
+/** One role (experience/*.json). `anchor` becomes `/experience#<anchor>`. */
+export const experienceSchema = z.object({
+  org: z.string().min(1),
+  role: z.string().min(1),
+  anchor: kebab,
+  period: periodSchema,
+  location: z.string().min(1).optional(),
+  bullets: z.array(z.string().min(1)).min(1),
+  /** One-line key results for the landing page; the first is shown by default. */
+  highlights: z.array(z.string().min(1)).min(1),
+  metrics: z.array(metricSchema).default([]),
+  /** Skill names (must match an item in skills.json). */
+  skills: z.array(z.string().min(1)).default([]),
+});
+export type Experience = z.infer<typeof experienceSchema>;
+
+export const skillItemSchema = z.object({
+  name: z.string().min(1),
+  level: z.string().min(1).optional(),
+  /** Project slugs and/or experience anchors where the resume shows this skill. */
+  usedIn: z.array(kebab).default([]),
+});
+export const skillGroupSchema = z.object({
+  id: kebab,
+  label: z.string().min(1),
+  /** Optional note, e.g. where the evidence comes from. */
+  note: z.string().min(1).optional(),
+  items: z.array(skillItemSchema).min(1),
+});
+export const skillsSchema = z.object({ groups: z.array(skillGroupSchema).min(1) });
+export type SkillItem = z.infer<typeof skillItemSchema>;
+export type SkillGroup = z.infer<typeof skillGroupSchema>;
+export type Skills = z.infer<typeof skillsSchema>;
+
+export {
+  profileSchema,
+  socialsSchema,
+  achievementsSchema,
+  educationSchema,
+  navSchema,
+  flagsSchema,
+  FLAG_NAMES,
+} from './siteTypes';
+export type { Profile, Social, Achievement, Education, Nav, Flags, FlagName } from './siteTypes';

@@ -78,3 +78,17 @@ Values the brief does not pin, chosen here:
 **Why:** Brief §6 three-level model with one mechanism (custom properties) at every level; ports need only re-implement the thin prop→attribute mapping.
 **Alternatives considered:** Class-name variants (`.btn--ghost`; harder to override per instance), CSS-in-JS (framework lock-in), native `disabled` (removes the control from tab order, hiding it from keyboard users).
 **Consequences / porting notes:** `color-mix()` needs 2023+ browsers (all targets in Brief §15). A port keeps every `.css` file and `src/ui/lib/*.ts` logic; only the `.astro` markup is rewritten.
+
+### ADR-010: Content schemas live in core; collection config at `src/content.config.ts` (2026-12-02, phase-03)
+**Decision:** All content schemas are zod schemas in `src/core/content/` (`types.ts` for projects, experience and skills; `siteTypes.ts` for site data; `primitives.ts` for shared pieces). `src/content.config.ts` only wraps them in Astro collections (`projects` = Markdown via the glob loader, `experience` and `skills` = JSON). Site data files (`profile`, `socials`, `achievements`, `education`, `nav`, `flags`) are single JSON objects, so they are not collections: the UI adapter imports them and parses them with the same core schemas. Shape choices the brief left open:
+- **Location:** the phase prompt names `src/content/config.ts`, but Astro 7 throws `LegacyContentConfigError` for that path. `src/content.config.ts` is the supported path and keeps `src/content/` data-only.
+- **Periods** are `{ start: "YYYY-MM", end?: "YYYY-MM" | "present" }`, matching the resume's month precision.
+- **`category`** is an enum of the §2 tags (`embedded, hardware, pcb, perception, robotics, data, python, web, ai, agentic`) so typos fail validation; the `/projects` filter uses the subset `PROJECT_FILTERS` = embedded, data, web, ai (§10).
+- **`sceneProp`** is an enum of prop ids for the §4 props: `orion-ev, lidar-scanner, pcb-tower, can-stream, battery-tower, billboard, workstation, trophy, singularity`. **Phase 06 must build props under these ids.**
+- **Metrics** (`{ value, label, headline? }`) can sit on projects, roles and achievements; `headline: 1–3` places one in the hero stats (§9), so those stats come from data, not hard-coded copy.
+- **Socials** are a `type: link | email` union; the email entry has no address and resolves to `profile.email`, so the address is stored once (§2).
+- **Flags** schema is strict over the five §12 flags, so an unknown or missing flag fails.
+- Added beyond §14: `profile.tagline` (§9 value prop), `profile.resume`, `links.site`, `experience.location?`, `experience.metrics`, `skills.groups[].note`.
+**Why:** Schemas in core survive a framework port (§16) and can be unit-tested without Astro.
+**Alternatives considered:** Enabling Astro's legacy-collections compatibility to keep `src/content/config.ts` (deprecated path, likely removed later); a `file()`-loader `site` collection (needs one schema for six differently shaped files).
+**Consequences / porting notes:** A port re-uses `src/core/content/**` and the JSON/Markdown unchanged and rewrites only `src/content.config.ts` + `src/ui/lib/content.ts`.
