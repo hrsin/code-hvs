@@ -1,0 +1,50 @@
+# PROGRESS: Live build state
+
+> Claude updates this file after **every** task (see CLAUDE.md §1.2).
+> It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
+
+## Current state
+- **Current phase:** 01-bootstrap
+- **Current task:** T1 (awaiting owner "go")
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** On "go": `git init`, then T1 (scaffold Astro minimal + TS strict at repo root).
+- **Last verify result:** n/a
+- **Last commit:** n/a
+
+## Phase overview
+| # | Phase | Status | Tag |
+|---|-------|--------|-----|
+| 01 | Bootstrap & tooling | ⬜ | |
+| 02 | Design system (tokens, components, behaviors) | ⬜ | |
+| 03 | Content layer (resume → structured data) | ⬜ | |
+| 04 | App shell, loader, page transitions | ⬜ | |
+| 05 | 3D engine foundation | ⬜ | |
+| 06 | 3D scene content & interactivity | ⬜ | |
+| 07 | Landing page sections | ⬜ | |
+| 08 | Detail pages & contact | ⬜ | |
+| 09 | Lab (private), feature flags, AI/RAG future slots | ⬜ | |
+| 10 | Quality: a11y, perf, SEO, tests, mobile | ⬜ | |
+| 11 | Deploy & porting docs | ⬜ | |
+
+## Task board (current phase)
+<!-- Claude copies the current phase's task list here at phase start.
+Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — Scaffold Astro + TypeScript strict (.nvmrc, engines, ADR-002) — TODO
+- [ ] T2 — Directory skeleton per Brief §14 (READMEs, path aliases) — TODO
+- [ ] T3 — ESLint flat + typescript-eslint + astro + Prettier; core import guard proven — TODO
+- [ ] T4 — Vitest (jsdom) sample test; Playwright smoke test via `test:e2e` — TODO
+- [ ] T5 — `npm run verify` + format, format:check, typecheck scripts — TODO
+- [ ] T6 — Core deps (three, gsap, lenis, zod, fonts, vercel, sitemap) + astro.config — TODO
+- [ ] T7 — `.env.example`, `.gitignore` for `.env*`, robots.txt disallowing /lab — TODO
+- [ ] T8 — Copy resume to public/, root README.md — TODO
+
+## Session log
+<!-- One line per task or session event, newest last.
+Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED | note | <hash> -->
+2026-12-02 | phase-01 | — | IN PROGRESS | Preflight done; no git repo yet; task board seeded | —
+
+## Phase exit reports
+<!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
+
+## Backlog (ideas parked for later; do not do them now)
+- Interactive mini-game / "stay longer" feature (explicitly deferred by owner).
