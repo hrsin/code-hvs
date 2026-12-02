@@ -1,18 +1,106 @@
 ---
 /**
- * Nav: primary navigation (phase 04 T3 adds the full desktop/mobile treatment).
+ * Nav: the persisted site header (Brief §3). Rendered once by BaseLayout with
+ * `transition:persist`; `@core/nav` (booted by `@ui/lib/shell`) updates it after each navigation.
+ * - Desktop (≥ 48rem): HVS monogram (stroke redraw on hover), links from `nav.json` with one
+ *   sliding active indicator, `variant: primary` items as `Button variant="hud"`, resume icon.
+ * - Mobile: hamburger → X toggle, full-screen menu with staggered links, focus trap, Esc,
+ *   scroll lock (see `@core/nav/menu`).
+ * - Hides on scroll down, shows on scroll up; glass background past 40px.
+ *
+ * Props: ...rest (passed to <header>, e.g. the persist attribute).
+ * Customization: `--nav-h` (bar height, shell.css), `--nav-glass` (glass tint) below.
  */
+import Button from '@ui/components/Button.astro';
+import Icon from '@ui/components/Icon.astro';
 import { site } from '@ui/lib/content';
+import { matchActive } from '@core/nav/activeLink';
+import Monogram from './Monogram.astro';
+import './nav.css';
+
 const { nav } = site;
+const rest = Astro.props;
+const links = nav.items.filter((i) => i.variant !== 'primary');
+const actions = nav.items.filter((i) => i.variant === 'primary');
+// Server-rendered current state (correct without JS; JS keeps it current after swaps).
+const current = matchActive(
+  Astro.url.pathname,
+  nav.items.map((i) => i.href),
+);
+const aria = (href: string) => (href === current ? 'page' : undefined);
 ---
 
-<nav class="nav container" aria-label="Primary" data-nav>
-  <a class="nav__logo" href={nav.logo.href} aria-label={`${nav.logo.label}, home`}>{nav.logo.label}</a>
-  <ul class="nav__links" role="list">
-    {nav.items.map((item) => (
-      <li>
-        <a href={item.href} data-nav-link>{item.label}</a>
-      </li>
-    ))}
-  </ul>
-</nav>
+<header
+  class="site-header"
+  id="site-header"
+  data-nav-hidden="false"
+  data-nav-scrolled="false"
+  data-menu-open="false"
+  {...rest}
+>
+  <nav class="nav container" aria-label="Primary">
+    <a class="nav__logo" href={nav.logo.href} aria-label={`${nav.logo.label} — home`}>
+      <Monogram draw="hover" />
+    </a>
+
+    <div class="nav__desktop">
+      <div class="nav__track" data-nav-track>
+        <ul class="nav__list" role="list">
+          {links.map((item) => (
+            <li>
+              <a class="nav__link" href={item.href} data-nav-link aria-current={aria(item.href)}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <span class="nav__indicator" data-nav-indicator aria-hidden="true"></span>
+      </div>
+      {actions.map((item) => (
+        <Button variant="hud" size="sm" href={item.href} data-nav-link aria-current={aria(item.href)}>
+          {item.label}
+        </Button>
+      ))}
+    </div>
+
+    <a class="nav__icon" href={nav.resume.href} download aria-label="Download resume (PDF)">
+      <Icon name="download" />
+    </a>
+
+    <button
+      class="nav__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="nav-menu"
+      aria-label="Open menu"
+      data-nav-toggle
+    >
+      <span class="nav__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+
+    <div class="nav__menu" id="nav-menu" data-nav-menu inert>
+      <ul class="nav__menu-list" role="list">
+        {nav.items.map((item, i) => (
+          <li style={`--i: ${i}`}>
+            <a
+              class="nav__menu-link"
+              href={item.href}
+              data-nav-link
+              data-variant={item.variant}
+              aria-current={aria(item.href)}
+            >
+              <span class="nav__menu-index" aria-hidden="true">0{i + 1}</span>
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li style={`--i: ${nav.items.length}`}>
+          <a class="nav__menu-link nav__menu-link--small" href={nav.resume.href} download>
+            <Icon name="download" />
+            {nav.resume.label} (PDF)
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
