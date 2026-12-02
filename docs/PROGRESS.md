@@ -137,4 +137,4 @@ Notes: `/lab/ui` is public until phase 09 (robots.txt + sitemap already exclude 
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).
 
 ## Questions for owner
-- Social icons: `github` / `linkedin` are original generic glyphs (branch, profile card) because CLAUDE.md §2 forbids real logos. Do you want the official GitHub/LinkedIn marks instead (both brands permit them for profile links)? (ADR-009)
+- ~~Social icons: generic glyphs or official GitHub/LinkedIn marks?~~ **Answered 2026-12-02: keep the generic glyphs** (ADR-009).
