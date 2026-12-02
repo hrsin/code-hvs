@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 02-design-system
-- **Current task:** T4
+- **Current task:** T5
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T4 — global styles & fonts
-- **Last verify result:** PASS (2026-12-02, T3)
-- **Last commit:** 6e70cec
+- **Next step (precise):** T5 — behavior runtime
+- **Last verify result:** PASS (2026-12-02, T4)
+- **Last commit:** 47d7c83
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -32,8 +32,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T1 — Token JSON files (primitive/semantic) + zod schema — DONE 97145da
 - [x] T2 — Token build script → tokens.css + tokens.ts; predev/prebuild; unit test — DONE d0f975e
 - [x] T3 — Contrast checker script + Vitest; AA table — DONE 6e70cec
-- [ ] T4 — reset/global/utilities CSS; @fontsource weights; display preload; type sample page — IN PROGRESS @ 2026-12-02 22:49
-- [ ] T5 — Behavior runtime (types, registry, init/destroy) + reducedMotion; tests — TODO
+- [x] T4 — reset/global/utilities CSS; @fontsource weights; display preload; type sample page — DONE 47d7c83
+- [ ] T5 — Behavior runtime (types, registry, init/destroy) + reducedMotion; tests — IN PROGRESS @ 2026-12-02 22:50
 - [ ] T6 — Behaviors batch 1: magnetic, ripple, reveal, scramble, glitch; tests — TODO
 - [ ] T7 — Behaviors batch 2: tilt, counter, parallax, cursorLabel, sound; tests — TODO
 - [ ] T8 — Button, Link, Text, Heading, Icon + behaviorAttrs helper — TODO
@@ -74,6 +74,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 22:48 | phase-02 | T3 | IN PROGRESS | started | —
 2026-12-02 22:49 | phase-02 | T3 | DONE | 34 pairs pass AA, min 3.69 (faint/surface-2, large) | 6e70cec
 2026-12-02 22:49 | phase-02 | T4 | IN PROGRESS | started | —
+2026-12-02 22:50 | phase-02 | T4 | DONE | global styles + fonts; type samples on /lab/ui; fonts load, no console errors | 47d7c83
+2026-12-02 22:50 | phase-02 | T5 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
