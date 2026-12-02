@@ -5,9 +5,9 @@
 
 ## Current state
 - **Current phase:** 05-3d-engine
-- **Current task:** T9
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** phase 05 T9 (see board)
+- **Current task:** — (phase 05 complete)
+- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Next: prompts/06-3d-scene-content.md (recommend Opus; paste in a fresh session)
 - **Last verify result:** PASS (2026-12-03, phase-05 T9)
 - **Last commit:** 42b7b91
 
@@ -18,7 +18,7 @@
 | 02 | Design system (tokens, components, behaviors) | ✅ | phase-02-complete |
 | 03 | Content layer (resume → structured data) | ✅ | phase-03-complete |
 | 04 | App shell, loader, page transitions | ✅ | phase-04-complete |
-| 05 | 3D engine foundation | 🟨 | |
+| 05 | 3D engine foundation | ✅ | phase-05-complete |
 | 06 | 3D scene content & interactivity | ⬜ | |
 | 07 | Landing page sections | ⬜ | |
 | 08 | Detail pages & contact | ⬜ | |
@@ -185,6 +185,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 01:15 | phase-05 | T8 | DONE | postfx (ADR-014); GPU 60fps all tiers; SwiftShader auto-low | ffd691e
 2026-12-03 01:15 | phase-05 | T9 | IN PROGRESS | started | —
 2026-12-03 01:28 | phase-05 | T9 | DONE | adapter + fallbacks + lazy three (73.1 KB gzip initial); e2e 62/62 | 42b7b91
+2026-12-03 01:40 | phase-05 | EXIT | DONE | exit checklist all ✅; SCENE.md; tagged phase-05-complete | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -282,9 +283,37 @@ Notes:
 - New behaviors: `soundToggle` and `scrollTo` (14 total). Lenis `anchors` is off (ADR-012).
 - Raw `z-index: -1` on the mobile menu panel stays inside the nav's own stacking context (same local-layer exception as the phase 02 pseudo-layers).
 
+### Phase 05 exit report (2026-12-03): PHASE 05 COMPLETE
+| Criterion | | Evidence |
+|---|---|---|
+| T1 API + types compile; emitter test | ✅ | f31b912. `createScene` contract documented first in `api.ts`; `types.ts` is three-free; emitter tests (typed payloads, once, isolation, unsubscribe during emit). ADR-013. |
+| T2 Engine; mocked dispose test; 10× mount/dispose no growth | ✅ | dbf58dd. Fake renderer proves geometries, materials, textures (incl. shader uniforms), render targets and listeners are released. `scene-engine.spec`: 10 cycles on one canvas, each drew, each `disposed leaked=0g/0t`, identical live counts per cycle. |
+| T3 Camera rig; pure-fn tests (mapping, damping, clamps) | ✅ | 67db4af + 8e55889 (fixture fix). `cameraMath.test`: ±12°/±6°, ±0.3, 0.06/frame at 60 fps and 120 fps = 30 fps; rig: flyTo, superseded flights resolve, scrubPath through waypoints, reduced-motion cut/snap. `gyro` flag (ADR-013). |
+| T4 Every Brief §3 route maps to a waypoint | ✅ | 6930d21. `waypoints.test` over the shared e2e `ROUTES` + /404 + unknown paths. Flight ≈ 900 ms; reduced motion < 100 ms (e2e). |
+| T5 Detection + downgrade tests | ✅ | 8959075. 15 tests: tier table, weak GPUs, override (URL > storage, `auto` forgets, storage throws), probe 44 vs 46 fps; runtime: probe steps down once, never for chosen tiers. |
+| T6 Boot % tracks real loading | ✅ | 0530353 (+ 42b7b91). `/lab/scene` with the texture held: progress climbs, monotonic, 1.000 before ready, no third-party requests. First visit (`scene-canvas.spec`): boot bar holds at **21 %** for 2.4 s past the 1.2 s minimum while `test-panel.png` is held, then finishes. Decoders: three's bundled same-origin copies (ADR-015). |
+| T7 Boxes hoverable and clickable; events logged | ✅ | 8b8db6c. Harness logs `hover box-…`, `click box-… → /route`, `hover —`; unit: one raycast per frame, only after movement; DOM controls block. |
+| T8 FPS at/above target; renderer.info logged | ✅ | ffd691e. Dev GPU (headless Chromium, ANGLE D3D11): **60 fps** on high/medium/low; 28 calls with post, 6 without. SwiftShader auto-detects low (60 fps). ADR-014. |
+| T9 Same canvas across navigation; initial bundle excludes three | ✅ | 42b7b91. One `[data-scene-gl]` keeps a probe property through 3 navigations; initial JS on `/` **73.1 KB gzip** (10 files, no `WebGLRenderer`), lazy engine ≈ 200 KB gzip. Hover shows the HUD tooltip + cursor target; click navigates. |
+| verify + e2e pass | ✅ | 251 unit tests, astro check 0/0/0, eslint clean, build OK; Playwright **62/62** (run twice). |
+| `src/core/scene` has zero framework imports | ✅ | ESLint guard clean on `src/core`; grep for astro/react/vue/svelte/@astrojs/@ui in `src/core/scene` finds nothing. |
+| three.js lazy; initial JS within §15 | ✅ | Dynamic `import()` after first paint; 73.1 KB gzip < 120 KB, enforced by `scene-canvas.spec`. |
+| Mount/dispose doesn't leak; context-loss fallback | ✅ | Leak report above; `scene-canvas.spec`: `loseContext()` → state `lost`, fallback + note visible → `restoreContext()` → `ready`. No WebGL2 and `?quality=off` → no canvas, fallback + note. |
+| Reduced motion: static camera | ✅ | Look input attaches no listeners (unit: pointer moves leave the camera on the waypoint); `setWaypoint` cuts (e2e < 100 ms) behind `fadeCut` (opacity only, unit-tested); `scrubPath` snaps. |
+| `docs/SCENE.md` | ✅ | API, events, waypoints, tiers, how to add a prop, debugging. |
+| Tagged `phase-05-complete` | ✅ | Tag on the commit that adds this report. |
+
+Notes:
+- **Process slip:** 67db4af was committed while verify had one failing test (flags fixture missed `gyro`); fixed in 8e55889. Commits since then go through a gate that commits only when verify exits 0.
+- **FPS in the app's browser pane** couldn't be measured: the pane gets no animation frames while the app window is not in view. GPU numbers come from headless Chromium on the same machine.
+- Shell e2e specs run with the scene off (`fixtures.ts` `sceneQuality`); scene specs opt in (tests/e2e/README.md).
+- **e2e flake found at exit:** about 2 of 14 full runs hit a `waitForURL` timeout. Cause: the hover/click test clicked while the camera was still easing toward the new mouse-look, so the box could drift from under the pointer. The test now lets the camera settle and re-checks the hover before clicking; then 5/5 on that test and 62/62 on 3 more full runs.
+
 ## Backlog (ideas parked for later; do not do them now)
 - Interactive mini-game / "stay longer" feature (explicitly deferred by owner).
 - Phase 08: project pages must not show `TODO(owner):` lines in production (strip or hide them).
+- Phase 06: pause the loop when the canvas is fully covered (Brief §7.5; e.g. mobile menu open), retune waypoints to the real props, replace `testScene.ts`, `testTheme.ts`, the test assets and `scene-fallback.avif`; build the DOM mirror for scene objects.
+- Phase 06/10: if bloom's darken pass costs too much with the real props, move to the `postprocessing` library or half-res bloom (ADR-014).
 - Phase 07: scramble the hero text in on `hvs:loader-done` (Brief §8.1 "hero text scrambles in").
 - Phase 10: find the 0.0008 CLS source (likely the font swap); re-run Lighthouse with full Chrome.
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).
