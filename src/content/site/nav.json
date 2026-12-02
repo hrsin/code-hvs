@@ -1,0 +1,10 @@
+{
+  "logo": { "label": "HVS", "href": "/" },
+  "items": [
+    { "label": "Projects", "href": "/projects" },
+    { "label": "Experience", "href": "/experience" },
+    { "label": "Skills", "href": "/skills" },
+    { "label": "Contact", "href": "/contact", "variant": "primary" }
+  ],
+  "resume": { "label": "Resume", "href": "/resume.pdf" }
+}

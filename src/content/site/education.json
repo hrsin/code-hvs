@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "kjsce",
+      "institution": "K J Somaiya College of Engineering",
+      "location": "Mumbai",
+      "degree": "B.Tech, Electronics and Computer Programming",
+      "period": { "start": "2023-08", "end": "2027-08" },
+      "grade": "CGPA: 8.98 / 10 (through Semester 6)",
+      "honors": ["Honors in Data Science & Machine Learning"]
+    }
+  ]
+}
