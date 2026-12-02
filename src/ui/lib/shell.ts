@@ -4,6 +4,7 @@
  * rewrites only this file (and the .astro markup).
  */
 import { createNav, type NavController } from '@core/nav';
+import { createCursor } from '@core/cursor/cursor';
 import { createSmoothScroll, getSmoothScroll } from '@core/motion/lenis';
 import { runLoader, windowLoadSource } from '@core/motion/loaderController';
 import { createTransitionController } from '@core/motion/transitions';
@@ -64,6 +65,8 @@ export function bootShell(): void {
     void transitions.enter({ reverse, focus: !location.hash });
   });
 
+  const cursorRoot = document.querySelector<HTMLElement>('[data-cursor-root]');
+  if (cursorRoot) createCursor(cursorRoot);
   createSmoothScroll();
   bootBehaviors();
 
