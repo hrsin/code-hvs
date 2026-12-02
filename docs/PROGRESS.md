@@ -44,7 +44,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 | phase-01 | — | IN PROGRESS | Preflight done; no git repo yet; task board seeded | —
 2026-12-02 22:32 | phase-01 | T1 | DONE | Astro 7.4.14 scaffolded; dev+build OK | b8c893b
 2026-12-02 22:33 | phase-01 | T2 | DONE | §14 skeleton + aliases; alias proven in build | 0e1fead
-2026-12-02 22:35 | phase-01 | T3 | DONE | ESLint+Prettier; guard fired 7/7 on fixture (removed) (proof in 5da08c3) | 6abd843
+2026-12-02 22:35 | phase-01 | T3 | DONE | ESLint+Prettier; guard fired 7/7 on fixture (removed) (proof in cf1c4f5) | 6abd843
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
