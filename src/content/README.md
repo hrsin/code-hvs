@@ -86,5 +86,5 @@ In `skills/skills.json`, add `{ "name": "…", "usedIn": ["project-slug", "role-
 
 - `profile.json`: `email` is stored only here; the email social link and contact page use it. `_verify: true` marks it as still to be confirmed; delete that line once it is. `phone` is stored but shown only if `showPhone` is `true`. `tagline` is the one-line hero statement.
 - `socials.json`: `"type": "link"` entries need `url` and `handle`; the `"type": "email"` entry has no address (it comes from the profile). `icon` is one of the site's icon names (`github`, `linkedin`, `mail`, …).
-- `flags.json`: every flag must be present and `true` or `false`: `aiChat`, `sceneThemeSwitcher`, `soundFx`, `labTeaser`, `webgpu`.
+- `flags.json`: every flag must be present and `true` or `false`: `aiChat`, `sceneThemeSwitcher`, `soundFx`, `labTeaser`, `webgpu`, `gyro` (phones: tilt the device to look around the 3D scene).
 - `nav.json`: `variant: "primary"` draws a link as a button.
