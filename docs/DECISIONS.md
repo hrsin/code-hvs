@@ -98,3 +98,14 @@ Values the brief does not pin, chosen here:
 **Why:** Content integrity tests (schema, referential integrity, selectors on real data) must read the same Markdown the site builds from, without the Astro runtime (`astro:content` is not available in Vitest).
 **Alternatives considered:** `gray-matter` (pulls `js-yaml` plus extra packages); relying on the transitive copy (breaks silently if `@astrojs/check` drops it); a hand-written front-matter parser (YAML flow syntax makes that fragile).
 **Consequences / porting notes:** Test-only; nothing ships to the browser. A port keeps the helper unchanged.
+
+### ADR-012: Motion presets, smooth scroll and the persisted shell (2026-12-02, phase-04)
+**Decision:**
+- Every GSAP preset in `src/core/motion` returns a `MotionHandle` `{ finished: Promise<void>, kill() }`. `finished` always resolves (also when killed), and `kill()` leaves elements in a safe state: content visible, overlay and loader hidden. This makes rapid navigation safe: the transition controller kills whatever runs and starts the next motion.
+- Token easings are shared with CSS: GSAP `CustomEase` is built from the `cubic-bezier()` strings in `tokens.ts` (`hvsOut`, `hvsInOut`, `hvsSnap`). `CustomEase` ships inside the `gsap` package, so no new dependency.
+- Lenis runs on the GSAP ticker and calls `ScrollTrigger.update` on scroll. It is not created under reduced motion or without a fine pointer, and it destroys itself if reduced motion turns on mid-session. Lenis `anchors` is **off**: Astro's router already jumps natively to same-page `#hash` links, and both handling the click fought each other. In-page links that should glide use the new `scrollTo` behavior, which handles the click itself.
+- `html` runtime classes (`js`, Lenis state) are copied onto the incoming document in `astro:before-swap`, because the swap replaces `<html>` attributes with the new page's `class="no-js"`.
+- The header (with Nav) is persisted. The nav glass is a `::before` layer, and the header is only translated (hidden) while the menu is closed. `backdrop-filter` or `transform` on the header itself would become the containing block of the fixed full-screen menu.
+**Why:** Brief §8 requires that no view breaks during or after an animation; a uniform handle makes that a property of every preset rather than of each call site.
+**Alternatives considered:** Astro `transition:animate` custom animations only (CSS view transitions; no fallback control or kill semantics across rapid navigations); Lenis `anchors: true` with `data-astro-reload` on hash links (breaks the persisted shell).
+**Consequences / porting notes:** Everything except `src/ui/lib/shell.ts` (event wiring) is framework-free and ports unchanged.

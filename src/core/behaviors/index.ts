@@ -9,6 +9,7 @@ import { registerBehavior } from './registry';
 import * as reveal from './reveal';
 import * as ripple from './ripple';
 import * as scramble from './scramble';
+import * as scrollTo from './scrollTo';
 import * as sound from './sound';
 import * as soundToggle from './soundToggle';
 import * as tilt from './tilt';
@@ -29,6 +30,7 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   soundToggle,
   tooltip,
   modal,
+  scrollTo,
 ];
 
 export type BehaviorName =
@@ -44,7 +46,8 @@ export type BehaviorName =
   | 'sound'
   | 'soundToggle'
   | 'tooltip'
-  | 'modal';
+  | 'modal'
+  | 'scrollTo';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));

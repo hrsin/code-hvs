@@ -55,3 +55,21 @@ body {
 .skip-link:focus-visible {
   translate: 0 0;
 }
+
+/* Lenis smooth scroll (mirrors lenis/dist/lenis.css; active only when Lenis adds .lenis). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}

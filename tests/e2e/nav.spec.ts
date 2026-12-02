@@ -44,6 +44,9 @@ test.describe('desktop nav', () => {
     await page.mouse.wheel(0, 300);
     await expect(header).toHaveAttribute('data-nav-hidden', 'true');
     await expect(header).toHaveAttribute('data-nav-scrolled', 'true');
+    // Smooth scroll eases; wait until it settles before reversing direction.
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(250);
+    await page.waitForTimeout(1200);
     await page.mouse.wheel(0, -60);
     await expect(header).toHaveAttribute('data-nav-hidden', 'false');
   });
