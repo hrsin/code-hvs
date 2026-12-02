@@ -172,6 +172,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 00:53 | phase-05 | T2 | DONE | engine + /lab/scene harness; 10× cycle leaked 0g/0t (e2e); 181 unit | dbf58dd
 2026-12-03 00:53 | phase-05 | T3 | IN PROGRESS | started | —
 2026-12-03 00:56 | phase-05 | T3 | DONE | rig + input + pure math; gyro flag (ADR-013); 23 new tests | 67db4af
+2026-12-03 00:57 | phase-05 | T3 | FIX | 67db4af committed with 1 failing test (flags fixture missed gyro); fixed, verify PASS 202 | 8e55889
 2026-12-03 00:56 | phase-05 | T4 | IN PROGRESS | started | —
 
 ## Phase exit reports
