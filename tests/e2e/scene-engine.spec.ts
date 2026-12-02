@@ -85,3 +85,31 @@ test('progress tracks real asset loading (delayed texture) and reaches 1 before 
   const origin = new URL(page.url()).origin;
   expect(requests.filter((u) => !u.startsWith(origin) && !u.startsWith('data:'))).toEqual([]);
 });
+
+test('test-scene boxes are hoverable and clickable; events are logged', async ({ page }) => {
+  await page.goto('/lab/scene');
+  const log = page.locator('[data-harness-log]');
+  await expect(log).toContainText('ready tier=', { timeout: 15_000 });
+  const canvas = page.locator('[data-harness-canvas]');
+  await canvas.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  const box = (await canvas.boundingBox())!;
+  // Sweep across the lower half of the canvas until a box reports hover.
+  let hit: { x: number; y: number } | null = null;
+  for (let fy = 0.45; fy <= 0.85 && !hit; fy += 0.05) {
+    for (let fx = 0.05; fx <= 0.95; fx += 0.03) {
+      const p = { x: box.x + box.width * fx, y: box.y + box.height * fy };
+      await page.mouse.move(p.x, p.y);
+      await page.waitForTimeout(40); // let a frame raycast
+      if (/hover box-/.test((await log.textContent()) ?? '')) {
+        hit = p;
+        break;
+      }
+    }
+  }
+  expect(hit, 'no box hovered').not.toBeNull();
+  await page.mouse.click(hit!.x, hit!.y);
+  await expect(log).toContainText(/click box-\w+ → \/\w+/);
+  await page.mouse.move(box.x + 4, box.y + 4); // empty sky
+  await expect(log).toContainText('hover —');
+});
