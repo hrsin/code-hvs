@@ -1,50 +1,109 @@
 ---
 /**
- * BaseLayout: document shell. Loads global styles (tokens, fonts, reset, utilities), preloads the
- * display font used by the hero/headings, and boots the behavior runtime.
- * Phase 04 extends it (nav, loader, view transitions, persisted canvas).
+ * BaseLayout: the persistent document shell every page lives in (Brief §3, §8).
+ * - `<html class="no-js">` becomes `js` from an inline head script, so JS-only chrome (loader,
+ *   cursor, overlay) is gated in CSS and never appears without JS.
+ * - Meta/SEO: title, description, canonical, Open Graph + Twitter card, optional noindex.
+ * - Landmarks: skip link → persisted `<header>` (Nav) → `<main id="main">` (page slot) → `<footer>`.
+ * - `<ClientRouter />` view transitions. SceneCanvas, the header/Nav, Cursor, TransitionOverlay
+ *   and the toast region are `transition:persist`, so they keep their DOM identity across routes.
+ * - Client boot (`@ui/lib/shell`): behaviors on `astro:page-load`, cleanup on `astro:before-swap`.
  *
  * Props:
- * - title: string (document title)
- * - description?: string (meta description)
- * - preloadDisplayFont?: boolean (default true; the hero headline uses Chakra Petch 700)
+ * - title: string                  (document title)
+ * - description?: string           (meta + og description; defaults to the profile tagline)
+ * - image?: string                 (og/twitter image path or URL)
+ * - type?: 'website' | 'article'   (og:type, default 'website')
+ * - noindex?: boolean              (robots noindex,nofollow)
+ * - preloadDisplayFont?: boolean   (default true; the hero headline uses Chakra Petch 700)
+ * Slots: default (page content, inside <main>), `head` (extra head tags).
  */
 import '@design/styles/index.css';
+import './shell.css';
+import { ClientRouter } from 'astro:transitions';
 import IconSprite from '@ui/components/IconSprite.astro';
 import Toast from '@ui/components/Toast.astro';
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+import SceneCanvas from './SceneCanvas.astro';
+import Cursor from './Cursor.astro';
+import TransitionOverlay from './TransitionOverlay.astro';
+import Loader from './Loader.astro';
+import { site } from '@ui/lib/content';
 import displayFont from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
 
 interface Props {
   title: string;
   description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
   preloadDisplayFont?: boolean;
 }
 
-const { title, description, preloadDisplayFont = true } = Astro.props;
+const {
+  title,
+  description = site.profile.tagline,
+  image,
+  type = 'website',
+  noindex = false,
+  preloadDisplayFont = true,
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL(`https://${site.profile.domain}`);
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = image ? new URL(image, siteUrl).href : undefined;
 ---
 
-<html lang="en">
+<html lang="en" class="no-js" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     {preloadDisplayFont && (
       <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     )}
     <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.profile.domain} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
     <meta name="generator" content={Astro.generator} />
+    <ClientRouter />
     <slot name="head" />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <IconSprite />
-    <slot />
-    <Toast />
+    <SceneCanvas transition:persist="scene-canvas" />
+    <header class="site-header" id="site-header" transition:persist="site-header">
+      <Nav />
+    </header>
+    <main id="main" class="site-main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <Loader />
+    <TransitionOverlay transition:persist="transition-overlay" />
+    <Cursor transition:persist="cursor" />
+    <Toast transition:persist="toasts" />
     <script>
-      import { bootBehaviors } from '@ui/lib/bootBehaviors';
-      bootBehaviors();
+      import { bootShell } from '@ui/lib/shell';
+      bootShell();
     </script>
   </body>
 </html>

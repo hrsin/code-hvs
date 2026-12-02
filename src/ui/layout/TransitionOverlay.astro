@@ -1,0 +1,19 @@
+---
+/**
+ * TransitionOverlay: persisted full-screen layer for the route-change wipe (phase 04 T7).
+ * Placeholder until T7. Props: ...rest (passed through, e.g. the persist attribute).
+ */
+const props = Astro.props;
+---
+
+<div class="transition-overlay" data-transition-overlay aria-hidden="true" {...props}></div>
+
+<style>
+  .transition-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    pointer-events: none;
+    visibility: hidden;
+  }
+</style>

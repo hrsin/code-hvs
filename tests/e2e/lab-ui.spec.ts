@@ -40,7 +40,7 @@ test('modal opens from its trigger, traps focus and closes on Escape', async ({ 
   await trigger.click();
   const dialog = page.locator('#lab-modal');
   await expect(dialog).toBeVisible();
-  await expect(page.locator('header.lab-head')).toHaveJSProperty('inert', true);
+  await expect(page.locator('.lab-head')).toHaveJSProperty('inert', true);
   await expect(page.locator('#buttons')).toHaveJSProperty('inert', true);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

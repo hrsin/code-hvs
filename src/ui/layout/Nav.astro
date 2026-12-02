@@ -1,0 +1,18 @@
+---
+/**
+ * Nav: primary navigation (phase 04 T3 adds the full desktop/mobile treatment).
+ */
+import { site } from '@ui/lib/content';
+const { nav } = site;
+---
+
+<nav class="nav container" aria-label="Primary" data-nav>
+  <a class="nav__logo" href={nav.logo.href} aria-label={`${nav.logo.label}, home`}>{nav.logo.label}</a>
+  <ul class="nav__links" role="list">
+    {nav.items.map((item) => (
+      <li>
+        <a href={item.href} data-nav-link>{item.label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

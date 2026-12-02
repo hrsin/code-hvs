@@ -1,0 +1,45 @@
+/* Shell layout: stacking of the persisted layers and the page landmarks. Tokens only. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Page content sits above the fixed scene canvas. */
+.site-header,
+.site-main,
+.site-footer {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+.site-header {
+  z-index: var(--z-nav);
+}
+
+.site-main {
+  flex: 1;
+}
+
+/* <main> receives programmatic focus after navigation; no ring for that non-interactive target. */
+.site-main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: var(--z-loader);
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-weight: var(--weight-semibold);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: var(--radius-sm);
+  translate: 0 calc(-100% - var(--space-4));
+  transition: translate var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  translate: 0 0;
+}
