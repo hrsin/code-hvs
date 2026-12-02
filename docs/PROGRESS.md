@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 05-3d-engine
-- **Current task:** T2
+- **Current task:** T3
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** phase 05 T2 (see board)
-- **Last verify result:** PASS (2026-12-03, phase-05 T1)
-- **Last commit:** f31b912
+- **Next step (precise):** phase 05 T3 (see board)
+- **Last verify result:** PASS (2026-12-03, phase-05 T2)
+- **Last commit:** dbf58dd
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -30,8 +30,8 @@
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Public API & types (`api.ts`, `types.ts`) + typed emitter (`src/core/utils/emitter.ts`); types compile; emitter unit test — DONE f31b912
-- [ ] T2 — Engine (`engine.ts`): WebGL2, sRGB, ACES, setAnimationLoop, delta, ResizeObserver + DPR cap, visibility pause, full dispose; mocked-renderer dispose test; 10× mount/dispose no memory growth — IN PROGRESS @ 2026-12-03 00:45
-- [ ] T3 — Camera rig (`cameraRig.ts`): yaw ±12°/pitch ±6°, exp damping, ±0.3 parallax, touch drag + drift, gyro (flag), GSAP `flyTo`, CatmullRom `scrubPath`, reduced motion; pure-fn tests — TODO
+- [x] T2 — Engine (`engine.ts`): WebGL2, sRGB, ACES, setAnimationLoop, delta, ResizeObserver + DPR cap, visibility pause, full dispose; mocked-renderer dispose test; 10× mount/dispose no memory growth — DONE dbf58dd
+- [ ] T3 — Camera rig (`cameraRig.ts`): yaw ±12°/pitch ±6°, exp damping, ±0.3 parallax, touch drag + drift, gyro (flag), GSAP `flyTo`, CatmullRom `scrubPath`, reduced motion; pure-fn tests — IN PROGRESS @ 2026-12-03 00:53
 - [ ] T4 — Waypoints (`waypoints.ts`) + `routes.ts` route→waypoint map; every §3 route maps (test) — TODO
 - [ ] T5 — Quality tiers (`quality.ts`): detection, 2s FPS probe downgrade, tier config, `off`, `?quality=` + localStorage override; tests — TODO
 - [ ] T6 — Asset loader (`loader.ts`): LoadingManager, GLTF + Meshopt/Draco, KTX2 (decoders in `public/`), weighted progress incl. `compileAsync`; feeds the boot ProgressSource — TODO
@@ -169,6 +169,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 00:50 | phase-05 | T1 | IN PROGRESS | owner said go | —
 2026-12-03 00:45 | phase-05 | T1 | DONE | API + types + emitter; 172 unit | f31b912
 2026-12-03 00:45 | phase-05 | T2 | IN PROGRESS | started | —
+2026-12-03 00:53 | phase-05 | T2 | DONE | engine + /lab/scene harness; 10× cycle leaked 0g/0t (e2e); 181 unit | dbf58dd
+2026-12-03 00:53 | phase-05 | T3 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
