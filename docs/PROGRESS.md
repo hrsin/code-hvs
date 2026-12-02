@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 03-content-layer
-- **Current task:** T4
+- **Current task:** T5
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** finish T4 (see board)
-- **Last verify result:** PASS (2026-12-02, phase-03 T3)
-- **Last commit:** 0df5ca7
+- **Next step (precise):** finish T5 (see board)
+- **Last verify result:** PASS (2026-12-02, phase-03 T4)
+- **Last commit:** 65c0963
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -32,8 +32,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T1 — Schemas: core zod types (`src/core/content/types.ts`) re-used by `src/content.config.ts` (ADR-010); valid/invalid tests — DONE ebc7ace
 - [x] T2 — Site data: profile, socials, achievements, education, nav, flags — DONE c398299
 - [x] T3 — Experience: 3 role JSON files (lead/daq/bms), verbatim bullets 4/4/3, highlights, skills — DONE 0df5ca7
-- [ ] T4 — Projects: 5 Markdown files + `lab-sample.md`; TODO(owner) prompts listed — IN PROGRESS @ 2026-12-02 23:19
-- [ ] T5 — Skills: `skills.json` groups with `usedIn[]`; referential-integrity test — TODO
+- [x] T4 — Projects: 5 Markdown files + `lab-sample.md`; TODO(owner) prompts listed — DONE 65c0963
+- [ ] T5 — Skills: `skills.json` groups with `usedIn[]`; referential-integrity test — IN PROGRESS @ 2026-12-02 23:20
 - [ ] T6 — Selectors (`src/core/content/selectors.ts`) + `src/ui/lib/content.ts` adapter; tests — TODO
 - [ ] T7 — `src/content/README.md` owner guide; dummy-project test then revert — TODO
 
@@ -108,6 +108,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:18 | phase-03 | T3 | IN PROGRESS | started | —
 2026-12-02 23:19 | phase-03 | T3 | DONE | 3 roles, bullets 4/4/3 verbatim; metric figures checked against bullets | 0df5ca7
 2026-12-02 23:19 | phase-03 | T4 | IN PROGRESS | started | —
+2026-12-02 23:20 | phase-03 | T4 | DONE | 5 public featured + lab-sample; TODOs listed in Questions; yaml devDep (ADR-011) | 65c0963
+2026-12-02 23:20 | phase-03 | T5 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
