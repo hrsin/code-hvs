@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 05-3d-engine
-- **Current task:** T6
+- **Current task:** T7
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** phase 05 T6 (see board)
-- **Last verify result:** PASS (2026-12-03, phase-05 T5)
-- **Last commit:** 8959075
+- **Next step (precise):** phase 05 T7 (see board)
+- **Last verify result:** PASS (2026-12-03, phase-05 T6)
+- **Last commit:** 0530353
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -34,8 +34,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T3 — Camera rig (`cameraRig.ts`): yaw ±12°/pitch ±6°, exp damping, ±0.3 parallax, touch drag + drift, gyro (flag), GSAP `flyTo`, CatmullRom `scrubPath`, reduced motion; pure-fn tests — DONE 67db4af
 - [x] T4 — Waypoints (`waypoints.ts`) + `routes.ts` route→waypoint map; every §3 route maps (test) — DONE 6930d21
 - [x] T5 — Quality tiers (`quality.ts`): detection, 2s FPS probe downgrade, tier config, `off`, `?quality=` + localStorage override; tests — DONE 8959075
-- [ ] T6 — Asset loader (`loader.ts`): LoadingManager, GLTF + Meshopt/Draco, KTX2 (decoders in `public/`), weighted progress incl. `compileAsync`; feeds the boot ProgressSource — IN PROGRESS @ 2026-12-03 01:02
-- [ ] T7 — Interaction (`interaction.ts`): registerInteractive, ≤1 raycast/frame on pointer move, `objectHover` (screen pos) + `objectClick`, cursor callback — TODO
+- [x] T6 — Asset loader (`loader.ts`): LoadingManager, GLTF + Meshopt/Draco, KTX2 (decoders in `public/`), weighted progress incl. `compileAsync`; feeds the boot ProgressSource — DONE 0530353
+- [ ] T7 — Interaction (`interaction.ts`): registerInteractive, ≤1 raycast/frame on pointer move, `objectHover` (screen pos) + `objectClick`, cursor callback — IN PROGRESS @ 2026-12-03 01:08
 - [ ] T8 — Post-processing (`postfx.ts`) + ADR: selective bloom, vignette, grain, CA (high only), tier toggles; FPS + renderer.info logged — TODO
 - [ ] T9 — UI adapter: `SceneCanvas.astro` canvas + fallback img, lazy import after first paint, waypoint per page-load, click→navigate, hover→HUD tooltip + cursor, context loss fallback; e2e canvas identity; bundle sizes recorded — TODO
 
@@ -178,6 +178,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 00:59 | phase-05 | T5 | IN PROGRESS | started | —
 2026-12-03 01:02 | phase-05 | T5 | DONE | tiers + detection + override + probe; 22 new tests | 8959075
 2026-12-03 01:02 | phase-05 | T6 | IN PROGRESS | started | —
+2026-12-03 01:08 | phase-05 | T6 | DONE | loader + decoders + progress channel; e2e delayed-texture progress OK; boot-bar throttle check moves to T9 | 0530353
+2026-12-03 01:08 | phase-05 | T7 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
