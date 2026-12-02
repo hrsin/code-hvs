@@ -32,3 +32,9 @@
 **Why:** Vitest shares Vite's resolver and transforms with Astro, so there is no second build pipeline to maintain. jsdom gives `src/core` behaviors and scene mounting a DOM. Playwright covers routes and key interactions across engines (Firefox/WebKit projects can be added in phase 10).
 **Alternatives considered:** happy-dom (faster, but less complete DOM APIs for behaviors); Jest (needs separate TS/ESM transforms); Cypress (heavier, weaker multi-browser story).
 **Consequences / porting notes:** Unit tests import only `@core/*`, so they port unchanged. Browsers live outside the repo (`%LOCALAPPDATA%\ms-playwright`); run `npx playwright install chromium` on a new machine or in CI.
+
+### ADR-005: `verify` gate, `@astrojs/check`, `@types/node` (2026-12-02, phase-01)
+**Decision:** `npm run verify` = `astro check && eslint . && vitest run && astro build` (also `typecheck` = `astro check`, `format` / `format:check` via Prettier). Dev dependencies: `@astrojs/check` (required by `astro check`) and `@types/node@^22` (for `process` in config files). ESLint config uses ESLint's own `defineConfig` (`eslint/config`); `tseslint.config()` is deprecated.
+**Why:** One command is the Definition of Done in CLAUDE.md §1.2. `@types/node` is pinned to major 22 to match the `engines` floor, so the types never offer Node APIs that the minimum runtime lacks.
+**Alternatives considered:** Running `tsc --noEmit` instead of `astro check` (misses `.astro` files); reading `CI` without Node types (needs a `// reason:` escape hatch instead of real types).
+**Consequences / porting notes:** `format:check` and `test:e2e` are not part of verify (formatting is enforced by editors/CI later; e2e is slow). A port swaps `astro check` and `astro build` for the target framework's equivalents.
