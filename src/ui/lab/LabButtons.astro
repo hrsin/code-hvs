@@ -1,0 +1,134 @@
+---
+/** Lab-only: Button variant × size × state matrix and the three-level customization demo. */
+import Button from '@ui/components/Button.astro';
+import Icon from '@ui/components/Icon.astro';
+import type { ButtonSize, ButtonVariant } from '@ui/components/types';
+import Section from '@ui/components/Section.astro';
+import LabBlock from './LabBlock.astro';
+
+const variants: ButtonVariant[] = ['primary', 'ghost', 'hud', 'danger', 'link'];
+const sizes: ButtonSize[] = ['sm', 'md', 'lg'];
+const states = [
+  { label: 'rest', props: {} },
+  { label: 'hover', props: { class: 'is-hover' } },
+  { label: 'focus', props: { class: 'is-focus' } },
+  { label: 'active', props: { class: 'is-active' } },
+  { label: 'disabled', props: { disabled: true } },
+  { label: 'loading', props: { loading: true } },
+] as const;
+---
+
+<Section id="customize" eyebrow="Three levels" title="Customization" behaviors={['-reveal']}>
+  <p class="lab-callout" data-testid="custom-note">
+    Edit <code>button.css</code> → all change. Add props → one changes.
+  </p>
+  <div class="lab-levels">
+    <LabBlock title="1 · Global" note="<Button>: every button reads --btn-* from button.css">
+      <Button>Deploy</Button>
+      <Button>Deploy</Button>
+    </LabBlock>
+    <LabBlock title="2 · Variant" note='variant="ghost | hud | danger | link"'>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="hud">Hud</Button>
+      <Button variant="danger">Danger</Button>
+      <Button variant="link">Link</Button>
+    </LabBlock>
+    <LabBlock
+      title="3 · Instance"
+      note="tokens={{ bg: 'accent' }} behaviors={['magnetic', 'glitch']}"
+    >
+      <Button
+        tokens={{ bg: 'accent' }}
+        behaviors={['magnetic', 'glitch']}
+        data-testid="instance-button"
+      >
+        Override
+        <Icon slot="icon-right" name="arrow-right" />
+      </Button>
+    </LabBlock>
+  </div>
+</Section>
+
+<Section id="buttons" eyebrow="Primitive" title="Button" behaviors={['-reveal']}>
+  <LabBlock title="Variant × size">
+    <div class="lab-grid">
+      {variants.map((v) => (
+        <div class="lab-row">
+          <code class="lab-key">{v}</code>
+          {sizes.map((s) => (
+            <Button variant={v} size={s}>
+              {`${v} ${s}`}
+            </Button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </LabBlock>
+  <LabBlock title="States (forced with .is-* demo classes)">
+    <div class="lab-grid">
+      {variants.map((v) => (
+        <div class="lab-row">
+          <code class="lab-key">{v}</code>
+          {states.map((st) => (
+            <Button variant={v} size="sm" {...st.props}>
+              {st.label}
+            </Button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </LabBlock>
+  <LabBlock title="Slots, link-as-button, form results">
+    <Button>
+      <Icon slot="icon-left" name="download" />
+      Résumé
+    </Button>
+    <Button variant="ghost" href="#buttons">
+      Anchor (a)
+      <Icon slot="icon-right" name="arrow-right" />
+    </Button>
+    <Button state="success">
+      <Icon slot="icon-left" name="check" />
+      Sent
+    </Button>
+    <Button state="error">
+      <Icon slot="icon-left" name="x" />
+      Failed
+    </Button>
+    <Button variant="hud" behaviors={['-ripple']}>
+      No ripple
+    </Button>
+  </LabBlock>
+</Section>
+
+<style>
+  .lab-callout {
+    padding: var(--space-4);
+    font-family: var(--font-mono);
+    color: var(--color-amber);
+    border: 1px dashed var(--color-amber);
+    border-radius: var(--radius-md);
+  }
+  .lab-levels {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  .lab-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
+  }
+  .lab-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .lab-key {
+    width: 5rem;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+</style>

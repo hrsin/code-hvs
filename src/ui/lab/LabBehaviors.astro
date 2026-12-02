@@ -1,0 +1,128 @@
+---
+/** Lab-only: one live demo per behavior. */
+import Button from '@ui/components/Button.astro';
+import Card from '@ui/components/Card.astro';
+import HudFrame from '@ui/components/HudFrame.astro';
+import Icon from '@ui/components/Icon.astro';
+import Section from '@ui/components/Section.astro';
+import Stat from '@ui/components/Stat.astro';
+import Text from '@ui/components/Text.astro';
+import LabBlock from './LabBlock.astro';
+---
+
+<Section id="behaviors" eyebrow="src/core/behaviors" title="Behaviors" behaviors={['-reveal']}>
+  <p class="lab-hint">
+    Hover effects need a mouse; all of them switch off with prefers-reduced-motion.
+  </p>
+  <LabBlock title="magnetic · ripple · glitch">
+    <Button behaviors={['magnetic']} behaviorOpts={{ magnetic: { strength: 0.5 } }}>
+      Magnetic
+    </Button>
+    <Button variant="ghost">Ripple (default)</Button>
+    <Button variant="hud" behaviors={['glitch']}>
+      Glitch hud
+    </Button>
+  </LabBlock>
+  <LabBlock title="scramble">
+    <Text variant="h3" behaviors={['scramble']} tabindex="0">
+      Hover to decode
+    </Text>
+    <Text
+      variant="mono"
+      tone="primary"
+      behaviors={['scramble']}
+      behaviorOpts={{ scramble: { trigger: 'reveal', duration: 900 } }}
+    >
+      &gt; SIGNAL LOCKED ON REVEAL
+    </Text>
+  </LabBlock>
+  <LabBlock title="reveal (scroll down)">
+    <div class="lab-reveal-row">
+      {[0, 120, 240].map((delay) => (
+        <HudFrame behaviors={['reveal']} behaviorOpts={{ reveal: { delay } }} pad="sm">
+          <Text variant="mono">delay {delay}ms</Text>
+        </HudFrame>
+      ))}
+    </div>
+  </LabBlock>
+  <LabBlock title="tilt (Card with href)">
+    <Card
+      title="Interactive card"
+      eyebrow="Tilt + stretched link"
+      href="#behaviors"
+      class="lab-card"
+    >
+      <Text tone="muted">The whole card is one link; tilt follows the pointer.</Text>
+    </Card>
+    <Card title="Static card" eyebrow="No href, no tilt" class="lab-card">
+      <Text tone="muted">Cards without a link stay still.</Text>
+    </Card>
+  </LabBlock>
+  <LabBlock title="counter (Stat)">
+    <Stat value="20x" label="Demo multiplier" />
+    <Stat value="190+" label="Demo count" tone="primary" />
+    <Stat value="60%" label="Demo percent" tone="accent" />
+  </LabBlock>
+  <LabBlock title="parallax">
+    <div class="lab-parallax">
+      <div
+        class="lab-parallax__layer"
+        data-behavior="parallax"
+        data-behavior-opts='{"parallax":{"speed":-0.2}}'
+      >
+        <Text variant="label" tone="amber">
+          drifts while you scroll
+        </Text>
+      </div>
+    </div>
+  </LabBlock>
+  <LabBlock title="cursorLabel">
+    <Button variant="ghost" behaviors={['cursorLabel']} data-cursor-label="OPEN">
+      Hover me
+    </Button>
+    <output class="lab-out" data-lab-cursor-out aria-live="off">
+      cursor label: —
+    </output>
+  </LabBlock>
+  <LabBlock title="sound (off by default)">
+    <Button variant="ghost" data-lab-sound-toggle aria-pressed="false">
+      <Icon slot="icon-left" name="sound-off" data-lab-sound-icon />
+      Sound: off
+    </Button>
+    <Button variant="hud" behaviors={['sound']} behaviorOpts={{ sound: { on: 'both' } }}>
+      Blip
+    </Button>
+  </LabBlock>
+</Section>
+
+<style>
+  .lab-hint {
+    color: var(--color-text-muted);
+  }
+  .lab-reveal-row {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    width: 100%;
+  }
+  .lab-card {
+    flex: 1 1 16rem;
+  }
+  .lab-parallax {
+    position: relative;
+    width: 100%;
+    height: 10rem;
+    overflow: hidden;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+  }
+  .lab-parallax__layer {
+    position: absolute;
+    inset: 40% auto auto var(--space-6);
+  }
+  .lab-out {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+</style>

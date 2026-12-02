@@ -1,0 +1,90 @@
+---
+/** Lab-only: forms, toast, tooltip and modal demos. */
+import Button from '@ui/components/Button.astro';
+import Icon from '@ui/components/Icon.astro';
+import Input from '@ui/components/Input.astro';
+import Modal from '@ui/components/Modal.astro';
+import Section from '@ui/components/Section.astro';
+import Select from '@ui/components/Select.astro';
+import Text from '@ui/components/Text.astro';
+import Textarea from '@ui/components/Textarea.astro';
+import Tooltip from '@ui/components/Tooltip.astro';
+import LabBlock from './LabBlock.astro';
+---
+
+<Section id="forms" eyebrow="FormField" title="Forms" behaviors={['-reveal']}>
+  <form class="lab-form" onsubmit="return false" novalidate>
+    <Input label="Name" name="lab-name" autocomplete="name" placeholder="Ada" required />
+    <Input
+      label="Email"
+      name="lab-email"
+      type="email"
+      hint="Only used to reply."
+      error="Enter a valid email address."
+      value="not-an-email"
+    />
+    <Select
+      label="Topic"
+      name="lab-topic"
+      placeholder="Choose one"
+      options={[
+        { value: 'work', label: 'Work' },
+        { value: 'collab', label: 'Collaboration' },
+        { value: 'other', label: 'Other' },
+      ]}
+    />
+    <Input label="Disabled" name="lab-disabled" disabled value="Read only" />
+    <Textarea label="Message" name="lab-msg" hint="Plain text." rows={4} fieldClass="lab-wide" />
+  </form>
+</Section>
+
+<Section id="overlays" eyebrow="Toast · Tooltip · Modal" title="Overlays" behaviors={['-reveal']}>
+  <LabBlock title="Toast (aria-live)">
+    <Button variant="ghost" data-lab-toast="info">
+      Info toast
+    </Button>
+    <Button variant="ghost" data-lab-toast="success">
+      Success toast
+    </Button>
+    <Button variant="ghost" data-lab-toast="danger">
+      Danger toast
+    </Button>
+  </LabBlock>
+  <LabBlock title="Tooltip (hover, focus, Esc)">
+    <Tooltip text="Copies the address to your clipboard">
+      <Button variant="ghost" size="sm" aria-label="Copy email">
+        <Icon slot="icon-left" name="copy" />
+        Copy
+      </Button>
+    </Tooltip>
+    <Tooltip text="Tooltips also work below" placement="bottom">
+      <Button variant="link">Bottom tooltip</Button>
+    </Tooltip>
+  </LabBlock>
+  <LabBlock title="Modal (focus trap, Esc, backdrop)">
+    <Button data-modal-open="lab-modal" data-testid="open-modal">
+      Open modal
+    </Button>
+  </LabBlock>
+  <Modal id="lab-modal" title="Transmission">
+    <Text tone="muted">Focus is trapped here. Press Escape or click the backdrop to close.</Text>
+    <Input label="Callsign" name="lab-callsign" />
+    <Fragment slot="footer">
+      <Button variant="ghost" data-modal-close>
+        Cancel
+      </Button>
+      <Button data-modal-close>Confirm</Button>
+    </Fragment>
+  </Modal>
+</Section>
+
+<style>
+  .lab-form {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  .lab-form :global(.lab-wide) {
+    grid-column: 1 / -1;
+  }
+</style>

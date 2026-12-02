@@ -1,0 +1,168 @@
+---
+/** Lab-only: typography, links, icons, tags, frames, timeline. */
+import Heading from '@ui/components/Heading.astro';
+import HudFrame from '@ui/components/HudFrame.astro';
+import Icon from '@ui/components/Icon.astro';
+import { ICON_NAMES } from '@ui/components/icons';
+import Link from '@ui/components/Link.astro';
+import Section from '@ui/components/Section.astro';
+import Tag from '@ui/components/Tag.astro';
+import Text from '@ui/components/Text.astro';
+import TimelineItem from '@ui/components/TimelineItem.astro';
+import type { TextVariant } from '@ui/components/types';
+import LabBlock from './LabBlock.astro';
+
+const textVariants: TextVariant[] = [
+  'display',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'body',
+  'muted',
+  'mono',
+  'label',
+];
+const tones = ['default', 'primary', 'accent', 'amber', 'success'] as const;
+---
+
+<Section id="type" eyebrow="Text · Heading" title="Typography" behaviors={['-reveal']}>
+  <div class="lab-stack">
+    {textVariants.map((v) => (
+      <div class="lab-type">
+        <code class="lab-key">{v}</code>
+        <Text variant={v}>Signal acquired</Text>
+      </div>
+    ))}
+  </div>
+  <LabBlock title="Heading level ≠ look" note='<Heading level={2} variant="label">'>
+    <Heading level={3} variant="label">
+      An h3 styled as a label
+    </Heading>
+  </LabBlock>
+  <LabBlock title="Tones">
+    <Text tone="primary">primary</Text>
+    <Text tone="accent">accent</Text>
+    <Text tone="amber">amber</Text>
+    <Text tone="muted">muted</Text>
+    <Text tone="faint" variant="h4">
+      faint (large only)
+    </Text>
+  </LabBlock>
+</Section>
+
+<Section id="links" eyebrow="Link · Icon · Tag" title="Inline" behaviors={['-reveal']}>
+  <LabBlock title="Link variants">
+    <Link href="#links">Internal link</Link>
+    <Link href="https://example.com">External link</Link>
+    <Link href="mailto:hello@example.com">mailto link</Link>
+    <Link href="#links" variant="muted">
+      Muted
+    </Link>
+    <Link href="#links" variant="nav">
+      Nav
+    </Link>
+    <Link href="#links" class="is-hover">
+      forced hover
+    </Link>
+    <Link href="#links" class="is-focus">
+      forced focus
+    </Link>
+  </LabBlock>
+  <LabBlock title="Icons">
+    {ICON_NAMES.map((name) => (
+      <span class="lab-icon">
+        <Icon name={name} size="lg" />
+        <code>{name}</code>
+      </span>
+    ))}
+  </LabBlock>
+  <LabBlock title="Tags: tone × variant">
+    <div class="lab-stack">
+      {(['soft', 'outline', 'solid'] as const).map((variant) => (
+        <div class="lab-type">
+          {tones.map((tone) => (
+            <Tag tone={tone} variant={variant}>
+              {`${tone}`}
+            </Tag>
+          ))}
+          <Tag tone="primary" variant={variant} href="#links">
+            link tag
+          </Tag>
+        </div>
+      ))}
+    </div>
+  </LabBlock>
+</Section>
+
+<Section id="frames" eyebrow="HudFrame · TimelineItem" title="Frames" behaviors={['-reveal']}>
+  <div class="lab-frames">
+    <HudFrame label="SYS.STATUS">
+      <Text variant="mono">&gt; ALL SYSTEMS NOMINAL</Text>
+    </HudFrame>
+    <HudFrame label="WARN" tone="amber">
+      <Text variant="mono" tone="amber">
+        &gt; THERMAL MARGIN 12%
+      </Text>
+    </HudFrame>
+    <HudFrame label="LINK" tone="accent" pad="lg">
+      <Text variant="mono" tone="accent">
+        &gt; UPLINK READY
+      </Text>
+    </HudFrame>
+  </div>
+  <LabBlock title="Timeline (sample data)">
+    <ol class="lab-timeline" role="list">
+      <TimelineItem period="Now" title="Sample role" org="Sample organisation" current>
+        <p>Current entries get a pulsing node.</p>
+      </TimelineItem>
+      <TimelineItem period="Earlier" title="Another role" org="Another organisation">
+        <p>Each item reveals as it scrolls in.</p>
+      </TimelineItem>
+    </ol>
+  </LabBlock>
+</Section>
+
+<style>
+  .lab-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+  }
+  .lab-type {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .lab-key {
+    width: 5rem;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .lab-icon {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    width: 5.5rem;
+    color: var(--color-primary);
+  }
+  .lab-icon code {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .lab-frames {
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    margin-block-end: var(--space-6);
+  }
+  .lab-timeline {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+</style>
