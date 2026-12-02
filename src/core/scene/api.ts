@@ -29,21 +29,18 @@
  *
  * ## Events
  * `progress`, `ready`, `objectHover`, `objectClick`, `tier`, `contextLost`, `contextRestored`,
- * `error`. Payloads: see `SceneEvents` in `./types`.
+ * `error`, `disposed` (leak report). Payloads: see `SceneEvents` in `./types`.
  *
  * ## Portability
  * Framework-free: it needs only a `<canvas>` and the DOM. The cursor is reached through the
  * `setCursor` callback and navigation through `objectClick`, so core never touches UI modules.
  */
-import { createInertHandle } from './inertHandle';
+import { mountScene } from './runtime';
 import type { SceneHandle, SceneOptions } from './types';
 
 export type * from './types';
 
 /** Create (and start) the scene on `canvas`. See the module comment for the contract. */
 export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {}): SceneHandle {
-  void canvas;
-  void options;
-  // TODO(phase-05/T2): replace with the engine-backed handle.
-  return createInertHandle('off');
+  return mountScene(canvas, options);
 }

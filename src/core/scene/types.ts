@@ -113,6 +113,8 @@ export interface SceneEvents {
   contextLost: Record<string, never>;
   contextRestored: Record<string, never>;
   error: SceneErrorEvent;
+  /** Last event before listeners are cleared: GPU resources still counted after release (0 = no leak). */
+  disposed: { geometries: number; textures: number };
 }
 
 export type SceneEventName = keyof SceneEvents;
