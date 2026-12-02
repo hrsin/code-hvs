@@ -25,3 +25,8 @@ pnpm-debug.log*
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# test output
+playwright-report/
+test-results/
+coverage/
