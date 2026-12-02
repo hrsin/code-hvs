@@ -158,4 +158,12 @@ Notes: `/lab/ui` is public until phase 09 (robots.txt + sitemap already exclude 
 
 ## Questions for owner
 - **GitHub repos (phase 03):** should additional public repos from github.com/hrsin be listed as projects? If yes, which? (Proceeding with the 5 resume projects until answered.)
+- **Email (`profile.json`, `_verify: true`):** confirm `code.hvs@gmail.com` is the address to publish on the site.
+- **Resume wording:** (a) the FSA 2024 achievement says you "Led Orion Racing India's Software team", while your 2024 role was Senior DAQ Engineer; is "Software team lead" correct for that event? (b) the DAQ bullet calls the endurance finish "a first for an Indian EV team" while the achievement says 2 Indian teams finished. Both are copied verbatim; confirm or reword.
+- **Project TODOs** (each file has `TODO(owner):` lines with prompting questions):
+  - `six-layer-ecu`: old-setup pain points; layer stack-up, grounding, EDA tool, RTOS; block diagram + CAN FD bitrate + radio roles; how 20x/8x were measured; photos; lessons.
+  - `driverless-perception`: detection targets + latency/range goals; calibration, sync, fusion method, ROS?, compute platform; diagram; measurable results + media; lessons; dates.
+  - `lap-analysis-toolchain`: prior manual process; libraries + logger file formats + DBC use; diagram; plots, GitHub link; lessons.
+  - `verse-job-tracker`: problem; what "secure" covers; Gemini output handling; diagram; dates, solo?; outcomes, screenshots, links; lessons.
+  - `orion-website`: Node.js role; sole developer?; site structure; **live URL**; outcomes, screenshots; lessons.
 - ~~Social icons: generic glyphs or official GitHub/LinkedIn marks?~~ **Answered 2026-12-02: keep the generic glyphs** (ADR-009).
