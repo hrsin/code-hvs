@@ -1,0 +1,67 @@
+/*
+ * Visual side of src/core/behaviors. Behaviors only toggle attributes/classes; the look lives here
+ * so it stays token-driven. Low specificity (:where) so components can restyle any of it.
+ */
+
+/* ripple */
+:where([data-fx-ripple]) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fx-ripple {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  opacity: 0.28;
+  scale: 0;
+  pointer-events: none;
+  z-index: -1;
+  animation: fx-ripple var(--dur-slow) var(--ease-out) forwards;
+}
+
+@keyframes fx-ripple {
+  to {
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+/* reveal: only hidden after JS sets the attribute, so no-JS users always see content */
+:where([data-reveal]) {
+  transition:
+    opacity var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms),
+    translate var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+:where([data-reveal='hidden']) {
+  opacity: 0;
+  translate: 0 var(--space-6);
+}
+
+/* glitch: one RGB-split flash per burst (the behavior caps bursts at 3/s) */
+[data-fx-glitch='on'] {
+  animation: fx-glitch var(--dur-base) steps(1, end) 1;
+}
+
+@keyframes fx-glitch {
+  0% {
+    text-shadow:
+      -2px 0 var(--color-accent),
+      2px 0 var(--color-primary);
+    clip-path: inset(10% 0 35% 0);
+  }
+  60%,
+  100% {
+    text-shadow: none;
+    clip-path: none;
+  }
+}
+
+/* tilt: perspective glare follows the pointer (custom props set by the behavior) */
+:where([data-fx-tilt]) {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform var(--dur-fast) var(--ease-out);
+  transform-style: preserve-3d;
+}
