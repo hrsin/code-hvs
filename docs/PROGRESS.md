@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 04-shell-loader-transitions
-- **Current task:** T1 — BaseLayout
+- **Current task:** T2 — Route stubs
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T1 BaseLayout (extend src/ui/layout/BaseLayout.astro)
-- **Last verify result:** PASS (2026-12-02, phase-03 T7)
-- **Last commit:** 94c0a08
+- **Next step (precise):** T2 Route stubs
+- **Last verify result:** PASS (2026-12-02, phase-04 T1)
+- **Last commit:** c4aa31e
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -29,8 +29,8 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — BaseLayout: no-js→js, SEO props, skip link, landmarks, ClientRouter, behavior init/destroy, persisted SceneCanvas/Nav/Cursor/TransitionOverlay/toasts; e2e nav node identity — IN PROGRESS @ 2026-12-02 23:35
-- [ ] T2 — Route stubs (index, projects, projects/[slug], experience, skills, contact, 404, lab/index) with h1 + content; e2e 200 + h1 — TODO
+- [x] T1 — BaseLayout: no-js→js, SEO props, skip link, landmarks, ClientRouter, behavior init/destroy, persisted SceneCanvas/Nav/Cursor/TransitionOverlay/toasts; e2e nav node identity — DONE c4aa31e
+- [ ] T2 — Route stubs (index, projects, projects/[slug], experience, skills, contact, 404, lab/index) with h1 + content; e2e 200 + h1 — IN PROGRESS @ 2026-12-02 23:30
 - [ ] T3 — Nav: HVS stroke monogram, nav.json links, sliding active indicator, hud Contact, resume icon; mobile menu (morph, stagger, focus trap, Esc, scroll lock); hide-on-scroll + glass; keyboard + no CLS — TODO
 - [ ] T4 — Footer: socials, resume, credit, reduced-motion indicator, sound toggle, magnetic back-to-top; rel + ↗ on external — TODO
 - [ ] T5 — Motion presets (`src/core/motion/presets.ts`) + `lenis.ts`; unit tests with GSAP mocked — TODO
@@ -132,6 +132,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:26 | phase-03 | EXIT | DONE | exit checklist all ✅; tagged phase-03-complete | (this commit)
 2026-12-02 23:30 | phase-04 | — | PREFLIGHT | tag phase-03-complete present; tree clean; verify PASS (109); board seeded | —
 2026-12-02 23:35 | phase-04 | T1 | IN PROGRESS | owner said go | —
+2026-12-02 23:30 | phase-04 | T1 | DONE | shell + persisted layers; e2e nav identity + landmarks; 7/7 e2e | c4aa31e
+2026-12-02 23:30 | phase-04 | T2 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
