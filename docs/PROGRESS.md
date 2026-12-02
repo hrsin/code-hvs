@@ -5,9 +5,9 @@
 
 ## Current state
 - **Current phase:** 02-design-system
-- **Current task:** —
-- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 02 exit checklist
+- **Current task:** — (phase 02 complete)
+- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Next: prompts/03-content-layer.md (paste in a fresh session)
 - **Last verify result:** PASS (2026-12-02, T10)
 - **Last commit:** 4b28d48
 
@@ -15,7 +15,7 @@
 | # | Phase | Status | Tag |
 |---|-------|--------|-----|
 | 01 | Bootstrap & tooling | ✅ | phase-01-complete |
-| 02 | Design system (tokens, components, behaviors) | 🟨 | |
+| 02 | Design system (tokens, components, behaviors) | ✅ | phase-02-complete |
 | 03 | Content layer (resume → structured data) | ⬜ | |
 | 04 | App shell, loader, page transitions | ⬜ | |
 | 05 | 3D engine foundation | ⬜ | |
@@ -87,6 +87,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-02 23:06 | phase-02 | T9 | DONE | 14 components; toast/tooltip/modal tests (66 total) | f646b6c
 2026-12-02 23:06 | phase-02 | T10 | IN PROGRESS | started | —
 2026-12-02 23:10 | phase-02 | T10 | DONE | /lab/ui; e2e 5/5; 360+1440 OK, no console errors | 4b28d48
+2026-12-02 23:11 | phase-02 | EXIT | DONE | exit checklist all ✅; tagged phase-02-complete | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -109,6 +110,31 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 
 Notes: `npm audit` reports build-time-only advisories via @astrojs/vercel (ADR-006, backlog). Prettier skips owner docs (ADR-003).
 
+### Phase 02 exit report (2026-12-02): PHASE 02 COMPLETE
+| Criterion | | Evidence |
+|---|---|---|
+| T1 token JSON (primitive/semantic) validates (zod) | ✅ | 97145da. 7 files, `scripts/tokens.schema.ts`; tests cover bad refs, duplicate vars, non-kebab keys (ADR-007). |
+| T2 build → tokens.css + tokens.ts; predev/prebuild; change test | ✅ | d0f975e. Reduced-motion block zeroes `--dur-*`; test edits a JSON copy and sees `--color-bg: #123456`; drift test keeps committed output in sync. |
+| T3 contrast checker, AA table | ✅ | 6e70cec (table in commit body). Now 35 pairs (added on-success in T8), all pass; lowest 3.69 (text-faint on surface-2, large-only). No token value changed. |
+| T4 reset/global/utilities, fonts, preload, type page, no FOIT | ✅ | 47d7c83. fontsource `font-display: swap`; display 700 preloaded; fonts verified loaded in the preview (ADR-008). |
+| T5 runtime + reducedMotion; tests; no framework imports in core | ✅ | 64948b2. Lifecycle, idempotency, unknown-warn, bad JSON, fault isolation tests; ESLint guard + grep find no framework/ui imports in `src/core`. |
+| T6 magnetic, ripple, reveal, scramble, glitch | ✅ | 14631a7. Each test: attach → simulate → cleanup → 0 listeners. Glitch: ≤3 flashes in 1 s of constant hovering. |
+| T7 tilt, counter, parallax, cursorLabel, sound | ✅ | 2a472b8. Counter formats 20x/190+/60%/1,200/3.5k; sound off by default, storage-throw safe. |
+| T8 Button, Link, Text, Heading, Icon + behaviorAttrs | ✅ | 2af7eba. JSDoc headers with props + 3 customization levels on every component (ADR-009). |
+| T9 Section…Modal, keyboard-operable, visible focus | ✅ | f646b6c. Modal keyboard pass in the preview: Enter opens, Tab wraps inside, Esc closes, focus returns; tooltip Esc dismiss; focus ring on every control. Tooltip + modal added as behaviors (12 total). |
+| T10 /lab/ui + customization demo + Playwright smoke | ✅ | 4b28d48. E2E 5/5: no console errors at 360 & 1440 px, no horizontal scroll, modal, toast. |
+| `npm run verify` passes | ✅ | 66 unit tests, astro check 0/0/0, eslint clean, build OK. |
+| Contrast table passes AA | ✅ | `npm run contrast`: all 35 pairs PASS. |
+| Zero hard-coded colors/durations/z-indexes in `src/ui/**` | ✅ | `grep -RnE "#[0-9a-fA-F]{3,6}\|[0-9]+ms" src/ui` → 0 hits. Exceptions (not global layering): `z-index: -1/-2` on decorative pseudo-layers inside an `isolation: isolate` context (button.css HUD frame, HudFrame, ripple ink); `font-size: 100%` on `html` (respects the user's default). |
+| All behaviors unit-tested and reduced-motion-safe | ✅ | 12 behaviors tested; motion behaviors no-op or reset under reduced motion (tests flip the media query live). |
+| Customization demo shows all 3 levels | ✅ | `/lab/ui#customize`; e2e asserts the instance button has `--btn-bg: var(--color-accent)` and `data-behavior="ripple magnetic glitch"`. |
+| Tagged `phase-02-complete` | ✅ | Tag on the commit that adds this report. |
+
+Notes: `/lab/ui` is public until phase 09 (robots.txt + sitemap already exclude /lab; page has `noindex`). BaseLayout now renders IconSprite + Toast region and boots behaviors; phase 04 extends it.
+
 ## Backlog (ideas parked for later; do not do them now)
 - Interactive mini-game / "stay longer" feature (explicitly deferred by owner).
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).
+
+## Questions for owner
+- Social icons: `github` / `linkedin` are original generic glyphs (branch, profile card) because CLAUDE.md §2 forbids real logos. Do you want the official GitHub/LinkedIn marks instead (both brands permit them for profile links)? (ADR-009)
