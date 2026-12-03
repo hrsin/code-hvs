@@ -12,6 +12,7 @@ export const ICON_NAMES = [
   'menu',
   'sound-on',
   'sound-off',
+  'trophy',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

@@ -1,0 +1,159 @@
+---
+/**
+ * RoleTimeline: the full `/experience` timeline (Brief §10), newest first. Each role is an
+ * anchor target (`#lead`, `#daq`, `#bms`) with its dates, every bullet, its metrics as `Stat`s
+ * and its skills. One vertical SVG line draws down the list as it scrolls by (`drawLine`) and
+ * each node lights when the line reaches it; without JS or with reduced motion the line is
+ * simply complete.
+ *
+ * Props
+ * - roles: { anchor, role, org, period: string, bullets, metrics, skills }[]
+ * - eyebrow, title: string
+ */
+import Section from '@ui/components/Section.astro';
+import Stat from '@ui/components/Stat.astro';
+import Tag from '@ui/components/Tag.astro';
+import TimelineItem from '@ui/components/TimelineItem.astro';
+
+interface Props {
+  roles: readonly {
+    anchor: string;
+    role: string;
+    org: string;
+    period: string;
+    bullets: readonly string[];
+    metrics: readonly { value: string; label: string }[];
+    skills: readonly string[];
+  }[];
+  eyebrow: string;
+  title: string;
+}
+
+const { roles, eyebrow, title } = Astro.props;
+---
+
+<Section id="roles" eyebrow={eyebrow} title={title} class="roles" scrim={90}>
+  <div
+    class="roles__timeline"
+    data-behavior="drawLine"
+    data-behavior-opts={JSON.stringify({
+      drawLine: { nodes: '.tl__node', start: 'top 70%', end: 'bottom 70%' },
+    })}
+  >
+    <svg class="roles__line" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 2 100">
+      <line x1="1" y1="0" x2="1" y2="100" pathLength="1" data-draw-line></line>
+    </svg>
+    <ol class="roles__list" role="list">
+      {roles.map((r) => (
+        <TimelineItem
+          id={r.anchor}
+          period={r.period}
+          title={r.role}
+          org={r.org}
+          class="roles__item"
+          style="--tl-rail: transparent"
+        >
+          <ul class="roles__bullets">
+            {r.bullets.map((b) => (
+              <li>{b}</li>
+            ))}
+          </ul>
+          {r.metrics.length > 0 && (
+            <ul class="roles__metrics" role="list" aria-label="Results">
+              {r.metrics.map((m) => (
+                <li>
+                  <Stat value={m.value} label={m.label} style="--stat-size: var(--text-3xl)" />
+                </li>
+              ))}
+            </ul>
+          )}
+          {r.skills.length > 0 && (
+            <ul class="roles__skills" role="list" aria-label="Skills">
+              {r.skills.map((s) => (
+                <li>
+                  <Tag size="sm">{s}</Tag>
+                </li>
+              ))}
+            </ul>
+          )}
+        </TimelineItem>
+      ))}
+    </ol>
+  </div>
+</Section>
+
+<style>
+  .roles__timeline {
+    --roles-node: var(--space-4);
+    position: relative;
+  }
+  .roles__list {
+    margin: 0;
+    padding: 0;
+  }
+  .roles__line {
+    position: absolute;
+    inset-block: calc(var(--space-1) + var(--roles-node) / 2) var(--space-8);
+    inset-inline-start: calc(var(--roles-node) / 2 - 1px);
+    width: 2px;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .roles__line line {
+    stroke: var(--color-primary);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--draw, 1));
+    filter: drop-shadow(var(--glow-primary-tight));
+  }
+  .roles :global(.roles__item) {
+    padding-block-end: var(--space-16);
+  }
+  .roles :global(.roles__item .tl__body) {
+    display: grid;
+    gap: var(--space-6);
+    max-width: var(--size-prose);
+  }
+  .roles :global(.tl__node) {
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+  .roles :global(.tl__node[data-reached]) {
+    background: var(--color-primary);
+    box-shadow: var(--glow-primary);
+    animation: roles-pulse var(--dur-slow) var(--ease-out);
+  }
+  @keyframes roles-pulse {
+    from {
+      scale: 1.6;
+    }
+  }
+  .roles__bullets {
+    display: grid;
+    gap: var(--space-3);
+    padding-inline-start: var(--space-5);
+    list-style: square;
+    color: var(--color-text-muted);
+  }
+  .roles__bullets li::marker {
+    color: var(--color-primary);
+  }
+  .roles__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-5);
+  }
+  .roles__skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .roles :global(.tl__node[data-reached]) {
+      animation: none;
+    }
+  }
+</style>
