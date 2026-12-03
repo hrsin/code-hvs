@@ -1,29 +1,28 @@
 ---
-// Skills stub; phase 08 adds proficiency context and the tools constellation.
+// /skills (phase 08 T4): every group, each skill with where it was used, and an optional map.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import PageIntro from '@ui/layout/PageIntro.astro';
-import Tag from '@ui/components/Tag.astro';
+import Section from '@ui/components/Section.astro';
+import SkillsIndex from '@ui/sections/SkillsIndex.astro';
 import { loadContent } from '@ui/lib/content';
+import { getSkillGroups, layoutSkillGraph } from '@core/content/skillGraph';
 
-const { skills } = await loadContent();
+const { skills, projects, experience } = await loadContent();
+const groups = getSkillGroups(skills, projects, experience);
+const graph = layoutSkillGraph(groups);
 ---
 
-<BaseLayout title="Skills · code-hvs" description="Skill groups and where they were used.">
-  <div class="container">
-    <PageIntro title="Skills" eyebrow="// stack" />
-    <div class="stack">
-      {skills.groups.map((g) => (
-        <section aria-labelledby={`skills-${g.id}`}>
-          <h2 id={`skills-${g.id}`}>{g.label}</h2>
-          <ul class="cluster" role="list">
-            {g.items.map((i) => (
-              <li>
-                <Tag>{i.name}</Tag>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  </div>
+<BaseLayout
+  title="Skills · code-hvs"
+  description="Skill groups and the projects and roles where each was used."
+>
+  <!-- Over the workstation waypoint: one scrim band for the whole page (contrast measured). -->
+  <Section scrim={90} behaviors={['-reveal']} style="--section-pad: var(--space-6)">
+    <PageIntro
+      title="Skills"
+      eyebrow="// stack"
+      lede="Grouped by area. Where the resume shows a skill in use, it links to the project or role."
+    />
+    <SkillsIndex groups={groups} graph={graph} />
+  </Section>
 </BaseLayout>

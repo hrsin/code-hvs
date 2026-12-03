@@ -1,0 +1,176 @@
+---
+/**
+ * SkillsIndex: `/skills` (Brief §10). Every skill group; each skill with the projects and roles
+ * where the resume shows it ("used in" links), the rest as plain tags. The optional
+ * constellation map sits above the list; the `constellation` behavior on this root links them
+ * (pointing at or focusing a skill here lights it in the map).
+ *
+ * Props
+ * - groups: SkillGroupEntry[]   (from getSkillGroups)
+ * - graph: SkillGraphLayout     (from layoutSkillGraph)
+ */
+import Tag from '@ui/components/Tag.astro';
+import type { SkillGraphLayout, SkillGroupEntry } from '@core/content/skillGraph';
+import SkillConstellation from './SkillConstellation.astro';
+
+interface Props {
+  groups: readonly SkillGroupEntry[];
+  graph: SkillGraphLayout;
+}
+
+const { groups, graph } = Astro.props;
+---
+
+<div
+  class="skx"
+  data-behavior="constellation"
+  data-behavior-opts={JSON.stringify({ constellation: { neighbours: graph.neighbours } })}
+>
+  <SkillConstellation graph={graph} />
+  <div class="skx__groups">
+    {groups.map((g) => {
+      const used = g.items.filter((i) => i.usedIn.length > 0);
+      const plain = g.items.filter((i) => i.usedIn.length === 0);
+      return (
+        <section class="skx__group" id={`skills-${g.id}`} aria-labelledby={`skills-${g.id}-title`}>
+          <h2 class="skx__title" id={`skills-${g.id}-title`}>
+            {g.label}
+          </h2>
+          {g.note && <p class="skx__note">{g.note}</p>}
+          {used.length > 0 && (
+            <ul class="skx__used" role="list">
+              {used.map((i) => (
+                <li class="skx__item" data-graph-id={i.id}>
+                  <span class="skx__name">{i.name}</span>
+                  <span class="skx__label">Used in</span>
+                  <ul class="skx__links" role="list" aria-label={`${i.name}: used in`}>
+                    {i.usedIn.map((u) => (
+                      <li>
+                        <a href={u.href} class="skx__link" data-kind={u.kind}>
+                          {u.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+          {plain.length > 0 && (
+            <ul
+              class="skx__tags"
+              role="list"
+              aria-label={used.length ? `More ${g.label}` : undefined}
+            >
+              {plain.map((i) => (
+                <li>
+                  <Tag>{i.name}</Tag>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .skx {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+  .skx__groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    gap: var(--space-12) var(--space-10);
+    align-items: start;
+  }
+  .skx__group {
+    display: grid;
+    gap: var(--space-4);
+    scroll-margin-block-start: calc(var(--nav-h) + var(--space-4));
+  }
+  .skx__title {
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--color-border);
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+  }
+  .skx__note {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .skx__used {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .skx__item {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 2px solid var(--color-border-strong);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+  .skx__item:hover,
+  .skx__item:focus-within {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+  .skx__name {
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+  .skx__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .skx__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+  .skx__link {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  /* Roles read as roles by their accent underline; accent text itself has too little margin
+     over the lit scene (5.5:1 on black, below 4.5:1 through the scrim). */
+  .skx__link[data-kind='role'] {
+    color: var(--color-text);
+    text-decoration-color: var(--color-accent);
+  }
+  .skx__link:hover {
+    color: var(--color-primary-hover);
+  }
+  .skx__link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  .skx__link:active {
+    opacity: 0.8;
+  }
+  .skx__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skx__item,
+    .skx__link {
+      transition: none;
+    }
+  }
+</style>

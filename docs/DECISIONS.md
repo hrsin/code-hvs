@@ -262,3 +262,13 @@ Values the brief does not pin, chosen here:
 **Alternatives considered:** CSS `scroll-behavior: smooth` (fights Lenis, and the router jumps anyway); letting the router scroll and only offsetting via `scroll-margin` (correct position, but an abrupt cut, and wrong when fonts reflow).
 **Consequences / porting notes:** additive. A port calls `scrollToTarget` after its own enter transition. The landing timeline is unchanged.
 
+### ADR-029: `/skills`: resolved evidence links and a build-time constellation map (2026-12-04, phase-08)
+**Decision:**
+- `core/content/skillGraph.ts`: `getSkillGroups` resolves each skill's `usedIn` to public projects (`/projects/<slug>`) and roles (`/experience#<anchor>`), dropping unlisted and lab refs. `layoutSkillGraph` lays out a deterministic two-column graph: skills with evidence on the left, their projects/roles on the right ordered by barycenter (fewer crossings), S-curve edges, and a neighbour map.
+- `SkillConstellation.astro` draws it as SVG at build time, behind a "Constellation view" toggle (`aria-expanded`, hidden without JS). The SVG is decorative (`aria-hidden`); the list is the equivalent. The new `constellation` behavior toggles the map and traces a node's neighbours on pointer hover, or when a list entry (its "used in" link) has focus, which is the keyboard route.
+- The map panel is `data-scene-block`, so the 3D scene behind doesn't show its tooltip or cursor while tracing. On narrow screens the map keeps a readable 48rem width in a focusable sideways scroller (the reset's `svg { max-width: 100% }` is overridden there).
+- Role links use the text colour with an accent underline: accent text is 5.5:1 on black but fell below 4.5:1 through the scrim over the lit workstation (measured).
+**Why:** Phase 08 T4 (Brief §10): "used in" links plus an optional, lightweight constellation with no new dependency.
+**Alternatives considered:** force-directed or radial layouts (needs a solver or a dependency; labels collide, and the result is not stable between builds); a canvas map (needs a separate accessible layer, and pixels instead of crisp text); a focusable SVG (duplicates the list for screen readers).
+**Consequences / porting notes:** additive; registered in `DEFAULT_BEHAVIORS`. A port reuses `skillGraph.ts` unchanged and redraws the SVG from its output.
+
