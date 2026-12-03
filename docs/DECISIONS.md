@@ -206,3 +206,9 @@ Values the brief does not pin, chosen here:
 **Why:** Phase 07 T5: a skill chip lights its projects in the scene and on the featured cards, and must work by keyboard and touch. A pressed state the user can see and a screen reader can hear is clearer than a hover-only effect; one rule for all inputs is simpler to test.
 **Alternatives considered:** links to `/skills#…` (the hover/tap would navigate away); a separate `relatedHighlight` behavior (two behaviors fighting over the same events and the page-wide owner).
 **Consequences / porting notes:** additive props; existing call sites unchanged. Chips without project evidence stay `<span>` labels. A port keeps `data-related` / `aria-pressed` as the styling hooks.
+
+### ADR-023: `copyText` behavior for the contact email (2026-12-03, phase-07)
+**Decision:** a new behavior `copyText` (opts `source`, `done`, `fallback`) copies the source element's text with `navigator.clipboard.writeText`, shows a success toast through `showToast` (polite live region) and sets `data-state="success"` on the button for ~1.8s. When the API is missing or refused it selects the text (`Range` + `Selection`) and says so in a toast. The landing Contact CTA uses it next to a `mailto:` link; the button is hidden without JS.
+**Why:** Phase 07 T6 (Brief §9.5): copy-email with an announced toast and a select-text fallback. A behavior keeps it reusable on /contact (phase 08) and framework-free.
+**Alternatives considered:** `document.execCommand('copy')` as a second fallback (deprecated, and selecting the text lets the user copy anyway); page script in the section (breaks the behavior model).
+**Consequences / porting notes:** additive; registered in `DEFAULT_BEHAVIORS`. A port keeps `data-behavior="copyText"` and the toast region contract. The core layering lint pattern `**/ui/**` also caught `src/core/ui` (framework-free); it now excepts `@core/ui/*`, and imports from `src/ui` (alias or relative) are still errors.

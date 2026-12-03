@@ -6,8 +6,7 @@ import Hero from '@ui/sections/Hero.astro';
 import FeaturedProjects from '@ui/sections/FeaturedProjects.astro';
 import ExperienceTimeline from '@ui/sections/ExperienceTimeline.astro';
 import SkillsClusters from '@ui/sections/SkillsClusters.astro';
-import Section from '@ui/components/Section.astro';
-import Link from '@ui/components/Link.astro';
+import ContactCta from '@ui/sections/ContactCta.astro';
 import { loadContent } from '@ui/lib/content';
 import {
   formatPeriod,
@@ -54,17 +53,6 @@ const skillGroups = content.skills.groups
       };
     }),
   }));
-
-// Placeholder until T6 builds the section; the waypoint order is the scroll path.
-const stubs = [
-  {
-    id: 'contact',
-    eyebrow: '04 / Contact',
-    title: 'Open a channel',
-    href: '/contact',
-    cta: 'Contact →',
-  },
-] as const;
 ---
 
 <BaseLayout title={`${profile.name} · ${profile.domain}`} description={profile.tagline}>
@@ -96,21 +84,12 @@ const stubs = [
     eyebrow="03 / Skills"
     title="Skills"
   />
-  {stubs.map((s) => (
-    <Section
-      id={s.id}
-      eyebrow={s.eyebrow}
-      title={s.title}
-      data-scene-section={s.id}
-      class="landing-stub"
-    >
-      <Link href={s.href}>{s.cta}</Link>
-    </Section>
-  ))}
+  <ContactCta
+    email={profile.email}
+    location={profile.location}
+    contactHref="/contact"
+    eyebrow="04 / Contact"
+    title="Contact"
+  />
 </BaseLayout>
 
-<style>
-  :global(.landing-stub) {
-    min-height: 80svh;
-  }
-</style>

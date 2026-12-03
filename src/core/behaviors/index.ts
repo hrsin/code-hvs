@@ -1,4 +1,5 @@
 /** Public entry for the behavior system. Each module exports `name` + `attach` (a Behavior). */
+import * as copyText from './copyText';
 import * as counter from './counter';
 import * as cursorLabel from './cursorLabel';
 import * as drawLine from './drawLine';
@@ -37,6 +38,7 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   sceneHighlight,
   hscroll,
   drawLine,
+  copyText,
 ];
 
 export type BehaviorName =
@@ -56,7 +58,8 @@ export type BehaviorName =
   | 'scrollTo'
   | 'sceneHighlight'
   | 'hscroll'
-  | 'drawLine';
+  | 'drawLine'
+  | 'copyText';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));

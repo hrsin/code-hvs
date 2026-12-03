@@ -1,0 +1,157 @@
+---
+/**
+ * ContactCta: landing section 04 (Brief §9.5), the scene's `contact` waypoint.
+ * A large HUD-framed link, "Open a channel", to the contact page, and the email address with a
+ * copy button (`copyText`: clipboard + announced toast, or select-the-text fallback). The address
+ * is also a mailto link, so it works without JS; the copy button is only offered with JS.
+ *
+ * Props
+ * - email: string
+ * - location?: string
+ * - contactHref, eyebrow, title: string
+ */
+import Button from '@ui/components/Button.astro';
+import HudFrame from '@ui/components/HudFrame.astro';
+import Icon from '@ui/components/Icon.astro';
+import Section from '@ui/components/Section.astro';
+
+interface Props {
+  email: string;
+  location?: string;
+  contactHref: string;
+  eyebrow: string;
+  title: string;
+}
+
+const { email, location, contactHref, eyebrow, title } = Astro.props;
+---
+
+<Section
+  id="contact"
+  eyebrow={eyebrow}
+  title={title}
+  class="cta"
+  data-scene-section="contact"
+  width="prose"
+>
+  <HudFrame
+    as="a"
+    href={contactHref}
+    pad="lg"
+    class="cta__channel"
+    behaviors={['magnetic']}
+    behaviorOpts={{ magnetic: { strength: 0.12 } }}
+  >
+    <span class="cta__inner">
+      <span class="cta__channel-text">Open a channel</span>
+      <Icon name="arrow-right" size="lg" class="cta__arrow" />
+      {location && <span class="cta__where">{location}</span>}
+    </span>
+  </HudFrame>
+
+  <div class="cta__email">
+    <a class="cta__address" href={`mailto:${email}`} id="contact-email">{email}</a>
+    <Button
+      variant="ghost"
+      size="sm"
+      class="cta__copy"
+      behaviors={['copyText']}
+      behaviorOpts={{
+        copyText: {
+          source: '#contact-email',
+          done: 'Email copied',
+          fallback: 'Email selected: press Ctrl+C (⌘C) to copy',
+        },
+      }}
+    >
+      <Icon slot="icon-left" name="copy" />
+      Copy email
+    </Button>
+  </div>
+</Section>
+
+<style>
+  /* Classes below sit on child components (Section, HudFrame, Button), so they are global. */
+  .cta :global(.cta__channel) {
+    display: block;
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      --hud-c var(--dur-fast) var(--ease-out),
+      filter var(--dur-base) var(--ease-out),
+      scale var(--dur-fast) var(--ease-out);
+  }
+  .cta__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
+  }
+  .cta__channel-text {
+    font-family: var(--font-display);
+    font-size: min(var(--text-4xl), 10vw);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-display);
+  }
+  .cta :global(.cta__arrow) {
+    color: var(--color-primary);
+    transition: translate var(--dur-base) var(--ease-out);
+  }
+  .cta__where {
+    grid-column: 1 / -1;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+  }
+  .cta :global(.cta__channel:is(:hover, :focus-visible)) {
+    --hud-c: var(--color-accent);
+    filter: drop-shadow(var(--glow-primary-tight));
+  }
+  .cta :global(.cta__channel:is(:hover, :focus-visible) .cta__arrow) {
+    translate: var(--space-2) 0;
+  }
+  .cta :global(.cta__channel:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: var(--space-2);
+  }
+  .cta :global(.cta__channel:active) {
+    scale: 0.98;
+  }
+
+  .cta__email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-block-start: var(--space-8);
+  }
+  .cta__address {
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 0.25em;
+  }
+  .cta__address:hover {
+    color: var(--color-primary);
+  }
+  .cta__address:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  /* No JS: copying cannot work, so it is not offered (the mailto link still is). */
+  :global(.no-js) .cta :global(.cta__copy) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta :global(.cta__channel:active) {
+      scale: none;
+    }
+    .cta :global(.cta__channel:is(:hover, :focus-visible) .cta__arrow) {
+      translate: none;
+    }
+  }
+</style>
