@@ -1,0 +1,129 @@
+---
+/**
+ * SceneA11yMirror: the keyboard and screen-reader path into the 3D scene (Brief §7.4). A list of
+ * "Scene objects" links rendered from `sceneObjects()` in `src/core/scene/props/registry.ts`, the
+ * same function the props use for their labels and routes, so the two can never drift apart.
+ * Visually hidden until something inside it takes focus, then it shows as a HUD panel in the
+ * bottom-left corner. Works with 3D off too: every link is a plain page link.
+ * An object without a route (the singularity while the lab is dark) is a button that shows the
+ * same toast as clicking it in the scene.
+ * Props: ...rest (passed through, e.g. the persist attribute).
+ */
+import { sceneObjects } from '@core/scene/props/registry';
+import { toSceneData } from '@core/scene/sceneData';
+import { loadContent, site } from '@ui/lib/content';
+
+const props = Astro.props;
+const objects = sceneObjects(toSceneData((await loadContent()).projects), {
+  labTeaser: site.flags.labTeaser,
+});
+---
+
+<nav class="scene-mirror" aria-labelledby="scene-mirror-title" data-scene-mirror {...props}>
+  <h2 class="scene-mirror__title" id="scene-mirror-title">
+    Scene objects
+  </h2>
+  <ul class="scene-mirror__list">
+    {objects.map((o) => (
+      <li>
+        {o.route ? (
+          <a
+            class="scene-mirror__item"
+            href={o.route}
+            data-scene-object={o.id}
+            aria-describedby={`scene-desc-${o.id}`}
+          >
+            {o.label}
+          </a>
+        ) : (
+          <button
+            class="scene-mirror__item"
+            type="button"
+            data-scene-object={o.id}
+            data-scene-toast={o.label}
+            aria-describedby={`scene-desc-${o.id}`}
+          >
+            {o.label}
+          </button>
+        )}
+        <span id={`scene-desc-${o.id}`} hidden>
+          {o.description}
+        </span>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  import { showToast } from '@core/ui/toast';
+  // Delegated once on the document, so it survives page swaps of a persisted nav.
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element | null)?.closest<HTMLElement>('[data-scene-toast]');
+    if (el?.dataset.sceneToast) showToast(el.dataset.sceneToast, { tone: 'info' });
+  });
+</script>
+
+<style>
+  /* Hidden (not display:none, so it stays in the tab order) until focus lands inside. */
+  .scene-mirror:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .scene-mirror:focus-within {
+    position: fixed;
+    inset-inline-start: var(--space-4);
+    inset-block-end: var(--space-4);
+    z-index: var(--z-overlay);
+    max-width: min(calc(100vw - 2 * var(--space-4)), var(--size-prose));
+    max-height: calc(100vh - 2 * var(--space-4));
+    overflow: auto;
+    padding: var(--space-4);
+    background: var(--color-surface-1);
+    border: 1px solid var(--color-primary);
+    box-shadow: var(--glow-primary-tight);
+  }
+  .scene-mirror__title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .scene-mirror__list {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .scene-mirror__item {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    text-align: start;
+    background: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+  .scene-mirror__item:hover {
+    color: var(--color-primary);
+  }
+  .scene-mirror__item:focus-visible {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  .scene-mirror__item:active {
+    color: var(--color-accent);
+  }
+</style>

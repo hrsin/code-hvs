@@ -53,6 +53,28 @@ describe('camera rig', () => {
     expect(rig.pose()).toMatchObject({ px: 10, pz: 0, tz: -10, fov: 40 });
   });
 
+  it('flight progress follows real time from the flyTo call, not a stale GSAP clock', async () => {
+    let t = 1000;
+    const rig = createCameraRig(new PerspectiveCamera(), {
+      start: A,
+      reducedMotion: false,
+      input: { target: () => ({ x: 0, y: 0 }), dispose: () => {} },
+      now: () => t,
+    });
+    const done = rig.flyTo(B, { duration: 900 });
+    rig.update(0.016, 0);
+    expect(rig.pose().px).toBe(A.position[0]); // no time has passed yet
+    t += 450;
+    rig.update(0.016, 0);
+    const mid = rig.pose().px;
+    expect(mid).toBeGreaterThan(A.position[0]);
+    expect(mid).toBeLessThan(10);
+    t += 450;
+    rig.update(0.016, 0);
+    await done;
+    expect(rig.pose()).toMatchObject({ px: 10, fov: 40 });
+  });
+
   it('a superseded flight resolves instead of hanging', async () => {
     const { rig } = rigWith({ x: 0, y: 0 });
     const first = rig.flyTo(B);

@@ -149,3 +149,14 @@ Values the brief does not pin, chosen here:
 **Why:** Brief §4: "switching themes is one call", and a second theme must prove it. A plain-object blend needs no three.js and is unit-tested; props only re-read the blended theme.
 **Alternatives considered:** GSAP tweening each three.js colour (couples every prop to GSAP and is hard to test); swapping without a blend (the prompt asks for a tween).
 **Consequences / porting notes:** `setTheme` callers that relied on `void` are unaffected. A new theme is a new file with the same shape plus an entry in `THEME_IDS` and the registry.
+
+### ADR-017: Hover UX, scene-object mirror and a real-time flight clock (2026-12-03, phase-06)
+**Decision:**
+- `InteractionOptions` gains an optional `onTarget(object | null)` (the hovered registered object changed) and Enter on the page activates the hovered object exactly like a click, unless focus is on a DOM control. Additive; existing callers are unaffected.
+- Hover rim glow lives in `src/core/scene/hoverGlow.ts`: a fresnel shell per plain mesh of the hovered object (shared geometry, one shared material, bloom-marked, capped at 48 shells), created on hover and removed after the fade-out. Instanced meshes, points and invisible hit proxies are skipped.
+- The HUD tooltip is placed by the pure `src/core/ui/placeTooltip.ts` (above-right, flips at the edges, clamped inside the viewport) and styled with HudFrame's chamfer.
+- `SceneA11yMirror.astro` (after `<main>`) renders `sceneObjects()` from `props/registry.ts` as a "Scene objects" nav: visually hidden until focus is inside, link name = the object's label, `aria-describedby` = its description; the routeless singularity is a button that shows the same toast.
+- `CameraRigOptions` gains an optional `now()` clock. Flights are paused GSAP tweens whose progress is set each frame from real time since `flyTo` was called.
+**Why:** Brief §7.4 / phase 06 T8. The clock change fixes a real bug found by e2e under load: Lenis sets `gsap.ticker.lagSmoothing(0)`, so after a long main-thread task (scene build) GSAP's global time is stale and a new free-running tween starts "in the past", skipping most of the flight (measured 138 ms instead of 900 ms).
+**Alternatives considered:** a selective outline pass (another full-screen pass on every tier); re-enabling lag smoothing (Lenis needs it off for scroll sync); driving flights from the engine's clamped `dt` (a software-rendered device would fly 3× too slowly).
+**Consequences / porting notes:** the mirror is the keyboard/screen-reader source of truth for scene objects, so it must stay generated from the registry. The e2e scene specs run under `test.slow()` because headless Chromium renders the full world in software (SwiftShader); boot's main-thread long task (~0.5 s low, ~0.9 s high in SwiftShader) is a T10 item.

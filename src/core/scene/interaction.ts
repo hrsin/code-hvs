@@ -2,7 +2,8 @@
  * Interaction (Brief §7.4): raycast only against registered meshes, at most once per frame and
  * only after the pointer moved. The canvas sits behind the page (`pointer-events: none`), so
  * pointer events are read on `window` and ignored over DOM controls or `[data-scene-block]`.
- * Keyboard and screen-reader access is the DOM mirror's job (phase 06), not this module's.
+ * Enter activates the hovered object (a pointer-plus-keyboard user), unless focus is in a DOM
+ * control; full keyboard and screen-reader access is the DOM mirror's job (SceneA11yMirror).
  */
 import { Raycaster, Vector2, Vector3, type Camera, type Intersection, type Object3D } from 'three';
 import type { InteractiveInfo, ObjectHoverEvent } from './types';
@@ -26,6 +27,8 @@ export interface InteractionOptions {
   onHover: (e: ObjectHoverEvent) => void;
   onClick: (info: InteractiveInfo) => void;
   setCursor?: (state: 'target' | null) => void;
+  /** The hovered registered object changed (drives the rim glow). */
+  onTarget?: (object: Object3D | null) => void;
   /** DOM targets that own the pointer (the 3D object behind them is not hovered or clicked). */
   isBlocked?: (target: EventTarget | null) => boolean;
   win?: Window;
@@ -82,6 +85,7 @@ export function createInteraction(opts: InteractionOptions): Interaction {
       current = next ? { object: next.object, info: registry.get(next.object)! } : null;
       current?.info.onHover?.(true);
       opts.setCursor?.(current ? 'target' : null);
+      opts.onTarget?.(current?.object ?? null);
     }
     if (current && next) {
       const { x, y } = toScreen(next.hit.point);
@@ -102,17 +106,26 @@ export function createInteraction(opts: InteractionOptions): Interaction {
     pointer = null;
     moved = true;
   };
+  const activate = (info: InteractiveOptions) => {
+    info.onClick?.();
+    opts.onClick({ id: info.id, label: info.label, route: info.route });
+  };
   const onClick = (e: MouseEvent) => {
     if (e.defaultPrevented || e.button !== 0 || isBlocked(e.target)) return;
     const found = pick(e.clientX, e.clientY);
-    if (!found) return;
-    const info = registry.get(found.object)!;
-    info.onClick?.();
-    opts.onClick({ id: info.id, label: info.label, route: info.route });
+    if (found) activate(registry.get(found.object)!);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' || e.defaultPrevented || e.repeat || !current) return;
+    // Focus on a link, button or field owns Enter; only the page body hands it to the scene.
+    if (isBlocked(e.target)) return;
+    e.preventDefault();
+    activate(current.info);
   };
   win.addEventListener('pointermove', onMove, { passive: true });
   win.addEventListener('pointerout', onLeave, { passive: true });
   win.addEventListener('click', onClick);
+  win.addEventListener('keydown', onKey);
 
   return {
     register(object, info) {
@@ -137,7 +150,11 @@ export function createInteraction(opts: InteractionOptions): Interaction {
       win.removeEventListener('pointermove', onMove);
       win.removeEventListener('pointerout', onLeave);
       win.removeEventListener('click', onClick);
-      if (current) opts.setCursor?.(null);
+      win.removeEventListener('keydown', onKey);
+      if (current) {
+        opts.setCursor?.(null);
+        opts.onTarget?.(null);
+      }
       current = null;
       registry.clear();
       targets = [];
