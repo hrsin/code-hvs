@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 06-3d-scene-content
-- **Current task:** T1
+- **Current task:** T2
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T1 theme system: `themes/types.ts`, `themes/neonMegacity.ts`, `themes/desertDune.ts` (flag `sceneThemeSwitcher`), tweened `setTheme()`.
-- **Last verify result:** PASS (2026-12-03, phase-06 preflight)
-- **Last commit:** 5f2ce32
+- **Next step (precise):** T2: world.ts assembling sky dome, singularity, fog, particles, light cones; replaces testScene
+- **Last verify result:** PASS (2026-12-03, phase-06 T1)
+- **Last commit:** d2870b2
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -29,8 +29,8 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — Theme system: `themes/types.ts`, `neonMegacity.ts`, `desertDune.ts` stub (flag `sceneThemeSwitcher`); `setTheme()` tweens; console swap visibly changes mood — IN PROGRESS @ 11:22
-- [ ] T2 — Sky dome (amber band + stars), singularity (sphere + animated accretion ring + high-tier lensing), exp fog, dust/rain points by tier, additive light cones; low ≥ 45fps estimate, `renderer.info` logged — TODO
+- [x] T1 — Theme system: `themes/types.ts`, `neonMegacity.ts`, `desertDune.ts` stub (flag `sceneThemeSwitcher`); `setTheme()` tweens; console swap visibly changes mood — DONE d2870b2
+- [ ] T2 — Sky dome (amber band + stars), singularity (sphere + animated accretion ring + high-tier lensing), exp fog, dust/rain points by tier, additive light cones; low ≥ 45fps estimate, `renderer.info` logged — IN PROGRESS @ 11:28
 - [ ] T3 — Procedural skyline: 3–4 instanced depth layers, emissive window shader (seed/lit ratio/flicker), gothic spires (lathe/extrude), near-building neon trim; skyline ≲ 60 draw calls, logged in commit — TODO
 - [ ] T4 — Signage (`CanvasTexture`, original text, scrolling/flicker) + 3–5 holographic billboards of featured projects (title + metric, passed as data), scanline/glitch shaders; brand grep clean — TODO
 - [ ] T5 — Command deck (railings brass/iron, floor light strips) + white sculpted workstation (main + side monitor, keyboard tray, chair), live monitor UIs ≤ 10fps; interactive `workstation` → `/skills` — TODO
@@ -204,6 +204,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 01:40 | phase-05 | EXIT | DONE | exit checklist all ✅; SCENE.md; tagged phase-05-complete | (this commit)
 2026-12-03 11:20 | phase-06 | — | PREFLIGHT | tag phase-05-complete present; tree clean; verify PASS; refs viewed; board seeded | —
 2026-12-03 11:22 | phase-06 | T1 | IN PROGRESS | owner said go | —
+2026-12-03 11:28 | phase-06 | T1 | DONE | themes + tween; console swap verified (instant); blend unit-tested; ADR-016 | d2870b2
+2026-12-03 11:28 | phase-06 | T2 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
