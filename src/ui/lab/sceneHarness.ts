@@ -45,10 +45,10 @@ export function initSceneHarness(root: HTMLElement): void {
     handle = null;
     return before;
   };
-  /** Resolves on the current handle's `ready` (or after 8 s, so the cycle never hangs). */
+  /** Resolves on the current handle's `ready` (or after 30 s, so the cycle never hangs; nothing draws before ready). */
   const untilReady = () =>
     new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, 8000);
+      const timer = setTimeout(resolve, 30_000);
       const off = handle?.on('ready', () => {
         clearTimeout(timer);
         off?.();

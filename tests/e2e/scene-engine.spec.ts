@@ -9,6 +9,9 @@ test.beforeEach(() => test.slow());
  * canvas. Every cycle must have rendered (draw calls > 0) and leave zero GPU geometries/textures.
  */
 test('mount/dispose ×10 renders each time and leaks nothing', async ({ page }) => {
+  // Ten full-world builds + shader compiles in software WebGL, next to 7 other workers: ~60 s
+  // alone, so allow 3 minutes rather than the slow() default of 90 s.
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/lab/scene');
@@ -16,7 +19,7 @@ test('mount/dispose ×10 renders each time and leaks nothing', async ({ page }) 
   await expect(log).toContainText('ready tier=', { timeout: 45_000 });
 
   await page.locator('[data-harness-action="cycle"]').click();
-  await expect(log).toContainText('cycle ×10 end', { timeout: 80_000 });
+  await expect(log).toContainText('cycle ×10 end', { timeout: 150_000 });
 
   const text = (await log.textContent()) ?? '';
   const rows = [...text.matchAll(/#\d+ live=(\d+)g\/(\d+)t\/(\d+)p calls=(\d+)/g)];
