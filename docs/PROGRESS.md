@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 07-landing-page
-- **Current task:** none (T1 done; T2 next)
+- **Current task:** T2 Scroll ↔ camera
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** T2 Scroll ↔ camera: `src/core/motion/scrollScene.ts` (ScrollTrigger → `scene.scrubPath`; IO cuts under reduced motion / `off`); hero cue already targets `#projects`.
 - **Last verify result:** PASS (2026-12-03, phase-07 T1)
@@ -30,7 +30,7 @@
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [ ] T1 — Hero section (`src/ui/sections/Hero.astro`): SSR h1 (scramble-in after loader), title, §9 value prop, 3 `Stat`s from `getHeadlineStats()`, CTAs (primary+magnetic / hud+glitch), socials, scroll cue, gradient scrim; h1 visible without JS — DONE 49f299d
-- [ ] T2 — Scroll ↔ camera (`src/core/motion/scrollScene.ts`): ScrollTriggers → `scene.scrubPath(progress)` hero→contact, optional pins, `/` only, killed on navigation; reduced motion / `off` → IntersectionObserver cuts; reversible, no errors leaving mid-scroll — TODO
+- [ ] T2 — Scroll ↔ camera (`src/core/motion/scrollScene.ts`): ScrollTriggers → `scene.scrubPath(progress)` hero→contact, optional pins, `/` only, killed on navigation; reduced motion / `off` → IntersectionObserver cuts; reversible, no errors leaving mid-scroll — IN PROGRESS @ 2026-12-03 18:50
 - [ ] T3 — Featured projects: pinned horizontal strip ≥ 1024px, vertical stack on mobile; single-link tilt cards with glitch-reveal, summary, 1–2 metrics, tags; "All projects →"; hover/focus → `scene.highlight(sceneProp)` (API + SCENE.md + ADR) — TODO
 - [ ] T4 — Experience timeline: 3 `TimelineItem`s (role, org, `formatPeriod` dates, `highlights[0]`), SVG line draws with scroll, nodes pulse; vertical mobile / horizontal desktop; `/experience#anchor` links; reduced motion shows full line — TODO
 - [ ] T5 — Skills: 4 group clusters (software, embedded, data-networking, ai-ml; web-design reached via "All skills →", owner 2026-12-03) of `Tag` chips; hover/focus/tap highlights related cards + props via `getProjectsForSkill`; "All skills →"; keyboard + touch — TODO
@@ -243,6 +243,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 18:15 | phase-07 | — | PREFLIGHT | tag phase-06-complete present; tree clean; verify PASS; board seeded | —
 2026-12-03 18:25 | phase-07 | T1 | IN PROGRESS | owner said go | —
 2026-12-03 18:40 | phase-07 | T1 | DONE | hero; scramble/counter wait for loader (ADR-020); 360px name overflow + scoped-class fixes; footer.spec scrolls up for nav; 313 unit, e2e 75/75 | 49f299d
+2026-12-03 18:50 | phase-07 | T2 | IN PROGRESS | owner said go | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

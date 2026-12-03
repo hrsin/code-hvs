@@ -7,7 +7,9 @@
  *   for the same destination); under reduced motion the cut is hidden by a cross-fade;
  * - `objectClick` → Astro `navigate()`, `objectHover` → HUD tooltip + cursor target state;
  * - feeds the boot loader's scene progress; falls back to a still image when WebGL is
- *   missing, the tier is `off`, or the context is lost.
+ *   missing, the tier is `off`, or the context is lost;
+ * - on `/`, scroll drives the camera (`landingScroll.ts`): scrubbed along the landing path, or cut
+ *   per section under reduced motion. `<html data-waypoint>` always names the current waypoint.
  * A framework port rewrites only this file and SceneCanvas.astro.
  */
 import flags from '@content/site/flags.json';
@@ -18,8 +20,9 @@ import { placeTooltip } from '@core/ui/placeTooltip';
 import { showToast } from '@core/ui/toast';
 import { tokens } from '@design/generated/tokens';
 import { isDetailRoute, routeToWaypoint } from '@core/scene/routes';
-import type { ObjectHoverEvent, SceneData, SceneHandle } from '@core/scene/types';
+import type { ObjectHoverEvent, SceneData, SceneHandle, WaypointName } from '@core/scene/types';
 import { navigate } from 'astro:transitions/client';
+import { landingWaypoint, startLandingScroll, stopLandingScroll } from './landingScroll';
 import { sceneBootProgress } from './shell';
 
 declare global {
@@ -46,11 +49,9 @@ export function bootScene(root: HTMLElement): void {
   const setState = (s: SceneState) => (root.dataset.sceneState = s);
   setState('idle');
 
-  const go = (pathname: string) => {
-    // Dim before anything else: the fallback image is dimmed on detail pages too.
-    root.dataset.sceneDim = String(isDetailRoute(pathname));
+  const moveTo = (name: WaypointName) => {
+    document.documentElement.dataset.waypoint = name;
     if (!handle) return;
-    const name = routeToWaypoint(pathname);
     if (prefersReducedMotion()) {
       cut?.kill();
       cut = fadeCut(root.querySelector<HTMLElement>('[data-scene-gl]'), () => {
@@ -60,9 +61,33 @@ export function bootScene(root: HTMLElement): void {
       void handle.setWaypoint(name);
     }
   };
+  const go = (pathname: string) => {
+    // Dim before anything else: the fallback image is dimmed on detail pages too.
+    root.dataset.sceneDim = String(isDetailRoute(pathname));
+    moveTo(waypointFor(pathname));
+  };
+  const startLanding = () => {
+    const mode = prefersReducedMotion() ? 'cut' : 'scrub';
+    startLandingScroll(document, {
+      mode,
+      scrub: (p) => handle?.scrubPath(p),
+      onWaypoint: (name, initial) => {
+        document.documentElement.dataset.waypoint = name;
+        // Scrub mode moves the camera itself; the initial pose is set by go() / mount().
+        if (mode === 'cut' && !initial) moveTo(name);
+      },
+    });
+  };
   // Start flying as the navigation starts, so the camera move overlaps the page transition.
-  document.addEventListener('astro:before-preparation', (e) => go(e.to.pathname));
-  document.addEventListener('astro:page-load', () => go(location.pathname));
+  // Leaving `/` kills the scroll binding first, so no trigger outlives its page.
+  document.addEventListener('astro:before-preparation', (e) => {
+    stopLandingScroll();
+    go(e.to.pathname);
+  });
+  document.addEventListener('astro:page-load', () => {
+    if (location.pathname === '/') startLanding();
+    go(location.pathname);
+  });
   root.dataset.sceneDim = String(isDetailRoute(location.pathname));
 
   // After first paint: two frames, then a macrotask.
@@ -87,7 +112,7 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
   handle = api.createScene(canvas, {
     data: readSceneData(root),
     reducedMotion: prefersReducedMotion(),
-    waypoint: routeToWaypoint(location.pathname),
+    waypoint: waypointFor(location.pathname),
     flags: {
       gyro: flags.gyro,
       labTeaser: flags.labTeaser,
@@ -136,6 +161,11 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
   handle.on('objectHover', (e) =>
     positionTooltip(document.querySelector<HTMLElement>('[data-scene-tooltip]'), e),
   );
+}
+
+/** The route's waypoint; on `/` the one the scroll position asks for. */
+function waypointFor(pathname: string): WaypointName {
+  return (pathname === '/' && landingWaypoint()) || routeToWaypoint(pathname);
 }
 
 /** Build-time content (SceneCanvas.astro); an empty scene beats a crash if it is missing. */

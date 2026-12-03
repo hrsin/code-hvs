@@ -1,7 +1,10 @@
 ---
 // Landing page (Brief §9): composes the sections; content comes from the content layer.
+// Each section carries `data-scene-section` = its waypoint, which drives the scroll camera.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import Hero from '@ui/sections/Hero.astro';
+import Section from '@ui/components/Section.astro';
+import Link from '@ui/components/Link.astro';
 import { loadContent } from '@ui/lib/content';
 import { getHeadlineStats, resolveSocials } from '@core/content/selectors';
 
@@ -9,6 +12,32 @@ const content = await loadContent();
 const { profile } = content;
 const stats = getHeadlineStats(content);
 const socials = resolveSocials(content.socials, profile);
+
+// Placeholders until T3–T6 build each section; the waypoint order is the scroll path.
+const stubs = [
+  {
+    id: 'projects',
+    eyebrow: '01 / Projects',
+    title: 'Featured projects',
+    href: '/projects',
+    cta: 'All projects →',
+  },
+  {
+    id: 'experience',
+    eyebrow: '02 / Experience',
+    title: 'Experience',
+    href: '/experience',
+    cta: 'Full experience →',
+  },
+  { id: 'skills', eyebrow: '03 / Skills', title: 'Skills', href: '/skills', cta: 'All skills →' },
+  {
+    id: 'contact',
+    eyebrow: '04 / Contact',
+    title: 'Open a channel',
+    href: '/contact',
+    cta: 'Contact →',
+  },
+] as const;
 ---
 
 <BaseLayout title={`${profile.name} · ${profile.domain}`} description={profile.tagline}>
@@ -22,4 +51,21 @@ const socials = resolveSocials(content.socials, profile);
     contactHref="/contact"
     nextId="projects"
   />
+  {stubs.map((s) => (
+    <Section
+      id={s.id}
+      eyebrow={s.eyebrow}
+      title={s.title}
+      data-scene-section={s.id}
+      class="landing-stub"
+    >
+      <Link href={s.href}>{s.cta}</Link>
+    </Section>
+  ))}
 </BaseLayout>
+
+<style>
+  :global(.landing-stub) {
+    min-height: 80svh;
+  }
+</style>

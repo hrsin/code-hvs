@@ -80,6 +80,15 @@ Camera feel (Brief §7.2): yaw ±12°, pitch ±6°, parallax ±0.3 units, dampin
 Reduced motion: no look, drift or parallax; `setWaypoint` cuts instantly and the adapter hides the
 cut with `fadeCut`; `scrubPath` snaps to the nearest waypoint.
 
+## Landing scroll ↔ camera (phase 07)
+
+- `src/core/motion/scrollScene.ts` (framework-free) maps scroll to a path progress: each `[data-scene-section="<waypoint>"]` on `/` has a *hold zone* (while a taller-than-viewport section fills the screen, or the point where a shorter one is centred) and progress is linear between zones. A damped follower (rate 12/s) smooths keyboard and native jumps; `scrubPath(progress)` places the camera. Pure helpers `buildAnchors`, `pathProgress`, `nearestIndex` are unit-tested.
+- `scrollDriver.ts` feeds it from one GSAP ScrollTrigger spanning the page (Lenis and native scroll both update it) and re-measures on ScrollTrigger's global `refresh` (so later pins are included).
+- `src/ui/lib/landingScroll.ts` + `scene.ts`: started on `astro:page-load` for `/`, destroyed on `astro:before-preparation` (before the camera flies to the next route), so no trigger outlives the page.
+- Reduced motion: no scrub; an IntersectionObserver on the viewport centre line picks the section and the adapter cuts (`fadeCut` + instant `setWaypoint`). Scene off: same observer, nothing to move.
+- `<html data-waypoint>` always names the current waypoint (route waypoint, or the landing section's). It is a debug/test hook, set even when the scene is off.
+- A restored scroll position (reload, back/forward) starts on that section's waypoint instead of `hero`.
+
 ## Quality tiers
 
 | Tier | DPR cap | MSAA | Post | CA | Particles | Shadows | Skyline |

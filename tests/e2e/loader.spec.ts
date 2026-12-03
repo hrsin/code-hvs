@@ -41,13 +41,26 @@ test('Skip ends the loader immediately', async ({ page }) => {
 });
 
 test('repeat visit in the same session plays the short version', async ({ page }) => {
+  // This checks the short-loader policy (400ms minimum, < 1.2s), not scene boot: with six workers
+  // rendering software WebGL the scene's progress alone can hold the loader past 1.2s.
+  // Scene-gated boot progress is covered by scene-canvas.spec.ts.
+  // Timed in the page (navigation start → `hvs:loader-done`), so the test runner's own reload
+  // overhead under a loaded machine is not counted.
+  await page.addInitScript(() => {
+    localStorage.setItem('hvs:quality', 'off');
+    document.addEventListener('hvs:loader-done', () => {
+      (window as unknown as { __loaderDoneAt: number }).__loaderDoneAt = performance.now();
+    });
+  });
   await page.goto('/');
   await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 6000 });
-  const started = Date.now();
   await page.reload();
   await expect(page.locator('[data-loader]')).toHaveAttribute('data-loader-state', 'short');
   await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 2000 });
-  expect(Date.now() - started).toBeLessThan(1200);
+  const doneAt = await page.evaluate(
+    () => (window as unknown as { __loaderDoneAt: number }).__loaderDoneAt,
+  );
+  expect(doneAt).toBeLessThan(1200);
 });
 
 test('client-side navigation never shows the loader', async ({ page }) => {
