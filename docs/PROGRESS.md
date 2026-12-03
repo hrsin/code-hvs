@@ -218,6 +218,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 11:58 | phase-06 | T7 | IN PROGRESS | started | —
 2026-12-03 12:05 | phase-06 | T7 | DONE | CAN streams, battery tower, trophy, singularity click/toast, flyers; draw calls now ~142 high (T10 must merge) | 93aa058
 2026-12-03 12:05 | phase-06 | T8 | IN PROGRESS | started | —
+2026-12-03 12:44 | phase-06 | — | RESUMED | after /clear; case A (T8 not begun), tree clean, verify PASS | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
