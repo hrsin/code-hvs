@@ -4,12 +4,12 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 05-3d-engine
-- **Current task:** — (phase 05 complete)
-- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Next: prompts/06-3d-scene-content.md (recommend Opus; paste in a fresh session)
-- **Last verify result:** PASS (2026-12-03, phase-05 T9)
-- **Last commit:** 42b7b91
+- **Current phase:** 06-3d-scene-content
+- **Current task:** T1
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** T1 theme system: `themes/types.ts`, `themes/neonMegacity.ts`, `themes/desertDune.ts` (flag `sceneThemeSwitcher`), tweened `setTheme()`.
+- **Last verify result:** PASS (2026-12-03, phase-06 preflight)
+- **Last commit:** 5f2ce32
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -29,6 +29,20 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — Theme system: `themes/types.ts`, `neonMegacity.ts`, `desertDune.ts` stub (flag `sceneThemeSwitcher`); `setTheme()` tweens; console swap visibly changes mood — IN PROGRESS @ 11:22
+- [ ] T2 — Sky dome (amber band + stars), singularity (sphere + animated accretion ring + high-tier lensing), exp fog, dust/rain points by tier, additive light cones; low ≥ 45fps estimate, `renderer.info` logged — TODO
+- [ ] T3 — Procedural skyline: 3–4 instanced depth layers, emissive window shader (seed/lit ratio/flicker), gothic spires (lathe/extrude), near-building neon trim; skyline ≲ 60 draw calls, logged in commit — TODO
+- [ ] T4 — Signage (`CanvasTexture`, original text, scrolling/flicker) + 3–5 holographic billboards of featured projects (title + metric, passed as data), scanline/glitch shaders; brand grep clean — TODO
+- [ ] T5 — Command deck (railings brass/iron, floor light strips) + white sculpted workstation (main + side monitor, keyboard tray, chair), live monitor UIs ≤ 10fps; interactive `workstation` → `/skills` — TODO
+- [ ] T6 — Props 1: EV on hover-pad → `/experience`; LiDAR + point-cloud sweep → `/projects/driverless-perception`; PCB tower → `/projects/six-layer-ecu`; hover effects — TODO
+- [ ] T7 — Props 2: CAN-frame streams → `/projects/lap-analysis-toolchain`; battery-cell tower → `/experience#bms`; trophy hologram → `/experience#achievements`; singularity → `/lab` or toast; ambient flying vehicles — TODO
+- [ ] T8 — Hover UX (rim glow, HUD tooltip clamped, cursor target, click + Enter) + `SceneA11yMirror.astro` from `props/registry.ts`; Tab reaches every prop link — TODO
+- [ ] T9 — Waypoint choreography (all 7, text-safe framing desktop + mobile); detail-page dim overlay ~70% + blur on medium/high; screenshots at 1440 + 390 — TODO
+- [ ] T10 — Performance pass: instancing/shared materials/POT textures, `scripts/optimize-assets.ts` + ADR, §15 budgets, frozen matrices; real `scene-fallback.avif` + capture script; per-tier fps/draw-call table — TODO
+- [ ] T11 — Scene QA (edge look, rapid nav mid-flyTo, tab hide, resize, context loss, reduced motion, `?quality=`); SCENE.md "add a prop in 5 steps" + "add a theme"; no console errors, no memory growth over 20 navigations — TODO
+
+<details><summary>Phase 05 board (archived)</summary>
+
 - [x] T1 — Public API & types (`api.ts`, `types.ts`) + typed emitter (`src/core/utils/emitter.ts`); types compile; emitter unit test — DONE f31b912
 - [x] T2 — Engine (`engine.ts`): WebGL2, sRGB, ACES, setAnimationLoop, delta, ResizeObserver + DPR cap, visibility pause, full dispose; mocked-renderer dispose test; 10× mount/dispose no memory growth — DONE dbf58dd
 - [x] T3 — Camera rig (`cameraRig.ts`): yaw ±12°/pitch ±6°, exp damping, ±0.3 parallax, touch drag + drift, gyro (flag), GSAP `flyTo`, CatmullRom `scrubPath`, reduced motion; pure-fn tests — DONE 67db4af
@@ -38,6 +52,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T7 — Interaction (`interaction.ts`): registerInteractive, ≤1 raycast/frame on pointer move, `objectHover` (screen pos) + `objectClick`, cursor callback — DONE 8b8db6c
 - [x] T8 — Post-processing (`postfx.ts`) + ADR: selective bloom, vignette, grain, CA (high only), tier toggles; FPS + renderer.info logged — DONE ffd691e
 - [x] T9 — UI adapter: `SceneCanvas.astro` canvas + fallback img, lazy import after first paint, waypoint per page-load, click→navigate, hover→HUD tooltip + cursor, context loss fallback; e2e canvas identity; bundle sizes recorded — DONE 42b7b91
+
+</details>
 
 <details><summary>Phase 04 board (archived)</summary>
 
@@ -186,6 +202,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 01:15 | phase-05 | T9 | IN PROGRESS | started | —
 2026-12-03 01:28 | phase-05 | T9 | DONE | adapter + fallbacks + lazy three (73.1 KB gzip initial); e2e 62/62 | 42b7b91
 2026-12-03 01:40 | phase-05 | EXIT | DONE | exit checklist all ✅; SCENE.md; tagged phase-05-complete | (this commit)
+2026-12-03 11:20 | phase-06 | — | PREFLIGHT | tag phase-05-complete present; tree clean; verify PASS; refs viewed; board seeded | —
+2026-12-03 11:22 | phase-06 | T1 | IN PROGRESS | owner said go | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

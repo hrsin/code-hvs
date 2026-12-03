@@ -21,7 +21,7 @@ import {
   type FpsProbe,
 } from './quality';
 import { createTestScene } from './testScene';
-import { testTheme } from './themes/testTheme';
+import { createThemeTween, DEFAULT_THEME, resolveTheme } from './themes';
 import type {
   QualityTier,
   SceneEvents,
@@ -31,6 +31,9 @@ import type {
   WaypointName,
 } from './types';
 import { getWaypoint, LANDING_PATH } from './waypoints';
+
+/** Default theme blend; long enough to read as a mood change, short enough to not feel laggy. */
+const THEME_BLEND_MS = 1200;
 
 export interface RuntimeDeps {
   /** Injected in tests. */
@@ -75,7 +78,10 @@ export function mountScene(
     return createInertHandle('off', events);
   }
 
-  let theme: SceneTheme = options.theme ?? testTheme;
+  const themeSwitcher = options.flags?.sceneThemeSwitcher ?? false;
+  let theme: SceneTheme =
+    (options.theme && resolveTheme(options.theme, themeSwitcher)) || DEFAULT_THEME;
+  const themeTween = createThemeTween(theme);
   const loader = (deps.createLoader ?? createAssetLoader)(engine.renderer, {
     decoderPath: options.decoderPath,
     onProgress: (value) => events.emit('progress', { value }),
@@ -113,6 +119,13 @@ export function mountScene(
     flight: Promise.resolve(),
   };
 
+  const applyTheme = (next: SceneTheme) => {
+    theme = next;
+    content.applyTheme(next);
+    if (tier !== 'off') postfx?.apply(TIER_CONFIG[tier], next);
+    engine.renderer.toneMappingExposure = next.exposure;
+  };
+
   const applyTier = (next: QualityTier, reason: 'set' | 'probe') => {
     if (next === tier) return;
     tier = next;
@@ -135,6 +148,8 @@ export function mountScene(
       probe = null;
       if (verdict === 'downgrade') applyTier(downgrade(tier), 'probe');
     }
+    const blended = themeTween.update(dt);
+    if (blended) applyTheme(blended);
     rig.update(dt, elapsed);
     interaction.update();
     content.update(dt, elapsed);
@@ -170,11 +185,17 @@ export function mountScene(
       waypoint = { name: null, flight: Promise.resolve() };
       rig.scrubPath(progress, path.map(getWaypoint));
     },
-    setTheme(next) {
-      theme = next;
-      content.applyTheme(next);
-      if (tier !== 'off') postfx?.apply(TIER_CONFIG[tier], next);
-      engine.renderer.toneMappingExposure = next.exposure;
+    setTheme(next, opts) {
+      if (disposed) return false;
+      const resolved = resolveTheme(next, themeSwitcher);
+      if (!resolved) {
+        devWarn('setTheme: unknown theme or sceneThemeSwitcher flag off', next);
+        return false;
+      }
+      const instant = reducedMotion || opts?.instant;
+      themeTween.to(resolved, instant ? 0 : (opts?.duration ?? THEME_BLEND_MS));
+      if (instant) applyTheme(themeTween.update(0) ?? resolved);
+      return true;
     },
     setQuality(next) {
       probe = null; // an explicit choice ends automatic tuning

@@ -146,4 +146,31 @@ describe('mountScene', () => {
     await expect(handle.setWaypoint('hero', { instant: true })).resolves.toBeUndefined();
     await expect(a).resolves.toBeUndefined(); // superseded flights still resolve
   });
+
+  it('setTheme: gated by sceneThemeSwitcher, blends over frames, instant under reduced motion', () => {
+    const gated = mount().handle;
+    expect(gated.setTheme('desertDune')).toBe(false);
+    expect(gated.setTheme('neonMegacity')).toBe(true);
+    gated.dispose();
+
+    const { fake, handle } = mount({ flags: { sceneThemeSwitcher: true } });
+    expect(handle.setTheme('desertDune')).toBe(true);
+    const r = fake.renderer as unknown as { toneMappingExposure: number };
+    expect(r.toneMappingExposure).toBe(1); // blending starts on the next frame
+    // dt is clamped to 1/20 s, so step in 50 ms frames.
+    let ms = 0;
+    for (; ms <= 600; ms += 50) fake.loop()!(ms);
+    expect(r.toneMappingExposure).toBeGreaterThan(1);
+    expect(r.toneMappingExposure).toBeLessThan(1.15);
+    for (; ms <= 1500; ms += 50) fake.loop()!(ms);
+    expect(r.toneMappingExposure).toBeCloseTo(1.15);
+    handle.dispose();
+
+    const rm = mount({ reducedMotion: true, flags: { sceneThemeSwitcher: true } });
+    rm.handle.setTheme('desertDune');
+    expect(
+      (rm.fake.renderer as unknown as { toneMappingExposure: number }).toneMappingExposure,
+    ).toBeCloseTo(1.15);
+    rm.handle.dispose();
+  });
 });

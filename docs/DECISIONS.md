@@ -139,3 +139,13 @@ Values the brief does not pin, chosen here:
 **Why:** Brief §7.1/§15 (three never blocks LCP; persistent canvas), §7.2 (fly during transitions, reduced-motion cross-fade), §8.1 (real loading progress; short repeat version).
 **Alternatives considered:** `requestIdleCallback` for the import (can be postponed for seconds while the boot animation runs, delaying the bar); creating the canvas in the HTML (a dead canvas on the `off` tier); importing in `astro:page-load` (runs again on every navigation).
 **Consequences / porting notes:** only `scene.ts` and `SceneCanvas.astro` are Astro-specific; a port rewires the same handle calls to its router's events.
+
+### ADR-016: Theme system and scene-contract additions for phase 06 (2026-12-03, phase-06)
+**Decision:**
+- `SceneTheme` moves to `src/core/scene/themes/types.ts` (still re-exported from `types.ts`, so the UI import path is unchanged) and grows sky, haze, hemisphere light, material palette (`ivory`, `iron`, `brass`, `concrete`, plus token colours `success`, `danger`), `neon` sign colours, skyline windows, singularity, particles and light cones. Every colour is a full `#rrggbb` (a test enforces it) so the tween can blend it.
+- Themes: `neonMegacity` (default) and the stub `desertDune`. `setTheme(theme | id, { duration, instant })` now returns `boolean` and blends over 1200 ms (smoothstep) via the pure `lerpTheme` / `createThemeTween` in `themes/index.ts`; reduced motion switches instantly. `SceneOptions.theme` accepts an id too.
+- Non-default themes need the `sceneThemeSwitcher` flag (`SceneOptions.flags`, which is now `SceneFlags`: `gyro`, `sceneThemeSwitcher`, `labTeaser`). The Astro adapter passes the flag, forced on in dev builds, and exposes the handle as `window.__hvsScene` in dev only, for console experiments.
+- `testTheme.ts` is deleted; the postfx test uses `neonMegacity`.
+**Why:** Brief §4: "switching themes is one call", and a second theme must prove it. A plain-object blend needs no three.js and is unit-tested; props only re-read the blended theme.
+**Alternatives considered:** GSAP tweening each three.js colour (couples every prop to GSAP and is hard to test); swapping without a blend (the prompt asks for a tween).
+**Consequences / porting notes:** `setTheme` callers that relied on `void` are unaffected. A new theme is a new file with the same shape plus an entry in `THEME_IDS` and the registry.

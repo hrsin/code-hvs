@@ -1,7 +1,7 @@
 import { createEngine } from '@core/scene/engine';
 import { BLOOM_LAYER, createPostFx, markBloom } from '@core/scene/postfx';
 import { TIER_CONFIG } from '@core/scene/quality';
-import { testTheme } from '@core/scene/themes/testTheme';
+import { neonMegacity as testTheme } from '@core/scene/themes';
 import { Group, Mesh, BoxGeometry, MeshBasicMaterial } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { createFakeRenderer } from '../../helpers/fakeRenderer';
