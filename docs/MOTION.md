@@ -61,6 +61,24 @@ All durations and easings come from the motion tokens (`src/design/tokens/motion
 | Contact CTA | `ContactCta.astro` (HudFrame link, `magnetic` 0.12), `copyText` | Hover / focus the "Open a channel" panel; click "Copy email" | Panel frame shifts to accent with a tight glow, arrow slides `--space-2` (`--dur-base`), press scales 0.98; copy: `aria-busy` while writing, then the button flashes success (`--dur-slow`, held ~1.8s) and a polite toast says "Email copied" (or the address is selected and the toast says so) | No arrow slide, no press scale, no magnetic pull; colour and toast unchanged |
 | Scroll cue | `Hero.astro` | Always | Dot slides down a 1px track, loop of `--dur-cinematic` × 2; click smooth-scrolls (`scrollTo`) | No loop; instant jump |
 
+## Text contrast over the scene (phase 07)
+
+Text on `/` sits over the live 3D scene (or, with the scene off, the fallback poster), so token pairs alone cannot prove AA. It is **measured**:
+
+- **How:** `tests/e2e/helpers/contrast.ts`. For the text in view inside a section it (1) records each text run's line boxes (Range rects), its colour (resolved through a canvas, so oklch / color-mix work) and the ratio it needs (4.5:1, or 3:1 for large text: ≥ 24px, or ≥ 18.66px bold); (2) makes all text in the section transparent and screenshots the page, so what is left under the glyphs is the real background (scrim, chip, card, canvas or poster); (3) computes the contrast of the run's colour against every background pixel in its boxes and keeps the **5th percentile** (95% of the pixels behind a run meet it: a passing star streak cannot fail a run, a bright building behind half a line does). Screen-reader-only copy is skipped.
+- **Where:** `tests/e2e/landing-contrast.spec.ts` steps through each landing section one viewport at a time (so tall sections and the pinned strip are measured where they are read), after a 1.5s settle, at 1440×900 and 390×844, with the scene live (`auto`, the low tier in headless SwiftShader) and off (poster). `CONTRAST_REPORT=1` prints each section's worst margin (ratio ÷ required) for tuning.
+- **Enforcement:** a per-section scrim, `Section`'s `scrim` prop: a full-width band of `--color-bg` at that opacity behind the section, solid through the content and fading out over the padding, so the scene still shows between sections. Values are the lowest that pass with headroom on every run (worst margins in parentheses, 2026-12-03):
+
+| Section | Scrim | Worst margin |
+| --- | --- | --- |
+| Hero | gradient, token `--color-scrim` (72%) in landscape; 84% `--color-bg` in portrait, where the copy spans the width; "Scroll" cue label has its own scrim pill | 1.22 (1440), 1.08 (360), 1.30 (768) |
+| 01 Projects | 70 | 1.28 / 1.18 (cards carry their own surface; the summary at 390px needed ≥ 70) |
+| 02 Experience | 80 | 1.15 (1440) / 1.42 (timeline text is bare, so it needs the most) |
+| 03 Skills | 85 | 1.52 / 1.26 (muted group labels and the hint at 390px) |
+| 04 Contact | 60 | 1.42 / 1.47 |
+
+Also checked once at 1920×1080 and 768×1024 (all pass after the portrait hero change). Changing a section's layout, text colour or the scene's lighting means re-running the spec; lower a scrim only if the margin stays ≥ 1.1.
+
 ## Testing
 - Unit tests (`tests/unit/core/motion/*`) mock GSAP and assert both branches of every preset, the kill-safety and the loader gates.
 - E2E: `loader.spec.ts` (6s bound, skip, short repeat, reduced motion fades only, no-JS), `transitions.spec.ts` (5 rapid clicks settle, focus, reverse wipe, reduced motion), `nav.spec.ts` (CLS = 0 on menu open) and `cursor.spec.ts`.

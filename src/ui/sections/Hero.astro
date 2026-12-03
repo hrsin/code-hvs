@@ -103,7 +103,9 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
 
 <style>
   .hero {
-    --hero-scrim: var(--color-scrim);
+    /* Portrait: the copy spans the whole width over the scene, so the scrim is denser (measured,
+       docs/MOTION.md "Text contrast over the scene"). Landscape uses the token scrim. */
+    --hero-scrim: color-mix(in oklab, var(--color-bg) 84%, transparent);
     position: relative;
     isolation: isolate;
     display: grid;
@@ -126,6 +128,9 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
     );
   }
   @media (min-aspect-ratio: 1/1) and (min-width: 48rem) {
+    .hero {
+      --hero-scrim: var(--color-scrim);
+    }
     .hero::before {
       background: linear-gradient(
         to right,
@@ -234,6 +239,12 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
     color: var(--color-text-muted);
     text-decoration: none;
     transition: color var(--dur-fast) var(--ease-out);
+  }
+  /* The cue sits where the hero gradient has faded out: its own small scrim keeps it at AA. */
+  .hero__cue-label {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-scrim);
+    border-radius: var(--radius-pill);
   }
   .hero__cue:hover,
   .hero__cue:focus-visible {
