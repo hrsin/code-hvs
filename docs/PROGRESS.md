@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 07-landing-page
-- **Current task:** T6 Contact CTA
+- **Current task:** T7 Section rhythm & polish
 - **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T6 Contact CTA: replace the `contact` stub in `src/pages/index.astro` with `src/ui/sections/ContactCta.astro` (large `HudFrame` "Open a channel" → `/contact`, keep `data-scene-section="contact"`); copy-email button (clipboard API, announced toast, select-text fallback); then drop the `stubs` array and `.landing-stub` style.
-- **Last verify result:** PASS (2026-12-03, phase-07 T5; e2e 88/88)
-- **Last commit:** 5c04f58
+- **Next step (precise):** T7 Section rhythm & polish: consistent `NN / NAME` eyebrows and fluid section spacing across `src/ui/sections/*`; measure AA contrast of section text over the live scene (sample screenshots in headless Chromium, or enforce a minimum scrim per section) and document the method in MOTION.md. Known weak spots: Skills hint/group labels and the Contact email row sit over bright buildings.
+- **Last verify result:** PASS (2026-12-03, phase-07 T6; unit 347, e2e 92/92)
+- **Last commit:** 078f6f0
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -34,7 +34,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [ ] T3 — Featured projects: pinned horizontal strip ≥ 1024px, vertical stack on mobile; single-link tilt cards with glitch-reveal, summary, 1–2 metrics, tags; "All projects →"; hover/focus → `scene.highlight(sceneProp)` (API + SCENE.md + ADR) — DONE a9a4ea4
 - [ ] T4 — Experience timeline: 3 `TimelineItem`s (role, org, `formatPeriod` dates, `highlights[0]`), SVG line draws with scroll, nodes pulse; vertical mobile / horizontal desktop; `/experience#anchor` links; reduced motion shows full line — DONE f0f019e
 - [ ] T5 — Skills: 4 group clusters (software, embedded, data-networking, ai-ml; web-design reached via "All skills →", owner 2026-12-03) of `Tag` chips; hover/focus/tap highlights related cards + props via `getProjectsForSkill`; "All skills →"; keyboard + touch — DONE 5c04f58
-- [ ] T6 — Contact CTA: large `HudFrame` "Open a channel" → `/contact`; copy-email (clipboard, announced toast, select-text fallback) — TODO
+- [ ] T6 — Contact CTA: large `HudFrame` "Open a channel" → `/contact`; copy-email (clipboard, announced toast, select-text fallback) — DONE 078f6f0
 - [ ] T7 — Section rhythm & polish: `01 / PROJECTS` eyebrow+title pattern, fluid spacing, reveals; per-section scrim measured for AA over the scene, method in MOTION.md — TODO
 - [ ] T8 — Landing QA: 360/768/1280/1920/2560, scene on/off, reduced motion, slow 3G, Lighthouse on `/` (scores here); e2e scroll → "All projects" → `/projects` with `data-waypoint="projects"` on `<html>` — TODO
 
@@ -251,6 +251,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 21:05 | phase-07 | T4 | DONE | ExperienceTimeline + drawLine behavior; checked at 1440 + 390 headless (draw 0 → 0.18 → 1, nodes 100 → 111); Details links named by role (aria-label); 343 unit, e2e 85/85 twice | f0f019e
 2026-12-03 21:10 | phase-07 | T5 | IN PROGRESS | owner said go | —
 2026-12-03 21:40 | phase-07 | T5 | DONE | SkillsClusters (4 groups, toggle chips light props + featured cards via `related`); Tag `button`; ADR-022; unit 344, e2e 88/88 | 5c04f58
+2026-12-03 22:20 | phase-07 | T6 | DONE | ContactCta (HudFrame link, mailto + `copyText` behavior with toast / select fallback); lint layering excepts @core/ui; ADR-023 | 078f6f0
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
