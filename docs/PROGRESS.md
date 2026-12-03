@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 06-3d-scene-content
-- **Current task:** T6
+- **Current task:** T7
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T6: props/ev.ts, props/lidar.ts, props/pcbTower.ts; register via registry.ts
-- **Last verify result:** PASS (2026-12-03, phase-06 T5)
-- **Last commit:** e9696bd
+- **Next step (precise):** T7: props/canStream.ts, batteryTower.ts, trophy.ts, flyers.ts; singularity click (labTeaser/toast)
+- **Last verify result:** PASS (2026-12-03, phase-06 T6)
+- **Last commit:** 9f88de7
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -34,8 +34,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T3 — Procedural skyline: 3–4 instanced depth layers, emissive window shader (seed/lit ratio/flicker), gothic spires (lathe/extrude), near-building neon trim; skyline ≲ 60 draw calls, logged in commit — DONE 89e1abe
 - [x] T4 — Signage (`CanvasTexture`, original text, scrolling/flicker) + 3–5 holographic billboards of featured projects (title + metric, passed as data), scanline/glitch shaders; brand grep clean — DONE 62fa63a
 - [x] T5 — Command deck (railings brass/iron, floor light strips) + white sculpted workstation (main + side monitor, keyboard tray, chair), live monitor UIs ≤ 10fps; interactive `workstation` → `/skills` — DONE e9696bd
-- [ ] T6 — Props 1: EV on hover-pad → `/experience`; LiDAR + point-cloud sweep → `/projects/driverless-perception`; PCB tower → `/projects/six-layer-ecu`; hover effects — IN PROGRESS @ 11:50
-- [ ] T7 — Props 2: CAN-frame streams → `/projects/lap-analysis-toolchain`; battery-cell tower → `/experience#bms`; trophy hologram → `/experience#achievements`; singularity → `/lab` or toast; ambient flying vehicles — TODO
+- [x] T6 — Props 1: EV on hover-pad → `/experience`; LiDAR + point-cloud sweep → `/projects/driverless-perception`; PCB tower → `/projects/six-layer-ecu`; hover effects — DONE 9f88de7
+- [ ] T7 — Props 2: CAN-frame streams → `/projects/lap-analysis-toolchain`; battery-cell tower → `/experience#bms`; trophy hologram → `/experience#achievements`; singularity → `/lab` or toast; ambient flying vehicles — IN PROGRESS @ 11:58
 - [ ] T8 — Hover UX (rim glow, HUD tooltip clamped, cursor target, click + Enter) + `SceneA11yMirror.astro` from `props/registry.ts`; Tab reaches every prop link — TODO
 - [ ] T9 — Waypoint choreography (all 7, text-safe framing desktop + mobile); detail-page dim overlay ~70% + blur on medium/high; screenshots at 1440 + 390 — TODO
 - [ ] T10 — Performance pass: instancing/shared materials/POT textures, `scripts/optimize-assets.ts` + ADR, §15 budgets, frozen matrices; real `scene-fallback.avif` + capture script; per-tier fps/draw-call table — TODO
@@ -214,6 +214,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 11:46 | phase-06 | T5 | IN PROGRESS | started | —
 2026-12-03 11:50 | phase-06 | T5 | DONE | deck + white workstation, live UIs <=10fps; registry.ts; 108 calls high (merge in T10) | e9696bd
 2026-12-03 11:50 | phase-06 | T6 | IN PROGRESS | started | —
+2026-12-03 11:58 | phase-06 | T6 | DONE | EV, LiDAR cloud, PCB tower props; hover verified in browser | 9f88de7
+2026-12-03 11:58 | phase-06 | T7 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
