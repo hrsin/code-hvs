@@ -36,7 +36,7 @@ export const neonMegacity: SceneTheme = {
     concrete: '#191b22',
   },
   neon: [t(color.primary), t(color.accent), t(color.amber), t(color.danger)],
-  windows: { color: '#ffb35c', intensity: 1.6, lit: 0.32 },
+  windows: { color: '#ffb35c', intensity: 0.85, lit: 0.32 },
   singularity: { disk: '#ff8a2c', core: '#ffe2b0', glow: 1.0, scale: 1 },
   particles: { color: '#9fb4d8', opacity: 0.4, rain: 1 },
   lightCones: { color: t(color.primary), intensity: 0.14 },

@@ -11,7 +11,7 @@ export const WAYPOINTS: Readonly<Record<WaypointName, Waypoint>> = {
   experience: { name: 'experience', position: [-1, 2.2, 3], target: [-14, 2, -25], fov: 45 },
   skills: { name: 'skills', position: [2.6, 1.6, 2.2], target: [4.6, 1.3, 0.9], fov: 45 },
   contact: { name: 'contact', position: [0, 1.6, 2], target: [26, 18, -115], fov: 55 },
-  lab: { name: 'lab', position: [0, 6, 4], target: [260, 170, -1150], fov: 40 },
+  lab: { name: 'lab', position: [0, 6, 4], target: [230, 250, -1100], fov: 40 },
   notFound: { name: 'notFound', position: [0, 1.2, -3.6], target: [0, -60, -40], fov: 65 },
 };
 

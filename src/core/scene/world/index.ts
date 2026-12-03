@@ -5,11 +5,15 @@
 import { Group } from 'three';
 import type { TierConfig } from '../quality';
 import type { SceneTheme } from '../types';
+import { createHorizon } from './horizon';
 import { createLightCones } from './lightCones';
 import { createLighting } from './lighting';
 import { createParticles } from './particles';
 import { createSingularity } from './singularity';
+import { createSkyline } from './skyline';
 import { createSky } from './sky';
+import { createSpires } from './spires';
+import { createStreet } from './street';
 import type { LensState, WorldContext, WorldPart } from './types';
 
 export type { LensState, WorldContext } from './types';
@@ -30,10 +34,15 @@ export function createWorld(base: Omit<WorldContext, 'root'>): World {
   const ctx: WorldContext = { ...base, root };
 
   const singularity = createSingularity(ctx);
+  const skyline = createSkyline(ctx);
   const parts: WorldPart[] = [
     createLighting(ctx),
     createSky(ctx),
     singularity,
+    skyline,
+    createSpires(ctx, skyline.uniforms),
+    createHorizon(ctx, skyline.uniforms),
+    createStreet(ctx, skyline.uniforms),
     createLightCones(ctx),
     createParticles(ctx),
   ];

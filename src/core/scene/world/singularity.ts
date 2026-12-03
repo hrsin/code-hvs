@@ -22,7 +22,7 @@ import type { SceneTheme } from '../types';
 import { NOISE, OUTPUT } from './glsl';
 import type { LensState, WorldContext, WorldPart } from './types';
 
-export const SINGULARITY_POSITION = new Vector3(260, 170, -1150);
+export const SINGULARITY_POSITION = new Vector3(230, 250, -1100);
 const R = 45;
 
 export interface Singularity extends WorldPart {
