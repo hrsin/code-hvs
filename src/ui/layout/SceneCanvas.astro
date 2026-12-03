@@ -6,10 +6,16 @@
  * plus a "3D off" note. The gradient backdrop stays underneath, so nothing ever flashes empty.
  * Rendered once by BaseLayout with `transition:persist`; the hover tooltip is a sibling (it must
  * sit above page content, outside this stacking context) and is re-rendered with each page.
+ * Scene content (billboard projects) is built here at build time from the content layer and
+ * handed to the engine as JSON (`[data-scene-data]`), since core cannot read collections.
  * Props: ...rest (passed through, e.g. the persist attribute).
  * States (`data-scene-state`): idle → loading → ready | fallback | lost.
  */
+import { toSceneData } from '@core/scene/sceneData';
+import { loadContent } from '@ui/lib/content';
+
 const props = Astro.props;
+const sceneData = toSceneData((await loadContent()).projects);
 ---
 
 <div
@@ -25,6 +31,7 @@ const props = Astro.props;
     <img class="scene-canvas__fallback" src="/scene-fallback.avif" alt="" decoding="async" />
   </noscript>
   <p class="scene-canvas__note">3D off</p>
+  <script type="application/json" data-scene-data set:html={JSON.stringify(sceneData)} />
 </div>
 <span class="scene-tooltip" data-scene-tooltip aria-hidden="true" hidden></span>
 
