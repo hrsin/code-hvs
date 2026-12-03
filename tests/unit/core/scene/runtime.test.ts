@@ -42,9 +42,14 @@ function stubLoader(_r: unknown, opts: AssetLoaderOptions): AssetLoader {
   };
 }
 
-/** Let the async ready chain (settled → compile) run, then draw two frames. */
-async function untilReady(fake: ReturnType<typeof createFakeRenderer>) {
+/** Let the async ready chain (settled → compile) run; the loop only starts after it. */
+async function compiled() {
   for (let i = 0; i < 5; i++) await Promise.resolve();
+}
+
+/** Compile, then draw two frames. */
+async function untilReady(fake: ReturnType<typeof createFakeRenderer>) {
+  await compiled();
   fake.loop()!(0);
   fake.loop()!(16);
 }
@@ -129,8 +134,16 @@ describe('mountScene', () => {
     expect(onTier).not.toHaveBeenCalled();
   });
 
-  it('setQuality off pauses the loop; back on resumes it', () => {
+  it('draws nothing until shaders are compiled', async () => {
+    const { fake } = mount();
+    expect(fake.loop()).toBeNull();
+    await compiled();
+    expect(fake.loop()).toBeTypeOf('function');
+  });
+
+  it('setQuality off pauses the loop; back on resumes it', async () => {
     const { fake, handle } = mount();
+    await compiled();
     handle.setQuality('off');
     expect(fake.loop()).toBeNull();
     handle.setQuality('low');
@@ -147,13 +160,14 @@ describe('mountScene', () => {
     await expect(a).resolves.toBeUndefined(); // superseded flights still resolve
   });
 
-  it('setTheme: gated by sceneThemeSwitcher, blends over frames, instant under reduced motion', () => {
+  it('setTheme: gated by sceneThemeSwitcher, blends over frames, instant under reduced motion', async () => {
     const gated = mount().handle;
     expect(gated.setTheme('desertDune')).toBe(false);
     expect(gated.setTheme('neonMegacity')).toBe(true);
     gated.dispose();
 
     const { fake, handle } = mount({ flags: { sceneThemeSwitcher: true } });
+    await compiled();
     expect(handle.setTheme('desertDune')).toBe(true);
     const r = fake.renderer as unknown as { toneMappingExposure: number };
     expect(r.toneMappingExposure).toBe(1); // blending starts on the next frame

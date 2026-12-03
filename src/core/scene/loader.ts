@@ -10,6 +10,7 @@ import {
   LoadingManager,
   TextureLoader,
   type Camera,
+  type Material,
   type Object3D,
   type Texture,
   type WebGLRenderer,
@@ -27,6 +28,45 @@ export interface ProgressItem {
   fraction: number;
   /** Relative size; use the expected kilobytes. */
   weight: number;
+}
+
+/**
+ * `compileAsync`, one world part per task. Without parallel shader compile (software WebGL, some
+ * drivers) a single call links every program in one long task; per part, the page stays
+ * responsive. Parts are the scene's children, and the children of any plain group among them
+ * (the world root). Lights come from the whole scene, as in a real render.
+ */
+export async function compileInParts(
+  renderer: WebGLRenderer,
+  scene: Object3D,
+  camera: Camera,
+): Promise<void> {
+  const parts: Object3D[] = [];
+  for (const c of scene.children) {
+    const isGroup = !(c as Object3D & { material?: unknown }).material && c.children.length > 1;
+    parts.push(...(isGroup ? c.children : [c]));
+  }
+  for (const part of parts) {
+    await renderer.compileAsync(part, camera, scene as never);
+    await new Promise((r) => setTimeout(r, 0));
+  }
+}
+
+/** Every texture the scene's materials reference (properties and shader uniforms). */
+export function sceneTextures(scene: Object3D): Texture[] {
+  const out = new Set<Texture>();
+  const take = (v: unknown) => {
+    if ((v as Texture | null)?.isTexture) out.add(v as Texture);
+  };
+  scene.traverse((o) => {
+    const mats = (o as Object3D & { material?: Material | Material[] }).material;
+    for (const m of Array.isArray(mats) ? mats : mats ? [mats] : []) {
+      Object.values(m).forEach(take);
+      const u = (m as Material & { uniforms?: Record<string, { value: unknown }> }).uniforms;
+      if (u) for (const { value } of Object.values(u)) take(value);
+    }
+  });
+  return [...out];
 }
 
 /** Pure: combine item fractions and the compile fraction into one 0–1 value. */
@@ -148,9 +188,15 @@ export function createAssetLoader(
     },
     async compile(scene, camera) {
       try {
-        await renderer.compileAsync(scene, camera);
+        await compileInParts(renderer, scene, camera);
       } catch {
         // Compile errors surface on the first render; the bar must still finish.
+      }
+      // Upload textures one task at a time, so the first frame does not do them all at once.
+      for (const t of sceneTextures(scene)) {
+        if (disposed) return;
+        renderer.initTexture(t);
+        await new Promise((r) => setTimeout(r, 0));
       }
       compileFraction = 1;
       report();

@@ -28,6 +28,7 @@ import type { SceneTheme } from '../types';
 import { OUTPUT } from '../world/glsl';
 import { ANCHORS, STREET_Y } from '../world/layout';
 import type { Building } from '../world/skylineLayout';
+import { mergeStatic } from '../world/mergeStatic';
 import type { WorldContext, WorldPart } from '../world/types';
 import { sceneObject } from './registry';
 
@@ -90,6 +91,7 @@ export function createLidar(ctx: WorldContext, buildings: readonly Building[]): 
   const hit = new Mesh(new SphereGeometry(0.6, 8, 6), new MeshBasicMaterial({ visible: false }));
   hit.position.y = 0.1;
   unit.add(mount, head, hit);
+  mergeStatic(head);
 
   const origin = [ANCHORS.lidar[0], ANCHORS.lidar[1] + 0.2, ANCHORS.lidar[2]];
   const { pos, az, count } = lidarReturns(origin, buildings, LIDAR_POINTS);

@@ -1,5 +1,18 @@
-import { createAssetLoader, PROGRESS_WEIGHTS, weightedProgress } from '@core/scene/loader';
-import { Texture, TextureLoader } from 'three';
+import {
+  createAssetLoader,
+  PROGRESS_WEIGHTS,
+  sceneTextures,
+  weightedProgress,
+} from '@core/scene/loader';
+import {
+  BoxGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  Scene,
+  ShaderMaterial,
+  Texture,
+  TextureLoader,
+} from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFakeRenderer } from '../../helpers/fakeRenderer';
 
@@ -59,7 +72,9 @@ describe('createAssetLoader', () => {
     await Promise.all([a, b]);
     await loader.settled();
     expect(loader.progress()).toBeCloseTo(PROGRESS_WEIGHTS.assets);
-    await loader.compile({} as never, {} as never);
+    const scene = new Scene();
+    scene.add(new Mesh(new BoxGeometry(), new MeshBasicMaterial()));
+    await loader.compile(scene, {} as never);
     expect(renderer.compileAsync).toHaveBeenCalled();
     expect(seen.at(-1)).toBe(1);
     expect([...seen].sort((x, y) => x - y)).toEqual(seen);
@@ -76,11 +91,28 @@ describe('createAssetLoader', () => {
     expect(loader.progress()).toBeCloseTo(PROGRESS_WEIGHTS.assets);
   });
 
+  it('compile uploads every texture the scene uses, maps and shader uniforms alike', async () => {
+    const { renderer } = createFakeRenderer();
+    const map = new Texture();
+    const atlas = new Texture();
+    const scene = new Scene();
+    scene.add(
+      new Mesh(new BoxGeometry(), new MeshBasicMaterial({ map })),
+      new Mesh(new BoxGeometry(), new ShaderMaterial({ uniforms: { uAtlas: { value: atlas } } })),
+      new Mesh(new BoxGeometry(), new MeshBasicMaterial({ map })),
+    );
+    expect(sceneTextures(scene)).toEqual([map, atlas]);
+    await createAssetLoader(renderer).compile(scene, {} as never);
+    expect(renderer.initTexture).toHaveBeenCalledTimes(2);
+  });
+
   it('compile failures still finish the bar', async () => {
     const { renderer } = createFakeRenderer();
     vi.mocked(renderer.compileAsync).mockRejectedValueOnce(new Error('shader'));
     const loader = createAssetLoader(renderer);
-    await loader.compile({} as never, {} as never);
+    const scene = new Scene();
+    scene.add(new Mesh(new BoxGeometry(), new MeshBasicMaterial()));
+    await loader.compile(scene, {} as never);
     expect(loader.progress()).toBe(1);
   });
 });

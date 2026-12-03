@@ -23,7 +23,9 @@
     "typecheck": "astro check",
     "verify": "npm run tokens && astro check && eslint . && vitest run && astro build",
     "tokens": "node scripts/build-tokens.ts",
-    "contrast": "node scripts/check-contrast.ts"
+    "contrast": "node scripts/check-contrast.ts",
+    "assets": "node scripts/optimize-assets.ts",
+    "capture:fallback": "node scripts/capture-fallback.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

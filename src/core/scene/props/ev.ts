@@ -22,6 +22,7 @@ import {
 import { markBloom } from '../postfx';
 import type { SceneTheme } from '../types';
 import { ANCHORS } from '../world/layout';
+import { mergeStatic } from '../world/mergeStatic';
 import type { WorldContext, WorldPart } from '../world/types';
 import { sceneObject } from './registry';
 
@@ -118,6 +119,10 @@ export function createEv(ctx: WorldContext): WorldPart {
     if ((o as Mesh).material === stripe) markBloom(o);
   });
   ctx.root.add(root);
+  // Car and pad ride the bobbing `float` as one: ~29 primitives → one mesh per material.
+  mergeStatic(float);
+  root.updateMatrix();
+  root.matrixAutoUpdate = false;
 
   let hovered = false;
   let pulse = 0;

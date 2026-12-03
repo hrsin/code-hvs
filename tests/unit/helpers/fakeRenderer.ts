@@ -60,6 +60,7 @@ export function createFakeRenderer(): FakeRenderer {
     setAnimationLoop: vi.fn((fn: ((t: number) => void) | null) => (loopFn = fn)),
     render: vi.fn((scene: Object3D) => upload(scene)),
     compileAsync: vi.fn(() => Promise.resolve()),
+    initTexture: vi.fn(),
     renderLists: { dispose: vi.fn() },
     dispose: vi.fn(),
   };
