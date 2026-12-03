@@ -2,12 +2,15 @@
  * counter: count up to the element's own value when it scrolls into view ("20x", "190+", "60%",
  * "1,200", "3.5k"). The final text is always exactly the original; assistive tech reads the real
  * value from a visually-hidden copy while the animated copy is aria-hidden. Off under reduced
- * motion (the value is simply shown). Opts: from (0), duration ms (default --dur-cinematic × 2).
+ * motion (the value is simply shown). Opts: from (0), duration ms (default --dur-cinematic × 2),
+ * afterLoader (false; true starts watching the viewport only once the boot loader has exited, so a
+ * hero metric does not finish counting behind the loader).
  */
 import { durMs } from '@design/generated/tokens';
+import { whenLoaderDone } from '../motion/loaderSignal';
 import { prefersReducedMotion } from '../motion/reducedMotion';
 import { cancelFrame, requestFrame } from '../utils/raf';
-import { num } from './opts';
+import { bool, num } from './opts';
 import { noop, type Cleanup } from './types';
 
 export const name = 'counter';
@@ -23,6 +26,7 @@ export interface CountParts {
 export interface CounterOpts {
   from: number;
   duration: number;
+  afterLoader: boolean;
 }
 
 /** Split "≈1,200+ units" into prefix/number/suffix. Returns null if there is no number. */
@@ -88,9 +92,12 @@ export function attach(el: HTMLElement, opts: Partial<CounterOpts> = {}): Cleanu
     start = performance.now();
     frame = requestFrame(tick);
   });
-  io.observe(el);
+  const afterLoader = bool(opts.afterLoader, false);
+  const cancelWait = afterLoader ? whenLoaderDone(() => io.observe(el)) : noop;
+  if (!afterLoader) io.observe(el);
 
   return () => {
+    cancelWait();
     io.disconnect();
     cancelFrame(frame);
     el.textContent = text;

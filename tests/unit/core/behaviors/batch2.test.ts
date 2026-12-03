@@ -7,6 +7,7 @@ import * as sound from '@core/behaviors/sound';
 import * as tilt from '@core/behaviors/tilt';
 import { el, pointer, setupBehaviorTest } from '../../helpers/behavior';
 import { stubIntersectionObserver } from '../../helpers/dom';
+import { LOADER_DONE_EVENT } from '@core/motion/loaderSignal';
 
 let ctx: ReturnType<typeof setupBehaviorTest>;
 afterEach(() => ctx?.teardown());
@@ -93,6 +94,27 @@ describe('counter', () => {
     cleanup();
     expect(node.innerHTML).toBe('190+');
     expect(io.active()).toBe(0);
+  });
+
+  it('afterLoader waits for the boot loader before watching the viewport', () => {
+    ctx = setupBehaviorTest();
+    const io = stubIntersectionObserver();
+    const node = el('<span>20x</span>');
+    const loader = document.body.appendChild(document.createElement('div'));
+    loader.setAttribute('data-loader', '');
+    const cleanup = counter.attach(node, { duration: 1000, afterLoader: true });
+    const visual = node.querySelector('[aria-hidden="true"]')!;
+    io.trigger(node, true);
+    vi.advanceTimersByTime(1100);
+    expect(visual.textContent).toBe('0x');
+    loader.remove();
+    document.dispatchEvent(new CustomEvent(LOADER_DONE_EVENT));
+    io.trigger(node, true);
+    vi.advanceTimersByTime(1100);
+    expect(visual.textContent).toBe('20x');
+    cleanup();
+    expect(io.active()).toBe(0);
+    expect(ctx.listeners.count()).toBe(0);
   });
 
   it('leaves the value untouched under reduced motion or without a number', () => {

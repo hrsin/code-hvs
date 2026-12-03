@@ -3,10 +3,12 @@
  * The real text stays in a visually-hidden span for assistive tech; the animated copy is
  * aria-hidden. Target: the element itself, or a `[data-scramble-target]` child (e.g. a button
  * label). Plain-text targets only. Disabled under reduced motion.
- * Opts: trigger 'hover' | 'reveal' | 'load' (default 'hover'; hover also fires on keyboard focus),
+ * Opts: trigger 'hover' | 'reveal' | 'load' | 'loader' (default 'hover'; hover also fires on
+ * keyboard focus; 'loader' runs once the boot loader has exited, or at once if there is none),
  * duration ms (default --dur-slow), chars (glyph set).
  */
 import { durMs } from '@design/generated/tokens';
+import { whenLoaderDone } from '../motion/loaderSignal';
 import { prefersReducedMotion } from '../motion/reducedMotion';
 import { devWarn } from '../utils/env';
 import { hasFinePointer } from '../utils/media';
@@ -15,7 +17,7 @@ import { num, oneOf, str } from './opts';
 import { noop, type Cleanup } from './types';
 
 export const name = 'scramble';
-const TRIGGERS = ['hover', 'reveal', 'load'] as const;
+const TRIGGERS = ['hover', 'reveal', 'load', 'loader'] as const;
 const DEFAULT_CHARS = '▮▯<>/\\_-=+*#01';
 
 export interface ScrambleOpts {
@@ -60,13 +62,22 @@ export function attach(el: HTMLElement, opts: Partial<ScrambleOpts> = {}): Clean
 
   let frame = 0;
   let start = 0;
+  // Random glyphs have other widths and can re-wrap a block heading; hold its box while running so
+  // the scramble never shifts layout (CLS).
+  const lockBox = () => {
+    if (getComputedStyle(target).display === 'inline') return;
+    target.style.height = `${target.getBoundingClientRect().height}px`;
+  };
+  const unlockBox = () => target.style.removeProperty('height');
   const tick = (now: number) => {
     const p = (now - start) / duration;
     visual.textContent = p >= 1 ? text : scrambleFrame(text, p, chars);
     frame = p >= 1 ? 0 : requestFrame(tick);
+    if (!frame) unlockBox();
   };
   const run = () => {
     if (frame || prefersReducedMotion()) return;
+    lockBox();
     start = performance.now();
     frame = requestFrame(tick);
   };
@@ -88,6 +99,8 @@ export function attach(el: HTMLElement, opts: Partial<ScrambleOpts> = {}): Clean
     });
     io.observe(el);
     cleanups.push(() => io.disconnect());
+  } else if (trigger === 'loader') {
+    cleanups.push(whenLoaderDone(run));
   } else {
     run();
   }
@@ -96,6 +109,7 @@ export function attach(el: HTMLElement, opts: Partial<ScrambleOpts> = {}): Clean
     cleanups.forEach((c) => c());
     cancelFrame(frame);
     frame = 0;
+    unlockBox();
     target.textContent = text;
   };
 }

@@ -181,3 +181,13 @@ Values the brief does not pin, chosen here:
 **Why:** Brief §15 / phase 06 T10. Most draw calls came from props built of dozens of primitives, each drawn twice (bloom and main pass). The boot hitch came from `compileAsync` compiling on-screen variants while the post tiers render into targets, so every program was compiled again, synchronously, in the first frame.
 **Alternatives considered:** instancing the car and desk parts (they are all different shapes); a bloom pass that reuses the main depth buffer (needs a custom composer); installing gltf-transform as a dependency with no assets to process.
 **Consequences / porting notes:** a prop that animates a sub-part must pass it to `mergeStatic`'s `skip` list. Re-run `npm run capture:fallback` when the hero look changes.
+
+### ADR-020: Loader-gated hero motion, additive behavior options (2026-12-03, phase-07)
+**Decision:**
+- New `src/core/motion/loaderSignal.ts` owns `LOADER_DONE_EVENT` (re-exported from `loaderController`, unchanged name) plus `isLoaderActive()` / `whenLoaderDone(cb)`, so behaviors can wait on the boot loader without importing its GSAP sequence.
+- `scramble` gains the trigger `'loader'` (run once the loader has exited, or at once when there is none) and now holds a block target's height while it runs, because random glyphs re-wrap a display heading (CLS).
+- `counter` gains `afterLoader` (default false): it watches the viewport only after the loader exits.
+- `Stat` gains an optional `countOpts` prop passed to its counter.
+**Why:** Brief §8.1/§9: the hero name scrambles in and the stats count up when the loader opens, not behind it.
+**Alternatives considered:** a hero-only script (logic in `ui`, breaks the behavior model); listening for the event inside `Hero.astro` and re-initialising behaviors (two code paths).
+**Consequences / porting notes:** every change is additive; existing call sites are untouched. A port keeps the same `data-behavior-opts` JSON.

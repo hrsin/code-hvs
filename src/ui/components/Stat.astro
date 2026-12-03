@@ -8,6 +8,7 @@
  * - label: string
  * - tone?: 'primary' | 'accent' | 'amber'   (default 'amber', Brief §5: metrics)
  * - count?: boolean          (default true; false renders the value statically)
+ * - countOpts?: { from?, duration?, afterLoader? }   (counter behavior options)
  * - class?, style?, behaviors?, behaviorOpts?, ...rest   (applied to the wrapper)
  *
  * Customization levels
@@ -22,6 +23,7 @@ interface Props extends BehaviorProps {
   label: string;
   tone?: 'primary' | 'accent' | 'amber';
   count?: boolean;
+  countOpts?: { from?: number; duration?: number; afterLoader?: boolean };
   class?: string;
   style?: string;
   [attr: string]: unknown;
@@ -32,6 +34,7 @@ const {
   label,
   tone = 'amber',
   count = true,
+  countOpts,
   behaviors,
   behaviorOpts,
   class: className,
@@ -45,7 +48,11 @@ const {
   {...behaviorAttrs(behaviors, behaviorOpts)}
   {...rest}
 >
-  <span class="stat__value" data-behavior={count ? 'counter' : undefined}>
+  <span
+    class="stat__value"
+    data-behavior={count ? 'counter' : undefined}
+    data-behavior-opts={count && countOpts ? JSON.stringify({ counter: countOpts }) : undefined}
+  >
     {value}
   </span>
   <span class="stat__label">{label}</span>
