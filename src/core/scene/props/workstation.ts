@@ -25,6 +25,7 @@ import type { TierConfig } from '../quality';
 import type { SceneTheme } from '../types';
 import { createSurface } from '../world/canvas';
 import { ANCHORS } from '../world/layout';
+import { mergeStatic } from '../world/mergeStatic';
 import type { WorldContext, WorldPart } from '../world/types';
 import { createCanLog, drawCells, drawMain, type MonitorColors } from './monitorUi';
 import { sceneObject } from './registry';
@@ -223,6 +224,10 @@ export function createWorkstation(ctx: WorldContext): Workstation {
   lamp.position.set(0.4, 2.4, 1.6);
   group.add(lamp);
   ctx.root.add(group);
+  // ~37 primitives → one mesh per material; only the hover-scaled monitor stays separate.
+  mergeStatic(group, [monitor]);
+  group.updateMatrix();
+  group.matrixAutoUpdate = false;
 
   // Live UIs (synthetic data).
   const log = createCanLog();

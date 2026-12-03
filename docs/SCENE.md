@@ -116,5 +116,10 @@ created; DPR and post follow `setQuality` live.
 
 - `/lab/scene` (noindex, gated in phase 09): mount/dispose cycles with leak reports, waypoint
   buttons, a scrub slider, the event log and live `stats()` (FPS, draw calls, programs, memory).
-- Measured on the test scene (2026-12-03): 60 fps on high, medium and low on the dev GPU
-  (28 draw calls with post, 6 without); initial JS 73.1 KB gzip; lazy engine chunk ≈ 200 KB gzip.
+- Measured on the full Neon Megacity at the hero waypoint (2026-12-03, phase 06 T10, ADR-019):
+  dev GPU 111 / 111 / 117 fps (display-capped) at 115 / 115 / 51 draw calls (high / medium /
+  low; post adds ~16 passes and the bloom pass redraws the scene), 39k / 38k / 19k triangles;
+  first-frame long task 68 ms. Headless SwiftShader: 31 / 31 / 21 fps. 3D asset files: 0 KB
+  (all procedural; `npm run assets` checks the §15 budget).
+- Props built from many primitives go through `world/mergeStatic.ts` (one mesh per material);
+  pass moving sub-parts in its `skip` list.

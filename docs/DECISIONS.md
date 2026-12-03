@@ -169,3 +169,15 @@ Values the brief does not pin, chosen here:
 **Why:** Brief §7.2 / phase 06 T9: one set of world-space waypoints has to keep the focal prop clear of the DOM text on both a 1440 px desktop and a 390 px phone; hand-tuning a second set per breakpoint would drift.
 **Alternatives considered:** per-breakpoint waypoint tables (twice the data, drifts); `camera.setViewOffset` (shifts the projection, which skews the bloom and lensing passes); dimming inside the post stack (would need a uniform per route and still could not blur cheaply on low).
 **Consequences / porting notes:** a new waypoint should set `focus`; the framing test checks every shipped focus stays on screen at both sizes. The dim is plain CSS keyed on data attributes, so a port keeps it by setting the same attributes.
+
+### ADR-019: Scene performance pass, asset gate and a rendered fallback poster (2026-12-03, phase-06)
+**Decision:**
+- `world/mergeStatic.ts` bakes the static primitives of a prop into one mesh per material and render layer (frozen matrix); the workstation (minus its hover-scaled monitor), the EV (inside its bobbing float) and the LiDAR head use it. Scene objects 113 → 62.
+- The selective-bloom pass skips surfaces that write no depth (sky, haze, particles, light cones) instead of drawing them black: they occlude nothing.
+- Boot: the engine gains a `'compiling'` pause; no frame is drawn until shaders and textures are ready. `PostFx.prepare()` compiles the variants the composer really draws (scene materials into a render target, the bloom pass's black stand-in, every pass material on a FullScreenQuad-shaped quad); `loader.compile` then uploads textures one task at a time. First-frame long task on a real GPU: 387 ms → 68 ms.
+- `scripts/optimize-assets.ts` (`npm run assets`, also asserted by a unit test) is an asset gate rather than a converter: all props are procedural, so there is nothing to compress. It enforces the §15 budget, power-of-two textures and meshopt/Draco glTF, and documents the on-demand `npx @gltf-transform/cli optimize … --compress meshopt --texture-compress ktx2` command. No new dependency.
+- `scripts/capture-fallback.ts` (dev only) renders the hero waypoint with Playwright and encodes `public/scene-fallback.avif` with sharp. Sharp comes with Astro's image service; it is deliberately not added to `package.json` for a dev script.
+- The phase-05 test assets (`test-beacon.glb`, `test-panel.png`) are deleted.
+**Why:** Brief §15 / phase 06 T10. Most draw calls came from props built of dozens of primitives, each drawn twice (bloom and main pass). The boot hitch came from `compileAsync` compiling on-screen variants while the post tiers render into targets, so every program was compiled again, synchronously, in the first frame.
+**Alternatives considered:** instancing the car and desk parts (they are all different shapes); a bloom pass that reuses the main depth buffer (needs a custom composer); installing gltf-transform as a dependency with no assets to process.
+**Consequences / porting notes:** a prop that animates a sub-part must pass it to `mergeStatic`'s `skip` list. Re-run `npm run capture:fallback` when the hero look changes.

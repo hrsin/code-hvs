@@ -28,6 +28,32 @@ describe('postfx', () => {
     expect(setRenderer).toHaveBeenLastCalledWith(null);
   });
 
+  it('prepare compiles target variants, the bloom stand-in and pass materials, then restores', async () => {
+    const { engine, fx } = setup();
+    const glow = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+    const plain = new MeshBasicMaterial();
+    markBloom(glow);
+    engine.scene.add(glow, new Mesh(new BoxGeometry(), plain));
+    const r = engine.renderer;
+    const seen: string[] = [];
+    vi.mocked(r.compileAsync).mockImplementation(async (scene) => {
+      const mats = new Set<string>();
+      scene.traverse((o) => {
+        const m = (o as Mesh).material as MeshBasicMaterial | undefined;
+        if (m) mats.add(m === plain ? 'plain' : m.type);
+      });
+      seen.push([...mats].join(','));
+      return scene;
+    });
+    await fx.prepare();
+    // One call per scene part (glow, plain), twice (as-is, then darkened), then the passes.
+    expect(seen.slice(0, 2)).toEqual(['MeshBasicMaterial', 'plain']);
+    expect(seen.slice(2, 4)).toEqual(['MeshBasicMaterial', 'MeshBasicMaterial']); // stand-in
+    expect(seen[4]).toContain('ShaderMaterial'); // pass materials
+    expect((engine.scene.children[1] as Mesh).material).toBe(plain); // restored
+    expect(r.setRenderTarget).toHaveBeenLastCalledWith(null);
+  });
+
   it('dispose hands rendering back to the engine', () => {
     const { fx, setRenderer } = setup();
     fx.apply(TIER_CONFIG.high, testTheme);

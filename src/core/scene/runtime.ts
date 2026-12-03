@@ -189,11 +189,19 @@ export function mountScene(
 
   let disposed = false;
   // Ready = assets settled + shaders compiled + one frame rendered with them.
+  // No frame is drawn until the shaders are compiled: a frame drawn earlier compiles every
+  // program synchronously inside that one render (a ~0.4 s long task, measured on a real GPU).
+  engine.pause('compiling');
   void (async () => {
     await loader.settled();
     if (disposed) return;
+    // The composer's variants first (that is what the first frame draws on post tiers); the
+    // loader's pass then covers on-screen variants and reports the bar's last 15%.
+    if (postfx?.enabled()) await postfx.prepare().catch(() => {});
+    if (disposed) return;
     await loader.compile(engine.scene, engine.camera);
     if (disposed) return;
+    engine.resume('compiling');
     let frames = 0;
     const off = engine.onFrame(() => {
       if (++frames < 2) return; // the previous frame has now been drawn
