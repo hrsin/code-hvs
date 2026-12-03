@@ -242,7 +242,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 14:55 | phase-06 | EXIT | PHASE 06 COMPLETE | harness ready guard fix (c269a67); e2e 72/72 twice; exit report filled; tagged phase-06-complete | c269a67
 2026-12-03 18:15 | phase-07 | — | PREFLIGHT | tag phase-06-complete present; tree clean; verify PASS; board seeded | —
 2026-12-03 18:25 | phase-07 | T1 | IN PROGRESS | owner said go | —
-2026-12-03 18:40 | phase-07 | T1 | DONE | hero; scramble/counter wait for loader (ADR-020); 360px name overflow + scoped-class fixes; footer.spec scrolls up for nav; 316 unit, e2e 75/75 | 49f299d
+2026-12-03 18:40 | phase-07 | T1 | DONE | hero; scramble/counter wait for loader (ADR-020); 360px name overflow + scoped-class fixes; footer.spec scrolls up for nav; 313 unit, e2e 75/75 | 49f299d
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
