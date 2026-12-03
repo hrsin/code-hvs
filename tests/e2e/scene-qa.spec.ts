@@ -1,0 +1,127 @@
+/**
+ * Scene QA (phase 06 T11): the abuse cases. Every test fails on any console error or page error.
+ * Memory over 20 navigations and waypoint landing need the dev-only handle, so they are checked
+ * against `npm run dev` (see docs/SCENE.md → QA); the leak check of the engine itself is in
+ * scene-engine.spec.ts.
+ */
+import { expect, test, type Page } from './fixtures';
+
+test.use({ sceneQuality: 'auto' });
+test.beforeEach(() => test.slow());
+
+const root = (page: Page) => page.locator('[data-scene-root]');
+const ready = (page: Page) =>
+  expect(root(page)).toHaveAttribute('data-scene-state', 'ready', { timeout: 45_000 });
+
+/** Collect console errors and uncaught exceptions for the whole test. */
+function errors(page: Page): string[] {
+  const out: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') out.push(m.text());
+  });
+  page.on('pageerror', (e) => out.push(String(e)));
+  return out;
+}
+
+test('mouse look at the edges and off the window stays error-free', async ({ page }) => {
+  const errs = errors(page);
+  await page.goto('/');
+  await ready(page);
+  const { width, height } = page.viewportSize()!;
+  for (const [x, y] of [
+    [0, 0],
+    [width - 1, 0],
+    [width - 1, height - 1],
+    [0, height - 1],
+    [width / 2, height / 2],
+  ] as const)
+    await page.mouse.move(x, y, { steps: 4 });
+  await page.dispatchEvent('html', 'mouseleave');
+  await page.waitForTimeout(300);
+  await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
+  expect(errs).toEqual([]);
+});
+
+test('rapid route changes during a flight land on the last route', async ({ page }) => {
+  const errs = errors(page);
+  await page.goto('/');
+  await ready(page);
+  const nav = page.getByRole('navigation', { name: 'Primary' });
+  for (const label of ['Projects', 'Experience', 'Skills', 'Projects', 'Experience']) {
+    await nav.getByRole('link', { name: label }).click();
+    await page.waitForTimeout(120); // well inside the ~1.2 s flight
+  }
+  await page.waitForURL('**/experience');
+  await expect(page.locator('h1')).toHaveText('Experience');
+  await expect(root(page)).toHaveAttribute('data-scene-dim', 'true');
+  await page.waitForTimeout(1500);
+  await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
+  expect(errs).toEqual([]);
+});
+
+test('tab hide and show pauses and resumes without errors', async ({ page }) => {
+  const errs = errors(page);
+  await page.goto('/');
+  await ready(page);
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => (h ? 'hidden' : 'visible'),
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await setHidden(true);
+  await page.waitForTimeout(400);
+  await setHidden(false);
+  await page.waitForTimeout(400);
+  await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
+  expect(errs).toEqual([]);
+});
+
+test('resizing desktop → phone → desktop resizes the drawing buffer', async ({ page }) => {
+  const errs = errors(page);
+  await page.goto('/');
+  await ready(page);
+  const buffer = () =>
+    page.evaluate(() => {
+      const c = document.querySelector('[data-scene-gl]') as HTMLCanvasElement;
+      return { w: c.width, h: c.height, aspect: c.clientWidth / c.clientHeight };
+    });
+  const wide = await buffer();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => (await buffer()).aspect < 1).toBe(true);
+  const tall = await buffer();
+  expect(tall.w).toBeLessThan(wide.w);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect.poll(async () => (await buffer()).aspect > 1).toBe(true);
+  await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
+  expect(errs).toEqual([]);
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('the scene boots and navigates with instant cuts', async ({ page }) => {
+    const errs = errors(page);
+    await page.goto('/');
+    await ready(page);
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('link', { name: 'Skills' })
+      .click();
+    await page.waitForURL('**/skills');
+    await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
+    expect(errs).toEqual([]);
+  });
+});
+
+for (const tier of ['low', 'medium', 'high'] as const) {
+  test(`?quality=${tier} is honoured`, async ({ page }) => {
+    const errs = errors(page);
+    await page.goto(`/?quality=${tier}`);
+    await ready(page);
+    await expect(root(page)).toHaveAttribute('data-scene-tier', tier);
+    expect(errs).toEqual([]);
+  });
+}

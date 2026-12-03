@@ -13,17 +13,22 @@ src/ui/lib/scene.ts ─────────────┤   Astro adapter: 
 api.ts  createScene(canvas, options) → SceneHandle          (types.ts: the contract, three-free)
  └─ runtime.ts  assembles the pieces below
      ├─ engine.ts        renderer (WebGL2, sRGB, ACES), one setAnimationLoop loop, resize + DPR cap,
-     │                   visibility / manual / context-loss pauses, dispose() with a leak report
+     │                   visibility / manual / context-loss / compiling pauses, dispose() with a leak report
      ├─ quality.ts       tiers, detection, ?quality= override, FPS probe   (deviceSignals.ts reads the browser)
-     ├─ cameraRig.ts     base pose (GSAP flyTo, CatmullRom scrubPath) + damped look
+     ├─ cameraRig.ts     base pose (real-time-clocked GSAP flyTo, CatmullRom scrubPath) + damped look
      │   ├─ cameraInput.ts  mouse, touch drag + idle drift, gyro (flag)
      │   └─ cameraMath.ts   pure maths (unit-tested)
-     ├─ waypoints.ts     named poses (data) ── routes.ts  route → waypoint (three-free)
-     ├─ loader.ts        glTF + Meshopt + Draco, KTX2, textures; weighted byte progress + compile
-     ├─ interaction.ts   registered raycast targets → objectHover / objectClick
-     ├─ postfx.ts        EffectComposer: selective bloom, vignette, grain, CA   (shaders/finalFx.ts)
-     ├─ themes/          colours, fog, lights, post strengths (testTheme now; neonMegacity in phase 06)
-     ├─ testScene.ts     phase-05 proof scene (grid, emissive boxes, beacon); replaced in phase 06
+     ├─ waypoints.ts     named poses with a focus (data) ── routes.ts  route → waypoint, detail routes
+     ├─ framing.ts       text-safe framing: focus right of centre (wide) / low centre (portrait)
+     ├─ loader.ts        glTF + Meshopt + Draco, KTX2, textures; byte progress; per-part compile + texture upload
+     ├─ interaction.ts   registered raycast targets → objectHover / objectClick, Enter activates
+     ├─ hoverGlow.ts     fresnel rim shells on the hovered object
+     ├─ postfx.ts        EffectComposer: selective bloom, vignette, grain, CA, lensing; prepare() warms shaders
+     ├─ themes/          SceneTheme, neonMegacity (default) + desertDune, lerpTheme blend
+     ├─ world/           the Neon Megacity: sky, singularity, skyline, spires, street, deck, signage,
+     │                   billboards, light cones, particles; layout.ts anchors; mergeStatic.ts
+     ├─ props/           workstation, trophy, EV, LiDAR, PCB tower, battery tower, CAN streams, flyers;
+     │                   registry.ts = labels/routes shared with the DOM mirror
      └─ inertHandle.ts   the same SceneHandle that renders nothing (off / unsupported / disposed)
 ```
 
@@ -31,7 +36,7 @@ api.ts  createScene(canvas, options) → SceneHandle          (types.ts: the con
 
 ```ts
 const scene = createScene(canvas, {
-  theme,            // SceneTheme (default: testTheme)
+  theme,            // SceneTheme | ThemeId (default: neonMegacity)
   quality,          // 'auto' (default) | 'high' | 'medium' | 'low' | 'off'
   reducedMotion,    // static camera, instant cuts
   waypoint,         // start pose, default 'hero'
@@ -91,26 +96,52 @@ Detection: no WebGL2 → off; `saveData` or a weak/software GPU string → low; 
 `localStorage['hvs:quality']`; `?quality=auto` forgets it). MSAA is fixed when the renderer is
 created; DPR and post follow `setQuality` live.
 
-## How to add a prop (phase 06 onwards)
+## How to add an interactive prop (5 steps)
 
-1. Create `src/core/scene/props/<id>.ts` (one file per prop; ids are the `sceneProp` enum in
-   `src/core/content/types.ts`). Export `create<Name>(ctx)` that builds geometry from primitives or
-   loads assets with `ctx.loader.gltf(url, kb)` / `.ktx2()` / `.texture()`. The `kb` weight feeds
-   the boot bar, so use the real file size.
-2. Read colours from the theme (`theme.palette.*`), never literals. Scale particle counts by
-   `TIER_CONFIG[tier].particles`.
-3. Glow: `markBloom(object)`. Everything not marked still occludes the bloom.
-4. Interactive: `interaction.register(object, { id, label, route, onHover, onClick })`. Hits on
-   child meshes resolve to the registered object. Add the same destination to the DOM mirror
-   ("Scene objects" list) for keyboard and screen-reader users.
-5. Per-frame work goes in an `update(dt, elapsed)` called from the runtime's frame callback. Use
-   `dt` (clamped to 1/20 s, 0 after pauses), never wall-clock time.
-6. Disposal: anything in the scene graph is released by `engine.dispose()`. Render targets or
-   other GPU objects outside it must go through `engine.track(resource)`. The `/lab/scene`
-   harness "Mount/dispose ×10" (and `scene-engine.spec.ts`) must still report `leaked=0g/0t`.
-7. Compressed assets: glTF with Meshopt or Draco, textures as KTX2, in `public/models/` and
-   `public/textures/`, each listed in `public/models/LICENSES.md`. Budgets: < 3 MB high, < 1 MB
-   medium (Brief §15).
+1. **Register it.** Add the id to `SCENE_PROPS` in `src/core/content/types.ts` and an entry to
+   `sceneObjects()` in `props/registry.ts`: `label` (tooltip and mirror link text), `description`
+   (screen-reader text) and `route`. The DOM "Scene objects" mirror is generated from this list,
+   so keyboard users get the prop automatically. Reserve its footprint and anchor in
+   `world/layout.ts` (`RESERVED`, `ANCHORS`) so the skyline leaves room.
+2. **Build it.** Create `props/<id>.ts` exporting `create<Name>(ctx: WorldContext): WorldPart`.
+   Use primitives or `ctx.loader.gltf(url, kb)` / `.ktx2()` / `.texture()` (`kb` = real file size,
+   it drives the boot bar). Colours come from `ctx.theme.palette.*`, never literals; scale counts
+   by `ctx.tier`. Glowing parts: `markBloom(mesh)`. Many static primitives: call
+   `mergeStatic(group, [partsThatMove])` (one draw per material), then freeze the group
+   (`updateMatrix(); matrixAutoUpdate = false`).
+3. **Make it interactive.** `ctx.interaction.register(group, { ...sceneObject('<id>', ctx.data,
+   ctx.flags), onHover })`. Child-mesh hits resolve to `group`; the rim glow, HUD tooltip,
+   Enter-to-activate and routing come for free. An invisible hit proxy
+   (`MeshBasicMaterial({ visible: false })`) helps small props.
+4. **Animate and theme it.** Return `{ update(dt, t), applyTheme(theme), setTier(tier), dispose }`
+   (all optional). Use `dt` (clamped, 0 after pauses), not wall-clock time; under
+   `ctx.reducedMotion` jump to the end state. Hover effects ease in `update`.
+5. **Wire and check it.** Add `create<Name>(ctx)` to the parts list in `world/index.ts`, add a
+   case to `tests/unit/core/scene/props.test.ts` (registers, updates, disposes), and run
+   `npm run verify`, `npm run assets` (asset files: power-of-two, meshopt/Draco, listed in
+   `public/models/LICENSES.md`, < 3 MB high / < 1 MB medium) and the scene e2e specs. If the
+   prop changes the hero, re-run `npm run capture:fallback`.
+
+## How to add a theme
+
+1. Copy `themes/desertDune.ts` to `themes/<name>.ts` and fill in every field of `SceneTheme`
+   (`themes/types.ts`). Every colour is a full `#rrggbb` (a unit test enforces it, so the blend
+   can interpolate). Keep body-text contrast in mind: the page text sits on top of the scene.
+2. Add the id to `THEME_IDS` in `themes/types.ts` and the object to `THEMES` in `themes/index.ts`.
+3. Try it in dev: `__hvsScene.setTheme('<name>')` (blends over 1.2 s; instant under reduced
+   motion). In production a non-default theme also needs the `sceneThemeSwitcher` flag.
+4. Props pick up the change through `applyTheme`; a prop that hard-codes a colour is a bug.
+
+## QA checklist (phase 06 T11)
+
+`tests/e2e/scene-qa.spec.ts` fails on any console error while it: sweeps the mouse to every
+edge and off the window; changes route five times inside one flight; fakes tab hide/show;
+resizes 1440 → 390 → 1280 (the drawing buffer follows); boots under reduced motion; honours
+`?quality=low|medium|high` (`data-scene-tier`). Context loss/restore, `?quality=off` and no
+WebGL2 are in `scene-canvas.spec.ts`; mount/dispose leaks in `scene-engine.spec.ts`.
+Memory over navigations needs the dev handle: with `npm run dev`, visit every route once, then
+20 more navigations: `__hvsScene.stats()` must report the same geometries / textures / programs
+(2026-12-03: 58 / 24 / 78 before and after, also after a hover).
 
 ## Debugging
 
