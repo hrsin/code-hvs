@@ -11,7 +11,7 @@ test('custom cursor follows the pointer and grows over links', async ({ page }) 
   await page.mouse.move(300, 400);
   await expect(root).toHaveAttribute('data-visible', 'true');
   await expect(root).toHaveAttribute('data-state', 'default');
-  const link = page.locator('main a', { hasText: 'Projects' });
+  const link = page.locator('main').getByRole('link', { name: 'View projects' });
   const box = (await link.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
   await expect(root).toHaveAttribute('data-state', 'link');

@@ -52,6 +52,7 @@ All durations and easings come from the motion tokens (`src/design/tokens/motion
 |---|---|---|---|---|
 | Hero name scramble-in | `Hero.astro` (`scramble`, trigger `loader`) | Boot loader exits (at once on client navigation / no loader) | Display-font glyphs settle left to right over 900ms; the heading box is held so nothing re-wraps | Static text |
 | Hero stats count-up | `Hero.astro` (`Stat` → `counter` `afterLoader`) | Loader exits, then in view | Count up (`--dur-cinematic` × 2); non-numeric "Best Firmware" is static | Final value at once |
+| Scroll dolly | `core/motion/scrollScene.ts`, `ui/lib/landingScroll.ts` | Scroll on `/` | Camera glides hero → projects → experience → skills → contact along the spline, holding on each while its section fills the screen; damped (12/s); reversible | No scrub: the camera cuts (cross-fade) when a new section crosses the viewport centre |
 | Scroll cue | `Hero.astro` | Always | Dot slides down a 1px track, loop of `--dur-cinematic` × 2; click smooth-scrolls (`scrollTo`) | No loop; instant jump |
 
 ## Testing

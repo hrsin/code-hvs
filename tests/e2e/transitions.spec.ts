@@ -37,7 +37,7 @@ test('rapid navigation through 5 routes never leaves the overlay stuck', async (
   await nav(page, 'Projects').click({ noWaitAfter: true });
   await nav(page, 'Experience').click({ noWaitAfter: true });
   await nav(page, 'Skills').click({ noWaitAfter: true });
-  await page.locator('a.btn[href="/contact"]').click({ noWaitAfter: true });
+  await page.locator('#site-header a.btn[href="/contact"]').click({ noWaitAfter: true });
   await nav(page, 'Projects').click({ noWaitAfter: true });
   await page.waitForURL('**/projects');
   await expect(page.locator('h1')).toHaveText('Projects');
