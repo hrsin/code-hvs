@@ -1,0 +1,216 @@
+---
+/**
+ * SkillConstellation: the optional map behind a toggle on `/skills` (Brief §10). Skills with
+ * evidence on the left, the projects and roles that use them on the right, curved "used in"
+ * edges; drawn from `layoutSkillGraph` at build time, so no JS draws anything. The SVG is
+ * decorative (`aria-hidden`): the list is the accessible equivalent, and the `constellation`
+ * behavior (on the parent) toggles it and highlights a node's neighbours on hover or when the
+ * matching list entry has focus. Hidden without JS. `data-scene-block` keeps the 3D scene
+ * behind from also reacting (tooltip, cursor) while the pointer traces the map.
+ *
+ * Props
+ * - graph: SkillGraphLayout
+ */
+import Button from '@ui/components/Button.astro';
+import type { SkillGraphLayout } from '@core/content/skillGraph';
+
+interface Props {
+  graph: SkillGraphLayout;
+}
+
+const { graph } = Astro.props;
+const LABEL_GAP = 18;
+---
+
+<div class="sky">
+  <Button
+    variant="hud"
+    size="sm"
+    data-constellation-toggle
+    aria-expanded="false"
+    aria-controls="skills-map"
+  >
+    Constellation view
+  </Button>
+  <div id="skills-map" class="sky__panel" data-constellation-panel data-scene-block hidden>
+    <p class="sky__legend">
+      <span class="sky__key sky__key--skill" aria-hidden="true"></span> Skill
+      <span class="sky__key sky__key--project" aria-hidden="true"></span> Project
+      <span class="sky__key sky__key--role" aria-hidden="true"></span> Role
+      <span class="sky__hint">
+        Point at a star, or focus a skill in the list, to trace its links.
+      </span>
+    </p>
+    <div class="sky__scroll" role="region" aria-label="Constellation map" tabindex="0">
+      <svg
+        class="sky__svg"
+        viewBox={`0 0 ${graph.width} ${graph.height}`}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g class="sky__edges">
+          {graph.edges.map((e) => (
+            <path d={e.d} data-edge={`${e.from} ${e.to}`} pathLength="1" />
+          ))}
+        </g>
+        {graph.nodes.map((n) => (
+          <g class={`sky__node sky__node--${n.kind}`} data-node={n.id}>
+            {n.kind === 'skill' && <circle cx={n.x} cy={n.y} r="7" />}
+            {n.kind === 'project' && (
+              <rect
+                x={n.x - 7}
+                y={n.y - 7}
+                width="14"
+                height="14"
+                transform={`rotate(45 ${n.x} ${n.y})`}
+              />
+            )}
+            {n.kind === 'role' && <rect x={n.x - 6} y={n.y - 6} width="12" height="12" />}
+            <text
+              x={n.kind === 'skill' ? n.x - LABEL_GAP : n.x + LABEL_GAP}
+              y={n.y}
+              text-anchor={n.kind === 'skill' ? 'end' : 'start'}
+              dominant-baseline="middle"
+            >
+              {n.label}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sky {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    justify-items: start;
+    gap: var(--space-4);
+  }
+  :global(.no-js) .sky {
+    display: none;
+  }
+  .sky__panel {
+    justify-self: stretch;
+    min-width: 0;
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-1);
+  }
+  .sky__panel[hidden] {
+    display: none;
+  }
+  .sky__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .sky__hint {
+    flex-basis: 100%;
+    text-transform: none;
+    letter-spacing: var(--tracking-normal);
+  }
+  .sky__key {
+    display: inline-block;
+    width: var(--space-3);
+    height: var(--space-3);
+  }
+  .sky__key--skill {
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+  }
+  .sky__key--project {
+    rotate: 45deg;
+    background: var(--color-amber);
+  }
+  .sky__key--role {
+    background: var(--color-accent);
+  }
+  /* Narrow screens scroll the map sideways rather than shrinking its labels to nothing. */
+  .sky__scroll {
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .sky__scroll:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  @media (min-width: 52rem) {
+    .sky__narrow {
+      display: none;
+    }
+  }
+  .sky__svg {
+    display: block;
+    width: max(100%, 48rem);
+    max-width: none; /* the reset caps svg at 100% */
+    height: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm); /* in drawing units: ~36 characters fit each side */
+  }
+  .sky__edges path {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition:
+      stroke-dashoffset var(--dur-cinematic) var(--ease-out),
+      stroke var(--dur-fast) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+  :global([data-open]) .sky__edges path {
+    stroke-dashoffset: 0;
+  }
+  .sky__node {
+    cursor: default;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  .sky__node text {
+    fill: var(--color-text-muted);
+    transition: fill var(--dur-fast) var(--ease-out);
+  }
+  .sky__node--skill circle {
+    fill: var(--color-primary);
+    filter: drop-shadow(var(--glow-primary-tight));
+  }
+  .sky__node--project rect {
+    fill: var(--color-amber);
+  }
+  .sky__node--role rect {
+    fill: var(--color-accent);
+  }
+  /* Tracing: everything else recedes; the lit node, its neighbours and edges come forward. */
+  :global([data-highlight]) .sky__node:not([data-lit]),
+  :global([data-highlight]) .sky__edges path:not([data-lit]) {
+    opacity: 0.25;
+  }
+  .sky__node[data-lit] text {
+    fill: var(--color-text);
+  }
+  .sky__edges path[data-lit] {
+    stroke: var(--color-primary);
+    stroke-width: 2.5px;
+    filter: drop-shadow(var(--glow-primary-tight));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sky__edges path,
+    .sky__node,
+    .sky__node text {
+      transition: none;
+    }
+  }
+</style>

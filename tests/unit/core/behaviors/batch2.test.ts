@@ -35,6 +35,7 @@ describe('registry defaults', () => {
       'drawLine',
       'copyText',
       'filterGrid',
+      'constellation',
     ];
     expect(names).toEqual(expected);
   });

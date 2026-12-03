@@ -65,6 +65,7 @@ All durations and easings come from the motion tokens (`src/design/tokens/motion
 | Experience timeline | `RoleTimeline.astro`, `drawLine` | Scroll through the roles | The vertical line draws with scroll (scrubbed, reversible); each node fills and pulses once (`--dur-slow`) when reached | Line complete, nodes static |
 | Trophy glow | `Achievements.astro` | Always (ambient) | The trophy's amber drop-shadow breathes between `--space-2` and `--space-4` (`--dur-cinematic` × 3, alternate) | Static glow |
 | Hash arrival | `core/motion/hashScroll.ts`, shell | Follow a link to `/experience#bms` (or any `#hash`) | The page enters at the top, then glides (Lenis) to the target just below the nav and focuses it | Jumps straight to the target, then focuses it |
+| Skills constellation | `SkillConstellation.astro`, `constellation` | Open "Constellation view"; point at a star or focus a skill's link | Edges draw in on open (`--dur-cinematic`); tracing dims the rest to 25% and lights the node, its neighbours and the edges in primary with a tight glow (`--dur-fast`) | Edges appear complete; tracing still dims/lights, without transitions |
 | Scroll cue | `Hero.astro` | Always | Dot slides down a 1px track, loop of `--dur-cinematic` × 2; click smooth-scrolls (`scrollTo`) | No loop; instant jump |
 
 ## Text contrast over the scene (phase 07)
