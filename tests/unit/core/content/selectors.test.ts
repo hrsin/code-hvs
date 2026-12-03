@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatPeriod,
+  getAdjacentProjects,
+  getDetailProjects,
   getFeaturedProjects,
   getFilterCategories,
   getHeadlineStats,
@@ -10,6 +12,7 @@ import {
   getPublicProjects,
   getSkillsForProject,
   getTimeline,
+  isIndexable,
   resolveSocials,
 } from '@core/content/selectors';
 import { achievementsSchema, projectSchema, socialsSchema } from '@core/content/types';
@@ -74,6 +77,19 @@ describe('visibility filtering', () => {
       { id: 'data', label: 'Data', count: 1 },
       { id: 'web', label: 'Web', count: 1 },
     ]);
+  });
+  it('getDetailProjects has pages for public + unlisted, never lab; only public is indexable', () => {
+    const detail = getDetailProjects(projects);
+    expect(detail.map((p) => p.slug)).toEqual(['hidden', 'a', 'b', 'c']);
+    expect(detail.filter(isIndexable).map((p) => p.slug)).toEqual(['a', 'b', 'c']);
+  });
+  it('getAdjacentProjects walks the public order without wrapping; unlisted/lab get none', () => {
+    const slugs = (r: ReturnType<typeof getAdjacentProjects>) => [r.prev?.slug, r.next?.slug];
+    expect(slugs(getAdjacentProjects(projects, 'a'))).toEqual([undefined, 'b']);
+    expect(slugs(getAdjacentProjects(projects, 'b'))).toEqual(['a', 'c']);
+    expect(slugs(getAdjacentProjects(projects, 'c'))).toEqual(['b', undefined]);
+    expect(getAdjacentProjects(projects, 'hidden')).toEqual({});
+    expect(getAdjacentProjects(projects, 'secret')).toEqual({});
   });
   it('getLabProjects returns only lab projects', () => {
     expect(getLabProjects(projects).map((p) => p.slug)).toEqual(['secret']);

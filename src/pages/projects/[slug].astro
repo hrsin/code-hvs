@@ -1,38 +1,51 @@
 ---
-// Project detail stub; phase 08 renders problem → approach → architecture → results.
+// Project detail (phase 08 T2): hero → write-up (Markdown) → links → prev/next.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
-import PageIntro from '@ui/layout/PageIntro.astro';
-import Link from '@ui/components/Link.astro';
-import Tag from '@ui/components/Tag.astro';
-import { loadContent } from '@ui/lib/content';
+import Prose from '@ui/components/Prose.astro';
+import Section from '@ui/components/Section.astro';
+import ProjectHero from '@ui/sections/ProjectHero.astro';
+import ProjectLinks from '@ui/sections/ProjectLinks.astro';
+import ProjectPager from '@ui/sections/ProjectPager.astro';
+import { loadContent, renderProject } from '@ui/lib/content';
+import { getAdjacentProjects, getDetailProjects, isIndexable } from '@core/content/selectors';
 import type { Project } from '@core/content/types';
 
 export async function getStaticPaths() {
   const { projects } = await loadContent();
-  // Lab projects render only inside /lab (Brief §12).
-  return projects
-    .filter((p) => p.visibility !== 'lab')
-    .map((project) => ({ params: { slug: project.slug }, props: { project } }));
+  // Public + unlisted get pages; lab projects render only inside /lab (Brief §12).
+  return getDetailProjects(projects).map((project) => ({
+    params: { slug: project.slug },
+    props: { project, ...getAdjacentProjects(projects, project.slug) },
+  }));
 }
 
 interface Props {
   project: Project;
+  prev?: Project;
+  next?: Project;
 }
 
-const { project } = Astro.props;
+const { project, prev, next } = Astro.props;
+const rendered = await renderProject(project.slug);
+if (!rendered) throw new Error(`No Markdown entry for project "${project.slug}"`);
+const { Content } = rendered;
 ---
 
-<BaseLayout title={`${project.title} · code-hvs`} description={project.summary} type="article">
-  <div class="container">
-    <PageIntro title={project.title} eyebrow="// project" lede={project.summary}>
-      <ul class="cluster" role="list">
-        {project.stack.map((s) => (
-          <li>
-            <Tag>{s}</Tag>
-          </li>
-        ))}
-      </ul>
-    </PageIntro>
-    <Link href="/projects">All projects</Link>
-  </div>
+<BaseLayout
+  title={`${project.title} · code-hvs`}
+  description={project.summary}
+  type="article"
+  noindex={!isIndexable(project)}
+>
+  <article>
+    <!-- One scrim band over the whole write-up: long prose crosses lit parts of the scene. -->
+    <Section scrim={85} behaviors={['-reveal']} style="--section-pad: var(--space-10)">
+      <ProjectHero project={project} />
+      <Prose>
+        <Content />
+      </Prose>
+      <ProjectLinks links={project.links} />
+      <ProjectPager prev={prev} next={next} />
+    </Section>
+  </article>
 </BaseLayout>

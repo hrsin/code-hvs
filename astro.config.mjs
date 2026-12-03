@@ -2,8 +2,13 @@
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
+import { mermaidPlugin, todoOwnerPlugin } from './src/ui/lib/markdownPlugins.ts';
+import { onMissingDiagram, readDiagram } from './scripts/diagrams.ts';
 
 const SITE = 'https://code-hvs.com';
+// `astro dev` shows owner TODOs and unrendered diagrams; build/preview ship the quiet versions.
+const MODE = process.argv.includes('dev') ? 'dev' : 'prod';
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,6 +17,16 @@ export default defineConfig({
   // `export const prerender = false`, served by the Vercel adapter.
   output: 'static',
   adapter: vercel(),
+  markdown: {
+    // Code colours come from --astro-code-* custom properties, mapped to tokens in Prose.astro.
+    shikiConfig: { theme: 'css-variables' },
+    processor: satteri({
+      mdastPlugins: [
+        todoOwnerPlugin(MODE),
+        mermaidPlugin({ lookup: (id) => readDiagram(id), onMissing: onMissingDiagram(MODE) }),
+      ],
+    }),
+  },
   vite: {
     build: {
       // The only chunk above Vite's 500 KB default is the lazily imported three.js engine

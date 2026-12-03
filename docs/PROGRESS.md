@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 08-detail-pages-contact
-- **Current task:** T2 `/projects/[slug]` (awaiting go)
+- **Current task:** T2 `/projects/[slug]`
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** On "go": T2 `src/pages/projects/[slug].astro`: `getStaticPaths` over public + unlisted (unlisted → noindex), hero with Stat metrics, `Prose.astro` for Markdown sections, links, prev/next; Mermaid at build time (ADR first); `TODO(owner)` → "details coming soon" in prod; lab-sample 404.
 - **Last verify result:** PASS (2026-12-04, phase-08 T1; e2e 105/105)
@@ -30,7 +30,7 @@
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — `/projects` index: ghost-Button filter bar (All + categories from data, `aria-pressed`), URL sync `?c=`, FLIP grid (GSAP Flip or `core/motion/flip.ts`), `getPublicProjects()` only; keyboard, deep link, empty state — DONE 192fffb
-- [ ] T2 — `/projects/[slug]`: paths for public + unlisted (noindex); hero (title, role, period, stack chips, `Stat` metrics) → `Prose.astro` Markdown sections → links → prev/next; Mermaid at build time (ADR); `TODO(owner)` → "details coming soon" (prod) / highlighted (dev); `lab-sample` 404s — TODO
+- [ ] T2 — `/projects/[slug]`: paths for public + unlisted (noindex); hero (title, role, period, stack chips, `Stat` metrics) → `Prose.astro` Markdown sections → links → prev/next; Mermaid at build time (ADR); `TODO(owner)` → "details coming soon" (prod) / highlighted (dev); `lab-sample` 404s — IN PROGRESS @ 2026-12-04 00:45
 - [ ] T3 — `/experience`: full timeline, every bullet, `#lead` `#daq` `#bms`, `#achievements` (trophy glow cards), `#education`; line draws on scroll; hash scroll with nav offset incl. after view transitions; `/experience#bms` deep links land — TODO
 - [ ] T4 — `/skills`: groups + "used in" links via selectors; optional constellation (SVG/2D canvas, toggle, no dep), legend, neighbour highlight; usable without it, keyboard-accessible or AT-hidden with the list as equivalent — TODO
 - [ ] T5 — Contact core (`src/core/contact/`): zod schema (name 2–80, email, subject enum, message 20–4000, honeypot empty, elapsedMs ≥ 3000); `provider.ts` + `resend.ts` + `console.ts`; `rateLimit.ts` sliding window per IP (ADR: in-memory vs KV); unit tests — TODO
@@ -271,6 +271,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-04 00:10 | phase-08 | — | PREFLIGHT | Tree clean at 42ff8d6, phase-07-complete tagged, verify PASS (350 unit); board seeded; awaiting go + Resend answer | —
 2026-12-04 00:20 | phase-08 | T1 | IN PROGRESS | Owner: no Resend key/domain yet → build with the console provider, key added later | —
 2026-12-04 | phase-08 | T1 | DONE | /projects: filterGrid (Flip, ?c= sync, empty state), ProjectCard shared with landing, ADR-026 | 192fffb
+2026-12-04 00:45 | phase-08 | T2 | IN PROGRESS | Started on owner's go | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

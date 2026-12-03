@@ -28,6 +28,28 @@ export function getPublicProjects(projects: readonly Project[]): Project[] {
   return projects.filter((p) => p.visibility === 'public').sort(byOrder);
 }
 
+/** Projects with a public detail page: public + unlisted (unlisted are noindex). Lab is /lab only. */
+export function getDetailProjects(projects: readonly Project[]): Project[] {
+  return projects.filter((p) => p.visibility !== 'lab').sort(byOrder);
+}
+
+/** Unlisted pages are reachable by link but kept out of search and lists (Brief §12). */
+export const isIndexable = (project: Project): boolean => project.visibility === 'public';
+
+/**
+ * Previous / next in the public list order (no wrap-around). An unlisted or unknown project has
+ * neither, so its page never leads into the list as if it belonged there.
+ */
+export function getAdjacentProjects(
+  projects: readonly Project[],
+  slug: string,
+): { prev?: Project; next?: Project } {
+  const list = getPublicProjects(projects);
+  const i = list.findIndex((p) => p.slug === slug);
+  if (i < 0) return {};
+  return { prev: list[i - 1], next: list[i + 1] };
+}
+
 /** Public projects marked `featured`, optionally capped (landing shows 3–5). */
 export function getFeaturedProjects(projects: readonly Project[], limit?: number): Project[] {
   const featured = getPublicProjects(projects).filter((p) => p.featured);

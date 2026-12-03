@@ -1,0 +1,114 @@
+---
+/**
+ * ProjectPager: previous / next project (public list order) and a way back to the index.
+ * An unlisted project gets only the index link.
+ *
+ * Props
+ * - prev?, next?: { slug, title }
+ */
+import Link from '@ui/components/Link.astro';
+import { projectHref } from '@core/content/selectors';
+
+interface Props {
+  prev?: { slug: string; title: string } | undefined;
+  next?: { slug: string; title: string } | undefined;
+}
+
+const { prev, next } = Astro.props;
+---
+
+<nav class="pager" aria-label="More projects">
+  <ul role="list" class="pager__list">
+    {prev && (
+      <li class="pager__item pager__item--prev">
+        <a href={projectHref(prev.slug)} rel="prev" class="pager__link">
+          <span class="pager__dir">← Previous</span>
+          <span class="pager__title">{prev.title}</span>
+        </a>
+      </li>
+    )}
+    {next && (
+      <li class="pager__item pager__item--next">
+        <a href={projectHref(next.slug)} rel="next" class="pager__link">
+          <span class="pager__dir">Next →</span>
+          <span class="pager__title">{next.title}</span>
+        </a>
+      </li>
+    )}
+  </ul>
+  <Link href="/projects" class="pager__all">
+    All projects
+  </Link>
+</nav>
+
+<style>
+  .pager {
+    display: grid;
+    gap: var(--space-6);
+    margin-block-start: var(--space-20);
+    padding-block: var(--space-8) var(--space-section);
+    border-block-start: 1px solid var(--color-border);
+  }
+  .pager__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+  }
+  .pager__item--next {
+    grid-column: -2;
+    text-align: end;
+  }
+  .pager__link {
+    display: grid;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-1);
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+  .pager__link:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--glow-primary-tight);
+  }
+  .pager__link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .pager__link:active {
+    transform: scale(0.98);
+  }
+  .pager__dir {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+  .pager__title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+  }
+  .pager :global(.pager__all) {
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pager__link {
+      transition: none;
+    }
+    .pager__link:active {
+      transform: none;
+    }
+  }
+</style>
