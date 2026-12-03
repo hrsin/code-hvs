@@ -22,7 +22,7 @@ describe('site data', () => {
     expect(p.name).toBe('Harshvardhan Singh');
     expect(p.location).toBe('Mumbai, India');
     expect(p.email).toBe('code.hvs@gmail.com');
-    expect(p._verify).toBe(true);
+    expect(p._verify).toBeUndefined(); // confirmed by the owner 2026-12-04
     expect(p.phone).toBe('+91 7977331832');
     expect(p.showPhone).toBe(false);
     expect(p.domain).toBe('code-hvs.com');
