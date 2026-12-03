@@ -1,0 +1,58 @@
+---
+/**
+ * ProjectLinks: a project's external links (source, demo, site). Renders nothing when the
+ * project has none.
+ *
+ * Props
+ * - links: { github?, demo?, site? }
+ */
+import Link from '@ui/components/Link.astro';
+import type { Project } from '@core/content/types';
+
+interface Props {
+  links: Project['links'];
+}
+
+const LABELS = { github: 'Source on GitHub', demo: 'Live demo', site: 'Website' } as const;
+const { links } = Astro.props;
+const items = (Object.keys(LABELS) as (keyof typeof LABELS)[])
+  .filter((k) => links[k])
+  .map((k) => ({ href: links[k]!, label: LABELS[k] }));
+---
+
+{items.length > 0 && (
+  <section class="plinks" aria-labelledby="project-links">
+    <h2 id="project-links" class="plinks__title">
+      Links
+    </h2>
+    <ul role="list">
+      {items.map((l) => (
+        <li>
+          <Link href={l.href} external>
+            {l.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .plinks {
+    display: grid;
+    gap: var(--space-4);
+    margin-block-start: var(--space-16);
+  }
+  .plinks__title {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+  .plinks ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-8);
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+/**
+ * ProjectHero: top of a project page: back link, the page h1 (PageIntro) with the summary,
+ * role and period, stack chips, and the metrics as `Stat`s (counting up on view).
+ *
+ * Props
+ * - project: { title, summary, role?, period?, stack, metrics }
+ */
+import Link from '@ui/components/Link.astro';
+import Stat from '@ui/components/Stat.astro';
+import Tag from '@ui/components/Tag.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import { formatPeriod } from '@core/content/selectors';
+import type { Project } from '@core/content/types';
+
+interface Props {
+  project: Pick<Project, 'title' | 'summary' | 'role' | 'period' | 'stack' | 'metrics'>;
+}
+
+const { project: p } = Astro.props;
+const facts = [
+  p.role && { term: 'Role', value: p.role },
+  p.period && { term: 'Period', value: formatPeriod(p.period) },
+].filter((f): f is { term: string; value: string } => Boolean(f));
+---
+
+<header class="phero">
+  <Link href="/projects" variant="muted" class="phero__back">
+    ← All projects
+  </Link>
+  <PageIntro title={p.title} eyebrow="// project" lede={p.summary}>
+    {facts.length > 0 && (
+      <dl class="phero__facts">
+        {facts.map((f) => (
+          <div>
+            <dt>{f.term}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    {p.stack.length > 0 && (
+      <ul class="phero__stack" role="list" aria-label="Stack">
+        {p.stack.map((s) => (
+          <li>
+            <Tag>{s}</Tag>
+          </li>
+        ))}
+      </ul>
+    )}
+  </PageIntro>
+  {p.metrics.length > 0 && (
+    <ul class="phero__metrics" role="list" aria-label="Results">
+      {p.metrics.map((m) => (
+        <li>
+          <Stat value={m.value} label={m.label} />
+        </li>
+      ))}
+    </ul>
+  )}
+</header>
+
+<style>
+  .phero {
+    margin-block-end: var(--space-12);
+  }
+  .phero :global(.phero__back) {
+    display: inline-block;
+    margin-block-start: var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+  }
+  .phero :global(.page-intro) {
+    padding-block-start: var(--space-6);
+  }
+  .phero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-10);
+  }
+  .phero__facts dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+  .phero__facts dd {
+    color: var(--color-text);
+  }
+  .phero__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .phero__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+    border-block: 1px solid var(--color-border);
+  }
+</style>

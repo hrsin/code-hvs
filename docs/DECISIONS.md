@@ -236,3 +236,15 @@ Values the brief does not pin, chosen here:
 **Why:** Phase 08 T1 (Brief §10): a shareable, keyboard-usable filter whose motion explains the change instead of a hard cut.
 **Alternatives considered:** CSS-only `:has()` filtering with radio inputs (no URL sync, and hard to announce); one page per category (more routes for five projects); hand-rolled FLIP (Flip already ships with gsap).
 **Consequences / porting notes:** additive; registered in `DEFAULT_BEHAVIORS`. A port keeps the `data-filter*` hooks and the `?c=` contract. The deep-link filter applies once JS runs, so all items show briefly before it does; we accept that.
+
+### ADR-027: Project write-ups: Sätteri plugins for owner TODOs and pre-rendered Mermaid (2026-12-04, phase-08)
+**Decision:**
+- Astro 7 renders Markdown with Sätteri, which has its own visitor plugin API (remark plugins would need `@astrojs/markdown-remark`). `astro.config.mjs` sets `markdown.processor: satteri({ mdastPlugins })` with two thin adapters in `src/ui/lib/markdownPlugins.ts`. The decisions live in framework-free `src/core/content/markdown/` (`todoOwner.ts`, `mermaid.ts`).
+- `@astrojs/markdown-satteri` (0.4.10, exactly the version Astro already installs) is now a direct dependency, because the config imports it. No new code is installed. The adapter unit test imports `satteri` (a dependency of that package) to run the real processor.
+- **`TODO(owner)`:** a paragraph that opens with the marker becomes a highlighted aside under `astro dev`. In build/preview, a run of consecutive markers becomes one "Details coming soon." note, and the questions are not in the HTML.
+- **Mermaid:** a ```mermaid fence (optional `title="…"`) is replaced at build time by a committed SVG, `src/content/diagrams/<hash>.svg`, in a `role="img"` figure with a caption and the source as a text equivalent. `npm run diagrams` renders missing SVGs with Mermaid CLI 12.2.0 through `npx` (pinned, not a package dependency) in Playwright's Chromium, themed from the tokens. Dev shows a flagged placeholder for an unrendered diagram; a build fails with the command to run.
+- Code blocks use Shiki's `css-variables` theme, mapped to tokens in `Prose.astro`.
+**Why:** Phase 08 T2. Diagrams must cost no runtime JS. Rendering during the Vercel build would need a headless browser there (`rehype-mermaid`/`mmdc` both drive Chromium), which is slow and brittle. A hash-keyed cache keeps builds browser-free and a stale diagram fails loudly.
+**Alternatives considered:** `@astrojs/markdown-remark` + `rehype-mermaid` (new dependencies plus a browser in CI); client-side Mermaid (~600 KB of JS); hand-drawn SVGs only (loses diagrams-as-text); hiding TODOs with CSS (would still ship the questions).
+**Consequences / porting notes:** a port re-wraps the same core helpers for its Markdown pipeline and keeps `src/content/diagrams/`. No project has a diagram yet: `npm run diagrams` has not been run end to end here (the sandbox refused the `npx` download), so the first real diagram should be checked when it is added.
+

@@ -1,0 +1,204 @@
+---
+/**
+ * Prose: typography for rendered Markdown (project write-ups): headings, lists, inline and
+ * block code (Shiki `css-variables` theme mapped to tokens), tables, figures and diagrams,
+ * blockquotes as callouts, and `TODO(owner)` notes (dev highlight / prod "details coming soon").
+ * Markdown output can't carry Astro scope ids, so the element rules are `:global` under `.prose`.
+ *
+ * Props
+ * - class?, style?
+ * Slot: default (the rendered Markdown, e.g. `<Content />`).
+ *
+ * Customization levels
+ * 1. Global: the --prose-* tokens below.
+ * 2. Variant: none.
+ * 3. Instance: `style="--prose-measure: 60ch"`, `class`.
+ */
+interface Props {
+  class?: string;
+  style?: string;
+}
+
+const { class: className, style } = Astro.props;
+---
+
+<div class:list={['prose', className]} style={style}>
+  <slot />
+</div>
+
+<style>
+  .prose {
+    --prose-measure: var(--size-prose);
+    --prose-flow: var(--space-5);
+    --prose-heading: var(--color-text);
+    --prose-body: var(--color-text-muted);
+    --prose-rule: var(--color-border);
+    --prose-code-bg: var(--color-surface-1);
+    /* Shiki's css-variables theme reads these. */
+    --astro-code-foreground: var(--color-text);
+    --astro-code-background: var(--color-surface-1);
+    --astro-code-token-keyword: var(--color-accent);
+    --astro-code-token-string: var(--color-amber);
+    --astro-code-token-string-expression: var(--color-amber);
+    --astro-code-token-constant: var(--color-primary);
+    --astro-code-token-function: var(--color-primary-hover);
+    --astro-code-token-parameter: var(--color-text);
+    --astro-code-token-comment: var(--color-text-muted); /* faint is < 4.5:1 on surface-1 */
+    --astro-code-token-punctuation: var(--color-text-muted);
+    --astro-code-token-link: var(--color-primary);
+
+    max-width: var(--prose-measure);
+    color: var(--prose-body);
+    font-size: var(--text-lg);
+    line-height: var(--leading-body);
+  }
+  .prose :global(> * + *) {
+    margin-block-start: var(--prose-flow);
+  }
+  .prose :global(h2) {
+    margin-block-start: var(--space-16);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--prose-rule);
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    color: var(--prose-heading);
+    scroll-margin-block-start: var(--space-24);
+  }
+  .prose :global(h2:first-child) {
+    margin-block-start: 0;
+  }
+  .prose :global(h3) {
+    margin-block-start: var(--space-10);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    color: var(--prose-heading);
+    scroll-margin-block-start: var(--space-24);
+  }
+  .prose :global(:is(h2, h3) + *) {
+    margin-block-start: var(--space-4);
+  }
+  .prose :global(strong) {
+    color: var(--color-text);
+    font-weight: var(--weight-semibold);
+  }
+  .prose :global(a) {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .prose :global(a:hover) {
+    color: var(--color-primary-hover);
+  }
+  .prose :global(:is(ul, ol)) {
+    padding-inline-start: var(--space-6);
+  }
+  .prose :global(ul) {
+    list-style: square;
+  }
+  .prose :global(ol) {
+    list-style: decimal;
+  }
+  .prose :global(li + li) {
+    margin-block-start: var(--space-2);
+  }
+  .prose :global(li::marker) {
+    color: var(--color-primary);
+  }
+  .prose :global(:not(pre) > code) {
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+    background: var(--prose-code-bg);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--color-text);
+  }
+  .prose :global(pre) {
+    overflow-x: auto;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--prose-rule);
+    border-radius: var(--radius-md);
+    background: var(--prose-code-bg);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+  .prose :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--text-base);
+  }
+  .prose :global(:is(th, td)) {
+    padding: var(--space-2) var(--space-4);
+    border-block-end: 1px solid var(--prose-rule);
+    text-align: start;
+  }
+  .prose :global(th) {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text);
+  }
+  .prose :global(blockquote) {
+    padding: var(--space-4) var(--space-5);
+    border-inline-start: 2px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+  .prose :global(figure) {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .prose :global(figcaption) {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .prose :global(:is(img, .diagram__svg svg)) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+  .prose :global(.diagram__svg) {
+    padding: var(--space-4);
+    border: 1px solid var(--prose-rule);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-1);
+    overflow-x: auto;
+  }
+  .prose :global(.diagram__source summary) {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .prose :global(.diagram__source pre) {
+    margin-block-start: var(--space-2);
+  }
+  /* Owner TODOs: production shows a quiet note; dev highlights the question. */
+  .prose :global(.todo-owner) {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+  }
+  .prose :global(.todo-owner[data-todo-owner='soon']::before) {
+    content: '// ';
+    color: var(--color-primary);
+  }
+  .prose :global(.todo-owner[data-todo-owner='dev']) {
+    padding: var(--space-3) var(--space-4);
+    border: 1px dashed var(--color-amber);
+    border-radius: var(--radius-sm);
+    color: var(--color-amber);
+    letter-spacing: var(--tracking-normal);
+  }
+</style>
