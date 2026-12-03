@@ -19,6 +19,13 @@ import type { ObjectHoverEvent, SceneHandle } from '@core/scene/types';
 import { navigate } from 'astro:transitions/client';
 import { sceneBootProgress } from './shell';
 
+declare global {
+  interface Window {
+    /** Dev builds only: the live scene handle, for console experiments. */
+    __hvsScene?: SceneHandle;
+  }
+}
+
 export type SceneState = 'idle' | 'loading' | 'ready' | 'fallback' | 'lost';
 
 let booted = false;
@@ -74,12 +81,18 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
   handle = api.createScene(canvas, {
     reducedMotion: prefersReducedMotion(),
     waypoint: routeToWaypoint(location.pathname),
-    flags: { gyro: flags.gyro },
+    flags: {
+      gyro: flags.gyro,
+      labTeaser: flags.labTeaser,
+      // Dev builds can always try other themes from the console: `__hvsScene.setTheme('desertDune')`.
+      sceneThemeSwitcher: flags.sceneThemeSwitcher || import.meta.env.DEV,
+    },
     setCursor: (state) =>
       document.dispatchEvent(
         new CustomEvent(CURSOR_TARGET_EVENT, { detail: { active: state === 'target' } }),
       ),
   });
+  if (import.meta.env.DEV) window.__hvsScene = handle;
   // `off` (chosen, or no WebGL2): the canvas is never attached.
   if (handle.getQuality() === 'off') {
     fallback(root, setState);

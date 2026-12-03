@@ -5,6 +5,8 @@
  * pulling the engine into the initial bundle.
  */
 
+import type { SceneTheme, ThemeId } from './themes/types';
+
 export type Vec3 = readonly [x: number, y: number, z: number];
 
 /** `off` = no canvas at all; the UI shows the static fallback image. */
@@ -30,29 +32,22 @@ export interface Waypoint {
   fov: number;
 }
 
-/** CSS-style hex colour (`#rrggbb`). Scene colours live in theme files only (Brief §4). */
-export type HexColor = `#${string}`;
+export type { HexColor, SceneTheme, ThemeId } from './themes/types';
+export { THEME_IDS } from './themes/types';
 
-/** Every colour, fog, light and post-processing value of a look. Switching themes is one call. */
-export interface SceneTheme {
-  id: string;
-  background: HexColor;
-  fog: { color: HexColor; density: number };
-  ambient: { color: HexColor; intensity: number };
-  key: { color: HexColor; intensity: number; position: Vec3 };
-  /** Named emissive colours props pick from (neon cyan, magenta, amber, …). */
-  palette: Record<'primary' | 'accent' | 'amber' | 'neutral', HexColor>;
-  exposure: number;
-  postfx: {
-    bloom: { strength: number; radius: number; threshold: number };
-    vignette: number;
-    grain: number;
-    chromaticAberration: number;
-  };
+/** Feature flags the engine reads. Missing = off. */
+export type SceneFlags = Partial<Record<'gyro' | 'sceneThemeSwitcher' | 'labTeaser', boolean>>;
+
+/** Options for `setTheme`. */
+export interface ThemeOptions {
+  /** Blend duration in ms. Default 1200. Reduced motion always switches instantly. */
+  duration?: number;
+  instant?: boolean;
 }
 
 export interface SceneOptions {
-  theme?: SceneTheme;
+  /** Default `neonMegacity`. Other themes need the `sceneThemeSwitcher` flag. */
+  theme?: SceneTheme | ThemeId;
   /** `auto` (default) detects a tier, honours `?quality=` / localStorage, then runs the FPS probe. */
   quality?: QualityTier | 'auto';
   /** When true: no drift or parallax, waypoint changes are instant cuts (the UI cross-fades). */
@@ -64,8 +59,7 @@ export interface SceneOptions {
    * from three (same origin, content-hashed, fetched only when a compressed asset needs them).
    */
   decoderPath?: string;
-  /** Feature flags the engine reads (e.g. `gyro`). Missing = off. */
-  flags?: Partial<Record<'gyro', boolean>>;
+  flags?: SceneFlags;
   /** Cursor hook so core never touches the cursor DOM: `target` over an interactive, else `null`. */
   setCursor?: (state: 'target' | null) => void;
 }
@@ -138,7 +132,11 @@ export interface SceneHandle {
   setWaypoint(name: WaypointName, opts?: WaypointOptions): Promise<void>;
   /** Place the camera along the spline through `path` (default: the landing order). 0–1. */
   scrubPath(progress: number, path?: readonly WaypointName[]): void;
-  setTheme(theme: SceneTheme): void;
+  /**
+   * Blend to another theme (by object or id, e.g. `setTheme('desertDune')`). Returns false when
+   * the theme is unknown or gated off by the `sceneThemeSwitcher` flag.
+   */
+  setTheme(theme: SceneTheme | ThemeId, opts?: ThemeOptions): boolean;
   setQuality(tier: QualityTier): void;
   getQuality(): QualityTier;
   on<K extends SceneEventName>(event: K, cb: (payload: SceneEvents[K]) => void): () => void;
