@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 07-landing-page
-- **Current task:** T3 Featured projects
+- **Current task:** none (T3 done; T4 next)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T3 Featured projects: replace the `#projects` stub in `src/pages/index.astro` with `src/ui/sections/FeaturedProjects.astro` (keep `data-scene-section="projects"`); add `scene.highlight(sceneProp)` to the API (types.ts, runtime, inertHandle) + SCENE.md + ADR.
-- **Last verify result:** PASS (2026-12-03, phase-07 T2)
-- **Last commit:** a095c2d
+- **Next step (precise):** T4 Experience timeline: replace the `experience` stub in `src/pages/index.astro` with `src/ui/sections/ExperienceTimeline.astro` (keep `data-scene-section="experience"`); `getTimeline` + `formatPeriod`; SVG line draw on scroll.
+- **Last verify result:** PASS (2026-12-03, phase-07 T3)
+- **Last commit:** a9a4ea4
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -31,7 +31,7 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [ ] T1 — Hero section (`src/ui/sections/Hero.astro`): SSR h1 (scramble-in after loader), title, §9 value prop, 3 `Stat`s from `getHeadlineStats()`, CTAs (primary+magnetic / hud+glitch), socials, scroll cue, gradient scrim; h1 visible without JS — DONE 49f299d
 - [ ] T2 — Scroll ↔ camera (`src/core/motion/scrollScene.ts`): ScrollTriggers → `scene.scrubPath(progress)` hero→contact, optional pins, `/` only, killed on navigation; reduced motion / `off` → IntersectionObserver cuts; reversible, no errors leaving mid-scroll — DONE a095c2d
-- [ ] T3 — Featured projects: pinned horizontal strip ≥ 1024px, vertical stack on mobile; single-link tilt cards with glitch-reveal, summary, 1–2 metrics, tags; "All projects →"; hover/focus → `scene.highlight(sceneProp)` (API + SCENE.md + ADR) — IN PROGRESS @ 2026-12-03 19:40
+- [ ] T3 — Featured projects: pinned horizontal strip ≥ 1024px, vertical stack on mobile; single-link tilt cards with glitch-reveal, summary, 1–2 metrics, tags; "All projects →"; hover/focus → `scene.highlight(sceneProp)` (API + SCENE.md + ADR) — DONE a9a4ea4
 - [ ] T4 — Experience timeline: 3 `TimelineItem`s (role, org, `formatPeriod` dates, `highlights[0]`), SVG line draws with scroll, nodes pulse; vertical mobile / horizontal desktop; `/experience#anchor` links; reduced motion shows full line — TODO
 - [ ] T5 — Skills: 4 group clusters (software, embedded, data-networking, ai-ml; web-design reached via "All skills →", owner 2026-12-03) of `Tag` chips; hover/focus/tap highlights related cards + props via `getProjectsForSkill`; "All skills →"; keyboard + touch — TODO
 - [ ] T6 — Contact CTA: large `HudFrame` "Open a channel" → `/contact`; copy-email (clipboard, announced toast, select-text fallback) — TODO
@@ -246,6 +246,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 18:50 | phase-07 | T2 | IN PROGRESS | owner said go | —
 2026-12-03 19:35 | phase-07 | T2 | DONE | scrollScene (hold zones + damped follower, IO cut mode), ScrollTrigger driver, start/kill per page, data-waypoint; section stubs; 329 unit, e2e 79/79 twice; loader short-visit now timed in-page (was flaky under load, no regression: ~930 ms before and after) | a095c2d
 2026-12-03 19:40 | phase-07 | T3 | IN PROGRESS | owner said go | —
+2026-12-03 20:30 | phase-07 | T3 | DONE | FeaturedProjects (pinned strip ≥64rem, stack below), scene.highlight + sceneHighlight/hscroll behaviors, glitch onReveal (ADR-021); headless check: draw calls +2..4 per lit prop; 340 unit, e2e 82/82 ×4 of 5 runs (one scene-mirror Tab-walk flake, not reproduced in 4 isolated repeats) | a9a4ea4
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
