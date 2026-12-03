@@ -4,10 +4,10 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 07-landing-page
-- **Current task:** — (phase 07 complete)
-- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Start phase 08: paste `prompts/08-detail-pages-contact.md` (detail pages + contact). `copyText` (ADR-023) is ready for /contact.
+- **Current phase:** 08-detail-pages-contact
+- **Current task:** T1 `/projects` index (awaiting go)
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** On "go": T1 `/projects` index in `src/pages/projects/index.astro` + a `ui/sections` grid; filter categories from `getPublicProjects()`; URL `?c=`; FLIP via `gsap/Flip` (bundled with gsap, no new dep).
 - **Last verify result:** PASS (2026-12-03, phase-07 T8; unit 350, e2e 100/100)
 - **Last commit:** 7219bc5
 
@@ -29,14 +29,27 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — Hero section (`src/ui/sections/Hero.astro`): SSR h1 (scramble-in after loader), title, §9 value prop, 3 `Stat`s from `getHeadlineStats()`, CTAs (primary+magnetic / hud+glitch), socials, scroll cue, gradient scrim; h1 visible without JS — DONE 49f299d
-- [ ] T2 — Scroll ↔ camera (`src/core/motion/scrollScene.ts`): ScrollTriggers → `scene.scrubPath(progress)` hero→contact, optional pins, `/` only, killed on navigation; reduced motion / `off` → IntersectionObserver cuts; reversible, no errors leaving mid-scroll — DONE a095c2d
-- [ ] T3 — Featured projects: pinned horizontal strip ≥ 1024px, vertical stack on mobile; single-link tilt cards with glitch-reveal, summary, 1–2 metrics, tags; "All projects →"; hover/focus → `scene.highlight(sceneProp)` (API + SCENE.md + ADR) — DONE a9a4ea4
-- [ ] T4 — Experience timeline: 3 `TimelineItem`s (role, org, `formatPeriod` dates, `highlights[0]`), SVG line draws with scroll, nodes pulse; vertical mobile / horizontal desktop; `/experience#anchor` links; reduced motion shows full line — DONE f0f019e
-- [ ] T5 — Skills: 4 group clusters (software, embedded, data-networking, ai-ml; web-design reached via "All skills →", owner 2026-12-03) of `Tag` chips; hover/focus/tap highlights related cards + props via `getProjectsForSkill`; "All skills →"; keyboard + touch — DONE 5c04f58
-- [ ] T6 — Contact CTA: large `HudFrame` "Open a channel" → `/contact`; copy-email (clipboard, announced toast, select-text fallback) — DONE 078f6f0
-- [ ] T7 — Section rhythm & polish: `01 / PROJECTS` eyebrow+title pattern, fluid spacing, reveals; per-section scrim measured for AA over the scene, method in MOTION.md — DONE 6775b74
-- [ ] T8 — Landing QA: 360/768/1280/1920/2560, scene on/off, reduced motion, slow 3G, Lighthouse on `/` (scores here); e2e scroll → "All projects" → `/projects` with `data-waypoint="projects"` on `<html>` — DONE 7219bc5
+- [ ] T1 — `/projects` index: ghost-Button filter bar (All + categories from data, `aria-pressed`), URL sync `?c=`, FLIP grid (GSAP Flip or `core/motion/flip.ts`), `getPublicProjects()` only; keyboard, deep link, empty state — TODO
+- [ ] T2 — `/projects/[slug]`: paths for public + unlisted (noindex); hero (title, role, period, stack chips, `Stat` metrics) → `Prose.astro` Markdown sections → links → prev/next; Mermaid at build time (ADR); `TODO(owner)` → "details coming soon" (prod) / highlighted (dev); `lab-sample` 404s — TODO
+- [ ] T3 — `/experience`: full timeline, every bullet, `#lead` `#daq` `#bms`, `#achievements` (trophy glow cards), `#education`; line draws on scroll; hash scroll with nav offset incl. after view transitions; `/experience#bms` deep links land — TODO
+- [ ] T4 — `/skills`: groups + "used in" links via selectors; optional constellation (SVG/2D canvas, toggle, no dep), legend, neighbour highlight; usable without it, keyboard-accessible or AT-hidden with the list as equivalent — TODO
+- [ ] T5 — Contact core (`src/core/contact/`): zod schema (name 2–80, email, subject enum, message 20–4000, honeypot empty, elapsedMs ≥ 3000); `provider.ts` + `resend.ts` + `console.ts`; `rateLimit.ts` sliding window per IP (ADR: in-memory vs KV); unit tests — TODO
+- [ ] T6 — `/api/contact` (`prerender = false`; parse, validate, rate-limit, send, typed JSON errors; no secrets in responses/logs; console fallback in dev, 503 + mailto in prod without key) + `/contact` page (FormFields, blur-then-change validation, loading → success/error, aria-live, prefilled mailto on failure, copy email, socials, resume, phone only if `showPhone`); e2e invalid / valid (console) / honeypot — TODO
+- [ ] T7 — SEO: `SEO` component (title template, description, canonical, OG/Twitter), build-time OG images per page + project (ADR), JSON-LD `Person` on `/` + `CreativeWork` per project (unit schema check), sitemap without lab — TODO
+- [ ] T8 — Detail-page QA: transitions between all detail pages (camera waypoints), back/forward, hash links, all widths, Lighthouse on `/projects/six-layer-ecu` + `/contact` (scores here), no console errors — TODO
+
+<details><summary>Phase 07 board (archived)</summary>
+
+- [x] T1 — Hero section (`src/ui/sections/Hero.astro`): SSR h1 (scramble-in after loader), title, §9 value prop, 3 `Stat`s from `getHeadlineStats()`, CTAs (primary+magnetic / hud+glitch), socials, scroll cue, gradient scrim; h1 visible without JS — DONE 49f299d
+- [x] T2 — Scroll ↔ camera (`src/core/motion/scrollScene.ts`): ScrollTriggers → `scene.scrubPath(progress)` hero→contact, optional pins, `/` only, killed on navigation; reduced motion / `off` → IntersectionObserver cuts; reversible, no errors leaving mid-scroll — DONE a095c2d
+- [x] T3 — Featured projects: pinned horizontal strip ≥ 1024px, vertical stack on mobile; single-link tilt cards with glitch-reveal, summary, 1–2 metrics, tags; "All projects →"; hover/focus → `scene.highlight(sceneProp)` (API + SCENE.md + ADR) — DONE a9a4ea4
+- [x] T4 — Experience timeline: 3 `TimelineItem`s (role, org, `formatPeriod` dates, `highlights[0]`), SVG line draws with scroll, nodes pulse; vertical mobile / horizontal desktop; `/experience#anchor` links; reduced motion shows full line — DONE f0f019e
+- [x] T5 — Skills: 4 group clusters (software, embedded, data-networking, ai-ml; web-design reached via "All skills →", owner 2026-12-03) of `Tag` chips; hover/focus/tap highlights related cards + props via `getProjectsForSkill`; "All skills →"; keyboard + touch — DONE 5c04f58
+- [x] T6 — Contact CTA: large `HudFrame` "Open a channel" → `/contact`; copy-email (clipboard, announced toast, select-text fallback) — DONE 078f6f0
+- [x] T7 — Section rhythm & polish: `01 / PROJECTS` eyebrow+title pattern, fluid spacing, reveals; per-section scrim measured for AA over the scene, method in MOTION.md — DONE 6775b74
+- [x] T8 — Landing QA: 360/768/1280/1920/2560, scene on/off, reduced motion, slow 3G, Lighthouse on `/` (scores here); e2e scroll → "All projects" → `/projects` with `data-waypoint="projects"` on `<html>` — DONE 7219bc5
+
+</details>
 
 <details><summary>Phase 06 board (archived)</summary>
 
@@ -255,6 +268,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 23:10 | phase-07 | T7 | DONE | Contrast measured over scene + poster (landing-contrast.spec); Section `scrim` prop tuned per section; hero portrait scrim; eyebrow/spacing/reveal pattern already consistent via Section; ADR-024 | 6775b74
 2026-12-03 23:59 | phase-07 | T8 | DONE | QA: 2560 in responsive.spec, journey e2e, slow-3G loader cap from navigation start, Inter fallback (CLS 0); Lighthouse mobile 91/100/100/100, desktop 97/100/100/100; ADR-025 | 7219bc5
 2026-12-03 23:59 | phase-07 | — | PHASE COMPLETE | Exit report filled; tagged phase-07-complete | —
+2026-12-04 00:10 | phase-08 | — | PREFLIGHT | Tree clean at 42ff8d6, phase-07-complete tagged, verify PASS (350 unit); board seeded; awaiting go + Resend answer | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
