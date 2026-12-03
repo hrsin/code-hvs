@@ -5,7 +5,9 @@
 import { Group } from 'three';
 import type { TierConfig } from '../quality';
 import type { SceneTheme } from '../types';
+import { createWorkstation } from '../props/workstation';
 import { createBillboards } from './billboards';
+import { createDeck } from './deck';
 import { createHorizon } from './horizon';
 import { createLightCones } from './lightCones';
 import { createLighting } from './lighting';
@@ -47,6 +49,8 @@ export function createWorld(base: Omit<WorldContext, 'root'>): World {
     createStreet(ctx, skyline.uniforms),
     createSignage(ctx, skyline.buildings),
     createBillboards(ctx),
+    createDeck(ctx, skyline.uniforms),
+    createWorkstation(ctx),
     createLightCones(ctx),
     createParticles(ctx),
   ];

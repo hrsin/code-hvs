@@ -38,7 +38,7 @@ export const SIGN_TEXTS = [
   { text: '零号', vertical: true, anim: 0, font: 'cjk' },
   { text: 'TELEMETRY · 190+ CH · 0x1A3 · ', vertical: false, anim: 1, font: 'mono' },
   { text: '回路', vertical: true, anim: 0, font: 'cjk' },
-  { text: 'BMS 400V', vertical: false, anim: 2, font: 'mono' },
+  { text: 'BMS · CELLS', vertical: false, anim: 2, font: 'mono' },
   { text: '駆動', vertical: true, anim: 0, font: 'cjk' },
   { text: '推進力 · 制御 · 計測 · ', vertical: false, anim: 1, font: 'cjk' },
   { text: 'LIDAR', vertical: false, anim: 0, font: 'display' },
