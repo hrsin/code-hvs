@@ -25,6 +25,7 @@ import type { Engine } from './engine';
 import type { TierConfig } from './quality';
 import { FinalFxShader } from './shaders/finalFx';
 import type { SceneTheme } from './types';
+import type { LensState } from './world/types';
 
 export const BLOOM_LAYER = 1;
 
@@ -35,6 +36,8 @@ export function markBloom(root: Object3D): void {
 
 export interface PostFx {
   apply(tier: TierConfig, theme: SceneTheme): void;
+  /** Singularity lensing for this frame (ignored unless the tier enables lensing). */
+  setLens(lens: LensState | null, aspect: number): void;
   /** Whether the composer is currently rendering (false on the low tier). */
   enabled(): boolean;
   dispose(): void;
@@ -126,7 +129,17 @@ export function createPostFx(engine: Engine): PostFx {
   });
 
   let on = false;
+  let lensing = false;
+  const lensU = finalPass.uniforms.uLens!.value as number[];
   const fx: PostFx = {
+    setLens(lens, aspect) {
+      lensU[3] = lensing && lens ? lens.strength : 0;
+      if (!lens) return;
+      lensU[0] = lens.x;
+      lensU[1] = lens.y;
+      lensU[2] = lens.radius;
+      finalPass.uniforms.uAspect!.value = aspect;
+    },
     apply(tier, theme) {
       const { bloom, vignette, grain, chromaticAberration } = theme.postfx;
       bloomPass.strength = bloom.strength;
@@ -137,6 +150,7 @@ export function createPostFx(engine: Engine): PostFx {
       finalPass.uniforms.uVignette!.value = vignette;
       finalPass.uniforms.uGrain!.value = grain;
       finalPass.uniforms.uAberration!.value = tier.chromaticAberration ? chromaticAberration : 0;
+      lensing = tier.lensing;
       on = tier.postfx;
       engine.setRenderer(on ? render : null);
     },

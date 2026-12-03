@@ -45,6 +45,20 @@ export interface ThemeOptions {
   instant?: boolean;
 }
 
+/** A featured project shown on a holographic billboard (plain data, built from content). */
+export interface SceneBillboard {
+  slug: string;
+  title: string;
+  /** One short metric line, e.g. "20x faster processing". */
+  metric?: string;
+  route: string;
+}
+
+/** Content the scene displays. Core cannot read the content layer, so the UI passes it in. */
+export interface SceneData {
+  billboards: readonly SceneBillboard[];
+}
+
 export interface SceneOptions {
   /** Default `neonMegacity`. Other themes need the `sceneThemeSwitcher` flag. */
   theme?: SceneTheme | ThemeId;
@@ -60,6 +74,8 @@ export interface SceneOptions {
    */
   decoderPath?: string;
   flags?: SceneFlags;
+  /** Billboard content (featured projects). Default: none. */
+  data?: SceneData;
   /** Cursor hook so core never touches the cursor DOM: `target` over an interactive, else `null`. */
   setCursor?: (state: 'target' | null) => void;
 }

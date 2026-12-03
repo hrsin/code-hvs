@@ -20,7 +20,6 @@ import {
   type DeviceSignals,
   type FpsProbe,
 } from './quality';
-import { createTestScene } from './testScene';
 import { createThemeTween, DEFAULT_THEME, resolveTheme } from './themes';
 import type {
   QualityTier,
@@ -31,6 +30,7 @@ import type {
   WaypointName,
 } from './types';
 import { getWaypoint, LANDING_PATH } from './waypoints';
+import { createWorld } from './world';
 
 /** Default theme blend; long enough to read as a mood change, short enough to not feel laggy. */
 const THEME_BLEND_MS = 1200;
@@ -88,7 +88,6 @@ export function mountScene(
     onError: (url, cause) =>
       events.emit('error', { code: 'asset', message: `Failed to load ${url}`, cause }),
   });
-  const content = createTestScene(engine.scene, theme, loader);
   const postfx: PostFx | null = deps.postfx === false ? null : createPostFx(engine);
   postfx?.apply(TIER_CONFIG[tier as Exclude<QualityTier, 'off'>], theme);
   const interaction = createInteraction({
@@ -98,16 +97,19 @@ export function mountScene(
     onClick: (info) => events.emit('objectClick', info),
     setCursor: options.setCursor,
   });
-  for (const b of content.boxes) {
-    interaction.register(b.mesh, {
-      id: b.id,
-      label: b.label,
-      route: b.route,
-      onHover: (on) => content.highlight(b.id, on),
-    });
-  }
   engine.renderer.toneMappingExposure = theme.exposure;
   const reducedMotion = options.reducedMotion ?? false;
+  const world = createWorld({
+    scene: engine.scene,
+    camera: engine.camera,
+    theme,
+    tier: initial,
+    loader,
+    interaction,
+    data: options.data ?? { billboards: [] },
+    flags: options.flags ?? {},
+    reducedMotion,
+  });
   const rig = createCameraRig(engine.camera, {
     start: getWaypoint(options.waypoint ?? 'hero'),
     reducedMotion,
@@ -121,7 +123,7 @@ export function mountScene(
 
   const applyTheme = (next: SceneTheme) => {
     theme = next;
-    content.applyTheme(next);
+    world.applyTheme(next);
     if (tier !== 'off') postfx?.apply(TIER_CONFIG[tier], next);
     engine.renderer.toneMappingExposure = next.exposure;
   };
@@ -133,6 +135,7 @@ export function mountScene(
     else {
       engine.resume('tier-off');
       engine.setMaxDpr(TIER_CONFIG[next].maxDpr);
+      world.setTier(TIER_CONFIG[next]);
       postfx?.apply(TIER_CONFIG[next], theme);
     }
     events.emit('tier', { tier, reason });
@@ -152,7 +155,8 @@ export function mountScene(
     if (blended) applyTheme(blended);
     rig.update(dt, elapsed);
     interaction.update();
-    content.update(dt, elapsed);
+    world.update(dt, elapsed);
+    if (postfx?.enabled()) postfx.setLens(world.lens(engine.camera.aspect), engine.camera.aspect);
   });
 
   let disposed = false;
@@ -223,6 +227,7 @@ export function mountScene(
       rig.dispose();
       interaction.dispose();
       postfx?.dispose();
+      world.dispose();
       loader.dispose();
       const left = engine.dispose();
       if (left.geometries || left.textures) devWarn('scene dispose left GPU resources', left);

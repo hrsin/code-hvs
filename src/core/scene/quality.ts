@@ -18,6 +18,8 @@ export interface TierConfig {
   shadows: boolean;
   /** Skyline windows stop flickering (no per-frame shader work). */
   staticSkyline: boolean;
+  /** Screen-space gravitational lensing around the singularity (final pass). */
+  lensing: boolean;
 }
 
 export const TIER_CONFIG: Readonly<Record<RenderTier, TierConfig>> = {
@@ -29,6 +31,7 @@ export const TIER_CONFIG: Readonly<Record<RenderTier, TierConfig>> = {
     particles: 1,
     shadows: true,
     staticSkyline: false,
+    lensing: true,
   },
   medium: {
     maxDpr: 1.5,
@@ -38,6 +41,7 @@ export const TIER_CONFIG: Readonly<Record<RenderTier, TierConfig>> = {
     particles: 0.5,
     shadows: false,
     staticSkyline: false,
+    lensing: false,
   },
   low: {
     maxDpr: 1,
@@ -47,6 +51,7 @@ export const TIER_CONFIG: Readonly<Record<RenderTier, TierConfig>> = {
     particles: 0.2,
     shadows: false,
     staticSkyline: true,
+    lensing: false,
   },
 };
 
