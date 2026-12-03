@@ -4,10 +4,17 @@
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import Hero from '@ui/sections/Hero.astro';
 import FeaturedProjects from '@ui/sections/FeaturedProjects.astro';
+import ExperienceTimeline from '@ui/sections/ExperienceTimeline.astro';
 import Section from '@ui/components/Section.astro';
 import Link from '@ui/components/Link.astro';
 import { loadContent } from '@ui/lib/content';
-import { getFeaturedProjects, getHeadlineStats, resolveSocials } from '@core/content/selectors';
+import {
+  formatPeriod,
+  getFeaturedProjects,
+  getHeadlineStats,
+  getTimeline,
+  resolveSocials,
+} from '@core/content/selectors';
 import { sceneObjectId } from '@core/scene/props/registry';
 
 const content = await loadContent();
@@ -18,16 +25,17 @@ const featured = getFeaturedProjects(content.projects, 5).map((p) => ({
   ...p,
   sceneId: sceneObjectId(p.sceneProp, p.slug),
 }));
+// Oldest first: the line reads as a progression toward the current role.
+const roles = getTimeline(content.experience, 'asc').map((r) => ({
+  anchor: r.anchor,
+  role: r.role,
+  org: r.org,
+  period: formatPeriod(r.period),
+  highlight: r.highlights[0] ?? '',
+}));
 
-// Placeholders until T4–T6 build each section; the waypoint order is the scroll path.
+// Placeholders until T5–T6 build each section; the waypoint order is the scroll path.
 const stubs = [
-  {
-    id: 'experience',
-    eyebrow: '02 / Experience',
-    title: 'Experience',
-    href: '/experience',
-    cta: 'Full experience →',
-  },
   { id: 'skills', eyebrow: '03 / Skills', title: 'Skills', href: '/skills', cta: 'All skills →' },
   {
     id: 'contact',
@@ -55,6 +63,12 @@ const stubs = [
     allHref="/projects"
     eyebrow="01 / Projects"
     title="Featured projects"
+  />
+  <ExperienceTimeline
+    roles={roles}
+    allHref="/experience"
+    eyebrow="02 / Experience"
+    title="Experience"
   />
   {stubs.map((s) => (
     <Section
