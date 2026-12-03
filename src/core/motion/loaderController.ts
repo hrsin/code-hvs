@@ -3,16 +3,19 @@
  * - progress comes from any ProgressSource (a fake `window.load` source now, the scene loader in
  *   phase 05) and is gated: it reports 1 only once loading is done AND the minimum time passed,
  *   or the maximum time passed, or the visitor pressed Skip;
- * - minimum 1.2s (400ms on a repeat visit this session), maximum 6s;
+ * - minimum 1.2s (400ms on a repeat visit this session), maximum 6s **from navigation start**:
+ *   on a slow connection the script itself can arrive after 6s, and the text under the loader has
+ *   long been painted, so a late start ends at once instead of covering it for another 6s (an
+ *   inline timer in BaseLayout hides the loader at 6s if this script has not run by then);
  * - `aria-busy` on main and a scroll lock while it runs; the loader is removed afterwards.
  */
 import type { Cleanup } from '../behaviors/types';
 import { lockScroll } from '../utils/scrollLock';
 import type { ProgressSource } from './handle';
 import { loaderSequence } from './loaderSequence';
-import { LOADER_DONE_EVENT } from './loaderSignal';
+import { LOADER_DONE_EVENT, LOADER_LATE_CLASS } from './loaderSignal';
 
-export { LOADER_DONE_EVENT };
+export { LOADER_DONE_EVENT, LOADER_LATE_CLASS };
 
 export const LOADER_SEEN_KEY = 'hvs:booted';
 export const LOADER_TIMING = { minMs: 1200, shortMinMs: 400, maxMs: 6000 } as const;
@@ -93,16 +96,29 @@ export interface RunLoaderOpts {
   source: ProgressSource;
   main?: HTMLElement | null;
   short?: boolean;
+  /** Time since navigation start (default `performance.now()`); the 6s cap counts from there. */
+  elapsedMs?: number;
 }
+
 
 export function runLoader({
   el,
   source,
   main,
   short = hasBootedThisSession(),
+  elapsedMs = performance.now(),
 }: RunLoaderOpts): LoaderRun {
-  const minMs = short ? LOADER_TIMING.shortMinMs : LOADER_TIMING.minMs;
-  const gate = gateProgress(source, { minMs, maxMs: LOADER_TIMING.maxMs });
+  const remaining = LOADER_TIMING.maxMs - elapsedMs;
+  if (remaining <= 0 || document.documentElement.classList.contains(LOADER_LATE_CLASS)) {
+    // Too late to be an intro: the content is already painted underneath. Get out of the way.
+    el.remove();
+    markBooted();
+    document.dispatchEvent(new CustomEvent(LOADER_DONE_EVENT));
+    return { finished: Promise.resolve(), skip: () => {} };
+  }
+  const baseMin = short ? LOADER_TIMING.shortMinMs : LOADER_TIMING.minMs;
+  const minMs = Math.min(baseMin, remaining);
+  const gate = gateProgress(source, { minMs, maxMs: remaining });
   main?.setAttribute('aria-busy', 'true');
   el.dataset.loaderState = short ? 'short' : 'full';
   const release = lockScroll();
@@ -113,7 +129,7 @@ export function runLoader({
 
   const motion = loaderSequence(el, gate.source, { short });
   // Belt and braces: if the motion never completes (tab hidden, GSAP stalled), force it.
-  const failsafe = setTimeout(() => motion.kill(), LOADER_TIMING.maxMs + 2000);
+  const failsafe = setTimeout(() => motion.kill(), remaining + 2000);
 
   let cleaned = false;
   const cleanup: Cleanup = () => {

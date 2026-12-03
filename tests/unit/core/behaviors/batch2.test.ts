@@ -7,7 +7,7 @@ import * as sound from '@core/behaviors/sound';
 import * as tilt from '@core/behaviors/tilt';
 import { el, pointer, setupBehaviorTest } from '../../helpers/behavior';
 import { stubIntersectionObserver } from '../../helpers/dom';
-import { LOADER_DONE_EVENT } from '@core/motion/loaderSignal';
+import { LOADER_DONE_EVENT, LOADER_LATE_CLASS } from '@core/motion/loaderSignal';
 
 let ctx: ReturnType<typeof setupBehaviorTest>;
 afterEach(() => ctx?.teardown());
@@ -119,6 +119,18 @@ describe('counter', () => {
     cleanup();
     expect(io.active()).toBe(0);
     expect(ctx.listeners.count()).toBe(0);
+  });
+
+  it('afterLoader leaves the value as is when the loader arrived late (slow network)', () => {
+    ctx = setupBehaviorTest();
+    stubIntersectionObserver();
+    const node = el('<span>20x</span>');
+    const loader = document.body.appendChild(document.createElement('div'));
+    loader.setAttribute('data-loader', '');
+    document.documentElement.classList.add(LOADER_LATE_CLASS);
+    counter.attach(node, { afterLoader: true })();
+    expect(node.innerHTML).toBe('20x');
+    document.documentElement.classList.remove(LOADER_LATE_CLASS);
   });
 
   it('leaves the value untouched under reduced motion or without a number', () => {

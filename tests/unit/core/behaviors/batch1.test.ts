@@ -7,7 +7,7 @@ import * as scramble from '@core/behaviors/scramble';
 import { durMs } from '@design/generated/tokens';
 import { el, pointer, setupBehaviorTest } from '../../helpers/behavior';
 import { stubIntersectionObserver } from '../../helpers/dom';
-import { LOADER_DONE_EVENT } from '@core/motion/loaderSignal';
+import { LOADER_DONE_EVENT, LOADER_LATE_CLASS } from '@core/motion/loaderSignal';
 
 let ctx: ReturnType<typeof setupBehaviorTest>;
 const addLoader = () => {
@@ -157,6 +157,20 @@ describe('scramble', () => {
     spy.mockRestore();
     cleanup();
     expect(ctx.listeners.count()).toBe(0);
+  });
+
+  it("'loader' trigger does not scramble when the loader arrived late (slow network)", () => {
+    ctx = setupBehaviorTest();
+    const node = el('<h1>Harsh</h1>');
+    const loader = addLoader();
+    document.documentElement.classList.add(LOADER_LATE_CLASS);
+    const cleanup = scramble.attach(node, { trigger: 'loader', duration: 300 });
+    loader.remove();
+    document.dispatchEvent(new CustomEvent(LOADER_DONE_EVENT));
+    vi.advanceTimersByTime(50);
+    expect(node.querySelector('[aria-hidden="true"]')!.textContent).toBe('Harsh');
+    cleanup();
+    document.documentElement.classList.remove(LOADER_LATE_CLASS);
   });
 
   it("'loader' trigger runs at once without a loader and cancels cleanly", async () => {

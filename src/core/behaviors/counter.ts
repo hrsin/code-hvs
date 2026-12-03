@@ -7,7 +7,7 @@
  * hero metric does not finish counting behind the loader).
  */
 import { durMs } from '@design/generated/tokens';
-import { whenLoaderDone } from '../motion/loaderSignal';
+import { introSkipped, whenLoaderDone } from '../motion/loaderSignal';
 import { prefersReducedMotion } from '../motion/reducedMotion';
 import { cancelFrame, requestFrame } from '../utils/raf';
 import { bool, num } from './opts';
@@ -58,6 +58,8 @@ export function attach(el: HTMLElement, opts: Partial<CounterOpts> = {}): Cleanu
   const text = el.textContent?.trim() ?? '';
   const parts = parseCount(text);
   if (!parts || el.children.length > 0 || prefersReducedMotion()) return noop;
+  // The value has been readable since before the (late) loader script arrived: don't recount it.
+  if (bool(opts.afterLoader, false) && introSkipped()) return noop;
   if (typeof IntersectionObserver === 'undefined') return noop;
   const from = num(opts.from, 0, -1e9, parts.value);
   const duration = num(opts.duration, durMs.cinematic * 2, 100, 10_000);

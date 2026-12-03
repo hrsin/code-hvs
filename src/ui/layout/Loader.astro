@@ -5,7 +5,8 @@
  * `@core/motion/loaderController` (min 1.2s / max 6s / short repeat visit / aria-busy), motion in
  * `@core/motion/loaderSequence`; `@ui/lib/shell` starts it on a full page load and strips it from
  * pages arriving by client-side navigation.
- * - No JS: never shown (`.js` gate). A CSS failsafe hides it if the script never runs.
+ * - No JS: never shown (`.js` gate). A CSS failsafe hides it if the script never runs, and an
+ *   inline timer hides it 6s after navigation start if the script has not started it by then.
  * - The page's real <h1> is in the HTML underneath, so LCP is never blocked by the loader.
  * Props: none.
  */
@@ -63,6 +64,11 @@ const lines = [
     place-items: center;
     /* Failsafe: if the loader script never runs, the page still becomes usable. */
     animation: loader-failsafe var(--dur-fast) linear 7s forwards;
+  }
+  /* 6s after navigation start and the loader script has still not started it (slow network):
+     hide it, the page underneath is ready to read (BaseLayout's inline timer sets the class). */
+  :global(.loader-late) .loader:not([data-loader-state]) {
+    display: none;
   }
   .loader__shutter {
     position: absolute;
