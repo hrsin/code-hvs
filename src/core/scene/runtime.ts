@@ -9,6 +9,7 @@ import { createCameraRig } from './cameraRig';
 import { readBrowserOverride, readSignals } from './deviceSignals';
 import { createEngine, type Engine, type EngineOptions } from './engine';
 import { createInertHandle } from './inertHandle';
+import { createHoverGlow } from './hoverGlow';
 import { createInteraction } from './interaction';
 import { createPostFx, type PostFx } from './postfx';
 import { createAssetLoader, type AssetLoader, type AssetLoaderOptions } from './loader';
@@ -96,9 +97,11 @@ export function mountScene(
     onHover: (e) => events.emit('objectHover', e),
     onClick: (info) => events.emit('objectClick', info),
     setCursor: options.setCursor,
+    onTarget: (object) => glow.setTarget(object),
   });
   engine.renderer.toneMappingExposure = theme.exposure;
   const reducedMotion = options.reducedMotion ?? false;
+  const glow = createHoverGlow(theme, reducedMotion);
   const world = createWorld({
     scene: engine.scene,
     camera: engine.camera,
@@ -124,6 +127,7 @@ export function mountScene(
   const applyTheme = (next: SceneTheme) => {
     theme = next;
     world.applyTheme(next);
+    glow.applyTheme(next);
     if (tier !== 'off') postfx?.apply(TIER_CONFIG[tier], next);
     engine.renderer.toneMappingExposure = next.exposure;
   };
@@ -156,6 +160,7 @@ export function mountScene(
     rig.update(dt, elapsed);
     interaction.update();
     world.update(dt, elapsed);
+    glow.update(dt);
     if (postfx?.enabled()) postfx.setLens(world.lens(engine.camera.aspect), engine.camera.aspect);
   });
 
@@ -226,6 +231,7 @@ export function mountScene(
       disposed = true;
       rig.dispose();
       interaction.dispose();
+      glow.dispose();
       postfx?.dispose();
       world.dispose();
       loader.dispose();

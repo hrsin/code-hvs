@@ -14,7 +14,9 @@ import flags from '@content/site/flags.json';
 import { CURSOR_TARGET_EVENT } from '@core/cursor/cursor';
 import { fadeCut, type MotionHandle } from '@core/motion/presets';
 import { prefersReducedMotion } from '@core/motion/reducedMotion';
+import { placeTooltip } from '@core/ui/placeTooltip';
 import { showToast } from '@core/ui/toast';
+import { tokens } from '@design/generated/tokens';
 import { routeToWaypoint } from '@core/scene/routes';
 import type { ObjectHoverEvent, SceneData, SceneHandle } from '@core/scene/types';
 import { navigate } from 'astro:transitions/client';
@@ -139,15 +141,32 @@ function readSceneData(root: HTMLElement): SceneData {
   return { billboards: [] };
 }
 
+const remPx = (value: string) =>
+  parseFloat(value) * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+
+/** HUD tooltip: label at the projected hit point, flipped and clamped inside the viewport. */
 function positionTooltip(el: HTMLElement | null, e: ObjectHoverEvent): void {
   if (!el) return;
   if (!e.object) {
     el.hidden = true;
     return;
   }
-  el.textContent = e.object.label;
-  el.style.translate = `${Math.round(e.x)}px ${Math.round(e.y)}px`;
-  el.hidden = false;
+  if (el.textContent !== e.object.label || el.hidden) {
+    el.textContent = e.object.label;
+    el.hidden = false;
+    const r = el.getBoundingClientRect(); // measured once per label, not per frame
+    el.dataset.w = String(r.width);
+    el.dataset.h = String(r.height);
+  }
+  const root = document.documentElement;
+  const { x, y } = placeTooltip(
+    e,
+    { w: Number(el.dataset.w), h: Number(el.dataset.h) },
+    { w: root.clientWidth, h: root.clientHeight },
+    remPx(tokens.space['3']),
+    remPx(tokens.space['2']),
+  );
+  el.style.translate = `${x}px ${y}px`;
 }
 
 /** Layers stack by DOM order: backdrop, then fallback image / canvas, then the note. */

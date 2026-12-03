@@ -5,8 +5,9 @@
  */
 import { test as base, expect, type Page } from '@playwright/test';
 
-export async function loaderGone(page: Page): Promise<void> {
-  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 8000 });
+/** Scene specs render software WebGL here (SwiftShader), so boot gets more headroom. */
+export async function loaderGone(page: Page, timeout = 8000): Promise<void> {
+  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout });
 }
 
 /**
@@ -28,7 +29,7 @@ export const test = base.extend<{ sceneQuality: 'off' | 'auto' }>({
     const goto = page.goto.bind(page);
     page.goto = async (...args: Parameters<Page['goto']>) => {
       const response = await goto(...args);
-      await loaderGone(page);
+      await loaderGone(page, sceneQuality === 'auto' ? 30_000 : 8000);
       return response;
     };
     await use(page);

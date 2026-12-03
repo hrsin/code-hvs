@@ -1,6 +1,8 @@
 import { expect, test } from './fixtures';
 
 test.use({ sceneQuality: 'auto' });
+// The full world renders in software WebGL in CI/headless (SwiftShader): give every test 3×.
+test.beforeEach(() => test.slow());
 
 /**
  * Engine proof on /lab/scene: the harness mounts and disposes the scene ten times on the same
@@ -11,10 +13,10 @@ test('mount/dispose ×10 renders each time and leaks nothing', async ({ page }) 
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/lab/scene');
   const log = page.locator('[data-harness-log]');
-  await expect(log).toContainText('ready tier=', { timeout: 15_000 });
+  await expect(log).toContainText('ready tier=', { timeout: 45_000 });
 
   await page.locator('[data-harness-action="cycle"]').click();
-  await expect(log).toContainText('cycle ×10 end', { timeout: 30_000 });
+  await expect(log).toContainText('cycle ×10 end', { timeout: 80_000 });
 
   const text = (await log.textContent()) ?? '';
   const rows = [...text.matchAll(/#\d+ live=(\d+)g\/(\d+)t\/(\d+)p calls=(\d+)/g)];
@@ -34,7 +36,7 @@ test('mount/dispose ×10 renders each time and leaks nothing', async ({ page }) 
 test('setWaypoint flies over --dur-cinematic', async ({ page }) => {
   await page.goto('/lab/scene');
   const log = page.locator('[data-harness-log]');
-  await expect(log).toContainText('ready tier=', { timeout: 15_000 });
+  await expect(log).toContainText('ready tier=', { timeout: 45_000 });
   await page.locator('[data-harness-waypoint="projects"]').click();
   await expect(log).toContainText('arrived projects in', { timeout: 5000 });
   const ms = Number(/arrived projects in (\d+)ms/.exec((await log.textContent()) ?? '')?.[1]);
@@ -48,7 +50,7 @@ test.describe('reduced motion', () => {
   test('setWaypoint is an instant cut', async ({ page }) => {
     await page.goto('/lab/scene');
     const log = page.locator('[data-harness-log]');
-    await expect(log).toContainText('ready tier=', { timeout: 15_000 });
+    await expect(log).toContainText('ready tier=', { timeout: 45_000 });
     await page.locator('[data-harness-waypoint="skills"]').click();
     await expect(log).toContainText('arrived skills in', { timeout: 5000 });
     const ms = Number(/arrived skills in (\d+)ms/.exec((await log.textContent()) ?? '')?.[1]);
@@ -56,30 +58,25 @@ test.describe('reduced motion', () => {
   });
 });
 
-test('progress tracks real asset loading (delayed texture) and reaches 1 before ready', async ({
+test('progress is monotonic and reaches 1 before ready; nothing third-party is fetched', async ({
   page,
 }) => {
+  // Phase 06 props are procedural (no asset downloads); progress now tracks world build and
+  // shader compilation. Held-asset progress is covered by the loader unit tests.
   const requests: string[] = [];
   page.on('request', (r) => requests.push(r.url()));
-  // Throttle the big asset: hold it for 1.5 s so the bar visibly waits on it.
-  await page.route('**/textures/test-panel.png', async (route) => {
-    await new Promise((r) => setTimeout(r, 1500));
-    await route.continue();
-  });
   await page.goto('/lab/scene');
   const log = page.locator('[data-harness-log]');
-  await expect(log).toContainText('ready tier=', { timeout: 15_000 });
+  await expect(log).toContainText('ready tier=', { timeout: 45_000 });
   // The log is newest-first; reverse it into event order.
   const lines = ((await log.textContent()) ?? '').split('\n').reverse();
   const progress = lines
     .map((l) => /^progress ([\d.]+)/.exec(l)?.[1])
     .filter(Boolean)
     .map(Number);
-  expect(progress.length).toBeGreaterThan(1);
+  expect(progress.length).toBeGreaterThan(0);
   expect(progress.at(-1)).toBe(1);
   expect([...progress].sort((a, b) => a - b)).toEqual(progress);
-  // Mid-way values exist (not just 0 → 1): the GLB lands while the texture is held.
-  expect(progress.some((v) => v > 0 && v < 0.85)).toBe(true);
   const readyAt = lines.findIndex((l) => l.startsWith('ready'));
   const fullAt = lines.findIndex((l) => l === 'progress 1.000');
   expect(fullAt).toBeLessThan(readyAt);
@@ -88,30 +85,30 @@ test('progress tracks real asset loading (delayed texture) and reaches 1 before 
   expect(requests.filter((u) => !u.startsWith(origin) && !u.startsWith('data:'))).toEqual([]);
 });
 
-test('test-scene boxes are hoverable and clickable; events are logged', async ({ page }) => {
+test('scene props are hoverable and clickable; events are logged', async ({ page }) => {
   await page.goto('/lab/scene');
   const log = page.locator('[data-harness-log]');
-  await expect(log).toContainText('ready tier=', { timeout: 15_000 });
+  await expect(log).toContainText('ready tier=', { timeout: 45_000 });
   const canvas = page.locator('[data-harness-canvas]');
   await canvas.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
   const box = (await canvas.boundingBox())!;
-  // Sweep across the lower half of the canvas until a box reports hover.
+  // Sweep across the lower half of the canvas until a registered prop reports hover.
   let hit: { x: number; y: number } | null = null;
   for (let fy = 0.45; fy <= 0.85 && !hit; fy += 0.05) {
     for (let fx = 0.05; fx <= 0.95; fx += 0.03) {
       const p = { x: box.x + box.width * fx, y: box.y + box.height * fy };
       await page.mouse.move(p.x, p.y);
       await page.waitForTimeout(40); // let a frame raycast
-      if (/hover box-/.test((await log.textContent()) ?? '')) {
+      if (/hover [a-z][\w-]* @/.test((await log.textContent()) ?? '')) {
         hit = p;
         break;
       }
     }
   }
-  expect(hit, 'no box hovered').not.toBeNull();
+  expect(hit, 'no prop hovered').not.toBeNull();
   await page.mouse.click(hit!.x, hit!.y);
-  await expect(log).toContainText(/click box-\w+ → \/\w+/);
+  await expect(log).toContainText(/click [a-z][\w-]* → /);
   await page.mouse.move(box.x + 4, box.y + 4); // empty sky
   await expect(log).toContainText('hover —');
 });
@@ -123,7 +120,7 @@ for (const tier of ['high', 'medium', 'low'] as const) {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(`/lab/scene?quality=${tier}`);
     const log = page.locator('[data-harness-log]');
-    await expect(log).toContainText(`ready tier=${tier}`, { timeout: 15_000 });
+    await expect(log).toContainText(`ready tier=${tier}`, { timeout: 45_000 });
     await page.waitForTimeout(2500);
     await page.locator('[data-harness-action="stats"]').click();
     await expect(log).toContainText('"fps"');

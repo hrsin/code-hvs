@@ -99,23 +99,46 @@ const sceneData = toSceneData((await loadContent()).projects);
   [data-scene-state='lost'] > .scene-canvas__note {
     display: block;
   }
+  /* HUD-styled (HudFrame's chamfer): a primary edge layer under a surface fill, both clipped;
+     the label text itself is never clipped. Placement is computed in scene.ts (clamped). */
   .scene-tooltip {
+    --tip-chamfer: var(--space-2);
     position: fixed;
     inset: 0 auto auto 0;
     z-index: var(--z-tooltip);
+    isolation: isolate;
     pointer-events: none;
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-3);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--color-text);
+    filter: drop-shadow(0 0 var(--space-2) var(--color-primary-soft));
+  }
+  .scene-tooltip::before,
+  .scene-tooltip::after {
+    content: '';
+    position: absolute;
+    clip-path: polygon(
+      var(--tip-chamfer) 0,
+      100% 0,
+      100% calc(100% - var(--tip-chamfer)),
+      calc(100% - var(--tip-chamfer)) 100%,
+      0 100%,
+      0 var(--tip-chamfer)
+    );
+  }
+  .scene-tooltip::before {
+    inset: 0;
+    z-index: -2;
+    background: var(--color-primary);
+  }
+  .scene-tooltip::after {
+    inset: 1px;
+    z-index: -1;
     background: var(--color-surface-2);
-    border: 1px solid var(--color-primary);
-    box-shadow: var(--glow-primary-tight);
-    /* The script sets `translate` to the hit point; this offsets the label above-right of it. */
-    transform: translate(var(--space-3), calc(-100% - var(--space-3)));
   }
   .scene-tooltip[hidden] {
     display: none;

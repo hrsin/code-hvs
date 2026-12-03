@@ -36,6 +36,8 @@ export interface CameraRigOptions {
   start: Waypoint;
   reducedMotion: boolean;
   input: LookInput;
+  /** Clock for flights (ms); injectable for tests. */
+  now?: () => number;
 }
 
 const UP = new Vector3(0, 1, 0);
@@ -51,6 +53,11 @@ export function createCameraRig(camera: PerspectiveCamera, opts: CameraRigOption
   const smooth: Look = { x: 0, y: 0 };
   let tween: gsap.core.Tween | null = null;
   let settle: (() => void) | null = null;
+  // Flights are paused tweens whose progress follows our own clock from the moment flyTo is
+  // called. GSAP's ticker runs with lagSmoothing(0) (Lenis); after a long main-thread task its
+  // global time is stale, so a free-running tween would start "in the past" and skip ahead.
+  const now = opts.now ?? (() => performance.now());
+  let flight = { start: 0, ms: 1 };
   let curves: { key: string; pos: CatmullRomCurve3; tgt: CatmullRomCurve3 } | null = null;
   const base = new Vector3();
   const target = new Vector3();
@@ -76,8 +83,10 @@ export function createCameraRig(camera: PerspectiveCamera, opts: CameraRigOption
       }
       return new Promise<void>((resolve) => {
         settle = resolve;
+        flight = { start: now(), ms: duration };
         tween = gsap.to(pose, {
           ...to,
+          paused: true,
           duration: duration / 1000,
           ease: o.ease ?? tokenEase('in-out'),
           overwrite: true,
@@ -128,6 +137,7 @@ export function createCameraRig(camera: PerspectiveCamera, opts: CameraRigOption
     },
 
     update(dt, elapsed) {
+      if (tween) tween.progress(Math.min(1, (now() - flight.start) / flight.ms));
       const goal = opts.input.target(elapsed);
       smooth.x = damp(smooth.x, goal.x, LOOK.damping, dt);
       smooth.y = damp(smooth.y, goal.y, LOOK.damping, dt);

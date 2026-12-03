@@ -2,6 +2,8 @@ import { createInteraction, isBlockedByDom } from '@core/scene/interaction';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const live: Array<{ dispose(): void }> = [];
+
 function setup() {
   const camera = new PerspectiveCamera(50, 1, 0.1, 100);
   camera.position.set(0, 0, 0);
@@ -20,9 +22,11 @@ function setup() {
   const onClick = vi.fn();
   const setCursor = vi.fn();
   const propHover = vi.fn();
-  const ix = createInteraction({ camera, canvas, onHover, onClick, setCursor });
+  const onTarget = vi.fn();
+  const ix = createInteraction({ camera, canvas, onHover, onClick, setCursor, onTarget });
+  live.push(ix);
   ix.register(prop, { id: 'box', label: 'Box', route: '/projects', onHover: propHover });
-  return { ix, onHover, onClick, setCursor, propHover, prop };
+  return { ix, onHover, onClick, setCursor, propHover, onTarget, prop };
 }
 
 const move = (x: number, y: number, target: EventTarget = document.body) =>
@@ -36,6 +40,8 @@ const move = (x: number, y: number, target: EventTarget = document.body) =>
   );
 
 afterEach(() => {
+  // Undisposed instances keep window listeners and would answer later tests' events.
+  live.splice(0).forEach((ix) => ix.dispose());
   vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
@@ -80,6 +86,34 @@ describe('interaction', () => {
     document.body.append(button);
     button.dispatchEvent(new MouseEvent('click', { clientX: 50, clientY: 50, bubbles: true }));
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('Enter activates the hovered object, but not from a focused control or with nothing hovered', () => {
+    const { ix, onClick } = setup();
+    const enter = (target: EventTarget = document.body) =>
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+      );
+    enter();
+    expect(onClick).not.toHaveBeenCalled(); // nothing hovered yet
+    move(50, 50);
+    ix.update();
+    const button = document.createElement('button');
+    document.body.append(button);
+    enter(button);
+    expect(onClick).not.toHaveBeenCalled();
+    enter();
+    expect(onClick).toHaveBeenCalledWith({ id: 'box', label: 'Box', route: '/projects' });
+  });
+
+  it('reports the hovered object for the rim glow, and clears it on leave', () => {
+    const { ix, onTarget, prop } = setup();
+    move(50, 50);
+    ix.update();
+    expect(onTarget).toHaveBeenLastCalledWith(prop);
+    move(2, 2);
+    ix.update();
+    expect(onTarget).toHaveBeenLastCalledWith(null);
   });
 
   it('hover is suppressed over blocking DOM', () => {
