@@ -61,3 +61,60 @@ plain.describe('hero without JavaScript', () => {
     }
   });
 });
+
+test.describe('featured projects', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('cards are single links to their pages, with up to two metrics', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.locator('#projects .featured__card');
+    await expect(cards).toHaveCount(5);
+    for (const card of await cards.all()) {
+      await expect(card.locator('a')).toHaveCount(1);
+      expect(await card.locator('.featured__metrics li').count()).toBeLessThanOrEqual(2);
+    }
+    await expect(cards.first().locator('a')).toHaveAttribute('href', '/projects/six-layer-ecu');
+    await expect(
+      page.locator('#projects').getByRole('link', { name: 'All projects →' }),
+    ).toHaveAttribute('href', '/projects');
+  });
+
+  test('keyboard focus scrolls the strip to the card and asks the scene to light its prop', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      (window as unknown as { __hl: string[] }).__hl = [];
+      document.addEventListener('hvs:scene-highlight', (e) =>
+        (window as unknown as { __hl: string[] }).__hl.push(
+          (e as CustomEvent<{ ids: string[] }>).detail.ids.join(','),
+        ),
+      );
+    });
+    await expect(page.locator('#projects')).toHaveAttribute('data-hscroll', 'on');
+    const last = page.locator('[data-project="orion-website"]');
+    await last.locator('a').focus();
+    await expect(last).toHaveAttribute('data-highlighted', '');
+    await expect(last).toBeInViewport({ ratio: 0.9 });
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __hl: string[] }).__hl.at(-1)))
+      .toBe('billboard-orion-website');
+    await page.keyboard.press('Shift+Tab');
+    const prev = page.locator('[data-project="verse-job-tracker"]');
+    await expect(prev).toHaveAttribute('data-highlighted', '');
+    await expect(last).not.toHaveAttribute('data-highlighted', '');
+  });
+});
+
+test.describe('featured projects on mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('stack, not a pinned strip', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#projects')).not.toHaveAttribute('data-hscroll', 'on');
+    const boxes = await page
+      .locator('#projects .featured__card')
+      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+    expect(new Set(boxes.map(Math.round)).size).toBe(1); // one column
+  });
+});

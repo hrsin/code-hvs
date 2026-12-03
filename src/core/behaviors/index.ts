@@ -2,12 +2,14 @@
 import * as counter from './counter';
 import * as cursorLabel from './cursorLabel';
 import * as glitch from './glitch';
+import * as hscroll from './hscroll';
 import * as magnetic from './magnetic';
 import * as modal from './modal';
 import * as parallax from './parallax';
 import { registerBehavior } from './registry';
 import * as reveal from './reveal';
 import * as ripple from './ripple';
+import * as sceneHighlight from './sceneHighlight';
 import * as scramble from './scramble';
 import * as scrollTo from './scrollTo';
 import * as sound from './sound';
@@ -31,6 +33,8 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   tooltip,
   modal,
   scrollTo,
+  sceneHighlight,
+  hscroll,
 ];
 
 export type BehaviorName =
@@ -47,7 +51,9 @@ export type BehaviorName =
   | 'soundToggle'
   | 'tooltip'
   | 'modal'
-  | 'scrollTo';
+  | 'scrollTo'
+  | 'sceneHighlight'
+  | 'hscroll';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));

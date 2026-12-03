@@ -19,8 +19,10 @@ async function layoutIssues(page: Page) {
     const header = document.getElementById('site-header')!.getBoundingClientRect();
     const h1 = document.querySelector('h1')!.getBoundingClientRect();
     if (h1.top < header.bottom) issues.push(`h1 under the nav (${h1.top} < ${header.bottom})`);
-    // Anything visible poking past the right edge (ignores fixed decorative layers).
+    // Anything visible poking past the right edge (ignores fixed decorative layers). A live
+    // horizontal strip (hscroll) overflows on purpose: its section clips it and scroll slides it.
     for (const el of document.querySelectorAll<HTMLElement>('main *, footer *, header *')) {
+      if (el.closest('[data-hscroll="on"] [data-hscroll-track]')) continue;
       const r = el.getBoundingClientRect();
       if (
         r.width &&

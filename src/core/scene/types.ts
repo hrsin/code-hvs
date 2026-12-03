@@ -159,6 +159,13 @@ export interface SceneHandle {
    * the theme is unknown or gated off by the `sceneThemeSwitcher` flag.
    */
   setTheme(theme: SceneTheme | ThemeId, opts?: ThemeOptions): boolean;
+  /**
+   * Light scene objects from the DOM (a hovered or focused project card, a skill chip): the
+   * objects' own hover effects and the rim glow, without tooltip or cursor. Ids are scene object
+   * ids (`sceneObjectId()` in props/registry.ts); unknown ids are ignored; null or [] clears.
+   * Replaces the previous highlight. ADR-021.
+   */
+  highlight(ids: string | readonly string[] | null): void;
   setQuality(tier: QualityTier): void;
   getQuality(): QualityTier;
   on<K extends SceneEventName>(event: K, cb: (payload: SceneEvents[K]) => void): () => void;

@@ -160,6 +160,30 @@ describe('mountScene', () => {
     await expect(a).resolves.toBeUndefined(); // superseded flights still resolve
   });
 
+  it('highlight lights a registered prop by id (rim shells) and clears; inert after dispose', async () => {
+    const { fake, handle } = mount();
+    await compiled();
+    let ms = 0;
+    const frame = () => {
+      ms += 50;
+      fake.loop()?.(ms);
+      const scene = vi.mocked(fake.renderer.render).mock.lastCall![0];
+      let shells = 0;
+      scene.traverse((o) => {
+        if (o.userData.hoverShell) shells++;
+      });
+      return shells;
+    };
+    expect(frame()).toBe(0);
+    handle.highlight(['pcb-tower', 'not-an-object']);
+    expect(frame()).toBeGreaterThan(0);
+    handle.highlight(null);
+    for (let i = 0; i < 10; i++) frame(); // fades out, then the shells go
+    expect(frame()).toBe(0);
+    handle.dispose();
+    expect(() => handle.highlight('pcb-tower')).not.toThrow();
+  });
+
   it('setTheme: gated by sceneThemeSwitcher, blends over frames, instant under reduced motion', async () => {
     const gated = mount().handle;
     expect(gated.setTheme('desertDune')).toBe(false);

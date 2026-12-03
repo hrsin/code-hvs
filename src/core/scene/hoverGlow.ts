@@ -24,7 +24,8 @@ export const MAX_SHELLS = 48;
 const FADE_PER_S = 8;
 
 export interface HoverGlow {
-  setTarget(object: Object3D | null): void;
+  /** One object, several (DOM highlights, shells share the MAX_SHELLS budget) or none. */
+  setTarget(target: Object3D | readonly Object3D[] | null): void;
   update(dt: number): void;
   applyTheme(theme: SceneTheme): void;
   readonly shellCount: number;
@@ -32,10 +33,10 @@ export interface HoverGlow {
 }
 
 /** The meshes of `root` that should get a shell (exported for tests). */
-export function glowMeshes(root: Object3D): Mesh[] {
+export function glowMeshes(root: Object3D, budget = MAX_SHELLS): Mesh[] {
   const out: Mesh[] = [];
   root.traverse((o) => {
-    if (out.length >= MAX_SHELLS) return;
+    if (out.length >= budget) return;
     if (!(o instanceof Mesh) || o instanceof InstancedMesh || o.userData.hoverShell) return;
     const m = o.material as Material | Material[];
     if (Array.isArray(m) || !m.visible) return;
@@ -85,15 +86,17 @@ export function createHoverGlow(theme: SceneTheme, reducedMotion = false): Hover
   uniforms.uWidth.value = 0.004;
 
   let shells: Mesh[] = [];
-  let target: Object3D | null = null;
+  let targets: readonly Object3D[] = [];
   let level = 0;
 
   const clear = () => {
     for (const s of shells) s.removeFromParent();
     shells = [];
   };
-  const build = (root: Object3D) => {
-    shells = glowMeshes(root).map((mesh) => {
+  const build = (roots: readonly Object3D[]) => {
+    const meshes: Mesh[] = [];
+    for (const root of roots) meshes.push(...glowMeshes(root, MAX_SHELLS - meshes.length));
+    shells = meshes.map((mesh) => {
       const shell = new Mesh(mesh.geometry, material);
       shell.userData.hoverShell = true;
       shell.raycast = () => {}; // never a hit target itself
@@ -111,25 +114,26 @@ export function createHoverGlow(theme: SceneTheme, reducedMotion = false): Hover
 
   return {
     applyTheme,
-    setTarget(object) {
-      if (object === target) return;
-      target = object;
+    setTarget(next) {
+      const list = next === null ? [] : Array.isArray(next) ? next : [next as Object3D];
+      if (list.length === targets.length && list.every((o, i) => o === targets[i])) return;
+      targets = [...list];
       // Leaving keeps the old shells until they have faded; a new target swaps them at once.
-      if (object) {
+      if (targets.length) {
         clear();
-        build(object);
+        build(targets);
         if (level > 0.5) level = 0.5;
       }
-      if (reducedMotion) level = object ? 1 : 0;
+      if (reducedMotion) level = targets.length ? 1 : 0;
     },
     update(dt) {
-      const goal = target ? 1 : 0;
+      const goal = targets.length ? 1 : 0;
       if (!reducedMotion) {
         const step = Math.min(Math.abs(goal - level), dt * FADE_PER_S);
         level += Math.sign(goal - level) * step;
       }
       uniforms.uStrength.value = level;
-      if (!target && level <= 0 && shells.length) clear();
+      if (!targets.length && level <= 0 && shells.length) clear();
     },
     /** Live shell count (tests, renderer stats). */
     get shellCount() {
@@ -137,7 +141,7 @@ export function createHoverGlow(theme: SceneTheme, reducedMotion = false): Hover
     },
     dispose() {
       clear();
-      target = null;
+      targets = [];
       material.dispose();
     },
   };

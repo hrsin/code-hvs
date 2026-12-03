@@ -8,11 +8,13 @@
  * - `objectClick` → Astro `navigate()`, `objectHover` → HUD tooltip + cursor target state;
  * - feeds the boot loader's scene progress; falls back to a still image when WebGL is
  *   missing, the tier is `off`, or the context is lost;
+ * - `hvs:scene-highlight` (sceneHighlight behavior on cards/chips) → `scene.highlight(ids)`;
  * - on `/`, scroll drives the camera (`landingScroll.ts`): scrubbed along the landing path, or cut
  *   per section under reduced motion. `<html data-waypoint>` always names the current waypoint.
  * A framework port rewrites only this file and SceneCanvas.astro.
  */
 import flags from '@content/site/flags.json';
+import { SCENE_HIGHLIGHT_EVENT, type SceneHighlightDetail } from '@core/behaviors/sceneHighlight';
 import { CURSOR_TARGET_EVENT } from '@core/cursor/cursor';
 import { fadeCut, type MotionHandle } from '@core/motion/presets';
 import { prefersReducedMotion } from '@core/motion/reducedMotion';
@@ -80,7 +82,12 @@ export function bootScene(root: HTMLElement): void {
   };
   // Start flying as the navigation starts, so the camera move overlaps the page transition.
   // Leaving `/` kills the scroll binding first, so no trigger outlives its page.
+  // Cards and chips ask for props to light up (sceneHighlight behavior → scene.highlight, ADR-021).
+  document.addEventListener(SCENE_HIGHLIGHT_EVENT, (e) => {
+    handle?.highlight((e as CustomEvent<SceneHighlightDetail>).detail.ids);
+  });
   document.addEventListener('astro:before-preparation', (e) => {
+    handle?.highlight(null);
     stopLandingScroll();
     go(e.to.pathname);
   });

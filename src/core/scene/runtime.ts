@@ -98,7 +98,7 @@ export function mountScene(
     onHover: (e) => events.emit('objectHover', e),
     onClick: (info) => events.emit('objectClick', info),
     setCursor: options.setCursor,
-    onTarget: (object) => glow.setTarget(object),
+    onTarget: (objects) => glow.setTarget(objects),
   });
   engine.renderer.toneMappingExposure = theme.exposure;
   const reducedMotion = options.reducedMotion ?? false;
@@ -224,6 +224,10 @@ export function mountScene(
       if (disposed) return;
       waypoint = { name: null, flight: Promise.resolve() };
       rig.scrubPath(progress, path.map(framed));
+    },
+    highlight(ids) {
+      if (disposed) return;
+      interaction.highlight(ids === null ? [] : typeof ids === 'string' ? [ids] : ids);
     },
     setTheme(next, opts) {
       if (disposed) return false;
