@@ -17,6 +17,7 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
+import { sceneObject } from '../props/registry';
 import { markBloom } from '../postfx';
 import type { SceneTheme } from '../types';
 import { NOISE, OUTPUT } from './glsl';
@@ -142,6 +143,11 @@ export function createSingularity(ctx: WorldContext): Singularity {
     group.scale.setScalar(t.singularity.scale);
   };
   applyTheme(ctx.theme);
+  // Only the horizon sphere is the hit target: the halo card is far wider than the object.
+  ctx.interaction.register(horizon, {
+    ...sceneObject('singularity', ctx.data, ctx.flags),
+    onHover: (on) => (exciteTarget = on ? 1 : 0),
+  });
 
   return {
     group,

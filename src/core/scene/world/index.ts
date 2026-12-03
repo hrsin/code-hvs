@@ -5,9 +5,13 @@
 import { Group } from 'three';
 import type { TierConfig } from '../quality';
 import type { SceneTheme } from '../types';
+import { createBatteryTower } from '../props/batteryTower';
+import { createCanStream } from '../props/canStream';
 import { createEv } from '../props/ev';
+import { createFlyers } from '../props/flyers';
 import { createLidar } from '../props/lidar';
 import { createPcbTower } from '../props/pcbTower';
+import { createTrophy } from '../props/trophy';
 import { createWorkstation } from '../props/workstation';
 import { createBillboards } from './billboards';
 import { createDeck } from './deck';
@@ -42,6 +46,7 @@ export function createWorld(base: Omit<WorldContext, 'root'>): World {
 
   const singularity = createSingularity(ctx);
   const skyline = createSkyline(ctx);
+  const workstation = createWorkstation(ctx);
   const parts: WorldPart[] = [
     createLighting(ctx),
     createSky(ctx),
@@ -53,10 +58,14 @@ export function createWorld(base: Omit<WorldContext, 'root'>): World {
     createSignage(ctx, skyline.buildings),
     createBillboards(ctx),
     createDeck(ctx, skyline.uniforms),
-    createWorkstation(ctx),
+    workstation,
+    createTrophy(ctx, workstation.group),
     createEv(ctx),
     createLidar(ctx, skyline.buildings.flat()),
     createPcbTower(ctx),
+    createBatteryTower(ctx),
+    createCanStream(ctx),
+    createFlyers(ctx),
     createLightCones(ctx),
     createParticles(ctx),
   ];
