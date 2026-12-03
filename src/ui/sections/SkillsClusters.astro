@@ -40,7 +40,14 @@ const opts = (s: SkillChip) => ({
 });
 ---
 
-<Section id="skills" eyebrow={eyebrow} title={title} class="skills" data-scene-section="skills">
+<Section
+  id="skills"
+  eyebrow={eyebrow}
+  title={title}
+  class="skills"
+  scrim={85}
+  data-scene-section="skills"
+>
   <Link slot="actions" href={allHref}>
     All skills →
   </Link>

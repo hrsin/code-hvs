@@ -30,7 +30,14 @@ interface Props {
 const { roles, allHref, eyebrow, title } = Astro.props;
 ---
 
-<Section id="experience" eyebrow={eyebrow} title={title} class="xp" data-scene-section="experience">
+<Section
+  id="experience"
+  eyebrow={eyebrow}
+  title={title}
+  class="xp"
+  scrim={80}
+  data-scene-section="experience"
+>
   <Link slot="actions" href={allHref}>
     Full experience →
   </Link>

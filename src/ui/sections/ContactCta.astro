@@ -31,6 +31,7 @@ const { email, location, contactHref, eyebrow, title } = Astro.props;
   eyebrow={eyebrow}
   title={title}
   class="cta"
+  scrim={60}
   data-scene-section="contact"
   width="prose"
 >
@@ -50,7 +51,9 @@ const { email, location, contactHref, eyebrow, title } = Astro.props;
   </HudFrame>
 
   <div class="cta__email">
-    <a class="cta__address" href={`mailto:${email}`} id="contact-email">{email}</a>
+    <a class="cta__address" href={`mailto:${email}`} id="contact-email">
+      {email}
+    </a>
     <Button
       variant="ghost"
       size="sm"

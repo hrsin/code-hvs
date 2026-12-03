@@ -9,6 +9,9 @@
  * - title?: string
  * - titleLevel?: 2 | 3    (default 2)
  * - width?: Container width ('default' | 'prose' | 'full')
+ * - scrim?: number        (0–100: a full-width band of --color-bg at this opacity behind the
+ *                          section, fading out across the top/bottom padding, so text over the 3D
+ *                          scene meets AA; tuned per section by measurement, docs/MOTION.md)
  * - class?, style?, behaviors?, behaviorOpts?, ...rest
  * Slots: default (content), `actions` (right of the title).
  *
@@ -28,6 +31,7 @@ interface Props extends BehaviorProps {
   title?: string;
   titleLevel?: 2 | 3;
   width?: 'default' | 'prose' | 'full';
+  scrim?: number;
   class?: string;
   style?: string;
   [attr: string]: unknown;
@@ -39,6 +43,8 @@ const {
   title,
   titleLevel = 2,
   width = 'default',
+  scrim,
+  style,
   behaviors,
   behaviorOpts,
   class: className,
@@ -53,6 +59,10 @@ const headingId = title
   id={id}
   class:list={['section', className]}
   aria-labelledby={headingId}
+  data-scrim={scrim === undefined ? undefined : ''}
+  style={[scrim === undefined ? '' : `--section-scrim: ${scrim}%`, style ?? '']
+    .filter(Boolean)
+    .join('; ') || undefined}
   {...behaviorAttrs(behaviors, behaviorOpts, ['reveal'])}
   {...rest}
 >
@@ -83,6 +93,28 @@ const headingId = title
     --section-pad: var(--space-section);
     --section-head-gap: var(--space-8);
     padding-block: var(--section-pad);
+  }
+  /* Scrim band: behind the content only (z -1 in its own stacking context), solid through the
+     content and fading out over the padding, so the scene still shows between sections. */
+  .section[data-scrim] {
+    position: relative;
+    isolation: isolate;
+  }
+  .section[data-scrim]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: color-mix(in oklab, var(--color-bg) var(--section-scrim), transparent);
+    /* Mask stops are alpha only (black = shown), not a colour. */
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 calc(var(--section-pad) * 0.75),
+      #000 calc(100% - var(--section-pad) * 0.75),
+      transparent
+    );
   }
   .section__head {
     display: flex;
