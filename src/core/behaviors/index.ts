@@ -1,6 +1,7 @@
 /** Public entry for the behavior system. Each module exports `name` + `attach` (a Behavior). */
 import * as counter from './counter';
 import * as cursorLabel from './cursorLabel';
+import * as drawLine from './drawLine';
 import * as glitch from './glitch';
 import * as hscroll from './hscroll';
 import * as magnetic from './magnetic';
@@ -35,6 +36,7 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   scrollTo,
   sceneHighlight,
   hscroll,
+  drawLine,
 ];
 
 export type BehaviorName =
@@ -53,7 +55,8 @@ export type BehaviorName =
   | 'modal'
   | 'scrollTo'
   | 'sceneHighlight'
-  | 'hscroll';
+  | 'hscroll'
+  | 'drawLine';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));

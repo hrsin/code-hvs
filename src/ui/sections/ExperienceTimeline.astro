@@ -1,0 +1,165 @@
+---
+/**
+ * ExperienceTimeline: landing section 02 (Brief §9.3), the scene's `experience` waypoint.
+ * The three roles in date order, each with role, org, dates (`formatPeriod`) and its first key
+ * result, linking to `/experience#<anchor>`. Vertical on narrow screens, a horizontal row from
+ * 64rem. One SVG line per layout draws as the section scrolls by (`drawLine`); each node pulses
+ * once when the line reaches it. No JS or reduced motion: the line is simply complete.
+ *
+ * Props
+ * - roles: { anchor, role, org, period: string, highlight }[]   (oldest first)
+ * - allHref, eyebrow, title: string
+ */
+import Link from '@ui/components/Link.astro';
+import Section from '@ui/components/Section.astro';
+import TimelineItem from '@ui/components/TimelineItem.astro';
+
+interface Props {
+  roles: readonly {
+    anchor: string;
+    role: string;
+    org: string;
+    period: string;
+    highlight: string;
+  }[];
+  allHref: string;
+  eyebrow: string;
+  title: string;
+}
+
+const { roles, allHref, eyebrow, title } = Astro.props;
+---
+
+<Section id="experience" eyebrow={eyebrow} title={title} class="xp" data-scene-section="experience">
+  <Link slot="actions" href={allHref}>
+    Full experience →
+  </Link>
+  <div
+    class="xp__timeline"
+    data-behavior="drawLine"
+    data-behavior-opts={JSON.stringify({ drawLine: { nodes: '.tl__node' } })}
+  >
+    <svg
+      class="xp__line xp__line--v"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+      viewBox="0 0 2 100"
+    >
+      <line x1="1" y1="0" x2="1" y2="100" pathLength="1" data-draw-line></line>
+    </svg>
+    <svg
+      class="xp__line xp__line--h"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+      viewBox="0 0 100 2"
+    >
+      <line x1="0" y1="1" x2="100" y2="1" pathLength="1" data-draw-line></line>
+    </svg>
+    <ol class="xp__list" role="list">
+      {roles.map((r) => (
+        <TimelineItem
+          period={r.period}
+          title={r.role}
+          org={r.org}
+          class="xp__item"
+          style="--tl-rail: transparent"
+        >
+          <p class="xp__result">{r.highlight}</p>
+          {/* The name starts with the visible word (WCAG 2.5.3) and says which role. */}
+          <Link href={`${allHref}#${r.anchor}`} class="xp__more" aria-label={`Details: ${r.role}`}>
+            Details →
+          </Link>
+        </TimelineItem>
+      ))}
+    </ol>
+  </div>
+</Section>
+
+<style>
+  .xp__timeline {
+    --xp-node: var(--space-4);
+    position: relative;
+  }
+  .xp__list {
+    position: relative;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The drawn line. Without JS `--draw` is unset, so the line is complete. */
+  .xp__line {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .xp__line line {
+    stroke: var(--color-primary);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--draw, 1));
+    filter: drop-shadow(var(--glow-primary-tight));
+  }
+  /* Vertical: through the node centres, from the first node to the end of the list. */
+  .xp__line--v {
+    inset-block: calc(var(--space-1) + var(--xp-node) / 2) var(--space-8);
+    inset-inline-start: calc(var(--xp-node) / 2 - 1px);
+    width: 2px;
+    height: auto;
+  }
+  .xp__line--h {
+    display: none;
+  }
+
+  /* Nodes: a one-shot pulse when the line reaches them (data-reached, set by drawLine). */
+  .xp :global(.tl__node) {
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+  .xp :global(.tl__node[data-reached]) {
+    background: var(--color-primary);
+    box-shadow: var(--glow-primary);
+    animation: xp-pulse var(--dur-slow) var(--ease-out);
+  }
+  @keyframes xp-pulse {
+    from {
+      scale: 1.6;
+    }
+  }
+
+  .xp__result {
+    color: var(--color-text);
+  }
+  .xp :global(.xp__more) {
+    display: inline-block;
+    margin-block-start: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 64rem) {
+    .xp__list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-8);
+    }
+    /* Node row on top, text below; the line runs along the node row. */
+    .xp :global(.xp__item) {
+      padding-inline-start: 0;
+      padding-block: calc(var(--xp-node) + var(--space-5)) 0;
+    }
+    .xp :global(.xp__item .tl__node) {
+      inset-block-start: 0;
+    }
+    .xp__line--v {
+      display: none;
+    }
+    .xp__line--h {
+      display: block;
+      inset-inline: calc(var(--xp-node) / 2) 0;
+      inset-block-start: calc(var(--xp-node) / 2 - 1px);
+      height: 2px;
+      width: auto;
+    }
+  }
+</style>

@@ -118,3 +118,54 @@ test.describe('featured projects on mobile', () => {
     expect(new Set(boxes.map(Math.round)).size).toBe(1); // one column
   });
 });
+
+test.describe('experience timeline', () => {
+  const ROLES = [
+    ['Sept 2023 – Apr 2024', 'Senior BMS Firmware Engineer', 'bms'],
+    ['Apr 2024 – Jan 2025', 'Senior Data Acquisition Engineer', 'daq'],
+    ['Mar 2025 – Sept 2026', 'Lead, Embedded Systems & Driverless Team', 'lead'],
+  ] as const;
+
+  test('three roles in date order, formatted dates, links to their anchors', async ({ page }) => {
+    await page.goto('/');
+    const items = page.locator('#experience .tl');
+    await expect(items).toHaveCount(3);
+    for (const [i, [period, role, anchor]] of ROLES.entries()) {
+      const item = items.nth(i);
+      await expect(item.locator('.tl__period')).toHaveText(period);
+      await expect(item.getByRole('heading')).toHaveText(role);
+      await expect(item.getByRole('link', { name: `Details: ${role}` })).toHaveAttribute(
+        'href',
+        `/experience#${anchor}`,
+      );
+    }
+    await expect(
+      page.locator('#experience').getByRole('link', { name: 'Full experience →' }),
+    ).toHaveAttribute('href', '/experience');
+  });
+
+  test('the line draws with scroll and every node is reached at the end', async ({ page }) => {
+    await page.goto('/');
+    const tl = page.locator('.xp__timeline');
+    await expect(tl).toHaveCSS('--draw', '0.0000');
+    await page.locator('#experience .tl').last().scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, innerHeight));
+    await expect
+      .poll(() => tl.evaluate((e) => getComputedStyle(e).getPropertyValue('--draw')))
+      .toBe('1.0000');
+    await expect(page.locator('#experience .tl__node[data-reached]')).toHaveCount(3);
+  });
+});
+
+test.describe('experience timeline, reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('shows the full line without scrolling', async ({ page }) => {
+    await page.goto('/');
+    const offset = await page
+      .locator('.xp__line line')
+      .first()
+      .evaluate((l) => getComputedStyle(l).strokeDashoffset);
+    expect(parseFloat(offset)).toBe(0);
+  });
+});
