@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 07-landing-page
-- **Current task:** T1 Hero section
+- **Current task:** none (T1 done; T2 next)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T1 Hero section (`src/ui/sections/Hero.astro`).
-- **Last verify result:** PASS (2026-12-03, phase-07 preflight)
-- **Last commit:** 5f216bf
+- **Next step (precise):** T2 Scroll ↔ camera: `src/core/motion/scrollScene.ts` (ScrollTrigger → `scene.scrubPath`; IO cuts under reduced motion / `off`); hero cue already targets `#projects`.
+- **Last verify result:** PASS (2026-12-03, phase-07 T1)
+- **Last commit:** 49f299d
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -29,7 +29,7 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — Hero section (`src/ui/sections/Hero.astro`): SSR h1 (scramble-in after loader), title, §9 value prop, 3 `Stat`s from `getHeadlineStats()`, CTAs (primary+magnetic / hud+glitch), socials, scroll cue, gradient scrim; h1 visible without JS — IN PROGRESS @ 2026-12-03 18:25
+- [ ] T1 — Hero section (`src/ui/sections/Hero.astro`): SSR h1 (scramble-in after loader), title, §9 value prop, 3 `Stat`s from `getHeadlineStats()`, CTAs (primary+magnetic / hud+glitch), socials, scroll cue, gradient scrim; h1 visible without JS — DONE 49f299d
 - [ ] T2 — Scroll ↔ camera (`src/core/motion/scrollScene.ts`): ScrollTriggers → `scene.scrubPath(progress)` hero→contact, optional pins, `/` only, killed on navigation; reduced motion / `off` → IntersectionObserver cuts; reversible, no errors leaving mid-scroll — TODO
 - [ ] T3 — Featured projects: pinned horizontal strip ≥ 1024px, vertical stack on mobile; single-link tilt cards with glitch-reveal, summary, 1–2 metrics, tags; "All projects →"; hover/focus → `scene.highlight(sceneProp)` (API + SCENE.md + ADR) — TODO
 - [ ] T4 — Experience timeline: 3 `TimelineItem`s (role, org, `formatPeriod` dates, `highlights[0]`), SVG line draws with scroll, nodes pulse; vertical mobile / horizontal desktop; `/experience#anchor` links; reduced motion shows full line — TODO
@@ -242,6 +242,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 14:55 | phase-06 | EXIT | PHASE 06 COMPLETE | harness ready guard fix (c269a67); e2e 72/72 twice; exit report filled; tagged phase-06-complete | c269a67
 2026-12-03 18:15 | phase-07 | — | PREFLIGHT | tag phase-06-complete present; tree clean; verify PASS; board seeded | —
 2026-12-03 18:25 | phase-07 | T1 | IN PROGRESS | owner said go | —
+2026-12-03 18:40 | phase-07 | T1 | DONE | hero; scramble/counter wait for loader (ADR-020); 360px name overflow + scoped-class fixes; footer.spec scrolls up for nav; 316 unit, e2e 75/75 | 49f299d
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
