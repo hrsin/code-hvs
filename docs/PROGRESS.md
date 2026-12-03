@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 06-3d-scene-content
-- **Current task:** T5
+- **Current task:** T6
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T5: world/deck.ts (railings, light strips, home tower) + props/workstation.ts (white desk, monitors with live canvas UIs)
-- **Last verify result:** PASS (2026-12-03, phase-06 T4)
-- **Last commit:** 62fa63a
+- **Next step (precise):** T6: props/ev.ts, props/lidar.ts, props/pcbTower.ts; register via registry.ts
+- **Last verify result:** PASS (2026-12-03, phase-06 T5)
+- **Last commit:** e9696bd
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -33,8 +33,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T2 — Sky dome (amber band + stars), singularity (sphere + animated accretion ring + high-tier lensing), exp fog, dust/rain points by tier, additive light cones; low ≥ 45fps estimate, `renderer.info` logged — DONE c6f1ae7
 - [x] T3 — Procedural skyline: 3–4 instanced depth layers, emissive window shader (seed/lit ratio/flicker), gothic spires (lathe/extrude), near-building neon trim; skyline ≲ 60 draw calls, logged in commit — DONE 89e1abe
 - [x] T4 — Signage (`CanvasTexture`, original text, scrolling/flicker) + 3–5 holographic billboards of featured projects (title + metric, passed as data), scanline/glitch shaders; brand grep clean — DONE 62fa63a
-- [ ] T5 — Command deck (railings brass/iron, floor light strips) + white sculpted workstation (main + side monitor, keyboard tray, chair), live monitor UIs ≤ 10fps; interactive `workstation` → `/skills` — IN PROGRESS @ 11:46
-- [ ] T6 — Props 1: EV on hover-pad → `/experience`; LiDAR + point-cloud sweep → `/projects/driverless-perception`; PCB tower → `/projects/six-layer-ecu`; hover effects — TODO
+- [x] T5 — Command deck (railings brass/iron, floor light strips) + white sculpted workstation (main + side monitor, keyboard tray, chair), live monitor UIs ≤ 10fps; interactive `workstation` → `/skills` — DONE e9696bd
+- [ ] T6 — Props 1: EV on hover-pad → `/experience`; LiDAR + point-cloud sweep → `/projects/driverless-perception`; PCB tower → `/projects/six-layer-ecu`; hover effects — IN PROGRESS @ 11:50
 - [ ] T7 — Props 2: CAN-frame streams → `/projects/lap-analysis-toolchain`; battery-cell tower → `/experience#bms`; trophy hologram → `/experience#achievements`; singularity → `/lab` or toast; ambient flying vehicles — TODO
 - [ ] T8 — Hover UX (rim glow, HUD tooltip clamped, cursor target, click + Enter) + `SceneA11yMirror.astro` from `props/registry.ts`; Tab reaches every prop link — TODO
 - [ ] T9 — Waypoint choreography (all 7, text-safe framing desktop + mobile); detail-page dim overlay ~70% + blur on medium/high; screenshots at 1440 + 390 — TODO
@@ -212,6 +212,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 11:39 | phase-06 | T4 | IN PROGRESS | started | —
 2026-12-03 11:46 | phase-06 | T4 | DONE | signage atlas (1 draw) + 4 billboards from content; brand grep clean | 62fa63a
 2026-12-03 11:46 | phase-06 | T5 | IN PROGRESS | started | —
+2026-12-03 11:50 | phase-06 | T5 | DONE | deck + white workstation, live UIs <=10fps; registry.ts; 108 calls high (merge in T10) | e9696bd
+2026-12-03 11:50 | phase-06 | T6 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
