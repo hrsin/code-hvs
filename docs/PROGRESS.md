@@ -4,12 +4,12 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 06-3d-scene-content (complete); next 07-landing-page
-- **Current task:** none
-- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Next: prompts/07-landing-page.md (start with its preflight).
-- **Last verify result:** PASS (2026-12-03, phase-06 T11)
-- **Last commit:** c269a67
+- **Current phase:** 07-landing-page
+- **Current task:** none (preflight done, waiting for "go")
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** T1 Hero section (`src/ui/sections/Hero.astro`).
+- **Last verify result:** PASS (2026-12-03, phase-07 preflight)
+- **Last commit:** 5f216bf
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -19,7 +19,7 @@
 | 03 | Content layer (resume → structured data) | ✅ | phase-03-complete |
 | 04 | App shell, loader, page transitions | ✅ | phase-04-complete |
 | 05 | 3D engine foundation | ✅ | phase-05-complete |
-| 06 | 3D scene content & interactivity | ⬜ | |
+| 06 | 3D scene content & interactivity | ✅ | phase-06-complete |
 | 07 | Landing page sections | ⬜ | |
 | 08 | Detail pages & contact | ⬜ | |
 | 09 | Lab (private), feature flags, AI/RAG future slots | ⬜ | |
@@ -29,6 +29,17 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — Hero section (`src/ui/sections/Hero.astro`): SSR h1 (scramble-in after loader), title, §9 value prop, 3 `Stat`s from `getHeadlineStats()`, CTAs (primary+magnetic / hud+glitch), socials, scroll cue, gradient scrim; h1 visible without JS — TODO
+- [ ] T2 — Scroll ↔ camera (`src/core/motion/scrollScene.ts`): ScrollTriggers → `scene.scrubPath(progress)` hero→contact, optional pins, `/` only, killed on navigation; reduced motion / `off` → IntersectionObserver cuts; reversible, no errors leaving mid-scroll — TODO
+- [ ] T3 — Featured projects: pinned horizontal strip ≥ 1024px, vertical stack on mobile; single-link tilt cards with glitch-reveal, summary, 1–2 metrics, tags; "All projects →"; hover/focus → `scene.highlight(sceneProp)` (API + SCENE.md + ADR) — TODO
+- [ ] T4 — Experience timeline: 3 `TimelineItem`s (role, org, `formatPeriod` dates, `highlights[0]`), SVG line draws with scroll, nodes pulse; vertical mobile / horizontal desktop; `/experience#anchor` links; reduced motion shows full line — TODO
+- [ ] T5 — Skills: group clusters of `Tag` chips; hover/focus/tap highlights related cards + props via `getProjectsForSkill`; "All skills →"; keyboard + touch — TODO
+- [ ] T6 — Contact CTA: large `HudFrame` "Open a channel" → `/contact`; copy-email (clipboard, announced toast, select-text fallback) — TODO
+- [ ] T7 — Section rhythm & polish: `01 / PROJECTS` eyebrow+title pattern, fluid spacing, reveals; per-section scrim measured for AA over the scene, method in MOTION.md — TODO
+- [ ] T8 — Landing QA: 360/768/1280/1920/2560, scene on/off, reduced motion, slow 3G, Lighthouse on `/` (scores here); e2e scroll → "All projects" → `/projects` with `data-waypoint="projects"` on `<html>` — TODO
+
+<details><summary>Phase 06 board (archived)</summary>
+
 - [x] T1 — Theme system: `themes/types.ts`, `neonMegacity.ts`, `desertDune.ts` stub (flag `sceneThemeSwitcher`); `setTheme()` tweens; console swap visibly changes mood — DONE d2870b2
 - [x] T2 — Sky dome (amber band + stars), singularity (sphere + animated accretion ring + high-tier lensing), exp fog, dust/rain points by tier, additive light cones; low ≥ 45fps estimate, `renderer.info` logged — DONE c6f1ae7
 - [x] T3 — Procedural skyline: 3–4 instanced depth layers, emissive window shader (seed/lit ratio/flicker), gothic spires (lathe/extrude), near-building neon trim; skyline ≲ 60 draw calls, logged in commit — DONE 89e1abe
@@ -40,6 +51,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T9 — Waypoint choreography (all 7, text-safe framing desktop + mobile); detail-page dim overlay ~70% + blur on medium/high; screenshots at 1440 + 390 — DONE 3458d56
 - [x] T10 — Performance pass: instancing/shared materials/POT textures, `scripts/optimize-assets.ts` + ADR, §15 budgets, frozen matrices; real `scene-fallback.avif` + capture script; per-tier fps/draw-call table — DONE 9c91ee8
 - [x] T11 — Scene QA (edge look, rapid nav mid-flyTo, tab hide, resize, context loss, reduced motion, `?quality=`); SCENE.md "add a prop in 5 steps" + "add a theme"; no console errors, no memory growth over 20 navigations — DONE 667fc37
+
+</details>
 
 <details><summary>Phase 05 board (archived)</summary>
 
@@ -227,6 +240,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 14:03 | phase-06 | T11 | IN PROGRESS | started | —
 2026-12-03 14:26 | phase-06 | T11 | DONE | scene-qa.spec (edges, rapid nav mid-flight, hide/show, resize, reduced motion, ?quality=), memory flat over 20 navs (58/24/78), SCENE.md prop/theme guides; no defects found | 667fc37
 2026-12-03 14:55 | phase-06 | EXIT | PHASE 06 COMPLETE | harness ready guard fix (c269a67); e2e 72/72 twice; exit report filled; tagged phase-06-complete | c269a67
+2026-12-03 18:15 | phase-07 | — | PREFLIGHT | tag phase-06-complete present; tree clean; verify PASS; board seeded | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
