@@ -17,7 +17,7 @@ import { prefersReducedMotion } from '@core/motion/reducedMotion';
 import { placeTooltip } from '@core/ui/placeTooltip';
 import { showToast } from '@core/ui/toast';
 import { tokens } from '@design/generated/tokens';
-import { routeToWaypoint } from '@core/scene/routes';
+import { isDetailRoute, routeToWaypoint } from '@core/scene/routes';
 import type { ObjectHoverEvent, SceneData, SceneHandle } from '@core/scene/types';
 import { navigate } from 'astro:transitions/client';
 import { sceneBootProgress } from './shell';
@@ -47,6 +47,8 @@ export function bootScene(root: HTMLElement): void {
   setState('idle');
 
   const go = (pathname: string) => {
+    // Dim before anything else: the fallback image is dimmed on detail pages too.
+    root.dataset.sceneDim = String(isDetailRoute(pathname));
     if (!handle) return;
     const name = routeToWaypoint(pathname);
     if (prefersReducedMotion()) {
@@ -61,6 +63,7 @@ export function bootScene(root: HTMLElement): void {
   // Start flying as the navigation starts, so the camera move overlaps the page transition.
   document.addEventListener('astro:before-preparation', (e) => go(e.to.pathname));
   document.addEventListener('astro:page-load', () => go(location.pathname));
+  root.dataset.sceneDim = String(isDetailRoute(location.pathname));
 
   // After first paint: two frames, then a macrotask.
   requestAnimationFrame(() =>
@@ -113,7 +116,12 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
     if (e.code === 'asset') return; // a missing prop is not worth losing the scene
     fallback(root, setState);
   });
-  handle.on('tier', ({ tier }) => (tier === 'off' ? fallback(root, setState) : undefined));
+  // The tier drives CSS too (the detail-page blur is medium/high only).
+  root.dataset.sceneTier = handle.getQuality();
+  handle.on('tier', ({ tier }) => {
+    root.dataset.sceneTier = tier;
+    if (tier === 'off') fallback(root, setState);
+  });
   handle.on('contextLost', () => {
     showFallbackImage(root);
     setState('lost');

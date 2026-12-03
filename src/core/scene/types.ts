@@ -28,8 +28,14 @@ export type WaypointName = (typeof WAYPOINT_NAMES)[number];
 export interface Waypoint {
   name: WaypointName;
   position: Vec3;
+  /** Where the camera looks when no `focus` framing applies. */
   target: Vec3;
+  /** Vertical field of view (degrees) on wide screens; portrait widens it (framing.ts). */
   fov: number;
+  /** What the shot is about; `frameWaypoint` places it clear of the DOM text. */
+  focus?: Vec3;
+  /** Override the default screen spot (NDC) per layout, or `center` to look straight at target. */
+  frame?: 'center' | Partial<Record<'wide' | 'portrait', readonly [number, number]>>;
 }
 
 export type { HexColor, SceneTheme, ThemeId } from './themes/types';
