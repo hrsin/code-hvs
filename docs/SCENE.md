@@ -47,6 +47,7 @@ const scene = createScene(canvas, {
 scene.setWaypoint('projects', { duration, ease, instant }); // Promise; idempotent per destination
 scene.scrubPath(0.4 /*, path = LANDING_PATH */);            // scroll dolly (phase 07)
 scene.setTheme(theme); scene.setQuality('low'); scene.getQuality();
+scene.highlight('pcb-tower');   // or ['billboard-verse-job-tracker', 'can-stream']; null clears (ADR-021)
 scene.pause(); scene.resume(); scene.stats(); scene.dispose();
 const off = scene.on('objectClick', ({ id, label, route }) => {});
 ```
@@ -79,6 +80,13 @@ Camera feel (Brief §7.2): yaw ±12°, pitch ±6°, parallax ±0.3 units, dampin
 (= 0.06 per frame at 60 fps). Flights take `--dur-cinematic` (900 ms) with the `in-out` token ease.
 Reduced motion: no look, drift or parallax; `setWaypoint` cuts instantly and the adapter hides the
 cut with `fadeCut`; `scrubPath` snaps to the nearest waypoint.
+
+## Highlighting props from the DOM (phase 07)
+
+- `highlight(ids)` lights scene objects by id with the same per-prop hover effects and fresnel rim as a pointer hover, but no tooltip and no cursor change. It replaces the previous highlight; unknown ids are ignored; `null`/`[]` clears. Pointer hover and highlight share one hover state per object, so neither switches off the other's effect.
+- Ids: `sceneObjectId(prop, slug)` in `props/registry.ts`: the `sceneProp`, or `billboard-<slug>` for billboards (one per featured project).
+- Rim shells for several objects share the `MAX_SHELLS` budget (48).
+- DOM side: the `sceneHighlight` behavior (cards, chips) dispatches `hvs:scene-highlight` `{ ids, source }` on hover/focus (tap-toggle on touch with `toggle`); `src/ui/lib/scene.ts` forwards it, and clears on `astro:before-preparation`. The element whose highlight is on gets `data-highlighted`.
 
 ## Landing scroll ↔ camera (phase 07)
 

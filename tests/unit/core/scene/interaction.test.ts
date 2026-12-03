@@ -110,10 +110,34 @@ describe('interaction', () => {
     const { ix, onTarget, prop } = setup();
     move(50, 50);
     ix.update();
-    expect(onTarget).toHaveBeenLastCalledWith(prop);
+    expect(onTarget).toHaveBeenLastCalledWith([prop]);
     move(2, 2);
     ix.update();
-    expect(onTarget).toHaveBeenLastCalledWith(null);
+    expect(onTarget).toHaveBeenLastCalledWith([]);
+  });
+
+  it('highlight() lights an object by id without tooltip or cursor, and shares hover state', () => {
+    const { ix, onTarget, prop, propHover, onHover, setCursor } = setup();
+    ix.highlight(['box', 'unknown']);
+    expect(propHover).toHaveBeenLastCalledWith(true);
+    expect(onTarget).toHaveBeenLastCalledWith([prop]);
+    expect(onHover).not.toHaveBeenCalled();
+    expect(setCursor).not.toHaveBeenCalled();
+    // The pointer enters and leaves the same object: its hover stays on (one state per object).
+    move(50, 50);
+    ix.update();
+    move(2, 2);
+    ix.update();
+    expect(propHover).toHaveBeenCalledTimes(1);
+    ix.highlight([]);
+    expect(propHover).toHaveBeenLastCalledWith(false);
+    expect(onTarget).toHaveBeenLastCalledWith([]);
+    // Pointer hover is kept when a highlight ends.
+    move(50, 50);
+    ix.update();
+    ix.highlight(['box']);
+    ix.highlight([]);
+    expect(propHover).toHaveBeenLastCalledWith(true);
   });
 
   it('hover is suppressed over blocking DOM', () => {

@@ -57,10 +57,15 @@ test('repeat visit in the same session plays the short version', async ({ page }
   await page.reload();
   await expect(page.locator('[data-loader]')).toHaveAttribute('data-loader-state', 'short');
   await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 2000 });
-  const doneAt = await page.evaluate(
-    () => (window as unknown as { __loaderDoneAt: number }).__loaderDoneAt,
-  );
-  expect(doneAt).toBeLessThan(1200);
+  const { doneAt, loadEnd } = await page.evaluate(() => ({
+    doneAt: (window as unknown as { __loaderDoneAt: number }).__loaderDoneAt,
+    loadEnd: (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)
+      .loadEventEnd,
+  }));
+  // The loader's own share stays under 1.2s (≈ 0.8s measured alone: 400ms minimum + exit); the
+  // full loader (1.2s minimum + exit) would fail this. Counted from `load`, because with six
+  // workers on the machine `load` itself can land a second late.
+  expect(doneAt - loadEnd).toBeLessThan(1200);
 });
 
 test('client-side navigation never shows the loader', async ({ page }) => {

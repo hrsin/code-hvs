@@ -13,7 +13,7 @@ let ctx: ReturnType<typeof setupBehaviorTest>;
 afterEach(() => ctx?.teardown());
 
 describe('registry defaults', () => {
-  it('registers all fourteen behaviors with unique names', () => {
+  it('registers all sixteen behaviors with unique names', () => {
     const names = DEFAULT_BEHAVIORS.map((b) => b.name);
     const expected: BehaviorName[] = [
       'magnetic',
@@ -30,6 +30,8 @@ describe('registry defaults', () => {
       'tooltip',
       'modal',
       'scrollTo',
+      'sceneHighlight',
+      'hscroll',
     ];
     expect(names).toEqual(expected);
   });

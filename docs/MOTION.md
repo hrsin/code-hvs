@@ -53,6 +53,9 @@ All durations and easings come from the motion tokens (`src/design/tokens/motion
 | Hero name scramble-in | `Hero.astro` (`scramble`, trigger `loader`) | Boot loader exits (at once on client navigation / no loader) | Display-font glyphs settle left to right over 900ms; the heading box is held so nothing re-wraps | Static text |
 | Hero stats count-up | `Hero.astro` (`Stat` → `counter` `afterLoader`) | Loader exits, then in view | Count up (`--dur-cinematic` × 2); non-numeric "Best Firmware" is static | Final value at once |
 | Scroll dolly | `core/motion/scrollScene.ts`, `ui/lib/landingScroll.ts` | Scroll on `/` | Camera glides hero → projects → experience → skills → contact along the spline, holding on each while its section fills the screen; damped (12/s); reversible | No scrub: the camera cuts (cross-fade) when a new section crosses the viewport centre |
+| Featured strip | `hscroll` behavior, `FeaturedProjects.astro` | Scroll through `#projects` (≥ 64rem) | Section pins; vertical scroll slides the card row left (scrubbed, reversible). Keyboard focus jumps the page so the focused card is centred | Not pinned: a plain grid/stack |
+| Card glitch-reveal | `reveal` + `glitch` `onReveal` | Card first enters the viewport | Fade/rise in plus one RGB-split flash (well under 3/s) | Shown at once, no flash |
+| Prop highlight | `sceneHighlight` → `scene.highlight` | Hover / focus a card | The card's billboard or prop gets its hover effect and rim glow (fade 8/s) | Rim on/off instantly; prop hover effects follow the scene's own reduced-motion rules |
 | Scroll cue | `Hero.astro` | Always | Dot slides down a 1px track, loop of `--dur-cinematic` × 2; click smooth-scrolls (`scrollTo`) | No loop; instant jump |
 
 ## Testing

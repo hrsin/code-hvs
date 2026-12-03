@@ -54,6 +54,25 @@ describe('hover glow', () => {
     expect(glow.shellCount).toBe(0);
   });
 
+  it('shells several targets at once within one shared budget', () => {
+    const a = prop();
+    const b = prop();
+    const glow = createHoverGlow(neonMegacity, true);
+    glow.setTarget([a, b]);
+    expect(glow.shellCount).toBe(2);
+    glow.setTarget([a, b]); // same list: no rebuild
+    expect(glowMeshes(a)[0]!.children).toHaveLength(1);
+    const big = new Group();
+    for (let i = 0; i < MAX_SHELLS; i++)
+      big.add(new Mesh(new BoxGeometry(), new MeshBasicMaterial()));
+    glow.setTarget([big, a]);
+    expect(glow.shellCount).toBe(MAX_SHELLS);
+    glow.setTarget([]);
+    glow.update(0.05);
+    expect(glow.shellCount).toBe(0);
+    glow.dispose();
+  });
+
   it('switches straight to a new target and cleans up on dispose', () => {
     const a = prop();
     const b = prop();

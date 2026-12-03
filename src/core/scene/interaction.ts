@@ -17,6 +17,11 @@ export interface Interaction {
   register(object: Object3D, opts: InteractiveOptions): () => void;
   /** Call once per frame (raycasts only if the pointer moved). */
   update(): void;
+  /**
+   * Light objects by id from outside the scene (a DOM card or chip, ADR-021): the same hover
+   * effects and rim glow as the pointer, without the tooltip or cursor. Empty clears.
+   */
+  highlight(ids: readonly string[]): void;
   hovered(): InteractiveInfo | null;
   dispose(): void;
 }
@@ -27,8 +32,8 @@ export interface InteractionOptions {
   onHover: (e: ObjectHoverEvent) => void;
   onClick: (info: InteractiveInfo) => void;
   setCursor?: (state: 'target' | null) => void;
-  /** The hovered registered object changed (drives the rim glow). */
-  onTarget?: (object: Object3D | null) => void;
+  /** The lit objects changed: pointer hover first, then highlighted ones (drives the rim glow). */
+  onTarget?: (objects: readonly Object3D[]) => void;
   /** DOM targets that own the pointer (the 3D object behind them is not hovered or clicked). */
   isBlocked?: (target: EventTarget | null) => boolean;
   win?: Window;
@@ -52,6 +57,20 @@ export function createInteraction(opts: InteractionOptions): Interaction {
   let pointer: { x: number; y: number } | null = null;
   let moved = false;
   let current: { object: Object3D; info: InteractiveOptions } | null = null;
+  /** Objects lit by `highlight()`, and every object whose `onHover(true)` is in effect. */
+  let forced = new Set<Object3D>();
+  let lit: Object3D[] = [];
+
+  /** One hover state per object, whichever source (pointer or highlight) asks for it. */
+  const sync = () => {
+    const next = [...new Set([...(current ? [current.object] : []), ...forced])];
+    const same = next.length === lit.length && next.every((o, i) => o === lit[i]);
+    if (same) return;
+    for (const o of lit) if (!next.includes(o)) registry.get(o)?.onHover?.(false);
+    for (const o of next) if (!lit.includes(o)) registry.get(o)?.onHover?.(true);
+    lit = next;
+    opts.onTarget?.(lit);
+  };
 
   /** Registered ancestor of a hit (props are groups; the hit is usually a child mesh). */
   const owner = (hit: Intersection): Object3D | null => {
@@ -81,11 +100,9 @@ export function createInteraction(opts: InteractionOptions): Interaction {
   const setHover = (next: { object: Object3D; hit: Intersection } | null) => {
     const prev = current;
     if (next?.object !== prev?.object) {
-      prev?.info.onHover?.(false);
       current = next ? { object: next.object, info: registry.get(next.object)! } : null;
-      current?.info.onHover?.(true);
       opts.setCursor?.(current ? 'target' : null);
-      opts.onTarget?.(current?.object ?? null);
+      sync();
     }
     if (current && next) {
       const { x, y } = toScreen(next.hit.point);
@@ -133,6 +150,7 @@ export function createInteraction(opts: InteractionOptions): Interaction {
       targets = [...registry.keys()];
       return () => {
         if (current?.object === object) setHover(null);
+        if (forced.delete(object)) sync();
         registry.delete(object);
         targets = [...registry.keys()];
       };
@@ -141,6 +159,11 @@ export function createInteraction(opts: InteractionOptions): Interaction {
       if (!moved) return;
       moved = false;
       setHover(pointer ? pick(pointer.x, pointer.y) : null);
+    },
+    highlight(ids) {
+      const wanted = new Set(ids);
+      forced = new Set([...registry].filter(([, info]) => wanted.has(info.id)).map(([o]) => o));
+      sync();
     },
     hovered: () =>
       current
@@ -151,11 +174,11 @@ export function createInteraction(opts: InteractionOptions): Interaction {
       win.removeEventListener('pointerout', onLeave);
       win.removeEventListener('click', onClick);
       win.removeEventListener('keydown', onKey);
-      if (current) {
-        opts.setCursor?.(null);
-        opts.onTarget?.(null);
-      }
+      if (current) opts.setCursor?.(null);
+      if (lit.length) opts.onTarget?.([]);
       current = null;
+      forced.clear();
+      lit = [];
       registry.clear();
       targets = [];
     },

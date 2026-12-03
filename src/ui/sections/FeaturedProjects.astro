@@ -1,0 +1,173 @@
+---
+/**
+ * FeaturedProjects: landing section 01 (Brief §9.2), the scene's `projects` waypoint.
+ * Desktop (≥ 64rem, motion allowed): a pinned horizontal strip (`hscroll`); otherwise a stack
+ * (two columns from 40rem). Each card is one link (Card's stretched title link), with tilt, a
+ * one-shot glitch as it enters view, the summary, up to two metrics and category tags.
+ * Hovering or focusing a card lights its billboard or prop in the scene (`sceneHighlight`).
+ *
+ * Props
+ * - projects: { slug, title, summary, metrics, category, sceneId? }[]   (featured, in order)
+ * - allHref: string
+ * - eyebrow, title: string
+ */
+import Card from '@ui/components/Card.astro';
+import Link from '@ui/components/Link.astro';
+import Section from '@ui/components/Section.astro';
+import Tag from '@ui/components/Tag.astro';
+
+interface FeaturedProject {
+  slug: string;
+  title: string;
+  summary: string;
+  metrics: readonly { value: string; label: string }[];
+  category: readonly string[];
+  /** Scene object id to light (`sceneObjectId()`); none means no highlight. */
+  sceneId?: string;
+}
+
+interface Props {
+  projects: readonly FeaturedProject[];
+  allHref: string;
+  eyebrow: string;
+  title: string;
+}
+
+const { projects, allHref, eyebrow, title } = Astro.props;
+---
+
+<Section
+  id="projects"
+  eyebrow={eyebrow}
+  title={title}
+  class="featured"
+  data-scene-section="projects"
+  behaviors={['-reveal', 'hscroll']}
+>
+  <Link slot="actions" href={allHref} class="featured__all">
+    All projects →
+  </Link>
+  <ul class="featured__track" role="list" data-hscroll-track>
+    {projects.map((p) => (
+      <li class="featured__item">
+        <Card
+          title={p.title}
+          href={`/projects/${p.slug}`}
+          class="featured__card"
+          data-project={p.slug}
+          data-scene-id={p.sceneId}
+          behaviors={p.sceneId ? ['reveal', 'glitch', 'sceneHighlight'] : ['reveal', 'glitch']}
+          behaviorOpts={{
+            glitch: { onReveal: true },
+            ...(p.sceneId ? { sceneHighlight: { ids: p.sceneId } } : {}),
+          }}
+        >
+          <p class="featured__summary">{p.summary}</p>
+          {p.metrics.length > 0 && (
+            <ul class="featured__metrics" role="list">
+              {p.metrics.slice(0, 2).map((m) => (
+                <li>
+                  <span class="featured__metric-value">{m.value}</span>
+                  <span class="featured__metric-label">{m.label}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <ul class="featured__tags" role="list" aria-label="Areas">
+            {p.category.map((c) => (
+              <li>
+                <Tag size="sm">{c}</Tag>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  /* Classes below sit on child components (Section, Card, Link), so they are global-scoped. */
+  :global(.featured) {
+    overflow-x: clip;
+  }
+  .featured__track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  @media (min-width: 40rem) {
+    .featured__track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .featured__track {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* Live strip only (the behavior sets this): one row that overflows to the right. */
+    :global(.featured[data-hscroll='on']) {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100svh;
+    }
+    :global(.featured[data-hscroll='on']) .featured__track {
+      display: flex;
+      gap: var(--space-6);
+      will-change: transform;
+    }
+    :global(.featured[data-hscroll='on']) .featured__item {
+      flex: 0 0 clamp(20rem, 28vw, 26rem);
+    }
+  }
+  .featured__item {
+    display: flex;
+  }
+  .featured__item > :global(.featured__card) {
+    flex: 1;
+  }
+  .featured__summary {
+    color: var(--color-text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .featured__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-block-start: auto;
+  }
+  .featured__metrics li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 12rem;
+  }
+  .featured__metric-value {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    color: var(--color-amber);
+    line-height: var(--leading-display);
+  }
+  .featured__metric-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .featured__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  /* The prop this card lights is also lit from the scene side; mirror it on the card. */
+  :global(.featured__card[data-highlighted]) {
+    border-color: var(--card-border-hover);
+  }
+</style>

@@ -110,7 +110,11 @@ export function createScrollScene(opts: ScrollSceneOptions): ScrollScene {
     const { viewport, maxScroll } = driver.metrics();
     const y = driver.scroll();
     const boxes = sections.map(({ el }) => {
-      const r = el.getBoundingClientRect();
+      // A pinned section (GSAP pin) is fixed while active; its spacer holds the real extent,
+      // including the pinned scroll distance, which then becomes the section's hold zone.
+      const parent = el.parentElement;
+      const box = parent?.classList.contains('pin-spacer') ? parent : el;
+      const r = box.getBoundingClientRect();
       return { top: r.top + y, height: r.height };
     });
     anchors = buildAnchors(boxes, viewport, maxScroll);

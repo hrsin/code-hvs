@@ -191,3 +191,12 @@ Values the brief does not pin, chosen here:
 **Why:** Brief §8.1/§9: the hero name scrambles in and the stats count up when the loader opens, not behind it.
 **Alternatives considered:** a hero-only script (logic in `ui`, breaks the behavior model); listening for the event inside `Hero.astro` and re-initialising behaviors (two code paths).
 **Consequences / porting notes:** every change is additive; existing call sites are untouched. A port keeps the same `data-behavior-opts` JSON.
+
+### ADR-021: `scene.highlight(ids)` and DOM → scene highlighting (2026-12-03, phase-07)
+**Decision:**
+- `SceneHandle` gains `highlight(ids: string | readonly string[] | null)` (also on the inert handle, a no-op). It drives `Interaction.highlight`, which keeps one hover state per object across pointer hover and highlight, and calls each object's own `onHover` plus the rim glow; no tooltip, no cursor, no `objectHover` event. `HoverGlow.setTarget` now accepts several objects (shared 48-shell budget); `InteractionOptions.onTarget` reports the lit list (internal).
+- `sceneObjectId(prop, slug)` (props/registry.ts) maps content to scene ids (`billboard-<slug>` for billboards).
+- DOM side is a behavior, `sceneHighlight`, that only dispatches `hvs:scene-highlight`; the Astro adapter forwards it to the handle. New `hscroll` behavior (pinned strip, GSAP matchMedia) and a `glitch` `onReveal` option support the featured-projects section. `scrollScene` measures a pinned section by its pin spacer.
+**Why:** Phase 07 T3/T5: hovering or focusing a project card (and later a skill chip) lights the matching billboard or prop. Reusing the hover path keeps one look for "this is interactive/related" and needs no new shaders.
+**Alternatives considered:** an `outline`/selection post pass (another full-screen pass on every tier); emitting a fake `pointermove` at the prop's screen position (fragile, also triggers tooltip/cursor); calling the scene from the behavior (would make `core/behaviors` depend on the scene handle).
+**Consequences / porting notes:** additive to the public API; existing call sites are unchanged. A framework port keeps the event name and forwards it the same way. Props only visible from some waypoints are lit even when off screen (harmless; draw calls rise only while lit).

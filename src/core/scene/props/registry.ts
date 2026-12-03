@@ -15,6 +15,15 @@ export interface SceneObject extends InteractiveInfo {
   route: string;
 }
 
+/**
+ * The scene object a piece of content points at: its `sceneProp`, except billboards, which are
+ * one object per featured project (`billboard-<slug>`). Undefined when there is no prop.
+ */
+export function sceneObjectId(prop: SceneProp | undefined, slug: string): string | undefined {
+  if (!prop) return undefined;
+  return prop === 'billboard' ? `billboard-${slug}` : prop;
+}
+
 /** Where the singularity leads without the lab teaser: no route, the UI shows a toast. */
 export const SINGULARITY_TOAST = 'AI lab: coming online';
 

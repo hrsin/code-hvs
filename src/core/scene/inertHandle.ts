@@ -13,6 +13,7 @@ export function createInertHandle(
     setWaypoint: () => Promise.resolve(),
     scrubPath: () => {},
     setTheme: () => false,
+    highlight: () => {},
     setQuality: () => {},
     getQuality: () => tier,
     on: (event, cb) => emitter.on(event, cb),
