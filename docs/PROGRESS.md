@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 08-detail-pages-contact
-- **Current task:** T1 `/projects` index
+- **Current task:** T2 `/projects/[slug]` (awaiting go)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** On "go": T1 `/projects` index in `src/pages/projects/index.astro` + a `ui/sections` grid; filter categories from `getPublicProjects()`; URL `?c=`; FLIP via `gsap/Flip` (bundled with gsap, no new dep).
-- **Last verify result:** PASS (2026-12-03, phase-07 T8; unit 350, e2e 100/100)
-- **Last commit:** 7219bc5
+- **Next step (precise):** On "go": T2 `src/pages/projects/[slug].astro`: `getStaticPaths` over public + unlisted (unlisted → noindex), hero with Stat metrics, `Prose.astro` for Markdown sections, links, prev/next; Mermaid at build time (ADR first); `TODO(owner)` → "details coming soon" in prod; lab-sample 404.
+- **Last verify result:** PASS (2026-12-04, phase-08 T1; e2e 105/105)
+- **Last commit:** 192fffb
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -29,7 +29,7 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — `/projects` index: ghost-Button filter bar (All + categories from data, `aria-pressed`), URL sync `?c=`, FLIP grid (GSAP Flip or `core/motion/flip.ts`), `getPublicProjects()` only; keyboard, deep link, empty state — IN PROGRESS @ 2026-12-04 00:20
+- [x] T1 — `/projects` index: ghost-Button filter bar (All + categories from data, `aria-pressed`), URL sync `?c=`, FLIP grid (GSAP Flip or `core/motion/flip.ts`), `getPublicProjects()` only; keyboard, deep link, empty state — DONE 192fffb
 - [ ] T2 — `/projects/[slug]`: paths for public + unlisted (noindex); hero (title, role, period, stack chips, `Stat` metrics) → `Prose.astro` Markdown sections → links → prev/next; Mermaid at build time (ADR); `TODO(owner)` → "details coming soon" (prod) / highlighted (dev); `lab-sample` 404s — TODO
 - [ ] T3 — `/experience`: full timeline, every bullet, `#lead` `#daq` `#bms`, `#achievements` (trophy glow cards), `#education`; line draws on scroll; hash scroll with nav offset incl. after view transitions; `/experience#bms` deep links land — TODO
 - [ ] T4 — `/skills`: groups + "used in" links via selectors; optional constellation (SVG/2D canvas, toggle, no dep), legend, neighbour highlight; usable without it, keyboard-accessible or AT-hidden with the list as equivalent — TODO
@@ -462,3 +462,4 @@ Notes:
   - `verse-job-tracker`: problem; what "secure" covers; Gemini output handling; diagram; dates, solo?; outcomes, screenshots, links; lessons.
   - `orion-website`: Node.js role; sole developer?; site structure; **live URL**; outcomes, screenshots; lessons.
 - ~~Social icons: generic glyphs or official GitHub/LinkedIn marks?~~ **Answered 2026-12-02: keep the generic glyphs** (ADR-009).
+2026-12-04 | phase-08 | T1 | DONE | /projects: filterGrid (Flip, ?c= sync, empty state), ProjectCard shared with landing, ADR-026 | 192fffb
