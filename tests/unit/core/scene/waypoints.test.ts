@@ -1,4 +1,4 @@
-import { normalizePath, routeToWaypoint } from '@core/scene/routes';
+import { isDetailRoute, normalizePath, routeToWaypoint } from '@core/scene/routes';
 import { WAYPOINT_NAMES } from '@core/scene/types';
 import { LANDING_PATH, WAYPOINTS } from '@core/scene/waypoints';
 import { describe, expect, it } from 'vitest';
@@ -53,5 +53,14 @@ describe('routeToWaypoint', () => {
   it('does not match on partial segments; unknown paths are 404s', () => {
     expect(routeToWaypoint('/projectsx')).toBe('notFound');
     expect(routeToWaypoint('/random/page')).toBe('notFound');
+  });
+});
+
+describe('isDetailRoute', () => {
+  it('dims the §10 detail pages only', () => {
+    for (const p of ['/projects', '/projects/six-layer-ecu/', '/experience#bms', '/skills'])
+      expect(isDetailRoute(p), p).toBe(true);
+    for (const p of ['/', '/contact', '/lab', '/lab/scene', '/404', '/projectsx'])
+      expect(isDetailRoute(p), p).toBe(false);
   });
 });

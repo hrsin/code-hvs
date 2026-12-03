@@ -30,6 +30,7 @@ import type {
   SceneTheme,
   WaypointName,
 } from './types';
+import { frameWaypoint, layoutFor } from './framing';
 import { getWaypoint, LANDING_PATH } from './waypoints';
 import { createWorld } from './world';
 
@@ -113,8 +114,10 @@ export function mountScene(
     flags: options.flags ?? {},
     reducedMotion,
   });
+  // Waypoints are framed for the canvas aspect (text-safe composition, framing.ts).
+  const framed = (name: WaypointName) => frameWaypoint(getWaypoint(name), engine.camera.aspect);
   const rig = createCameraRig(engine.camera, {
-    start: getWaypoint(options.waypoint ?? 'hero'),
+    start: framed(options.waypoint ?? 'hero'),
     reducedMotion,
     input: createLookInput({ reducedMotion, gyro: options.flags?.gyro ?? false }),
   });
@@ -123,6 +126,26 @@ export function mountScene(
     name: options.waypoint ?? 'hero',
     flight: Promise.resolve(),
   };
+  // Re-frame on resize once the camera is parked (a flight in progress keeps its aim; the
+  // next resize or navigation corrects it). Every resize, not only layout flips, since the
+  // focus offset depends on the exact aspect.
+  let flying = false;
+  const track = (flight: Promise<void>) => {
+    flying = true;
+    void flight.then(() => (flying = waypoint.flight !== flight));
+    return flight;
+  };
+  let lastLayout = layoutFor(engine.camera.aspect);
+  engine.onResize(() => {
+    const layout = layoutFor(engine.camera.aspect);
+    if (waypoint.name && (!flying || layout !== lastLayout)) {
+      waypoint = {
+        name: waypoint.name,
+        flight: track(rig.flyTo(framed(waypoint.name), { instant: true })),
+      };
+    }
+    lastLayout = layout;
+  });
 
   const applyTheme = (next: SceneTheme) => {
     theme = next;
@@ -185,14 +208,14 @@ export function mountScene(
       if (disposed) return Promise.resolve();
       // Same destination again (adapters call this on several router events): keep the flight.
       if (name === waypoint.name && !opts?.instant) return waypoint.flight;
-      const flight = rig.flyTo(getWaypoint(name), opts);
+      const flight = track(rig.flyTo(framed(name), opts));
       waypoint = { name, flight };
       return flight;
     },
     scrubPath(progress, path = LANDING_PATH) {
       if (disposed) return;
       waypoint = { name: null, flight: Promise.resolve() };
-      rig.scrubPath(progress, path.map(getWaypoint));
+      rig.scrubPath(progress, path.map(framed));
     },
     setTheme(next, opts) {
       if (disposed) return false;

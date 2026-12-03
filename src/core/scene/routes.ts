@@ -33,3 +33,11 @@ export function routeToWaypoint(pathname: string): WaypointName {
   }
   return 'notFound';
 }
+
+/** Detail pages (Brief §10) keep the scene behind a ~70% background overlay for readability. */
+export const DETAIL_PREFIXES: readonly string[] = ['/projects', '/experience', '/skills'];
+
+export function isDetailRoute(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  return DETAIL_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+}
