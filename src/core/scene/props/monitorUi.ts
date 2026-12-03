@@ -14,7 +14,7 @@ export interface MonitorColors {
   warn: string;
 }
 
-const CAN_IDS = [0x1a3, 0x0c0, 0x2f1, 0x110, 0x3a0, 0x0a5, 0x1f8];
+export const CAN_IDS = [0x1a3, 0x0c0, 0x2f1, 0x110, 0x3a0, 0x0a5, 0x1f8];
 
 /** Rolling CAN log: `0x1A3 [8] 3F 00 12 …` lines with a millisecond timestamp. */
 export function createCanLog(seed = 7) {

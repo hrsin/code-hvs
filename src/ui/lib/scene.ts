@@ -14,6 +14,7 @@ import flags from '@content/site/flags.json';
 import { CURSOR_TARGET_EVENT } from '@core/cursor/cursor';
 import { fadeCut, type MotionHandle } from '@core/motion/presets';
 import { prefersReducedMotion } from '@core/motion/reducedMotion';
+import { showToast } from '@core/ui/toast';
 import { routeToWaypoint } from '@core/scene/routes';
 import type { ObjectHoverEvent, SceneData, SceneHandle } from '@core/scene/types';
 import { navigate } from 'astro:transitions/client';
@@ -116,8 +117,10 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
     setState('lost');
   });
   handle.on('contextRestored', () => setState('ready'));
-  handle.on('objectClick', ({ route }) => {
-    if (route && route !== location.pathname) void navigate(route);
+  handle.on('objectClick', ({ route, label }) => {
+    // Objects without a route (the singularity while the lab is dark) answer with a toast.
+    if (!route) showToast(label, { tone: 'info' });
+    else if (route !== location.pathname) void navigate(route);
   });
   // The tooltip is re-rendered with each page, so look it up per event.
   handle.on('objectHover', (e) =>
