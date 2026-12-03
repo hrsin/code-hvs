@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 06-3d-scene-content
-- **Current task:** T9
+- **Current task:** T10
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T9: tune all 7 waypoints (desktop text left third, mobile text top), detail-page bg overlay ~70% + blur on medium/high, screenshots 1440 + 390
-- **Last verify result:** PASS (2026-12-03, phase-06 T8)
-- **Last commit:** 1aece0f
+- **Next step (precise):** T10: perf pass (merge/instance, ~60 draw calls), optimize-assets stub + ADR, freeze matrices, real scene-fallback.avif, cut boot long task, remove test assets
+- **Last verify result:** PASS (2026-12-03, phase-06 T9)
+- **Last commit:** 3458d56
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -37,8 +37,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T6 — Props 1: EV on hover-pad → `/experience`; LiDAR + point-cloud sweep → `/projects/driverless-perception`; PCB tower → `/projects/six-layer-ecu`; hover effects — DONE 9f88de7
 - [x] T7 — Props 2: CAN-frame streams → `/projects/lap-analysis-toolchain`; battery-cell tower → `/experience#bms`; trophy hologram → `/experience#achievements`; singularity → `/lab` or toast; ambient flying vehicles — DONE 93aa058
 - [x] T8 — Hover UX (rim glow, HUD tooltip clamped, cursor target, click + Enter) + `SceneA11yMirror.astro` from `props/registry.ts`; Tab reaches every prop link — DONE 1aece0f
-- [ ] T9 — Waypoint choreography (all 7, text-safe framing desktop + mobile); detail-page dim overlay ~70% + blur on medium/high; screenshots at 1440 + 390 — IN PROGRESS @ 12:57
-- [ ] T10 — Performance pass: instancing/shared materials/POT textures, `scripts/optimize-assets.ts` + ADR, §15 budgets, frozen matrices; real `scene-fallback.avif` + capture script; per-tier fps/draw-call table — TODO
+- [x] T9 — Waypoint choreography (all 7, text-safe framing desktop + mobile); detail-page dim overlay ~70% + blur on medium/high; screenshots at 1440 + 390 — DONE 3458d56
+- [ ] T10 — Performance pass: instancing/shared materials/POT textures, `scripts/optimize-assets.ts` + ADR, §15 budgets, frozen matrices; real `scene-fallback.avif` + capture script; per-tier fps/draw-call table — IN PROGRESS @ 13:29
 - [ ] T11 — Scene QA (edge look, rapid nav mid-flyTo, tab hide, resize, context loss, reduced motion, `?quality=`); SCENE.md "add a prop in 5 steps" + "add a theme"; no console errors, no memory growth over 20 navigations — TODO
 
 <details><summary>Phase 05 board (archived)</summary>
@@ -221,6 +221,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 12:44 | phase-06 | — | RESUMED | after /clear; case A (T8 not begun), tree clean, verify PASS | —
 2026-12-03 12:57 | phase-06 | T8 | DONE | rim glow, clamped HUD tooltip, Enter, SceneA11yMirror (13 objects); flight clock fix (ADR-017); e2e 64/64 | 1aece0f
 2026-12-03 12:57 | phase-06 | T9 | IN PROGRESS | started | —
+2026-12-03 13:29 | phase-06 | T9 | DONE | Text-safe framing (framing.ts, Waypoint focus/frame), detail dim overlay; ADR-018 | 3458d56
+2026-12-03 13:29 | phase-06 | T10 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
