@@ -10,9 +10,11 @@ import type { Cleanup } from '../behaviors/types';
 import { lockScroll } from '../utils/scrollLock';
 import type { ProgressSource } from './handle';
 import { loaderSequence } from './loaderSequence';
+import { LOADER_DONE_EVENT } from './loaderSignal';
+
+export { LOADER_DONE_EVENT };
 
 export const LOADER_SEEN_KEY = 'hvs:booted';
-export const LOADER_DONE_EVENT = 'hvs:loader-done';
 export const LOADER_TIMING = { minMs: 1200, shortMinMs: 400, maxMs: 6000 } as const;
 
 export function hasBootedThisSession(): boolean {

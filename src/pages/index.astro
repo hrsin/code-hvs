@@ -1,28 +1,25 @@
 ---
-// Landing stub; phase 07 builds the sections. The hero <h1> is in the HTML (LCP is text).
+// Landing page (Brief §9): composes the sections; content comes from the content layer.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
-import PageIntro from '@ui/layout/PageIntro.astro';
-import Link from '@ui/components/Link.astro';
-import { site } from '@ui/lib/content';
+import Hero from '@ui/sections/Hero.astro';
+import { loadContent } from '@ui/lib/content';
+import { getHeadlineStats, resolveSocials } from '@core/content/selectors';
 
-const { profile, nav } = site;
+const content = await loadContent();
+const { profile } = content;
+const stats = getHeadlineStats(content);
+const socials = resolveSocials(content.socials, profile);
 ---
 
 <BaseLayout title={`${profile.name} · ${profile.domain}`} description={profile.tagline}>
-  <div class="container">
-    <PageIntro
-      title={profile.name}
-      eyebrow={profile.title}
-      lede={profile.tagline}
-      variant="display"
-    >
-      <ul class="cluster" role="list">
-        {nav.items.map((item) => (
-          <li>
-            <Link href={item.href}>{item.label}</Link>
-          </li>
-        ))}
-      </ul>
-    </PageIntro>
-  </div>
+  <Hero
+    name={profile.name}
+    title={profile.title}
+    valueProp={profile.tagline}
+    stats={stats}
+    socials={socials}
+    projectsHref="/projects"
+    contactHref="/contact"
+    nextId="projects"
+  />
 </BaseLayout>

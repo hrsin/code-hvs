@@ -27,7 +27,12 @@ test('sound toggle flips the global mute and persists across navigation', async 
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => localStorage.getItem('hvs:sound'))).toBe('on');
-  await page.locator('.nav__list a', { hasText: 'Skills' }).click();
+  // The landing page is now taller than one screen: reaching the footer hid the nav (scroll down).
+  // Scrolling back up brings it back, as it would for a visitor.
+  await page.mouse.wheel(0, -100_000);
+  const skills = page.locator('.nav__list a', { hasText: 'Skills' });
+  await expect(skills).toBeInViewport();
+  await skills.click();
   await page.waitForURL('**/skills');
   await expect(page.locator('.footer__sound')).toHaveAttribute('aria-pressed', 'true');
 });

@@ -46,6 +46,14 @@ All durations and easings come from the motion tokens (`src/design/tokens/motion
 | `sound` / `soundToggle` | Click / hover | Short blip, off by default | Not motion; unaffected |
 | `tooltip`, `modal`, `scrollTo` | Hover/focus, click | Fades (token durations) | Instant |
 
+## Landing page (phase 07)
+
+| Animation | Where | Trigger | Normal | Reduced motion |
+|---|---|---|---|---|
+| Hero name scramble-in | `Hero.astro` (`scramble`, trigger `loader`) | Boot loader exits (at once on client navigation / no loader) | Display-font glyphs settle left to right over 900ms; the heading box is held so nothing re-wraps | Static text |
+| Hero stats count-up | `Hero.astro` (`Stat` → `counter` `afterLoader`) | Loader exits, then in view | Count up (`--dur-cinematic` × 2); non-numeric "Best Firmware" is static | Final value at once |
+| Scroll cue | `Hero.astro` | Always | Dot slides down a 1px track, loop of `--dur-cinematic` × 2; click smooth-scrolls (`scrollTo`) | No loop; instant jump |
+
 ## Testing
 - Unit tests (`tests/unit/core/motion/*`) mock GSAP and assert both branches of every preset, the kill-safety and the loader gates.
 - E2E: `loader.spec.ts` (6s bound, skip, short repeat, reduced motion fades only, no-JS), `transitions.spec.ts` (5 rapid clicks settle, focus, reverse wipe, reduced motion), `nav.spec.ts` (CLS = 0 on menu open) and `cursor.spec.ts`.

@@ -7,8 +7,14 @@ import * as scramble from '@core/behaviors/scramble';
 import { durMs } from '@design/generated/tokens';
 import { el, pointer, setupBehaviorTest } from '../../helpers/behavior';
 import { stubIntersectionObserver } from '../../helpers/dom';
+import { LOADER_DONE_EVENT } from '@core/motion/loaderSignal';
 
 let ctx: ReturnType<typeof setupBehaviorTest>;
+const addLoader = () => {
+  const loader = document.createElement('div');
+  loader.setAttribute('data-loader', '');
+  return document.body.appendChild(loader);
+};
 afterEach(() => ctx?.teardown());
 
 describe('magnetic', () => {
@@ -129,6 +135,43 @@ describe('scramble', () => {
     expect(label.textContent).toBe('Launch');
     expect(label.children).toHaveLength(0);
     expect(ctx.listeners.count()).toBe(0);
+  });
+
+  it("'loader' trigger waits for the boot loader to exit", () => {
+    ctx = setupBehaviorTest();
+    const node = el('<h1>Harsh</h1>');
+    const loader = addLoader();
+    const cleanup = scramble.attach(node, { trigger: 'loader', duration: 300 });
+    const visual = node.querySelector('[aria-hidden="true"]')!;
+    const spy = vi.spyOn(Math, 'random').mockReturnValue(0);
+    vi.advanceTimersByTime(100);
+    expect(visual.textContent).toBe('Harsh');
+    loader.remove();
+    document.dispatchEvent(new CustomEvent(LOADER_DONE_EVENT));
+    vi.advanceTimersByTime(50);
+    expect(visual.textContent).not.toBe('Harsh');
+    expect(node.style.height).not.toBe('');
+    vi.advanceTimersByTime(400);
+    expect(visual.textContent).toBe('Harsh');
+    expect(node.style.height).toBe('');
+    spy.mockRestore();
+    cleanup();
+    expect(ctx.listeners.count()).toBe(0);
+  });
+
+  it("'loader' trigger runs at once without a loader and cancels cleanly", async () => {
+    ctx = setupBehaviorTest();
+    const node = el('<h1>Singh</h1>');
+    scramble.attach(node, { trigger: 'loader', duration: 300 })();
+    await Promise.resolve();
+    expect(node.textContent).toBe('Singh');
+    expect(ctx.listeners.count()).toBe(0);
+
+    const n2 = el('<h1>Singh</h1>');
+    const loader = addLoader();
+    scramble.attach(n2, { trigger: 'loader' })();
+    expect(ctx.listeners.count()).toBe(0);
+    loader.remove();
   });
 
   it('frame function preserves length and whitespace', () => {
