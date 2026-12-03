@@ -270,6 +270,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 23:59 | phase-07 | — | PHASE COMPLETE | Exit report filled; tagged phase-07-complete | —
 2026-12-04 00:10 | phase-08 | — | PREFLIGHT | Tree clean at 42ff8d6, phase-07-complete tagged, verify PASS (350 unit); board seeded; awaiting go + Resend answer | —
 2026-12-04 00:20 | phase-08 | T1 | IN PROGRESS | Owner: no Resend key/domain yet → build with the console provider, key added later | —
+2026-12-04 | phase-08 | T1 | DONE | /projects: filterGrid (Flip, ?c= sync, empty state), ProjectCard shared with landing, ADR-026 | 192fffb
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -462,4 +463,3 @@ Notes:
   - `verse-job-tracker`: problem; what "secure" covers; Gemini output handling; diagram; dates, solo?; outcomes, screenshots, links; lessons.
   - `orion-website`: Node.js role; sole developer?; site structure; **live URL**; outcomes, screenshots; lessons.
 - ~~Social icons: generic glyphs or official GitHub/LinkedIn marks?~~ **Answered 2026-12-02: keep the generic glyphs** (ADR-009).
-2026-12-04 | phase-08 | T1 | DONE | /projects: filterGrid (Flip, ?c= sync, empty state), ProjectCard shared with landing, ADR-026 | 192fffb
