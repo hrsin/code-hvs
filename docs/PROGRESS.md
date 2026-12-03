@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 06-3d-scene-content
-- **Current task:** T3
+- **Current task:** T4
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T3: world/skyline.ts instanced layers + window shader; world/spires.ts lathe/extrude far silhouettes
-- **Last verify result:** PASS (2026-12-03, phase-06 T2)
-- **Last commit:** c6f1ae7
+- **Next step (precise):** T4: world/signage.ts canvas signs + world/billboards.ts project holograms; SceneData from ui/lib/scene.ts
+- **Last verify result:** PASS (2026-12-03, phase-06 T3)
+- **Last commit:** 89e1abe
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -31,8 +31,8 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Theme system: `themes/types.ts`, `neonMegacity.ts`, `desertDune.ts` stub (flag `sceneThemeSwitcher`); `setTheme()` tweens; console swap visibly changes mood — DONE d2870b2
 - [x] T2 — Sky dome (amber band + stars), singularity (sphere + animated accretion ring + high-tier lensing), exp fog, dust/rain points by tier, additive light cones; low ≥ 45fps estimate, `renderer.info` logged — DONE c6f1ae7
-- [ ] T3 — Procedural skyline: 3–4 instanced depth layers, emissive window shader (seed/lit ratio/flicker), gothic spires (lathe/extrude), near-building neon trim; skyline ≲ 60 draw calls, logged in commit — IN PROGRESS @ 11:33
-- [ ] T4 — Signage (`CanvasTexture`, original text, scrolling/flicker) + 3–5 holographic billboards of featured projects (title + metric, passed as data), scanline/glitch shaders; brand grep clean — TODO
+- [x] T3 — Procedural skyline: 3–4 instanced depth layers, emissive window shader (seed/lit ratio/flicker), gothic spires (lathe/extrude), near-building neon trim; skyline ≲ 60 draw calls, logged in commit — DONE 89e1abe
+- [ ] T4 — Signage (`CanvasTexture`, original text, scrolling/flicker) + 3–5 holographic billboards of featured projects (title + metric, passed as data), scanline/glitch shaders; brand grep clean — IN PROGRESS @ 11:39
 - [ ] T5 — Command deck (railings brass/iron, floor light strips) + white sculpted workstation (main + side monitor, keyboard tray, chair), live monitor UIs ≤ 10fps; interactive `workstation` → `/skills` — TODO
 - [ ] T6 — Props 1: EV on hover-pad → `/experience`; LiDAR + point-cloud sweep → `/projects/driverless-perception`; PCB tower → `/projects/six-layer-ecu`; hover effects — TODO
 - [ ] T7 — Props 2: CAN-frame streams → `/projects/lap-analysis-toolchain`; battery-cell tower → `/experience#bms`; trophy hologram → `/experience#achievements`; singularity → `/lab` or toast; ambient flying vehicles — TODO
@@ -208,6 +208,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 11:28 | phase-06 | T2 | IN PROGRESS | started | —
 2026-12-03 11:33 | phase-06 | T2 | DONE | world/ (sky, singularity+lensing, fog, particles, cones); low 6 calls/4.9k tris; testScene removed | c6f1ae7
 2026-12-03 11:33 | phase-06 | T3 | IN PROGRESS | started | —
+2026-12-03 11:39 | phase-06 | T3 | DONE | skyline 256 bldgs, 11 draws; spires, horizon band, haze, street | 89e1abe
+2026-12-03 11:39 | phase-06 | T4 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
