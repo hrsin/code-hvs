@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 07-landing-page
-- **Current task:** T8 Landing QA
-- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T8 Landing QA: widths 360/768/1280/1920/2560 (screenshots + `responsive.spec`), scene on/off, reduced motion, slow 3G (text first, scene later); Lighthouse on `/` (production preview `npx astro preview --port 4331`), record scores here; new e2e: load `/`, scroll to bottom, click "All projects", land on `/projects` with `<html data-waypoint="projects">`.
-- **Last verify result:** PASS (2026-12-03, phase-07 T7; unit 347, e2e 96/96)
-- **Last commit:** 6775b74
+- **Current task:** — (phase 07 complete)
+- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Start phase 08: paste `prompts/08-detail-pages-contact.md` (detail pages + contact). `copyText` (ADR-023) is ready for /contact.
+- **Last verify result:** PASS (2026-12-03, phase-07 T8; unit 350, e2e 100/100)
+- **Last commit:** 7219bc5
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -20,7 +20,7 @@
 | 04 | App shell, loader, page transitions | ✅ | phase-04-complete |
 | 05 | 3D engine foundation | ✅ | phase-05-complete |
 | 06 | 3D scene content & interactivity | ✅ | phase-06-complete |
-| 07 | Landing page sections | ⬜ | |
+| 07 | Landing page sections | ✅ | phase-07-complete |
 | 08 | Detail pages & contact | ⬜ | |
 | 09 | Lab (private), feature flags, AI/RAG future slots | ⬜ | |
 | 10 | Quality: a11y, perf, SEO, tests, mobile | ⬜ | |
@@ -36,7 +36,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [ ] T5 — Skills: 4 group clusters (software, embedded, data-networking, ai-ml; web-design reached via "All skills →", owner 2026-12-03) of `Tag` chips; hover/focus/tap highlights related cards + props via `getProjectsForSkill`; "All skills →"; keyboard + touch — DONE 5c04f58
 - [ ] T6 — Contact CTA: large `HudFrame` "Open a channel" → `/contact`; copy-email (clipboard, announced toast, select-text fallback) — DONE 078f6f0
 - [ ] T7 — Section rhythm & polish: `01 / PROJECTS` eyebrow+title pattern, fluid spacing, reveals; per-section scrim measured for AA over the scene, method in MOTION.md — DONE 6775b74
-- [ ] T8 — Landing QA: 360/768/1280/1920/2560, scene on/off, reduced motion, slow 3G, Lighthouse on `/` (scores here); e2e scroll → "All projects" → `/projects` with `data-waypoint="projects"` on `<html>` — TODO
+- [ ] T8 — Landing QA: 360/768/1280/1920/2560, scene on/off, reduced motion, slow 3G, Lighthouse on `/` (scores here); e2e scroll → "All projects" → `/projects` with `data-waypoint="projects"` on `<html>` — DONE 7219bc5
 
 <details><summary>Phase 06 board (archived)</summary>
 
@@ -253,6 +253,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 21:40 | phase-07 | T5 | DONE | SkillsClusters (4 groups, toggle chips light props + featured cards via `related`); Tag `button`; ADR-022; unit 344, e2e 88/88 | 5c04f58
 2026-12-03 22:20 | phase-07 | T6 | DONE | ContactCta (HudFrame link, mailto + `copyText` behavior with toast / select fallback); lint layering excepts @core/ui; ADR-023 | 078f6f0
 2026-12-03 23:10 | phase-07 | T7 | DONE | Contrast measured over scene + poster (landing-contrast.spec); Section `scrim` prop tuned per section; hero portrait scrim; eyebrow/spacing/reveal pattern already consistent via Section; ADR-024 | 6775b74
+2026-12-03 23:59 | phase-07 | T8 | DONE | QA: 2560 in responsive.spec, journey e2e, slow-3G loader cap from navigation start, Inter fallback (CLS 0); Lighthouse mobile 91/100/100/100, desktop 97/100/100/100; ADR-025 | 7219bc5
+2026-12-03 23:59 | phase-07 | — | PHASE COMPLETE | Exit report filled; tagged phase-07-complete | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -350,6 +352,29 @@ Notes:
 - New behaviors: `soundToggle` and `scrollTo` (14 total). Lenis `anchors` is off (ADR-012).
 - Raw `z-index: -1` on the mobile menu panel stays inside the nav's own stacking context (same local-layer exception as the phase 02 pseudo-layers).
 
+### Phase 07 exit report (2026-12-03): PHASE 07 COMPLETE
+| Criterion | | Evidence |
+|---|---|---|
+| T1 Hero: SSR name + value prop, loader-gated scramble, 3 headline stats count up, CTAs, socials, scroll cue | ✅ | 49f299d. `landing.spec` hero tests incl. no-JS. ADR-020. |
+| T2 Scroll ↔ camera binding, reversible, killed on navigation | ✅ | a095c2d. `landing-scroll.spec`: both directions, leave mid-scroll, reduced motion (cuts), scene off. |
+| T3 Featured projects strip + `scene.highlight` | ✅ | a9a4ea4. Pinned strip ≥ 64rem, stack below; focus lights the billboard (+2–4 draws). ADR-021. |
+| T4 Experience timeline, scroll-drawn line | ✅ | f0f019e. Line 0 → 1 with scroll, nodes reached; complete under reduced motion. |
+| T5 Skills: 4 clusters, chips light related cards + props; keyboard + touch | ✅ | 5c04f58. Focus/Enter pin and tap-toggle e2e. ADR-022. |
+| T6 Contact CTA + copy email (clipboard, announced toast, select fallback) | ✅ | 078f6f0. Clipboard, fallback and no-JS e2e. ADR-023. |
+| T7 Rhythm + AA over the scene, measured; method in MOTION.md | ✅ | 6775b74. `landing-contrast.spec` passes per section, scene live + poster, 1440 + 390 (also checked 1920, 768, 360). ADR-024. |
+| T8 QA: widths, scene on/off, reduced motion, slow 3G, Lighthouse, journey e2e | ✅ | 7219bc5. `responsive.spec` 360/768/1280/1920/2560 + 200% zoom; scene-on screenshots at 360/1280/2560 reviewed; slow 3G: text uncovered at 6.0s, scene ready ~20s (`landing-network.spec`; was a blank loader to 12–18s, fixed, ADR-025); journey e2e lands on `/projects` with `data-waypoint="projects"`. |
+| Lighthouse on `/` meets §15 | ✅ | Lighthouse 13.6.0 (headless shell, as in phase 04). **Mobile: performance 91 / 91 / 92** (3 runs; FCP 0.9 s, LCP 0.9 s, TBT ~350 ms, CLS 0, SI 3.4 s), **accessibility 100, best practices 100, SEO 100**. **Desktop: 97 / 100 / 100 / 100** (TBT 40 ms, CLS 0). Before the font fix mobile was 84 / 92 / 89 with CLS 0.016. |
+| verify + e2e pass | ✅ | 350 unit tests, astro check, eslint, build; Playwright **100/100**. |
+| Every section concise, accurate, links to its detail page | ✅ | Hero → /projects, /contact; projects → /projects + each project; experience → /experience#role; skills → /skills; contact → /contact. All copy comes from `src/content` (stats = headline metrics, roles = timeline, chips = skills.json `usedIn`). |
+| Scroll/camera reversible, no leaks on navigation | ✅ | See T2; the journey e2e adds a full scroll then leave. |
+| Text contrast over the scene verified | ✅ | See T7. |
+| Tagged `phase-07-complete` | ✅ | Tag on the commit that adds this report. Next: prompts/08-detail-pages-contact.md |
+
+Notes:
+- Lighthouse runs against Playwright's `chrome-headless-shell` (this sandbox cannot spawn full Chrome); mobile TBT is mostly scene/router boot under 4× CPU throttling in SwiftShader. Phase 10 should re-run with full Chrome.
+- The slow-3G e2e bound is 8 s (6.0 s alone) to survive a loaded parallel run; the regression it guards was 12–18 s.
+- The contact section publishes `profile.email`; the owner question on that address (below) is still open.
+
 ### Phase 06 exit report (2026-12-03): PHASE 06 COMPLETE
 | Criterion | | Evidence |
 |---|---|---|
@@ -408,8 +433,7 @@ Notes:
 - Phase 08: project pages must not show `TODO(owner):` lines in production (strip or hide them).
 - Phase 06: pause the loop when the canvas is fully covered (Brief §7.5; e.g. mobile menu open), retune waypoints to the real props, replace `testScene.ts`, `testTheme.ts`, the test assets and `scene-fallback.avif`; build the DOM mirror for scene objects.
 - Phase 06/10: if bloom's darken pass costs too much with the real props, move to the `postprocessing` library or half-res bloom (ADR-014).
-- Phase 07: scramble the hero text in on `hvs:loader-done` (Brief §8.1 "hero text scrambles in").
-- Phase 10: find the 0.0008 CLS source (likely the font swap); re-run Lighthouse with full Chrome.
+- Phase 10: re-run Lighthouse with full Chrome (or CI); the font-swap CLS was fixed in phase 07 T8 (ADR-025), so re-check whether the 0.0008 on other routes is gone too.
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).
 
 ## Questions for owner
