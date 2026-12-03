@@ -5,12 +5,14 @@
 import { Group } from 'three';
 import type { TierConfig } from '../quality';
 import type { SceneTheme } from '../types';
+import { createBillboards } from './billboards';
 import { createHorizon } from './horizon';
 import { createLightCones } from './lightCones';
 import { createLighting } from './lighting';
 import { createParticles } from './particles';
 import { createSingularity } from './singularity';
 import { createSkyline } from './skyline';
+import { createSignage } from './signage';
 import { createSky } from './sky';
 import { createSpires } from './spires';
 import { createStreet } from './street';
@@ -43,6 +45,8 @@ export function createWorld(base: Omit<WorldContext, 'root'>): World {
     createSpires(ctx, skyline.uniforms),
     createHorizon(ctx, skyline.uniforms),
     createStreet(ctx, skyline.uniforms),
+    createSignage(ctx, skyline.buildings),
+    createBillboards(ctx),
     createLightCones(ctx),
     createParticles(ctx),
   ];

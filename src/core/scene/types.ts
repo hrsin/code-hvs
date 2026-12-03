@@ -49,8 +49,8 @@ export interface ThemeOptions {
 export interface SceneBillboard {
   slug: string;
   title: string;
-  /** One short metric line, e.g. "20x faster processing". */
-  metric?: string;
+  /** One short line: the headline metric ("20x ECU processing") or, without one, the stack. */
+  detail: string;
   route: string;
 }
 

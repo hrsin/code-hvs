@@ -15,7 +15,7 @@ import { CURSOR_TARGET_EVENT } from '@core/cursor/cursor';
 import { fadeCut, type MotionHandle } from '@core/motion/presets';
 import { prefersReducedMotion } from '@core/motion/reducedMotion';
 import { routeToWaypoint } from '@core/scene/routes';
-import type { ObjectHoverEvent, SceneHandle } from '@core/scene/types';
+import type { ObjectHoverEvent, SceneData, SceneHandle } from '@core/scene/types';
 import { navigate } from 'astro:transitions/client';
 import { sceneBootProgress } from './shell';
 
@@ -79,6 +79,7 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
   canvas.dataset.sceneGl = '';
 
   handle = api.createScene(canvas, {
+    data: readSceneData(root),
     reducedMotion: prefersReducedMotion(),
     waypoint: routeToWaypoint(location.pathname),
     flags: {
@@ -122,6 +123,17 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
   handle.on('objectHover', (e) =>
     positionTooltip(document.querySelector<HTMLElement>('[data-scene-tooltip]'), e),
   );
+}
+
+/** Build-time content (SceneCanvas.astro); an empty scene beats a crash if it is missing. */
+function readSceneData(root: HTMLElement): SceneData {
+  try {
+    const raw = root.querySelector('[data-scene-data]')?.textContent;
+    if (raw) return JSON.parse(raw) as SceneData;
+  } catch {
+    // fall through
+  }
+  return { billboards: [] };
 }
 
 function positionTooltip(el: HTMLElement | null, e: ObjectHoverEvent): void {
