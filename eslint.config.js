@@ -24,7 +24,8 @@ const CORE_FORBIDDEN = {
       message: 'src/core must be framework-agnostic (CLAUDE.md §3).',
     },
     {
-      group: ['@ui/*', '**/ui/*', '**/ui/**'],
+      // `src/core/ui` (toast/tooltip/modal queues) is framework-free core, imported via the alias.
+      group: ['@ui/*', '**/ui/*', '**/ui/**', '!@core/ui/*'],
       message: 'src/core must never import from src/ui (CLAUDE.md §3 layering).',
     },
   ],

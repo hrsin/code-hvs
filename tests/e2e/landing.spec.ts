@@ -243,3 +243,56 @@ test.describe('skills on touch', () => {
     await expect(page.locator('.featured__card[data-related]')).toHaveCount(0);
   });
 });
+
+test.describe('contact CTA', () => {
+  test('a large framed link to /contact and the address as a mailto link', async ({ page }) => {
+    await page.goto('/');
+    const cta = page.locator('#contact');
+    await expect(cta).toHaveAttribute('data-scene-section', 'contact');
+    await expect(cta.getByRole('link', { name: /^Open a channel/ })).toHaveAttribute(
+      'href',
+      '/contact',
+    );
+    await expect(cta.locator('.cta__address')).toHaveAttribute('href', /^mailto:.+@.+/);
+  });
+
+  test('copy email: clipboard write, announced toast, success state', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/');
+    const address = (await page.locator('#contact-email').textContent())!.trim();
+    const copy = page.locator('#contact').getByRole('button', { name: 'Copy email' });
+    await copy.click();
+    const toast = page.locator('[data-toast-region][aria-live="polite"] .toast');
+    await expect(toast).toHaveText(/Email copied/);
+    await expect(copy).toHaveAttribute('data-state', 'success');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(address);
+  });
+
+  test('copy email fallback: the address is selected when the clipboard refuses', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new Error('NotAllowedError')) },
+      });
+    });
+    await page.goto('/');
+    await page.locator('#contact').getByRole('button', { name: 'Copy email' }).click();
+    await expect(page.locator('.toast')).toHaveText(/Email selected/);
+    const address = (await page.locator('#contact-email').textContent())!.trim();
+    expect(await page.evaluate(() => getSelection()?.toString().trim())).toBe(address);
+  });
+});
+
+plain.describe('contact CTA without JavaScript', () => {
+  plain.use({ javaScriptEnabled: false });
+
+  plain('no copy button is offered; the mailto link remains', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#contact .cta__copy')).toBeHidden();
+    await expect(page.locator('#contact .cta__address')).toBeVisible();
+  });
+});

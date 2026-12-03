@@ -33,6 +33,7 @@ describe('registry defaults', () => {
       'sceneHighlight',
       'hscroll',
       'drawLine',
+      'copyText',
     ];
     expect(names).toEqual(expected);
   });
