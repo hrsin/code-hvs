@@ -80,6 +80,45 @@ describe('sceneHighlight', () => {
     ev.stop();
   });
 
+  it('marks `related` elements while on; a pinned button reports aria-pressed; takeover unpins', () => {
+    ctx = setupBehaviorTest();
+    document.body.innerHTML =
+      '<button id="c">CAN</button><button id="d">SQL</button>' +
+      '<article data-project="a"></article><article data-project="b"></article>';
+    const c = document.getElementById('c')!;
+    const d = document.getElementById('d')!;
+    const [a, b] = document.querySelectorAll('article');
+    const ev = listen();
+    const cc = sceneHighlight.attach(c, {
+      ids: 'x',
+      related: '[data-project="a"],[data-project="b"]',
+      toggle: true,
+    });
+    const cd = sceneHighlight.attach(d, { related: '[data-project="b"]', toggle: true });
+    expect(c.getAttribute('aria-pressed')).toBe('false');
+
+    c.click(); // pin (keyboard Enter/Space arrive as clicks too)
+    expect(c.getAttribute('aria-pressed')).toBe('true');
+    expect([a, b].map((x) => x!.hasAttribute(sceneHighlight.RELATED_ATTR))).toEqual([true, true]);
+    c.dispatchEvent(pointer('pointerleave', { pointerType: 'mouse' }));
+    expect(a!.hasAttribute(sceneHighlight.RELATED_ATTR)).toBe(true); // pinned survives leaving
+
+    d.click(); // another chip takes over
+    expect(c.getAttribute('aria-pressed')).toBe('false');
+    expect(a!.hasAttribute(sceneHighlight.RELATED_ATTR)).toBe(false);
+    expect(b!.hasAttribute(sceneHighlight.RELATED_ATTR)).toBe(true);
+    expect(ev.seen.at(-1)!.ids).toEqual([]); // DOM-only highlight: nothing in the scene
+
+    d.click(); // unpin
+    expect(b!.hasAttribute(sceneHighlight.RELATED_ATTR)).toBe(false);
+    expect(d.getAttribute('aria-pressed')).toBe('false');
+    cc();
+    cd();
+    expect(c.hasAttribute('aria-pressed')).toBe(false);
+    ev.stop();
+    expect(ctx.listeners.count()).toBe(0);
+  });
+
   it('does nothing without ids', () => {
     ctx = setupBehaviorTest();
     const node = el('<div></div>');

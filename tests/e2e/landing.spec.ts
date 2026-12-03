@@ -169,3 +169,77 @@ test.describe('experience timeline, reduced motion', () => {
     expect(parseFloat(offset)).toBe(0);
   });
 });
+
+test.describe('skills', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('four clusters; evidence chips are toggles; the rest is one link away', async ({ page }) => {
+    await page.goto('/');
+    const skills = page.locator('#skills');
+    await expect(skills.locator('.skills__group')).toHaveCount(4);
+    await expect(skills.getByRole('heading', { level: 3 })).toHaveText([
+      'Software',
+      'Embedded & Firmware',
+      'Data & Networking',
+      'AI/ML',
+    ]);
+    await expect(skills.getByRole('link', { name: 'All skills →' })).toHaveAttribute(
+      'href',
+      '/skills',
+    );
+    // Rust has no project evidence in the resume: a label, not a control.
+    await expect(skills.getByRole('button', { name: /^Rust/ })).toHaveCount(0);
+    await expect(skills.getByText('Rust', { exact: true })).toBeVisible();
+  });
+
+  test('keyboard: focus lights related cards and props; Enter pins it', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      (window as unknown as { __hl: string[] }).__hl = [];
+      document.addEventListener('hvs:scene-highlight', (e) =>
+        (window as unknown as { __hl: string[] }).__hl.push(
+          (e as CustomEvent<{ ids: string[] }>).detail.ids.join(','),
+        ),
+      );
+    });
+    const react = page.locator('#skills').getByRole('button', { name: /^React/ });
+    await expect(react).toHaveAccessibleName(/used in .*Orion/);
+    await react.focus();
+    const related = page.locator('.featured__card[data-related]');
+    await expect(related).toHaveCount(2);
+    await expect(page.locator('[data-project="orion-website"]')).toHaveAttribute('data-related', '');
+    expect(
+      await page.evaluate(() => (window as unknown as { __hl: string[] }).__hl.at(-1)),
+    ).toContain('billboard-orion-website');
+
+    await page.keyboard.press('Enter');
+    await expect(react).toHaveAttribute('aria-pressed', 'true');
+    await react.evaluate((e) => (e as HTMLElement).blur()); // pinned: losing focus keeps it
+    await expect(related).toHaveCount(2);
+    await react.focus();
+    await page.keyboard.press('Enter');
+    await expect(react).toHaveAttribute('aria-pressed', 'false');
+    await page.keyboard.press('Tab'); // the next chip takes over
+    await expect(react).not.toHaveAttribute('data-highlighted', '');
+    await expect(page.locator('#skills [data-highlighted]')).toHaveCount(1);
+  });
+});
+
+test.describe('skills on touch', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('a tap toggles the highlight', async ({ page }) => {
+    await page.goto('/');
+    const can = page.locator('#skills').getByRole('button', { name: /^CAN Bus/ });
+    await can.scrollIntoViewIfNeeded();
+    await can.tap();
+    await expect(can).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-project="six-layer-ecu"]')).toHaveAttribute(
+      'data-related',
+      '',
+    );
+    await can.tap();
+    await expect(can).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.featured__card[data-related]')).toHaveCount(0);
+  });
+});
