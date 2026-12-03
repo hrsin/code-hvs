@@ -8,7 +8,7 @@
  * duration ms (default --dur-slow), chars (glyph set).
  */
 import { durMs } from '@design/generated/tokens';
-import { whenLoaderDone } from '../motion/loaderSignal';
+import { introSkipped, whenLoaderDone } from '../motion/loaderSignal';
 import { prefersReducedMotion } from '../motion/reducedMotion';
 import { devWarn } from '../utils/env';
 import { hasFinePointer } from '../utils/media';
@@ -100,7 +100,8 @@ export function attach(el: HTMLElement, opts: Partial<ScrambleOpts> = {}): Clean
     io.observe(el);
     cleanups.push(() => io.disconnect());
   } else if (trigger === 'loader') {
-    cleanups.push(whenLoaderDone(run));
+    // A late loader (slow network) means the text was already read: no intro scramble.
+    if (!introSkipped()) cleanups.push(whenLoaderDone(run));
   } else {
     run();
   }

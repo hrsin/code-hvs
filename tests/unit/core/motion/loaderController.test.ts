@@ -13,6 +13,7 @@ const {
   windowLoadSource,
   LOADER_DONE_EVENT,
   LOADER_TIMING,
+  LOADER_LATE_CLASS,
 } = await import('@core/motion/loaderController');
 
 function manual() {
@@ -90,7 +91,7 @@ describe('runLoader', () => {
     const real = manual();
     const done = vi.fn();
     document.addEventListener(LOADER_DONE_EVENT, done);
-    const run = runLoader({ el, main, source: real.source });
+    const run = runLoader({ el, main, source: real.source, elapsedMs: 0 });
     expect(el.dataset.loaderState).toBe('full');
     expect(main.getAttribute('aria-busy')).toBe('true');
     expect(isScrollLocked()).toBe(true);
@@ -110,7 +111,7 @@ describe('runLoader', () => {
   it('the Skip button ends it early; a repeat visit is short', async () => {
     sessionStorage.setItem('hvs:booted', '1');
     const { el, main } = mount();
-    const run = runLoader({ el, main, source: manual().source });
+    const run = runLoader({ el, main, source: manual().source, elapsedMs: 0 });
     expect(el.dataset.loaderState).toBe('short');
     el.querySelector<HTMLButtonElement>('[data-loader-skip]')!.click();
     complete(registry.timelines.at(-1)!);
@@ -118,9 +119,36 @@ describe('runLoader', () => {
     expect(document.querySelector('[data-loader]')).toBeNull();
   });
 
+  it('the 6s cap counts from navigation start: a late script shortens or skips the loader', async () => {
+    const done = vi.fn();
+    document.addEventListener(LOADER_DONE_EVENT, done);
+    let { el, main } = mount();
+    let run = runLoader({ el, main, source: manual().source, elapsedMs: 5000 });
+    vi.advanceTimersByTime(1000); // only the remaining second, not another 6s
+    complete(registry.timelines.at(-1)!);
+    await run.finished;
+    expect(document.querySelector('[data-loader]')).toBeNull();
+    expect(done).toHaveBeenCalledTimes(1);
+
+    ({ el, main } = mount());
+    run = runLoader({ el, main, source: manual().source, elapsedMs: 12_000 });
+    await run.finished; // no motion, no busy state, gone at once
+    expect(document.querySelector('[data-loader]')).toBeNull();
+    expect(main.hasAttribute('aria-busy')).toBe(false);
+    expect(isScrollLocked()).toBe(false);
+    expect(done).toHaveBeenCalledTimes(2);
+
+    ({ el, main } = mount());
+    document.documentElement.classList.add(LOADER_LATE_CLASS); // the inline timer already fired
+    await runLoader({ el, main, source: manual().source, elapsedMs: 0 }).finished;
+    expect(document.querySelector('[data-loader]')).toBeNull();
+    document.documentElement.classList.remove(LOADER_LATE_CLASS);
+    document.removeEventListener(LOADER_DONE_EVENT, done);
+  });
+
   it('a stalled motion is force-finished after max + 2s', async () => {
     const { el, main } = mount();
-    const run = runLoader({ el, main, source: manual().source });
+    const run = runLoader({ el, main, source: manual().source, elapsedMs: 0 });
     vi.advanceTimersByTime(LOADER_TIMING.maxMs + 2000);
     await run.finished;
     expect(document.querySelector('[data-loader]')).toBeNull();

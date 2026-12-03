@@ -8,3 +8,17 @@
 @import '@fontsource-variable/inter/wght.css';
 @import '@fontsource/jetbrains-mono/latin-400.css';
 @import '@fontsource/jetbrains-mono/latin-500.css';
+
+/*
+ * Metric-matched fallback for Inter (local Arial, resized): text laid out before Inter arrives
+ * wraps the same way, so the swap does not shift layout (phase 07 T8: a 0.016 CLS on the hero
+ * value line at mobile width). Values follow Inter's metrics against Arial.
+ */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}

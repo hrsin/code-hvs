@@ -7,6 +7,7 @@ const SIZES = [
   { name: '768', width: 768, height: 1024 },
   { name: '1280', width: 1280, height: 800 },
   { name: '1920', width: 1920, height: 1080 },
+  { name: '2560', width: 2560, height: 1440 },
   { name: '1280@200%', width: 640, height: 400 },
 ] as const;
 

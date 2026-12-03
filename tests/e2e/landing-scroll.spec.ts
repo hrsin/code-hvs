@@ -49,6 +49,24 @@ test.describe('with the scene', () => {
     expect(errs).toEqual([]);
   });
 
+  // Phase 07 T8 journey: the whole page, then into the projects index with the camera there.
+  test('scroll to the bottom, click "All projects", land on /projects at its waypoint', async ({
+    page,
+  }) => {
+    const errs = errors(page);
+    await page.goto('/');
+    await expect(page.locator('[data-scene-root]')).toHaveAttribute('data-scene-state', 'ready', {
+      timeout: 45_000,
+    });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => waypoint(page)).toBe('contact');
+    await page.locator('#projects').getByRole('link', { name: 'All projects →' }).click();
+    await page.waitForURL('**/projects');
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-waypoint', 'projects');
+    expect(errs).toEqual([]);
+  });
+
   test('leaving / mid-scroll kills the binding without errors', async ({ page }) => {
     const errs = errors(page);
     await page.goto('/');

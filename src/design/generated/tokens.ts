@@ -27,7 +27,7 @@ export const tokens = {
   },
   font: {
     display: '\'Chakra Petch\', ui-sans-serif, system-ui, sans-serif',
-    body: '\'Inter Variable\', Inter, ui-sans-serif, system-ui, -apple-system, \'Segoe UI\', sans-serif',
+    body: '\'Inter Variable\', Inter, \'Inter Fallback\', ui-sans-serif, system-ui, -apple-system, \'Segoe UI\', sans-serif',
     mono: '\'JetBrains Mono\', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   },
   text: {

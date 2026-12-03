@@ -9,10 +9,11 @@ All durations and easings come from the motion tokens (`src/design/tokens/motion
 
 | Animation | Where | Trigger | Normal | Reduced motion |
 |---|---|---|---|---|
-| Boot loader | `Loader.astro`, `core/motion/loaderController.ts` + `loaderSequence.ts` | First full page load | HVS stroke draw, mono lines "type" in (stepped clip), progress bar follows the progress source. At 100%, content fades and two shutters split. Minimum 1.2s, maximum 6s, Skip button. | No intro animation; a single fade-out. Same timing gates. |
+| Boot loader | `Loader.astro`, `core/motion/loaderController.ts` + `loaderSequence.ts` | First full page load | HVS stroke draw, mono lines "type" in (stepped clip), progress bar follows the progress source. At 100%, content fades and two shutters split. Minimum 1.2s, maximum 6s **from navigation start** (a script that starts late gets only what is left; after 6s it removes the loader at once), Skip button. | No intro animation; a single fade-out. Same timing gates. |
 | Short boot (repeat visit) | same | Full page load once `sessionStorage['hvs:booted']` is set | No intro, minimum 400ms, quick shutter split | Fade-out |
 | No JS | `Loader.astro` | — | Loader never renders (`.js` gate) | — |
 | Loader failsafe | `Loader.astro` CSS | 7s after paint if the script never ran | Loader hidden by a CSS animation | Same |
+| Loader late (slow network) | inline timer in `BaseLayout.astro` + `Loader.astro` CSS | 6s after navigation start, loader script not started yet | `<html class="loader-late">` hides the loader so the painted text is readable; when the script arrives the hero scramble and stat count-up do not replay (`introSkipped()`) | Same |
 | Page leave | `core/motion/presets.ts` `pageLeave` | `astro:before-preparation` | `<main>` fades and slides up 24px (`--dur-base`, in-out) | Opacity only (`--dur-fast`) |
 | Overlay wipe in | `overlayWipe(el,'in')` | `astro:before-preparation` (with leave) | Scanline overlay sweeps across via clip-path (`--dur-base`). On back/forward the sweep runs right→left. | Overlay fades in, no sweep |
 | Overlay wipe out | `overlayWipe(el,'out')` | `astro:page-load` after a navigation | Sweep continues off the far edge, then hidden | Fade out |

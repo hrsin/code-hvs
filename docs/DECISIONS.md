@@ -218,3 +218,11 @@ Values the brief does not pin, chosen here:
 **Why:** Phase 07 T7: AA over a moving 3D scene cannot be proven from token pairs; the poster and the live scene both have bright regions (lit windows, light streaks).
 **Alternatives considered:** one global scrim (over-darkens sections that need little); per-element text backgrounds (busy, and still unmeasured); axe-core (does not see canvas pixels and would add a dependency); text-shadow halos (do not reliably meet a ratio).
 **Consequences / porting notes:** additive prop; sections without `scrim` are unchanged. A port keeps the spec (it only reads the DOM and pixels). Scene lighting or layout changes need a re-run; the spec fails if any run drops below AA.
+
+### ADR-025: Loader cap from navigation start; metric-matched Inter fallback (2026-12-03, phase-07)
+**Decision:**
+- The boot loader's 6s maximum now counts from navigation start (`performance.now()`), not from when its module runs. `runLoader` gets an optional `elapsedMs`; if the cap has passed it removes the loader at once and signals done. An inline timer in `BaseLayout` adds `loader-late` to `<html>` at 6s; CSS hides a loader that has not been started by then. `loaderSignal.introSkipped()` tells the hero scramble (`trigger: 'loader'`) and stat counters (`afterLoader`) not to replay over text that was already readable.
+- `--font-body` gains `'Inter Fallback'`: a local Arial face with Inter's metrics (`size-adjust`, ascent/descent overrides) in `fonts.css`.
+**Why:** Phase 07 T8 QA. On Slow 3G the module arrived at about 12s and then ran a fresh 6s loader, so a blank loader covered already-painted text for 12–18s; now text is uncovered at 6s and the scene follows at about 20s (`landing-network.spec.ts`). The Inter swap re-wrapped the hero value line on mobile (CLS 0.016, Lighthouse); with the fallback CLS is 0.
+**Alternatives considered:** a shorter CSS failsafe (cannot see navigation start, and would cut normal intros); inlining the loader module (bigger HTML on every page); `font-display: optional` (would often show the fallback on first visits).
+**Consequences / porting notes:** additive (`elapsedMs`, `LOADER_LATE_CLASS`, `introSkipped`); the `--font-body` value changed but not its name. A port keeps the inline timer in the document head and the fallback `@font-face`.
