@@ -107,6 +107,14 @@
   --btn-border-hover: var(--color-primary);
 }
 
+/* Toggle buttons (aria-pressed, e.g. filter bars): the pressed one reads as selected. */
+.btn[aria-pressed='true'] {
+  --btn-bg: color-mix(in oklab, var(--color-primary) 14%, transparent);
+  --btn-bg-hover: color-mix(in oklab, var(--color-primary) 22%, transparent);
+  --btn-fg: var(--color-primary);
+  --btn-border: var(--color-primary);
+}
+
 .btn[data-variant='danger'] {
   --btn-bg: var(--color-danger);
   --btn-fg: var(--color-on-danger);

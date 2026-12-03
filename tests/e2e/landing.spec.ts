@@ -71,7 +71,7 @@ test.describe('featured projects', () => {
     await expect(cards).toHaveCount(5);
     for (const card of await cards.all()) {
       await expect(card.locator('a')).toHaveCount(1);
-      expect(await card.locator('.featured__metrics li').count()).toBeLessThanOrEqual(2);
+      expect(await card.locator('.pcard__metrics li').count()).toBeLessThanOrEqual(2);
     }
     await expect(cards.first().locator('a')).toHaveAttribute('href', '/projects/six-layer-ecu');
     await expect(

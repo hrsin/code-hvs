@@ -226,3 +226,13 @@ Values the brief does not pin, chosen here:
 **Why:** Phase 07 T8 QA. On Slow 3G the module arrived at about 12s and then ran a fresh 6s loader, so a blank loader covered already-painted text for 12–18s; now text is uncovered at 6s and the scene follows at about 20s (`landing-network.spec.ts`). The Inter swap re-wrapped the hero value line on mobile (CLS 0.016, Lighthouse); with the fallback CLS is 0.
 **Alternatives considered:** a shorter CSS failsafe (cannot see navigation start, and would cut normal intros); inlining the loader module (bigger HTML on every page); `font-display: optional` (would often show the fallback on first visits).
 **Consequences / porting notes:** additive (`elapsedMs`, `LOADER_LATE_CLASS`, `introSkipped`); the `--font-body` value changed but not its name. A port keeps the inline timer in the document head and the fallback `@font-face`.
+
+### ADR-026: `/projects` filter: `filterGrid` behavior with GSAP Flip; shared `ProjectCard` (2026-12-04, phase-08)
+**Decision:**
+- A new behavior `filterGrid` (opt `param`, default `c`) drives the /projects area filter. The buttons are ghost `Button`s with `aria-pressed`, and the choice is mirrored in `?c=<id>` with `replaceState`, so a deep link restores it. An unknown id shows an empty state with a reset that refocuses "All". A polite status line says what is shown. Layout changes animate with GSAP `Flip` (already part of the `gsap` package, so no new dependency); with reduced motion the items just swap. Without JS every project is rendered and the bar is hidden.
+- `getFilterCategories(projects)` in `core/content/selectors` returns the areas in use, with counts, in `PROJECT_FILTERS` order.
+- `ProjectCard.astro` (additive) is now the one project card, used by both the landing strip and the grid. FeaturedProjects keeps its behaviors and data attributes; only the card class names changed (`.pcard__*`, and the landing e2e was updated).
+- `.btn[aria-pressed='true']` is a pressed style for every Button variant (additive).
+**Why:** Phase 08 T1 (Brief §10): a shareable, keyboard-usable filter whose motion explains the change instead of a hard cut.
+**Alternatives considered:** CSS-only `:has()` filtering with radio inputs (no URL sync, and hard to announce); one page per category (more routes for five projects); hand-rolled FLIP (Flip already ships with gsap).
+**Consequences / porting notes:** additive; registered in `DEFAULT_BEHAVIORS`. A port keeps the `data-filter*` hooks and the `?c=` contract. The deep-link filter applies once JS runs, so all items show briefly before it does; we accept that.

@@ -34,6 +34,7 @@ describe('registry defaults', () => {
       'hscroll',
       'drawLine',
       'copyText',
+      'filterGrid',
     ];
     expect(names).toEqual(expected);
   });

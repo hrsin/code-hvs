@@ -1,0 +1,105 @@
+---
+/**
+ * ProjectCard: one project as a single-link card (Card's stretched title link): summary clamped
+ * to 3 lines, up to two metrics, category tags. Used by the landing strip and the /projects grid.
+ *
+ * Props
+ * - project: { slug, title, summary, metrics, category }
+ * - titleLevel?: 2 | 3 | 4   (default 3)
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest   (passed to Card; e.g. data-project)
+ *
+ * Customization levels
+ * 1. Global: Card's --card-* tokens.
+ * 2. Variant: none.
+ * 3. Instance: `class`, `behaviors` (Card's default tilt; add reveal, glitch, sceneHighlight).
+ */
+import { projectHref } from '@core/content/selectors';
+import type { BehaviorProps } from '@ui/lib/behaviorAttrs';
+import Card from './Card.astro';
+import Tag from './Tag.astro';
+
+interface Props extends BehaviorProps {
+  project: {
+    slug: string;
+    title: string;
+    summary: string;
+    metrics: readonly { value: string; label: string }[];
+    category: readonly string[];
+  };
+  titleLevel?: 2 | 3 | 4;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+
+const { project: p, titleLevel = 3, class: className, ...rest } = Astro.props;
+---
+
+<Card
+  title={p.title}
+  titleLevel={titleLevel}
+  href={projectHref(p.slug)}
+  class:list={['pcard', className]}
+  {...rest}
+>
+  <p class="pcard__summary">{p.summary}</p>
+  {p.metrics.length > 0 && (
+    <ul class="pcard__metrics" role="list">
+      {p.metrics.slice(0, 2).map((m) => (
+        <li>
+          <span class="pcard__metric-value">{m.value}</span>
+          <span class="pcard__metric-label">{m.label}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+  <ul class="pcard__tags" role="list" aria-label="Areas">
+    {p.category.map((c) => (
+      <li>
+        <Tag size="sm">{c}</Tag>
+      </li>
+    ))}
+  </ul>
+</Card>
+
+<style>
+  .pcard__summary {
+    color: var(--color-text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .pcard__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-block-start: auto;
+  }
+  .pcard__metrics li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 12rem;
+  }
+  .pcard__metric-value {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    color: var(--color-amber);
+    line-height: var(--leading-display);
+  }
+  .pcard__metric-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .pcard__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

@@ -3,6 +3,7 @@ import * as copyText from './copyText';
 import * as counter from './counter';
 import * as cursorLabel from './cursorLabel';
 import * as drawLine from './drawLine';
+import * as filterGrid from './filterGrid';
 import * as glitch from './glitch';
 import * as hscroll from './hscroll';
 import * as magnetic from './magnetic';
@@ -39,6 +40,7 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   hscroll,
   drawLine,
   copyText,
+  filterGrid,
 ];
 
 export type BehaviorName =
@@ -59,7 +61,8 @@ export type BehaviorName =
   | 'sceneHighlight'
   | 'hscroll'
   | 'drawLine'
-  | 'copyText';
+  | 'copyText'
+  | 'filterGrid';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));

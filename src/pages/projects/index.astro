@@ -1,25 +1,19 @@
 ---
-// Projects index stub; phase 08 adds the category filter and cards.
+// /projects (Brief §10): every public project, filterable by area.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import PageIntro from '@ui/layout/PageIntro.astro';
-import Link from '@ui/components/Link.astro';
+import ProjectGrid from '@ui/sections/ProjectGrid.astro';
 import { loadContent } from '@ui/lib/content';
-import { getPublicProjects, projectHref } from '@core/content/selectors';
+import { getFilterCategories, getPublicProjects } from '@core/content/selectors';
 
 const { projects } = await loadContent();
 const list = getPublicProjects(projects);
+const categories = getFilterCategories(projects);
 ---
 
 <BaseLayout title="Projects · code-hvs" description="Embedded, data, web and AI projects.">
   <div class="container">
     <PageIntro title="Projects" eyebrow="// index" lede="Embedded, data, web and AI work." />
-    <ul class="stack" role="list">
-      {list.map((p) => (
-        <li>
-          <Link href={projectHref(p.slug)}>{p.title}</Link>
-          <p>{p.summary}</p>
-        </li>
-      ))}
-    </ul>
+    <ProjectGrid projects={list} categories={categories} />
   </div>
 </BaseLayout>

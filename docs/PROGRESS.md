@@ -5,8 +5,8 @@
 
 ## Current state
 - **Current phase:** 08-detail-pages-contact
-- **Current task:** T1 `/projects` index (awaiting go)
-- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Current task:** T1 `/projects` index
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** On "go": T1 `/projects` index in `src/pages/projects/index.astro` + a `ui/sections` grid; filter categories from `getPublicProjects()`; URL `?c=`; FLIP via `gsap/Flip` (bundled with gsap, no new dep).
 - **Last verify result:** PASS (2026-12-03, phase-07 T8; unit 350, e2e 100/100)
 - **Last commit:** 7219bc5
@@ -29,7 +29,7 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — `/projects` index: ghost-Button filter bar (All + categories from data, `aria-pressed`), URL sync `?c=`, FLIP grid (GSAP Flip or `core/motion/flip.ts`), `getPublicProjects()` only; keyboard, deep link, empty state — TODO
+- [ ] T1 — `/projects` index: ghost-Button filter bar (All + categories from data, `aria-pressed`), URL sync `?c=`, FLIP grid (GSAP Flip or `core/motion/flip.ts`), `getPublicProjects()` only; keyboard, deep link, empty state — IN PROGRESS @ 2026-12-04 00:20
 - [ ] T2 — `/projects/[slug]`: paths for public + unlisted (noindex); hero (title, role, period, stack chips, `Stat` metrics) → `Prose.astro` Markdown sections → links → prev/next; Mermaid at build time (ADR); `TODO(owner)` → "details coming soon" (prod) / highlighted (dev); `lab-sample` 404s — TODO
 - [ ] T3 — `/experience`: full timeline, every bullet, `#lead` `#daq` `#bms`, `#achievements` (trophy glow cards), `#education`; line draws on scroll; hash scroll with nav offset incl. after view transitions; `/experience#bms` deep links land — TODO
 - [ ] T4 — `/skills`: groups + "used in" links via selectors; optional constellation (SVG/2D canvas, toggle, no dep), legend, neighbour highlight; usable without it, keyboard-accessible or AT-hidden with the list as equivalent — TODO
@@ -269,6 +269,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 23:59 | phase-07 | T8 | DONE | QA: 2560 in responsive.spec, journey e2e, slow-3G loader cap from navigation start, Inter fallback (CLS 0); Lighthouse mobile 91/100/100/100, desktop 97/100/100/100; ADR-025 | 7219bc5
 2026-12-03 23:59 | phase-07 | — | PHASE COMPLETE | Exit report filled; tagged phase-07-complete | —
 2026-12-04 00:10 | phase-08 | — | PREFLIGHT | Tree clean at 42ff8d6, phase-07-complete tagged, verify PASS (350 unit); board seeded; awaiting go + Resend answer | —
+2026-12-04 00:20 | phase-08 | T1 | IN PROGRESS | Owner: no Resend key/domain yet → build with the console provider, key added later | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
