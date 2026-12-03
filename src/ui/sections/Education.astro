@@ -1,0 +1,98 @@
+---
+/**
+ * Education: `/experience#education` (Brief §10): institution, degree, place and dates, grade
+ * and honors.
+ *
+ * Props
+ * - items: { id, institution, location?, degree, period: string, grade?, honors }[]
+ * - eyebrow, title: string
+ */
+import HudFrame from '@ui/components/HudFrame.astro';
+import Section from '@ui/components/Section.astro';
+import Tag from '@ui/components/Tag.astro';
+
+interface Props {
+  items: readonly {
+    id: string;
+    institution: string;
+    location?: string | undefined;
+    degree: string;
+    period: string;
+    grade?: string | undefined;
+    honors: readonly string[];
+  }[];
+  eyebrow: string;
+  title: string;
+}
+
+const { items, eyebrow, title } = Astro.props;
+---
+
+<Section id="education" eyebrow={eyebrow} title={title} class="edu" scrim={90}>
+  <ul class="edu__list" role="list">
+    {items.map((e) => (
+      <li>
+        <HudFrame as="article" pad="lg" class="edu__card" behaviors={['reveal']}>
+          <p class="edu__period">{e.period}</p>
+          <h3 class="edu__school">{e.institution}</h3>
+          <p class="edu__degree">
+            {e.degree}
+            {e.location && <span class="edu__place"> · {e.location}</span>}
+          </p>
+          {e.grade && <p class="edu__grade">{e.grade}</p>}
+          {e.honors.length > 0 && (
+            <ul class="edu__honors" role="list" aria-label="Honors">
+              {e.honors.map((h) => (
+                <li>
+                  <Tag tone="amber">{h}</Tag>
+                </li>
+              ))}
+            </ul>
+          )}
+        </HudFrame>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .edu__list {
+    display: grid;
+    gap: var(--space-6);
+    max-width: var(--size-prose);
+  }
+  .edu :global(.edu__card) {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .edu__period {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+  .edu__school {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    color: var(--color-text);
+  }
+  .edu__degree {
+    color: var(--color-text);
+  }
+  .edu__place {
+    color: var(--color-text-muted);
+  }
+  .edu__grade {
+    font-family: var(--font-mono);
+    color: var(--color-amber);
+  }
+  .edu__honors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+</style>

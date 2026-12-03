@@ -1,26 +1,31 @@
 ---
-// Experience stub; phase 08 builds the full timeline, achievements and education.
+// /experience (phase 08 T3): every role, then achievements and education. Anchors: #lead, #daq,
+// #bms (scene props deep-link here), #achievements, #education.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import PageIntro from '@ui/layout/PageIntro.astro';
+import Section from '@ui/components/Section.astro';
+import Achievements from '@ui/sections/Achievements.astro';
+import Education from '@ui/sections/Education.astro';
+import RoleTimeline from '@ui/sections/RoleTimeline.astro';
 import { loadContent } from '@ui/lib/content';
 import { formatPeriod, getTimeline } from '@core/content/selectors';
 
-const { experience } = await loadContent();
-const roles = getTimeline(experience);
+const { experience, achievements, education } = await loadContent();
+const roles = getTimeline(experience).map((r) => ({ ...r, period: formatPeriod(r.period) }));
+const schools = education.map((e) => ({ ...e, period: formatPeriod(e.period) }));
+const orgs = [...new Set(roles.map((r) => r.org))].join(', ');
 ---
 
-<BaseLayout title="Experience · code-hvs" description="Roles at Orion Racing India.">
-  <div class="container">
-    <PageIntro title="Experience" eyebrow="// timeline" />
-    <ol class="stack" role="list">
-      {roles.map((r) => (
-        <li id={r.anchor}>
-          <h2>{r.role}</h2>
-          <p>
-            {r.org} · {formatPeriod(r.period)}
-          </p>
-        </li>
-      ))}
-    </ol>
-  </div>
+<BaseLayout title="Experience · code-hvs" description={`Roles at ${orgs}, awards, and education.`}>
+  <!-- The intro sits over the lit EV at this waypoint: same scrim as the sections below. -->
+  <Section scrim={90} behaviors={['-reveal']} style="--section-pad: var(--space-6)">
+    <PageIntro
+      title="Experience"
+      eyebrow="// timeline"
+      lede={`${roles.length} roles at ${orgs}, newest first, with the awards and education behind them.`}
+    />
+  </Section>
+  <RoleTimeline roles={roles} eyebrow="01 // roles" title="Roles" />
+  <Achievements items={achievements} eyebrow="02 // awards" title="Achievements" />
+  <Education items={schools} eyebrow="03 // education" title="Education" />
 </BaseLayout>

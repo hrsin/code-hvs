@@ -5,6 +5,7 @@
  */
 import { createNav, type NavController } from '@core/nav';
 import { createCursor } from '@core/cursor/cursor';
+import { focusTarget, hashTarget, scrollToTarget } from '@core/motion/hashScroll';
 import { createSmoothScroll, getSmoothScroll } from '@core/motion/lenis';
 import { hasBootedThisSession, runLoader, windowLoadSource } from '@core/motion/loaderController';
 import { combineProgress, createProgressChannel } from '@core/motion/progressChannel';
@@ -44,6 +45,11 @@ export function bootShell(): void {
   });
   document.addEventListener('astro:after-swap', () => {
     document.documentElement.classList.replace('no-js', 'js');
+    // Arriving forward at a #hash: start at the top so the page enters, then glides to the
+    // target (page-load below). Back/forward keeps the router's restored position.
+    if (pending && !pending.reverse && hashTarget(location.hash)) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     // The router reset or restored scroll natively; Lenis must adopt it, not ease back.
     getSmoothScroll()?.jumpTo(window.scrollY);
     nav?.refresh();
@@ -71,13 +77,26 @@ export function bootShell(): void {
     if (!pending) return; // the first page load is the loader's job
     const { reverse } = pending;
     pending = null;
-    void transitions.enter({ reverse, focus: !location.hash });
+    const target = hashTarget(location.hash);
+    void transitions.enter({ reverse, focus: !target }).then(() => {
+      if (!target) return;
+      if (reverse) focusTarget(target);
+      else void scrollToTarget(target);
+    });
   });
 
   const cursorRoot = document.querySelector<HTMLElement>('[data-cursor-root]');
   if (cursorRoot) createCursor(cursorRoot);
   createSmoothScroll();
   bootBehaviors();
+  // A deep link (`/experience#bms`): the browser jumped before web fonts settled the layout, so
+  // realign once they have (no animation, no focus theft on a fresh load).
+  if (hashTarget(location.hash)) {
+    void document.fonts.ready.then(() => {
+      const target = hashTarget(location.hash);
+      if (target) void scrollToTarget(target, { smooth: false, focus: false });
+    });
+  }
 
   const loader = document.querySelector<HTMLElement>('[data-loader]');
   if (loader) {

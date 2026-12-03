@@ -1,0 +1,125 @@
+---
+/**
+ * Achievements: `/experience#achievements` (Brief §10). Award cards (HudFrame, amber) with a
+ * trophy that glows softly (a slow breathing glow; static under reduced motion), the event and
+ * year, the description and its metrics.
+ *
+ * Props
+ * - items: { id, title, event, year, description, metrics }[]
+ * - eyebrow, title: string
+ */
+import HudFrame from '@ui/components/HudFrame.astro';
+import Icon from '@ui/components/Icon.astro';
+import Section from '@ui/components/Section.astro';
+import Stat from '@ui/components/Stat.astro';
+
+interface Props {
+  items: readonly {
+    id: string;
+    title: string;
+    event?: string | undefined;
+    year?: number | undefined;
+    description: string;
+    metrics: readonly { value: string; label: string }[];
+  }[];
+  eyebrow: string;
+  title: string;
+}
+
+const { items, eyebrow, title } = Astro.props;
+// The year is often already in the event name ("Formula Bharat 2026"); don't say it twice.
+const eventLine = (a: (typeof items)[number]) =>
+  [a.event, a.year && !a.event?.includes(String(a.year)) ? a.year : undefined]
+    .filter(Boolean)
+    .join(' · ');
+// Only numeric figures: a word headline ("Best Firmware", for the landing stats) repeats the title.
+const figures = (a: (typeof items)[number]) => a.metrics.filter((m) => /\d/.test(m.value));
+---
+
+<Section id="achievements" eyebrow={eyebrow} title={title} class="awards" scrim={90}>
+  <ul class="awards__list" role="list">
+    {items.map((a) => (
+      <li id={`award-${a.id}`}>
+        <HudFrame as="article" tone="amber" pad="lg" class="awards__card" behaviors={['reveal']}>
+          <span class="awards__trophy" aria-hidden="true">
+            <Icon name="trophy" size="lg" />
+          </span>
+          <h3 class="awards__title">{a.title}</h3>
+          {eventLine(a) && <p class="awards__event">{eventLine(a)}</p>}
+          <p class="awards__desc">{a.description}</p>
+          {figures(a).length > 0 && (
+            <ul class="awards__metrics" role="list" aria-label="Figures">
+              {figures(a).map((m) => (
+                <li>
+                  <Stat value={m.value} label={m.label} style="--stat-size: var(--text-2xl)" />
+                </li>
+              ))}
+            </ul>
+          )}
+        </HudFrame>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .awards__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-6);
+  }
+  .awards__list > li {
+    display: grid;
+  }
+  .awards :global(.awards__card) {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    height: 100%;
+  }
+  .awards__trophy {
+    --awards-glow: color-mix(in oklab, var(--color-amber) 55%, transparent);
+    display: inline-grid;
+    place-items: center;
+    width: var(--space-12);
+    height: var(--space-12);
+    border: 1px solid var(--awards-glow);
+    border-radius: var(--radius-pill);
+    color: var(--color-amber);
+    filter: drop-shadow(0 0 var(--space-2) var(--awards-glow));
+    animation: awards-glow calc(var(--dur-cinematic) * 3) var(--ease-in-out) infinite alternate;
+  }
+  @keyframes awards-glow {
+    to {
+      filter: drop-shadow(0 0 var(--space-4) var(--awards-glow));
+    }
+  }
+  .awards__title {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    color: var(--color-text);
+  }
+  .awards__event {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-amber);
+  }
+  .awards__desc {
+    color: var(--color-text-muted);
+  }
+  .awards__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-8);
+    margin-block-start: var(--space-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .awards__trophy {
+      animation: none;
+    }
+  }
+</style>

@@ -248,3 +248,17 @@ Values the brief does not pin, chosen here:
 **Alternatives considered:** `@astrojs/markdown-remark` + `rehype-mermaid` (new dependencies plus a browser in CI); client-side Mermaid (~600 KB of JS); hand-drawn SVGs only (loses diagrams-as-text); hiding TODOs with CSS (would still ship the questions).
 **Consequences / porting notes:** a port re-wraps the same core helpers for its Markdown pipeline and keeps `src/content/diagrams/`. No project has a diagram yet: `npm run diagrams` has not been run end to end here (the sandbox refused the `npx` download), so the first real diagram should be checked when it is added.
 
+### ADR-028: `/experience`: shared hash scrolling, arrival after transitions, full timeline (2026-12-04, phase-08)
+**Decision:**
+- New `core/motion/hashScroll.ts` (`hashTarget`, `targetTop`, `focusTarget`, `scrollToTarget`) holds the "scroll below the nav, then focus" logic. The `scrollTo` behavior now uses it, with the same behavior as before.
+- **Shell, forward navigation to a URL with a `#hash`:** `after-swap` resets to the top, the page enters as usual, and then it glides (Lenis or native; a jump under reduced motion) to the target and focuses it.
+- **Back/forward:** the router's restored position is kept, and focus moves to the target.
+- **Fresh deep link:** after `document.fonts.ready`, the page realigns once with no animation and does not move focus.
+- New sections: `RoleTimeline` (every bullet, metrics, skills; the existing `drawLine` behavior on a vertical line), `Achievements` (amber HudFrame cards with a softly glowing trophy), `Education`.
+- Award cards show only numeric figures, and the year only when the event name doesn't already contain it.
+- A `trophy` glyph is added to the icon sprite (original line drawing; additive).
+- Every block on the page, the intro included, gets `scrim 90`, measured with the phase 07 contrast method.
+**Why:** Phase 08 T3. Scene props deep-link to `/experience#bms` and `#achievements`. A native jump during the overlay wipe would land hidden under the nav or before fonts settled, with no sense of travel.
+**Alternatives considered:** CSS `scroll-behavior: smooth` (fights Lenis, and the router jumps anyway); letting the router scroll and only offsetting via `scroll-margin` (correct position, but an abrupt cut, and wrong when fonts reflow).
+**Consequences / porting notes:** additive. A port calls `scrollToTarget` after its own enter transition. The landing timeline is unchanged.
+
