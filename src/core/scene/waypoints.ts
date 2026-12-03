@@ -1,18 +1,18 @@
 /**
- * Named camera poses as data. Values frame the phase-05 test scene; phase 06 retunes them to the
- * real props (hero = deck view, projects = billboards, experience = EV + battery tower,
- * skills = workstation monitors, contact = up toward the singularity, Brief §7.2).
+ * Named camera poses as data, framing the phase-06 world (Brief §7.2): hero = deck view,
+ * projects = billboards, experience = EV + battery tower, skills = workstation monitors,
+ * contact = up toward the singularity.
  */
 import type { Waypoint, WaypointName } from './types';
 
 export const WAYPOINTS: Readonly<Record<WaypointName, Waypoint>> = {
-  hero: { name: 'hero', position: [0, 3, 10], target: [0, 2.5, -6], fov: 50 },
-  projects: { name: 'projects', position: [-4, 2.5, 2.5], target: [-4, 1.5, -6], fov: 45 },
-  experience: { name: 'experience', position: [0, 4, -1], target: [0, 2.5, -9], fov: 45 },
-  skills: { name: 'skills', position: [4.5, 2, -1], target: [4, 1.2, -6], fov: 45 },
-  contact: { name: 'contact', position: [5, 1.5, -4], target: [7, 6, -12], fov: 55 },
-  lab: { name: 'lab', position: [0, 8, 6], target: [0, 10, -20], fov: 60 },
-  notFound: { name: 'notFound', position: [0, 1, 14], target: [0, 0.5, -30], fov: 65 },
+  hero: { name: 'hero', position: [-1.5, 2.4, 8], target: [4, 4, -40], fov: 50 },
+  projects: { name: 'projects', position: [2, 2.8, -1], target: [24, 10, -55], fov: 45 },
+  experience: { name: 'experience', position: [-1, 2.2, 3], target: [-14, 2, -25], fov: 45 },
+  skills: { name: 'skills', position: [2.6, 1.6, 2.2], target: [4.6, 1.3, 0.9], fov: 45 },
+  contact: { name: 'contact', position: [0, 1.6, 2], target: [26, 18, -115], fov: 55 },
+  lab: { name: 'lab', position: [0, 6, 4], target: [260, 170, -1150], fov: 40 },
+  notFound: { name: 'notFound', position: [0, 1.2, -3.6], target: [0, -60, -40], fov: 65 },
 };
 
 /** The landing page's scroll dolly order (Brief §7.2). */

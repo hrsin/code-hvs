@@ -1,0 +1,59 @@
+/**
+ * The Neon Megacity world: assembles every part (atmosphere, skyline, deck, props) under one
+ * root and fans out per-frame, theme and tier calls. The runtime only talks to this.
+ */
+import { Group } from 'three';
+import type { TierConfig } from '../quality';
+import type { SceneTheme } from '../types';
+import { createLightCones } from './lightCones';
+import { createLighting } from './lighting';
+import { createParticles } from './particles';
+import { createSingularity } from './singularity';
+import { createSky } from './sky';
+import type { LensState, WorldContext, WorldPart } from './types';
+
+export type { LensState, WorldContext } from './types';
+
+export interface World {
+  root: Group;
+  update(dt: number, t: number): void;
+  applyTheme(theme: SceneTheme): void;
+  setTier(tier: TierConfig): void;
+  lens(aspect: number): LensState | null;
+  dispose(): void;
+}
+
+export function createWorld(base: Omit<WorldContext, 'root'>): World {
+  const root = new Group();
+  root.name = 'world';
+  base.scene.add(root);
+  const ctx: WorldContext = { ...base, root };
+
+  const singularity = createSingularity(ctx);
+  const parts: WorldPart[] = [
+    createLighting(ctx),
+    createSky(ctx),
+    singularity,
+    createLightCones(ctx),
+    createParticles(ctx),
+  ];
+
+  return {
+    root,
+    update(dt, t) {
+      for (const p of parts) p.update?.(dt, t);
+    },
+    applyTheme(theme) {
+      ctx.theme = theme;
+      for (const p of parts) p.applyTheme?.(theme);
+    },
+    setTier(tier) {
+      ctx.tier = tier;
+      for (const p of parts) p.setTier?.(tier);
+    },
+    lens: (aspect) => singularity.lens(aspect),
+    dispose() {
+      for (const p of parts) p.dispose?.();
+    },
+  };
+}
