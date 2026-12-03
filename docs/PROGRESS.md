@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 07-landing-page
-- **Current task:** T7 Section rhythm & polish
+- **Current task:** T8 Landing QA
 - **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T7 Section rhythm & polish: consistent `NN / NAME` eyebrows and fluid section spacing across `src/ui/sections/*`; measure AA contrast of section text over the live scene (sample screenshots in headless Chromium, or enforce a minimum scrim per section) and document the method in MOTION.md. Known weak spots: Skills hint/group labels and the Contact email row sit over bright buildings.
-- **Last verify result:** PASS (2026-12-03, phase-07 T6; unit 347, e2e 92/92)
-- **Last commit:** 078f6f0
+- **Next step (precise):** T8 Landing QA: widths 360/768/1280/1920/2560 (screenshots + `responsive.spec`), scene on/off, reduced motion, slow 3G (text first, scene later); Lighthouse on `/` (production preview `npx astro preview --port 4331`), record scores here; new e2e: load `/`, scroll to bottom, click "All projects", land on `/projects` with `<html data-waypoint="projects">`.
+- **Last verify result:** PASS (2026-12-03, phase-07 T7; unit 347, e2e 96/96)
+- **Last commit:** 6775b74
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -35,7 +35,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [ ] T4 — Experience timeline: 3 `TimelineItem`s (role, org, `formatPeriod` dates, `highlights[0]`), SVG line draws with scroll, nodes pulse; vertical mobile / horizontal desktop; `/experience#anchor` links; reduced motion shows full line — DONE f0f019e
 - [ ] T5 — Skills: 4 group clusters (software, embedded, data-networking, ai-ml; web-design reached via "All skills →", owner 2026-12-03) of `Tag` chips; hover/focus/tap highlights related cards + props via `getProjectsForSkill`; "All skills →"; keyboard + touch — DONE 5c04f58
 - [ ] T6 — Contact CTA: large `HudFrame` "Open a channel" → `/contact`; copy-email (clipboard, announced toast, select-text fallback) — DONE 078f6f0
-- [ ] T7 — Section rhythm & polish: `01 / PROJECTS` eyebrow+title pattern, fluid spacing, reveals; per-section scrim measured for AA over the scene, method in MOTION.md — TODO
+- [ ] T7 — Section rhythm & polish: `01 / PROJECTS` eyebrow+title pattern, fluid spacing, reveals; per-section scrim measured for AA over the scene, method in MOTION.md — DONE 6775b74
 - [ ] T8 — Landing QA: 360/768/1280/1920/2560, scene on/off, reduced motion, slow 3G, Lighthouse on `/` (scores here); e2e scroll → "All projects" → `/projects` with `data-waypoint="projects"` on `<html>` — TODO
 
 <details><summary>Phase 06 board (archived)</summary>
@@ -252,6 +252,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-03 21:10 | phase-07 | T5 | IN PROGRESS | owner said go | —
 2026-12-03 21:40 | phase-07 | T5 | DONE | SkillsClusters (4 groups, toggle chips light props + featured cards via `related`); Tag `button`; ADR-022; unit 344, e2e 88/88 | 5c04f58
 2026-12-03 22:20 | phase-07 | T6 | DONE | ContactCta (HudFrame link, mailto + `copyText` behavior with toast / select fallback); lint layering excepts @core/ui; ADR-023 | 078f6f0
+2026-12-03 23:10 | phase-07 | T7 | DONE | Contrast measured over scene + poster (landing-contrast.spec); Section `scrim` prop tuned per section; hero portrait scrim; eyebrow/spacing/reveal pattern already consistent via Section; ADR-024 | 6775b74
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
