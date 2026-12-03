@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatPeriod,
   getFeaturedProjects,
+  getFilterCategories,
   getHeadlineStats,
   getLabProjects,
   getProjectsByCategory,
@@ -65,6 +66,14 @@ describe('visibility filtering', () => {
     expect(getProjectsByCategory(projects, 'embedded').map((p) => p.slug)).toEqual(['a']);
     expect(getProjectsByCategory(projects, 'web').map((p) => p.slug)).toEqual(['c']);
     expect(getProjectsByCategory(projects, 'all')).toHaveLength(3);
+  });
+  it('getFilterCategories offers used filters only, in filter order, counting public projects', () => {
+    // 'a' is embedded + pcb (pcb is not a filter), 'b' data, 'c' web; the hidden ones do not count.
+    expect(getFilterCategories(projects)).toEqual([
+      { id: 'embedded', label: 'Embedded', count: 1 },
+      { id: 'data', label: 'Data', count: 1 },
+      { id: 'web', label: 'Web', count: 1 },
+    ]);
   });
   it('getLabProjects returns only lab projects', () => {
     expect(getLabProjects(projects).map((p) => p.slug)).toEqual(['secret']);

@@ -1,0 +1,112 @@
+---
+/**
+ * ProjectGrid: the /projects index (Brief §10). A filter bar (All + the areas the public projects
+ * use, with counts) over a grid of `ProjectCard`s. Filtering, the `?c=` URL, FLIP and the empty
+ * state are the `filterGrid` behavior; without JS every project is listed and the bar is hidden.
+ *
+ * Props
+ * - projects: { slug, title, summary, metrics, category }[]   (public, in order)
+ * - categories: { id, label, count }[]                        (`getFilterCategories()`)
+ */
+import Button from '@ui/components/Button.astro';
+import ProjectCard from '@ui/components/ProjectCard.astro';
+
+interface Props {
+  projects: readonly {
+    slug: string;
+    title: string;
+    summary: string;
+    metrics: readonly { value: string; label: string }[];
+    category: readonly string[];
+  }[];
+  categories: readonly { id: string; label: string; count: number }[];
+}
+
+const { projects, categories } = Astro.props;
+const filters = [{ id: '', label: 'All', count: projects.length }, ...categories];
+---
+
+<div class="pgrid" data-behavior="filterGrid">
+  <div class="pgrid__bar" role="group" aria-label="Filter projects by area">
+    {filters.map((f) => (
+      <Button
+        variant="ghost"
+        size="sm"
+        data-filter={f.id}
+        data-filter-label={f.label}
+        aria-pressed={f.id === '' ? 'true' : 'false'}
+      >
+        {f.label}
+        <span class="pgrid__count" aria-hidden="true">
+          {f.count}
+        </span>
+      </Button>
+    ))}
+  </div>
+  <p class="pgrid__status" data-filter-status role="status">
+    Showing all {projects.length} projects.
+  </p>
+  <ul class="pgrid__list" role="list">
+    {projects.map((p) => (
+      <li class="pgrid__item" data-filter-item data-categories={p.category.join(' ')}>
+        <ProjectCard project={p} titleLevel={2} class="pgrid__card" behaviors={['reveal']} />
+      </li>
+    ))}
+  </ul>
+  <div class="pgrid__empty" data-filter-empty hidden>
+    <p>No projects in that area yet.</p>
+    <Button variant="ghost" size="sm" data-filter-reset>
+      Show all projects
+    </Button>
+  </div>
+</div>
+
+<style>
+  .pgrid__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .pgrid__count {
+    margin-inline-start: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    opacity: 0.75;
+  }
+  .pgrid__status {
+    margin-block: var(--space-4) var(--space-6);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .pgrid__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+  }
+  .pgrid__item {
+    display: flex;
+  }
+  .pgrid__item > :global(.pgrid__card) {
+    flex: 1;
+  }
+  .pgrid__empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    padding: var(--space-8);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-muted);
+  }
+  .pgrid__empty[hidden] {
+    display: none;
+  }
+  /* No JS: the filter cannot run, so the bar and its status are not offered. */
+  :global(.no-js) .pgrid__bar,
+  :global(.no-js) .pgrid__status {
+    display: none;
+  }
+</style>

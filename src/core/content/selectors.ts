@@ -15,6 +15,7 @@ import type {
   Skills,
   Social,
 } from './types';
+import { PROJECT_FILTERS } from './types';
 
 export const projectHref = (slug: string): string => `/projects/${slug}`;
 export const experienceHref = (anchor: string): string => `/experience#${anchor}`;
@@ -40,6 +41,32 @@ export function getProjectsByCategory(
 ): Project[] {
   const pub = getPublicProjects(projects);
   return category === 'all' ? pub : pub.filter((p) => p.category.includes(category));
+}
+
+const FILTER_LABELS: Record<(typeof PROJECT_FILTERS)[number], string> = {
+  embedded: 'Embedded',
+  data: 'Data',
+  web: 'Web',
+  ai: 'AI',
+};
+
+export interface FilterCategory {
+  id: (typeof PROJECT_FILTERS)[number];
+  label: string;
+  count: number;
+}
+
+/**
+ * The `/projects` filter bar (Brief §10): the `PROJECT_FILTERS` that at least one public project
+ * carries, in filter order, with counts. A filter nobody uses is not offered.
+ */
+export function getFilterCategories(projects: readonly Project[]): FilterCategory[] {
+  const pub = getPublicProjects(projects);
+  return PROJECT_FILTERS.map((id) => ({
+    id,
+    label: FILTER_LABELS[id],
+    count: pub.filter((p) => p.category.includes(id)).length,
+  })).filter((c) => c.count > 0);
 }
 
 /** Projects that render only inside `/lab` (phase 09). */
