@@ -5,6 +5,7 @@ import BaseLayout from '@ui/layout/BaseLayout.astro';
 import Hero from '@ui/sections/Hero.astro';
 import FeaturedProjects from '@ui/sections/FeaturedProjects.astro';
 import ExperienceTimeline from '@ui/sections/ExperienceTimeline.astro';
+import SkillsClusters from '@ui/sections/SkillsClusters.astro';
 import Section from '@ui/components/Section.astro';
 import Link from '@ui/components/Link.astro';
 import { loadContent } from '@ui/lib/content';
@@ -12,6 +13,7 @@ import {
   formatPeriod,
   getFeaturedProjects,
   getHeadlineStats,
+  getProjectsForSkill,
   getTimeline,
   resolveSocials,
 } from '@core/content/selectors';
@@ -34,9 +36,27 @@ const roles = getTimeline(content.experience, 'asc').map((r) => ({
   highlight: r.highlights[0] ?? '',
 }));
 
-// Placeholders until T5–T6 build each section; the waypoint order is the scroll path.
+// Four clusters here; Web/Design (shown by the site itself) and the rest are on /skills.
+const SKILL_GROUPS = ['software', 'embedded', 'data-networking', 'ai-ml'];
+const skillGroups = content.skills.groups
+  .filter((g) => SKILL_GROUPS.includes(g.id))
+  .map((g) => ({
+    id: g.id,
+    label: g.label,
+    items: g.items.map((item) => {
+      const projects = getProjectsForSkill(content.projects, content.skills, item.name);
+      return {
+        name: item.name,
+        sceneIds: projects
+          .map((p) => sceneObjectId(p.sceneProp, p.slug))
+          .filter((id): id is string => Boolean(id)),
+        projects: projects.map((p) => ({ slug: p.slug, title: p.title })),
+      };
+    }),
+  }));
+
+// Placeholder until T6 builds the section; the waypoint order is the scroll path.
 const stubs = [
-  { id: 'skills', eyebrow: '03 / Skills', title: 'Skills', href: '/skills', cta: 'All skills →' },
   {
     id: 'contact',
     eyebrow: '04 / Contact',
@@ -69,6 +89,12 @@ const stubs = [
     allHref="/experience"
     eyebrow="02 / Experience"
     title="Experience"
+  />
+  <SkillsClusters
+    groups={skillGroups}
+    allHref="/skills"
+    eyebrow="03 / Skills"
+    title="Skills"
   />
   {stubs.map((s) => (
     <Section

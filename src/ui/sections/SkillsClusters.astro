@@ -1,0 +1,131 @@
+---
+/**
+ * SkillsClusters: landing section 03 (Brief §9.4), the scene's `skills` waypoint.
+ * A few skill groups as clusters of chips. A chip whose skill the resume ties to projects is a
+ * toggle button (`sceneHighlight`): hover or focus lights those projects' props in the scene and
+ * marks their featured cards (`data-related`); a click or tap pins it (touch has no hover).
+ * Chips without project evidence are plain labels. The full list lives on /skills.
+ *
+ * Props
+ * - groups: { id, label, items: { name, sceneIds: string[], projects: { slug, title }[] }[] }[]
+ * - allHref, eyebrow, title: string
+ */
+import Link from '@ui/components/Link.astro';
+import Section from '@ui/components/Section.astro';
+import Tag from '@ui/components/Tag.astro';
+
+interface SkillChip {
+  name: string;
+  /** Scene object ids of the related projects (`sceneObjectId()`). */
+  sceneIds: readonly string[];
+  /** Public projects that use the skill (`getProjectsForSkill()`). */
+  projects: readonly { slug: string; title: string }[];
+}
+
+interface Props {
+  groups: readonly { id: string; label: string; items: readonly SkillChip[] }[];
+  allHref: string;
+  eyebrow: string;
+  title: string;
+}
+
+const { groups, allHref, eyebrow, title } = Astro.props;
+
+const opts = (s: SkillChip) => ({
+  sceneHighlight: {
+    ids: s.sceneIds.join(' '),
+    related: s.projects.map((p) => `.featured__card[data-project="${p.slug}"]`).join(','),
+    toggle: true,
+  },
+});
+---
+
+<Section id="skills" eyebrow={eyebrow} title={title} class="skills" data-scene-section="skills">
+  <Link slot="actions" href={allHref}>
+    All skills →
+  </Link>
+  <p class="skills__hint">Pick a skill to light the projects that use it.</p>
+  <div class="skills__groups">
+    {groups.map((g) => (
+      <section class="skills__group" aria-labelledby={`skills-${g.id}`}>
+        <h3 class="skills__label" id={`skills-${g.id}`}>
+          {g.label}
+        </h3>
+        <ul class="skills__chips" role="list">
+          {g.items.map((s) => (
+            <li>
+              {s.projects.length > 0 ? (
+                <Tag
+                  button
+                  tone="primary"
+                  variant="outline"
+                  class="skills__chip"
+                  behaviors={['sceneHighlight']}
+                  behaviorOpts={opts(s)}
+                >
+                  {s.name}
+                  <span class="visually-hidden">
+                    , used in {s.projects.map((p) => p.title).join(', ')}
+                  </span>
+                </Tag>
+              ) : (
+                <Tag class="skills__chip">{s.name}</Tag>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Section>
+
+<style>
+  .skills__hint {
+    color: var(--color-text-muted);
+    margin-block-end: var(--space-6);
+  }
+  .skills__groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+  @media (min-width: 48rem) {
+    .skills__groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 80rem) {
+    .skills__groups {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .skills__label {
+    margin-block-end: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .skills__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+  }
+  /* Touch targets: the chip itself is small, so pad the hit area (WCAG 2.5.8, 24px). */
+  .skills :global(button.skills__chip) {
+    min-height: var(--space-6);
+  }
+  /* Chips sit over the live scene: an opaque fill keeps their text at AA. */
+  .skills :global(.skills__chip:not([aria-pressed='true'])) {
+    --tag-bg: var(--color-surface-2);
+  }
+  /* Cards related to the live skill (set by sceneHighlight on the featured strip). */
+  :global(.featured__card[data-related]) {
+    border-color: var(--card-border-hover);
+    box-shadow: var(--glow-primary-tight);
+  }
+</style>

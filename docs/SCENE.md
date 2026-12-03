@@ -86,7 +86,7 @@ cut with `fadeCut`; `scrubPath` snaps to the nearest waypoint.
 - `highlight(ids)` lights scene objects by id with the same per-prop hover effects and fresnel rim as a pointer hover, but no tooltip and no cursor change. It replaces the previous highlight; unknown ids are ignored; `null`/`[]` clears. Pointer hover and highlight share one hover state per object, so neither switches off the other's effect.
 - Ids: `sceneObjectId(prop, slug)` in `props/registry.ts`: the `sceneProp`, or `billboard-<slug>` for billboards (one per featured project).
 - Rim shells for several objects share the `MAX_SHELLS` budget (48).
-- DOM side: the `sceneHighlight` behavior (cards, chips) dispatches `hvs:scene-highlight` `{ ids, source }` on hover/focus (tap-toggle on touch with `toggle`); `src/ui/lib/scene.ts` forwards it, and clears on `astro:before-preparation`. The element whose highlight is on gets `data-highlighted`.
+- DOM side: the `sceneHighlight` behavior (cards, chips) dispatches `hvs:scene-highlight` `{ ids, source }` on hover/focus; `src/ui/lib/scene.ts` forwards it, and clears on `astro:before-preparation`. The element whose highlight is on gets `data-highlighted`; elements matching its `related` selector get `data-related` (skill chips mark the featured cards of their projects). With `toggle`, a click/tap/Enter pins it (`aria-pressed` on a button) until clicked again or another element takes over. One highlight is live page-wide.
 
 ## Landing scroll ↔ camera (phase 07)
 

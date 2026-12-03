@@ -7,6 +7,7 @@
  * - variant?: 'soft' | 'outline' | 'solid'   (default 'soft')
  * - size?: 'sm' | 'md'
  * - href?: string
+ * - button?: boolean   (a `<button type="button">`, e.g. a toggle chip; ignored with `href`)
  * - class?, style?, behaviors?, behaviorOpts?, ...rest
  * Slots: default, `icon`.
  *
@@ -22,6 +23,7 @@ interface Props extends BehaviorProps {
   variant?: 'soft' | 'outline' | 'solid';
   size?: 'sm' | 'md';
   href?: string;
+  button?: boolean;
   class?: string;
   style?: string;
   [attr: string]: unknown;
@@ -32,12 +34,14 @@ const {
   variant = 'soft',
   size = 'md',
   href,
+  button = false,
   behaviors,
   behaviorOpts,
   class: className,
   ...rest
 } = Astro.props;
-const Tag = href ? 'a' : 'span';
+const Tag = href ? 'a' : button ? 'button' : 'span';
+const type = !href && button ? 'button' : undefined;
 ---
 
 <Tag
@@ -46,6 +50,7 @@ const Tag = href ? 'a' : 'span';
   data-variant={variant}
   data-size={size}
   href={href}
+  type={type}
   {...behaviorAttrs(behaviors, behaviorOpts)}
   {...rest}
 >
@@ -114,12 +119,41 @@ const Tag = href ? 'a' : 'span';
     --tag-fg: var(--tag-on);
     --tag-border: var(--tag-c);
   }
-  a.tag:is(:hover, .is-hover) {
+  button.tag {
+    cursor: pointer;
+    text-align: start;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out),
+      scale var(--dur-fast) var(--ease-out);
+  }
+  :is(a, button).tag:is(:hover, .is-hover) {
     --tag-border: var(--tag-c);
     box-shadow: var(--glow-primary);
   }
-  a.tag:focus-visible {
+  :is(a, button).tag:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+  button.tag:active {
+    scale: 0.96;
+  }
+  /* Pressed reads as solid, whatever the variant. */
+  button.tag[aria-pressed='true'] {
+    --tag-bg: var(--tag-c);
+    --tag-fg: var(--tag-on);
+    --tag-border: var(--tag-c);
+    box-shadow: var(--glow-primary-tight);
+  }
+  button.tag:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button.tag:active {
+      scale: none;
+    }
   }
 </style>
