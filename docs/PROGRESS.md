@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 08-detail-pages-contact
-- **Current task:** T4 `/skills`
+- **Current task:** T5 contact core (awaiting go)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** On "go": T4 `/skills`: groups with each skill's "used in" links via `getProjectsForSkill`/experience anchors; optional constellation (SVG, no new dep) behind a toggle, legend, hover/focus highlights neighbours; keyboard-accessible or `aria-hidden` with the list as the equivalent.
-- **Last verify result:** PASS (2026-12-04, phase-08 T3; unit 372, e2e 119/119)
-- **Last commit:** a3a718c
+- **Next step (precise):** On "go": T5 `src/core/contact/`: `schema.ts` (zod: name 2–80, email, subject enum, message 20–4000, honeypot empty, elapsedMs ≥ 3000), `provider.ts` + `resend.ts` (fetch, no SDK unless ADR) + `console.ts`, `rateLimit.ts` sliding window per IP (in-memory; ADR noting Vercel KV/Upstash), unit tests. Owner has no Resend key yet: console provider in dev.
+- **Last verify result:** PASS (2026-12-04, phase-08 T4; unit 379, e2e 124/124)
+- **Last commit:** eaddcf2
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -32,7 +32,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T1 — `/projects` index: ghost-Button filter bar (All + categories from data, `aria-pressed`), URL sync `?c=`, FLIP grid (GSAP Flip or `core/motion/flip.ts`), `getPublicProjects()` only; keyboard, deep link, empty state — DONE 192fffb
 - [x] T2 — `/projects/[slug]`: paths for public + unlisted (noindex); hero (title, role, period, stack chips, `Stat` metrics) → `Prose.astro` Markdown sections → links → prev/next; Mermaid at build time (ADR); `TODO(owner)` → "details coming soon" (prod) / highlighted (dev); `lab-sample` 404s — DONE 5a057f1
 - [x] T3 — `/experience`: full timeline, every bullet, `#lead` `#daq` `#bms`, `#achievements` (trophy glow cards), `#education`; line draws on scroll; hash scroll with nav offset incl. after view transitions; `/experience#bms` deep links land — DONE a3a718c
-- [ ] T4 — `/skills`: groups + "used in" links via selectors; optional constellation (SVG/2D canvas, toggle, no dep), legend, neighbour highlight; usable without it, keyboard-accessible or AT-hidden with the list as equivalent — IN PROGRESS @ 2026-12-04 02:00
+- [x] T4 — `/skills`: groups + "used in" links via selectors; optional constellation (SVG/2D canvas, toggle, no dep), legend, neighbour highlight; usable without it, keyboard-accessible or AT-hidden with the list as equivalent — DONE eaddcf2
 - [ ] T5 — Contact core (`src/core/contact/`): zod schema (name 2–80, email, subject enum, message 20–4000, honeypot empty, elapsedMs ≥ 3000); `provider.ts` + `resend.ts` + `console.ts`; `rateLimit.ts` sliding window per IP (ADR: in-memory vs KV); unit tests — TODO
 - [ ] T6 — `/api/contact` (`prerender = false`; parse, validate, rate-limit, send, typed JSON errors; no secrets in responses/logs; console fallback in dev, 503 + mailto in prod without key) + `/contact` page (FormFields, blur-then-change validation, loading → success/error, aria-live, prefilled mailto on failure, copy email, socials, resume, phone only if `showPhone`); e2e invalid / valid (console) / honeypot — TODO
 - [ ] T7 — SEO: `SEO` component (title template, description, canonical, OG/Twitter), build-time OG images per page + project (ADR), JSON-LD `Person` on `/` + `CreativeWork` per project (unit schema check), sitemap without lab — TODO
@@ -274,6 +274,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-04 00:45 | phase-08 | T2 | IN PROGRESS | Started on owner's go | —
 2026-12-04 | phase-08 | T2 | DONE | Detail pages: ProjectHero/Prose/Links/Pager, scrim 85 (AA measured), Sätteri plugins for TODO(owner) + Mermaid cache, ADR-027; `npm run diagrams` not run end to end (npx blocked) | 5a057f1
 2026-12-04 | phase-08 | T3 | DONE | /experience: RoleTimeline (drawLine), Achievements (trophy glow), Education; core hashScroll (glide after transition, realign on deep link); scrim 90 incl. intro (AA measured); ADR-028 | a3a718c
+2026-12-04 | phase-08 | T4 | DONE | /skills: skillGraph (resolved usedIn, 2-column layout), constellation behavior + SVG map (aria-hidden, list equivalent, scene-block), role links text+accent underline (AA), ADR-029. Owner confirmed email (bbd90f2). Note: cls.spec flaked once under full-suite load, then 124/124 | eaddcf2
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
