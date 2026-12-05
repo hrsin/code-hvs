@@ -41,7 +41,8 @@ test('the canvas mounts once and survives navigation (same element, no re-creati
 });
 
 test('initial JS excludes three.js and stays within the §15 budget', async () => {
-  const dist = 'dist';
+  // With an on-demand route (/api/contact) Astro writes the static site to dist/client.
+  const dist = 'dist/client';
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
   const entries = [
     ...html.matchAll(/<script[^>]+src="([^"]+\.js)"/g),

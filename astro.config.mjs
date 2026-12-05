@@ -1,7 +1,7 @@
 // @ts-check
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidPlugin, todoOwnerPlugin } from './src/ui/lib/markdownPlugins.ts';
 import { onMissingDiagram, readDiagram } from './scripts/diagrams.ts';
@@ -17,6 +17,16 @@ export default defineConfig({
   // `export const prerender = false`, served by the Vercel adapter.
   output: 'static',
   adapter: vercel(),
+  // Server-only secrets, read at request time (never inlined into a bundle). All optional: the
+  // contact route picks its provider from what is set (ADR-030/031).
+  env: {
+    schema: {
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_PROVIDER: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
   markdown: {
     // Code colours come from --astro-code-* custom properties, mapped to tokens in Prose.astro.
     shikiConfig: { theme: 'css-variables' },

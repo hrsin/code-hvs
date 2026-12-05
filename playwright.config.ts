@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Runs against the production build (astro preview) so e2e sees what ships.
+// Runs against the production build (Vercel output served by scripts/serve-build.ts) so e2e
+// sees what ships, on-demand routes included.
 const PORT = 4322;
 
 export default defineConfig({
@@ -16,5 +17,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // The contact route logs instead of sending (a production build has no Resend key here).
+    env: { CONTACT_PROVIDER: 'console' },
   },
 });

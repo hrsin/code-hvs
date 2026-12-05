@@ -5,6 +5,7 @@ import * as cursorLabel from './cursorLabel';
 import * as drawLine from './drawLine';
 import * as filterGrid from './filterGrid';
 import * as constellation from './constellation';
+import * as contactForm from './contactForm';
 import * as glitch from './glitch';
 import * as hscroll from './hscroll';
 import * as magnetic from './magnetic';
@@ -43,6 +44,7 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   copyText,
   filterGrid,
   constellation,
+  contactForm,
 ];
 
 export type BehaviorName =
@@ -65,7 +67,8 @@ export type BehaviorName =
   | 'drawLine'
   | 'copyText'
   | 'filterGrid'
-  | 'constellation';
+  | 'constellation'
+  | 'contactForm';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));
