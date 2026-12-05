@@ -1,6 +1,8 @@
 import { expect, test } from './fixtures';
 
 test.use({ sceneQuality: 'auto' });
+
+test.use({ labSession: true }); // /lab/scene is behind the gate
 // The full world renders in software WebGL in CI/headless (SwiftShader): give every test 3×.
 test.beforeEach(() => test.slow());
 

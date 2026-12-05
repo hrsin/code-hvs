@@ -1,5 +1,7 @@
 import { expect, test, type Page } from './fixtures';
 
+test.use({ labSession: true }); // /lab/ui is behind the gate
+
 /** Collect console errors and uncaught exceptions for the whole page lifetime. */
 function trackErrors(page: Page): string[] {
   const errors: string[] = [];

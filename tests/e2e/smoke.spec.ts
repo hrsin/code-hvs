@@ -1,6 +1,8 @@
 import { expect, test } from './fixtures';
 import { ROUTES } from './routes';
 
+test.use({ labSession: true }); // ROUTES includes /lab
+
 for (const route of ROUTES) {
   test(`${route} responds 200 and has exactly one h1`, async ({ page }) => {
     const response = await page.goto(route);

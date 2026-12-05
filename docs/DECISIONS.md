@@ -329,3 +329,22 @@ Values the brief does not pin, chosen here:
 **Consequences / porting notes:**
 - Stateless means there is no per-token revocation. Rotating `LAB_SECRET` signs out every session and voids every invite; that is the kill switch.
 - Keep invites short-lived.
+
+### ADR-035: Lab gate middleware: on-demand lab pages, scope check, safe `next`, fail closed (2026-12-05, phase-09)
+**Decision:**
+- `src/middleware.ts` (adapter only) applies `core/lab/gate.ts` to `/lab/**`.
+  - `/lab/login`, `/lab/invite` and `/lab/logout` are open.
+  - Every other lab path needs a `lab_session` that verifies (ADR-034) and whose scope covers the path. Otherwise the response is a 302 to `/lab/login?next=…`.
+  - A cookie that fails verification is cleared (`Path=/lab`).
+  - Paths with encoded dots or slashes never pass a scope.
+- `safeNext` accepts only a same-site path inside `/lab`, after URL normalisation, and never the login, invite or logout paths. It refuses absolute or protocol-relative URLs, backslashes, control characters, and encoded `/`, `\`, `.` or NUL. Anything else becomes `/lab`.
+- Every lab response, redirects included, gets `X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store` and `Referrer-Policy: no-referrer`. Headers are set in place, because a copied `Response` would drop the cookies Astro attaches.
+- All lab pages are `prerender = false`; the static output has no `/lab` files. As a guard, the middleware throws (failing the build) if a lab page is ever prerendered.
+- **Fail closed:** without a `LAB_SECRET` of at least 32 characters, every lab path answers 503 and the error is logged. `LAB_PASSWORD` and `LAB_SECRET` are optional `astro:env` server secrets.
+- e2e uses test-only secrets (`tests/e2e/lab.ts`) passed to the Playwright web server. Specs that open lab pages opt in with `test.use({ labSession: true })`; by default the suite sees the lab as a stranger does.
+**Why:** Phase 09 T2 (Brief §12).
+**Alternatives considered:** Vercel's edge middleware or password protection (a paid feature, tied to the platform, and no per-guest scope); gating in each page (easy to forget on a new page; the middleware covers every route by default).
+**Consequences / porting notes:**
+- **Files in `public/` are served by the CDN before any function runs, so they cannot be gated.** Lab sub-project builds must not live in `public/`; T4 serves them through a gated route.
+- An unknown `/lab/...` path gets the static 404 (it reveals nothing).
+- The local `serve-build` resolves encoded `..` while serving static files, so `/lab/%2e%2e/projects` shows the public `/projects` page (the e2e asserts that no lab page or header ever answers such paths).

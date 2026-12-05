@@ -1,6 +1,6 @@
 ---
 // /lab/ui: design-system playground and visual regression surface (Brief §6).
-// Temporarily public; phase 09 gates /lab behind auth. robots.txt and the sitemap already skip it.
+// Behind the lab gate (phase 09); robots.txt and the sitemap skip /lab too.
 import Text from '@ui/components/Text.astro';
 import Heading from '@ui/components/Heading.astro';
 import Link from '@ui/components/Link.astro';
@@ -20,6 +20,9 @@ const toc = [
   ['forms', 'Forms'],
   ['overlays', 'Overlays'],
 ] as const;
+
+// Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
+export const prerender = false;
 ---
 
 <BaseLayout title="UI lab" description="Design-system playground." noindex>

@@ -1,0 +1,42 @@
+/**
+ * Test-only lab secrets (never used anywhere else) and a signed session cookie for specs that
+ * open `/lab/**`. The Playwright web server gets the same values through its env.
+ */
+import type { BrowserContext } from '@playwright/test';
+import { signInvite, signSession } from '../../src/core/lab/auth';
+
+export const TEST_LAB_ENV = {
+  LAB_SECRET: 'e2e-only-lab-secret-not-for-production-0001',
+  LAB_PASSWORD: 'e2e-only-password',
+} as const;
+
+const HOUR = 60 * 60 * 1000;
+
+export async function sessionToken(scope: string[] = ['/lab'], ttl = HOUR): Promise<string> {
+  const now = Date.now();
+  return signSession({ iat: now, exp: now + ttl, scope }, TEST_LAB_ENV.LAB_SECRET);
+}
+
+export async function inviteToken(scope: string[], ttl = HOUR): Promise<string> {
+  return signInvite({ exp: Date.now() + ttl, scope }, TEST_LAB_ENV.LAB_SECRET);
+}
+
+/** The cookie as the gate sets it (httpOnly, Secure, Lax, Path=/lab). */
+export async function addLabSession(
+  context: BrowserContext,
+  baseURL: string,
+  value?: string,
+): Promise<void> {
+  const { hostname } = new URL(baseURL);
+  await context.addCookies([
+    {
+      name: 'lab_session',
+      value: value ?? (await sessionToken()),
+      domain: hostname,
+      path: '/lab',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'Lax',
+    },
+  ]);
+}

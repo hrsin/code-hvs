@@ -112,12 +112,15 @@ test('JSON-LD: a Person on the home page, a CreativeWork on each project', async
   expect(await ld()).toEqual([]);
 });
 
-test('private pages say noindex', async ({ page }) => {
-  for (const path of ['/lab', '/does-not-exist']) {
-    await page.goto(path);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      'content',
-      'noindex, nofollow',
-    );
-  }
+test.describe('private pages', () => {
+  test.use({ labSession: true }); // /lab itself, not its login redirect
+  test('say noindex', async ({ page }) => {
+    for (const path of ['/lab', '/does-not-exist']) {
+      await page.goto(path);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        'content',
+        'noindex, nofollow',
+      );
+    }
+  });
 });

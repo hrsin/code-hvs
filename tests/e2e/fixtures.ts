@@ -4,6 +4,7 @@
  * tested with the plain `@playwright/test` export in loader.spec.ts.
  */
 import { test as base, expect, type Page } from '@playwright/test';
+import { addLabSession } from './lab';
 
 /** Scene specs render software WebGL here (SwiftShader), so boot gets more headroom. */
 export async function loaderGone(page: Page, timeout = 8000): Promise<void> {
@@ -14,10 +15,14 @@ export async function loaderGone(page: Page, timeout = 8000): Promise<void> {
  * `sceneQuality`: shell specs run with the 3D scene off (`hvs:quality` = off), so six parallel
  * workers rendering software WebGL (SwiftShader) don't starve the shell's timing tests.
  * Scene specs opt in with `test.use({ sceneQuality: 'auto' })`.
+ * `labSession`: off by default, so the gate is exercised as a stranger sees it.
  */
-export const test = base.extend<{ sceneQuality: 'off' | 'auto' }>({
+export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: boolean }>({
   sceneQuality: ['off', { option: true }],
-  page: async ({ page, sceneQuality }, use) => {
+  /** Specs that open `/lab/**` opt in: the context gets a signed owner session (tests/e2e/lab.ts). */
+  labSession: [false, { option: true }],
+  page: async ({ page, sceneQuality, labSession, baseURL }, use) => {
+    if (labSession) await addLabSession(page.context(), baseURL!);
     await page.addInitScript((quality) => {
       try {
         sessionStorage.setItem('hvs:booted', '1');

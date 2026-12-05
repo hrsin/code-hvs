@@ -1,5 +1,5 @@
 ---
-// Lab index stub. Public until phase 09 gates /lab; robots.txt and the sitemap already skip it.
+// Lab index stub (T4 replaces it), behind the lab gate.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import PageIntro from '@ui/layout/PageIntro.astro';
 import Link from '@ui/components/Link.astro';
@@ -8,6 +8,9 @@ import { getLabProjects } from '@core/content/selectors';
 
 const { projects } = await loadContent();
 const lab = getLabProjects(projects);
+
+// Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
+export const prerender = false;
 ---
 
 <BaseLayout title="Lab" description="Private sandbox." noindex>
