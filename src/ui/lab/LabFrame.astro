@@ -1,0 +1,48 @@
+---
+/**
+ * LabFrame: mounts a static lab build (`lab-builds/<name>/`, served gated at
+ * `/lab/builds/<name>/`) in a sandboxed iframe inside a HudFrame (ADR-037).
+ *
+ * Props
+ * - name: string         (folder under lab-builds/)
+ * - title: string        (accessible name of the frame)
+ * - height?: string      (CSS length; default 28rem)
+ *
+ * Sandbox: scripts, forms and same-origin requests only. Same-origin is what lets the build's
+ * own files through the gate (an opaque-origin frame's requests would not carry the session
+ * cookie); it also means a build's script could reach the lab as the viewer. Put only your own
+ * builds here, never third-party code.
+ */
+import { buildHref } from '@core/lab/builds';
+import HudFrame from '@ui/components/HudFrame.astro';
+
+interface Props {
+  name: string;
+  title: string;
+  height?: string;
+}
+
+const { name, title, height = '28rem' } = Astro.props;
+---
+
+<HudFrame label={`BUILD.${name.toUpperCase()}`} pad="sm" class="lab-frame">
+  <iframe
+    src={buildHref(name)}
+    title={title}
+    sandbox="allow-scripts allow-forms allow-same-origin"
+    referrerpolicy="no-referrer"
+    loading="lazy"
+    style={`--lab-frame-h: ${height}`}
+  ></iframe>
+</HudFrame>
+
+<style>
+  iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--lab-frame-h);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+  }
+</style>

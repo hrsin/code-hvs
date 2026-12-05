@@ -1,0 +1,67 @@
+---
+/**
+ * LabFlags: read-only status of every feature flag, for the lab home. Each row says whether the
+ * flag is on and where the value came from.
+ *
+ * Props
+ * - flags: { name, on, source }[]
+ */
+import HudFrame from '@ui/components/HudFrame.astro';
+
+interface Props {
+  flags: readonly { name: string; on: boolean; source: string }[];
+}
+
+const { flags } = Astro.props;
+---
+
+<HudFrame label="SYS.FLAGS" pad="md">
+  <table class="lab-flags">
+    <caption class="visually-hidden">Feature flags</caption>
+    <thead>
+      <tr>
+        <th scope="col">Flag</th>
+        <th scope="col">State</th>
+        <th scope="col">Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      {flags.map((f) => (
+        <tr>
+          <th scope="row">
+            <code>{f.name}</code>
+          </th>
+          <td data-on={f.on ? '' : undefined}>{f.on ? 'on' : 'off'}</td>
+          <td>{f.source}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</HudFrame>
+
+<style>
+  .lab-flags {
+    inline-size: 100%;
+    table-layout: fixed; /* columns share the width: no overflow at 360px */
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+  .lab-flags th,
+  .lab-flags td {
+    text-align: start;
+    padding: var(--space-2);
+    overflow-wrap: anywhere;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .lab-flags thead th {
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+  .lab-flags td {
+    color: var(--color-text-muted);
+  }
+  .lab-flags td[data-on] {
+    color: var(--color-success);
+  }
+</style>

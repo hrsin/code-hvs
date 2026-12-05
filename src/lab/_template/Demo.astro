@@ -1,0 +1,35 @@
+---
+/**
+ * Template sub-project root (copy `src/lab/_template/` to `src/lab/<name>/`, rename, then mount
+ * it from a page in `src/pages/lab/`; see src/lab/README.md). Build it from the design system:
+ * ui components and tokens only, no hard-coded values. Logic goes in `src/core/` (or a
+ * framework-free `.ts` next to this file) so it stays testable and portable.
+ *
+ * Props
+ * - title?: string   (default 'Template demo')
+ */
+import HudFrame from '@ui/components/HudFrame.astro';
+import Text from '@ui/components/Text.astro';
+
+interface Props {
+  title?: string;
+}
+
+const { title = 'Template demo' } = Astro.props;
+---
+
+<HudFrame label="SUBPROJECT.TEMPLATE" pad="md">
+  <Text variant="label" tone="primary">
+    // mounted as an Astro component
+  </Text>
+  <p class="tpl-demo">
+    {title}: rendered on the server with the site's components and tokens, behind the lab gate.
+  </p>
+</HudFrame>
+
+<style>
+  .tpl-demo {
+    margin-block-start: var(--space-3);
+    color: var(--color-text-muted);
+  }
+</style>

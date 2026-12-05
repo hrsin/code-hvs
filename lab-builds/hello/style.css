@@ -1,0 +1,15 @@
+/* A stand-in for any framework's static output (ADR-037). Its own styles: the lab's tokens do
+   not reach inside the iframe. */
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #0b0f14;
+  color: #e6edf3;
+}
+main {
+  padding: 1.5rem;
+}
+h1 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}

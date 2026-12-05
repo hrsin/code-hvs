@@ -364,3 +364,29 @@ Values the brief does not pin, chosen here:
 - The limiter is per function instance (ADR-030's caveat applies): it blunts one client's burst, not a distributed guess. A strong `LAB_PASSWORD` is still the real defence.
 - Opening an invite replaces the current session, owner's included.
 - In Git Bash, run the CLI with `MSYS_NO_PATHCONV=1` so `/lab/...` arguments are not rewritten as Windows paths. PowerShell needs nothing.
+
+### ADR-037: Lab home, lab project pages, and gated static sub-project builds (2026-12-05, phase-09)
+**Decision:**
+- `/lab` (on demand) lists lab projects as cards linking to `/lab/projects/<slug>`. It also has tool tiles (`/lab/ui`, `/lab/scene`, `/lab/embed`), placeholder AI/agent slots, a read-only flag panel (`LabFlags`; T5 swaps in resolved flags with their source) and a logout button (POST `/lab/logout`).
+- `/lab/projects/[slug]` (on demand) renders only `visibility: lab` projects. Any other slug is a 404 rendered in place: `Astro.rewrite('/404')` cannot reach the prerendered 404 from an on-demand page. It uses no JSON-LD and no pager.
+- Additive props: `ProjectHero.back` (default `/projects`), `ProjectCard.href` (default `/projects/<slug>`), and `labProjectHref` in selectors. Existing call sites are unchanged.
+- **Static builds:**
+  - Builds live in `lab-builds/<name>/` at the repo root, never in `public/` (ADR-035).
+  - The gated route `src/pages/lab/builds/[...path].ts` serves them. The file a path means is decided by `core/lab/builds.ts`:
+    - plain segments only;
+    - a fixed list of content types;
+    - the bare path 308s to the trailing-slash form so relative assets resolve.
+  - Responses carry `frame-ancestors 'self'` and `nosniff` on top of the lab headers.
+  - The files ship inside the Vercel function through `vercel({ includeFiles })` (globbed in `astro.config.mjs`), and are read from `process.cwd()`, which is the function root on Vercel and the repo root locally.
+- `LabFrame` embeds a build in an iframe with `sandbox="allow-scripts allow-forms allow-same-origin"`.
+- `src/lab/README.md` documents the three mounting modes. `src/lab/_template/` plus `/lab/embed` show modes 1 and 3 running. A new `@lab/*` alias points at `src/lab/`.
+**Why:** Phase 09 T4 (Brief §12): drop-in private sub-projects that stay behind the gate, invite-scopable per project.
+**Alternatives considered:**
+- `public/lab-builds/` (ungated, which rules it out).
+- `import.meta.glob(...?url)` assets (emitted to public `/_astro/`, so also ungated).
+- Separate deployments per sub-project (no shared gate).
+- A strict `sandbox="allow-scripts"` frame. The frame then has an opaque origin, so its requests count as cross-site, the `SameSite=Lax` cookie is not sent, and the gate refuses the build's own assets.
+**Consequences / porting notes:**
+- `allow-same-origin` means a framed build's script runs as the viewer on this origin. Lab builds must be the owner's own code. The sandbox isolates layout and globals, not trust.
+- Sharing a build by invite needs its build path in scope (`/lab/builds/<name>`).
+- **Owner to confirm on the first Vercel preview deploy** that `/lab/builds/hello/` serves (the `includeFiles` layout is only verified locally through serve-build).

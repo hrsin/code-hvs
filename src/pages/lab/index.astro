@@ -1,28 +1,93 @@
 ---
-// Lab index stub (T4 replaces it), behind the lab gate.
+// /lab (phase 09 T4): the lab home, behind the gate. Lab projects, tools, the AI/agent slots,
+// sub-project builds and the flag panel; one logout button. Brief §12.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import PageIntro from '@ui/layout/PageIntro.astro';
-import Link from '@ui/components/Link.astro';
-import { loadContent } from '@ui/lib/content';
-import { getLabProjects } from '@core/content/selectors';
+import Button from '@ui/components/Button.astro';
+import ProjectCard from '@ui/components/ProjectCard.astro';
+import Section from '@ui/components/Section.astro';
+import LabFlags from '@ui/lab/LabFlags.astro';
+import LabTiles from '@ui/lab/LabTiles.astro';
+import { loadContent, site } from '@ui/lib/content';
+import { getLabProjects, labProjectHref } from '@core/content/selectors';
+
+// Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
+export const prerender = false;
 
 const { projects } = await loadContent();
 const lab = getLabProjects(projects);
 
-// Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
-export const prerender = false;
+const tools = [
+  { title: 'UI lab', text: 'Every component, variant and state.', href: '/lab/ui' },
+  {
+    title: 'Scene lab',
+    text: '3D engine harness: quality, waypoints, dispose.',
+    href: '/lab/scene',
+  },
+  {
+    title: 'Embed template',
+    text: 'How a sub-project mounts: Astro page or a sandboxed static build.',
+    href: '/lab/embed',
+  },
+];
+const ai = [
+  { title: 'Agents', text: 'Tool-call traces as an animated timeline.', status: 'coming online' },
+  { title: 'ML', text: 'Model demos and evaluation notes.', status: 'coming online' },
+  { title: 'AI terminal', text: 'Chat with the site, behind the aiChat flag.', status: 'flag off' },
+];
+// T5 replaces this with the resolved flags (json, env, lab cookie) from core/flags.
+const flags = Object.entries(site.flags).map(([name, on]) => ({
+  name,
+  on: Boolean(on),
+  source: 'flags.json',
+}));
 ---
 
 <BaseLayout title="Lab" description="Private sandbox." noindex>
-  <div class="container">
-    <PageIntro title="Lab" eyebrow="// restricted" lede="Unreleased projects and demos." />
-    <ul class="stack" role="list">
-      <li>
-        <Link href="/lab/ui">UI lab (design system)</Link>
-      </li>
-      {lab.map((p) => (
-        <li>{p.title}</li>
-      ))}
-    </ul>
-  </div>
+  <Section scrim={85} behaviors={['-reveal']}>
+    <PageIntro title="Lab" eyebrow="// restricted" lede="Unreleased projects, tools and demos.">
+      <form method="post" action="/lab/logout">
+        <Button type="submit" variant="ghost" size="sm">
+          Log out
+        </Button>
+      </form>
+    </PageIntro>
+  </Section>
+
+  <Section scrim={85} id="lab-projects" eyebrow="// projects" title="Lab projects">
+    {lab.length > 0 ? (
+      <ul class="lab-home__grid" role="list">
+        {lab.map((p) => (
+          <li>
+            <ProjectCard project={p} href={labProjectHref(p.slug)} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="lab-home__empty">No lab projects yet.</p>
+    )}
+  </Section>
+
+  <Section scrim={85} id="lab-tools" eyebrow="// tools" title="Tools">
+    <LabTiles items={tools} />
+  </Section>
+
+  <Section scrim={85} id="lab-ai" eyebrow="// ai" title="AI and agents">
+    <LabTiles items={ai} />
+  </Section>
+
+  <Section scrim={85} id="lab-flags" eyebrow="// flags" title="Feature flags">
+    <LabFlags flags={flags} />
+  </Section>
 </BaseLayout>
+
+<style>
+  .lab-home__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-5);
+  }
+  .lab-home__empty {
+    color: var(--color-text-muted);
+  }
+</style>

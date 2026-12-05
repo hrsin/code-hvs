@@ -1,0 +1,49 @@
+---
+// /lab/projects/[slug] (phase 09 T4): a `visibility: lab` project, rendered per request behind
+// the lab gate. Same layout as the public detail page, minus JSON-LD and the pager; any other
+// slug is a 404, so public and unlisted projects are never duplicated here.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import Prose from '@ui/components/Prose.astro';
+import Section from '@ui/components/Section.astro';
+import ProjectHero from '@ui/sections/ProjectHero.astro';
+import ProjectLinks from '@ui/sections/ProjectLinks.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Link from '@ui/components/Link.astro';
+import { loadContent, renderProject } from '@ui/lib/content';
+import { getLabProjects } from '@core/content/selectors';
+
+// Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
+export const prerender = false;
+
+const { projects } = await loadContent();
+const project = getLabProjects(projects).find((p) => p.slug === Astro.params.slug);
+const rendered = project ? await renderProject(project.slug) : undefined;
+// The static /404 can't be rewritten to from an on-demand page: answer 404 here instead.
+if (!project || !rendered) Astro.response.status = 404;
+const Content = rendered?.Content;
+---
+
+{project && Content ? (
+  <BaseLayout title={`${project.title} (lab)`} description={project.summary} noindex>
+    <article>
+      <Section scrim={85} behaviors={['-reveal']} style="--section-pad: var(--space-10)">
+        <ProjectHero project={project} back={{ href: '/lab', label: 'Lab' }} />
+        <Prose>
+          <Content />
+        </Prose>
+        <ProjectLinks links={project.links} />
+      </Section>
+    </article>
+  </BaseLayout>
+) : (
+  <BaseLayout title="Signal lost (lab)" description="No lab project here." noindex>
+    <div class="container">
+      <PageIntro
+        title="Signal lost"
+        eyebrow="// error 404"
+        lede="No lab project at this address."
+      />
+      <Link href="/lab">← Lab</Link>
+    </div>
+  </BaseLayout>
+)}
