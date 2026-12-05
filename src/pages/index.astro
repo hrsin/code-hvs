@@ -1,6 +1,8 @@
 ---
 // Landing page (Brief §9): composes the sections; content comes from the content layer.
 // Each section carries `data-scene-section` = its waypoint, which drives the scroll camera.
+import { personJsonLd } from '@core/seo/jsonLd';
+import { staticSeoPages } from '@core/seo/pages';
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import Hero from '@ui/sections/Hero.astro';
 import FeaturedProjects from '@ui/sections/FeaturedProjects.astro';
@@ -20,6 +22,8 @@ import { sceneObjectId } from '@core/scene/props/registry';
 
 const content = await loadContent();
 const { profile } = content;
+const seo = staticSeoPages(content).home;
+const person = personJsonLd(profile, content.socials, Astro.site ?? `https://${profile.domain}`);
 const stats = getHeadlineStats(content);
 const socials = resolveSocials(content.socials, profile);
 const featured = getFeaturedProjects(content.projects, 5).map((p) => ({
@@ -55,7 +59,7 @@ const skillGroups = content.skills.groups
   }));
 ---
 
-<BaseLayout title={`${profile.name} · ${profile.domain}`} description={profile.tagline}>
+<BaseLayout description={seo.description} image={seo.image} jsonLd={[person]}>
   <Hero
     name={profile.name}
     title={profile.title}
@@ -78,12 +82,7 @@ const skillGroups = content.skills.groups
     eyebrow="02 / Experience"
     title="Experience"
   />
-  <SkillsClusters
-    groups={skillGroups}
-    allHref="/skills"
-    eyebrow="03 / Skills"
-    title="Skills"
-  />
+  <SkillsClusters groups={skillGroups} allHref="/skills" eyebrow="03 / Skills" title="Skills" />
   <ContactCta
     email={profile.email}
     location={profile.location}
@@ -92,4 +91,3 @@ const skillGroups = content.skills.groups
     title="Contact"
   />
 </BaseLayout>
-

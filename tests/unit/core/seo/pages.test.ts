@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { allSeoPages, projectSeoPage, staticSeoPages, STATIC_PAGES } from '@core/seo/pages';
+import { profileSchema } from '@core/content/types';
+import profileJson from '@content/site/profile.json';
+import { loadExperience, loadProjects } from '../../helpers/content';
+
+const content = {
+  profile: profileSchema.parse(profileJson),
+  projects: loadProjects().map((p) => p.data),
+  experience: loadExperience(),
+};
+
+describe('SEO pages', () => {
+  const pages = allSeoPages(content);
+
+  it('cover every static page and every project with a detail page (no lab)', () => {
+    const keys = pages.map((p) => p.key);
+    expect(keys.slice(0, STATIC_PAGES.length)).toEqual([...STATIC_PAGES]);
+    expect(keys).toContain('project/six-layer-ecu');
+    expect(keys.some((k) => k.includes('lab-sample'))).toBe(false);
+  });
+
+  it('give each page a unique title, description and image', () => {
+    for (const field of ['title', 'description', 'image', 'path'] as const) {
+      const values = pages.map((p) => p[field]);
+      expect(new Set(values).size, field).toBe(values.length);
+    }
+    expect(pages.every((p) => p.description.length >= 20)).toBe(true);
+  });
+
+  it('use content for their copy', () => {
+    const s = staticSeoPages(content);
+    expect(s.home.title).toBeUndefined();
+    expect(s.home.description).toBe(content.profile.tagline);
+    expect(s.home.card).toEqual({ eyebrow: '// Software Engineer', title: 'Harshvardhan Singh' });
+    expect(s.experience.description).toContain('Orion Racing India');
+    const ecu = content.projects.find((p) => p.slug === 'six-layer-ecu')!;
+    expect(projectSeoPage(ecu)).toMatchObject({
+      title: ecu.title,
+      description: ecu.summary,
+      image: '/og/project/six-layer-ecu.png',
+      card: { eyebrow: '// project', tags: ecu.stack.slice(0, 4) },
+    });
+  });
+});

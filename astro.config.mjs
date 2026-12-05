@@ -5,9 +5,12 @@ import { defineConfig, envField } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidPlugin, todoOwnerPlugin } from './src/ui/lib/markdownPlugins.ts';
 import { onMissingDiagram, readDiagram } from './scripts/diagrams.ts';
+import { hiddenProjectSlugs } from './scripts/seo.ts';
+import { canonicalUrl, sitemapAllows } from './src/core/seo/meta.ts';
 
 const SITE = 'https://code-hvs.com';
 // `astro dev` shows owner TODOs and unrendered diagrams; build/preview ship the quiet versions.
+const HIDDEN_PROJECTS = hiddenProjectSlugs();
 const MODE = process.argv.includes('dev') ? 'dev' : 'prod';
 
 // https://astro.build/config
@@ -46,8 +49,10 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // The lab is private (Brief §12): never advertise it to crawlers.
-      filter: (page) => !new URL(page).pathname.startsWith('/lab'),
+      // Public pages only (Brief §12, §15): no lab, 404, API, OG images or non-public projects.
+      filter: (page) => sitemapAllows(page, HIDDEN_PROJECTS),
+      // Same URL form as each page's canonical link (no trailing slash).
+      serialize: (item) => ({ ...item, url: canonicalUrl(item.url, SITE) }),
     }),
   ],
 });

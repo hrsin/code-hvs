@@ -6,16 +6,16 @@ import Section from '@ui/components/Section.astro';
 import SkillsIndex from '@ui/sections/SkillsIndex.astro';
 import { loadContent } from '@ui/lib/content';
 import { getSkillGroups, layoutSkillGraph } from '@core/content/skillGraph';
+import { staticSeoPages } from '@core/seo/pages';
 
-const { skills, projects, experience } = await loadContent();
+const content = await loadContent();
+const { skills, projects, experience } = content;
+const seo = staticSeoPages(content).skills;
 const groups = getSkillGroups(skills, projects, experience);
 const graph = layoutSkillGraph(groups);
 ---
 
-<BaseLayout
-  title="Skills · code-hvs"
-  description="Skill groups and the projects and roles where each was used."
->
+<BaseLayout title={seo.title} description={seo.description} image={seo.image}>
   <!-- Over the workstation waypoint: one scrim band for the whole page (contrast measured). -->
   <Section scrim={90} behaviors={['-reveal']} style="--section-pad: var(--space-6)">
     <PageIntro

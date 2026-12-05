@@ -5,13 +5,16 @@ import PageIntro from '@ui/layout/PageIntro.astro';
 import ProjectGrid from '@ui/sections/ProjectGrid.astro';
 import { loadContent } from '@ui/lib/content';
 import { getFilterCategories, getPublicProjects } from '@core/content/selectors';
+import { staticSeoPages } from '@core/seo/pages';
 
-const { projects } = await loadContent();
+const content = await loadContent();
+const { projects } = content;
+const seo = staticSeoPages(content).projects;
 const list = getPublicProjects(projects);
 const categories = getFilterCategories(projects);
 ---
 
-<BaseLayout title="Projects · code-hvs" description="Embedded, data, web and AI projects.">
+<BaseLayout title={seo.title} description={seo.description} image={seo.image}>
   <div class="container">
     <PageIntro title="Projects" eyebrow="// index" lede="Embedded, data, web and AI work." />
     <ProjectGrid projects={list} categories={categories} />
