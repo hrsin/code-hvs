@@ -41,6 +41,7 @@ export default defineConfig(
       'playwright-report/',
       'test-results/',
       'coverage/',
+      '.lighthouseci/',
     ],
   },
   js.configs.recommended,
@@ -55,6 +56,12 @@ export default defineConfig(
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
     },
+  },
+  {
+    // Tool configs that their loaders `require()` (Lighthouse CI): CommonJS on purpose.
+    files: ['**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs' },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
     files: ['src/core/**/*.{ts,js,mts}'],

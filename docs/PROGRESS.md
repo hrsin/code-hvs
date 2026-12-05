@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** none (T2 done; T3 next)
+- **Current task:** T3 (IN PROGRESS)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** Phase 10 T3: add `@lhci/cli` (ADR-043), `lighthouserc` on `/`, `/projects`, `/projects/six-layer-ecu`, `/contact` × mobile/desktop with §15 assertions; scores table into AUDIT.md. Note: Lighthouse here needs `CHROME_PATH` = Playwright headless shell (phase 07 note).
 - **Last verify result:** PASS (2026-12-06, phase-10 T2; unit 564; e2e 201/201)
@@ -31,7 +31,7 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Requirements traceability audit: `docs/AUDIT.md`, one row per requirement in Brief §1–§16 + CLAUDE.md §2–§5 (ID, requirement, where, how verified, ✅/⚠️/❌); every ⚠️/❌ → T8a… or backlog with owner OK — DONE d28fec0
 - [x] T2 — Accessibility: `@axe-core/playwright` (ADR), axe on every public route + states (menu open, modal open, form errors, AI terminal with flag on); fix serious/critical; manual keyboard / focus-after-transition / route announcements / 200%+400% zoom checklist in AUDIT.md — DONE ea9018e
-- [ ] T3 — Performance: Lighthouse CI `@lhci/cli` (ADR) on `/`, `/projects`, a project page, `/contact`, mobile + desktop; hit §15; budgets as LHCI assertions; scores table in AUDIT.md — TODO
+- [ ] T3 — Performance: Lighthouse CI `@lhci/cli` (ADR) on `/`, `/projects`, a project page, `/contact`, mobile + desktop; hit §15; budgets as LHCI assertions; scores table in AUDIT.md — IN PROGRESS @ 2026-12-06
 - [ ] T4 — Motion & view integrity stress tests (rapid nav 10 clicks/3 s, back/forward spam, resize mid-transition, scroll during loader, reduced-motion change mid-session, tab switch during flyTo, 6x CPU); nothing hidden/offset/duplicated; e2e for the worst cases — TODO
 - [ ] T5 — Cross-browser & devices: Playwright chromium/firefox/webkit + iPhone 14 + Pixel 7; Safari fixes (VT, backdrop-filter, WebGL2, clipboard, 100dvh); no hover-only functionality; suite green on all projects — TODO
 - [ ] T6 — SEO & metadata final: unique title/description, canonical, OG image, JSON-LD, sitemap/robots, themed 404 (`notFound` waypoint), favicons + web manifest (HVS, theme-color `#07080B`); checklist in AUDIT.md — TODO

@@ -1,8 +1,11 @@
 /**
  * The Neon Megacity world: assembles every part (atmosphere, skyline, deck, props) under one
  * root and fans out per-frame, theme and tier calls. The runtime only talks to this.
+ * Parts are built in order across several tasks (`built`), yielding between them, so building
+ * the city never blocks input for long (phase 10 T3, ADR-043).
  */
 import { Group } from 'three';
+import { runChunked } from '@core/utils/chunked';
 import type { TierConfig } from '../quality';
 import type { SceneTheme } from '../types';
 import { createBatteryTower } from '../props/batteryTower';
@@ -31,6 +34,8 @@ export type { LensState, WorldContext } from './types';
 
 export interface World {
   root: Group;
+  /** Resolves once every part exists (false if disposed first). Until then calls fan out to the parts built so far. */
+  built: Promise<boolean>;
   update(dt: number, t: number): void;
   applyTheme(theme: SceneTheme): void;
   setTier(tier: TierConfig): void;
@@ -44,34 +49,44 @@ export function createWorld(base: Omit<WorldContext, 'root'>): World {
   base.scene.add(root);
   const ctx: WorldContext = { ...base, root };
 
-  const singularity = createSingularity(ctx);
-  const skyline = createSkyline(ctx);
-  const workstation = createWorkstation(ctx);
-  const parts: WorldPart[] = [
-    createLighting(ctx),
-    createSky(ctx),
-    singularity,
-    skyline,
-    createSpires(ctx, skyline.uniforms),
-    createHorizon(ctx, skyline.uniforms),
-    createStreet(ctx, skyline.uniforms),
-    createSignage(ctx, skyline.buildings),
-    createBillboards(ctx),
-    createDeck(ctx, skyline.uniforms),
-    workstation,
-    createTrophy(ctx, workstation.group),
-    createEv(ctx),
-    createLidar(ctx, skyline.buildings.flat()),
-    createPcbTower(ctx),
-    createBatteryTower(ctx),
-    createCanStream(ctx),
-    createFlyers(ctx),
-    createLightCones(ctx),
-    createParticles(ctx),
+  const parts: WorldPart[] = [];
+  let disposed = false;
+  const add = <P extends WorldPart>(part: P): P => {
+    parts.push(part);
+    return part;
+  };
+  // Later parts read earlier ones (skyline uniforms/buildings, the workstation group), so the
+  // order is fixed; each step is one builder.
+  let singularity: ReturnType<typeof createSingularity> | null = null;
+  let skyline!: ReturnType<typeof createSkyline>;
+  let workstation!: ReturnType<typeof createWorkstation>;
+  const steps: Array<() => void> = [
+    () => add(createLighting(ctx)),
+    () => add(createSky(ctx)),
+    () => (singularity = add(createSingularity(ctx))),
+    () => (skyline = add(createSkyline(ctx))),
+    () => add(createSpires(ctx, skyline.uniforms)),
+    () => add(createHorizon(ctx, skyline.uniforms)),
+    () => add(createStreet(ctx, skyline.uniforms)),
+    () => add(createSignage(ctx, skyline.buildings)),
+    () => add(createBillboards(ctx)),
+    () => add(createDeck(ctx, skyline.uniforms)),
+    () => (workstation = add(createWorkstation(ctx))),
+    () => add(createTrophy(ctx, workstation.group)),
+    () => add(createEv(ctx)),
+    () => add(createLidar(ctx, skyline.buildings.flat())),
+    () => add(createPcbTower(ctx)),
+    () => add(createBatteryTower(ctx)),
+    () => add(createCanStream(ctx)),
+    () => add(createFlyers(ctx)),
+    () => add(createLightCones(ctx)),
+    () => add(createParticles(ctx)),
   ];
+  const built = runChunked(steps, { cancelled: () => disposed });
 
   return {
     root,
+    built,
     update(dt, t) {
       for (const p of parts) p.update?.(dt, t);
     },
@@ -83,8 +98,9 @@ export function createWorld(base: Omit<WorldContext, 'root'>): World {
       ctx.tier = tier;
       for (const p of parts) p.setTier?.(tier);
     },
-    lens: (aspect) => singularity.lens(aspect),
+    lens: (aspect) => singularity?.lens(aspect) ?? null,
     dispose() {
+      disposed = true;
       for (const p of parts) p.dispose?.();
     },
   };

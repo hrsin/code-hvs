@@ -33,3 +33,6 @@ coverage/
 
 # Vercel adapter output
 .vercel/
+
+# Lighthouse CI reports (phase 10 T3)
+.lighthouseci/
