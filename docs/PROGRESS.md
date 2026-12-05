@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 09-lab-flags-ai-future
-- **Current task:** T4 lab home & lab projects (in progress)
+- **Current task:** T5 feature flags (awaiting go)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** On "go": T4 replace the `/lab` stub (`src/pages/lab/index.astro`) with a lab home: lab-visibility projects (`getLabProjects`), links to `/lab/ui`, `/lab/scene` and the AI/agent slots, a flag status panel (placeholder until T5), and a logout button (POST `/lab/logout`). Add `/lab/projects/[slug]` (on demand, `prerender = false`; renders `visibility: lab` projects such as `lab-sample`, 404 for others), `src/lab/README.md` + `src/lab/_template/` (Astro page, island, or a static build served through a gated route, never `public/`, ADR-035). e2e: `lab-sample` visible only after login.
-- **Last verify result:** PASS (2026-12-05, phase-09 T3; unit 519, e2e 161/161)
-- **Last commit:** 44790a0
+- **Next step (precise):** On "go": T5 `src/core/flags.ts` (framework-free): resolve each flag from `src/content/site/flags.json`, then `PUBLIC_FLAG_<NAME>` env overrides, then a `lab_flags` cookie honoured only with a verified lab session (`Astro.locals.labSession`); return value + source. `isEnabled(name)` for components. Replace the placeholder flag list in `src/pages/lab/index.astro` (feeds `LabFlags` `{name,on,source}`), optionally with toggles that set `lab_flags`. Unit tests for precedence; e2e that the cookie is ignored without a session.
+- **Last verify result:** PASS (2026-12-05, phase-09 T4; unit 537, e2e 167/167)
+- **Last commit:** c7761f1
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -32,7 +32,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T1 — Auth core `src/core/lab/auth.ts` (Web Crypto, framework-free): `signSession/verifySession` ({iat, exp, scope}; HMAC-SHA256 with `LAB_SECRET`, base64url, constant-time compare, expiry), `signInvite/verifyInvite` ({exp, scope: string[]}), constant-time password check vs `LAB_PASSWORD`; unit: valid / expired / tampered / wrong scope / wrong secret — DONE 3ef7876
 - [x] T2 — Middleware gate `src/middleware.ts`: `/lab/**` except `/lab/login` + `/lab/invite` needs a valid `lab_session` (httpOnly, Secure, SameSite=Lax, Path=/lab, ≤ 7 days) else redirect `/lab/login?next=…` (same-site `/lab` path only, no open redirect); every `/lab` response: `X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`; all lab pages `prerender = false`; e2e: unauth → redirect, login → access, tampered → redirect — DONE a19a52d
 - [x] T3 — `/lab/login` (HUD password form, POST, rate limit 5 / 15 min / IP via `rateLimit.ts`, generic error), `/lab/invite?token=…` (verify → scoped session cookie → redirect without the token), `/lab/logout`, dev-only CLI `scripts/make-invite.ts --days 7 --scope /lab/projects/foo` (never over HTTP); test: an invite scoped to one route can't open another — DONE 44790a0
-- [ ] T4 — `/lab` home (lab projects, `/lab/ui`, AI/agent slots, flag panel), `/lab/projects/[slug]` (`visibility: lab`, e.g. `lab-sample`), `src/lab/README.md` + `src/lab/_template/` (Astro page, island, or static build in `<iframe sandbox>` from `public/lab-builds/<name>/`, also gated); `/lab/ui` and `lab-sample` only after login — IN PROGRESS @ 2026-12-05
+- [x] T4 — `/lab` home (lab projects, `/lab/ui`, AI/agent slots, flag panel), `/lab/projects/[slug]` (`visibility: lab`, e.g. `lab-sample`), `src/lab/README.md` + `src/lab/_template/` (Astro page, island, or static build in `<iframe sandbox>` from `public/lab-builds/<name>/`, also gated); `/lab/ui` and `lab-sample` only after login — DONE c7761f1
 - [ ] T5 — Flags `src/core/flags.ts`: `isEnabled(name)` = `flags.json` + `PUBLIC_FLAG_*` (build) + lab-only runtime override cookie `lab_flags` (honoured only with a valid session); typed names; unit tests; toggling `aiChat` in the lab panel shows the widget for that session only — TODO
 - [ ] T6 — "Ask my portfolio" slot (flag `aiChat`): `src/core/ai/types.ts`, `chatClient.ts` (`send(messages, {signal}) → AsyncIterable<string>`), `MockChatClient` (streams a canned answer with page citations); `AiTerminal.astro` (button or `/`, history, streamed typing, stop/clear, `aria-live`, focus, mobile sheet); flag off → zero JS (dynamic import) — TODO
 - [ ] T7 — `/lab/agents` (animated plan → tool → observation → answer timeline from `src/lab/agents/sample-run.json`, filter + expand) and `/lab/ml` (`src/core/ai/inference.ts` `load(modelUrl)` / `predict(input)`, placeholder lap-time predictor, mock output; ONNX Runtime Web noted, not installed); both gated — TODO
@@ -298,6 +298,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-05 | phase-09 | T1 | DONE | core/lab/auth.ts: typed HMAC tokens (session ≤ 7d, invite ≤ 30d), subtle.verify before parse, segment-wise /lab scopes, hashed constant-time password check, fail-closed short secrets; 15 unit tests; ADR-034 | 3ef7876
 2026-12-05 | phase-09 | T2 | DONE | gate.ts + middleware (scoped sessions, safe next, lab headers, 503 fail closed); lab pages on demand; ADR-035; unit 500, e2e 151/151 | a19a52d
 2026-12-05 | phase-09 | T3 | DONE | access.ts (login rate limit + generic errors, invite → scoped session), login/invite/logout routes, make-invite CLI, serve-build multi Set-Cookie; ADR-036; unit 519, e2e 161/161 | 44790a0
+2026-12-05 | phase-09 | T4 | DONE | lab home (projects, tools, AI slots, flags, logout), /lab/projects/[slug], gated lab-builds route + LabFrame, src/lab template + /lab/embed; ADR-037; flags table overflow at 360 fixed; unit 537, e2e 167/167 | c7761f1
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -504,6 +505,7 @@ Notes:
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).
 
 ## Questions for owner
+- **Lab on Vercel (phase 09):** set `LAB_PASSWORD` and `LAB_SECRET` (32+ random chars) in `.env.local` and the Vercel project; on the first preview deploy, sign in and check `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`, verified only locally, ADR-037).
 - **GitHub repos (phase 03):** should additional public repos from github.com/hrsin be listed as projects? If yes, which? (Proceeding with the 5 resume projects until answered.)
 - ~~**Email (`profile.json`, `_verify: true`):** confirm `code.hvs@gmail.com` is the address to publish on the site.~~ **Answered 2026-12-04: yes, publish `code.hvs@gmail.com`** (`_verify` removed).
 - **Resume wording:** (a) the FSA 2024 achievement says you "Led Orion Racing India's Software team", while your 2024 role was Senior DAQ Engineer; is "Software team lead" correct for that event? (b) the DAQ bullet calls the endurance finish "a first for an Indian EV team" while the achievement says 2 Indian teams finished. Both are copied verbatim; confirm or reword.
