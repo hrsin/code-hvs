@@ -9,7 +9,7 @@
 
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| Brief §1–§16 | 117 | 10 | 4 |
+| Brief §1–§16 | 116 | 11 | 4 |
 | CLAUDE.md §2–§5 | 22 | 6 | 0 |
 
 Open items, grouped by where they get fixed:
@@ -25,6 +25,7 @@ Open items, grouped by where they get fixed:
 | **T8a** | C3.6 hard-coded `#000` mask stops (`Section.astro`) and `z-index: 1` (`nav.css`) |
 | **T8b** | C5.4 unit tests for `deviceSignals.ts`, `scrollDriver.ts`, `monitorUi.ts` |
 | **T8c** | B6.5 `Toast` lacks `behaviors` / `behaviorOpts` pass-through |
+| **T8d** | B7.5.3 pause the render loop while the canvas is fully covered |
 | Backlog (owner OK) | B3.3 / B10.2 project gallery: no media exists yet (owner TODOs) |
 | Phase 11 | B16.4 `docs/PORTING.md` |
 

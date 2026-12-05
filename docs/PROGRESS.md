@@ -40,7 +40,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
   - [ ] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — TODO
   - [ ] T8b — Unit tests for `core/scene/deviceSignals.ts`, `core/motion/scrollDriver.ts`, `core/scene/props/monitorUi.ts` — TODO
   - [ ] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — TODO
-  - [ ] (proposed backlog, needs owner OK) Project gallery (Brief §3/§10): no media exists yet; build when the owner supplies photos/plots — TODO
+  - [ ] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — TODO
 
 <details><summary>Phase 09 board (archived)</summary>
 
@@ -322,6 +322,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-05 | phase-09 | T8 | DONE | docs/FUTURE_AI.md: chunker/embeddings/store options, /api/chat + citations, guardrails + cost caps, 20-pair eval from content + 5 refusals, agent-run recording, ONNX loading | 67bace5
 2026-12-05 | phase-09 | T9 | DONE | security review: threat model walked (tests + manual probe matrix), no lab content in static output/sitemap/robots, casing variants → 404 (isLabPathVariant); ADR-041; unit 564, e2e 182/182 | 201a804
 2026-12-05 | phase-10 | T1 | DONE | AUDIT.md: 131 brief + 28 rule rows; open items mapped to T2–T7, new T8a–T8c, gallery → backlog (owner OK), PORTING → phase 11 | d28fec0
+2026-12-05 | phase-10 | — | NOTE | owner: project gallery → backlog; audit correction: covered-canvas pause missing → T8d | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -557,11 +558,13 @@ Notes:
 
 ## Backlog (ideas parked for later; do not do them now)
 - Interactive mini-game / "stay longer" feature (explicitly deferred by owner).
-- Phase 08: project pages must not show `TODO(owner):` lines in production (strip or hide them).
-- Phase 06: pause the loop when the canvas is fully covered (Brief §7.5; e.g. mobile menu open), retune waypoints to the real props, replace `testScene.ts`, `testTheme.ts`, the test assets and `scene-fallback.avif`; build the DOM mirror for scene objects.
+- ~~Phase 08: hide `TODO(owner):` lines in production~~ done in phase 08 T2 (ADR-027).
+- ~~Phase 06 leftovers~~ waypoints, test assets, fallback and the DOM mirror were done in phase 06; the covered-canvas pause is now phase 10 T8d.
 - Phase 06/10: if bloom's darken pass costs too much with the real props, move to the `postprocessing` library or half-res bloom (ADR-014).
 - Phase 10: re-run Lighthouse with full Chrome (or CI); the font-swap CLS was fixed in phase 07 T8 (ADR-025), so re-check whether the 0.0008 on other routes is gone too.
 - Phase 11: re-run `npm audit`; `@astrojs/vercel` 12 pulls vulnerable `path-to-regexp` + `tar` (build-time only, ADR-006).
+
+- **Project gallery** (Brief §3/§10): build when the owner supplies photos/plots/screenshots (owner OK 2026-12-05; AUDIT B3.3/B10.2).
 
 ## Questions for owner
 - **Lab on Vercel (phase 09):** set `LAB_PASSWORD` and `LAB_SECRET` (32+ random chars) in `.env.local` and the Vercel project; on the first preview deploy, sign in and check `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`, verified only locally, ADR-037).
