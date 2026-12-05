@@ -438,3 +438,23 @@ Values the brief does not pin, chosen here:
 - The build flag is off, so visitors see nothing. The owner previews it on `/lab` pages through the flag panel (ADR-038).
 - Turning it on for everyone means `PUBLIC_FLAG_AI_CHAT=true` plus a rebuild. Do that only once a real client exists, or the public would get canned replies.
 - A real client must keep citations as plain `/path` text, or `linkify` must learn its format.
+
+### ADR-040: Agent and ML demo slots: a schema-checked mock run and an inference contract with a mock model (2026-12-05, phase-09)
+**Decision:**
+- **`/lab/agents`** renders `src/lab/agents/sample-run.json` through `core/ai/agentRun.ts`, a zod schema.
+  - Steps are `plan`, `tool`, `observation` or `answer`; a tool step names its tool, and a run must end with an answer. A `mock: true` run is labelled "Mock data".
+  - The mock run is about the lab itself (its routes and tool descriptions), so it states nothing about the owner.
+  - `AgentTimeline` draws a vertical rail with a coloured node per step kind. Each step is a native `<details>` (expands without JS) showing its offset and duration. Steps reveal one after another through the `reveal` behavior.
+  - The kind filter reuses the `filterGrid` behavior (`?kind=`, live status, Flip animation). It gained additive `noun` / `nouns` opts (default `project` / `projects`), so the status says "steps".
+- **`/lab/ml`** shows the contract in `core/ai/inference.ts`: `load(modelUrl)` → `{ predict(input), dispose(), mock }`.
+  - The only model is `mock:lap-time`: a hand-written formula (base pace, time per corner, tyre factor, derating below 30 % charge), labelled mock everywhere. Any other URL is refused.
+  - `LapPredictor` is a plain form validated by `validateLapInput`; errors use FormField's `aria-invalid` and error line. The model is `import()`ed on first submit, and the result appears in a polite `<output>` that reserves its height.
+- The lab home's Agents and ML tiles now link to these pages. The AI-terminal tile shows the live `aiChat` state.
+**Why:** Phase 09 T7 (Brief §13): slots and interfaces now, real runs and models later.
+**Alternatives considered:**
+- Installing `onnxruntime-web` with a tiny model. That adds a dependency plus ~10 MB of WASM for a placeholder, and the brief says not yet.
+- A bespoke filter script, which would duplicate `filterGrid`.
+- An animation library for the timeline (`reveal` is enough).
+**Consequences / porting notes:**
+- A real runtime is one change in `load()`: dynamic-import `onnxruntime-web`, create a session from the URL, and map inputs to tensors. The UI and the contract stay as they are. Add the dependency (with a DECISIONS entry) only then.
+- A recorded real run must pass `agentRunSchema` (see docs/FUTURE_AI.md, T8).

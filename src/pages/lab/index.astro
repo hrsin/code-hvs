@@ -31,12 +31,17 @@ const tools = [
     href: '/lab/embed',
   },
 ];
+const flagReader = flagsFor(Astro.locals);
 const ai = [
-  { title: 'Agents', text: 'Tool-call traces as an animated timeline.', status: 'coming online' },
-  { title: 'ML', text: 'Model demos and evaluation notes.', status: 'coming online' },
-  { title: 'AI terminal', text: 'Chat with the site, behind the aiChat flag.', status: 'flag off' },
+  { title: 'Agents', text: 'Tool-call traces as an animated timeline.', href: '/lab/agents' },
+  { title: 'ML', text: 'In-browser inference: a lap-time predictor (mock).', href: '/lab/ml' },
+  {
+    title: 'AI terminal',
+    text: 'Chat with the site, behind the aiChat flag. Preview it with the flag panel below.',
+    status: flagReader.isEnabled('aiChat') ? 'aiChat on' : 'aiChat off',
+  },
 ];
-const flags = Object.entries(flagsFor(Astro.locals).resolved).map(([name, f]) => ({
+const flags = Object.entries(flagReader.resolved).map(([name, f]) => ({
   name,
   ...f,
 }));

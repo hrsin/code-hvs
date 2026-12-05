@@ -1,0 +1,53 @@
+---
+// /lab/agents (phase 09 T7, Brief §13): an agent run as an animated timeline. Mock data from
+// src/lab/agents/sample-run.json, validated here; a recorded real run uses the same shape.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Link from '@ui/components/Link.astro';
+import Section from '@ui/components/Section.astro';
+import Tag from '@ui/components/Tag.astro';
+import AgentTimeline from '@ui/lab/AgentTimeline.astro';
+import { agentRunSchema, formatMs, summarizeRun } from '@core/ai/agentRun';
+import sampleRun from '@lab/agents/sample-run.json';
+
+// Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
+export const prerender = false;
+
+const run = agentRunSchema.parse(sampleRun);
+const summary = summarizeRun(run);
+---
+
+<BaseLayout title="Agents (lab)" description="Agent run timeline." noindex>
+  <Section scrim={85} behaviors={['-reveal']}>
+    <Link href="/lab" variant="muted">
+      ← Lab
+    </Link>
+    <PageIntro title="Agents" eyebrow="// ai" lede={`Task: ${run.task}`}>
+      <p class="agents__meta">
+        {run.mock && (
+          <Tag tone="amber" variant="solid" size="sm">
+            Mock data
+          </Tag>
+        )}
+        <span>
+          {run.agent} · {summary.steps} steps · {formatMs(summary.totalMs)}
+        </span>
+      </p>
+    </PageIntro>
+  </Section>
+  <Section scrim={85} id="agent-run" eyebrow="// trace" title={run.title}>
+    <AgentTimeline run={run} />
+  </Section>
+</BaseLayout>
+
+<style>
+  .agents__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+</style>
