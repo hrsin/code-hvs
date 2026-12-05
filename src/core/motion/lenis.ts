@@ -15,7 +15,7 @@ import { dur } from './easing';
 
 export interface SmoothScroll {
   readonly lenis: Lenis;
-  /** jump without easing (after a route swap: sync to the position the router set) */
+  /** Jump without easing, after re-measuring the page (route swap: adopt the router's position). */
   jumpTo(y: number): void;
   destroy(): void;
 }
@@ -63,7 +63,12 @@ export function createSmoothScroll(): SmoothScroll | null {
 
   const instance: SmoothScroll = {
     lenis,
-    jumpTo: (y) => lenis.scrollTo(y, { immediate: true, force: true }),
+    jumpTo: (y) => {
+      // Re-measure first: after a route swap Lenis still holds the old page's scroll limit and
+      // would clamp to it (Back to a long page then landed at the short page's bottom).
+      lenis.resize();
+      lenis.scrollTo(y, { immediate: true, force: true });
+    },
     destroy: () => {
       if (current !== instance) return;
       current = null;

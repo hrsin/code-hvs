@@ -42,9 +42,10 @@ export default defineConfig({
   },
   vite: {
     build: {
-      // The only chunk above Vite's 500 KB default is the lazily imported three.js engine
-      // (~740 KB min, ~200 KB gzip), loaded after first paint (ADR-015). Warn above that.
-      chunkSizeWarningLimit: 800,
+      // The only chunk above Vite's 500 KB default is the lazily imported three.js engine with
+      // its glTF/KTX2/meshopt loaders (~860 KB min, ~230 KB gzip, 2026-12-05), loaded after first
+      // paint (ADR-015). Warn when it grows past that.
+      chunkSizeWarningLimit: 900,
     },
   },
   integrations: [

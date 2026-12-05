@@ -307,3 +307,12 @@ Values the brief does not pin, chosen here:
 **Consequences / porting notes:**
 - Satori supports only a subset of CSS (flexbox; content-box sizing, so the root's width is the canvas minus its padding). Card changes are checked by `tests/unit/core/seo/ogCard.test.ts` and the pixel test in `tests/unit/ui/og.test.ts`.
 - On a framework port, only the endpoint and `og.ts` need rewriting; the card tree, metadata and JSON-LD stay as they are.
+
+### ADR-033: Back/forward restores the reader's place with Lenis; engine chunk warning limit (2026-12-05, phase-08)
+**Decision:**
+- `SmoothScroll.jumpTo` calls `lenis.resize()` before `scrollTo(y, { immediate, force })`. After a route swap the router has already restored the saved position, but Lenis still held the previous page's scroll limit, so syncing it clamped the page. For example, Back from `/contact` to `/experience#bms` landed at y=417 (the contact page's bottom) instead of 1530. `detail-journey.spec.ts` covers back and forward through every detail page.
+- `vite.build.chunkSizeWarningLimit` goes from 800 to 900 KB. The phase-05 figure (~740 KB) predates the glTF/KTX2/meshopt loaders added in phase 06, so the lazy engine chunk (~860 KB min, ~230 KB gzip) has triggered the warning since then. It is not initial JS (the initial-JS budget is enforced in `scene-canvas.spec.ts`).
+- Playwright runs `workers: '25%'` (8 on the 32-thread dev machine, 1 on a small CI runner). At the default (half the cores), the growing set of scene specs (SwiftShader WebGL in software) starved timers and rAF in other specs. Timing checks then failed at random: the slow-3G cap (8.4s against an 8s bound), the `#bms` glide, and arrival after navigation. Two full runs at 8 workers passed 140/140 in about 3 minutes, as fast as before. Navigation waits in `detail-journey` and `cls` are 15s; the slow-3G bound is 10s (the regression it guards against was 12–18s).
+**Why:** Phase 08 T8 QA: back/forward, a clean build log, and a reliable suite.
+**Alternatives considered:** dropping the `jumpTo` sync after swaps (Lenis would then ease from its stale position back to the old one); splitting the loaders into their own lazy chunks (worth doing in phase 10's performance pass if the scene's first-frame time needs it, but no change in what is downloaded today, since every scene load needs them).
+**Consequences / porting notes:** any code that sets the scroll position natively and then hands it to Lenis must re-measure first; `jumpTo` now does this for every caller.
