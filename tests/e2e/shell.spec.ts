@@ -1,5 +1,7 @@
 import { expect, test } from './fixtures';
 
+test.use({ labSession: true }); // a probe navigates to /lab/ui, behind the gate
+
 test('shell: landmarks, skip link and js class', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/\bjs\b/);

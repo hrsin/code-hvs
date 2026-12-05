@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { TEST_LAB_ENV } from './tests/e2e/lab';
 
 // Runs against the production build (Vercel output served by scripts/serve-build.ts) so e2e
 // sees what ships, on-demand routes included.
@@ -20,7 +21,8 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    // The contact route logs instead of sending (a production build has no Resend key here).
-    env: { CONTACT_PROVIDER: 'console' },
+    // The contact route logs instead of sending (a production build has no Resend key here);
+    // the lab gate gets test-only secrets (tests/e2e/lab.ts), never the owner's.
+    env: { CONTACT_PROVIDER: 'console', ...TEST_LAB_ENV },
   },
 });

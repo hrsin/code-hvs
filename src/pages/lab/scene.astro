@@ -1,10 +1,13 @@
 ---
-// /lab/scene: 3D engine harness (phase 05). Temporarily public like /lab/ui; phase 09 gates /lab.
+// /lab/scene: 3D engine harness (phase 05), behind the lab gate.
 import Button from '@ui/components/Button.astro';
 import Heading from '@ui/components/Heading.astro';
 import Text from '@ui/components/Text.astro';
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import { WAYPOINT_NAMES } from '@core/scene/types';
+
+// Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
+export const prerender = false;
 ---
 
 <BaseLayout title="Scene lab" description="3D engine harness." noindex>

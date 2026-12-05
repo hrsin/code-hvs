@@ -21,13 +21,16 @@ export default defineConfig({
   output: 'static',
   adapter: vercel(),
   // Server-only secrets, read at request time (never inlined into a bundle). All optional: the
-  // contact route picks its provider from what is set (ADR-030/031).
+  // contact route picks its provider from what is set (ADR-030/031); the lab closes (ADR-035).
   env: {
     schema: {
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_PROVIDER: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Lab gate (ADR-034/035): shared password and the HMAC key; the lab is closed without them.
+      LAB_PASSWORD: envField.string({ context: 'server', access: 'secret', optional: true }),
+      LAB_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   markdown: {

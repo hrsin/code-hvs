@@ -1,6 +1,8 @@
 import { expect, test, type Page } from './fixtures';
 import { ROUTES } from './routes';
 
+test.use({ labSession: true }); // ROUTES includes /lab
+
 /** 200% browser zoom at 1280×800 lays out like a 640×400 CSS-pixel viewport. */
 const SIZES = [
   { name: '360', width: 360, height: 740 },
