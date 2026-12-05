@@ -284,7 +284,7 @@
 .nav__menu-index {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--color-text-faint);
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 48rem) {

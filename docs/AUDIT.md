@@ -9,14 +9,14 @@
 
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| Brief §1–§16 | 116 | 11 | 4 |
-| CLAUDE.md §2–§5 | 22 | 6 | 0 |
+| Brief §1–§16 | 117 | 10 | 4 |
+| CLAUDE.md §2–§5 | 23 | 5 | 0 |
 
 Open items, grouped by where they get fixed:
 
 | Fix in | Items |
 |---|---|
-| T2 (axe) | B15.6 axe gate; C4.5 manual keyboard / zoom checklist |
+| T2 (axe) | ✅ done: B15.6, C4.7 |
 | T3 (LHCI) | B1.1 time-to-hero; B15.1–B15.3 LCP/INP and Lighthouse budgets enforced in config |
 | T4 (stress) | B8.2.5 transitions under stress; C4.4 nothing hidden/offset after abuse |
 | T5 (browsers) | B15.10 browser matrix; B8.2.6 VT fallback in Firefox/WebKit; C4.6 touch equivalents; B7.4.4 mirror `100vh` |
@@ -227,7 +227,7 @@ Open items, grouped by where they get fixed:
 | B15.3 | Lighthouse Perf ≥ 85, A11y ≥ 95, BP ≥ 95, SEO 100 | — | by hand only (phase 07/08) | ⚠️ not enforced → T3 |
 | B15.4 | 3D assets < 3 MB high / < 1 MB medium | `scripts/optimize-assets.ts:15` | unit `optimize-assets.test.ts` budget | ✅ |
 | B15.5 | 60 fps high / 45+ medium | `quality.ts` FPS probe downgrade | phase 06 T10 table (manual) | ✅ (manual; hardware-dependent) |
-| B15.6 | WCAG 2.1 AA, keyboard, skip link, landmarks, aria-live | layout + components | e2e `responsive.spec` focus order, `*-contrast` specs | ⚠️ no automated axe gate → T2 |
+| B15.6 | WCAG 2.1 AA, keyboard, skip link, landmarks, aria-live | layout + components | e2e `a11y.spec` (axe WCAG 2.1 A/AA, 9 routes + 6 states, gate self-check); `responsive.spec` focus order + 400% reflow; `*-contrast` specs | ✅ (T2) |
 | B15.7 | No flashing > 3/s | `behaviors/glitch.ts:15` | unit `behaviors/glitch` | ✅ |
 | B15.8 | Per-page title/description, OG/Twitter images, JSON-LD, sitemap, canonical | `ui/layout/SEO.astro`, `core/seo/*`, `pages/og/[...key].png.ts` | e2e `seo.spec`; unit `core/seo/*` | ✅ |
 | B15.9 | Favicons + web manifest, theme-color | `public/favicon.{ico,svg}` | — | ❌ no manifest, no `theme-color`, no apple-touch icon → T6 |
@@ -279,7 +279,7 @@ Open items, grouped by where they get fixed:
 | C4.4 | Animations never leave content hidden/offset | e2e `transitions.spec` | ⚠️ stress cases → T4 |
 | C4.5 | Concise landing | B9.7 | ✅ |
 | C4.6 | Mobile first-class: 360/768/1280/1920 | e2e `responsive.spec` | ✅ (touch equivalents of hover → T5) |
-| C4.7 | Keyboard / zoom manual checklist | phase 04 T9 (200% zoom) | ⚠️ 400% zoom + full manual checklist → T2 |
+| C4.7 | Keyboard / zoom manual checklist | e2e `responsive.spec` 200% + 400% (320×256); manual checklist below (T2) | ✅ |
 
 ## CLAUDE.md §5: Code quality
 
@@ -296,4 +296,31 @@ Open items, grouped by where they get fixed:
 
 ## T2–T6 checklists
 
-_Filled in by T2 (manual a11y), T3 (Lighthouse scores), T6 (SEO)._
+_T3 (Lighthouse scores) and T6 (SEO) add their sections here._
+
+### T2: accessibility (2026-12-05)
+
+**axe (`tests/e2e/a11y.spec.ts`, WCAG 2.0/2.1 A + AA tags):** 0 serious, 0 critical, 0 minor/moderate on:
+`/`, `/projects`, `/projects/six-layer-ecu`, `/projects/verse-job-tracker`, `/experience`, `/skills`, `/contact`, `/lab/login`, 404; states: menu open (360px), contact errors, projects empty filter, constellation open, `/` with the scene on, lab modal, AI terminal open after a streamed reply. Gate self-check (planted `<img>` → `image-alt`) passes.
+
+**Fixed in T2:**
+- Mobile menu indices ("01"…) used `--color-text-faint` (4.16:1) at 14px; faint is for large text only (Brief §5) → `--color-text-muted` (`nav.css`). Found by axe once the scan waited for the menu's open animation.
+- Transition overlay HUD caption (xs text, visible only mid-transition, so no scanner sees it) had the same faint-on-bg pairing → `--color-text-muted` (`TransitionOverlay.astro`).
+- The axe helper waits for finite CSS animations/transitions to end; scanning mid-fade produced a false 2.6:1 on the modal. Stable over `--repeat-each=3` (51/51).
+
+**Manual checklist** (production build, Chromium, keyboard only; e2e named where one guards it):
+
+| Check | Result | Guarded by |
+|---|---|---|
+| First Tab reaches "Skip to content"; Enter moves to `<main>` | ✅ | `responsive.spec` focus order (all sizes) |
+| Nav: Tab order logo → links → Contact → resume; Enter navigates; active state follows | ✅ | `nav.spec` keyboard-only |
+| Mobile menu: opens by keyboard, focus trapped, Esc closes and restores focus | ✅ | `nav.spec` |
+| After a route change, focus is on the new `<h1>`; the route title is announced (assertive live region: "Projects · Harshvardhan Singh") | ✅ | `transitions.spec` focus + announce |
+| Filters: Space/Enter toggle, `aria-pressed`, URL `?c=`, polite status "Showing 2 projects in Embedded." | ✅ | `projects.spec` keyboard |
+| Cards: single tab stop each, visible cyan focus frame, scrolled into view | ✅ | `landing.spec` strip focus |
+| Contact form: invalid submit focuses the first error; errors announced; success/failure in a live region | ✅ | `contact.spec` |
+| Scene mirror: Tab reaches every scene object link; the list shows on focus | ✅ | `scene-mirror.spec` |
+| Toasts: polite live region (danger = `role="alert"`); copy-email announces | ✅ | `landing.spec` copy email |
+| Hero `<h1>`: one accessible name (visually-hidden text + `aria-hidden` scramble copy) | ✅ | `landing.spec` name settles |
+| 200% zoom (640×400) and 400% zoom (320×256): no horizontal overflow, h1 clear of nav, focus visible | ✅ | `responsive.spec` |
+| Real screen reader pass (NVDA / VoiceOver) | ⚠️ not run here (no SR in this environment); live regions and names checked through the accessibility tree. Owner or phase 11 on a real device. | — |
