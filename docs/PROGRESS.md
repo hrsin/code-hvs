@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 09-lab-flags-ai-future
-- **Current task:** T9 security review (in progress)
+- **Current task:** none (phase 09 complete)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** On "go": T9 security review per `prompts/09-lab-flags-ai-future.md` T9 over the phase-09 surface: middleware + gate (`src/middleware.ts`, `core/lab/gate.ts`), auth tokens (`core/lab/auth.ts`), login/invite/logout/flags routes, `/lab/builds` file serving (`core/lab/builds.ts`), LabFrame sandbox, AiTerminal DOM rendering (no innerHTML), headers, cookies, secrets handling, `make-invite` CLI. Record findings and fixes; then the phase 09 exit report and tag `phase-09-complete`.
-- **Last verify result:** PASS (2026-12-05, phase-09 T8; unit 563; docs only, e2e not re-run: last 181/181 at T7)
-- **Last commit:** 67bace5
+- **Next step (precise):** Phase 10: paste `prompts/10-quality-a11y-perf-seo.md` into a fresh session (recommend Opus). Owner items first if possible: set `LAB_PASSWORD` + `LAB_SECRET` on Vercel, check `/lab/embed` on the first preview deploy.
+- **Last verify result:** PASS (2026-12-05, phase-09 T9; unit 564; e2e 182/182)
+- **Last commit:** 201a804
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -22,7 +22,7 @@
 | 06 | 3D scene content & interactivity | ✅ | phase-06-complete |
 | 07 | Landing page sections | ✅ | phase-07-complete |
 | 08 | Detail pages & contact | ✅ | phase-08-complete |
-| 09 | Lab (private), feature flags, AI/RAG future slots | 🔄 | |
+| 09 | Lab (private), feature flags, AI/RAG future slots | ✅ | phase-09-complete |
 | 10 | Quality: a11y, perf, SEO, tests, mobile | ⬜ | |
 | 11 | Deploy & porting docs | ⬜ | |
 
@@ -37,7 +37,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T6 — "Ask my portfolio" slot (flag `aiChat`): `src/core/ai/types.ts`, `chatClient.ts` (`send(messages, {signal}) → AsyncIterable<string>`), `MockChatClient` (streams a canned answer with page citations); `AiTerminal.astro` (button or `/`, history, streamed typing, stop/clear, `aria-live`, focus, mobile sheet); flag off → zero JS (dynamic import) — DONE d6adedb
 - [x] T7 — `/lab/agents` (animated plan → tool → observation → answer timeline from `src/lab/agents/sample-run.json`, filter + expand) and `/lab/ml` (`src/core/ai/inference.ts` `load(modelUrl)` / `predict(input)`, placeholder lap-time predictor, mock output; ONNX Runtime Web noted, not installed); both gated — DONE 83f5a10
 - [x] T8 — `docs/FUTURE_AI.md`: build-time chunker over `src/content/**` → embeddings → vector store options (local JSON, pgvector, Upstash Vector) → `/api/chat` streaming with retrieval + citations → guardrails (scope, rate limit, cost caps) → 20-pair eval set from the resume; agent run recording; ML model loading; each step mapped to `chatClient` / `inference` — DONE 67bace5
-- [ ] T9 — Lab security review: walk the threat model, verify each mitigation (tests or manual); robots.txt + sitemap exclude `/lab`; no lab content in static `dist/` (grep the lab-sample title); cookie flags; no open redirect; checklist into the exit report — IN PROGRESS @ 2026-12-05
+- [x] T9 — Lab security review: walk the threat model, verify each mitigation (tests or manual); robots.txt + sitemap exclude `/lab`; no lab content in static `dist/` (grep the lab-sample title); cookie flags; no open redirect; checklist into the exit report — DONE 201a804
 
 <details><summary>Phase 08 board (archived)</summary>
 
@@ -303,9 +303,46 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-05 | phase-09 | T6 | DONE | core/ai (ChatClient, mock streaming canned routing reply, controller, linkify, routes from content), AiTerminal (/, Esc, aria-busy log, mobile sheet, persist), mounted only when aiChat on; z.widget token; ADR-039; unit 556, e2e 177/177 | d6adedb
 2026-12-05 | phase-09 | T7 | DONE | /lab/agents (schema-checked mock run, timeline, filterGrid by kind + noun opts), /lab/ml (inference contract, mock lap-time predictor), lab home links; ADR-040; unit 563, e2e 181/181 | 83f5a10
 2026-12-05 | phase-09 | T8 | DONE | docs/FUTURE_AI.md: chunker/embeddings/store options, /api/chat + citations, guardrails + cost caps, 20-pair eval from content + 5 refusals, agent-run recording, ONNX loading | 67bace5
+2026-12-05 | phase-09 | T9 | DONE | security review: threat model walked (tests + manual probe matrix), no lab content in static output/sitemap/robots, casing variants → 404 (isLabPathVariant); ADR-041; unit 564, e2e 182/182 | 201a804
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
+
+### Phase 09 exit report (2026-12-05): PHASE 09 COMPLETE
+| Criterion | | Evidence |
+|---|---|---|
+| T1 Auth core (HMAC sessions + invites, constant-time checks) | ✅ | 3ef7876. `auth.test.ts`: valid, expired, tampered, wrong scope, wrong secret. ADR-034. |
+| T2 Middleware gate, lab headers, `prerender = false` | ✅ | a19a52d. `lab-gate.spec`: unauth → 302 with safe `next`, session → 200, tampered/foreign/expired → 302 + cleared. A prerendered lab page throws at build. ADR-035. |
+| T3 Login (rate limit, generic error), invite → scoped session, logout, CLI-only invites | ✅ | 44790a0. `access.test.ts`, `make-invite.test.ts`, `lab-login.spec` (5/15 min per client, cross-origin POST refused, invite scoped to one route cannot open another, token stripped). ADR-036. |
+| T4 Lab home, lab projects, template, gated builds | ✅ | c7761f1. `lab-home.spec`, `builds.test.ts`; `lab-sample` 404 publicly. ADR-037. |
+| T5 Flags: json < `PUBLIC_FLAG_*` < lab cookie (session only) | ✅ | 84a361c. `flags.test.ts`, `lab-flags.spec` (toggle affects that session only; cookie ignored without a session). ADR-038. |
+| T6 AiTerminal behind `aiChat`, zero JS when off | ✅ | d6adedb. `ai-terminal.spec` (no markup or JS on `/`, `/projects`, `/lab` when off; stream, stop, clear, Esc, mobile sheet when on). ADR-039. |
+| T7 `/lab/agents` + `/lab/ml` with mock data, gated | ✅ | 83f5a10. `lab-ai-demos.spec`, `agentRun.test.ts`, `inference.test.ts`. ADR-040. |
+| T8 `docs/FUTURE_AI.md` mapped to `chatClient` / `inference` | ✅ | 67bace5. |
+| T9 Security review | ✅ | 201a804. Checklist below. ADR-041. |
+| verify + e2e pass | ✅ | 564 unit tests, astro check, eslint, build; Playwright **182/182**. |
+| `/lab/**` inaccessible without a session; invites scoped and expiring | ✅ | `lab-gate.spec`, `lab-login.spec`; invites ≤ 30 days, sessions ≤ 7 days and never outlive their invite (`access.test.ts`). |
+| No lab content in static output, sitemap or search engines | ✅ | See T9 checklist. |
+| Flags work at build time and per session | ✅ | `flags.test.ts` (env overrides), `lab-flags.spec`. |
+| AI, agent and ML slots behind flags with mocks; FUTURE_AI.md written | ✅ | T6–T8. |
+| Tagged `phase-09-complete` | ✅ | Tag on the commit that adds this report. Next: prompts/10-quality-a11y-perf-seo.md (recommend Opus). |
+
+**T9 security checklist** (threat → mitigation → evidence)
+- ✅ **Password brute force** → 5 attempts / 15 min per client (every attempt counts), one generic "Access denied." error, constant-time compare; closed (503) without `LAB_PASSWORD`. Evidence: `access.test.ts`, `lab-login.spec` rate-limit test.
+- ✅ **Forged / tampered / expired cookie** → HMAC-SHA256 with `LAB_SECRET` (min length, fail closed 503), constant-time verify, expiry, scope check; bad cookies cleared. Evidence: `auth.test.ts`, `lab-gate.spec` "bad cookies".
+- ✅ **Cookie theft** → `lab_session` and `lab_flags`: HttpOnly, Secure, SameSite=Lax, Path=/lab, Max-Age ≤ 7 days; no lab JS reads cookies; AiTerminal builds DOM nodes (no `innerHTML`/`set:html` in lab or AI code). Evidence: `lab-login.spec` cookie attribute asserts; grep.
+- ✅ **Invite token leakage (Referer, history)** → `/lab/invite` 303s to the scope without the token; every lab response `Referrer-Policy: no-referrer`; invites only from the CLI (`npm run invite`), no HTTP route mints them. Evidence: `lab-login.spec` invite test, `lab-gate.spec` header asserts.
+- ✅ **Open redirect** → `safeNext` accepts only same-site `/lab/…` paths (rejects absolute, `//`, backslash, control chars, `%2f`/`%5c`/`%2e`/`%00`, anything resolving outside `/lab`, the open routes); login POST with `next=https://evil.example/lab` lands on `/lab`. Evidence: `gate.test.ts` safeNext table, `lab-login.spec`, `lab-gate.spec` "odd lab paths".
+- ✅ **CSRF on login/flags/logout** → Astro `checkOrigin` refuses cross-site form posts; SameSite=Lax. Evidence: `lab-login.spec` cross-origin POST → 403.
+- ✅ **Search indexing** → `robots.txt` has `Disallow: /lab` (`seo.spec`); sitemap has no `/lab` URL (`lab-home.spec`, manual grep of `sitemap-0.xml`); `X-Robots-Tag: noindex, nofollow` + `<meta name="robots" content="noindex">` on every lab response (`lab-gate.spec`).
+- ✅ **Cache / static leaks** → every lab response `Cache-Control: private, no-store`; all lab pages on demand (build fails if one is prerendered); `grep -rE "Lab Sample|lab-sample|UI lab|sample-run|Embed template" dist/ .vercel/output/static` → no matches; no `lab` path in the static output; no test or real secret string in `.vercel/output` or `dist/`; `.env.local` git-ignored. `/lab/*.html` never 200 (`lab-gate.spec`).
+- ✅ **Path tricks** → manual probe (handler + local server): casing (`/LAB/ui`), percent-encoded letters (`/%6Cab/ui`), `//lab`, dot segments, `;`, `%00`, `%2F` → only 404 or the gated 302. Hardened: casing variants now 404 in middleware even with a session (`isLabPathVariant`, ADR-041; `gate.test.ts`, `lab-gate.spec` "security review").
+- ✅ **Privilege mix-ups** → `lab_flags` honoured only with a verified session (`lab-flags.spec`); scoped sessions open their prefix only (`lab-gate.spec`); `/lab/builds` serves whitelisted file types from `lab-builds/` only, names/segments validated, `frame-ancestors 'self'` + `nosniff` (`builds.test.ts`).
+- ⚠️ Accepted risk (not a failure): LabFrame's `allow-scripts allow-same-origin` sandbox suits owner-written builds only (ADR-037/041).
+
+Notes:
+- Owner: set `LAB_PASSWORD` and `LAB_SECRET` (≥ 32 chars) locally and on Vercel; without them the lab is closed (503). Check `/lab/embed` and a case variant like `/LAB` on the first preview deploy.
+- Only test secrets from `tests/e2e/lab.ts` were used in this phase.
 
 ### Phase 01 exit report (2026-12-02): PHASE 01 COMPLETE
 | Criterion | | Evidence |
