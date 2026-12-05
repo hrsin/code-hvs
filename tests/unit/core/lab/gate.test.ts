@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   decide,
   isLabPath,
+  isLabPathVariant,
   isOpenLabPath,
   LAB_HEADERS,
   loginRedirect,
@@ -19,6 +20,13 @@ describe('paths', () => {
     }
     expect(isOpenLabPath('/lab/login/extra')).toBe(false);
     expect(isOpenLabPath('/lab')).toBe(false);
+  });
+
+  it('flags casing variants of lab paths (answered 404 by the middleware)', () => {
+    for (const p of ['/LAB', '/Lab/', '/LAB/ui', '/lAb/projects/x'])
+      expect(isLabPathVariant(p), p).toBe(true);
+    for (const p of ['/lab', '/lab/UI', '/', '/Laboratory', '/projects'])
+      expect(isLabPathVariant(p), p).toBe(false);
   });
 });
 

@@ -4,6 +4,7 @@
  * - Non-lab paths pass untouched (and prerendered pages never reach the lab branch).
  * - `/lab/**` needs a verified `lab_session` whose scope covers the path, except the login,
  *   invite and logout routes; anything else is redirected to `/lab/login?next=…`.
+ * - Casing variants (`/LAB/ui`) answer 404, in case a host routes case-insensitively.
  * - Every lab response gets noindex, `private, no-store` and `no-referrer`.
  * - Fails closed: without `LAB_SECRET` the lab answers 503, and a lab page built as static
  *   HTML stops the build.
@@ -11,7 +12,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { getSecret } from 'astro:env/server';
 import { MIN_SECRET_LENGTH, verifySession } from '@core/lab/auth';
-import { decide, isLabPath, LAB_HEADERS, SESSION_COOKIE } from '@core/lab/gate';
+import { decide, isLabPath, isLabPathVariant, LAB_HEADERS, SESSION_COOKIE } from '@core/lab/gate';
 import { createFlagReader, LAB_FLAGS_COOKIE, parseLabFlags, withLabOverrides } from '@core/flags';
 import { buildFlags } from '@ui/lib/flags';
 
@@ -33,6 +34,10 @@ function withLabHeaders(response: Response): Response {
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname, search } = context.url;
+  // Defence in depth (T9 review): a casing variant of a lab path never reaches a lab page.
+  if (isLabPathVariant(pathname)) {
+    return withLabHeaders(new Response('Not found', { status: 404 }));
+  }
   if (!isLabPath(pathname)) return next();
   if (context.isPrerendered) {
     throw new Error(
