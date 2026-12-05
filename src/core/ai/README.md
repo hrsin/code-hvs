@@ -11,4 +11,4 @@
 | `agentRun.ts`   | Agent run schema (plan / tool / observation / answer steps, must end with an answer), `summarizeRun`, `stepOffsets` for `/lab/agents` |
 | `inference.ts`  | In-browser inference contract `load(url)` → `predict` / `dispose`; only `mock:lap-time` today (ONNX Runtime Web later, not installed) |
 
-A real backend (RAG over `src/content`, see `docs/FUTURE_AI.md`) is another `ChatClient`; the controller and the UI stay as they are.
+A real backend (RAG over `src/content`) is another `ChatClient`; the controller and the UI stay as they are. The full plan (index, `/api/chat`, guardrails, eval set, recorded agent runs, ONNX models) is in `docs/FUTURE_AI.md`.
