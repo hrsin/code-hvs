@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 09-lab-flags-ai-future
-- **Current task:** T6 AI terminal slot (in progress)
+- **Current task:** T7 agents & ML lab pages (awaiting go)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** On "go": T6 `src/core/ai/types.ts` + `chatClient.ts` (`send(messages, { signal }) → AsyncIterable<string>`), `MockChatClient` streaming a canned answer with page citations; `src/ui/components/AiTerminal.astro` (floating HUD terminal, open via button or `/`, history, streamed typing, stop/clear, aria-live, focus management, mobile full-screen sheet). Mount from `BaseLayout` only when `flagsFor(Astro.locals).isEnabled('aiChat')`; zero JS when off (dynamic import). Preview it on `/lab` via the flags panel (ADR-038); public pages follow the build flag.
-- **Last verify result:** PASS (2026-12-05, phase-09 T5; unit 545, e2e 170/170)
-- **Last commit:** 84a361c
+- **Next step (precise):** On "go": T7 per `prompts/09-lab-flags-ai-future.md` T7: `/lab/agents` (agent tool-call trace as an animated timeline from mock JSON) and `/lab/ml` (mock data), both on demand behind the gate; turn the two "coming online" AI tiles on `/lab` into links. Mock data must be clearly labelled mock (no invented resume facts).
+- **Last verify result:** PASS (2026-12-05, phase-09 T6; unit 556, e2e 177/177)
+- **Last commit:** d6adedb
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -34,7 +34,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T3 — `/lab/login` (HUD password form, POST, rate limit 5 / 15 min / IP via `rateLimit.ts`, generic error), `/lab/invite?token=…` (verify → scoped session cookie → redirect without the token), `/lab/logout`, dev-only CLI `scripts/make-invite.ts --days 7 --scope /lab/projects/foo` (never over HTTP); test: an invite scoped to one route can't open another — DONE 44790a0
 - [x] T4 — `/lab` home (lab projects, `/lab/ui`, AI/agent slots, flag panel), `/lab/projects/[slug]` (`visibility: lab`, e.g. `lab-sample`), `src/lab/README.md` + `src/lab/_template/` (Astro page, island, or static build in `<iframe sandbox>` from `public/lab-builds/<name>/`, also gated); `/lab/ui` and `lab-sample` only after login — DONE c7761f1
 - [x] T5 — Flags `src/core/flags.ts`: `isEnabled(name)` = `flags.json` + `PUBLIC_FLAG_*` (build) + lab-only runtime override cookie `lab_flags` (honoured only with a valid session); typed names; unit tests; toggling `aiChat` in the lab panel shows the widget for that session only — DONE 84a361c
-- [ ] T6 — "Ask my portfolio" slot (flag `aiChat`): `src/core/ai/types.ts`, `chatClient.ts` (`send(messages, {signal}) → AsyncIterable<string>`), `MockChatClient` (streams a canned answer with page citations); `AiTerminal.astro` (button or `/`, history, streamed typing, stop/clear, `aria-live`, focus, mobile sheet); flag off → zero JS (dynamic import) — IN PROGRESS @ 2026-12-05
+- [x] T6 — "Ask my portfolio" slot (flag `aiChat`): `src/core/ai/types.ts`, `chatClient.ts` (`send(messages, {signal}) → AsyncIterable<string>`), `MockChatClient` (streams a canned answer with page citations); `AiTerminal.astro` (button or `/`, history, streamed typing, stop/clear, `aria-live`, focus, mobile sheet); flag off → zero JS (dynamic import) — DONE d6adedb
 - [ ] T7 — `/lab/agents` (animated plan → tool → observation → answer timeline from `src/lab/agents/sample-run.json`, filter + expand) and `/lab/ml` (`src/core/ai/inference.ts` `load(modelUrl)` / `predict(input)`, placeholder lap-time predictor, mock output; ONNX Runtime Web noted, not installed); both gated — TODO
 - [ ] T8 — `docs/FUTURE_AI.md`: build-time chunker over `src/content/**` → embeddings → vector store options (local JSON, pgvector, Upstash Vector) → `/api/chat` streaming with retrieval + citations → guardrails (scope, rate limit, cost caps) → 20-pair eval set from the resume; agent run recording; ML model loading; each step mapped to `chatClient` / `inference` — TODO
 - [ ] T9 — Lab security review: walk the threat model, verify each mitigation (tests or manual); robots.txt + sitemap exclude `/lab`; no lab content in static `dist/` (grep the lab-sample title); cookie flags; no open redirect; checklist into the exit report — TODO
@@ -300,6 +300,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-05 | phase-09 | T3 | DONE | access.ts (login rate limit + generic errors, invite → scoped session), login/invite/logout routes, make-invite CLI, serve-build multi Set-Cookie; ADR-036; unit 519, e2e 161/161 | 44790a0
 2026-12-05 | phase-09 | T4 | DONE | lab home (projects, tools, AI slots, flags, logout), /lab/projects/[slug], gated lab-builds route + LabFrame, src/lab template + /lab/embed; ADR-037; flags table overflow at 360 fixed; unit 537, e2e 167/167 | c7761f1
 2026-12-05 | phase-09 | T5 | DONE | core/flags (json < env < lab cookie, sources), ui/lib/flags, middleware lab overrides with verified session only, html data-flags, lab panel toggles + POST /lab/flags; ADR-038; unit 545, e2e 170/170 | 84a361c
+2026-12-05 | phase-09 | T6 | DONE | core/ai (ChatClient, mock streaming canned routing reply, controller, linkify, routes from content), AiTerminal (/, Esc, aria-busy log, mobile sheet, persist), mounted only when aiChat on; z.widget token; ADR-039; unit 556, e2e 177/177 | d6adedb
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
