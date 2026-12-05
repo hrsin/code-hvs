@@ -7,7 +7,7 @@
  *   with a `[data-filter-reset]` button) instead of silently showing everything.
  * - Layout changes animate with GSAP Flip (items move, leavers fade/shrink out, arrivals in);
  *   reduced motion just swaps. `[data-filter-status]` (a polite live region) says what is shown.
- * Opts: param (query key, default 'c').
+ * Opts: param (query key, default 'c'); noun / nouns for the status (default project/projects).
  * Without JS the server renders every item and CSS hides the bar (`.no-js`).
  */
 import { gsap } from 'gsap';
@@ -21,6 +21,8 @@ export const name = 'filterGrid';
 
 export interface FilterGridOpts {
   param: string;
+  noun: string;
+  nouns: string;
 }
 
 /** The filter named in a query string, or null for All (absent or empty). */
@@ -42,6 +44,8 @@ const matches = (item: HTMLElement, value: string | null) =>
 
 export function attach(el: HTMLElement, opts: Partial<FilterGridOpts> = {}): Cleanup {
   const param = str(opts.param, 'c');
+  const one = str(opts.noun, 'project');
+  const many = str(opts.nouns, 'projects');
   const buttons = [...el.querySelectorAll<HTMLButtonElement>('[data-filter]')];
   const items = [...el.querySelectorAll<HTMLElement>('[data-filter-item]')];
   const empty = el.querySelector<HTMLElement>('[data-filter-empty]');
@@ -69,7 +73,7 @@ export function attach(el: HTMLElement, opts: Partial<FilterGridOpts> = {}): Cle
     });
     if (empty) empty.hidden = shown > 0;
     if (status) {
-      const noun = shown === 1 ? 'project' : 'projects';
+      const noun = shown === 1 ? one : many;
       status.textContent = value
         ? `Showing ${shown} ${noun} in ${labelOf(value)}.`
         : `Showing all ${shown} ${noun}.`;

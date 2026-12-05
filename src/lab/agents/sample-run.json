@@ -1,0 +1,53 @@
+{
+  "mock": true,
+  "id": "sample-run",
+  "title": "Sample run (mock data)",
+  "agent": "lab-guide (mock)",
+  "task": "List the tools in this lab and say which one to open to see the design system.",
+  "steps": [
+    {
+      "kind": "plan",
+      "title": "Break the task down",
+      "detail": "1. List the lab routes. 2. Read each tool's one-line description. 3. Pick the one that covers the design system.",
+      "durationMs": 420
+    },
+    {
+      "kind": "tool",
+      "title": "list_routes",
+      "tool": "list_routes",
+      "input": "{ \"prefix\": \"/lab\" }",
+      "durationMs": 180
+    },
+    {
+      "kind": "observation",
+      "title": "Routes found",
+      "output": "[\"/lab\", \"/lab/ui\", \"/lab/scene\", \"/lab/embed\", \"/lab/agents\", \"/lab/ml\"]",
+      "durationMs": 20
+    },
+    {
+      "kind": "tool",
+      "title": "read_page",
+      "tool": "read_page",
+      "input": "{ \"path\": \"/lab\", \"section\": \"tools\" }",
+      "durationMs": 260
+    },
+    {
+      "kind": "observation",
+      "title": "Tool descriptions",
+      "output": "UI lab: Every component, variant and state.\nScene lab: 3D engine harness: quality, waypoints, dispose.\nEmbed template: How a sub-project mounts: Astro page or a sandboxed static build.",
+      "durationMs": 30
+    },
+    {
+      "kind": "plan",
+      "title": "Choose",
+      "detail": "The design system is the set of components and states, which the UI lab covers.",
+      "durationMs": 150
+    },
+    {
+      "kind": "answer",
+      "title": "Answer",
+      "detail": "The lab has three tools: the UI lab, the scene lab and the embed template. Open /lab/ui to see the design system.",
+      "durationMs": 310
+    }
+  ]
+}

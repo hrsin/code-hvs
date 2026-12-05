@@ -1,0 +1,49 @@
+---
+// /lab/ml (phase 09 T7, Brief §13): the in-browser inference slot. Contract in
+// @core/ai/inference (load/predict/dispose); a placeholder lap-time predictor with mock output.
+// The future runtime is ONNX Runtime Web, not installed (ADR-040).
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Link from '@ui/components/Link.astro';
+import Section from '@ui/components/Section.astro';
+import Tag from '@ui/components/Tag.astro';
+import LapPredictor from '@ui/lab/LapPredictor.astro';
+
+// Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
+export const prerender = false;
+---
+
+<BaseLayout title="ML (lab)" description="In-browser inference slot." noindex>
+  <Section scrim={85} behaviors={['-reveal']}>
+    <Link href="/lab" variant="muted">
+      ← Lab
+    </Link>
+    <PageIntro
+      title="ML"
+      eyebrow="// ai"
+      lede="A slot for in-browser models. Today: a lap-time predictor with mock output."
+    >
+      <p>
+        <Tag tone="amber" variant="solid" size="sm">
+          Mock output
+        </Tag>
+      </p>
+    </PageIntro>
+  </Section>
+  <Section scrim={85} id="lap-time" eyebrow="// demo" title="Lap-time predictor">
+    <LapPredictor />
+    <p class="ml__note">
+      Contract: <code>load(modelUrl)</code> → <code>predict(input)</code> → <code>dispose()</code>.
+      A real model would be an ONNX file run with ONNX Runtime Web (WASM or WebGPU), which is not
+      installed yet.
+    </p>
+  </Section>
+</BaseLayout>
+
+<style>
+  .ml__note {
+    margin-block-start: var(--space-5);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+</style>

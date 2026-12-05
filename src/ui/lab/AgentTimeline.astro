@@ -1,0 +1,231 @@
+---
+/**
+ * AgentTimeline: an agent run as a vertical timeline (plan → tool call → observation → answer)
+ * for /lab/agents (ADR-040). Each step is a native <details> (expand without JS); the kind
+ * filter is the `filterGrid` behavior (URL `?kind=`, live status, hidden without JS); steps
+ * fade in staggered with `reveal` (off for reduced motion).
+ *
+ * Props
+ * - run: AgentRun (validated with agentRunSchema)
+ */
+import Button from '@ui/components/Button.astro';
+import Tag from '@ui/components/Tag.astro';
+import { behaviorAttrs } from '@ui/lib/behaviorAttrs';
+import {
+  formatMs,
+  STEP_KINDS,
+  STEP_LABELS,
+  stepOffsets,
+  summarizeRun,
+  type AgentRun,
+  type StepKind,
+} from '@core/ai/agentRun';
+
+interface Props {
+  run: AgentRun;
+}
+
+const { run } = Astro.props;
+const summary = summarizeRun(run);
+const offsets = stepOffsets(run);
+const TONE: Record<StepKind, 'primary' | 'accent' | 'amber' | 'success'> = {
+  plan: 'accent',
+  tool: 'primary',
+  observation: 'amber',
+  answer: 'success',
+};
+const filters = [
+  { id: '', label: 'All', count: summary.steps },
+  ...STEP_KINDS.map((k) => ({ id: k, label: STEP_LABELS[k], count: summary.byKind[k] })),
+];
+---
+
+<div
+  class="agent-tl"
+  {...behaviorAttrs(['filterGrid'], {
+    filterGrid: { param: 'kind', noun: 'step', nouns: 'steps' },
+  })}
+>
+  <div class="agent-tl__bar" role="group" aria-label="Filter steps by kind">
+    {filters.map((f) => (
+      <Button
+        variant="ghost"
+        size="sm"
+        data-filter={f.id}
+        data-filter-label={f.label}
+        aria-pressed={f.id === '' ? 'true' : 'false'}
+      >
+        {f.label}
+        <span class="agent-tl__count" aria-hidden="true">
+          {f.count}
+        </span>
+      </Button>
+    ))}
+  </div>
+  <p class="agent-tl__status" data-filter-status role="status">
+    Showing all {summary.steps} steps.
+  </p>
+
+  <ol class="agent-tl__list" role="list">
+    {run.steps.map((s, i) => (
+      <li
+        class="agent-tl__step"
+        data-kind={s.kind}
+        data-filter-item
+        data-categories={s.kind}
+        {...behaviorAttrs(['reveal'], { reveal: { delay: Math.min(i * 80, 600) } })}
+      >
+        <details open={s.kind === 'answer'}>
+          <summary class="agent-tl__summary">
+            <Tag size="sm" tone={TONE[s.kind]} variant="outline">
+              {STEP_LABELS[s.kind]}
+            </Tag>
+            <span class="agent-tl__title">{s.title}</span>
+            <span class="agent-tl__time">
+              +{formatMs(offsets[i]!)} · {formatMs(s.durationMs)}
+            </span>
+          </summary>
+          <div class="agent-tl__body">
+            {s.detail && <p>{s.detail}</p>}
+            {s.tool && (
+              <p class="agent-tl__meta">
+                tool: <code>{s.tool}</code>
+              </p>
+            )}
+            {s.input && <pre class="agent-tl__code" aria-label="Input">
+                <code>{s.input}</code>
+              </pre>}
+            {s.output && <pre class="agent-tl__code" aria-label="Output">
+                <code>{s.output}</code>
+              </pre>}
+          </div>
+        </details>
+      </li>
+    ))}
+  </ol>
+  <div class="agent-tl__empty" data-filter-empty hidden>
+    <p>No steps of that kind.</p>
+    <Button variant="ghost" size="sm" data-filter-reset>
+      Show all steps
+    </Button>
+  </div>
+</div>
+
+<style>
+  .agent-tl__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  :global(.no-js) .agent-tl__bar,
+  :global(.no-js) .agent-tl__status {
+    display: none;
+  }
+  .agent-tl__count {
+    margin-inline-start: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    opacity: 0.75;
+  }
+  .agent-tl__status {
+    margin-block: var(--space-3) var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .agent-tl__list {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    padding-inline-start: var(--space-6);
+  }
+  /* The rail. */
+  .agent-tl__list::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--space-2);
+    inset-inline-start: var(--space-2);
+    inline-size: 1px;
+    background: var(--color-border);
+  }
+  .agent-tl__step {
+    position: relative;
+  }
+  /* The node on the rail, coloured by kind. */
+  .agent-tl__step::before {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-start: calc(-1 * var(--space-6) + var(--space-2) - 4px);
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: var(--radius-pill);
+    background: var(--step-color, var(--color-primary));
+    box-shadow: 0 0 0 3px var(--color-bg);
+  }
+  .agent-tl__step[data-kind='plan'] {
+    --step-color: var(--color-accent);
+  }
+  .agent-tl__step[data-kind='observation'] {
+    --step-color: var(--color-amber);
+  }
+  .agent-tl__step[data-kind='answer'] {
+    --step-color: var(--color-success);
+  }
+  details {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: color-mix(in oklab, var(--color-bg) 88%, transparent);
+  }
+  .agent-tl__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--radius-md);
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+  .agent-tl__summary::-webkit-details-marker {
+    display: none;
+  }
+  .agent-tl__summary:hover {
+    background: color-mix(in oklab, var(--color-primary) 8%, transparent);
+  }
+  .agent-tl__summary:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .agent-tl__title {
+    flex: 1 1 10rem;
+    font-weight: 500;
+  }
+  .agent-tl__time {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .agent-tl__body {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0 var(--space-4) var(--space-4);
+    color: var(--color-text-muted);
+  }
+  .agent-tl__meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+  .agent-tl__code {
+    margin: 0;
+    padding: var(--space-3);
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>

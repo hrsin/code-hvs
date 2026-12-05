@@ -1,0 +1,102 @@
+---
+/**
+ * LapPredictor: placeholder UI for the in-browser inference contract (@core/ai/inference,
+ * ADR-040) on /lab/ml. A plain form; with JS it loads `mock:lap-time` on first submit and shows
+ * the prediction in a polite live region, clearly marked as mock output. Field errors use the
+ * design system's FormField wiring (aria-invalid + described error).
+ *
+ * No props.
+ */
+import Button from '@ui/components/Button.astro';
+import HudFrame from '@ui/components/HudFrame.astro';
+import Input from '@ui/components/Input.astro';
+import Select from '@ui/components/Select.astro';
+import { LAP_LIMITS, TYRES } from '@core/ai/inference';
+
+const tyres = TYRES.map((t) => ({ value: t, label: t[0]!.toUpperCase() + t.slice(1) }));
+---
+
+<HudFrame label="MODEL.LAP-TIME" pad="md" class="lap" data-lap-predictor>
+  <form class="lap__form" novalidate data-lap-form>
+    <Input
+      label="Track length (m)"
+      name="trackLengthM"
+      type="number"
+      value="1100"
+      min={LAP_LIMITS.trackLengthM.min}
+      max={LAP_LIMITS.trackLengthM.max}
+      required
+    />
+    <Input
+      label="Corners"
+      name="corners"
+      type="number"
+      value="18"
+      min={LAP_LIMITS.corners.min}
+      max={LAP_LIMITS.corners.max}
+      required
+    />
+    <Input
+      label="State of charge (%)"
+      name="stateOfChargePct"
+      type="number"
+      value="80"
+      min={LAP_LIMITS.stateOfChargePct.min}
+      max={LAP_LIMITS.stateOfChargePct.max}
+      required
+    />
+    <Select label="Tyre" name="tyre" options={tyres} value="medium" required />
+    <div class="lap__actions">
+      <Button type="submit" variant="hud" data-lap-run>
+        Predict
+      </Button>
+    </div>
+  </form>
+  <output class="lap__out" aria-live="polite" data-lap-out>
+    <span class="lap__idle">Run a prediction. Output is mock: no model is loaded.</span>
+  </output>
+  <noscript>
+    <p class="lap__idle">The demo needs JavaScript.</p>
+  </noscript>
+</HudFrame>
+
+<script>
+  import { bootLapPredictor } from './lapPredictor';
+  bootLapPredictor();
+  document.addEventListener('astro:page-load', bootLapPredictor);
+</script>
+
+<style>
+  .lap__form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-4);
+    align-items: end;
+  }
+  .lap__actions {
+    display: flex;
+  }
+  .lap__out {
+    display: block;
+    min-block-size: 3lh; /* reserved: a result never shifts the layout */
+    margin-block-start: var(--space-5);
+    padding: var(--space-4);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+  }
+  .lap__idle {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .lap__out :global(.lap__time) {
+    display: block;
+    font-size: var(--text-2xl);
+    color: var(--color-primary);
+  }
+  .lap__out :global(.lap__note) {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--color-amber);
+  }
+</style>
