@@ -4,10 +4,10 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 09-lab-flags-ai-future
-- **Current task:** none (phase 09 complete)
+- **Current phase:** 10-quality-a11y-perf-seo
+- **Current task:** T1 (IN PROGRESS)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 10: paste `prompts/10-quality-a11y-perf-seo.md` into a fresh session (recommend Opus). Owner items first if possible: set `LAB_PASSWORD` + `LAB_SECRET` on Vercel, check `/lab/embed` on the first preview deploy.
+- **Next step (precise):** Phase 10 T1: create `docs/AUDIT.md` (every requirement in Brief §1–§16 + CLAUDE.md §2–§5, one row each).
 - **Last verify result:** PASS (2026-12-05, phase-09 T9; unit 564; e2e 182/182)
 - **Last commit:** 201a804
 
@@ -23,12 +23,27 @@
 | 07 | Landing page sections | ✅ | phase-07-complete |
 | 08 | Detail pages & contact | ✅ | phase-08-complete |
 | 09 | Lab (private), feature flags, AI/RAG future slots | ✅ | phase-09-complete |
-| 10 | Quality: a11y, perf, SEO, tests, mobile | ⬜ | |
+| 10 | Quality: a11y, perf, SEO, tests, mobile | 🟡 | |
 | 11 | Deploy & porting docs | ⬜ | |
 
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — Requirements traceability audit: `docs/AUDIT.md`, one row per requirement in Brief §1–§16 + CLAUDE.md §2–§5 (ID, requirement, where, how verified, ✅/⚠️/❌); every ⚠️/❌ → T8a… or backlog with owner OK — IN PROGRESS @ 2026-12-05
+- [ ] T2 — Accessibility: `@axe-core/playwright` (ADR), axe on every public route + states (menu open, modal open, form errors, AI terminal with flag on); fix serious/critical; manual keyboard / focus-after-transition / route announcements / 200%+400% zoom checklist in AUDIT.md — TODO
+- [ ] T3 — Performance: Lighthouse CI `@lhci/cli` (ADR) on `/`, `/projects`, a project page, `/contact`, mobile + desktop; hit §15; budgets as LHCI assertions; scores table in AUDIT.md — TODO
+- [ ] T4 — Motion & view integrity stress tests (rapid nav 10 clicks/3 s, back/forward spam, resize mid-transition, scroll during loader, reduced-motion change mid-session, tab switch during flyTo, 6x CPU); nothing hidden/offset/duplicated; e2e for the worst cases — TODO
+- [ ] T5 — Cross-browser & devices: Playwright chromium/firefox/webkit + iPhone 14 + Pixel 7; Safari fixes (VT, backdrop-filter, WebGL2, clipboard, 100dvh); no hover-only functionality; suite green on all projects — TODO
+- [ ] T6 — SEO & metadata final: unique title/description, canonical, OG image, JSON-LD, sitemap/robots, themed 404 (`notFound` waypoint), favicons + web manifest (HVS, theme-color `#07080B`); checklist in AUDIT.md — TODO
+- [ ] T7 — Code health: dead code, files > 250 lines, `any` without reason, unhandled promises, missing disposes, stray `console.log`; core lint guard; README; `npm run verify:full` = verify + e2e + LHCI — TODO
+- [ ] T8 — Fix list from T1 (T8a, T8b, …); AUDIT.md all ✅ or deferred with owner OK — TODO
+  - [ ] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — TODO
+  - [ ] T8b — Unit tests for `core/scene/deviceSignals.ts`, `core/motion/scrollDriver.ts`, `core/scene/props/monitorUi.ts` — TODO
+  - [ ] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — TODO
+  - [ ] (proposed backlog, needs owner OK) Project gallery (Brief §3/§10): no media exists yet; build when the owner supplies photos/plots — TODO
+
+<details><summary>Phase 09 board (archived)</summary>
+
 - [x] T1 — Auth core `src/core/lab/auth.ts` (Web Crypto, framework-free): `signSession/verifySession` ({iat, exp, scope}; HMAC-SHA256 with `LAB_SECRET`, base64url, constant-time compare, expiry), `signInvite/verifyInvite` ({exp, scope: string[]}), constant-time password check vs `LAB_PASSWORD`; unit: valid / expired / tampered / wrong scope / wrong secret — DONE 3ef7876
 - [x] T2 — Middleware gate `src/middleware.ts`: `/lab/**` except `/lab/login` + `/lab/invite` needs a valid `lab_session` (httpOnly, Secure, SameSite=Lax, Path=/lab, ≤ 7 days) else redirect `/lab/login?next=…` (same-site `/lab` path only, no open redirect); every `/lab` response: `X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`; all lab pages `prerender = false`; e2e: unauth → redirect, login → access, tampered → redirect — DONE a19a52d
 - [x] T3 — `/lab/login` (HUD password form, POST, rate limit 5 / 15 min / IP via `rateLimit.ts`, generic error), `/lab/invite?token=…` (verify → scoped session cookie → redirect without the token), `/lab/logout`, dev-only CLI `scripts/make-invite.ts --days 7 --scope /lab/projects/foo` (never over HTTP); test: an invite scoped to one route can't open another — DONE 44790a0
@@ -38,6 +53,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T7 — `/lab/agents` (animated plan → tool → observation → answer timeline from `src/lab/agents/sample-run.json`, filter + expand) and `/lab/ml` (`src/core/ai/inference.ts` `load(modelUrl)` / `predict(input)`, placeholder lap-time predictor, mock output; ONNX Runtime Web noted, not installed); both gated — DONE 83f5a10
 - [x] T8 — `docs/FUTURE_AI.md`: build-time chunker over `src/content/**` → embeddings → vector store options (local JSON, pgvector, Upstash Vector) → `/api/chat` streaming with retrieval + citations → guardrails (scope, rate limit, cost caps) → 20-pair eval set from the resume; agent run recording; ML model loading; each step mapped to `chatClient` / `inference` — DONE 67bace5
 - [x] T9 — Lab security review: walk the threat model, verify each mitigation (tests or manual); robots.txt + sitemap exclude `/lab`; no lab content in static `dist/` (grep the lab-sample title); cookie flags; no open redirect; checklist into the exit report — DONE 201a804
+
+</details>
 
 <details><summary>Phase 08 board (archived)</summary>
 
