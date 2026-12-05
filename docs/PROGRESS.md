@@ -4,12 +4,12 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 08-detail-pages-contact
-- **Current task:** — (phase 08 complete)
-- **Status:** PHASE COMPLETE   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Next: `prompts/09-lab-flags-ai-future.md` (start with its preflight). Open owner items: Resend key + verified domain (then set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, optionally `CONTACT_FROM_EMAIL` on Vercel; never `CONTACT_PROVIDER`); project TODO(owner) answers; `npm run diagrams` once a project has a ```mermaid fence (untested end to end here).
-- **Last verify result:** PASS (2026-12-05, phase-08 T8; unit 455, e2e 140/140 twice at 8 workers)
-- **Last commit:** 98c6bf6
+- **Current phase:** 09-lab-flags-ai-future
+- **Current task:** T1 auth core (awaiting go)
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** On "go": T1 `src/core/lab/auth.ts` (Web Crypto HMAC-SHA256, base64url, constant-time compare; session + invite sign/verify; password check) with unit tests. Owner must set `LAB_PASSWORD` + `LAB_SECRET` in `.env.local` and on Vercel before the gate can be used. Known: `/lab` (stub) is prerendered today, so `dist/client/lab/index.html` contains the lab-sample title until T2/T4 make lab routes on-demand.
+- **Last verify result:** PASS (2026-12-05, phase-09 preflight; unit 455)
+- **Last commit:** 824d119
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -21,14 +21,26 @@
 | 05 | 3D engine foundation | ✅ | phase-05-complete |
 | 06 | 3D scene content & interactivity | ✅ | phase-06-complete |
 | 07 | Landing page sections | ✅ | phase-07-complete |
-| 08 | Detail pages & contact | ⬜ | |
-| 09 | Lab (private), feature flags, AI/RAG future slots | ⬜ | |
+| 08 | Detail pages & contact | ✅ | phase-08-complete |
+| 09 | Lab (private), feature flags, AI/RAG future slots | 🔄 | |
 | 10 | Quality: a11y, perf, SEO, tests, mobile | ⬜ | |
 | 11 | Deploy & porting docs | ⬜ | |
 
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — Auth core `src/core/lab/auth.ts` (Web Crypto, framework-free): `signSession/verifySession` ({iat, exp, scope}; HMAC-SHA256 with `LAB_SECRET`, base64url, constant-time compare, expiry), `signInvite/verifyInvite` ({exp, scope: string[]}), constant-time password check vs `LAB_PASSWORD`; unit: valid / expired / tampered / wrong scope / wrong secret — TODO
+- [ ] T2 — Middleware gate `src/middleware.ts`: `/lab/**` except `/lab/login` + `/lab/invite` needs a valid `lab_session` (httpOnly, Secure, SameSite=Lax, Path=/lab, ≤ 7 days) else redirect `/lab/login?next=…` (same-site `/lab` path only, no open redirect); every `/lab` response: `X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`; all lab pages `prerender = false`; e2e: unauth → redirect, login → access, tampered → redirect — TODO
+- [ ] T3 — `/lab/login` (HUD password form, POST, rate limit 5 / 15 min / IP via `rateLimit.ts`, generic error), `/lab/invite?token=…` (verify → scoped session cookie → redirect without the token), `/lab/logout`, dev-only CLI `scripts/make-invite.ts --days 7 --scope /lab/projects/foo` (never over HTTP); test: an invite scoped to one route can't open another — TODO
+- [ ] T4 — `/lab` home (lab projects, `/lab/ui`, AI/agent slots, flag panel), `/lab/projects/[slug]` (`visibility: lab`, e.g. `lab-sample`), `src/lab/README.md` + `src/lab/_template/` (Astro page, island, or static build in `<iframe sandbox>` from `public/lab-builds/<name>/`, also gated); `/lab/ui` and `lab-sample` only after login — TODO
+- [ ] T5 — Flags `src/core/flags.ts`: `isEnabled(name)` = `flags.json` + `PUBLIC_FLAG_*` (build) + lab-only runtime override cookie `lab_flags` (honoured only with a valid session); typed names; unit tests; toggling `aiChat` in the lab panel shows the widget for that session only — TODO
+- [ ] T6 — "Ask my portfolio" slot (flag `aiChat`): `src/core/ai/types.ts`, `chatClient.ts` (`send(messages, {signal}) → AsyncIterable<string>`), `MockChatClient` (streams a canned answer with page citations); `AiTerminal.astro` (button or `/`, history, streamed typing, stop/clear, `aria-live`, focus, mobile sheet); flag off → zero JS (dynamic import) — TODO
+- [ ] T7 — `/lab/agents` (animated plan → tool → observation → answer timeline from `src/lab/agents/sample-run.json`, filter + expand) and `/lab/ml` (`src/core/ai/inference.ts` `load(modelUrl)` / `predict(input)`, placeholder lap-time predictor, mock output; ONNX Runtime Web noted, not installed); both gated — TODO
+- [ ] T8 — `docs/FUTURE_AI.md`: build-time chunker over `src/content/**` → embeddings → vector store options (local JSON, pgvector, Upstash Vector) → `/api/chat` streaming with retrieval + citations → guardrails (scope, rate limit, cost caps) → 20-pair eval set from the resume; agent run recording; ML model loading; each step mapped to `chatClient` / `inference` — TODO
+- [ ] T9 — Lab security review: walk the threat model, verify each mitigation (tests or manual); robots.txt + sitemap exclude `/lab`; no lab content in static `dist/` (grep the lab-sample title); cookie flags; no open redirect; checklist into the exit report — TODO
+
+<details><summary>Phase 08 board (archived)</summary>
+
 - [x] T1 — `/projects` index: ghost-Button filter bar (All + categories from data, `aria-pressed`), URL sync `?c=`, FLIP grid (GSAP Flip or `core/motion/flip.ts`), `getPublicProjects()` only; keyboard, deep link, empty state — DONE 192fffb
 - [x] T2 — `/projects/[slug]`: paths for public + unlisted (noindex); hero (title, role, period, stack chips, `Stat` metrics) → `Prose.astro` Markdown sections → links → prev/next; Mermaid at build time (ADR); `TODO(owner)` → "details coming soon" (prod) / highlighted (dev); `lab-sample` 404s — DONE 5a057f1
 - [x] T3 — `/experience`: full timeline, every bullet, `#lead` `#daq` `#bms`, `#achievements` (trophy glow cards), `#education`; line draws on scroll; hash scroll with nav offset incl. after view transitions; `/experience#bms` deep links land — DONE a3a718c
@@ -37,6 +49,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T6 — `/api/contact` (`prerender = false`; parse, validate, rate-limit, send, typed JSON errors; no secrets in responses/logs; console fallback in dev, 503 + mailto in prod without key) + `/contact` page (FormFields, blur-then-change validation, loading → success/error, aria-live, prefilled mailto on failure, copy email, socials, resume, phone only if `showPhone`); e2e invalid / valid (console) / honeypot — DONE 3734040
 - [x] T7 — SEO: `SEO` component (title template, description, canonical, OG/Twitter), build-time OG images per page + project (ADR), JSON-LD `Person` on `/` + `CreativeWork` per project (unit schema check), sitemap without lab — DONE cb12923
 - [x] T8 — Detail-page QA: transitions between all detail pages (camera waypoints), back/forward, hash links, all widths, Lighthouse on `/projects/six-layer-ecu` + `/contact` (scores here), no console errors — DONE 98c6bf6
+
+</details>
 
 <details><summary>Phase 07 board (archived)</summary>
 
@@ -280,6 +294,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-05 | phase-08 | T7 | DONE | core/seo (template, canonical, page-metadata list, Person/CreativeWork JSON-LD, OG card tree) + SEO.astro; BaseLayout title = page part (all call sites); /og PNGs via Satori + sharp devDeps; sitemap public-only, canonical URLs; ADR-032 | cb12923
 2026-12-05 | phase-08 | T8 | DONE | detail-journey e2e (every detail page by in-page links, back/forward, waypoints, dim, no console errors); fixed Back restoring a clamped scroll (Lenis resize before jumpTo); chunk warning 900 KB; workers 25% (load flakes); Lighthouse ECU m 88/91/90 d 100, contact m 92/92/90 d 98, a11y/BP/SEO 100; ADR-033 | 98c6bf6
 2026-12-05 | phase-08 | — | PHASE COMPLETE | Exit report filled; tagged phase-08-complete | —
+2026-12-05 | phase-09 | — | PREFLIGHT | Tree clean at 824d119, phase-08-complete tagged, verify PASS (455 unit); board seeded; threat model in the preflight report; found lab-sample title in static dist/client/lab/index.html (pre-gate stub); awaiting go | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
