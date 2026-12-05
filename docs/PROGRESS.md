@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** T2 (IN PROGRESS)
+- **Current task:** none (T2 done; T3 next)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 10 T2: add `@axe-core/playwright` (ADR-042), axe spec over every public route + states; manual a11y checklist into AUDIT.md. Owner: approve moving the project gallery to the backlog.
-- **Last verify result:** PASS (2026-12-05, phase-10 T1; unit 564)
-- **Last commit:** d28fec0
+- **Next step (precise):** Phase 10 T3: add `@lhci/cli` (ADR-043), `lighthouserc` on `/`, `/projects`, `/projects/six-layer-ecu`, `/contact` × mobile/desktop with §15 assertions; scores table into AUDIT.md. Note: Lighthouse here needs `CHROME_PATH` = Playwright headless shell (phase 07 note).
+- **Last verify result:** PASS (2026-12-06, phase-10 T2; unit 564; e2e 201/201)
+- **Last commit:** ea9018e
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -30,7 +30,7 @@
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Requirements traceability audit: `docs/AUDIT.md`, one row per requirement in Brief §1–§16 + CLAUDE.md §2–§5 (ID, requirement, where, how verified, ✅/⚠️/❌); every ⚠️/❌ → T8a… or backlog with owner OK — DONE d28fec0
-- [ ] T2 — Accessibility: `@axe-core/playwright` (ADR), axe on every public route + states (menu open, modal open, form errors, AI terminal with flag on); fix serious/critical; manual keyboard / focus-after-transition / route announcements / 200%+400% zoom checklist in AUDIT.md — IN PROGRESS @ 2026-12-05
+- [x] T2 — Accessibility: `@axe-core/playwright` (ADR), axe on every public route + states (menu open, modal open, form errors, AI terminal with flag on); fix serious/critical; manual keyboard / focus-after-transition / route announcements / 200%+400% zoom checklist in AUDIT.md — DONE ea9018e
 - [ ] T3 — Performance: Lighthouse CI `@lhci/cli` (ADR) on `/`, `/projects`, a project page, `/contact`, mobile + desktop; hit §15; budgets as LHCI assertions; scores table in AUDIT.md — TODO
 - [ ] T4 — Motion & view integrity stress tests (rapid nav 10 clicks/3 s, back/forward spam, resize mid-transition, scroll during loader, reduced-motion change mid-session, tab switch during flyTo, 6x CPU); nothing hidden/offset/duplicated; e2e for the worst cases — TODO
 - [ ] T5 — Cross-browser & devices: Playwright chromium/firefox/webkit + iPhone 14 + Pixel 7; Safari fixes (VT, backdrop-filter, WebGL2, clipboard, 100dvh); no hover-only functionality; suite green on all projects — TODO
@@ -323,6 +323,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-05 | phase-09 | T9 | DONE | security review: threat model walked (tests + manual probe matrix), no lab content in static output/sitemap/robots, casing variants → 404 (isLabPathVariant); ADR-041; unit 564, e2e 182/182 | 201a804
 2026-12-05 | phase-10 | T1 | DONE | AUDIT.md: 131 brief + 28 rule rows; open items mapped to T2–T7, new T8a–T8c, gallery → backlog (owner OK), PORTING → phase 11 | d28fec0
 2026-12-05 | phase-10 | — | NOTE | owner: project gallery → backlog; audit correction: covered-canvas pause missing → T8d | —
+2026-12-06 | phase-10 | T2 | DONE | @axe-core/playwright (ADR-042): a11y.spec 9 routes + 6 states, 0 violations; 400% reflow in responsive.spec; fixed faint 14px menu indices + transition HUD caption → muted; manual keyboard checklist in AUDIT (real SR pass not run) | ea9018e
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
