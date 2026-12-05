@@ -508,3 +508,17 @@ Values the brief does not pin, chosen here:
 - The remaining mobile TBT (~320–350 ms, warning only) is: shell boot (~220–260 ms of 4×-throttled long tasks: GSAP + ScrollTrigger + Lenis + behaviors), three.js module evaluation (~185 ms) and the first frame / shader compile on SwiftShader (~310 ms, native). On a real GPU the last one mostly leaves the main thread.
 - New world parts are added as one step each in `world/index.ts`; a part that depends on another goes after it.
 - Lighthouse scores in this repo are from the headless shell on a developer laptop; CI runners will differ, which is why only §15 floors (not exact scores) are asserted.
+
+### ADR-044: Clicks during a View Transition are replayed onto the persisted shell; transition timeouts are not errors (2026-12-06, phase-10)
+**Decision:**
+- `src/core/motion/viewTransitionInput.ts` (`createViewTransitionInput`), wired in `ui/lib/shell.ts`: `arm()` on `astro:after-preparation` (the router calls `startViewTransition` right after), `hold(e.viewTransition)` on `astro:before-swap`. A click whose target is `<html>` while armed/held is remembered; when the transition finishes, `elementFromPoint` at that spot is resolved and, **only if it is a link or button inside a `transition:persist` element** (`[data-astro-transition-persist]`: header/nav, toasts, …), it is clicked. Armed without a hold for 1 s (no View Transition support, cancelled navigation) drops the click.
+- The same hook attaches `.catch` to the transition's `ready` and `finished` promises. Chrome rejects them with `TimeoutError: … DOM update timed out` when the swap runs long on a busy main thread; the DOM swap still completes, so this is not an error and must not surface as an uncaught rejection.
+- `tests/e2e/stress.spec.ts` + `tests/e2e/helpers/integrity.ts` (`expectIntact`): the phase 10 T4 abuse cases, each ending in "right page, one of everything, nothing transparent / transformed / shifted / stuck hidden (after scrolling through every reveal), no busy flag or scroll lock, no console errors".
+**Why:** Phase 10 T4 found both under load. (1) While a View Transition is active Chrome hit-tests every pointer event to the document element, so a nav click in that window (~50 ms per navigation, much longer on a slow CPU) was silently lost: a 10-click storm sometimes ended on the second-to-last route. Reproduced deterministically by clicking during the transition (6/6 lost before, 0 after). CLAUDE.md §4: animations must never block input. (2) The timeout rejection appeared as a page error during resize storms.
+**Alternatives considered:**
+- `::view-transition { pointer-events: none }`: tested; Chrome still routes the click to `<html>`.
+- Replaying onto whatever is under the point: the new page may have different content there; only persisted elements are guaranteed to be what the visitor saw. A click on old page content mid-swap stays dropped (its target no longer exists).
+- Dropping native View Transitions (Astro has no switch to force its simulation): we use none of their animations (GSAP drives the visuals, `transition:animate="none"` on `<html>`), but the router offers no way to opt out short of forking it.
+**Consequences / porting notes:**
+- A port with any router that uses `document.startViewTransition` needs the same arm/hold calls around its swap.
+- Tests that need "10 clicks in 3 s" use raw `page.mouse.click` at precomputed nav coordinates: locator round-trips under full-suite load made the harness, not the site, miss the window.
