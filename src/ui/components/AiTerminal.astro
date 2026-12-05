@@ -1,0 +1,250 @@
+---
+/**
+ * AiTerminal: "Ask my portfolio" floating HUD terminal (Brief §13, ADR-039). Render it only when
+ * the `aiChat` flag is on (BaseLayout does); unrendered, it costs no HTML and no JS. The chat
+ * code loads on first open. Today it talks to a mock client that streams a canned reply and
+ * points to matching pages; a real backend swaps the client, not this component.
+ *
+ * Open with the launcher button or `/` (when not typing). Escape or × closes and returns focus
+ * to the launcher. The log is `role="log"`: `aria-busy` while a reply streams, so screen readers
+ * read the finished reply once. Below 40rem the panel is a full-screen sheet.
+ *
+ * No props. Customization: the `--ai-term-*` properties below.
+ */
+import { buildChatRoutes } from '@core/ai/routes';
+import { MAX_QUESTION } from '@core/ai/chat';
+import { loadContent } from '@ui/lib/content';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+const { projects } = await loadContent();
+const routes = JSON.stringify(buildChatRoutes(projects));
+---
+
+<div class="ai-term" data-ai-terminal data-routes={routes} transition:persist="ai-terminal">
+  <Button
+    variant="hud"
+    size="sm"
+    class="ai-term__launcher"
+    data-ai-open
+    aria-expanded="false"
+    aria-controls="ai-term-panel"
+    aria-keyshortcuts="/"
+  >
+    Ask my portfolio <kbd aria-hidden="true">/</kbd>
+  </Button>
+
+  <section
+    id="ai-term-panel"
+    class="ai-term__panel"
+    role="dialog"
+    aria-labelledby="ai-term-title"
+    data-ai-panel
+    hidden
+  >
+    <header class="ai-term__head">
+      <h2 id="ai-term-title" class="ai-term__title">
+        Ask my portfolio
+      </h2>
+      <span class="ai-term__tag">// preview</span>
+      <Button variant="link" size="sm" data-ai-clear>
+        Clear
+      </Button>
+      <button type="button" class="ai-term__close" data-ai-close aria-label="Close the terminal">
+        <Icon name="x" size="sm" />
+      </button>
+    </header>
+    <div class="ai-term__log" role="log" aria-busy="false" data-ai-log>
+      <p class="ai-term__empty" data-ai-empty>
+        Ask about projects, skills or how to get in touch. Replies are canned for now.
+      </p>
+    </div>
+    <form class="ai-term__form" data-ai-form>
+      <label class="visually-hidden" for="ai-term-input">
+        Your question
+      </label>
+      <span class="ai-term__prompt" aria-hidden="true">
+        &gt;
+      </span>
+      <input
+        id="ai-term-input"
+        class="ai-term__input"
+        name="question"
+        autocomplete="off"
+        maxlength={MAX_QUESTION}
+        placeholder="Ask a question"
+        data-ai-input
+      />
+      <Button type="submit" variant="hud" size="sm" data-ai-send>
+        Send
+      </Button>
+      <Button variant="ghost" size="sm" data-ai-stop hidden>
+        Stop
+      </Button>
+    </form>
+  </section>
+</div>
+
+<script>
+  import { bootAiTerminal } from '@ui/lib/aiTerminal';
+  bootAiTerminal();
+  document.addEventListener('astro:page-load', bootAiTerminal);
+</script>
+
+<style>
+  .ai-term {
+    --ai-term-bg: color-mix(in oklab, var(--color-bg) 94%, transparent);
+    --ai-term-border: var(--color-border);
+    --ai-term-accent: var(--color-primary);
+    position: fixed;
+    inset-block-end: var(--space-5);
+    inset-inline-end: var(--space-5);
+    z-index: var(--z-widget);
+    display: grid;
+    justify-items: end;
+    gap: var(--space-3);
+  }
+  .ai-term kbd {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    opacity: 0.7;
+    margin-inline-start: var(--space-2);
+  }
+  .ai-term__panel {
+    inline-size: min(26rem, calc(100vw - 2 * var(--space-5)));
+    block-size: min(32rem, 70vh);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--ai-term-bg);
+    border: 1px solid var(--ai-term-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    animation: ai-term-in var(--dur-base) var(--ease-out);
+  }
+  .ai-term__panel[hidden] {
+    display: none;
+  }
+  .ai-term__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-block-end: 1px solid var(--ai-term-border);
+  }
+  .ai-term__title {
+    font-size: var(--text-sm);
+    color: var(--ai-term-accent);
+    margin: 0;
+  }
+  .ai-term__tag {
+    flex: 1;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .ai-term__close {
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      background var(--dur-fast) var(--ease-out);
+  }
+  .ai-term__close:hover {
+    color: var(--color-text);
+    background: var(--color-border);
+  }
+  .ai-term__close:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .ai-term__log {
+    overflow-y: auto;
+    padding: var(--space-3);
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    overscroll-behavior: contain;
+  }
+  .ai-term__empty {
+    color: var(--color-text-muted);
+  }
+  .ai-term__log :global([data-ai-msg]) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ai-term__log :global([data-ai-msg='user']) {
+    color: var(--ai-term-accent);
+  }
+  .ai-term__log :global([data-ai-msg='user'])::before {
+    content: '> ';
+  }
+  .ai-term__log :global([data-ai-msg] a) {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--ai-term-accent);
+    text-underline-offset: 0.2em;
+  }
+  .ai-term__log :global([data-ai-msg] a:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .ai-term__log :global(.ai-term__stopped) {
+    color: var(--color-text-muted);
+  }
+  .ai-term__form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-block-start: 1px solid var(--ai-term-border);
+  }
+  .ai-term__prompt {
+    color: var(--ai-term-accent);
+  }
+  .ai-term__input {
+    flex: 1;
+    min-inline-size: 0;
+    padding: var(--space-2);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .ai-term__input:focus-visible {
+    outline: none;
+    border-color: var(--color-focus);
+  }
+
+  /* Phones: a full-screen sheet. */
+  @media (max-width: 40rem) {
+    .ai-term[data-open] {
+      inset: 0;
+      justify-items: stretch;
+      align-content: end;
+    }
+    .ai-term[data-open] .ai-term__panel {
+      inline-size: 100%;
+      block-size: 100dvh;
+      border-radius: 0;
+    }
+    .ai-term[data-open] :global(.ai-term__launcher) {
+      display: none;
+    }
+  }
+
+  @keyframes ai-term-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-2));
+    }
+  }
+</style>
