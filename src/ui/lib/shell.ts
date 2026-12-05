@@ -8,6 +8,7 @@ import { createCursor } from '@core/cursor/cursor';
 import { focusTarget, hashTarget, scrollToTarget } from '@core/motion/hashScroll';
 import { createSmoothScroll, getSmoothScroll } from '@core/motion/lenis';
 import { hasBootedThisSession, runLoader, windowLoadSource } from '@core/motion/loaderController';
+import { createViewTransitionInput } from '@core/motion/viewTransitionInput';
 import { combineProgress, createProgressChannel } from '@core/motion/progressChannel';
 import { createTransitionController } from '@core/motion/transitions';
 import { bootBehaviors } from './bootBehaviors';
@@ -35,7 +36,12 @@ export function bootShell(): void {
 
   // The swap copies <html> attributes from the incoming document (class="no-js"), which would
   // drop runtime classes (`js`, Lenis state). Carry them over before the swap.
+  // A click on the nav while the browser shows the transition snapshot would be lost; replay
+  // it once the transition ends (ADR-044).
+  const transitionInput = createViewTransitionInput();
+  document.addEventListener('astro:after-preparation', () => transitionInput.arm());
   document.addEventListener('astro:before-swap', (e) => {
+    transitionInput.hold(e.viewTransition);
     const next = e.newDocument.documentElement.classList;
     const keep = [...document.documentElement.classList].filter((c) => c !== 'no-js');
     next.remove('no-js');

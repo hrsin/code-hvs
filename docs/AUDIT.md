@@ -9,8 +9,8 @@
 
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| Brief §1–§16 | 120 | 7 | 4 |
-| CLAUDE.md §2–§5 | 23 | 5 | 0 |
+| Brief §1–§16 | 121 | 6 | 4 |
+| CLAUDE.md §2–§5 | 24 | 4 | 0 |
 
 Open items, grouped by where they get fixed:
 
@@ -18,7 +18,7 @@ Open items, grouped by where they get fixed:
 |---|---|
 | T2 (axe) | ✅ done: B15.6, C4.7 |
 | T3 (LHCI) | ✅ done: B1.1, B15.1, B15.3 |
-| T4 (stress) | B8.2.5 transitions under stress; C4.4 nothing hidden/offset after abuse |
+| T4 (stress) | ✅ done: B8.2.5, C4.4 |
 | T5 (browsers) | B15.10 browser matrix; B8.2.6 VT fallback in Firefox/WebKit; C4.6 touch equivalents; B7.4.4 mirror `100vh` |
 | T6 (SEO) | B15.9 web manifest, theme-color, apple-touch icon |
 | T7 (health) | C5.2 six files over ~250 lines; C5.6 unhandled-promise lint; `verify:full` |
@@ -152,7 +152,7 @@ Open items, grouped by where they get fixed:
 | B8.2.2 | Camera flies during transitions | `ui/lib/scene.ts` | e2e `detail-journey.spec` waypoints | ✅ |
 | B8.2.3 | Persisted nav/canvas/cursor; no layout jump; scroll reset/restore | `BaseLayout.astro`, `global.css:10` gutter | e2e `cls.spec`, `transitions.spec` | ✅ |
 | B8.2.4 | Back/forward reverse | `motion/transitions.ts` | e2e `transitions.spec` | ✅ |
-| B8.2.5 | Robust under stress (rapid nav etc.) | `transitions.ts` | e2e `transitions.spec` 5 routes; `scene-qa.spec` rapid | ⚠️ partial: 10 clicks/3 s, resize mid-transition, reduced-motion switch → T4 |
+| B8.2.5 | Robust under stress (rapid nav etc.) | `transitions.ts` | e2e `stress.spec` (10 clicks/3 s, back/forward spam, resize mid-transition, reduced motion toggled mid-session, 6× CPU, scroll during loader, tab hidden mid-flight, click during the transition snapshot), `transitions.spec`, `scene-qa.spec` | ✅ (T4; fixed lost clicks during View Transitions, ADR-044) |
 | B8.2.6 | Fallback without View Transition API | Astro fallback | none (chromium only) | ⚠️ → T5 (Firefox/WebKit projects) |
 | B8.3.1 | Lenis + ScrollTrigger; off for reduced motion and touch | `motion/lenis.ts` | unit `motion/lenis` tests | ✅ |
 | B8.3.2 | Reveals, horizontal strip desktop, timeline draw | `behaviors/{reveal,hscroll,drawLine}.ts` | e2e `landing.spec` | ✅ |
@@ -276,7 +276,7 @@ Open items, grouped by where they get fixed:
 | C4.1 | Dark theme, palette tokens, AA contrast | `check-contrast` + e2e contrast specs | ✅ |
 | C4.2 | All interactive states animated + reduced motion | `button.css`, field.css | ✅ |
 | C4.3 | No CLS, no input blocking, no SR hiding; WebGL-less fallback | e2e `cls.spec`, `scene-canvas.spec` fallbacks | ✅ |
-| C4.4 | Animations never leave content hidden/offset | e2e `transitions.spec` | ⚠️ stress cases → T4 |
+| C4.4 | Animations never leave content hidden/offset | e2e `stress.spec` via `helpers/integrity.ts` `expectIntact` | ✅ (T4) |
 | C4.5 | Concise landing | B9.7 | ✅ |
 | C4.6 | Mobile first-class: 360/768/1280/1920 | e2e `responsive.spec` | ✅ (touch equivalents of hover → T5) |
 | C4.7 | Keyboard / zoom manual checklist | e2e `responsive.spec` 200% + 400% (320×256); manual checklist below (T2) | ✅ |
@@ -297,6 +297,26 @@ Open items, grouped by where they get fixed:
 ## T2–T6 checklists
 
 _T6 (SEO) adds its section here._
+
+### T4: motion & view integrity (2026-12-06)
+
+`tests/e2e/stress.spec.ts`; every case ends in `expectIntact` (`tests/e2e/helpers/integrity.ts`): expected URL and h1 (accessible name); exactly one `main`, `h1`, header, scene root, toast region, overlay; no `aria-busy`, scroll lock or open menu left; `main` and its ancestors opacity 1, no transform/translate, not shifted; after scrolling through the page no visible text under 0.99 effective opacity; no console or page errors.
+
+| Stress case | Result |
+|---|---|
+| 10 nav clicks in 3 s (raw mouse, no waiting) | ✅ lands on the last click |
+| Click on the nav while the View Transition snapshot is showing | ✅ after fix (was lost 6/6; ADR-044) |
+| Back/forward spam (8 traversals, no waiting) | ✅ lands on the net history entry |
+| Resize through 4 sizes mid-transition; phone menu link → desktop mid-transition | ✅ |
+| Reduced motion switched on mid-transition, then off again | ✅ |
+| 6× CPU throttle + 5-click storm | ✅ |
+| Wheel + PageDown during the first-visit boot loader | ✅ |
+| Tab hidden mid-flight (scene on), shown after the flight | ✅ scene `ready`, waypoint `projects` |
+| Click storm with the scene running | ✅ waypoint matches the final route |
+
+Stability: `--repeat-each=5` 45/45; full suite 210/210.
+
+**Fixed in T4 (ADR-044):** clicks swallowed by Chrome during a View Transition are replayed onto the persisted shell; `TimeoutError: DOM update timed out` from a long swap is handled (the swap completes) instead of surfacing as a page error.
 
 ### T3: performance (2026-12-06)
 
