@@ -42,9 +42,15 @@ function stubLoader(_r: unknown, opts: AssetLoaderOptions): AssetLoader {
   };
 }
 
-/** Let the async ready chain (settled → compile) run; the loop only starts after it. */
+/**
+ * Let the async ready chain (world build → settled → compile) run; the loop only starts after
+ * it. The world build may yield a macrotask between parts (ADR-043), so drain both queues.
+ */
 async function compiled() {
-  for (let i = 0; i < 5; i++) await Promise.resolve();
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 0));
+    await Promise.resolve();
+  }
 }
 
 /** Compile, then draw two frames. */

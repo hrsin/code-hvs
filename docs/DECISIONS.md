@@ -491,3 +491,20 @@ Values the brief does not pin, chosen here:
 **Consequences / porting notes:**
 - Any new route or interactive state should get a line in `a11y.spec.ts`.
 - axe cannot judge text over the WebGL canvas (it reports those as "incomplete"); the measured-contrast specs (`*-contrast`, ADR-024) remain the check for text over the scene.
+
+### ADR-043: Lighthouse CI budgets; the world builds in chunks; `off` visitors never fetch three.js (2026-12-06, phase-10)
+**Decision:**
+- Add `@lhci/cli` (dev dependency, 0.16.x). `lighthouserc.cjs` (mobile: Lighthouse defaults, Moto G emulation, slow 4G, 4× CPU, simulated throttling) and `lighthouserc.desktop.cjs` (desktop preset) score `/`, `/projects`, `/projects/six-layer-ecu` and `/contact`, 3 runs each, on the production build served by `scripts/serve-build.ts`. `npm run lhci` builds and runs both; reports go to `.lighthouseci/` (git-ignored).
+- **Assertions (Brief §15), median run, errors:** performance ≥ 0.85, accessibility ≥ 0.95, best practices ≥ 0.95, SEO = 1, LCP ≤ 2500 ms, CLS ≤ 0.05, no console errors. **Warning:** TBT ≤ 300 ms, the lab proxy for INP (INP needs real input; Lighthouse navigation runs cannot measure it).
+- **Chrome:** `CHROME_PATH` if set, else Playwright's `chrome-headless-shell` (already installed for e2e). chrome-launcher cannot spawn Playwright's full Chromium in this Windows sandbox ("spawn UNKNOWN"); the headless shell works everywhere, so local and CI scores use the same engine.
+- **Fix 1, chunked world build:** `createWorld` now builds its 20 parts through `runChunked` (`src/core/utils/chunked.ts`: run steps in order, `scheduler.yield()` or a 0 ms task once 40 ms are spent, stop if disposed). `World.built` resolves when every part exists; the runtime awaits it before `loader.settled()` (parts register assets as they are built). Frames stay paused until compile, as before. Measured on `/` (mobile, 4× CPU): one 370–430 ms mount task → ~185 ms (three.js module evaluation) + 50–110 ms chunks; LHCI mobile TBT 657 → 342 ms, performance 81 → 90.
+- **Fix 2, tier before import:** the UI adapter resolves the tier with the same three-free functions as the runtime (`resolveTier`, `readBrowserOverride`, `readSignals`) before `import('@core/scene/api')`. `off` (no WebGL2, `?quality=off`, saved preference) goes straight to the fallback and never downloads the 861 KB (233 KB gzip) engine chunk. The runtime still resolves on its own, so `auto` keeps its FPS probe. e2e (`scene-canvas.spec`) asserts no engine fetch on `off` and without WebGL.
+**Why:** Phase 10 T3 / Brief §15: budgets must be enforced, not measured by hand. The landing page missed performance ≥ 85 on mobile (81) because the scene's mount ran as one long task.
+**Alternatives considered:**
+- Deferring the scene mount further (idle callback, after `load`). Lighthouse counts long tasks until the page goes quiet, so a later single task still counts; it would only move the jank onto the visitor's first interactions. Splitting the work helps both.
+- Treating software WebGL (SwiftShader, the renderer every CI runner and this sandbox use) as `off`. It would lift lab scores by measuring no scene at all, and it changes what GPU-less visitors get (today: `low`, then the FPS probe decides). Kept `low`: the scores above are *with* the scene, on a software renderer, i.e. pessimistic.
+- `@lhci/cli` server/upload targets: not needed; filesystem reports are enough until CI exists (phase 11 wires CI).
+**Consequences / porting notes:**
+- The remaining mobile TBT (~320–350 ms, warning only) is: shell boot (~220–260 ms of 4×-throttled long tasks: GSAP + ScrollTrigger + Lenis + behaviors), three.js module evaluation (~185 ms) and the first frame / shader compile on SwiftShader (~310 ms, native). On a real GPU the last one mostly leaves the main thread.
+- New world parts are added as one step each in `world/index.ts`; a part that depends on another goes after it.
+- Lighthouse scores in this repo are from the headless shell on a developer laptop; CI runners will differ, which is why only §15 floors (not exact scores) are asserted.

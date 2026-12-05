@@ -193,6 +193,8 @@ export function mountScene(
   // program synchronously inside that one render (a ~0.4 s long task, measured on a real GPU).
   engine.pause('compiling');
   void (async () => {
+    // Parts register their assets with the loader as they are built, so build first.
+    if (!(await world.built) || disposed) return;
     await loader.settled();
     if (disposed) return;
     // The composer's variants first (that is what the first frame draws on post tiers); the

@@ -1,7 +1,8 @@
 /**
  * Astro adapter for the 3D scene (Brief §7). Boots once per full page load:
  * - imports the engine (`@core/scene/api`, which pulls three.js) only after first paint, so
- *   three never blocks LCP and stays out of the initial bundle;
+ *   three never blocks LCP and stays out of the initial bundle, and never when the tier resolves
+ *   to `off` (no WebGL2, `?quality=off`, saved preference): those visitors skip the download;
  * - mounts one canvas into the persisted SceneCanvas root (it survives every navigation);
  * - flies to the route's waypoint when a navigation starts (and again on page-load, a no-op
  *   for the same destination); under reduced motion the cut is hidden by a cross-fade;
@@ -21,6 +22,8 @@ import { prefersReducedMotion } from '@core/motion/reducedMotion';
 import { placeTooltip } from '@core/ui/placeTooltip';
 import { showToast } from '@core/ui/toast';
 import { tokens } from '@design/generated/tokens';
+import { readBrowserOverride, readSignals } from '@core/scene/deviceSignals';
+import { resolveTier } from '@core/scene/quality';
 import { isDetailRoute, routeToWaypoint } from '@core/scene/routes';
 import type { ObjectHoverEvent, SceneData, SceneHandle, WaypointName } from '@core/scene/types';
 import { navigate } from 'astro:transitions/client';
@@ -104,6 +107,12 @@ export function bootScene(root: HTMLElement): void {
 }
 
 async function mount(root: HTMLElement, setState: (s: SceneState) => void): Promise<void> {
+  // The same decision the runtime makes (it re-resolves, keeping the FPS probe for `auto`), but
+  // made here first, with three-free code, so an `off` visitor never downloads the engine.
+  if (resolveTier('auto', readBrowserOverride(), readSignals).tier === 'off') {
+    fallback(root, setState);
+    return;
+  }
   setState('loading');
   let api: typeof import('@core/scene/api');
   try {

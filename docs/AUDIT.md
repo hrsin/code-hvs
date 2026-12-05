@@ -9,7 +9,7 @@
 
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| Brief §1–§16 | 117 | 10 | 4 |
+| Brief §1–§16 | 120 | 7 | 4 |
 | CLAUDE.md §2–§5 | 23 | 5 | 0 |
 
 Open items, grouped by where they get fixed:
@@ -17,7 +17,7 @@ Open items, grouped by where they get fixed:
 | Fix in | Items |
 |---|---|
 | T2 (axe) | ✅ done: B15.6, C4.7 |
-| T3 (LHCI) | B1.1 time-to-hero; B15.1–B15.3 LCP/INP and Lighthouse budgets enforced in config |
+| T3 (LHCI) | ✅ done: B1.1, B15.1, B15.3 |
 | T4 (stress) | B8.2.5 transitions under stress; C4.4 nothing hidden/offset after abuse |
 | T5 (browsers) | B15.10 browser matrix; B8.2.6 VT fallback in Firefox/WebKit; C4.6 touch equivalents; B7.4.4 mirror `100vh` |
 | T6 (SEO) | B15.9 web manifest, theme-color, apple-touch icon |
@@ -35,7 +35,7 @@ Open items, grouped by where they get fixed:
 
 | ID | Requirement | Where | Verified by | Status |
 |---|---|---|---|---|
-| B1.1 | G1: who/what within 5 s, memorable 3D first impression | SSR hero `src/ui/sections/Hero.astro`; loader cap 6 s from navigation start (ADR-025) | e2e `landing.spec` server-rendered hero; `landing-network.spec` slow 3G cap | ⚠️ hero text is in HTML at once, but the loader can cover it up to 6 s on slow links; measure time-to-hero on the LHCI mobile profile → T3 |
+| B1.1 | G1: who/what within 5 s, memorable 3D first impression | SSR hero `src/ui/sections/Hero.astro`; loader cap 6 s from navigation start (ADR-025) | LHCI mobile (slow 4G, 4× CPU, first visit with the boot loader): Speed Index 4.4–4.7 s, LCP (the SSR h1) 1.1–1.5 s; e2e `landing-network.spec` slow-3G cap | ✅ (T3) |
 | B1.2 | G2: web craft via the site, embedded via content + props, AI via projects + AI slot | site itself; `src/core/scene/props/*`; `src/content/projects/*`; `AiTerminal.astro` | e2e `scene-mirror.spec`, `ai-terminal.spec`, `project-detail.spec` | ✅ |
 | B1.3 | G3: contact frictionless from every page | Nav Contact button `Nav.astro`; footer socials `Footer.astro`; `/contact` | e2e `nav.spec`, `footer.spec`, `contact.spec` | ✅ |
 | B1.4 | G4: maintainable, portable | layering §3, tokens, core lint guard `eslint.config.js:61` | `npm run verify` (lint) | ✅ (PORTING.md → phase 11) |
@@ -222,9 +222,9 @@ Open items, grouped by where they get fixed:
 
 | ID | Requirement | Where | Verified by | Status |
 |---|---|---|---|---|
-| B15.1 | LCP < 2.5 s, CLS < 0.05, INP < 200 ms | LCP is SSR text | e2e `cls.spec`; Lighthouse by hand (phase 07/08) | ⚠️ CLS enforced; LCP/INP only measured by hand → T3 (LHCI assertions) |
+| B15.1 | LCP < 2.5 s, CLS < 0.05, INP < 200 ms | LCP is SSR text | LHCI assertions (`lighthouserc.cjs`): LCP ≤ 2.5 s, CLS ≤ 0.05 (errors); TBT ≤ 300 ms as the INP lab proxy (warning); e2e `cls.spec` | ✅ (T3; INP has no lab measure: TBT warns at 274–358 ms mobile, 24–35 ms desktop) |
 | B15.2 | Initial JS (excl. three) < 120 KB gzip; three lazy after first paint | `ui/lib/scene.ts` dynamic import | e2e `scene-canvas.spec` "initial JS … §15 budget" | ✅ |
-| B15.3 | Lighthouse Perf ≥ 85, A11y ≥ 95, BP ≥ 95, SEO 100 | — | by hand only (phase 07/08) | ⚠️ not enforced → T3 |
+| B15.3 | Lighthouse Perf ≥ 85, A11y ≥ 95, BP ≥ 95, SEO 100 | — | LHCI mobile + desktop on 4 URLs, category floors as errors (`npm run lhci`) | ✅ (T3) |
 | B15.4 | 3D assets < 3 MB high / < 1 MB medium | `scripts/optimize-assets.ts:15` | unit `optimize-assets.test.ts` budget | ✅ |
 | B15.5 | 60 fps high / 45+ medium | `quality.ts` FPS probe downgrade | phase 06 T10 table (manual) | ✅ (manual; hardware-dependent) |
 | B15.6 | WCAG 2.1 AA, keyboard, skip link, landmarks, aria-live | layout + components | e2e `a11y.spec` (axe WCAG 2.1 A/AA, 9 routes + 6 states, gate self-check); `responsive.spec` focus order + 400% reflow; `*-contrast` specs | ✅ (T2) |
@@ -296,7 +296,32 @@ Open items, grouped by where they get fixed:
 
 ## T2–T6 checklists
 
-_T3 (Lighthouse scores) and T6 (SEO) add their sections here._
+_T6 (SEO) adds its section here._
+
+### T3: performance (2026-12-06)
+
+`npm run lhci` on the production build, Lighthouse via LHCI 0.16 in chrome-headless-shell (software WebGL: the scene runs on the `low` tier, so these are pessimistic for a GPU laptop). Median of 3 runs; all assertions pass.
+
+| Profile | URL | Perf | A11y | BP | SEO | LCP | CLS | TBT | SI |
+|---|---|---|---|---|---|---|---|---|---|
+| mobile | `/` | 88 | 100 | 100 | 100 | 1.51 s | 0.000 | 355 ms | 4.7 s |
+| mobile | `/projects` | 91 | 100 | 100 | 100 | 1.06 s | 0.001 | 287 ms | 4.6 s |
+| mobile | `/projects/six-layer-ecu` | 89 | 100 | 100 | 100 | 1.36 s | 0.000 | 358 ms | 4.4 s |
+| mobile | `/contact` | 91 | 100 | 100 | 100 | 1.36 s | 0.001 | 274 ms | 4.7 s |
+| desktop | `/` | 96 | 100 | 100 | 100 | 0.33 s | 0.001 | 26 ms | 2.2 s |
+| desktop | `/projects` | 98 | 100 | 100 | 100 | 0.29 s | 0.002 | 35 ms | 1.7 s |
+| desktop | `/projects/six-layer-ecu` | 98 | 100 | 100 | 100 | 0.29 s | 0.000 | 24 ms | 1.6 s |
+| desktop | `/contact` | 96 | 100 | 100 | 100 | 0.29 s | 0.001 | 27 ms | 2.0 s |
+
+**Before T3:** mobile `/` 81 (TBT 657 ms, one 370–430 ms scene-mount task) — failed the 85 floor.
+
+**Fixed in T3 (ADR-043):**
+- World parts build in chunks that yield every 40 ms (`core/utils/chunked.ts`); mobile `/` 81 → 88–90.
+- The tier is resolved before importing the engine: `off` visitors (no WebGL2, `?quality=off`, saved preference) no longer download the 233 KB gzip three.js chunk (e2e asserts it).
+
+**Bundle checks:** initial JS (excl. three) stays under 120 KB gzip (`scene-canvas.spec`); engine chunk 233 KB gzip, lazy, named `three/examples` imports only; Draco/Basis decoders are separate files fetched only for compressed models; display font preloaded, Latin subsets (ADR-008); scene poster 57 KB AVIF.
+
+**Remaining mobile TBT** (warning only): shell boot (GSAP + ScrollTrigger + Lenis + behaviors), three.js module evaluation, and the first frame on a software renderer. See ADR-043.
 
 ### T2: accessibility (2026-12-05)
 

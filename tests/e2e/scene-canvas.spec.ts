@@ -78,11 +78,24 @@ test('initial JS excludes three.js and stays within the §15 budget', async () =
   expect(gzip).toBeLessThan(120 * 1024);
 });
 
-test('?quality=off: no canvas is ever created; the still fallback shows with a note', async ({
+/** Records every script body the page fetches; `hasEngine()` says whether three.js was among them. */
+function watchScripts(page: Page) {
+  const bodies: Promise<string>[] = [];
+  page.on('response', (res) => {
+    if (res.request().resourceType() === 'script') bodies.push(res.text().catch(() => ''));
+  });
+  return {
+    hasEngine: async () => (await Promise.all(bodies)).some((b) => b.includes('WebGLRenderer')),
+  };
+}
+
+test('?quality=off: no canvas, no engine download; the still fallback shows with a note', async ({
   page,
 }) => {
+  const scripts = watchScripts(page);
   await page.goto('/?quality=off');
   await expect(root(page)).toHaveAttribute('data-scene-state', 'fallback');
+  expect(await scripts.hasEngine(), 'three.js must not be fetched on the off tier').toBe(false);
   await expect(page.locator('[data-scene-gl]')).toHaveCount(0);
   await expect(page.locator('[data-scene-fallback]')).toBeVisible();
   await expect(page.locator('.scene-canvas__note')).toHaveText('3D off');
@@ -106,10 +119,12 @@ test('no WebGL2: falls back without errors', async ({ page }) => {
       return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest);
     } as typeof orig;
   });
+  const scripts = watchScripts(page);
   await page.goto('/');
   await expect(root(page)).toHaveAttribute('data-scene-state', 'fallback');
   await expect(page.locator('[data-scene-gl]')).toHaveCount(0);
   await expect(page.locator('h1')).toBeVisible();
+  expect(await scripts.hasEngine()).toBe(false);
   expect(errors).toEqual([]);
 });
 

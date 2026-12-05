@@ -27,7 +27,10 @@
     "assets": "node scripts/optimize-assets.ts",
     "capture:fallback": "node scripts/capture-fallback.ts",
     "diagrams": "node scripts/diagrams.ts",
-    "invite": "node scripts/make-invite.ts"
+    "invite": "node scripts/make-invite.ts",
+    "lhci": "npm run build && npm run lhci:mobile && npm run lhci:desktop",
+    "lhci:mobile": "lhci autorun --config=lighthouserc.cjs",
+    "lhci:desktop": "lhci autorun --config=lighthouserc.desktop.cjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.10",
@@ -46,6 +49,7 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.7",
     "@types/three": "^0.187.0",
