@@ -42,6 +42,11 @@ export interface ProviderEnv {
   from?: string | undefined;
   /** true under `astro dev` / tests; false in a production build. */
   dev: boolean;
+  /**
+   * `CONTACT_PROVIDER=console`: log instead of sending even in a production build. For the e2e
+   * run against `astro preview`; never set it on the live site (messages would only be logged).
+   */
+  force?: string | undefined;
 }
 
 export type ProviderChoice =
@@ -53,6 +58,7 @@ export type ProviderChoice =
 export const DEFAULT_FROM = 'code-hvs contact <onboarding@resend.dev>';
 
 export function chooseProvider(env: ProviderEnv): ProviderChoice {
+  if (env.force?.trim() === 'console') return { kind: 'console' };
   const apiKey = env.apiKey?.trim();
   const to = env.to?.trim();
   if (apiKey && to) return { kind: 'resend', apiKey, to, from: env.from?.trim() || DEFAULT_FROM };

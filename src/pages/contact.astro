@@ -1,30 +1,48 @@
 ---
-// Contact stub; phase 08 adds the form.
+// /contact (phase 08 T6): the form, and every other way to reach me beside it.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import PageIntro from '@ui/layout/PageIntro.astro';
-import Link from '@ui/components/Link.astro';
+import Section from '@ui/components/Section.astro';
+import ContactForm from '@ui/sections/ContactForm.astro';
+import ContactChannels from '@ui/sections/ContactChannels.astro';
 import { site } from '@ui/lib/content';
 import { resolveSocials } from '@core/content/selectors';
 
-const socials = resolveSocials(site.socials, site.profile);
+const { profile } = site;
+const socials = resolveSocials(site.socials, profile).filter((s) => s.id !== 'email');
 ---
 
-<BaseLayout title="Contact · code-hvs" description={`Get in touch with ${site.profile.name}.`}>
-  <div class="container">
-    <PageIntro title="Contact" eyebrow="// open channel" />
-    <ul class="stack" role="list">
-      {socials.map((s) => (
-        <li>
-          <Link href={s.href}>
-            {s.label}: {s.handle}
-          </Link>
-        </li>
-      ))}
-      <li>
-        <Link href={site.profile.resume} download>
-          Resume (PDF)
-        </Link>
-      </li>
-    </ul>
-  </div>
+<BaseLayout title="Contact · code-hvs" description={`Get in touch with ${profile.name}.`}>
+  <!-- Over the contact waypoint: one scrim band for the whole page (contrast measured). -->
+  <Section scrim={90} behaviors={['-reveal']} style="--section-pad: var(--space-6)">
+    <PageIntro
+      title="Contact"
+      eyebrow="// open channel"
+      lede="Jobs, collaborations, Formula Student, or a question about a project: write and I will reply by email."
+    />
+    <div class="contact">
+      <ContactForm email={profile.email} />
+      <ContactChannels
+        email={profile.email}
+        socials={socials}
+        resume={profile.resume}
+        location={profile.location}
+        phone={profile.showPhone ? profile.phone : undefined}
+      />
+    </div>
+  </Section>
 </BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .contact {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+  }
+</style>

@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 08-detail-pages-contact
-- **Current task:** T6 `/api/contact` + `/contact` (awaiting go)
+- **Current task:** T6 `/api/contact` + `/contact` (in progress)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** On "go": T6 `src/pages/api/contact.ts` (`prerender = false`; JSON body → `parseContact`; `createRateLimiter(CONTACT_RATE_LIMIT)` keyed by `clientAddress`; `chooseProvider({ apiKey: RESEND_API_KEY, to: CONTACT_TO_EMAIL, from: CONTACT_FROM_EMAIL, dev: import.meta.env.DEV })`; bot → 200 quiet; typed JSON errors; 503 + mailto when unavailable) + `/contact` page (FormFields, blur-then-change validation via `validateField`, loading/success/error, aria-live, prefilled mailto on failure, copyText, socials, resume, phone only if `showPhone`); e2e invalid / valid (console; preview needs a test-mode env) / honeypot.
 - **Last verify result:** PASS (2026-12-05, phase-08 T5; unit 398)
@@ -34,7 +34,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T3 — `/experience`: full timeline, every bullet, `#lead` `#daq` `#bms`, `#achievements` (trophy glow cards), `#education`; line draws on scroll; hash scroll with nav offset incl. after view transitions; `/experience#bms` deep links land — DONE a3a718c
 - [x] T4 — `/skills`: groups + "used in" links via selectors; optional constellation (SVG/2D canvas, toggle, no dep), legend, neighbour highlight; usable without it, keyboard-accessible or AT-hidden with the list as equivalent — DONE eaddcf2
 - [x] T5 — Contact core (`src/core/contact/`): zod schema (name 2–80, email, subject enum, message 20–4000, honeypot empty, elapsedMs ≥ 3000); `provider.ts` + `resend.ts` + `console.ts`; `rateLimit.ts` sliding window per IP (ADR: in-memory vs KV); unit tests — DONE e26f0ef
-- [ ] T6 — `/api/contact` (`prerender = false`; parse, validate, rate-limit, send, typed JSON errors; no secrets in responses/logs; console fallback in dev, 503 + mailto in prod without key) + `/contact` page (FormFields, blur-then-change validation, loading → success/error, aria-live, prefilled mailto on failure, copy email, socials, resume, phone only if `showPhone`); e2e invalid / valid (console) / honeypot — TODO
+- [ ] T6 — `/api/contact` (`prerender = false`; parse, validate, rate-limit, send, typed JSON errors; no secrets in responses/logs; console fallback in dev, 503 + mailto in prod without key) + `/contact` page (FormFields, blur-then-change validation, loading → success/error, aria-live, prefilled mailto on failure, copy email, socials, resume, phone only if `showPhone`); e2e invalid / valid (console) / honeypot — IN PROGRESS @ 2026-12-05
 - [ ] T7 — SEO: `SEO` component (title template, description, canonical, OG/Twitter), build-time OG images per page + project (ADR), JSON-LD `Person` on `/` + `CreativeWork` per project (unit schema check), sitemap without lab — TODO
 - [ ] T8 — Detail-page QA: transitions between all detail pages (camera waypoints), back/forward, hash links, all widths, Lighthouse on `/projects/six-layer-ecu` + `/contact` (scores here), no console errors — TODO
 

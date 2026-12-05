@@ -36,6 +36,7 @@ describe('registry defaults', () => {
       'copyText',
       'filterGrid',
       'constellation',
+      'contactForm',
     ];
     expect(names).toEqual(expected);
   });

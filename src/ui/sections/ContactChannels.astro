@@ -1,0 +1,169 @@
+---
+/**
+ * ContactChannels: the side panel on `/contact`: the email (mailto + copy button), socials,
+ * the resume download, the location, and the phone only when the owner opted in.
+ *
+ * Props
+ * - email: string
+ * - socials: ResolvedSocial[] (without the email entry; it has its own row)
+ * - resume: string (PDF href)
+ * - location?: string
+ * - phone?: string (pass it only when `profile.showPhone`)
+ */
+import Button from '@ui/components/Button.astro';
+import Icon from '@ui/components/Icon.astro';
+import type { IconName } from '@ui/components/icons';
+import type { ResolvedSocial } from '@core/content/selectors';
+
+interface Props {
+  email: string;
+  socials: readonly ResolvedSocial[];
+  resume: string;
+  location?: string | undefined;
+  phone?: string | undefined;
+}
+
+const { email, socials, resume, location, phone } = Astro.props;
+---
+
+<aside class="channels" aria-labelledby="channels-title">
+  <h2 class="channels__title" id="channels-title">
+    Direct lines
+  </h2>
+
+  <div class="channels__email">
+    <a class="channels__address" href={`mailto:${email}`} id="contact-page-email">
+      {email}
+    </a>
+    <Button
+      variant="ghost"
+      size="sm"
+      class="channels__copy"
+      behaviors={['copyText']}
+      behaviorOpts={{
+        copyText: {
+          source: '#contact-page-email',
+          done: 'Email copied',
+          fallback: 'Email selected: press Ctrl+C (⌘C) to copy',
+        },
+      }}
+    >
+      <Icon slot="icon-left" name="copy" />
+      Copy email
+    </Button>
+  </div>
+
+  <ul class="channels__list" role="list">
+    {socials.map((s) => (
+      <li>
+        <a class="channels__link" href={s.href} rel="me noopener noreferrer">
+          <Icon name={s.icon as IconName} />
+          <span>
+            {s.label}
+            <span class="channels__handle">{s.handle}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+    {phone && (
+      <li>
+        <a class="channels__link" href={`tel:${phone.replace(/\s+/g, '')}`}>
+          <span>
+            Phone <span class="channels__handle">{phone}</span>
+          </span>
+        </a>
+      </li>
+    )}
+    <li>
+      <a class="channels__link" href={resume} download>
+        <Icon name="download" />
+        <span>
+          Resume <span class="channels__handle">PDF</span>
+        </span>
+      </a>
+    </li>
+  </ul>
+
+  {location && <p class="channels__where">Based in {location}</p>}
+</aside>
+
+<style>
+  .channels {
+    display: grid;
+    gap: var(--space-6);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+  }
+  .channels__title {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .channels__email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+  .channels__address {
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 0.25em;
+  }
+  .channels__list {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .channels__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    margin-inline: calc(-1 * var(--space-3));
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .channels__link :global(svg) {
+    color: var(--color-primary);
+    flex: none;
+  }
+  .channels__handle {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+  .channels__address:hover,
+  .channels__link:hover {
+    color: var(--color-primary);
+  }
+  .channels__link:hover {
+    background: var(--color-surface-1);
+  }
+  .channels__link:active {
+    background: var(--color-surface-2);
+  }
+  .channels__address:focus-visible,
+  .channels__link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .channels__where {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  :global(.no-js) .channels :global(.channels__copy) {
+    display: none;
+  }
+</style>

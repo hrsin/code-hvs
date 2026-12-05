@@ -1,0 +1,147 @@
+---
+/**
+ * ContactForm: the `/contact` form (Brief §11), driven by the `contactForm` behavior (inline
+ * validation, JSON post, loading → success/error, aria-live status, prefilled mailto on failure).
+ * The API needs that script (JSON body and the time-on-form bot signal), so without JS the form
+ * is hidden and a plain mailto is offered instead.
+ *
+ * Props
+ * - email: string (owner address: the fallback link and the no-JS note)
+ */
+import Button from '@ui/components/Button.astro';
+import Input from '@ui/components/Input.astro';
+import Select from '@ui/components/Select.astro';
+import Textarea from '@ui/components/Textarea.astro';
+import { HONEYPOT, LIMITS, SUBJECTS, SUBJECT_LABELS } from '@core/contact/schema';
+
+interface Props {
+  email: string;
+}
+
+const { email } = Astro.props;
+const subjects = SUBJECTS.map((value) => ({ value, label: SUBJECT_LABELS[value] }));
+---
+
+<div class="contact-form">
+  <form
+    class="contact-form__form stack"
+    action="/api/contact"
+    method="post"
+    aria-label="Contact form"
+    data-behavior="contactForm"
+    data-behavior-opts={JSON.stringify({ contactForm: { email } })}
+  >
+    <div class="contact-form__row">
+      <Input
+        label="Name"
+        name="name"
+        id="contact-name"
+        autocomplete="name"
+        maxlength={LIMITS.name.max}
+        required
+      />
+      <Input
+        label="Email"
+        name="email"
+        id="contact-email-field"
+        type="email"
+        autocomplete="email"
+        maxlength={LIMITS.email.max}
+        required
+      />
+    </div>
+    <Select
+      label="What is it about?"
+      name="subject"
+      id="contact-subject"
+      options={subjects}
+      placeholder="Choose one"
+      required
+    />
+    <Textarea
+      label="Message"
+      name="message"
+      id="contact-message"
+      rows={7}
+      maxlength={LIMITS.message.max}
+      hint={`At least ${LIMITS.message.min} characters. I reply by email.`}
+      required
+    />
+    <!-- Honeypot: invisible to people and assistive tech; bots tend to fill every field. Clipped
+         (visually-hidden) rather than display:none, which some bots know to skip. -->
+    <div class="visually-hidden" aria-hidden="true">
+      <label for="contact-website">Website</label>
+      <input id="contact-website" name={HONEYPOT} type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <div class="contact-form__actions">
+      <Button type="submit" variant="primary" data-contact-submit>
+        Send message
+      </Button>
+      <p class="contact-form__status" role="status" aria-live="polite" data-contact-status></p>
+    </div>
+    <p class="contact-form__fallback" data-contact-fallback-wrap hidden>
+      <a data-contact-fallback href={`mailto:${email}`}>
+        Email {email} instead
+      </a>
+    </p>
+  </form>
+  <p class="contact-form__nojs">
+    The form needs JavaScript. Email me at <a href={`mailto:${email}`}>{email}</a>.
+  </p>
+</div>
+
+<style>
+  .contact-form__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-5);
+  }
+  .contact-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+  .contact-form__status {
+    min-block-size: 1lh; /* reserve the line: no shift when a message appears */
+    flex: 1 1 16rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .contact-form__status[data-tone='success'] {
+    color: var(--color-success);
+  }
+  .contact-form__status[data-tone='error'] {
+    color: var(--color-danger);
+  }
+  .contact-form__fallback {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .contact-form__fallback a,
+  .contact-form__nojs a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 0.2em;
+  }
+  .contact-form__fallback a:hover,
+  .contact-form__nojs a:hover {
+    color: var(--color-primary);
+  }
+  .contact-form__fallback a:focus-visible,
+  .contact-form__nojs a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .contact-form__nojs {
+    display: none;
+    color: var(--color-text-muted);
+  }
+  :global(.no-js) .contact-form__form {
+    display: none;
+  }
+  :global(.no-js) .contact-form__nojs {
+    display: block;
+  }
+</style>

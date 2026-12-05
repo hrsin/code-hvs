@@ -11,7 +11,7 @@
     "predev": "npm run tokens",
     "build": "astro build",
     "prebuild": "npm run tokens",
-    "preview": "astro preview",
+    "preview": "node scripts/serve-build.ts",
     "astro": "astro",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
