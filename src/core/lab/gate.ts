@@ -28,6 +28,15 @@ export function isLabPath(pathname: string): boolean {
   return p === LAB_ROOT || p.startsWith(`${LAB_ROOT}/`);
 }
 
+/**
+ * `/LAB/ui`, `/Lab` and the like: not a lab path (routes are case-sensitive), but a host whose
+ * routing ignores case could still hand it to a lab page. The middleware answers these with a
+ * 404 so no casing variant ever renders lab content, whatever the platform's routing does.
+ */
+export function isLabPathVariant(pathname: string): boolean {
+  return !isLabPath(pathname) && isLabPath(pathname.toLowerCase());
+}
+
 export function isOpenLabPath(pathname: string): boolean {
   return OPEN_LAB_PATHS.includes(trimSlash(pathname));
 }

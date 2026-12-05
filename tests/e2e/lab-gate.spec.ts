@@ -138,3 +138,25 @@ plain('public pages are untouched by the gate', async ({ request }) => {
   expect(res.status()).toBe(200);
   expect(res.headers()['x-robots-tag']).toBeUndefined();
 });
+
+plain.describe('security review (T9)', () => {
+  plain('casing and encoding variants never open a lab page', async ({ request }) => {
+    const token = await sessionToken();
+    for (const path of ['/LAB', '/Lab/ui', '/LAB/projects/lab-sample', '/LAB/builds/hello/']) {
+      // Even with an owner session: a variant is not a lab path, so it is a 404.
+      const res = await get(request, path, token);
+      expect(res.status(), path).toBe(404);
+      expect(await res.text(), path).not.toMatch(/Lab Sample|UI lab|Hello/);
+    }
+    // Percent-encoded letters: the front server may 404 them (the local one does) or hand the
+    // decoded path to the function, which gates it like any other. Never a lab page.
+    for (const path of ['/%6Cab/ui', '/l%61b/projects/lab-sample']) {
+      const res = await get(request, path);
+      expect([302, 404], path).toContain(res.status());
+      if (res.status() === 302) {
+        expect(res.headers()['location'], path).toMatch(/^\/lab\/login\?next=%2Flab%2F/);
+      }
+      expect(await res.text(), path).not.toMatch(/Lab Sample|UI lab/);
+    }
+  });
+});

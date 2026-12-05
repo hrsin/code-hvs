@@ -458,3 +458,21 @@ Values the brief does not pin, chosen here:
 **Consequences / porting notes:**
 - A real runtime is one change in `load()`: dynamic-import `onnxruntime-web`, create a session from the URL, and map inputs to tensors. The UI and the contract stay as they are. Add the dependency (with a DECISIONS entry) only then.
 - A recorded real run must pass `agentRunSchema` (see docs/FUTURE_AI.md, T8).
+
+### ADR-041: Lab security review: threat model checked, casing variants of lab paths answer 404 (2026-12-05, phase-09)
+**Decision:**
+- Phase 09 T9 walked the threat model from the phase preflight. Every mitigation is backed by a test or a recorded manual check (the checklist is in PROGRESS → Phase 09 exit report).
+- **One hardening:** `isLabPathVariant` in `core/lab/gate.ts`. The middleware answers `/LAB/ui`, `/Lab` and other casing variants of a lab path with a 404 (with the lab headers), even when the request carries a session.
+  - Astro's routes are case-sensitive, so today these 404 anyway.
+  - But Vercel's route `src` matching may ignore case, and a future host or adapter could route `/LAB/ui` to the `/lab/ui` page while the middleware (which compares exact case) treats it as public. The 404 closes that.
+- **Manual probe** (production build, test secrets only): the render function's handler and the local server were given casing, percent-encoding (`/%6Cab/ui`), double-slash, dot-segment, `;` and NUL variants.
+  - Every variant was a 404, or the gated 302 to `/lab/login?next=%2Flab%2F…`.
+  - None rendered lab content.
+- **Accepted risk:** `LabFrame` uses `sandbox="allow-scripts allow-forms allow-same-origin"`, which lets a framed build reach its parent page. That is acceptable only because builds are owner-written files in this repo (`lab-builds/`), never third-party uploads (ADR-037). A build from anyone else needs its own origin.
+**Why:** Phase 09 T9 (Brief §12): the lab must stay private on the live site.
+**Alternatives considered:**
+- Making `isLabPath` case-insensitive and gating variants like real lab paths. Variants would then redirect to login, and an owner session would bounce, because scopes compare exact case. A 404 is simpler and reveals nothing.
+- Lower-casing the URL in middleware and rewriting. That changes public URLs too.
+**Consequences / porting notes:**
+- Any port must keep three properties: lab pages are rendered per request (never static), the gate runs before every lab route, and the gate compares paths the same way the router does (or 404s the difference).
+- Re-run the probe matrix (`lab-gate.spec` "security review") after an adapter or host change.
