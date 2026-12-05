@@ -13,7 +13,7 @@
  *   per section under reduced motion. `<html data-waypoint>` always names the current waypoint.
  * A framework port rewrites only this file and SceneCanvas.astro.
  */
-import flags from '@content/site/flags.json';
+import { isEnabled } from './flags';
 import { SCENE_HIGHLIGHT_EVENT, type SceneHighlightDetail } from '@core/behaviors/sceneHighlight';
 import { CURSOR_TARGET_EVENT } from '@core/cursor/cursor';
 import { fadeCut, type MotionHandle } from '@core/motion/presets';
@@ -121,10 +121,10 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
     reducedMotion: prefersReducedMotion(),
     waypoint: waypointFor(location.pathname),
     flags: {
-      gyro: flags.gyro,
-      labTeaser: flags.labTeaser,
+      gyro: isEnabled('gyro'),
+      labTeaser: isEnabled('labTeaser'),
       // Dev builds can always try other themes from the console: `__hvsScene.setTheme('desertDune')`.
-      sceneThemeSwitcher: flags.sceneThemeSwitcher || import.meta.env.DEV,
+      sceneThemeSwitcher: isEnabled('sceneThemeSwitcher') || import.meta.env.DEV,
     },
     setCursor: (state) =>
       document.dispatchEvent(

@@ -390,3 +390,29 @@ Values the brief does not pin, chosen here:
 - `allow-same-origin` means a framed build's script runs as the viewer on this origin. Lab builds must be the owner's own code. The sandbox isolates layout and globals, not trust.
 - Sharing a build by invite needs its build path in scope (`/lab/builds/<name>`).
 - **Owner to confirm on the first Vercel preview deploy** that `/lab/builds/hello/` serves (the `includeFiles` layout is only verified locally through serve-build).
+
+### ADR-038: Feature flags: flags.json < PUBLIC_FLAG_* < a session-bound lab preview cookie (2026-12-05, phase-09)
+**Decision:**
+- `src/core/flags.ts` (framework-free) owns the flag names (`FLAG_NAMES`, `FlagName`, `Flags`). `core/content/siteTypes.ts` re-exports them, so existing imports are unchanged. The names moved so browser bundles that read flags don't pull in zod.
+- Each flag resolves to `{ on, source }`, in rising precedence:
+  - `flags.json` (the defaults);
+  - `PUBLIC_FLAG_<SNAKE_NAME>` at build time (`1/true/on/yes` or `0/false/off/no`; anything else is ignored);
+  - the `lab_flags` cookie (`aiChat:1,soundFx:0`).
+- `ui/lib/flags.ts`:
+  - `buildFlags` and `isEnabled(name)` give the build-time value, safe in browser scripts. The scene and its a11y mirror now read through it, so env overrides reach them.
+  - `flagsFor(Astro.locals)` gives the per-request value.
+- The middleware applies `lab_flags` **only after the session verifies** and sets `locals.flags`. Without a valid session the cookie is never read.
+- `BaseLayout` writes `<html data-flags="…">` (the flags that are on) for CSS and scripts. T6 mounts the AI terminal from the same reader.
+- The lab panel (`LabFlags`) posts to `POST /lab/flags`. That route sits behind the gate, so only a session scoped to all of `/lab` reaches it, and Astro's `checkOrigin` refuses cross-site posts.
+  - Actions are `on`, `off` and `reset`.
+  - The cookie is httpOnly, Secure, Lax, `Path=/lab`, and lives no longer than the session.
+  - Logout clears it.
+**Why:** Phase 09 T5 (Brief §12): preview a flagged feature on production without changing it for visitors.
+**Alternatives considered:**
+- A client-readable cookie applied on public pages. It can't be tied to a verified session (the session cookie is httpOnly and Path=/lab), so anyone could flip it.
+- Rendering public pages per request (loses static hosting).
+- A flags service such as LaunchDarkly or Vercel Flags (a dependency and an account, for six booleans).
+**Consequences / porting notes:**
+- Lab previews show only on pages rendered per request, which today means `/lab/**`. Public pages always use the build flags. T6 previews the AI terminal on lab pages.
+- A scoped guest can't reach `/lab/flags`. A hand-made `lab_flags` cookie would still apply on the lab pages the guest can open, which only changes what that guest sees.
+- A flag added to `FLAG_NAMES` must also go in `flags.json`; a unit test checks they match. Its env key derives from the name.

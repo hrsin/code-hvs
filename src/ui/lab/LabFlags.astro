@@ -1,11 +1,14 @@
 ---
 /**
- * LabFlags: read-only status of every feature flag, for the lab home. Each row says whether the
- * flag is on and where the value came from.
+ * LabFlags: every feature flag with its state and source, plus toggles that preview a flag for
+ * this lab session only (POST /lab/flags sets the `lab_flags` cookie; ADR-038). Plain forms:
+ * works without JS. Lab overrides apply to pages rendered per request (the lab), not to the
+ * static public pages.
  *
  * Props
- * - flags: { name, on, source }[]
+ * - flags: { name, on, source }[]   (source: 'flags.json' | 'env' | 'lab')
  */
+import Button from '@ui/components/Button.astro';
 import HudFrame from '@ui/components/HudFrame.astro';
 
 interface Props {
@@ -23,20 +26,55 @@ const { flags } = Astro.props;
         <th scope="col">Flag</th>
         <th scope="col">State</th>
         <th scope="col">Source</th>
+        <th scope="col">
+          <span class="visually-hidden">Preview</span>
+        </th>
       </tr>
     </thead>
     <tbody>
       {flags.map((f) => (
-        <tr>
+        <tr data-flag={f.name}>
           <th scope="row">
             <code>{f.name}</code>
           </th>
-          <td data-on={f.on ? '' : undefined}>{f.on ? 'on' : 'off'}</td>
+          <td class="lab-flags__state" data-on={f.on ? '' : undefined}>
+            {f.on ? 'on' : 'off'}
+          </td>
           <td>{f.source}</td>
+          <td>
+            <form method="post" action="/lab/flags" class="lab-flags__form">
+              <input type="hidden" name="name" value={f.name} />
+              <Button
+                type="submit"
+                variant="ghost"
+                size="sm"
+                name="action"
+                value={f.on ? 'off' : 'on'}
+                aria-label={`Turn ${f.name} ${f.on ? 'off' : 'on'} for this session`}
+              >
+                {f.on ? 'Off' : 'On'}
+              </Button>
+              {f.source === 'lab' && (
+                <Button
+                  type="submit"
+                  variant="link"
+                  size="sm"
+                  name="action"
+                  value="reset"
+                  aria-label={`Reset ${f.name}`}
+                >
+                  Reset
+                </Button>
+              )}
+            </form>
+          </td>
         </tr>
       ))}
     </tbody>
   </table>
+  <p class="lab-flags__note">
+    Toggles preview a flag on lab pages for this session only; they end at logout.
+  </p>
 </HudFrame>
 
 <style>
@@ -53,6 +91,7 @@ const { flags } = Astro.props;
     padding: var(--space-2);
     overflow-wrap: anywhere;
     border-block-end: 1px solid var(--color-border);
+    vertical-align: middle;
   }
   .lab-flags thead th {
     color: var(--color-text-muted);
@@ -63,5 +102,15 @@ const { flags } = Astro.props;
   }
   .lab-flags td[data-on] {
     color: var(--color-success);
+  }
+  .lab-flags__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  .lab-flags__note {
+    margin-block-start: var(--space-3);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
   }
 </style>

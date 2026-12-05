@@ -11,11 +11,12 @@
  */
 import { sceneObjects } from '@core/scene/props/registry';
 import { toSceneData } from '@core/scene/sceneData';
-import { loadContent, site } from '@ui/lib/content';
+import { loadContent } from '@ui/lib/content';
+import { isEnabled } from '@ui/lib/flags';
 
 const props = Astro.props;
 const objects = sceneObjects(toSceneData((await loadContent()).projects), {
-  labTeaser: site.flags.labTeaser,
+  labTeaser: isEnabled('labTeaser'),
 });
 ---
 
