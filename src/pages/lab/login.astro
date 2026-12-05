@@ -1,0 +1,48 @@
+---
+// /lab/login (phase 09 T3, ADR-036): the owner's password form. GET shows it; POST checks the
+// password (rate limited, one generic error) and sets the session. Logic: @core/lab/access.
+import { getSecret } from 'astro:env/server';
+import { scopeAllows } from '@core/lab/auth';
+import { INVITE_ERROR, login, LOGIN_UNAVAILABLE } from '@core/lab/access';
+import { safeNext, SESSION_COOKIE } from '@core/lab/gate';
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import LabLogin from '@ui/lab/LabLogin.astro';
+import { loginLimiter as limiter } from '@ui/lab/loginLimiter';
+
+// Open path of the lab gate: rendered per request, never as static HTML.
+export const prerender = false;
+
+const nextParam = Astro.url.searchParams.get('next');
+let next = safeNext(nextParam);
+let error: string | undefined =
+  Astro.url.searchParams.get('invite') === 'invalid' ? INVITE_ERROR : undefined;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => null);
+  const formNext = form?.get('next');
+  next = safeNext(typeof formNext === 'string' ? formNext : null);
+  const result = await login(
+    { password: form?.get('password'), next, ip: Astro.clientAddress || 'unknown' },
+    { limiter, secret: getSecret('LAB_SECRET'), password: getSecret('LAB_PASSWORD') },
+  );
+  if (result.ok) {
+    Astro.cookies.set(SESSION_COOKIE, result.session.token, result.session.options);
+    return Astro.redirect(result.location, 303);
+  }
+  if (result.status === 503) console.error('[lab] LAB_PASSWORD is not set: login is closed.');
+  Astro.response.status = result.status;
+  if (result.retryAfterSec) Astro.response.headers.set('Retry-After', `${result.retryAfterSec}`);
+  error = result.error;
+} else if (Astro.request.method !== 'GET' && Astro.request.method !== 'HEAD') {
+  return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD, POST' } });
+} else {
+  // Already inside: go straight on (the middleware verified the cookie, if any).
+  const session = Astro.locals.labSession;
+  if (session && !error && scopeAllows(session.scope, next)) return Astro.redirect(next, 303);
+}
+const unavailable = error === LOGIN_UNAVAILABLE;
+---
+
+<BaseLayout title="Lab login" description="Private sandbox." noindex>
+  <LabLogin next={next} error={error} disabled={unavailable} />
+</BaseLayout>

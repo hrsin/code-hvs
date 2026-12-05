@@ -113,8 +113,11 @@ async function callFunction(
     ...(hasBody ? { body: Readable.toWeb(req) as ReadableStream, duplex: 'half' } : {}),
   } as RequestInit);
   const response = await (await loadFunction(dest)).fetch(request);
-  const out: Record<string, string> = { ...headers };
+  const out: Record<string, string | string[]> = { ...headers };
   response.headers.forEach((v, k) => (out[k] = v));
+  // Several cookies stay several headers (forEach would keep only the last one here).
+  const cookies = response.headers.getSetCookie();
+  if (cookies.length) out['set-cookie'] = cookies;
   res.writeHead(response.status, out);
   if (response.body) Readable.fromWeb(response.body as never).pipe(res);
   else res.end();
