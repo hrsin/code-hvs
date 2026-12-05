@@ -1,4 +1,5 @@
 // @ts-check
+import { globSync, statSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import { defineConfig, envField } from 'astro/config';
@@ -12,6 +13,9 @@ const SITE = 'https://code-hvs.com';
 // `astro dev` shows owner TODOs and unrendered diagrams; build/preview ship the quiet versions.
 const HIDDEN_PROJECTS = hiddenProjectSlugs();
 const MODE = process.argv.includes('dev') ? 'dev' : 'prod';
+// Static lab sub-project builds ship inside the function, served by the gated
+// /lab/builds/<name>/ route; never from public/, which the CDN serves ungated (ADR-035/037).
+const LAB_BUILD_FILES = globSync('lab-builds/*/**/*').filter((f) => statSync(f).isFile());
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,7 +23,7 @@ export default defineConfig({
   // Static by default; individual routes (api/contact, lab gate) opt into SSR with
   // `export const prerender = false`, served by the Vercel adapter.
   output: 'static',
-  adapter: vercel(),
+  adapter: vercel({ includeFiles: LAB_BUILD_FILES }),
   // Server-only secrets, read at request time (never inlined into a bundle). All optional: the
   // contact route picks its provider from what is set (ADR-030/031); the lab closes (ADR-035).
   env: {

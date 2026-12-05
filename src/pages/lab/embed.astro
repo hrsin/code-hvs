@@ -1,0 +1,33 @@
+---
+// /lab/embed (phase 09 T4): the sub-project template, live. Shows both mounting modes from
+// src/lab/README.md: an Astro component from src/lab/<name>/, and a static build from
+// lab-builds/<name>/ in a sandboxed LabFrame. Copy this page when adding a sub-project.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Link from '@ui/components/Link.astro';
+import Section from '@ui/components/Section.astro';
+import LabFrame from '@ui/lab/LabFrame.astro';
+import Demo from '@lab/_template/Demo.astro';
+
+// Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
+export const prerender = false;
+---
+
+<BaseLayout title="Embed template (lab)" description="Sub-project template." noindex>
+  <div class="container">
+    <Link href="/lab" variant="muted">
+      ← Lab
+    </Link>
+    <PageIntro
+      title="Embed template"
+      eyebrow="// sub-projects"
+      lede="Two ways to drop a private project into the lab. Both stay behind the gate."
+    />
+  </div>
+  <Section scrim={85} id="embed-astro" eyebrow="// 1" title="Astro component">
+    <Demo />
+  </Section>
+  <Section scrim={85} id="embed-build" eyebrow="// 2" title="Static build in a sandboxed frame">
+    <LabFrame name="hello" title="Hello: sample static build" height="12rem" />
+  </Section>
+</BaseLayout>

@@ -18,6 +18,8 @@ import type {
 import { PROJECT_FILTERS } from './types';
 
 export const projectHref = (slug: string): string => `/projects/${slug}`;
+/** `visibility: lab` projects render only here, behind the lab gate (Brief §12). */
+export const labProjectHref = (slug: string): string => `/lab/projects/${slug}`;
 export const experienceHref = (anchor: string): string => `/experience#${anchor}`;
 
 const byOrder = (a: Project, b: Project): number =>

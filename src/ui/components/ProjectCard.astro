@@ -6,6 +6,7 @@
  * Props
  * - project: { slug, title, summary, metrics, category }
  * - titleLevel?: 2 | 3 | 4   (default 3)
+ * - href?: string            (default `/projects/<slug>`; the lab passes `/lab/projects/<slug>`)
  * - class?, style?, behaviors?, behaviorOpts?, ...rest   (passed to Card; e.g. data-project)
  *
  * Customization levels
@@ -27,18 +28,19 @@ interface Props extends BehaviorProps {
     category: readonly string[];
   };
   titleLevel?: 2 | 3 | 4;
+  href?: string;
   class?: string;
   style?: string;
   [attr: string]: unknown;
 }
 
-const { project: p, titleLevel = 3, class: className, ...rest } = Astro.props;
+const { project: p, titleLevel = 3, href, class: className, ...rest } = Astro.props;
 ---
 
 <Card
   title={p.title}
   titleLevel={titleLevel}
-  href={projectHref(p.slug)}
+  href={href ?? projectHref(p.slug)}
   class:list={['pcard', className]}
   {...rest}
 >

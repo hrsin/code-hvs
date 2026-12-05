@@ -1,0 +1,56 @@
+---
+/**
+ * LabTiles: a grid of HUD cards for the lab home. A tile with `href` is one link (Card's
+ * stretched title link); a tile without one is a placeholder slot and says so with its status.
+ *
+ * Props
+ * - items: { title, text, href?, status? }[]
+ * - titleLevel?: 2 | 3   (default 3)
+ */
+import Card from '@ui/components/Card.astro';
+import Tag from '@ui/components/Tag.astro';
+
+interface LabTile {
+  title: string;
+  text: string;
+  href?: string;
+  status?: string;
+}
+
+interface Props {
+  items: readonly LabTile[];
+  titleLevel?: 2 | 3;
+}
+
+const { items, titleLevel = 3 } = Astro.props;
+---
+
+<ul class="lab-tiles" role="list">
+  {items.map((t) => (
+    <li>
+      <Card title={t.title} titleLevel={titleLevel} href={t.href} variant="hud">
+        <p class="lab-tiles__text">{t.text}</p>
+        {t.status && (
+          <Tag size="sm" tone="amber" variant="outline">
+            {t.status}
+          </Tag>
+        )}
+      </Card>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .lab-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-5);
+  }
+  .lab-tiles > li {
+    display: grid;
+  }
+  .lab-tiles__text {
+    color: var(--color-text-muted);
+    margin-block-end: var(--space-3);
+  }
+</style>

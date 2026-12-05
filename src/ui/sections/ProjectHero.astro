@@ -5,6 +5,7 @@
  *
  * Props
  * - project: { title, summary, role?, period?, stack, metrics }
+ * - back?: { href, label }   (default: /projects, "All projects"; the lab passes its own)
  */
 import Link from '@ui/components/Link.astro';
 import Stat from '@ui/components/Stat.astro';
@@ -15,9 +16,10 @@ import type { Project } from '@core/content/types';
 
 interface Props {
   project: Pick<Project, 'title' | 'summary' | 'role' | 'period' | 'stack' | 'metrics'>;
+  back?: { href: string; label: string };
 }
 
-const { project: p } = Astro.props;
+const { project: p, back = { href: '/projects', label: 'All projects' } } = Astro.props;
 const facts = [
   p.role && { term: 'Role', value: p.role },
   p.period && { term: 'Period', value: formatPeriod(p.period) },
@@ -25,8 +27,8 @@ const facts = [
 ---
 
 <header class="phero">
-  <Link href="/projects" variant="muted" class="phero__back">
-    ← All projects
+  <Link href={back.href} variant="muted" class="phero__back">
+    ← {back.label}
   </Link>
   <PageIntro title={p.title} eyebrow="// project" lede={p.summary}>
     {facts.length > 0 && (
