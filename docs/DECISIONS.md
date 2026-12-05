@@ -291,3 +291,19 @@ Values the brief does not pin, chosen here:
 **Why:** Phase 08 T6 (Brief §11). The route stays a thin adapter (portability, CLAUDE.md §3), and e2e runs the same output Vercel deploys.
 **Alternatives considered:** `vercel dev` (needs the CLI and a linked project); `astro dev` for e2e (not the production build); a no-JS form post (the bot signals need the script, and a redirect flow is extra surface for little gain).
 **Consequences / porting notes:** serve-build is local only: it implements just the Build Output API subset this site uses (routes with `src`/`dest`/`status`/`headers`/`continue`, the filesystem handle, one function). If the adapter output grows (middleware, ISR, edge functions), extend it or switch e2e to `vercel dev`.
+
+### ADR-032: SEO: one metadata source, build-time OG cards with Satori + sharp, JSON-LD, public-only sitemap (2026-12-05, phase-08)
+**Decision:**
+- `core/seo/` is framework-free:
+  - `meta.ts`: the title template `%s · Harshvardhan Singh` (home: name · first part of the job title), canonical URLs without a trailing slash, OG image paths, and `sitemapAllows`.
+  - `pages.ts`: the single list of page metadata (title, description, OG card copy, image). Each page reads its entry and the OG route renders one card per entry, so they cannot drift.
+  - `jsonLd.ts`: a `Person` (sameAs GitHub and LinkedIn) on `/`, and a `CreativeWork` per public project. All of it comes from content; `<` is escaped in the inline script.
+  - `ogCard.ts`: the 1200×630 card as a Satori element tree in the HUD style, using token colours.
+- **API change:** `BaseLayout`'s `title` is now the page part only (optional; the home page omits it), and `image` defaults to the home card. The head tags moved to `ui/layout/SEO.astro`. Every call site was updated in this task (all pages, 404, lab).
+- OG images are a prerendered endpoint, `src/pages/og/[...key].png.ts`, rendered by `ui/lib/og.ts`: Satori lays out the card and turns the text into paths using the site's own fonts (Chakra Petch 700 and JetBrains Mono 400, WOFF from Fontsource). sharp then rasterises the result. Both are **devDependencies** (satori 0.64.3, and sharp pinned to 0.35.6, the copy Astro already installs). They run only during the build; the server function does not bundle satori.
+- Sitemap: `sitemapAllows` drops lab, 404, API, OG and non-public projects (read from front matter by `scripts/seo.ts` before collections exist). `serialize` rewrites each URL to its canonical form.
+**Why:** Phase 08 T7 (Brief §15): unique per-page metadata, per-project OG images generated at build time, structured data, and no lab pages in the sitemap.
+**Alternatives considered:** `@vercel/og` (a wrapper over Satori + resvg-wasm, aimed at edge functions rather than static build output); Satori + `@resvg/resvg-js` (a second native rasteriser when sharp is already installed); capturing the cards with Playwright (needs a browser at build time, and the output is not deterministic); hand-written SVG rasterised by sharp (librsvg uses system fonts, so the cards would differ by machine).
+**Consequences / porting notes:**
+- Satori supports only a subset of CSS (flexbox; content-box sizing, so the root's width is the canvas minus its padding). Card changes are checked by `tests/unit/core/seo/ogCard.test.ts` and the pixel test in `tests/unit/ui/og.test.ts`.
+- On a framework port, only the endpoint and `og.ts` need rewriting; the card tree, metadata and JSON-LD stay as they are.

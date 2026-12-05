@@ -5,14 +5,17 @@ import PageIntro from '@ui/layout/PageIntro.astro';
 import Section from '@ui/components/Section.astro';
 import ContactForm from '@ui/sections/ContactForm.astro';
 import ContactChannels from '@ui/sections/ContactChannels.astro';
-import { site } from '@ui/lib/content';
+import { loadContent } from '@ui/lib/content';
+import { staticSeoPages } from '@core/seo/pages';
 import { resolveSocials } from '@core/content/selectors';
 
-const { profile } = site;
-const socials = resolveSocials(site.socials, profile).filter((s) => s.id !== 'email');
+const content = await loadContent();
+const { profile } = content;
+const seo = staticSeoPages(content).contact;
+const socials = resolveSocials(content.socials, profile).filter((s) => s.id !== 'email');
 ---
 
-<BaseLayout title="Contact · code-hvs" description={`Get in touch with ${profile.name}.`}>
+<BaseLayout title={seo.title} description={seo.description} image={seo.image}>
   <!-- Over the contact waypoint: one scrim band for the whole page (contrast measured). -->
   <Section scrim={90} behaviors={['-reveal']} style="--section-pad: var(--space-6)">
     <PageIntro

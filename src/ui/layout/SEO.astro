@@ -1,0 +1,70 @@
+---
+/**
+ * SEO: the document's title and share metadata (Brief §15): title from the template
+ * (`%s · Harshvardhan Singh`), description, canonical, Open Graph + Twitter card with the
+ * build-time OG image, optional noindex, and JSON-LD blocks. The rules live in `@core/seo`.
+ *
+ * Props
+ * - title?: string        (page part; omitted on the home page)
+ * - description: string
+ * - image: string          (site path or absolute URL of a 1200×630 PNG)
+ * - imageAlt?: string
+ * - type?: 'website' | 'article' (default 'website')
+ * - noindex?: boolean
+ * - jsonLd?: JsonLd[]
+ */
+import { canonicalUrl, formatTitle, homeTitle } from '@core/seo/meta';
+import { OG_SIZE } from '@core/seo/ogCard';
+import { jsonLdScript, type JsonLd } from '@core/seo/jsonLd';
+import { site } from '@ui/lib/content';
+
+interface Props {
+  title?: string | undefined;
+  description: string;
+  image: string;
+  imageAlt?: string | undefined;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: JsonLd[] | undefined;
+}
+
+const {
+  title,
+  description,
+  image,
+  imageAlt,
+  type = 'website',
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+const { profile } = site;
+const siteUrl = Astro.site ?? new URL(`https://${profile.domain}`);
+const fullTitle = formatTitle(title, homeTitle(profile));
+const canonical = canonicalUrl(Astro.url.pathname, siteUrl);
+const imageUrl = new URL(image, siteUrl).href;
+const alt = imageAlt ?? `${title ?? profile.name}: ${profile.domain}`;
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={profile.domain} />
+<meta property="og:locale" content="en" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content={String(OG_SIZE.width)} />
+<meta property="og:image:height" content={String(OG_SIZE.height)} />
+<meta property="og:image:alt" content={alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={alt} />
+{jsonLd?.map((data) => (
+  <script type="application/ld+json" set:html={jsonLdScript(data)} />
+))}

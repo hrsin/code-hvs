@@ -9,14 +9,17 @@ import Education from '@ui/sections/Education.astro';
 import RoleTimeline from '@ui/sections/RoleTimeline.astro';
 import { loadContent } from '@ui/lib/content';
 import { formatPeriod, getTimeline } from '@core/content/selectors';
+import { staticSeoPages } from '@core/seo/pages';
 
-const { experience, achievements, education } = await loadContent();
+const content = await loadContent();
+const { experience, achievements, education } = content;
+const seo = staticSeoPages(content).experience;
 const roles = getTimeline(experience).map((r) => ({ ...r, period: formatPeriod(r.period) }));
 const schools = education.map((e) => ({ ...e, period: formatPeriod(e.period) }));
 const orgs = [...new Set(roles.map((r) => r.org))].join(', ');
 ---
 
-<BaseLayout title="Experience · code-hvs" description={`Roles at ${orgs}, awards, and education.`}>
+<BaseLayout title={seo.title} description={seo.description} image={seo.image}>
   <!-- The intro sits over the lit EV at this waypoint: same scrim as the sections below. -->
   <Section scrim={90} behaviors={['-reveal']} style="--section-pad: var(--space-6)">
     <PageIntro

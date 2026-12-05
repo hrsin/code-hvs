@@ -6,9 +6,11 @@ import Section from '@ui/components/Section.astro';
 import ProjectHero from '@ui/sections/ProjectHero.astro';
 import ProjectLinks from '@ui/sections/ProjectLinks.astro';
 import ProjectPager from '@ui/sections/ProjectPager.astro';
-import { loadContent, renderProject } from '@ui/lib/content';
+import { loadContent, renderProject, site } from '@ui/lib/content';
 import { getAdjacentProjects, getDetailProjects, isIndexable } from '@core/content/selectors';
 import type { Project } from '@core/content/types';
+import { creativeWorkJsonLd } from '@core/seo/jsonLd';
+import { projectSeoPage } from '@core/seo/pages';
 
 export async function getStaticPaths() {
   const { projects } = await loadContent();
@@ -29,11 +31,20 @@ const { project, prev, next } = Astro.props;
 const rendered = await renderProject(project.slug);
 if (!rendered) throw new Error(`No Markdown entry for project "${project.slug}"`);
 const { Content } = rendered;
+const seo = projectSeoPage(project);
+const work = creativeWorkJsonLd(
+  project,
+  site.profile,
+  Astro.site ?? `https://${site.profile.domain}`,
+  seo.image,
+);
 ---
 
 <BaseLayout
-  title={`${project.title} · code-hvs`}
-  description={project.summary}
+  title={seo.title}
+  description={seo.description}
+  image={seo.image}
+  jsonLd={isIndexable(project) ? [work] : undefined}
   type="article"
   noindex={!isIndexable(project)}
 >
