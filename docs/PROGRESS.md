@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 09-lab-flags-ai-future
-- **Current task:** T3 login & invite routes (in progress)
+- **Current task:** T4 lab home & lab projects (awaiting go)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** On "go": T3 on-demand `src/pages/lab/login.astro` (form; POST checks `checkPassword` against `LAB_PASSWORD`, rate limit 5 / 15 min / IP via `createRateLimiter`, one generic error; success sets `lab_session` with `sessionCookieOptions` and 303s to `safeNext(next)`), `src/pages/lab/invite.ts` (`verifyInvite` → scoped session cookie, 303 to the first scope path, token never kept in the URL), `src/pages/lab/logout.ts` (clears cookie, `Path=/lab`), `scripts/make-invite.ts` CLI (never over HTTP). serve-build writes headers as `out[k]=v`: send several Set-Cookie via `headers.getSetCookie()`. e2e: login flow, wrong password generic, rate limit, scoped invite can't open another route.
-- **Last verify result:** PASS (2026-12-05, phase-09 T2; unit 500, e2e 151/151)
-- **Last commit:** a19a52d
+- **Next step (precise):** On "go": T4 replace the `/lab` stub (`src/pages/lab/index.astro`) with a lab home: lab-visibility projects (`getLabProjects`), links to `/lab/ui`, `/lab/scene` and the AI/agent slots, a flag status panel (placeholder until T5), and a logout button (POST `/lab/logout`). Add `/lab/projects/[slug]` (on demand, `prerender = false`; renders `visibility: lab` projects such as `lab-sample`, 404 for others), `src/lab/README.md` + `src/lab/_template/` (Astro page, island, or a static build served through a gated route, never `public/`, ADR-035). e2e: `lab-sample` visible only after login.
+- **Last verify result:** PASS (2026-12-05, phase-09 T3; unit 519, e2e 161/161)
+- **Last commit:** 44790a0
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -31,7 +31,7 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — Auth core `src/core/lab/auth.ts` (Web Crypto, framework-free): `signSession/verifySession` ({iat, exp, scope}; HMAC-SHA256 with `LAB_SECRET`, base64url, constant-time compare, expiry), `signInvite/verifyInvite` ({exp, scope: string[]}), constant-time password check vs `LAB_PASSWORD`; unit: valid / expired / tampered / wrong scope / wrong secret — DONE 3ef7876
 - [x] T2 — Middleware gate `src/middleware.ts`: `/lab/**` except `/lab/login` + `/lab/invite` needs a valid `lab_session` (httpOnly, Secure, SameSite=Lax, Path=/lab, ≤ 7 days) else redirect `/lab/login?next=…` (same-site `/lab` path only, no open redirect); every `/lab` response: `X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`; all lab pages `prerender = false`; e2e: unauth → redirect, login → access, tampered → redirect — DONE a19a52d
-- [ ] T3 — `/lab/login` (HUD password form, POST, rate limit 5 / 15 min / IP via `rateLimit.ts`, generic error), `/lab/invite?token=…` (verify → scoped session cookie → redirect without the token), `/lab/logout`, dev-only CLI `scripts/make-invite.ts --days 7 --scope /lab/projects/foo` (never over HTTP); test: an invite scoped to one route can't open another — IN PROGRESS @ 2026-12-05
+- [x] T3 — `/lab/login` (HUD password form, POST, rate limit 5 / 15 min / IP via `rateLimit.ts`, generic error), `/lab/invite?token=…` (verify → scoped session cookie → redirect without the token), `/lab/logout`, dev-only CLI `scripts/make-invite.ts --days 7 --scope /lab/projects/foo` (never over HTTP); test: an invite scoped to one route can't open another — DONE 44790a0
 - [ ] T4 — `/lab` home (lab projects, `/lab/ui`, AI/agent slots, flag panel), `/lab/projects/[slug]` (`visibility: lab`, e.g. `lab-sample`), `src/lab/README.md` + `src/lab/_template/` (Astro page, island, or static build in `<iframe sandbox>` from `public/lab-builds/<name>/`, also gated); `/lab/ui` and `lab-sample` only after login — TODO
 - [ ] T5 — Flags `src/core/flags.ts`: `isEnabled(name)` = `flags.json` + `PUBLIC_FLAG_*` (build) + lab-only runtime override cookie `lab_flags` (honoured only with a valid session); typed names; unit tests; toggling `aiChat` in the lab panel shows the widget for that session only — TODO
 - [ ] T6 — "Ask my portfolio" slot (flag `aiChat`): `src/core/ai/types.ts`, `chatClient.ts` (`send(messages, {signal}) → AsyncIterable<string>`), `MockChatClient` (streams a canned answer with page citations); `AiTerminal.astro` (button or `/`, history, streamed typing, stop/clear, `aria-live`, focus, mobile sheet); flag off → zero JS (dynamic import) — TODO
@@ -297,6 +297,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-05 | phase-09 | — | PREFLIGHT | Tree clean at 824d119, phase-08-complete tagged, verify PASS (455 unit); board seeded; threat model in the preflight report; found lab-sample title in static dist/client/lab/index.html (pre-gate stub); awaiting go | —
 2026-12-05 | phase-09 | T1 | DONE | core/lab/auth.ts: typed HMAC tokens (session ≤ 7d, invite ≤ 30d), subtle.verify before parse, segment-wise /lab scopes, hashed constant-time password check, fail-closed short secrets; 15 unit tests; ADR-034 | 3ef7876
 2026-12-05 | phase-09 | T2 | DONE | gate.ts + middleware (scoped sessions, safe next, lab headers, 503 fail closed); lab pages on demand; ADR-035; unit 500, e2e 151/151 | a19a52d
+2026-12-05 | phase-09 | T3 | DONE | access.ts (login rate limit + generic errors, invite → scoped session), login/invite/logout routes, make-invite CLI, serve-build multi Set-Cookie; ADR-036; unit 519, e2e 161/161 | 44790a0
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
