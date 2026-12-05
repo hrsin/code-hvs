@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** T1 (IN PROGRESS)
+- **Current task:** none (T1 done; T2 next)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 10 T1: create `docs/AUDIT.md` (every requirement in Brief §1–§16 + CLAUDE.md §2–§5, one row each).
-- **Last verify result:** PASS (2026-12-05, phase-09 T9; unit 564; e2e 182/182)
-- **Last commit:** 201a804
+- **Next step (precise):** Phase 10 T2: add `@axe-core/playwright` (ADR-042), axe spec over every public route + states; manual a11y checklist into AUDIT.md. Owner: approve moving the project gallery to the backlog.
+- **Last verify result:** PASS (2026-12-05, phase-10 T1; unit 564)
+- **Last commit:** d28fec0
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -29,7 +29,7 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — Requirements traceability audit: `docs/AUDIT.md`, one row per requirement in Brief §1–§16 + CLAUDE.md §2–§5 (ID, requirement, where, how verified, ✅/⚠️/❌); every ⚠️/❌ → T8a… or backlog with owner OK — IN PROGRESS @ 2026-12-05
+- [x] T1 — Requirements traceability audit: `docs/AUDIT.md`, one row per requirement in Brief §1–§16 + CLAUDE.md §2–§5 (ID, requirement, where, how verified, ✅/⚠️/❌); every ⚠️/❌ → T8a… or backlog with owner OK — DONE d28fec0
 - [ ] T2 — Accessibility: `@axe-core/playwright` (ADR), axe on every public route + states (menu open, modal open, form errors, AI terminal with flag on); fix serious/critical; manual keyboard / focus-after-transition / route announcements / 200%+400% zoom checklist in AUDIT.md — TODO
 - [ ] T3 — Performance: Lighthouse CI `@lhci/cli` (ADR) on `/`, `/projects`, a project page, `/contact`, mobile + desktop; hit §15; budgets as LHCI assertions; scores table in AUDIT.md — TODO
 - [ ] T4 — Motion & view integrity stress tests (rapid nav 10 clicks/3 s, back/forward spam, resize mid-transition, scroll during loader, reduced-motion change mid-session, tab switch during flyTo, 6x CPU); nothing hidden/offset/duplicated; e2e for the worst cases — TODO
@@ -321,6 +321,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-05 | phase-09 | T7 | DONE | /lab/agents (schema-checked mock run, timeline, filterGrid by kind + noun opts), /lab/ml (inference contract, mock lap-time predictor), lab home links; ADR-040; unit 563, e2e 181/181 | 83f5a10
 2026-12-05 | phase-09 | T8 | DONE | docs/FUTURE_AI.md: chunker/embeddings/store options, /api/chat + citations, guardrails + cost caps, 20-pair eval from content + 5 refusals, agent-run recording, ONNX loading | 67bace5
 2026-12-05 | phase-09 | T9 | DONE | security review: threat model walked (tests + manual probe matrix), no lab content in static output/sitemap/robots, casing variants → 404 (isLabPathVariant); ADR-041; unit 564, e2e 182/182 | 201a804
+2026-12-05 | phase-10 | T1 | DONE | AUDIT.md: 131 brief + 28 rule rows; open items mapped to T2–T7, new T8a–T8c, gallery → backlog (owner OK), PORTING → phase 11 | d28fec0
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
