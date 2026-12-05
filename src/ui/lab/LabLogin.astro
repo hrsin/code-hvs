@@ -1,0 +1,82 @@
+---
+/**
+ * LabLogin: the HUD password panel for /lab/login. A plain HTML form (works without JS); the
+ * page handles the POST. The error line keeps its space, so a message never shifts the layout.
+ *
+ * Props
+ * - next: string        (validated post-login path, sent back as a hidden field)
+ * - error?: string      (generic message from the route)
+ * - disabled?: boolean  (lab not configured: the form stays visible but cannot submit)
+ */
+import Button from '@ui/components/Button.astro';
+import Heading from '@ui/components/Heading.astro';
+import HudFrame from '@ui/components/HudFrame.astro';
+import Input from '@ui/components/Input.astro';
+import Text from '@ui/components/Text.astro';
+
+interface Props {
+  next: string;
+  error?: string | undefined;
+  disabled?: boolean;
+}
+
+const { next, error, disabled = false } = Astro.props;
+---
+
+<div class="lab-login container">
+  <HudFrame
+    as="section"
+    label="SYS.ACCESS"
+    pad="lg"
+    class="lab-login__panel"
+    aria-labelledby="lab-login-title"
+  >
+    <Text variant="label" tone="primary">
+      // restricted
+    </Text>
+    <Heading level={1} variant="h3" id="lab-login-title">
+      Lab access
+    </Heading>
+    <form class="lab-login__form stack" method="post" action="/lab/login">
+      <input type="hidden" name="next" value={next} />
+      <Input
+        label="Password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        disabled={disabled}
+        autofocus
+      />
+      <Button type="submit" variant="hud" disabled={disabled}>
+        Enter
+      </Button>
+      <p class="lab-login__status" role="alert" data-tone={error ? 'error' : undefined}>
+        {error}
+      </p>
+    </form>
+  </HudFrame>
+</div>
+
+<style>
+  .lab-login {
+    display: grid;
+    place-items: center;
+    min-block-size: 70vh;
+    padding-block: var(--space-8);
+  }
+  .lab-login :global(.lab-login__panel) {
+    inline-size: min(100%, 26rem);
+  }
+  .lab-login__form {
+    margin-block-start: var(--space-5);
+  }
+  .lab-login__status {
+    min-block-size: 1lh; /* reserve the line: no shift when a message appears */
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .lab-login__status[data-tone='error'] {
+    color: var(--color-danger);
+  }
+</style>

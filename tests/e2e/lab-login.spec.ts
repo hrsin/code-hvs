@@ -1,0 +1,161 @@
+/**
+ * Lab login, invites and logout (phase 09 T3) against the production build. Each test claims
+ * its own client address (`x-forwarded-for`, passed through by serve-build) so the login rate
+ * limiter never couples tests.
+ */
+import { randomUUID } from 'node:crypto';
+import { test, expect, type APIRequestContext } from '@playwright/test';
+import { signInvite } from '../../src/core/lab/auth';
+import { addLabSession, inviteToken, TEST_LAB_ENV } from './lab';
+
+const ip = () =>
+  `10.${randomUUID()
+    .split('-')
+    .slice(0, 3)
+    .map((h) => parseInt(h.slice(0, 2), 16))
+    .join('.')}`;
+
+const postLogin = (request: APIRequestContext, form: Record<string, string>, client: string) =>
+  request.post('/lab/login', {
+    form,
+    headers: { 'x-forwarded-for': client },
+    maxRedirects: 0,
+  });
+
+test.describe('login', () => {
+  test('wrong password: generic error; right password: lands on next', async ({ page }) => {
+    await page.setExtraHTTPHeaders({ 'x-forwarded-for': ip() });
+    await page.goto('/lab/ui');
+    await expect(page.getByRole('heading', { level: 1, name: 'Lab access' })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+
+    await page.getByLabel('Password').fill('not-the-password');
+    const [wrong] = await Promise.all([
+      page.waitForResponse((r) => r.request().method() === 'POST'),
+      page.getByRole('button', { name: 'Enter' }).click(),
+    ]);
+    expect(wrong.status()).toBe(401);
+    await expect(page.getByRole('alert')).toHaveText('Access denied.');
+
+    await page.getByLabel('Password').fill(TEST_LAB_ENV.LAB_PASSWORD);
+    await page.getByRole('button', { name: 'Enter' }).click();
+    await page.waitForURL('**/lab/ui');
+    await expect(page.locator('h1')).toHaveText('UI lab');
+    const cookie = (await page.context().cookies()).find((c) => c.name === 'lab_session');
+    expect(cookie).toMatchObject({ path: '/lab', httpOnly: true, secure: true, sameSite: 'Lax' });
+  });
+
+  test('the session cookie and redirect come with the POST', async ({ request }) => {
+    const res = await postLogin(
+      request,
+      { password: TEST_LAB_ENV.LAB_PASSWORD, next: 'https://evil.example/lab' },
+      ip(),
+    );
+    expect(res.status()).toBe(303);
+    expect(res.headers()['location']).toBe('/lab');
+    const setCookie = res.headers()['set-cookie'] ?? '';
+    expect(setCookie).toMatch(/^lab_session=[\w-]+\.[\w-]+;/);
+    expect(setCookie).toMatch(/HttpOnly/i);
+    expect(setCookie).toMatch(/Secure/i);
+    expect(setCookie).toMatch(/SameSite=Lax/i);
+    expect(setCookie).toMatch(/Path=\/lab/);
+    expect(res.headers()['cache-control']).toBe('private, no-store');
+  });
+
+  test('5 tries per 15 minutes per client, then 429 even with the password', async ({
+    request,
+  }) => {
+    const client = ip();
+    for (let i = 0; i < 5; i++) {
+      const res = await postLogin(request, { password: `wrong-${i}` }, client);
+      expect(res.status()).toBe(401);
+      expect(await res.text()).toContain('Access denied.');
+    }
+    const blocked = await postLogin(request, { password: TEST_LAB_ENV.LAB_PASSWORD }, client);
+    expect(blocked.status()).toBe(429);
+    expect(Number(blocked.headers()['retry-after'])).toBeGreaterThan(0);
+    expect(blocked.headers()['set-cookie']).toBeUndefined();
+    // A different client still gets in.
+    expect((await postLogin(request, { password: TEST_LAB_ENV.LAB_PASSWORD }, ip())).status()).toBe(
+      303,
+    );
+  });
+
+  test('a cross-site form post is refused', async ({ request }) => {
+    const res = await request.post('/lab/login', {
+      form: { password: TEST_LAB_ENV.LAB_PASSWORD },
+      headers: { origin: 'https://evil.example', 'x-forwarded-for': ip() },
+      maxRedirects: 0,
+    });
+    expect(res.status()).toBe(403);
+    expect(res.headers()['set-cookie']).toBeUndefined();
+  });
+
+  test('already signed in: the login page goes straight to next', async ({ page, baseURL }) => {
+    await addLabSession(page.context(), baseURL!);
+    await page.goto('/lab/login?next=%2Flab%2Fui');
+    await page.waitForURL('**/lab/ui');
+  });
+});
+
+test.describe('invites', () => {
+  test('a scoped invite opens its route only, and the token leaves the URL', async ({ page }) => {
+    const token = await inviteToken(['/lab/ui']);
+    await page.goto(`/lab/invite?token=${token}`);
+    await page.waitForURL('**/lab/ui');
+    expect(page.url()).not.toContain('token');
+    await expect(page.locator('h1')).toHaveText('UI lab');
+
+    for (const other of ['/lab', '/lab/scene']) {
+      await page.goto(other);
+      expect(new URL(page.url()).pathname, other).toBe('/lab/login');
+    }
+  });
+
+  test('the invite response is a 303 with a scoped cookie and no token anywhere', async ({
+    request,
+  }) => {
+    const token = await inviteToken(['/lab/scene']);
+    const res = await request.get(`/lab/invite?token=${token}`, { maxRedirects: 0 });
+    expect(res.status()).toBe(303);
+    expect(res.headers()['location']).toBe('/lab/scene');
+    expect(res.headers()['referrer-policy']).toBe('no-referrer');
+    expect(res.headers()['set-cookie']).toMatch(/^lab_session=/);
+  });
+
+  test('a bad or expired invite lands on the login page with a generic note', async ({ page }) => {
+    const now = Date.now();
+    const expired = await signInvite(
+      { iat: now - 7200_000, exp: now - 3600_000, scope: ['/lab/ui'] },
+      TEST_LAB_ENV.LAB_SECRET,
+      now,
+    );
+    for (const token of [expired, 'junk.token', '']) {
+      await page.goto(`/lab/invite?token=${token}`);
+      expect(new URL(page.url()).pathname).toBe('/lab/login');
+      await expect(page.getByRole('alert')).toHaveText(
+        'That invite link is invalid or has expired.',
+      );
+    }
+    expect((await page.context().cookies()).some((c) => c.name === 'lab_session')).toBe(false);
+  });
+
+  test('invites are not minted over HTTP', async ({ request }) => {
+    for (const path of ['/lab/make-invite', '/api/invite', '/lab/invite/new']) {
+      const res = await request.post(path, { maxRedirects: 0, data: {} });
+      expect([302, 403, 404, 405], path).toContain(res.status());
+      expect(await res.text(), path).not.toContain('/lab/invite?token=');
+    }
+  });
+});
+
+test('logout clears the session', async ({ page, baseURL }) => {
+  await addLabSession(page.context(), baseURL!);
+  await page.goto('/lab/ui');
+  await expect(page.locator('h1')).toHaveText('UI lab');
+  await page.goto('/lab/logout');
+  expect(new URL(page.url()).pathname).toBe('/lab/login');
+  expect((await page.context().cookies()).some((c) => c.name === 'lab_session')).toBe(false);
+  await page.goto('/lab/ui');
+  expect(new URL(page.url()).pathname).toBe('/lab/login');
+});

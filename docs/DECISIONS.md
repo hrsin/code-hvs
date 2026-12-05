@@ -348,3 +348,19 @@ Values the brief does not pin, chosen here:
 - **Files in `public/` are served by the CDN before any function runs, so they cannot be gated.** Lab sub-project builds must not live in `public/`; T4 serves them through a gated route.
 - An unknown `/lab/...` path gets the static 404 (it reveals nothing).
 - The local `serve-build` resolves encoded `..` while serving static files, so `/lab/%2e%2e/projects` shows the public `/projects` page (the e2e asserts that no lab page or header ever answers such paths).
+
+### ADR-036: Lab login, invites and logout: plain form, per-client limit, invite becomes a scoped session, CLI-only minting (2026-12-05, phase-09)
+**Decision:**
+- `core/lab/access.ts` holds the logic; the routes only read the request and apply the result.
+  - `login()` counts every attempt (5 per 15 minutes per client address, `createRateLimiter`), then checks the password (`checkPassword`). It returns one generic message for every wrong try (`Access denied.`), 429 plus `Retry-After` when limited, and 503 when `LAB_PASSWORD` or `LAB_SECRET` is unset (fail closed). Success means an owner session (`['/lab']`, 7 days) and a 303 to `safeNext(next)`.
+  - `redeemInvite()` turns a valid invite into a session with the invite's scope that ends when the invite does (never after 7 days), then 303s to the first scope path, so the token leaves the address bar at once. Anything invalid goes to `/lab/login?invite=invalid` with one generic note.
+- `/lab/login` is an on-demand Astro page holding a plain HTML form (it works without JS). Astro's built-in `checkOrigin` refuses cross-site form posts (403), which covers login CSRF. The limiter lives in a module (`ui/lab/loginLimiter.ts`), because a page's frontmatter runs on every request.
+- `/lab/logout` accepts GET and POST, clears the cookie (`Path=/lab`) and goes to the login page.
+- Invites are minted only by `scripts/make-invite.ts` (`npm run invite -- --days 7 --scope /lab/projects/foo`), signed with `LAB_SECRET` from env or `.env.local`. No route can mint one.
+- `serve-build` now forwards several `Set-Cookie` headers as several headers (`getSetCookie()`).
+**Why:** Phase 09 T3 (Brief §12).
+**Alternatives considered:** a JSON API plus client script for login (needs JS, and JSON bodies skip Astro's origin check); counting only failed attempts (the limiter API counts every check; 5 owner logins in 15 minutes is not a real constraint); single-use invites (needs a store; short expiries and secret rotation are the revocation story, ADR-034).
+**Consequences / porting notes:**
+- The limiter is per function instance (ADR-030's caveat applies): it blunts one client's burst, not a distributed guess. A strong `LAB_PASSWORD` is still the real defence.
+- Opening an invite replaces the current session, owner's included.
+- In Git Bash, run the CLI with `MSYS_NO_PATHCONV=1` so `/lab/...` arguments are not rewritten as Windows paths. PowerShell needs nothing.

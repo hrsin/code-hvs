@@ -26,7 +26,8 @@
     "contrast": "node scripts/check-contrast.ts",
     "assets": "node scripts/optimize-assets.ts",
     "capture:fallback": "node scripts/capture-fallback.ts",
-    "diagrams": "node scripts/diagrams.ts"
+    "diagrams": "node scripts/diagrams.ts",
+    "invite": "node scripts/make-invite.ts"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.10",
