@@ -7,6 +7,9 @@ const PORT = 4322;
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  // A quarter of the logical cores: the scene specs render WebGL in software (SwiftShader), and
+  // at the default (half) they starve timers and rAF in the other specs' timing checks.
+  workers: '25%',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',

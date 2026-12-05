@@ -20,7 +20,8 @@ test('no layout shift from the loader or from page transitions', async ({ page }
   // Client-side navigations keep the same document, so the observer keeps counting.
   for (const label of ['Projects', 'Experience', 'Skills']) {
     await page.locator('.nav__list a', { hasText: label }).click();
-    await expect(page.locator('h1')).toHaveText(label);
+    // A navigation can take several seconds when the whole suite shares the machine.
+    await expect(page.locator('h1')).toHaveText(label, { timeout: 15_000 });
     await expect(page.locator('[data-transition-overlay]')).toBeHidden();
   }
   const total = await cls();

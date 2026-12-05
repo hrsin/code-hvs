@@ -13,6 +13,7 @@ class FakeLenis {
   start = vi.fn();
   raf = vi.fn();
   scrollTo = vi.fn();
+  resize = vi.fn();
   destroy = vi.fn();
   on = vi.fn();
   off = vi.fn();
@@ -50,8 +51,14 @@ describe('smooth scroll (Lenis)', () => {
     expect(instances).toHaveLength(1);
     expect(gsapStub.ticker.add).toHaveBeenCalledTimes(1);
     expect(instances[0]!.on).toHaveBeenCalledWith('scroll', expect.any(Function));
-    a!.jumpTo(0);
-    expect(instances[0]!.scrollTo).toHaveBeenCalledWith(0, { immediate: true, force: true });
+    a!.jumpTo(1530);
+    // Re-measured before the jump, so a longer new page is not clamped to the old limit.
+    const l = instances[0]!;
+    expect(l.resize).toHaveBeenCalled();
+    expect(l.resize.mock.invocationCallOrder[0]!).toBeLessThan(
+      l.scrollTo.mock.invocationCallOrder[0]!,
+    );
+    expect(l.scrollTo).toHaveBeenCalledWith(1530, { immediate: true, force: true });
     a!.destroy();
     expect(gsapStub.ticker.remove).toHaveBeenCalledTimes(1);
     expect(instances[0]!.destroy).toHaveBeenCalled();

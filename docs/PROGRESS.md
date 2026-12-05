@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 08-detail-pages-contact
-- **Current task:** T8 detail-page QA (awaiting go)
+- **Current task:** T8 detail-page QA (in progress)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** On "go": T8. Transitions between all detail pages (camera waypoints), back/forward, hash links, widths 360/768/1280/1920, no console errors; Lighthouse on `/projects/six-layer-ecu` and `/contact` (served by `npm run preview`, record scores). Known: a Vite "chunks larger than 800 kB" warning in the server build already appeared at T6 (not from the OG route); find the chunk in T8. Then the phase exit report and tag `phase-08-complete`.
 - **Last verify result:** PASS (2026-12-05, phase-08 T7; unit 455, e2e 138/138)
@@ -36,7 +36,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T5 — Contact core (`src/core/contact/`): zod schema (name 2–80, email, subject enum, message 20–4000, honeypot empty, elapsedMs ≥ 3000); `provider.ts` + `resend.ts` + `console.ts`; `rateLimit.ts` sliding window per IP (ADR: in-memory vs KV); unit tests — DONE e26f0ef
 - [x] T6 — `/api/contact` (`prerender = false`; parse, validate, rate-limit, send, typed JSON errors; no secrets in responses/logs; console fallback in dev, 503 + mailto in prod without key) + `/contact` page (FormFields, blur-then-change validation, loading → success/error, aria-live, prefilled mailto on failure, copy email, socials, resume, phone only if `showPhone`); e2e invalid / valid (console) / honeypot — DONE 3734040
 - [x] T7 — SEO: `SEO` component (title template, description, canonical, OG/Twitter), build-time OG images per page + project (ADR), JSON-LD `Person` on `/` + `CreativeWork` per project (unit schema check), sitemap without lab — DONE cb12923
-- [ ] T8 — Detail-page QA: transitions between all detail pages (camera waypoints), back/forward, hash links, all widths, Lighthouse on `/projects/six-layer-ecu` + `/contact` (scores here), no console errors — TODO
+- [ ] T8 — Detail-page QA: transitions between all detail pages (camera waypoints), back/forward, hash links, all widths, Lighthouse on `/projects/six-layer-ecu` + `/contact` (scores here), no console errors — IN PROGRESS @ 2026-12-05
 
 <details><summary>Phase 07 board (archived)</summary>
 
