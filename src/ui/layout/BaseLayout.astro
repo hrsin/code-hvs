@@ -7,7 +7,7 @@
  *   (build-time OG image), optional noindex, JSON-LD (ADR-032).
  * - Landmarks: skip link → persisted `<header>` (Nav) → `<main id="main">` (page slot) →
  *   "Scene objects" nav (SceneA11yMirror, hidden until focused) → `<footer>`.
- * - `<html data-flags>` lists the flags that are on (ADR-038).
+ * - `<html data-flags>` lists the flags that are on (ADR-038); `aiChat` mounts AiTerminal (ADR-039).
  * - `<ClientRouter />` view transitions. SceneCanvas, the header/Nav, Cursor, TransitionOverlay
  *   and the toast region are `transition:persist`, so they keep their DOM identity across routes.
  * - Client boot (`@ui/lib/shell`): behaviors on `astro:page-load`, cleanup on `astro:before-swap`.
@@ -30,6 +30,7 @@ import IconSprite from '@ui/components/IconSprite.astro';
 import Toast from '@ui/components/Toast.astro';
 import Nav from './Nav.astro';
 import Footer from './Footer.astro';
+import AiTerminal from '@ui/components/AiTerminal.astro';
 import SceneA11yMirror from './SceneA11yMirror.astro';
 import SceneCanvas from './SceneCanvas.astro';
 import Cursor from './Cursor.astro';
@@ -117,6 +118,8 @@ const flags = flagsFor(Astro.locals);
     </main>
     <SceneA11yMirror />
     <Footer />
+    {/* Flag aiChat (ADR-038/039): off → no terminal HTML and no JS on the page. */}
+    {flags.isEnabled('aiChat') && <AiTerminal />}
     <Loader />
     <TransitionOverlay transition:persist="transition-overlay" />
     <Cursor transition:persist="cursor" />

@@ -1,10 +1,11 @@
 {
-  "$description": "Z-index scale. Brief §5, plus toast and tooltip layers between overlay and loader.",
+  "$description": "Z-index scale. Brief §5, plus toast and tooltip layers between overlay and loader, and a widget layer (floating AI terminal) between nav and overlay.",
   "primitive": {
     "layer": {
       "0": 0,
       "10": 10,
       "100": 100,
+      "400": 400,
       "500": 500,
       "600": 600,
       "700": 700,
@@ -17,6 +18,7 @@
       "canvas": "{z.layer.0}",
       "content": "{z.layer.10}",
       "nav": "{z.layer.100}",
+      "widget": "{z.layer.400}",
       "overlay": "{z.layer.500}",
       "toast": "{z.layer.600}",
       "tooltip": "{z.layer.700}",

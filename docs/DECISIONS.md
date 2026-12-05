@@ -416,3 +416,25 @@ Values the brief does not pin, chosen here:
 - Lab previews show only on pages rendered per request, which today means `/lab/**`. Public pages always use the build flags. T6 previews the AI terminal on lab pages.
 - A scoped guest can't reach `/lab/flags`. A hand-made `lab_flags` cookie would still apply on the lab pages the guest can open, which only changes what that guest sees.
 - A flag added to `FLAG_NAMES` must also go in `flags.json`; a unit test checks they match. Its env key derives from the name.
+
+### ADR-039: "Ask my portfolio" terminal: a mock streaming client behind `aiChat`, with no JS when the flag is off (2026-12-05, phase-09)
+**Decision:**
+- `core/ai` (framework-free) holds four pieces:
+  - The `ChatClient` contract: `send(messages, { signal }) → AsyncIterable<string>`. Aborting ends the stream quietly.
+  - `createMockChatClient`, which streams a canned reply token by token (24 ms; 0 with reduced motion). The reply says the live assistant isn't online yet and **only points to pages** whose keywords match the question. It never states facts about the owner, so nothing can be invented.
+  - `buildChatRoutes(projects)`, which builds those page pointers from content: public projects plus the four site sections.
+  - `createChatController` (history, one stream at a time, stop, clear, a short error if the client fails) and `linkify` (standalone `/path` tokens become links).
+- `AiTerminal.astro` renders a floating HUD launcher plus a non-modal panel (`role="dialog"`).
+  - Open it with the button or `/` (ignored while typing in a field). Escape or × closes it and returns focus to the launcher.
+  - The log is `role="log"` with `aria-busy` set while a reply streams, so a screen reader reads the finished reply once instead of every token.
+  - Below 40rem it becomes a full-screen sheet.
+  - It uses `transition:persist`, so a conversation survives view transitions between pages that render it.
+  - It is rendered as DOM nodes only: text and `<a>` elements, never `innerHTML`.
+- **Zero cost when off:** `BaseLayout` renders `<AiTerminal />` only when `flagsFor(Astro.locals).isEnabled('aiChat')`. Astro emits a component's script only where the component renders, so a flag-off page has no terminal markup and no terminal JS (the e2e checks every loaded script). When on, the page ships a small adapter (`ui/lib/aiTerminal.ts`), and the chat code is `import()`ed on first open.
+- New token: `z.widget` (400), between the nav and the overlay.
+**Why:** Phase 09 T6 (Brief §13): the slot and the interface now, the backend later.
+**Alternatives considered:** a framework island (a dependency); `<dialog>`/Modal (modal, and it would trap focus away from the page while chatting); streaming into an `aria-live` region (announces every token).
+**Consequences / porting notes:**
+- The build flag is off, so visitors see nothing. The owner previews it on `/lab` pages through the flag panel (ADR-038).
+- Turning it on for everyone means `PUBLIC_FLAG_AI_CHAT=true` plus a rebuild. Do that only once a real client exists, or the public would get canned replies.
+- A real client must keep citations as plain `/path` text, or `linkify` must learn its format.

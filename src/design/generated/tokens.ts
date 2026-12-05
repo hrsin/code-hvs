@@ -105,6 +105,7 @@ export const tokens = {
     canvas: 0,
     content: 10,
     nav: 100,
+    widget: 400,
     overlay: 500,
     toast: 600,
     tooltip: 700,
