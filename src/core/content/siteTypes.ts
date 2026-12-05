@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { kebab, metricSchema, yearMonth } from './primitives';
+import { FLAG_NAMES, type FlagName } from '../flags';
 
 export const profileSchema = z.object({
   name: z.string().min(1),
@@ -68,19 +69,12 @@ export const navSchema = z.object({
 });
 export type Nav = z.infer<typeof navSchema>;
 
-/** Every feature flag from Brief §12, plus `gyro` (scene tilt-to-look, phase 05). Env overrides (`PUBLIC_FLAG_*`) arrive in phase 09. */
-export const FLAG_NAMES = [
-  'aiChat',
-  'sceneThemeSwitcher',
-  'soundFx',
-  'labTeaser',
-  'webgpu',
-  'gyro',
-] as const;
-export type FlagName = (typeof FLAG_NAMES)[number];
+// Flag names live in core/flags.ts (zod-free, safe in browser bundles); re-exported here so
+// existing imports keep working.
+export { FLAG_NAMES, type FlagName };
 export const flagsSchema = z
   .object(
     Object.fromEntries(FLAG_NAMES.map((n) => [n, z.boolean()])) as Record<FlagName, z.ZodBoolean>,
   )
   .strict();
-export type Flags = Record<FlagName, boolean>;
+export type { Flags } from '../flags';

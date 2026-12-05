@@ -12,6 +12,8 @@ import { defineMiddleware } from 'astro:middleware';
 import { getSecret } from 'astro:env/server';
 import { MIN_SECRET_LENGTH, verifySession } from '@core/lab/auth';
 import { decide, isLabPath, LAB_HEADERS, SESSION_COOKIE } from '@core/lab/gate';
+import { createFlagReader, LAB_FLAGS_COOKIE, parseLabFlags, withLabOverrides } from '@core/flags';
+import { buildFlags } from '@ui/lib/flags';
 
 /**
  * Set the lab headers in place: Astro attaches `context.cookies` to the response object it
@@ -48,6 +50,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const verified = token ? await verifySession(token, secret) : null;
   const session = verified?.ok ? verified.claims : null;
   context.locals.labSession = session;
+  // The owner's flag preview (ADR-038): honoured only with a verified session.
+  if (session) {
+    const lab = parseLabFlags(context.cookies.get(LAB_FLAGS_COOKIE)?.value);
+    if (Object.keys(lab).length > 0) {
+      context.locals.flags = createFlagReader(withLabOverrides(buildFlags.resolved, lab));
+    }
+  }
 
   const decision = decide(pathname, search, session);
   if (!decision.allow) {

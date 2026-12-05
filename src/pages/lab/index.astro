@@ -8,7 +8,8 @@ import ProjectCard from '@ui/components/ProjectCard.astro';
 import Section from '@ui/components/Section.astro';
 import LabFlags from '@ui/lab/LabFlags.astro';
 import LabTiles from '@ui/lab/LabTiles.astro';
-import { loadContent, site } from '@ui/lib/content';
+import { loadContent } from '@ui/lib/content';
+import { flagsFor } from '@ui/lib/flags';
 import { getLabProjects, labProjectHref } from '@core/content/selectors';
 
 // Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
@@ -35,11 +36,9 @@ const ai = [
   { title: 'ML', text: 'Model demos and evaluation notes.', status: 'coming online' },
   { title: 'AI terminal', text: 'Chat with the site, behind the aiChat flag.', status: 'flag off' },
 ];
-// T5 replaces this with the resolved flags (json, env, lab cookie) from core/flags.
-const flags = Object.entries(site.flags).map(([name, on]) => ({
+const flags = Object.entries(flagsFor(Astro.locals).resolved).map(([name, f]) => ({
   name,
-  on: Boolean(on),
-  source: 'flags.json',
+  ...f,
 }));
 ---
 
