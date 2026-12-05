@@ -3,7 +3,10 @@ import { ROUTES } from './routes';
 
 test.use({ labSession: true }); // ROUTES includes /lab
 
-/** 200% browser zoom at 1280×800 lays out like a 640×400 CSS-pixel viewport. */
+/**
+ * 200% browser zoom at 1280×800 lays out like a 640×400 CSS-pixel viewport; 400% at 1280×1024
+ * like 320×256, the WCAG 1.4.10 reflow case (phase 10 T2).
+ */
 const SIZES = [
   { name: '360', width: 360, height: 740 },
   { name: '768', width: 768, height: 1024 },
@@ -11,6 +14,7 @@ const SIZES = [
   { name: '1920', width: 1920, height: 1080 },
   { name: '2560', width: 2560, height: 1440 },
   { name: '1280@200%', width: 640, height: 400 },
+  { name: '1280@400%', width: 320, height: 256 },
 ] as const;
 
 async function layoutIssues(page: Page) {

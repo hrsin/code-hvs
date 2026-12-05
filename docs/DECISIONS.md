@@ -476,3 +476,18 @@ Values the brief does not pin, chosen here:
 **Consequences / porting notes:**
 - Any port must keep three properties: lab pages are rendered per request (never static), the gate runs before every lab route, and the gate compares paths the same way the router does (or 404s the difference).
 - Re-run the probe matrix (`lab-gate.spec` "security review") after an adapter or host change.
+
+### ADR-042: Automated accessibility gate with `@axe-core/playwright` (2026-12-05, phase-10)
+**Decision:**
+- Add `@axe-core/playwright` (dev dependency, 4.14.x). `tests/e2e/a11y.spec.ts` runs axe with the WCAG 2.0/2.1 A + AA rule tags over every public route (incl. an unlisted-style second project page, `/lab/login` and the 404) and over the states a visitor can reach: mobile menu open at 360px, contact form showing errors, the `/projects` empty state, the skills constellation open, `/` with the 3D scene on, the lab modal and the AI terminal with `aiChat` previewed.
+- **Serious and critical** violations fail the test, with the rule, help text and selectors in the message. Minor and moderate ones become test annotations (visible in reports, not blocking).
+- A self-check test plants an unlabelled image and expects `image-alt`, so a silently broken gate (wrong tags, empty scan) fails loudly.
+- WCAG 1.4.10 reflow (400% zoom at 1280 px = 320×256 CSS px) joins `responsive.spec`'s size matrix.
+**Why:** Phase 10 T2 / Brief §15: WCAG 2.1 AA needs a repeatable check, not one-off Lighthouse runs (Lighthouse's a11y audit is a subset of axe and does not cover interactive states).
+**Alternatives considered:**
+- Lighthouse accessibility only: same engine, fewer rules, page-load state only.
+- `axe-core` injected by hand (`page.addScriptTag`): works, but re-implements the builder (tags, include/exclude, result typing) that the official wrapper already ships.
+- `pa11y`: another browser driver and config next to Playwright for the same engine.
+**Consequences / porting notes:**
+- Any new route or interactive state should get a line in `a11y.spec.ts`.
+- axe cannot judge text over the WebGL canvas (it reports those as "incomplete"); the measured-contrast specs (`*-contrast`, ADR-024) remain the check for text over the scene.
