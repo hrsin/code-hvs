@@ -272,3 +272,13 @@ Values the brief does not pin, chosen here:
 **Alternatives considered:** force-directed or radial layouts (needs a solver or a dependency; labels collide, and the result is not stable between builds); a canvas map (needs a separate accessible layer, and pixels instead of crisp text); a focusable SVG (duplicates the list for screen readers).
 **Consequences / porting notes:** additive; registered in `DEFAULT_BEHAVIORS`. A port reuses `skillGraph.ts` unchanged and redraws the SVG from its output.
 
+### ADR-030: Contact core: zod schema with bot signals, fetch-based Resend, in-memory sliding-window limit (2026-12-05, phase-08)
+**Decision:**
+- `core/contact/schema.ts` validates on both client and server: name 2–80 characters on one line (it goes into an email header), email ≤ 254, subject from a fixed list, message 20–4000 (all trimmed), honeypot `website` empty, `elapsedMs ≥ 3000`. `parseContact` separates **bot** signals (honeypot filled or the form sent too fast; the API answers with a quiet success) from **invalid** input (the first message per field, written for people). `validateField` drives inline errors.
+- `ContactProvider` interface. `resend.ts` calls the REST API with `fetch` (no SDK), with an 8s timeout. It maps 429/5xx to `unavailable`, other 4xx to `rejected`, and throws to `network`. The key appears only in the `Authorization` header.
+- `chooseProvider`: Resend when `RESEND_API_KEY` and `CONTACT_TO_EMAIL` are set (sender from `CONTACT_FROM_EMAIL`, default Resend's test sender). Otherwise the `console` provider in dev, or `unavailable` in production (→ 503 with a mailto hint in T6). The owner has no key yet (2026-12-04).
+- `rateLimit.ts`: an in-memory sliding-window log per key, 5 per 10 minutes for the contact route. Denied attempts don't extend the lockout. Keys are bounded (the least recently seen is dropped).
+**Why:** Phase 08 T5 (Brief §11). This keeps the form spam-resistant with no new dependency and a single seam for the provider.
+**Alternatives considered:** the `resend` SDK (a dependency for one POST); a fixed-window counter (allows 2× bursts at window edges); Vercel KV / Upstash now (needs an account and a store before there is any traffic).
+**Consequences / porting notes:** the in-memory limiter is per function instance and resets on cold starts. That blunts bursts from one client but not a distributed flood. To harden it, implement the same `check(key)` over Upstash Redis (sorted set per IP: `ZREMRANGEBYSCORE` + `ZCARD` + `ZADD` in one pipeline) and pick it in the route when its env vars exist.
+
