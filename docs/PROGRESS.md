@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 08-detail-pages-contact
-- **Current task:** T5 contact core (awaiting go)
+- **Current task:** T5 contact core
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** On "go": T5 `src/core/contact/`: `schema.ts` (zod: name 2–80, email, subject enum, message 20–4000, honeypot empty, elapsedMs ≥ 3000), `provider.ts` + `resend.ts` (fetch, no SDK unless ADR) + `console.ts`, `rateLimit.ts` sliding window per IP (in-memory; ADR noting Vercel KV/Upstash), unit tests. Owner has no Resend key yet: console provider in dev.
 - **Last verify result:** PASS (2026-12-04, phase-08 T4; unit 379, e2e 124/124)
@@ -33,7 +33,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T2 — `/projects/[slug]`: paths for public + unlisted (noindex); hero (title, role, period, stack chips, `Stat` metrics) → `Prose.astro` Markdown sections → links → prev/next; Mermaid at build time (ADR); `TODO(owner)` → "details coming soon" (prod) / highlighted (dev); `lab-sample` 404s — DONE 5a057f1
 - [x] T3 — `/experience`: full timeline, every bullet, `#lead` `#daq` `#bms`, `#achievements` (trophy glow cards), `#education`; line draws on scroll; hash scroll with nav offset incl. after view transitions; `/experience#bms` deep links land — DONE a3a718c
 - [x] T4 — `/skills`: groups + "used in" links via selectors; optional constellation (SVG/2D canvas, toggle, no dep), legend, neighbour highlight; usable without it, keyboard-accessible or AT-hidden with the list as equivalent — DONE eaddcf2
-- [ ] T5 — Contact core (`src/core/contact/`): zod schema (name 2–80, email, subject enum, message 20–4000, honeypot empty, elapsedMs ≥ 3000); `provider.ts` + `resend.ts` + `console.ts`; `rateLimit.ts` sliding window per IP (ADR: in-memory vs KV); unit tests — TODO
+- [ ] T5 — Contact core (`src/core/contact/`): zod schema (name 2–80, email, subject enum, message 20–4000, honeypot empty, elapsedMs ≥ 3000); `provider.ts` + `resend.ts` + `console.ts`; `rateLimit.ts` sliding window per IP (ADR: in-memory vs KV); unit tests — IN PROGRESS @ 2026-12-05 00:10
 - [ ] T6 — `/api/contact` (`prerender = false`; parse, validate, rate-limit, send, typed JSON errors; no secrets in responses/logs; console fallback in dev, 503 + mailto in prod without key) + `/contact` page (FormFields, blur-then-change validation, loading → success/error, aria-live, prefilled mailto on failure, copy email, socials, resume, phone only if `showPhone`); e2e invalid / valid (console) / honeypot — TODO
 - [ ] T7 — SEO: `SEO` component (title template, description, canonical, OG/Twitter), build-time OG images per page + project (ADR), JSON-LD `Person` on `/` + `CreativeWork` per project (unit schema check), sitemap without lab — TODO
 - [ ] T8 — Detail-page QA: transitions between all detail pages (camera waypoints), back/forward, hash links, all widths, Lighthouse on `/projects/six-layer-ecu` + `/contact` (scores here), no console errors — TODO
