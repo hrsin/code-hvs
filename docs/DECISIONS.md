@@ -316,3 +316,16 @@ Values the brief does not pin, chosen here:
 **Why:** Phase 08 T8 QA: back/forward, a clean build log, and a reliable suite.
 **Alternatives considered:** dropping the `jumpTo` sync after swaps (Lenis would then ease from its stale position back to the old one); splitting the loaders into their own lazy chunks (worth doing in phase 10's performance pass if the scene's first-frame time needs it, but no change in what is downloaded today, since every scene load needs them).
 **Consequences / porting notes:** any code that sets the scroll position natively and then hands it to Lenis must re-measure first; `jumpTo` now does this for every caller.
+
+### ADR-034: Lab auth core: typed HMAC tokens with path scopes, Web Crypto only (2026-12-05, phase-09)
+**Decision:**
+- `core/lab/auth.ts` signs and verifies two token types with HMAC-SHA256 (`LAB_SECRET`, at least 32 characters, else it throws). The format is `base64url(JSON claims).base64url(MAC)`, and the claims are `{ t, iat, exp, scope }`. `t` is `s` (session) or `i` (invite), so an invite can't be used as a session cookie or the reverse. Sessions last at most 7 days and invites at most 30; both limits are enforced when signing and again when verifying. Up to 60s of clock skew is tolerated for `iat`.
+- The MAC is checked with `crypto.subtle.verify` (constant time) **before** anything is parsed. Only the canonical base64url spelling is accepted. After that the claims are still shape-checked (finite times, a non-empty scope of normalised `/lab…` paths).
+- **Scope** is a list of path prefixes, matched by whole segments (`scopeAllows`). The owner gets `['/lab']`; an invite gets e.g. `['/lab/projects/foo']`. Scope paths reject `..`, `//`, trailing slashes, query strings and percent-encoding, so a scope can't be widened by path tricks.
+- **Password:** SHA-256 of both strings, then a constant-time byte compare. This keeps the length and any matching prefix out of the timing. An unset `LAB_PASSWORD` never matches, and attempts over 1 KB are refused.
+- Secrets are passed in by the caller; core never reads env (portability, CLAUDE.md §3).
+**Why:** Phase 09 T1 (Brief §12): a private lab on the live site with per-guest share links, with no dependency.
+**Alternatives considered:** JWT via `jose` (a dependency, and algorithm agility we don't need); stateful sessions in a store (needs a database, while one owner plus a few guests is fine with stateless tokens); comparing hex strings in place of `subtle.verify` (more code, same guarantee).
+**Consequences / porting notes:**
+- Stateless means there is no per-token revocation. Rotating `LAB_SECRET` signs out every session and voids every invite; that is the kill switch.
+- Keep invites short-lived.
