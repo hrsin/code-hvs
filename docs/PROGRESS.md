@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** T8c (IN PROGRESS @ 2026-12-06)
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 10 T8c: Toast `behaviors`/`behaviorOpts` pass-through (see AUDIT T8c row). Then T8d (pause the scene loop while the canvas is fully covered), then the exit checklist. Gate: `E2E_PROJECTS=chromium,webkit,iphone-14,pixel-7 npm run verify:full` here (Firefox can't launch in this sandbox; owner runs it).
+- **Current task:** T8d (TODO)
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Phase 10 T8d: pause the scene loop while the canvas is fully covered (see AUDIT T8d row). Then the exit checklist: AUDIT open items, Phase Exit Report, `git tag phase-10-complete`. Gate: `E2E_PROJECTS=chromium,webkit,iphone-14,pixel-7 npm run verify:full` here (Firefox can't launch in this sandbox; owner runs it).
 - **Last verify result:** PASS (2026-12-06, phase-10 T6; unit 579; e2e chromium 216/216; seo specs on webkit/iphone/pixel 54/54; LHCI mobile + desktop assertions pass)
-- **Last commit:** 38a77da
+- **Last commit:** bfe1df2
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -39,7 +39,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [ ] T8 — Fix list from T1 (T8a, T8b, …); AUDIT.md all ✅ or deferred with owner OK — TODO
   - [x] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — DONE 3a741f7
   - [x] T8b — Unit tests for `core/scene/deviceSignals.ts`, `core/motion/scrollDriver.ts`, `core/scene/props/monitorUi.ts` — DONE 38a77da
-  - [ ] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — IN PROGRESS @ 2026-12-06
+  - [x] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — DONE bfe1df2
   - [ ] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — TODO
 
 <details><summary>Phase 09 board (archived)</summary>
@@ -587,3 +587,4 @@ Notes:
 2026-12-06 | phase-10 | T7 | DONE | type-aware promise lint + no-console; 7 files split under ~250; 3 dead exports removed; Prettier in verify; verify:full (1 e2e retry, ADR-047) green on 4 projects + LHCI; transition watchdog now bounds enter(); load-flake specs hardened (parked-pointer contrast, menu reopen) | c68f9da
 2026-12-06 | phase-10 | T8a | DONE | --z-local-* tokens replace every literal z-index in src/ui (7 components, ADR-048); Section mask stops → var(--color-bg); AUDIT C3.6 ✅ (CLAUDE 27/1/0); verify + nav/contrast/CLS/axe e2e green | 3a741f7
 2026-12-06 | phase-10 | T8b | DONE | 15 unit tests: deviceSignals (probe, signals, override with blocked storage), scrollDriver (trigger + refresh lifecycle), monitorUi (CAN log, drawing); AUDIT C5.4 ✅ (CLAUDE 28/0/0); verify 596 tests | 38a77da
+2026-12-06 | phase-10 | T8c | DONE | Toast passes behaviors/behaviorOpts to its region; primitives.test guards every §6 primitive (first Astro-container render tests); AUDIT B6.5 ✅ (Brief 126/3/2); verify 599 tests | bfe1df2
