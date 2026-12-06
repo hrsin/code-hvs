@@ -6,21 +6,29 @@
  *
  * Props
  * - placement?: 'bottom-end' | 'bottom-center' | 'top-end'   (default 'bottom-end')
- * - class?, style?, ...rest
+ * - class?, style?, behaviors?, behaviorOpts?, ...rest
  *
  * Customization levels
  * 1. Global: the --toast-* tokens in this file.
  * 2. Variant: `placement`; per-message `tone` (info | success | danger | amber).
- * 3. Instance: `style="--toast-width: 28rem"`, `class`.
+ * 3. Instance: `style="--toast-width: 28rem"`, `class`, `behaviors` (on the region).
  */
-interface Props {
+import { behaviorAttrs, type BehaviorProps } from '@ui/lib/behaviorAttrs';
+
+interface Props extends BehaviorProps {
   placement?: 'bottom-end' | 'bottom-center' | 'top-end';
   class?: string;
   style?: string;
   [attr: string]: unknown;
 }
 
-const { placement = 'bottom-end', class: className, ...rest } = Astro.props;
+const {
+  placement = 'bottom-end',
+  behaviors,
+  behaviorOpts,
+  class: className,
+  ...rest
+} = Astro.props;
 ---
 
 <section
@@ -30,6 +38,7 @@ const { placement = 'bottom-end', class: className, ...rest } = Astro.props;
   aria-label="Notifications"
   aria-live="polite"
   aria-relevant="additions"
+  {...behaviorAttrs(behaviors, behaviorOpts)}
   {...rest}
 >
   <ol role="list"></ol>

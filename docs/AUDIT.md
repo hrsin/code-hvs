@@ -9,7 +9,7 @@
 
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| Brief §1–§16 | 125 | 4 | 2 |
+| Brief §1–§16 | 126 | 3 | 2 |
 | CLAUDE.md §2–§5 | 28 | 0 | 0 |
 
 Open items, grouped by where they get fixed:
@@ -24,7 +24,7 @@ Open items, grouped by where they get fixed:
 | T7 (health) | ✅ done: C5.2, C5.6; `verify:full`; Prettier in `verify` |
 | T8a (tokens) | ✅ done: C3.6 |
 | T8b (unit) | ✅ done: C5.4 |
-| **T8c** | B6.5 `Toast` lacks `behaviors` / `behaviorOpts` pass-through |
+| T8c (Toast) | ✅ done: B6.5 |
 | **T8d** | B7.5.3 pause the render loop while the canvas is fully covered |
 | Backlog (owner OK) | B3.3 / B10.2 project gallery: no media exists yet (owner TODOs) |
 | Phase 11 | B16.4 `docs/PORTING.md` |
@@ -104,7 +104,7 @@ Open items, grouped by where they get fixed:
 | B6.2 | Variants via `data-variant` / `data-size` | `Button.astro`, `button.css` | e2e `lab-ui.spec` | ✅ |
 | B6.3 | Instance: tokens prop, class, behaviors, opts, slots, polymorphic, rest | `Button.astro`, `ui/lib/behaviorAttrs.ts`, `tokenStyle.ts` | unit `ui/lib.test.ts` | ✅ |
 | B6.4 | All primitives exist (Button…HudFrame) | `src/ui/components/*` | e2e `lab-ui.spec` | ✅ |
-| B6.5 | Every component accepts class, style, behaviors, behaviorOpts, rest; JSDoc header | all components | grep audit | ⚠️ `Toast.astro` takes class/style/rest but not behaviors/behaviorOpts → **T8c** (`IconSprite`, `Prose`, `AiTerminal` are not §6 primitives) |
+| B6.5 | Every component accepts class, style, behaviors, behaviorOpts, rest; JSDoc header | all components | unit `ui/primitives.test` (static guard over every primitive; Toast and Heading rendered with Astro's container) | ✅ (T8c: `Toast.astro` now passes them to the region). `IconSprite`, `Prose`, `AiTerminal` are not §6 primitives |
 | B6.6 | Behaviors list, one file each in core | `src/core/behaviors/*.ts` | unit `core/behaviors/*` | ✅ |
 | B6.7 | Registry + `initBehaviors` on page-load, `destroyBehaviors` on before-swap | `behaviors/registry.ts`, `init.ts`, `ui/lib/bootBehaviors.ts` | unit `behaviors/init` tests | ✅ |
 | B6.8 | Each behavior: reduced motion, touch no-op, unit-tested cleanup | each behavior | unit per behavior (attach → cleanup) | ✅ |
