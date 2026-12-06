@@ -25,7 +25,7 @@ Open items, grouped by where they get fixed:
 | T8a (tokens) | ✅ done: C3.6 |
 | T8b (unit) | ✅ done: C5.4 |
 | T8c (Toast) | ✅ done: B6.5 |
-| **T8d** | B7.5.3 pause the render loop while the canvas is fully covered |
+| T8d (cover pause) | ✅ done: B7.5.3 |
 | Backlog (owner OK) | B3.3 / B10.2 project gallery: no media exists yet (owner TODOs) |
 | Phase 11 | B16.4 `docs/PORTING.md` |
 
@@ -138,7 +138,7 @@ Open items, grouped by where they get fixed:
 | B7.4.4 | Accessibility mirror of every prop | `ui/layout/SceneA11yMirror.astro` | e2e `scene-mirror.spec` | ✅ `100dvh` cap, `100vh` fallback (T5) |
 | B7.5.1 | Post: selective bloom, CA, grain, vignette (choice in ADR) | `scene/postfx.ts` (ADR-014) | unit `postfx.test.ts` | ✅ |
 | B7.5.2 | Tiers high/medium/low/off, detection signals, 2 s FPS probe | `scene/quality.ts`, `deviceSignals.ts` | unit `quality.test.ts`, `deviceSignals.test.ts`; e2e `scene-qa.spec` `?quality=` | ✅ |
-| B7.5.3 | Pause when hidden or covered | `scene/engine.ts` | e2e `scene-qa.spec` tab hide | ✅ |
+| B7.5.3 | Pause when hidden or covered | `scene/engine.ts` (`hidden`, `offscreen` reasons), `scene/coverWatch.ts`; `data-scene-cover` on the mobile menu panel and the AI terminal panel | unit `coverWatch.test` (geometry, fade, translucency, removal); e2e `scene-qa.spec` tab hide, and mobile menu open → 0 WebGL draws, closed → drawing again (4 projects) | ✅ (covered pause added in T8d; the T1 row had wrongly counted it done) |
 
 ## Brief §8: Motion
 

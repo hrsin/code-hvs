@@ -40,6 +40,7 @@ const routes = JSON.stringify(buildChatRoutes(projects));
     role="dialog"
     aria-labelledby="ai-term-title"
     data-ai-panel
+    data-scene-cover
     hidden
   >
     <header class="ai-term__head">
@@ -235,6 +236,8 @@ const routes = JSON.stringify(buildChatRoutes(projects));
       inline-size: 100%;
       block-size: 100dvh;
       border-radius: 0;
+      /* Opaque, so the scene behind can pause (data-scene-cover, Brief §7.5). */
+      background: var(--color-bg);
     }
     .ai-term[data-open] :global(.ai-term__launcher) {
       display: none;
