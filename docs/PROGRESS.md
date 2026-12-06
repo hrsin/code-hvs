@@ -5,8 +5,8 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** T8e (TODO)
-- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Current task:** T8e (IN PROGRESS @ 2026-12-06)
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** Phase 10 T8e: `transitions.spec.ts:33` (rapid navigation through 5 routes) fails on iphone-14 about 2–5 times in 15, also on `main` before T8d. The last Projects click after the Contact header button is lost: the URL stays `/contact`, and on retry the Projects link never becomes visible+stable (header hidden or moving?). Reproduce: `E2E_PROJECTS=iphone-14 npx playwright test transitions.spec.ts:33 --repeat-each=15`. Chromium hit the same case once under full load. Then the exit checklist. Gate: `E2E_PROJECTS=chromium,webkit,iphone-14,pixel-7 npm run verify:full` (Firefox: owner).
 - **Last verify result:** PASS (2026-12-06, phase-10 T6; unit 579; e2e chromium 216/216; seo specs on webkit/iphone/pixel 54/54; LHCI mobile + desktop assertions pass)
 - **Last commit:** 7638c63
@@ -41,7 +41,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
   - [x] T8b — Unit tests for `core/scene/deviceSignals.ts`, `core/motion/scrollDriver.ts`, `core/scene/props/monitorUi.ts` — DONE 38a77da
   - [x] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — DONE bfe1df2
   - [x] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — DONE 7638c63
-  - [ ] T8e — Rapid navigation loses the last click on iphone-14 (`transitions.spec.ts:33`, ~2–5/15, pre-existing; found by T8d's verify:full) — TODO
+  - [ ] T8e — Rapid navigation loses the last click on iphone-14 (`transitions.spec.ts:33`, ~2–5/15, pre-existing; found by T8d's verify:full) — IN PROGRESS @ 2026-12-06
 
 <details><summary>Phase 09 board (archived)</summary>
 

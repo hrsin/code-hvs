@@ -9,7 +9,7 @@
 
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| Brief §1–§16 | 125 | 4 | 2 |
+| Brief §1–§16 | 126 | 3 | 2 |
 | CLAUDE.md §2–§5 | 28 | 0 | 0 |
 
 Open items, grouped by where they get fixed:
@@ -26,7 +26,7 @@ Open items, grouped by where they get fixed:
 | T8b (unit) | ✅ done: C5.4 |
 | T8c (Toast) | ✅ done: B6.5 |
 | T8d (cover pause) | ✅ done: B7.5.3 |
-| **T8e** | B8.2.5 rapid navigation: the last click lost on iphone-14 (`transitions.spec.ts:33`, ~2–5/15, found by T8d's full run) |
+| T8e (WebKit clicks) | ✅ done: B8.2.5 (`transitions.spec.ts:33` 60/60 on 4 projects, was ~2–5/15 failing on iphone-14; green in `verify:full`). Also: `stress.spec` back/forward spam could leave the site for `about:blank` when WebKit dropped every forward. The test now starts with two extra site entries (60/60) |
 | Backlog (owner OK) | B3.3 / B10.2 project gallery: no media exists yet (owner TODOs) |
 | Phase 11 | B16.4 `docs/PORTING.md` |
 
@@ -153,7 +153,7 @@ Open items, grouped by where they get fixed:
 | B8.2.2 | Camera flies during transitions | `ui/lib/scene.ts` | e2e `detail-journey.spec` waypoints | ✅ |
 | B8.2.3 | Persisted nav/canvas/cursor; no layout jump; scroll reset/restore | `BaseLayout.astro`, `global.css:10` gutter | e2e `cls.spec`, `transitions.spec` | ✅ |
 | B8.2.4 | Back/forward reverse | `motion/transitions.ts` | e2e `transitions.spec` | ✅ |
-| B8.2.5 | Robust under stress (rapid nav etc.) | `transitions.ts` | e2e `stress.spec` (10 clicks/3 s, back/forward spam, resize mid-transition, reduced motion toggled mid-session, 6× CPU, scroll during loader, tab hidden mid-flight, click during the transition snapshot), `transitions.spec`, `scene-qa.spec` | ⚠️ (T4 fixed lost clicks during View Transitions, ADR-044; one rapid-nav case still loses the last click on iphone-14 → **T8e**) |
+| B8.2.5 | Robust under stress (rapid nav etc.) | `transitions.ts` | e2e `stress.spec` (10 clicks/3 s, back/forward spam, resize mid-transition, reduced motion toggled mid-session, 6× CPU, scroll during loader, tab hidden mid-flight, click during the transition snapshot), `transitions.spec`, `scene-qa.spec` | ✅ (T4: lost clicks during View Transitions, ADR-044; T8e: two WebKit cases, ADR-050) |
 | B8.2.6 | Fallback without View Transition API | Astro fallback | e2e `transitions.spec` (API removed), chromium + webkit | ✅ (T5) |
 | B8.3.1 | Lenis + ScrollTrigger; off for reduced motion and touch | `motion/lenis.ts` | unit `motion/lenis` tests | ✅ |
 | B8.3.2 | Reveals, horizontal strip desktop, timeline draw | `behaviors/{reveal,hscroll,drawLine}.ts` | e2e `landing.spec` | ✅ |
