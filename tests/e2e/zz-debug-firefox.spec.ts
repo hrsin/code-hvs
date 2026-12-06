@@ -82,7 +82,7 @@ test.describe('lab AI terminal axe, split by rule', () => {
   test.use({ labSession: true });
   test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
-  test('which axe pass crashes', async ({ page, context, baseURL }) => {
+  test('which axe rule crashes', async ({ page, context, baseURL }) => {
     test.setTimeout(120_000);
     page.on('crash', () => log('PAGE CRASH'));
     await addLabSession(context, baseURL!);
@@ -104,18 +104,28 @@ test.describe('lab AI terminal axe, split by rule', () => {
     await input.press('Enter');
     await page.getByRole('log').and(page.locator('[aria-busy="false"]')).waitFor();
     log('terminal answered');
-    const passes: [string, () => AxeBuilder][] = [
-      ['color-contrast only', () => new AxeBuilder({ page }).withRules(['color-contrast'])],
-      ['all but color-contrast', () => new AxeBuilder({ page }).disableRules(['color-contrast'])],
-      ['full (as in a11y.spec)', () => new AxeBuilder({ page })],
-    ];
-    for (const [name, make] of passes) {
-      log('axe start:', name);
+    // Round 1 (owner, Firefox): color-contrast alone passed; "all but color-contrast" crashed.
+    // Round 2: one rule per run, in axe's order, to name the rule that crashes the page.
+    await new AxeBuilder({ page }).withRules(['color-contrast']).analyze(); // injects axe
+    const rules = await page.evaluate(() =>
+      // reason: axe is a page global injected by AxeBuilder, untyped here
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ((window as any).axe.getRules() as { ruleId: string }[])
+        .map((r) => r.ruleId)
+        .filter((id) => id !== 'color-contrast'),
+    );
+    log('rules to try:', rules.length);
+    for (const rule of rules) {
+      log('axe rule start:', rule);
       try {
-        const { violations } = await make().analyze();
-        log('axe done:', name, 'violations', violations.length);
+        const { violations } = await new AxeBuilder({ page }).withRules([rule]).analyze();
+        log(
+          'axe rule done:',
+          rule,
+          violations.length ? `(${violations[0]!.nodes.length} nodes)` : '',
+        );
       } catch (e) {
-        log('axe threw:', name, (e as Error).message.split('\n')[0]);
+        log('axe rule threw:', rule, (e as Error).message.split('\n')[0]);
         break;
       }
     }
