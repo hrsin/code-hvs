@@ -100,7 +100,6 @@ export interface RunLoaderOpts {
   elapsedMs?: number;
 }
 
-
 export function runLoader({
   el,
   source,

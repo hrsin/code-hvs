@@ -5,7 +5,8 @@
  *   leaving or covered reuses the running motion (rapid double navigation never re-flashes).
  * - enter(): overlay wipes out while the new page staggers in; focus moves to the new <h1>.
  * - Every exit path ends in `reset()`: overlay hidden, content visible, no inline styles left.
- *   A watchdog resets if a leave is never followed by an enter (cancelled navigation).
+ *   A watchdog resets if a leave is never followed by an enter (cancelled navigation), or if an
+ *   enter's motion never finishes (stalled animation frames).
  */
 import { gsap } from 'gsap';
 import type { MotionHandle } from './handle';
@@ -90,6 +91,11 @@ export function createTransitionController({
     if (focus) focusHeading(el);
     const handles = [overlayWipe(overlay, 'out', { reverse }), pageEnter(el)];
     running = handles;
+    // The enter is bounded too: if its motion stalls (no animation frames, e.g. a throttled
+    // tab), the page must never stay covered.
+    watchdog = setTimeout(() => {
+      if (running === handles) reset();
+    }, watchdogMs);
     await Promise.all(handles.map((h) => h.finished));
     // Only the latest enter may settle the page (a newer leave may have started meanwhile).
     if (running === handles) reset();

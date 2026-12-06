@@ -1,0 +1,112 @@
+/*
+ * Button, part 2 (split from button.css, phase 10 T7): hover, focus, active, disabled, loading
+ * and result states. The --btn-* knobs stay in button.css. Imported after it; order matters.
+ */
+
+/* ---- States ---- */
+@media (hover: hover) {
+  .btn:hover:not([aria-disabled='true']) {
+    --_bg: var(--btn-bg-hover);
+    --_fg: var(--btn-fg-hover);
+    --_border: var(--btn-border-hover);
+    --_glow: var(--btn-glow);
+    transform: translateY(var(--btn-lift));
+  }
+}
+
+.btn.is-hover {
+  --_bg: var(--btn-bg-hover);
+  --_fg: var(--btn-fg-hover);
+  --_border: var(--btn-border-hover);
+  --_glow: var(--btn-glow);
+  transform: translateY(var(--btn-lift));
+}
+
+.btn[data-variant='link']:is(:hover, .is-hover) {
+  text-decoration-color: currentColor;
+}
+
+.btn:focus-visible,
+.btn.is-focus {
+  --_glow: var(--btn-glow);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.btn:active:not([aria-disabled='true']),
+.btn.is-active {
+  --_glow: var(--btn-glow-active);
+  scale: var(--btn-press);
+}
+
+.btn[aria-disabled='true'] {
+  --_glow: 0 0 0 0 transparent;
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn[aria-busy='true'] {
+  opacity: 1;
+  cursor: progress;
+}
+
+/* Loading: keep the label in the accessibility tree (opacity, not visibility) and its width. */
+.btn[aria-busy='true'] > .btn__label,
+.btn[aria-busy='true'] > .btn__icon {
+  opacity: 0;
+}
+
+.btn__loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.btn__loader > i {
+  width: 0.45em;
+  height: 0.9em;
+  background: currentColor;
+  animation: btn-loader var(--dur-cinematic) var(--ease-in-out) infinite alternate;
+}
+
+.btn__loader > i:nth-child(2) {
+  animation-delay: calc(var(--dur-cinematic) / 3);
+}
+
+.btn__loader > i:nth-child(3) {
+  animation-delay: calc(var(--dur-cinematic) / 3 * 2);
+}
+
+@keyframes btn-loader {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Form result: brief colour flash. */
+.btn[data-state='success'] {
+  --btn-bg: var(--color-success);
+  --btn-fg: var(--color-on-success);
+  --btn-border: var(--color-success);
+  animation: btn-flash var(--dur-slow) var(--ease-out);
+}
+
+.btn[data-state='error'] {
+  --btn-bg: var(--color-danger);
+  --btn-fg: var(--color-on-danger);
+  --btn-border: var(--color-danger);
+  animation: btn-flash var(--dur-slow) var(--ease-out);
+}
+
+@keyframes btn-flash {
+  from {
+    filter: brightness(1.6);
+  }
+}

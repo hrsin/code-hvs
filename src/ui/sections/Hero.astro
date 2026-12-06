@@ -15,6 +15,7 @@
  * - nextId: string   (id of the section the scroll cue jumps to)
  */
 import Button from '@ui/components/Button.astro';
+import HeroCue from './HeroCue.astro';
 import Heading from '@ui/components/Heading.astro';
 import Icon from '@ui/components/Icon.astro';
 import Link from '@ui/components/Link.astro';
@@ -93,12 +94,7 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
     </div>
   </div>
 
-  <a class="hero__cue" href={`#${nextId}`} data-behavior="scrollTo">
-    <span class="hero__cue-label">Scroll</span>
-    <span class="hero__cue-track" aria-hidden="true">
-      <span class="hero__cue-dot"></span>
-    </span>
-  </a>
+  <HeroCue href={`#${nextId}`} />
 </section>
 
 <style>
@@ -220,62 +216,5 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
   /* Icon-only: the visible ↗ marker would crowd the glyph; the SR hint stays. */
   .hero :global(.hero__social .link__ext) {
     display: none;
-  }
-
-  .hero__cue {
-    position: absolute;
-    inset-inline-start: 50%;
-    inset-block-end: var(--space-6);
-    translate: -50% 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    transition: color var(--dur-fast) var(--ease-out);
-  }
-  /* The cue sits where the hero gradient has faded out: its own small scrim keeps it at AA. */
-  .hero__cue-label {
-    padding: var(--space-1) var(--space-2);
-    background: var(--color-scrim);
-    border-radius: var(--radius-pill);
-  }
-  .hero__cue:hover,
-  .hero__cue:focus-visible {
-    color: var(--color-primary);
-  }
-  .hero__cue-track {
-    position: relative;
-    width: 1px;
-    height: var(--space-10);
-    background: var(--color-border);
-    overflow: hidden;
-  }
-  .hero__cue-dot {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 35%;
-    background: var(--color-primary);
-    animation: hero-cue calc(var(--dur-cinematic) * 2) var(--ease-in-out) infinite;
-  }
-  @keyframes hero-cue {
-    from {
-      translate: 0 -100%;
-    }
-    to {
-      translate: 0 300%;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero__cue-dot {
-      animation: none;
-    }
   }
 </style>

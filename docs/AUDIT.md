@@ -10,7 +10,7 @@
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
 | Brief §1–§16 | 125 | 4 | 2 |
-| CLAUDE.md §2–§5 | 24 | 4 | 0 |
+| CLAUDE.md §2–§5 | 26 | 2 | 0 |
 
 Open items, grouped by where they get fixed:
 
@@ -21,7 +21,7 @@ Open items, grouped by where they get fixed:
 | T4 (stress) | ✅ done: B8.2.5, C4.4 |
 | T5 (browsers) | ✅ done: B8.2.6, B7.4.4, C4.6; B15.10 ⚠️ until Firefox runs (owner or CI, phase 11) |
 | T6 (SEO) | ✅ done: B15.9 |
-| T7 (health) | C5.2 six files over ~250 lines; C5.6 unhandled-promise lint; `verify:full` |
+| T7 (health) | ✅ done: C5.2, C5.6; `verify:full`; Prettier in `verify` |
 | **T8a** | C3.6 hard-coded `#000` mask stops (`Section.astro`) and `z-index: 1` (`nav.css`) |
 | **T8b** | C5.4 unit tests for `deviceSignals.ts`, `scrollDriver.ts`, `monitorUi.ts` |
 | **T8c** | B6.5 `Toast` lacks `behaviors` / `behaviorOpts` pass-through |
@@ -286,15 +286,31 @@ Open items, grouped by where they get fixed:
 | ID | Rule | Evidence | Status |
 |---|---|---|---|
 | C5.1 | TS strict; no `any` without reason | `tsconfig.json`; grep finds none | ✅ |
-| C5.2 | Files < ~250 lines | `nav.css` 299, `workstation.ts` 299, `button.css` 298, `Hero.astro` 281, `runtime.ts` 279, `signage.ts` 252 | ⚠️ → T7 |
+| C5.2 | Files < ~250 lines | T7 split at natural seams: `nav.css` → + `nav-menu.css`; `button.css` → + `button-states.css`; `Hero.astro` → + `HeroCue.astro`; `runtime.ts` → + `waypointNav.ts`; `workstation.ts` → + `workstationShapes.ts`; tests `landing.spec` → + `landing-skills-contact.spec`, `batch2.test` → + `counter.test`. Tolerance for "~": ≤ 260 (left: `runtime.ts` 254, `signage.ts` 252) | ✅ (T7) |
 | C5.3 | Named exports, comments say why | review | ✅ |
 | C5.4 | Vitest for core logic | 564 unit tests | ⚠️ no direct tests for `scene/deviceSignals.ts`, `motion/scrollDriver.ts`, `scene/props/monitorUi.ts` (logic, not just geometry) → **T8b**. GPU builders in `scene/world/*` are covered by `scene-engine.spec` |
 | C5.5 | Playwright smoke for routes + key interactions | 32 e2e specs | ✅ |
-| C5.6 | Dispose everything; no unhandled promises | unit `engine.test.ts` dispose, `scene-engine.spec` leaks | ⚠️ no lint rule for floating promises → T7 |
+| C5.6 | Dispose everything; no unhandled promises | unit `engine.test.ts` dispose, `scene-engine.spec` leaks; ESLint `no-floating-promises` + `no-misused-promises` (type-aware, `src/**/*.ts`, `scripts/**/*.ts`), proven on a planted file; global listeners reviewed (once per document or guarded) | ✅ (T7) |
 
 ---
 
 ## T2–T6 checklists
+
+### T7: code health (2026-12-06)
+
+| Check | Result |
+|---|---|
+| Files over ~250 lines | 7 split at natural seams (C5.2); none over 260 left |
+| `any` without `// reason:` | none (`no-explicit-any` is an error) |
+| Floating / misused promises | new type-aware lint rules; 0 violations (the code marks fire-and-forget with `void`); rule proven on a planted file |
+| Stray `console.log` | none in `src` (new `no-console` rule; `warn`/`error` allowed); the 2 deliberate `console.info` are annotated; scripts are CLIs |
+| Dead code | export scan: removed `motionMs`, `resetEasesForTests`, `getScene` (referenced nowhere); exported option/event types kept as API docs |
+| Missing disposes | GPU: `scene-engine.spec` 10× mount/dispose, 0 leaked; listeners: global ones are once-per-document or guarded; lab demo fixed to look up elements per page |
+| Core architecture guard | proven on a planted file: `astro` and `@ui/*` imports in `src/core` fail lint |
+| Formatting | Prettier drift fixed (10 files left of the ~87) and `prettier --check` added to `verify` |
+| `verify:full` | `verify` + all e2e projects + LHCI; `E2E_PROJECTS` narrows the browsers where one cannot launch |
+| Full-run failures (only with every project sharing the machine; all pass alone) | Contact contrast at 390px: the spec's parked mouse raised a billboard's hover label over "Based in…" (screenshot); it now submits from the keyboard (48/48 under load). iPhone menu nav: an in-flight navigation's menu close landed just after the menu opened; `clickNav` reopens it, as a user would. CLS overlay and resize-buffer polls: 15 s headroom. One hardening from it: an iPhone run left the overlay mid wipe-out for 15 s+. The watchdog only bounded `leave()`, and `enter()` awaited its motion unbounded, so it now bounds `enter()` too (`transitions.ts`, 2 unit tests). The page can no longer stay covered even if animation frames stall. The Chromium Contact→Projects rapid click passed 18/18 on repeat (ADR-044 path, load-only) |
+| README | scripts, browsers, generated assets, docs index updated |
 
 ### T6: SEO & metadata (2026-12-06)
 

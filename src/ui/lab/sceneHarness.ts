@@ -18,6 +18,7 @@ export function initSceneHarness(root: HTMLElement): void {
 
   const write = (line: string) => {
     log.textContent = `${line}\n${log.textContent ?? ''}`.slice(0, 4000);
+    // eslint-disable-next-line no-console -- reason: the lab harness mirrors its log for devtools.
     console.info('[scene-harness]', line);
   };
   const load = async () => (api ??= await import('@core/scene/api'));

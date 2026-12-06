@@ -60,9 +60,11 @@ const headingId = title
   class:list={['section', className]}
   aria-labelledby={headingId}
   data-scrim={scrim === undefined ? undefined : ''}
-  style={[scrim === undefined ? '' : `--section-scrim: ${scrim}%`, style ?? '']
-    .filter(Boolean)
-    .join('; ') || undefined}
+  style={
+    [scrim === undefined ? '' : `--section-scrim: ${scrim}%`, style ?? '']
+      .filter(Boolean)
+      .join('; ') || undefined
+  }
   {...behaviorAttrs(behaviors, behaviorOpts, ['reveal'])}
   {...rest}
 >

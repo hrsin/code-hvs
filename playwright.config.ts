@@ -4,6 +4,7 @@ import { TEST_LAB_ENV } from './tests/e2e/lab';
 // Runs against the production build (Vercel output served by scripts/serve-build.ts) so e2e
 // sees what ships, on-demand routes included.
 const PORT = 4322;
+const ONLY = process.env.E2E_PROJECTS?.split(',').map((s) => s.trim());
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -18,13 +19,15 @@ export default defineConfig({
   // Brief §15 browsers: desktop Chromium (Chrome/Edge), Firefox, WebKit (Safari), plus phone
   // emulation for iOS Safari and Chrome Android (phase 10 T5, ADR-045). Chromium-only specs
   // (CDP throttling, SwiftShader scene timing) skip themselves elsewhere with a reason.
+  // `E2E_PROJECTS=chromium,webkit` narrows the set (e.g. a machine that cannot launch one of
+  // them); CI runs them all.
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
     { name: 'iphone-14', use: { ...devices['iPhone 14'] } },
     { name: 'pixel-7', use: { ...devices['Pixel 7'] } },
-  ],
+  ].filter((p) => !ONLY || ONLY.includes(p.name)),
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT}`,
     url: `http://localhost:${PORT}`,

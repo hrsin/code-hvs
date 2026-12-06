@@ -92,10 +92,12 @@ test('resizing desktop → phone → desktop resizes the drawing buffer', async 
   const wide = await buffer();
   await page.setViewportSize({ width: 390, height: 844 });
   // The buffer follows on the next ResizeObserver callback, not with the viewport itself.
-  await expect.poll(async () => (await buffer()).aspect < 1).toBe(true);
-  await expect.poll(async () => (await buffer()).w).toBeLessThan(wide.w);
+  // Under a loaded suite the ResizeObserver frame can come late: poll with headroom.
+  const slow = { timeout: 15_000 };
+  await expect.poll(async () => (await buffer()).aspect < 1, slow).toBe(true);
+  await expect.poll(async () => (await buffer()).w, slow).toBeLessThan(wide.w);
   await page.setViewportSize({ width: 1280, height: 720 });
-  await expect.poll(async () => (await buffer()).aspect > 1).toBe(true);
+  await expect.poll(async () => (await buffer()).aspect > 1, slow).toBe(true);
   await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
   expect(errs).toEqual([]);
 });

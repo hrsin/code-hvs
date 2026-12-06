@@ -180,7 +180,11 @@ test.describe('contrast over the scene', () => {
       test.slow();
       await page.setViewportSize(viewport);
       await page.goto('/contact');
-      await page.getByRole('button', { name: 'Send message' }).click(); // errors + status
+      // Submit from the keyboard: a mouse parked over the scene would raise a billboard's hover
+      // label over the text as the page scrolls under it (pointer UI, not a contrast defect).
+      const send = page.getByRole('button', { name: 'Send message' });
+      await send.focus();
+      await send.press('Enter'); // errors + status
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       const failures: string[] = [];
       let measured = 0;
