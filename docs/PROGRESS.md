@@ -5,9 +5,9 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** Phase exit (TODO)
+- **Current task:** T8f (TODO; needs Firefox: owner machine or CI)
 - **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 10 exit checklist. Mark T8 itself done. Fill in the Phase Exit Report: every criterion ✅/❌ with evidence. Firefox (B15.10) is the open ⚠️: owner runs `npx playwright install firefox` and `npx playwright test --project=firefox`, or CI in phase 11. Tag `phase-10-complete` only if every item is ✅; otherwise list what's left. Next prompt: `prompts/11-deploy-and-porting-docs.md`.
+- **Next step (precise):** Phase 10 T8f: fix the 4 Firefox failures listed in the Phase 10 exit report (hero and Details → contrast at 1440px, landing → /experience#bms navigation, axe crash on the lab AI terminal). This sandbox cannot launch Firefox, so the owner runs `npx playwright test --project=firefox` (or `-g` for one test) and pastes the output, or CI in phase 11 runs it. Then re-run the exit checklist and tag `phase-10-complete`.
 - **Last verify result:** PASS (2026-12-06, phase-10 T6; unit 579; e2e chromium 216/216; seo specs on webkit/iphone/pixel 54/54; LHCI mobile + desktop assertions pass)
 - **Last commit:** a9cfc54
 
@@ -42,6 +42,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
   - [x] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — DONE bfe1df2
   - [x] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — DONE 7638c63
   - [x] T8e — Rapid navigation loses the last click on iphone-14 (`transitions.spec.ts:33`, ~2–5/15, pre-existing; found by T8d's verify:full) — DONE a9cfc54
+  - [ ] T8f — Firefox: 4 failures from the owner's run (2 contrast misses at 1440px, landing → `/experience#bms` never arrives, axe page crash in lab AI terminal); see the Phase 10 exit report — TODO
 
 <details><summary>Phase 09 board (archived)</summary>
 
@@ -333,6 +334,24 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
 
+### Phase 10 exit report (2026-12-06): NOT COMPLETE. Firefox fixes (T8f) left
+| Criterion | | Evidence |
+|---|---|---|
+| T1–T7 DONE | ✅ | d28fec0 (audit), T2 axe, T3 LHCI, T4 stress, 1b58c03 (browsers), eab0b7b (SEO), c68f9da (health). |
+| T8 fix list | ❌ | T8a 3a741f7, T8b 38a77da, T8c bfe1df2, T8d 7638c63 and T8e a9cfc54 are done. **T8f is open**: the owner's first Firefox run found 4 failures (below). |
+| `npm run verify:full` passes | ❌ | Chromium, WebKit, iPhone 14 and Pixel 7: green. 608 unit tests; 735 e2e passed, 128 skipped, 5 load flakes passed on retry; LHCI assertions met (a9cfc54). **Firefox** (owner's run): 211 passed, 4 failed, 2 skipped. |
+| AUDIT.md complete: every requirement traced and verified | ✅ | 131 brief + 28 rule rows, each with where/how verified. Brief 126 ✅ / 3 ⚠️ / 2 ❌, CLAUDE.md 28/0/0. Open: B3.3/B10.2 gallery (backlog, owner OK), B15.10 Firefox (→ T8f), B14.2/B16.4 `PORTING.md` (phase 11 by plan). |
+| Lighthouse and axe targets met and enforced in config | ✅ | `lighthouserc.cjs` + `lighthouserc.desktop.cjs` assert Brief §15 on 4 URLs, mobile and desktop, 3 runs each; all assertions pass. `a11y.spec` fails on serious/critical axe violations on every public route and state. Firefox's contrast sweep is a separate gap (T8f). |
+| Stress tests pass on all browsers | ❌ | `stress.spec` + `transitions.spec`: all green on 4 projects, rapid nav 60/60 (T8e), and all green in the owner's Firefox run. But Firefox fails `experience.spec` (landing → `/experience#bms`). See T8f. |
+| Tag `phase-10-complete` | ❌ | Not tagged; waits for T8f. |
+
+**T8f: Firefox failures (owner's run, 2026-12-06):**
+1. `landing-contrast.spec` 1440px, scene auto: "Formula Bharat 2026" (hero) is 4.1:1, needs 4.5. A real AA miss in Firefox.
+2. `landing-contrast.spec` 1440px, scene off: "Details →" (experience section) is 4.31–4.37:1, needs 4.5. A real AA miss in Firefox.
+3. `experience.spec.ts:54`: from the landing page, the link to `/experience#bms` never arrives. The log shows "navigated to /" 7 times, which may be a reload loop. Likely a real bug.
+4. `a11y.spec.ts:116` (lab, AI terminal open): "Page crashed" inside axe's `analyze()` on Firefox. Possibly a browser or tooling crash. Needs a re-run before deciding.
+The sandbox cannot launch Firefox (ADR-045), so T8f needs either the owner's machine (`npx playwright test --project=firefox`) or CI in phase 11.
+
 ### Phase 09 exit report (2026-12-05): PHASE 09 COMPLETE
 | Criterion | | Evidence |
 |---|---|---|
@@ -591,3 +610,4 @@ Notes:
 2026-12-06 | phase-10 | T8c | DONE | Toast passes behaviors/behaviorOpts to its region; primitives.test guards every §6 primitive (first Astro-container render tests); AUDIT B6.5 ✅ (Brief 126/3/2); verify 599 tests | bfe1df2
 2026-12-06 | phase-10 | T8d | DONE | coverWatch pauses the engine while an opaque [data-scene-cover] hides the canvas (menu, AI sheet now opaque; ADR-049); measured against the canvas box (Chromium gutter); unit + draw-count e2e on 4 projects; verify:full otherwise green: transitions.spec:33 fails on iphone-14 (also 2/15 without T8d) → new T8e | 7638c63
 2026-12-06 | phase-10 | T8e | DONE | 3 WebKit lost-click cases around view transitions found with page logs + trace timings (split press, document listeners skipped after swap, release after end); viewTransitionInput tracks presses, listens on window (ADR-050); rapid-nav 60/60 on 4 projects; stress back/forward test pads history; verify:full green (5 load flakes passed on retry) | a9cfc54
+2026-12-06 | phase-10 | exit | NOT COMPLETE | exit checklist run: verify:full green on 4 projects + LHCI; owner's Firefox run 211 passed / 4 failed / 2 skipped → T8f; no tag | —
