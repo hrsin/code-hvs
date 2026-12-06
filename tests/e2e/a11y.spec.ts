@@ -126,12 +126,18 @@ test.describe('lab states (owner session)', () => {
         sameSite: 'Lax',
       },
     ]);
+    // Two scoped audits, not one whole-page audit after the answer: on Firefox, axe walking the
+    // whole page after an answer crashes the page (ADR-052). The page outside the panel is the
+    // same before and after an answer, so the closed audit covers it, and the answered panel is
+    // audited on its own.
     await page.goto('/lab');
+    await audit(page, 'lab, terminal closed');
     await page.getByRole('button', { name: /Ask my portfolio/ }).click();
     const input = page.getByLabel('Your question');
     await input.fill('Tell me about the ECU');
     await input.press('Enter');
     await expect(page.getByRole('log')).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 });
-    await audit(page, 'ai terminal');
+    await expect(page.locator('[data-ai-msg="assistant"] a').first()).toBeVisible();
+    await audit(page, 'ai terminal answered', '#ai-term-panel');
   });
 });

@@ -641,3 +641,20 @@ Values the brief does not pin, chosen here:
   - A denser hero scrim (above 72%). This dims the scene across the whole left half to fix one small label.
   - A box behind the stats. The design rule is "a gradient from the text side, never a box".
   - Lowering the test threshold, or skipping Firefox. Either would hide a real miss.
+
+### ADR-052: The answered AI terminal is audited in two scoped axe passes (Firefox page crash) (2026-12-06, phase-10)
+- **Context:** In the owner's Firefox runs, `a11y.spec`'s AI terminal test crashed the page inside `AxeBuilder.analyze`. Four diagnostic rounds (temporary `zz-debug-firefox.spec.ts`, owner-run) narrowed it down:
+  - Splitting by rule: colour contrast alone passes. The other rules crash, starting at the first one that runs (`aria-allowed-attr`), on a fresh page. So it is not one rule, and not build-up over several runs.
+  - Splitting by state: these all pass:
+    - `/lab` with the terminal closed, with the full rule set or `aria-allowed-attr` alone.
+    - The terminal open but not yet answered.
+    - The answered terminal's panel on its own.
+  - What crashes: the whole page, or the page minus the panel, **after an answer**.
+  - In Chromium, the DOM outside the panel is identical before and after an answer, apart from a leftover click ripple.
+  - The terminal's own Firefox specs (open, ask, stop, links) pass, so nothing shows visitors are affected.
+- **Decision:** the test audits `/lab` with the terminal closed (whole page), then the answered terminal scoped to `#ai-term-panel`. It also asserts that the answer's links rendered, so the scoped pass sees them. Coverage is the same: the outside of the panel is unchanged by an answer, and both passes ran clean in Firefox in round 3.
+- **Not found:** the exact trigger inside Firefox. The owner chose this workaround over a fifth round that would undo one effect of the answer per case (scroll position, scroll container, links, messages, focus, input value). That round is in git history (6ae453e) if the crash ever shows up outside axe.
+- **Alternatives:**
+  - Skip the test on Firefox. That would lose Firefox coverage of this state.
+  - Keep the one whole-page audit and accept a red Firefox run.
+  - Keep bisecting. Declined by the owner.
