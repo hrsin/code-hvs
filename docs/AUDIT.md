@@ -10,7 +10,7 @@
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
 | Brief §1–§16 | 125 | 4 | 2 |
-| CLAUDE.md §2–§5 | 27 | 1 | 0 |
+| CLAUDE.md §2–§5 | 28 | 0 | 0 |
 
 Open items, grouped by where they get fixed:
 
@@ -23,7 +23,7 @@ Open items, grouped by where they get fixed:
 | T6 (SEO) | ✅ done: B15.9 |
 | T7 (health) | ✅ done: C5.2, C5.6; `verify:full`; Prettier in `verify` |
 | T8a (tokens) | ✅ done: C3.6 |
-| **T8b** | C5.4 unit tests for `deviceSignals.ts`, `scrollDriver.ts`, `monitorUi.ts` |
+| T8b (unit) | ✅ done: C5.4 |
 | **T8c** | B6.5 `Toast` lacks `behaviors` / `behaviorOpts` pass-through |
 | **T8d** | B7.5.3 pause the render loop while the canvas is fully covered |
 | Backlog (owner OK) | B3.3 / B10.2 project gallery: no media exists yet (owner TODOs) |
@@ -79,7 +79,7 @@ Open items, grouped by where they get fixed:
 | B4.3 | Original gothic spires, brass/iron railings, no insignia | `world/spires.ts`, `world/deck.ts` | manual (phase 06 T3/T5) | ✅ |
 | B4.4 | Original neon signage, holo billboards, flying vehicles | `world/signage.ts`, `world/billboards.ts`, `props/flyers.ts` | unit `scene/signage.test.ts` (brand grep) | ✅ |
 | B4.5 | Billboards show the owner's projects, no brands | `world/billboards.ts` fed by `sceneData.ts` | unit `scene/sceneData.test.ts`, `signage.test.ts` | ✅ |
-| B4.6 | White workstation, live monitors | `props/workstation.ts`, `props/monitorUi.ts` | e2e `scene-engine.spec` | ✅ (monitorUi unit → T8b) |
+| B4.6 | White workstation, live monitors | `props/workstation.ts`, `props/monitorUi.ts` | e2e `scene-engine.spec`; unit `monitorUi.test` | ✅ |
 | B4.7 | Nine interactive props with hover + click routes per table | `props/registry.ts` + one file each | unit `scene/registry.test.ts`, `props.test.ts`; e2e `scene-mirror.spec` | ✅ |
 | B4.8 | Theme system; `desertDune` stub; one call swaps | `scene/themes/*` | unit `scene/themes.test.ts` | ✅ |
 
@@ -120,7 +120,7 @@ Open items, grouped by where they get fixed:
 | B7.1.3 | Public API + events (`progress, ready, objectHover, objectClick, error`) | `scene/api.ts`, `types.ts` | unit `scene/api.test.ts` | ✅ |
 | B7.1.4 | Fixed full-viewport canvas, persisted | `ui/layout/SceneCanvas.astro` | e2e `scene-canvas.spec` canvas identity | ✅ |
 | B7.2.1 | Mouse look yaw ±12° / pitch ±6°, damped, ±0.3 parallax | `scene/cameraRig.ts`, `cameraMath.ts` | unit `cameraRig.test.ts`, `cameraMath.test.ts` | ✅ |
-| B7.2.2 | Landing scroll dolly through 5 waypoints (ScrollTrigger) | `motion/scrollScene.ts`, `scrollDriver.ts` | unit `motion/scrollScene` tests; e2e `landing-scroll.spec` | ✅ (driver unit → T8b) |
+| B7.2.2 | Landing scroll dolly through 5 waypoints (ScrollTrigger) | `motion/scrollScene.ts`, `scrollDriver.ts` | unit `scrollScene`, `scrollDriver` tests; e2e `landing-scroll.spec` | ✅ |
 | B7.2.3 | Page waypoints, fly over `--dur-cinematic` | `scene/routes.ts`, `waypoints.ts` | unit `waypoints.test.ts`; e2e `detail-journey.spec` | ✅ |
 | B7.2.4 | Touch drift, drag look, gyro after gesture (flag) | `scene/cameraInput.ts` | unit `cameraRig.test.ts` | ✅ |
 | B7.2.5 | Reduced motion: static camera, cross-fade | `cameraRig.ts` | e2e `scene-qa.spec` reduced motion | ✅ |
@@ -137,7 +137,7 @@ Open items, grouped by where they get fixed:
 | B7.4.3 | Click/Enter → `objectClick` → router | `ui/lib/scene.ts` | e2e `scene-canvas.spec` click-to-navigate | ✅ |
 | B7.4.4 | Accessibility mirror of every prop | `ui/layout/SceneA11yMirror.astro` | e2e `scene-mirror.spec` | ✅ `100dvh` cap, `100vh` fallback (T5) |
 | B7.5.1 | Post: selective bloom, CA, grain, vignette (choice in ADR) | `scene/postfx.ts` (ADR-014) | unit `postfx.test.ts` | ✅ |
-| B7.5.2 | Tiers high/medium/low/off, detection signals, 2 s FPS probe | `scene/quality.ts`, `deviceSignals.ts` | unit `quality.test.ts`; e2e `scene-qa.spec` `?quality=` | ✅ (deviceSignals unit → T8b) |
+| B7.5.2 | Tiers high/medium/low/off, detection signals, 2 s FPS probe | `scene/quality.ts`, `deviceSignals.ts` | unit `quality.test.ts`, `deviceSignals.test.ts`; e2e `scene-qa.spec` `?quality=` | ✅ |
 | B7.5.3 | Pause when hidden or covered | `scene/engine.ts` | e2e `scene-qa.spec` tab hide | ✅ |
 
 ## Brief §8: Motion
@@ -288,7 +288,7 @@ Open items, grouped by where they get fixed:
 | C5.1 | TS strict; no `any` without reason | `tsconfig.json`; grep finds none | ✅ |
 | C5.2 | Files < ~250 lines | T7 split at natural seams: `nav.css` → + `nav-menu.css`; `button.css` → + `button-states.css`; `Hero.astro` → + `HeroCue.astro`; `runtime.ts` → + `waypointNav.ts`; `workstation.ts` → + `workstationShapes.ts`; tests `landing.spec` → + `landing-skills-contact.spec`, `batch2.test` → + `counter.test`. Tolerance for "~": ≤ 260 (left: `runtime.ts` 254, `signage.ts` 252) | ✅ (T7) |
 | C5.3 | Named exports, comments say why | review | ✅ |
-| C5.4 | Vitest for core logic | 564 unit tests | ⚠️ no direct tests for `scene/deviceSignals.ts`, `motion/scrollDriver.ts`, `scene/props/monitorUi.ts` (logic, not just geometry) → **T8b**. GPU builders in `scene/world/*` are covered by `scene-engine.spec` |
+| C5.4 | Vitest for core logic | 596 unit tests; T8b added `deviceSignals.test` (WebGL probe with and without the debug extension, context released, navigator signals and their absence, `?quality=` with blocked storage), `scrollDriver.test` (page-spanning trigger, refresh listener, cleanup kills both), `monitorUi.test` (CAN log format, determinism, scrolling; bar mapping, clamp, warn colour) | ✅ (T8b). GPU builders in `scene/world/*` are covered by `scene-engine.spec` |
 | C5.5 | Playwright smoke for routes + key interactions | 32 e2e specs | ✅ |
 | C5.6 | Dispose everything; no unhandled promises | unit `engine.test.ts` dispose, `scene-engine.spec` leaks; ESLint `no-floating-promises` + `no-misused-promises` (type-aware, `src/**/*.ts`, `scripts/**/*.ts`), proven on a planted file; global listeners reviewed (once per document or guarded) | ✅ (T7) |
 
