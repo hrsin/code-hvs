@@ -233,7 +233,7 @@ Open items, grouped by where they get fixed:
 | B15.7 | No flashing > 3/s | `behaviors/glitch.ts:15` | unit `behaviors/glitch` | ✅ |
 | B15.8 | Per-page title/description, OG/Twitter images, JSON-LD, sitemap, canonical | `ui/layout/SEO.astro`, `core/seo/*`, `pages/og/[...key].png.ts` | e2e `seo.spec`; unit `core/seo/*` | ✅ |
 | B15.9 | Favicons + web manifest, theme-color | `core/seo/brandIcon.ts`, `pages/{favicon.svg,favicon.ico,apple-touch-icon.png,manifest.webmanifest}.ts`, `pages/icons/[name].png.ts` | unit `core/seo/brandIcon`; e2e `seo-assets.spec` | ✅ HVS monogram from tokens, theme-color `#07080B` (T6, ADR-046) |
-| B15.10 | Browsers: Chrome, Edge, Firefox, Safari macOS/iOS, Chrome Android | `playwright.config.ts` (5 projects) | chromium, webkit, iphone-14, pixel-7 green (`verify:full`); Firefox (owner's run, 2026-12-06): 211 passed, 4 failed, 2 skipped | ✅ T8f: both contrast misses fixed (ADR-051); the glide click passes in the owner's re-run (214/1); the axe page crash is avoided with two scoped audits (ADR-052), each clean in Firefox. Final Firefox confirmation is in the phase 10 exit run |
+| B15.10 | Browsers: Chrome, Edge, Firefox, Safari macOS/iOS, Chrome Android | `playwright.config.ts` (5 projects) | chromium, webkit, iphone-14, pixel-7 green (`verify:full`); Firefox (owner's run, 2026-12-06): 211 passed, 4 failed, 2 skipped | ✅ T8f: both contrast misses fixed (ADR-051); the glide click passes in the owner's re-run (214/1); the axe page crash is avoided with two scoped audits (ADR-052), each clean in Firefox. A clean full Firefox run is deferred to phase 11 CI (owner OK, 2026-12-06) |
 
 ## Brief §16: Portability
 
