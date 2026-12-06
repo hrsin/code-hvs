@@ -5,7 +5,7 @@
  * it. Delete this file once T8f closes.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { test, type Page } from './fixtures';
+import { loaderGone, test, type Page } from './fixtures';
 import { addLabSession, dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
 
 test.skip(!process.env.DEBUG_T8F, 'T8f diagnostics: set DEBUG_T8F=1 to run');
@@ -78,13 +78,18 @@ test('landing → /experience#bms click path', async ({ page }) => {
   }
 });
 
-test.describe('lab AI terminal axe, split by rule', () => {
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+test.describe('lab AI terminal axe crash', () => {
   test.use({ labSession: true });
   test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
-  test('which axe rule crashes', async ({ page, context, baseURL }) => {
-    test.setTimeout(120_000);
-    page.on('crash', () => log('PAGE CRASH'));
+  // Round 1: color-contrast alone passed; "all but color-contrast" crashed.
+  // Round 2: one rule per run crashed on the third run (aria-allowed-attr), about as many axe
+  // runs in as round 1. Round 3 tells "that rule" from "build-up over time", and the terminal
+  // from the rest of /lab. Each case gets a fresh page, so a crash ends only that case.
+  test('which case crashes', async ({ context, baseURL }) => {
+    test.setTimeout(240_000);
     await addLabSession(context, baseURL!);
     await context.addCookies([
       {
@@ -97,37 +102,56 @@ test.describe('lab AI terminal axe, split by rule', () => {
         sameSite: 'Lax',
       },
     ]);
-    await page.goto('/lab');
-    await page.getByRole('button', { name: /Ask my portfolio/ }).click();
-    const input = page.getByLabel('Your question');
-    await input.fill('Tell me about the ECU');
-    await input.press('Enter');
-    await page.getByRole('log').and(page.locator('[aria-busy="false"]')).waitFor();
-    log('terminal answered');
-    // Round 1 (owner, Firefox): color-contrast alone passed; "all but color-contrast" crashed.
-    // Round 2: one rule per run, in axe's order, to name the rule that crashes the page.
-    await new AxeBuilder({ page }).withRules(['color-contrast']).analyze(); // injects axe
-    const rules = await page.evaluate(() =>
-      // reason: axe is a page global injected by AxeBuilder, untyped here
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ((window as any).axe.getRules() as { ruleId: string }[])
-        .map((r) => r.ruleId)
-        .filter((id) => id !== 'color-contrast'),
-    );
-    log('rules to try:', rules.length);
-    for (const rule of rules) {
-      log('axe rule start:', rule);
+    await context.addInitScript(() => {
+      sessionStorage.setItem('hvs:booted', '1');
+      localStorage.setItem('hvs:quality', 'off');
+    });
+
+    type Terminal = 'closed' | 'open' | 'answered';
+    const run = async (name: string, terminal: Terminal, make: (p: Page) => AxeBuilder) => {
+      const page = await context.newPage();
+      const t0 = Date.now();
+      let crashed = false;
+      page.on('crash', () => {
+        crashed = true;
+        log(`  ${name}: PAGE CRASH at ${Date.now() - t0}ms`);
+      });
       try {
-        const { violations } = await new AxeBuilder({ page }).withRules([rule]).analyze();
-        log(
-          'axe rule done:',
-          rule,
-          violations.length ? `(${violations[0]!.nodes.length} nodes)` : '',
-        );
+        await page.goto('/lab');
+        await loaderGone(page);
+        if (terminal !== 'closed') {
+          await page.getByRole('button', { name: /Ask my portfolio/ }).click();
+          if (terminal === 'answered') {
+            const input = page.getByLabel('Your question');
+            await input.fill('Tell me about the ECU');
+            await input.press('Enter');
+            await page.getByRole('log').and(page.locator('[aria-busy="false"]')).waitFor();
+          }
+        }
+        log(`case start: ${name} (terminal ${terminal}) at ${Date.now() - t0}ms`);
+        const { violations } = await make(page).analyze();
+        log(`case done: ${name} at ${Date.now() - t0}ms, violations ${violations.length}`);
       } catch (e) {
-        log('axe rule threw:', rule, (e as Error).message.split('\n')[0]);
-        break;
+        log(
+          `case threw: ${name}${crashed ? ' (crash)' : ''}:`,
+          (e as Error).message.split('\n')[0],
+        );
+      } finally {
+        await page.close().catch(() => {});
       }
-    }
+    };
+
+    const rule = (p: Page) => new AxeBuilder({ page: p }).withRules(['aria-allowed-attr']);
+    const full = (p: Page) => new AxeBuilder({ page: p }).withTags(TAGS);
+    await run('A aria-allowed-attr alone, first run', 'answered', rule);
+    await run('B aria-allowed-attr alone', 'closed', rule);
+    await run('C full a11y.spec set', 'closed', full);
+    await run('D full a11y.spec set', 'open', full);
+    await run('E full set, terminal panel only', 'answered', (p) =>
+      full(p).include('#ai-term-panel'),
+    );
+    await run('F full set, all but the panel', 'answered', (p) =>
+      full(p).exclude('#ai-term-panel'),
+    );
   });
 });
