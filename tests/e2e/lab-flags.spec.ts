@@ -4,7 +4,10 @@
  * (static) pages keep the build flags.
  */
 import { test, expect } from '@playwright/test';
-import { addLabSession, sessionToken } from './lab';
+import { addLabSession, sessionToken, dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
+
+// The lab session cookie is Secure; see tests/e2e/lab.ts.
+test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
 const flagsOf = async (page: import('@playwright/test').Page) =>
   ((await page.locator('html').getAttribute('data-flags')) ?? '').split(' ').filter(Boolean);

@@ -5,6 +5,7 @@
  * scene-engine.spec.ts.
  */
 import { expect, test, type Page } from './fixtures';
+import { clickNav } from './helpers/input';
 
 test.use({ sceneQuality: 'auto' });
 test.beforeEach(() => test.slow());
@@ -46,9 +47,8 @@ test('rapid route changes during a flight land on the last route', async ({ page
   const errs = errors(page);
   await page.goto('/');
   await ready(page);
-  const nav = page.getByRole('navigation', { name: 'Primary' });
   for (const label of ['Projects', 'Experience', 'Skills', 'Projects', 'Experience']) {
-    await nav.getByRole('link', { name: label }).click();
+    await clickNav(page, label);
     await page.waitForTimeout(120); // well inside the ~1.2 s flight
   }
   await page.waitForURL('**/experience');
@@ -91,9 +91,9 @@ test('resizing desktop → phone → desktop resizes the drawing buffer', async 
     });
   const wide = await buffer();
   await page.setViewportSize({ width: 390, height: 844 });
+  // The buffer follows on the next ResizeObserver callback, not with the viewport itself.
   await expect.poll(async () => (await buffer()).aspect < 1).toBe(true);
-  const tall = await buffer();
-  expect(tall.w).toBeLessThan(wide.w);
+  await expect.poll(async () => (await buffer()).w).toBeLessThan(wide.w);
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect.poll(async () => (await buffer()).aspect > 1).toBe(true);
   await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
@@ -106,10 +106,7 @@ test.describe('reduced motion', () => {
     const errs = errors(page);
     await page.goto('/');
     await ready(page);
-    await page
-      .getByRole('navigation', { name: 'Primary' })
-      .getByRole('link', { name: 'Skills' })
-      .click();
+    await clickNav(page, 'Skills');
     await page.waitForURL('**/skills');
     await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
     expect(errs).toEqual([]);

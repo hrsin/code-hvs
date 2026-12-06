@@ -9,7 +9,7 @@
 
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| Brief §1–§16 | 121 | 6 | 4 |
+| Brief §1–§16 | 124 | 4 | 3 |
 | CLAUDE.md §2–§5 | 24 | 4 | 0 |
 
 Open items, grouped by where they get fixed:
@@ -19,7 +19,7 @@ Open items, grouped by where they get fixed:
 | T2 (axe) | ✅ done: B15.6, C4.7 |
 | T3 (LHCI) | ✅ done: B1.1, B15.1, B15.3 |
 | T4 (stress) | ✅ done: B8.2.5, C4.4 |
-| T5 (browsers) | B15.10 browser matrix; B8.2.6 VT fallback in Firefox/WebKit; C4.6 touch equivalents; B7.4.4 mirror `100vh` |
+| T5 (browsers) | ✅ done: B8.2.6, B7.4.4, C4.6; B15.10 ⚠️ until Firefox runs (owner or CI, phase 11) |
 | T6 (SEO) | B15.9 web manifest, theme-color, apple-touch icon |
 | T7 (health) | C5.2 six files over ~250 lines; C5.6 unhandled-promise lint; `verify:full` |
 | **T8a** | C3.6 hard-coded `#000` mask stops (`Section.astro`) and `z-index: 1` (`nav.css`) |
@@ -135,7 +135,7 @@ Open items, grouped by where they get fixed:
 | B7.4.1 | Raycast interactive list only, ≤1/frame | `scene/interaction.ts` | unit `interaction.test.ts` | ✅ |
 | B7.4.2 | Rim glow + HUD tooltip + target cursor | `scene/hoverGlow.ts`, `core/ui/placeTooltip.ts` | unit `hoverGlow.test.ts`; e2e `scene-engine.spec` | ✅ |
 | B7.4.3 | Click/Enter → `objectClick` → router | `ui/lib/scene.ts` | e2e `scene-canvas.spec` click-to-navigate | ✅ |
-| B7.4.4 | Accessibility mirror of every prop | `ui/layout/SceneA11yMirror.astro` | e2e `scene-mirror.spec` | ⚠️ uses `100vh` (`SceneA11yMirror.astro:84`), wrong on iOS → T5 |
+| B7.4.4 | Accessibility mirror of every prop | `ui/layout/SceneA11yMirror.astro` | e2e `scene-mirror.spec` | ✅ `100dvh` cap, `100vh` fallback (T5) |
 | B7.5.1 | Post: selective bloom, CA, grain, vignette (choice in ADR) | `scene/postfx.ts` (ADR-014) | unit `postfx.test.ts` | ✅ |
 | B7.5.2 | Tiers high/medium/low/off, detection signals, 2 s FPS probe | `scene/quality.ts`, `deviceSignals.ts` | unit `quality.test.ts`; e2e `scene-qa.spec` `?quality=` | ✅ (deviceSignals unit → T8b) |
 | B7.5.3 | Pause when hidden or covered | `scene/engine.ts` | e2e `scene-qa.spec` tab hide | ✅ |
@@ -153,7 +153,7 @@ Open items, grouped by where they get fixed:
 | B8.2.3 | Persisted nav/canvas/cursor; no layout jump; scroll reset/restore | `BaseLayout.astro`, `global.css:10` gutter | e2e `cls.spec`, `transitions.spec` | ✅ |
 | B8.2.4 | Back/forward reverse | `motion/transitions.ts` | e2e `transitions.spec` | ✅ |
 | B8.2.5 | Robust under stress (rapid nav etc.) | `transitions.ts` | e2e `stress.spec` (10 clicks/3 s, back/forward spam, resize mid-transition, reduced motion toggled mid-session, 6× CPU, scroll during loader, tab hidden mid-flight, click during the transition snapshot), `transitions.spec`, `scene-qa.spec` | ✅ (T4; fixed lost clicks during View Transitions, ADR-044) |
-| B8.2.6 | Fallback without View Transition API | Astro fallback | none (chromium only) | ⚠️ → T5 (Firefox/WebKit projects) |
+| B8.2.6 | Fallback without View Transition API | Astro fallback | e2e `transitions.spec` (API removed), chromium + webkit | ✅ (T5) |
 | B8.3.1 | Lenis + ScrollTrigger; off for reduced motion and touch | `motion/lenis.ts` | unit `motion/lenis` tests | ✅ |
 | B8.3.2 | Reveals, horizontal strip desktop, timeline draw | `behaviors/{reveal,hscroll,drawLine}.ts` | e2e `landing.spec` | ✅ |
 | B8.4 | Custom cursor pointer:fine only, states, hidden on touch/reduced | `core/cursor/cursor.ts`, `Cursor.astro` | unit `cursor.test.ts`; e2e `cursor.spec` | ✅ |
@@ -231,7 +231,7 @@ Open items, grouped by where they get fixed:
 | B15.7 | No flashing > 3/s | `behaviors/glitch.ts:15` | unit `behaviors/glitch` | ✅ |
 | B15.8 | Per-page title/description, OG/Twitter images, JSON-LD, sitemap, canonical | `ui/layout/SEO.astro`, `core/seo/*`, `pages/og/[...key].png.ts` | e2e `seo.spec`; unit `core/seo/*` | ✅ |
 | B15.9 | Favicons + web manifest, theme-color | `public/favicon.{ico,svg}` | — | ❌ no manifest, no `theme-color`, no apple-touch icon → T6 |
-| B15.10 | Browsers: Chrome, Edge, Firefox, Safari macOS/iOS, Chrome Android | `playwright.config.ts` | chromium project only | ❌ → T5 |
+| B15.10 | Browsers: Chrome, Edge, Firefox, Safari macOS/iOS, Chrome Android | `playwright.config.ts` (5 projects) | chromium, webkit, iphone-14, pixel-7 green; firefox not runnable in this sandbox | ⚠️ Firefox run pending (owner / CI phase 11), ADR-045 |
 
 ## Brief §16: Portability
 
@@ -278,7 +278,7 @@ Open items, grouped by where they get fixed:
 | C4.3 | No CLS, no input blocking, no SR hiding; WebGL-less fallback | e2e `cls.spec`, `scene-canvas.spec` fallbacks | ✅ |
 | C4.4 | Animations never leave content hidden/offset | e2e `stress.spec` via `helpers/integrity.ts` `expectIntact` | ✅ (T4) |
 | C4.5 | Concise landing | B9.7 | ✅ |
-| C4.6 | Mobile first-class: 360/768/1280/1920 | e2e `responsive.spec` | ✅ (touch equivalents of hover → T5) |
+| C4.6 | Mobile first-class: 360/768/1280/1920 | e2e `responsive.spec` on desktop + iphone-14 + pixel-7 | ✅ hover-only: scene tooltips (touch path = a11y mirror), custom cursor (pointer:fine only); scramble/tilt/magnetic off on touch (T5) |
 | C4.7 | Keyboard / zoom manual checklist | e2e `responsive.spec` 200% + 400% (320×256); manual checklist below (T2) | ✅ |
 
 ## CLAUDE.md §5: Code quality
@@ -297,6 +297,24 @@ Open items, grouped by where they get fixed:
 ## T2–T6 checklists
 
 _T6 (SEO) adds its section here._
+
+### T5: browsers & devices (2026-12-06)
+
+Projects (ADR-045): `chromium`, `firefox`, `webkit`, `iphone-14`, `pixel-7`. Specs that cannot run on a project skip with a reason (CDP-only, WebKit `Secure` cookie on http, Windows-WebKit Tab, touch has no hover, desktop widths on phones).
+
+| Project | Result |
+|---|---|
+| chromium (Chrome / Edge) | ✅ 211/211 |
+| webkit (Safari macOS) | ✅ 152 run, 59 skipped; under the combined run 2 load flakes, each passes alone |
+| iphone-14 (iOS Safari) + pixel-7 (Chrome Android) | ✅ 352 passed, 69 skipped; 1 load flake (detail journey, emulated iPhone at DPR 3), passes alone |
+| firefox | ⚠️ not run: this sandbox cannot launch `firefox.exe`. Run `npx playwright test --project=firefox` |
+
+Safari / mobile specifics checked: View Transition fallback with the API removed ✅; `-webkit-backdrop-filter` in the build ✅ (after the fix); clipboard copy + toast in WebKit ✅; `100dvh` for the mirror ✅; hover-only effects have touch paths or are off on touch ✅.
+
+**Fixed in T5 (ADR-045):**
+- Hover-then-click on a `scramble` button was lost in WebKit: the behavior replaced the Text node under the pointer.
+- Anchor glides stopped 24 px short when the target's section had not yet revealed (phone widths).
+- The CSS minifier stripped vendor prefixes (`-webkit-backdrop-filter`, `-webkit-user-select`). Fixed with an explicit `cssTarget`.
 
 ### T4: motion & view integrity (2026-12-06)
 

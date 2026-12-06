@@ -88,3 +88,30 @@ test.describe('reduced motion', () => {
     expect(errors).toEqual([]);
   });
 });
+
+// Brief §8.2.6: browsers without the View Transition API (older Safari/Firefox) take the router's
+// fallback swap; the GSAP enter/leave and the persisted shell must not depend on the API.
+test('without the View Transition API: navigation swaps, settles and keeps the shell', async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.addInitScript(() => {
+    delete (Document.prototype as Partial<Document>).startViewTransition;
+  });
+  await page.goto('/');
+  expect(await page.evaluate(() => 'startViewTransition' in document)).toBe(false);
+  const header = await page.locator('#site-header').elementHandle();
+  await nav(page, 'Projects').click();
+  await page.waitForURL('**/projects');
+  await expect(page.locator('h1')).toHaveText('Projects');
+  await expectSettled(page);
+  await nav(page, 'Skills').click();
+  await page.waitForURL('**/skills');
+  await expect(page.locator('h1')).toHaveText('Skills');
+  await expectSettled(page);
+  expect(await header!.evaluate((h) => h.isConnected)).toBe(true); // the same, persisted node
+  await page.goBack();
+  await page.waitForURL('**/projects');
+  await expectSettled(page);
+  expect(errors).toEqual([]);
+});

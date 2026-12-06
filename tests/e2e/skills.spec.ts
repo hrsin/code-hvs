@@ -90,11 +90,14 @@ test.describe('contrast over the scene', () => {
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
   ]) {
-    test(`every text run meets AA at ${viewport.width}px, map open`, async ({ page }) => {
+    test(`every text run meets AA at ${viewport.width}px, map open`, async ({ page, isMobile }) => {
       test.slow();
       await page.setViewportSize(viewport);
       await page.goto('/skills');
-      await page.getByRole('button', { name: 'Constellation view' }).click();
+      // A phone taps: Playwright's click() would leave a *mouse* pointer parked over the scene,
+      // whose hover tooltips then pass over the text as the page scrolls (touch has no hover).
+      const toggle = page.getByRole('button', { name: 'Constellation view' });
+      await (isMobile ? toggle.tap() : toggle.click());
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       const failures: string[] = [];
       let measured = 0;

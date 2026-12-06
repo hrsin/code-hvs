@@ -16,7 +16,9 @@ const SLOW_3G = {
 test('slow 3G: the hero text is uncovered within the cap, before the scene is ready', async ({
   page,
   context,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'network throttling needs a CDP session (Chromium only)');
   test.setTimeout(150_000);
   await page.addInitScript(() => {
     const t: { text?: number; scene?: number } = {};

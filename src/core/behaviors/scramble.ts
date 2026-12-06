@@ -57,7 +57,11 @@ export function attach(el: HTMLElement, opts: Partial<ScrambleOpts> = {}): Clean
   srText.textContent = text;
   const visual = document.createElement('span');
   visual.setAttribute('aria-hidden', 'true');
-  visual.textContent = text;
+  // Frames rewrite this one Text node's data, never replace it: WebKit drops a click whose
+  // mousedown node left the DOM before mouseup, so hover-then-click on a scrambling button
+  // was lost in Safari (phase 10 T5).
+  const glyphs = document.createTextNode(text);
+  visual.append(glyphs);
   target.replaceChildren(srText, visual);
 
   let frame = 0;
@@ -71,7 +75,7 @@ export function attach(el: HTMLElement, opts: Partial<ScrambleOpts> = {}): Clean
   const unlockBox = () => target.style.removeProperty('height');
   const tick = (now: number) => {
     const p = (now - start) / duration;
-    visual.textContent = p >= 1 ? text : scrambleFrame(text, p, chars);
+    glyphs.data = p >= 1 ? text : scrambleFrame(text, p, chars);
     frame = p >= 1 ? 0 : requestFrame(tick);
     if (!frame) unlockBox();
   };

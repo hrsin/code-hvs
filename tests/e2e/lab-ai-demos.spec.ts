@@ -3,6 +3,10 @@
  * the timeline filters and expands, the predictor validates and predicts.
  */
 import { test, expect } from './fixtures';
+import { dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
+
+// The lab session cookie is Secure; see tests/e2e/lab.ts.
+test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
 test.describe('signed out', () => {
   test('both pages redirect to login', async ({ request }) => {

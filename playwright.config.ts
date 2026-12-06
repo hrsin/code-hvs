@@ -15,7 +15,16 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://localhost:${PORT}`, trace: 'on-first-retry' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Brief §15 browsers: desktop Chromium (Chrome/Edge), Firefox, WebKit (Safari), plus phone
+  // emulation for iOS Safari and Chrome Android (phase 10 T5, ADR-045). Chromium-only specs
+  // (CDP throttling, SwiftShader scene timing) skip themselves elsewhere with a reason.
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'iphone-14', use: { ...devices['iPhone 14'] } },
+    { name: 'pixel-7', use: { ...devices['Pixel 7'] } },
+  ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT}`,
     url: `http://localhost:${PORT}`,

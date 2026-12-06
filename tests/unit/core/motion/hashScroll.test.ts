@@ -8,7 +8,8 @@ vi.mock('@core/motion/lenis', () => ({
   getSmoothScroll: () => (lenis.current ? { lenis: lenis.current } : null),
 }));
 
-const { hashTarget, scrollToTarget, targetTop } = await import('@core/motion/hashScroll');
+const { hashTarget, matrixShiftY, scrollToTarget, targetTop } =
+  await import('@core/motion/hashScroll');
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -39,6 +40,24 @@ describe('targetTop', () => {
   it('subtracts the scroll margin (the nav offset) and never goes above the top', () => {
     expect(targetTop(place(500, '80px'))).toBe(420);
     expect(targetTop(place(20, '80px'))).toBe(0);
+  });
+
+  it('aims at the layout position, not where an unfinished reveal has moved it', () => {
+    const el = place(524, '80px');
+    // The section is still in its reveal's "before" state: 24px low, about to slide up.
+    document.body.style.transform = 'matrix(1, 0, 0, 1, 0, 24)';
+    el.style.translate = '0px 0px';
+    expect(targetTop(el)).toBe(420);
+    document.body.style.removeProperty('transform');
+  });
+});
+
+describe('matrixShiftY', () => {
+  it('reads the y translation of matrix and matrix3d, 0 otherwise', () => {
+    expect(matrixShiftY('matrix(1, 0, 0, 1, 5, 24)')).toBe(24);
+    expect(matrixShiftY('matrix3d(1,0,0,0, 0,1,0,0, 0,0,1,0, 7,-12,0,1)')).toBe(-12);
+    expect(matrixShiftY('none')).toBe(0);
+    expect(matrixShiftY('translateY(9px)')).toBe(0);
   });
 });
 

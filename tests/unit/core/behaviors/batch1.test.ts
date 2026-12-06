@@ -126,11 +126,15 @@ describe('scramble', () => {
     const label = node.querySelector('[data-scramble-target]')!;
     expect(label.querySelector('.visually-hidden')!.textContent).toBe('Launch');
     const visual = label.querySelector('[aria-hidden="true"]')!;
+    const glyphs = visual.firstChild;
     node.dispatchEvent(pointer('pointerenter'));
     vi.advanceTimersByTime(50);
     expect(visual.textContent).toHaveLength(6);
     vi.advanceTimersByTime(400);
     expect(visual.textContent).toBe('Launch');
+    // Same Text node throughout: WebKit drops a click whose mousedown node was replaced (T5).
+    expect(visual.firstChild).toBe(glyphs);
+    expect(visual.childNodes).toHaveLength(1);
     cleanup();
     expect(label.textContent).toBe('Launch');
     expect(label.children).toHaveLength(0);

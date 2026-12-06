@@ -18,10 +18,35 @@ export function hashTarget(hash: string): HTMLElement | null {
   }
 }
 
+/** The y translation of a computed `transform` (matrix / matrix3d), 0 for none or anything else. */
+export function matrixShiftY(transform: string): number {
+  const m = /^matrix(3d)?\((.+)\)$/.exec(transform.trim());
+  if (!m) return 0;
+  const v = m[2]!.split(',').map(parseFloat);
+  return (m[1] ? v[13] : v[5]) || 0;
+}
+
+/**
+ * How far transforms on `el` and its ancestors move it right now. A scroll reveal still in its
+ * "before" state (e.g. translateY(24px)) would otherwise be aimed at, then slide away as it plays,
+ * leaving the target short of the nav line (phase 10 T5, seen on phones).
+ */
+function transformShift(el: Element): number {
+  let dy = 0;
+  for (let n: Element | null = el; n; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    dy += matrixShiftY(cs.transform || 'none');
+    if (cs.translate && cs.translate !== 'none')
+      dy += parseFloat(cs.translate.split(' ')[1] ?? '') || 0;
+  }
+  return dy;
+}
+
 /** Page Y that puts the target just below the nav (its scroll-margin), never above the top. */
 export function targetTop(target: HTMLElement): number {
   const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-  return Math.max(0, target.getBoundingClientRect().top + window.scrollY - margin);
+  const top = target.getBoundingClientRect().top - transformShift(target);
+  return Math.max(0, top + window.scrollY - margin);
 }
 
 export function focusTarget(target: HTMLElement): void {

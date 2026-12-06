@@ -3,6 +3,7 @@
  * position asks for; every test fails on a console or page error.
  */
 import { expect, test, type Page } from './fixtures';
+import { scrollAsUser } from './helpers/input';
 
 const PATH = ['hero', 'projects', 'experience', 'skills', 'contact'];
 
@@ -71,7 +72,7 @@ test.describe('with the scene', () => {
     const errs = errors(page);
     await page.goto('/');
     await page.mouse.move(400, 300);
-    await page.mouse.wheel(0, 2500); // smooth scroll still running when the click lands
+    await scrollAsUser(page, 2500); // smooth scroll still running when the click lands
     // The nav hides on scroll down, so follow the section's own link (a DOM click: mid-scroll the
     // link may still be moving under the pointer).
     await page.evaluate(() =>
@@ -80,7 +81,7 @@ test.describe('with the scene', () => {
     await page.waitForURL('**/projects');
     await expect.poll(() => waypoint(page)).toBe('projects');
     // A stale landing trigger would rewrite the waypoint when this page scrolls.
-    await page.mouse.wheel(0, 1500);
+    await scrollAsUser(page, 1500);
     await page.waitForTimeout(800);
     expect(await waypoint(page)).toBe('projects');
     // And it comes back on return.

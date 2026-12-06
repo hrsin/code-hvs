@@ -6,6 +6,7 @@
  * reader's place (regression: Lenis once clamped it to the previous, shorter page's limit).
  */
 import { expect, test, type Page } from './fixtures';
+import { scrollAsUser } from './helpers/input';
 
 test.use({ sceneQuality: 'auto', viewport: { width: 1280, height: 800 } });
 
@@ -36,7 +37,7 @@ async function expectAt(page: Page, stop: Stop) {
   await expect(page.locator('h1')).toHaveText(stop.h1, { timeout: 15_000 });
   await expect(html(page)).toHaveAttribute('data-waypoint', stop.waypoint);
   await expect(scene(page)).toHaveAttribute('data-scene-dim', String(stop.dim));
-  await expect(page.locator('[data-transition-overlay]')).toBeHidden();
+  await expect(page.locator('[data-transition-overlay]')).toBeHidden({ timeout: 15_000 });
   await expect(page.locator('main#main')).toHaveCSS('opacity', '1');
   if (stop.hash) {
     const target = page.locator(stop.hash);
@@ -94,7 +95,21 @@ test('a journey through every detail page, then back and forward through it', as
   await expect(page.locator('#bms')).toBeFocused();
 
   // The header hides while scrolling down (the glide to #bms); scrolling up brings it back.
-  await page.mouse.wheel(0, -300);
+  // Wait for the glide to come to rest first (native smooth scroll on touch devices can still be
+  // easing in after focus moved), so the scroll up is not cancelled out by it.
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const y = await page.evaluate(() => scrollY);
+        const still = y === last;
+        last = y;
+        return still;
+      },
+      { intervals: [150] },
+    )
+    .toBe(true);
+  await scrollAsUser(page, -300);
   const cta = page.locator('#site-header a.btn[href="/contact"]');
   await expect(cta).toBeInViewport();
   await cta.click();

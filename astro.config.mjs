@@ -53,6 +53,10 @@ export default defineConfig({
       // its glTF/KTX2/meshopt loaders (~860 KB min, ~230 KB gzip, 2026-12-05), loaded after first
       // paint (ADR-015). Warn when it grows past that.
       chunkSizeWarningLimit: 900,
+      // CSS for real browsers, not "esnext": with no targets the minifier also drops vendor
+      // prefixes, e.g. -webkit-backdrop-filter, which Safari/iOS before 18 still need (ADR-045).
+      // Baseline "widely available" as of Vite 8; the minifier adds the prefixes itself.
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
     },
   },
   integrations: [

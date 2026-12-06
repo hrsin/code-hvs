@@ -21,8 +21,18 @@ export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: bool
   sceneQuality: ['off', { option: true }],
   /** Specs that open `/lab/**` opt in: the context gets a signed owner session (tests/e2e/lab.ts). */
   labSession: [false, { option: true }],
-  page: async ({ page, sceneQuality, labSession, baseURL }, use) => {
+  page: async ({ page, sceneQuality, labSession, baseURL, browserName }, use) => {
     if (labSession) await addLabSession(page.context(), baseURL!);
+    // Safari's Tab skips links unless "Press Tab to highlight each item" is on; Option+Tab is its
+    // link-inclusive Tab. Keyboard specs press 'Tab' and mean what a Safari user gets with ⌥Tab.
+    if (browserName === 'webkit' && process.platform === 'darwin') {
+      const press = page.keyboard.press.bind(page.keyboard);
+      page.keyboard.press = (key, options) =>
+        press(
+          key.replace(/^(Shift\+)?Tab$/, (_, shift = '') => `Alt+${shift}Tab`),
+          options,
+        );
+    }
     await page.addInitScript((quality) => {
       try {
         sessionStorage.setItem('hvs:booted', '1');
@@ -40,6 +50,15 @@ export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: bool
     await use(page);
   },
 });
+
+/**
+ * Playwright's Windows WebKit build moves Tab focus to buttons and fields only, never links, with
+ * or without Option (Safari's link-inclusive ⌥Tab has no equivalent there). Keyboard-order specs
+ * skip it; Chromium and Firefox cover them, and macOS WebKit gets the ⌥Tab mapping above.
+ */
+export const tabSkipsLinks = (browserName: string) =>
+  browserName === 'webkit' && process.platform === 'win32';
+export const TAB_SKIPS_LINKS = "Windows WebKit's Tab never focuses links (ADR-045)";
 
 export { expect };
 export type { Page } from '@playwright/test';

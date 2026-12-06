@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { clickNav, scrollAsUser } from './helpers/input';
 
 test('footer links are correct; external ones are safe and marked', async ({ page }) => {
   await page.goto('/');
@@ -29,10 +30,9 @@ test('sound toggle flips the global mute and persists across navigation', async 
   expect(await page.evaluate(() => localStorage.getItem('hvs:sound'))).toBe('on');
   // The landing page is now taller than one screen: reaching the footer hid the nav (scroll down).
   // Scrolling back up brings it back, as it would for a visitor.
-  await page.mouse.wheel(0, -100_000);
-  const skills = page.locator('.nav__list a', { hasText: 'Skills' });
-  await expect(skills).toBeInViewport();
-  await skills.click();
+  await scrollAsUser(page, -100_000);
+  await expect(page.locator('#site-header')).toHaveAttribute('data-nav-hidden', 'false');
+  await clickNav(page, 'Skills');
   await page.waitForURL('**/skills');
   await expect(page.locator('.footer__sound')).toHaveAttribute('aria-pressed', 'true');
 });

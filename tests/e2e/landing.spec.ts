@@ -3,7 +3,7 @@
  * guesses: the three hero stats are the `headline` metrics 1–3 (Brief §9).
  */
 import { test as plain } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, tabSkipsLinks, TAB_SKIPS_LINKS } from './fixtures';
 
 const NAME = 'Harshvardhan Singh';
 const STATS = [
@@ -81,7 +81,9 @@ test.describe('featured projects', () => {
 
   test('keyboard focus scrolls the strip to the card and asks the scene to light its prop', async ({
     page,
+    browserName,
   }) => {
+    test.skip(tabSkipsLinks(browserName), TAB_SKIPS_LINKS);
     await page.goto('/');
     await page.evaluate(() => {
       (window as unknown as { __hl: string[] }).__hl = [];
@@ -207,7 +209,10 @@ test.describe('skills', () => {
     await react.focus();
     const related = page.locator('.featured__card[data-related]');
     await expect(related).toHaveCount(2);
-    await expect(page.locator('[data-project="orion-website"]')).toHaveAttribute('data-related', '');
+    await expect(page.locator('[data-project="orion-website"]')).toHaveAttribute(
+      'data-related',
+      '',
+    );
     expect(
       await page.evaluate(() => (window as unknown as { __hl: string[] }).__hl.at(-1)),
     ).toContain('billboard-orion-website');
@@ -259,8 +264,11 @@ test.describe('contact CTA', () => {
   test('copy email: clipboard write, announced toast, success state', async ({
     page,
     context,
+    browserName,
   }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    // WebKit has no clipboard permissions to grant: writes from a click are allowed already.
+    if (browserName === 'chromium')
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/');
     const address = (await page.locator('#contact-email').textContent())!.trim();
     const copy = page.locator('#contact').getByRole('button', { name: 'Copy email' });
@@ -268,7 +276,9 @@ test.describe('contact CTA', () => {
     const toast = page.locator('[data-toast-region][aria-live="polite"] .toast');
     await expect(toast).toHaveText(/Email copied/);
     await expect(copy).toHaveAttribute('data-state', 'success');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(address);
+    // Reading back needs a user gesture in WebKit; the write itself is proven by the toast.
+    if (browserName === 'chromium')
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(address);
   });
 
   test('copy email fallback: the address is selected when the clipboard refuses', async ({
