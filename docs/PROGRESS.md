@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** T8a (IN PROGRESS @ 2026-12-06)
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 10 T8a: token hygiene. `Section.astro` `#000` mask stops → a token; `nav.css` `z-index: 1` → a token (ADR if a new token). Then T8b (unit tests: deviceSignals.ts, scrollDriver.ts, monitorUi.ts), T8c (Toast `behaviors`/`behaviorOpts` pass-through), T8d (pause the scene loop while the canvas is fully covered), then the exit checklist. Gate: `E2E_PROJECTS=chromium,webkit,iphone-14,pixel-7 npm run verify:full` here (Firefox can't launch in this sandbox; owner runs it).
+- **Current task:** T8b (TODO)
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Phase 10 T8b: unit tests for `src/core/scene/deviceSignals.ts`, `scrollDriver.ts` and `monitorUi.ts` (AUDIT C5.4). Then T8c (Toast `behaviors`/`behaviorOpts` pass-through), T8d (pause the scene loop while the canvas is fully covered), then the exit checklist. Gate: `E2E_PROJECTS=chromium,webkit,iphone-14,pixel-7 npm run verify:full` here (Firefox can't launch in this sandbox; owner runs it).
 - **Last verify result:** PASS (2026-12-06, phase-10 T6; unit 579; e2e chromium 216/216; seo specs on webkit/iphone/pixel 54/54; LHCI mobile + desktop assertions pass)
-- **Last commit:** c68f9da
+- **Last commit:** 3a741f7
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -37,7 +37,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T6 — SEO & metadata final: unique title/description, canonical, OG image, JSON-LD, sitemap/robots, themed 404 (`notFound` waypoint), favicons + web manifest (HVS, theme-color `#07080B`); checklist in AUDIT.md — DONE eab0b7b
 - [x] T7 — Code health: dead code, files > 250 lines, `any` without reason, unhandled promises, missing disposes, stray `console.log`; core lint guard; README; `npm run verify:full` = verify + e2e + LHCI — DONE c68f9da
 - [ ] T8 — Fix list from T1 (T8a, T8b, …); AUDIT.md all ✅ or deferred with owner OK — TODO
-  - [ ] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — IN PROGRESS @ 2026-12-06
+  - [x] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — DONE 3a741f7
   - [ ] T8b — Unit tests for `core/scene/deviceSignals.ts`, `core/motion/scrollDriver.ts`, `core/scene/props/monitorUi.ts` — TODO
   - [ ] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — TODO
   - [ ] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — TODO
@@ -585,3 +585,4 @@ Notes:
   - `orion-website`: Node.js role; sole developer?; site structure; **live URL**; outcomes, screenshots; lessons.
 - ~~Social icons: generic glyphs or official GitHub/LinkedIn marks?~~ **Answered 2026-12-02: keep the generic glyphs** (ADR-009).
 2026-12-06 | phase-10 | T7 | DONE | type-aware promise lint + no-console; 7 files split under ~250; 3 dead exports removed; Prettier in verify; verify:full (1 e2e retry, ADR-047) green on 4 projects + LHCI; transition watchdog now bounds enter(); load-flake specs hardened (parked-pointer contrast, menu reopen) | c68f9da
+2026-12-06 | phase-10 | T8a | DONE | --z-local-* tokens replace every literal z-index in src/ui (7 components, ADR-048); Section mask stops → var(--color-bg); AUDIT C3.6 ✅ (CLAUDE 27/1/0); verify + nav/contrast/CLS/axe e2e green | 3a741f7
