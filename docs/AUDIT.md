@@ -9,7 +9,7 @@
 
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| Brief §1–§16 | 124 | 4 | 3 |
+| Brief §1–§16 | 125 | 4 | 2 |
 | CLAUDE.md §2–§5 | 24 | 4 | 0 |
 
 Open items, grouped by where they get fixed:
@@ -20,7 +20,7 @@ Open items, grouped by where they get fixed:
 | T3 (LHCI) | ✅ done: B1.1, B15.1, B15.3 |
 | T4 (stress) | ✅ done: B8.2.5, C4.4 |
 | T5 (browsers) | ✅ done: B8.2.6, B7.4.4, C4.6; B15.10 ⚠️ until Firefox runs (owner or CI, phase 11) |
-| T6 (SEO) | B15.9 web manifest, theme-color, apple-touch icon |
+| T6 (SEO) | ✅ done: B15.9 |
 | T7 (health) | C5.2 six files over ~250 lines; C5.6 unhandled-promise lint; `verify:full` |
 | **T8a** | C3.6 hard-coded `#000` mask stops (`Section.astro`) and `z-index: 1` (`nav.css`) |
 | **T8b** | C5.4 unit tests for `deviceSignals.ts`, `scrollDriver.ts`, `monitorUi.ts` |
@@ -230,7 +230,7 @@ Open items, grouped by where they get fixed:
 | B15.6 | WCAG 2.1 AA, keyboard, skip link, landmarks, aria-live | layout + components | e2e `a11y.spec` (axe WCAG 2.1 A/AA, 9 routes + 6 states, gate self-check); `responsive.spec` focus order + 400% reflow; `*-contrast` specs | ✅ (T2) |
 | B15.7 | No flashing > 3/s | `behaviors/glitch.ts:15` | unit `behaviors/glitch` | ✅ |
 | B15.8 | Per-page title/description, OG/Twitter images, JSON-LD, sitemap, canonical | `ui/layout/SEO.astro`, `core/seo/*`, `pages/og/[...key].png.ts` | e2e `seo.spec`; unit `core/seo/*` | ✅ |
-| B15.9 | Favicons + web manifest, theme-color | `public/favicon.{ico,svg}` | — | ❌ no manifest, no `theme-color`, no apple-touch icon → T6 |
+| B15.9 | Favicons + web manifest, theme-color | `core/seo/brandIcon.ts`, `pages/{favicon.svg,favicon.ico,apple-touch-icon.png,manifest.webmanifest}.ts`, `pages/icons/[name].png.ts` | unit `core/seo/brandIcon`; e2e `seo-assets.spec` | ✅ HVS monogram from tokens, theme-color `#07080B` (T6, ADR-046) |
 | B15.10 | Browsers: Chrome, Edge, Firefox, Safari macOS/iOS, Chrome Android | `playwright.config.ts` (5 projects) | chromium, webkit, iphone-14, pixel-7 green; firefox not runnable in this sandbox | ⚠️ Firefox run pending (owner / CI phase 11), ADR-045 |
 
 ## Brief §16: Portability
@@ -296,7 +296,23 @@ Open items, grouped by where they get fixed:
 
 ## T2–T6 checklists
 
-_T6 (SEO) adds its section here._
+### T6: SEO & metadata (2026-12-06)
+
+| Check | Where verified | Result |
+|---|---|---|
+| Unique `<title>` (`%s · Harshvardhan Singh`) and description on every sitemap page | e2e `seo.spec` | ✅ |
+| Canonical = sitemap URL on indexable pages; none on noindex pages (404, lab) | e2e `seo.spec`, `seo-assets.spec` | ✅ (fixed: the 404 declared `canonical: /404`) |
+| OG + Twitter `summary_large_image`, a real 1200×630 PNG per page, unique | e2e `seo.spec` | ✅ |
+| JSON-LD parses: `Person` on `/`, `CreativeWork` per project, none elsewhere | e2e `seo.spec`; unit `core/seo/jsonLd` | ✅ |
+| Sitemap: public pages only, canonical form (no lab, 404, API, OG, icons, unlisted) | e2e `seo.spec` | ✅ |
+| `robots.txt`: lab + API disallowed, sitemap announced (placeholder removed) | e2e `seo-assets.spec` | ✅ |
+| Lab: `noindex` meta + `X-Robots-Tag` | e2e `smoke.spec`, `lab-gate.spec` | ✅ |
+| 404: themed "Signal lost", status 404, `notFound` waypoint at any path, undimmed | e2e `seo-assets.spec`, `smoke.spec` | ✅ (fixed: `/projects/<typo>` showed the projects waypoint) |
+| Favicons: SVG (text as paths) + ICO 16/32/48, HVS monogram | e2e `seo-assets.spec` | ✅ (replaced Astro's starter logo) |
+| Web manifest: name, `short_name` HVS, icons 192/512/maskable, theme + background `#07080B` | e2e `seo-assets.spec`; unit `brandIcon` | ✅ |
+| `theme-color` `#07080B` and apple-touch icon on every page | e2e `seo-assets.spec` | ✅ |
+| Lighthouse SEO = 100 (4 URLs, mobile + desktop) | `npm run lhci:mobile` + `lhci:desktop`, re-run after T6 | ✅ every assertion passes (TBT warning only, as in T3) |
+
 
 ### T5: browsers & devices (2026-12-06)
 

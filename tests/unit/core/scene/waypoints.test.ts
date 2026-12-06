@@ -1,4 +1,9 @@
-import { isDetailRoute, normalizePath, routeToWaypoint } from '@core/scene/routes';
+import {
+  declaredWaypoint,
+  isDetailRoute,
+  normalizePath,
+  routeToWaypoint,
+} from '@core/scene/routes';
 import { WAYPOINT_NAMES } from '@core/scene/types';
 import { LANDING_PATH, WAYPOINTS } from '@core/scene/waypoints';
 import { describe, expect, it } from 'vitest';
@@ -17,6 +22,17 @@ describe('waypoints', () => {
 
   it('landing path follows Brief §7.2', () => {
     expect(LANDING_PATH).toEqual(['hero', 'projects', 'experience', 'skills', 'contact']);
+  });
+});
+
+describe('declaredWaypoint', () => {
+  it('accepts a known waypoint name a page declares; anything else is null', () => {
+    expect(declaredWaypoint('notFound')).toBe('notFound');
+    expect(declaredWaypoint('hero')).toBe('hero');
+    expect(declaredWaypoint('nowhere')).toBeNull();
+    expect(declaredWaypoint('')).toBeNull();
+    expect(declaredWaypoint(undefined)).toBeNull();
+    expect(declaredWaypoint(null)).toBeNull();
   });
 });
 

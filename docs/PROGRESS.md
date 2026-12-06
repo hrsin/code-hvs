@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** T6 (NOT STARTED)
+- **Current task:** T6 (IN PROGRESS)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** Phase 10 T6: SEO & metadata final. Web manifest + theme-color `#07080B` + apple-touch icon (B15.9); per-route title/description/canonical/OG/JSON-LD check; sitemap/robots; themed 404; add the T6 section to AUDIT.md. Firefox e2e still to run by the owner (`npx playwright install firefox`, then `npx playwright test --project=firefox`), ADR-045. T7 note: `prettier --check .` ~87 files CRLF drift (not in verify).
 - **Last verify result:** PASS (2026-12-06, phase-10 T5; unit 574; e2e chromium 211/211, webkit 152 run/59 skipped, iphone-14 + pixel-7 352 passed/69 skipped; Firefox not run)
@@ -34,7 +34,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T3 — Performance: Lighthouse CI `@lhci/cli` (ADR) on `/`, `/projects`, a project page, `/contact`, mobile + desktop; hit §15; budgets as LHCI assertions; scores table in AUDIT.md — DONE bb7deba
 - [x] T4 — Motion & view integrity stress tests (rapid nav 10 clicks/3 s, back/forward spam, resize mid-transition, scroll during loader, reduced-motion change mid-session, tab switch during flyTo, 6x CPU); nothing hidden/offset/duplicated; e2e for the worst cases — DONE 33b3016
 - [x] T5 — Cross-browser & devices: Playwright chromium/firefox/webkit + iPhone 14 + Pixel 7; Safari fixes (VT, backdrop-filter, WebGL2, clipboard, 100dvh); no hover-only functionality; suite green on all projects — DONE 1b58c03 (⚠️ Firefox configured, not run: sandbox cannot launch it; owner/CI)
-- [ ] T6 — SEO & metadata final: unique title/description, canonical, OG image, JSON-LD, sitemap/robots, themed 404 (`notFound` waypoint), favicons + web manifest (HVS, theme-color `#07080B`); checklist in AUDIT.md — TODO
+- [ ] T6 — SEO & metadata final: unique title/description, canonical, OG image, JSON-LD, sitemap/robots, themed 404 (`notFound` waypoint), favicons + web manifest (HVS, theme-color `#07080B`); checklist in AUDIT.md — IN PROGRESS @ 2026-12-06
 - [ ] T7 — Code health: dead code, files > 250 lines, `any` without reason, unhandled promises, missing disposes, stray `console.log`; core lint guard; README; `npm run verify:full` = verify + e2e + LHCI — TODO
 - [ ] T8 — Fix list from T1 (T8a, T8b, …); AUDIT.md all ✅ or deferred with owner OK — TODO
   - [ ] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — TODO
