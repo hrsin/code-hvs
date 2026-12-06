@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** T6 (IN PROGRESS)
+- **Current task:** T7 (NOT STARTED)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 10 T6: SEO & metadata final. Web manifest + theme-color `#07080B` + apple-touch icon (B15.9); per-route title/description/canonical/OG/JSON-LD check; sitemap/robots; themed 404; add the T6 section to AUDIT.md. Firefox e2e still to run by the owner (`npx playwright install firefox`, then `npx playwright test --project=firefox`), ADR-045. T7 note: `prettier --check .` ~87 files CRLF drift (not in verify).
-- **Last verify result:** PASS (2026-12-06, phase-10 T5; unit 574; e2e chromium 211/211, webkit 152 run/59 skipped, iphone-14 + pixel-7 352 passed/69 skipped; Firefox not run)
-- **Last commit:** 1b58c03
+- **Next step (precise):** Phase 10 T7: code health. Files > ~250 lines (incl. `ui/lib/scene.ts` 258), `any` without reason, unhandled promises (add no-floating-promises lint), missing disposes, stray `console.log`; confirm the core import guard; README; `npm run verify:full` = verify + e2e + LHCI; Prettier CRLF drift (~87 files). Firefox e2e still pending (owner).
+- **Last verify result:** PASS (2026-12-06, phase-10 T6; unit 579; e2e chromium 216/216; seo specs on webkit/iphone/pixel 54/54; LHCI mobile + desktop assertions pass)
+- **Last commit:** eab0b7b
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -34,7 +34,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T3 — Performance: Lighthouse CI `@lhci/cli` (ADR) on `/`, `/projects`, a project page, `/contact`, mobile + desktop; hit §15; budgets as LHCI assertions; scores table in AUDIT.md — DONE bb7deba
 - [x] T4 — Motion & view integrity stress tests (rapid nav 10 clicks/3 s, back/forward spam, resize mid-transition, scroll during loader, reduced-motion change mid-session, tab switch during flyTo, 6x CPU); nothing hidden/offset/duplicated; e2e for the worst cases — DONE 33b3016
 - [x] T5 — Cross-browser & devices: Playwright chromium/firefox/webkit + iPhone 14 + Pixel 7; Safari fixes (VT, backdrop-filter, WebGL2, clipboard, 100dvh); no hover-only functionality; suite green on all projects — DONE 1b58c03 (⚠️ Firefox configured, not run: sandbox cannot launch it; owner/CI)
-- [ ] T6 — SEO & metadata final: unique title/description, canonical, OG image, JSON-LD, sitemap/robots, themed 404 (`notFound` waypoint), favicons + web manifest (HVS, theme-color `#07080B`); checklist in AUDIT.md — IN PROGRESS @ 2026-12-06
+- [x] T6 — SEO & metadata final: unique title/description, canonical, OG image, JSON-LD, sitemap/robots, themed 404 (`notFound` waypoint), favicons + web manifest (HVS, theme-color `#07080B`); checklist in AUDIT.md — DONE eab0b7b
 - [ ] T7 — Code health: dead code, files > 250 lines, `any` without reason, unhandled promises, missing disposes, stray `console.log`; core lint guard; README; `npm run verify:full` = verify + e2e + LHCI — TODO
 - [ ] T8 — Fix list from T1 (T8a, T8b, …); AUDIT.md all ✅ or deferred with owner OK — TODO
   - [ ] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — TODO
@@ -327,6 +327,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-06 | phase-10 | T3 | DONE | @lhci/cli (ADR-043): mobile+desktop × 4 URLs, §15 floors asserted; mobile `/` 81 → 88 via chunked world build (runChunked); off tier no longer fetches three.js; scores in AUDIT | bb7deba
 2026-12-06 | phase-10 | T4 | DONE | stress.spec + expectIntact (9 cases, 45/45 at repeat 5); found + fixed: nav clicks lost while Chrome shows the VT snapshot (replayed onto persisted shell), VT DOM-update TimeoutError surfacing as page error (ADR-044) | 33b3016
 2026-12-06 | phase-10 | T5 | DONE | 5 Playwright projects (ADR-045); webkit/iphone-14/pixel-7 green with reasoned skips; fixed: scramble hover-then-click lost in WebKit (Text node replaced), #hash glide 24 px short (reveal transform measured), minifier stripping -webkit- prefixes (cssTarget), mirror 100dvh; no-VT-API fallback e2e. Firefox not run (sandbox) | 1b58c03
+2026-12-06 | phase-10 | T6 | DONE | HVS monogram icons + manifest + theme-color from tokens (ADR-046), replacing Astro's starter-logo favicons; fixed: 404 canonical → /404 (noindex pages now name none), /projects/<typo> 404 on the projects waypoint (pages declare waypoint); robots final; seo-assets.spec; LHCI pass | eab0b7b
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
