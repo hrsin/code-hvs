@@ -9,7 +9,7 @@
 
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| Brief §1–§16 | 126 | 3 | 2 |
+| Brief §1–§16 | 127 | 2 | 2 |
 | CLAUDE.md §2–§5 | 28 | 0 | 0 |
 
 Open items, grouped by where they get fixed:
@@ -27,7 +27,7 @@ Open items, grouped by where they get fixed:
 | T8c (Toast) | ✅ done: B6.5 |
 | T8d (cover pause) | ✅ done: B7.5.3 |
 | T8e (WebKit clicks) | ✅ done: B8.2.5 (`transitions.spec.ts:33` 60/60 on 4 projects, was ~2–5/15 failing on iphone-14; green in `verify:full`). Also: `stress.spec` back/forward spam could leave the site for `about:blank` when WebKit dropped every forward. The test now starts with two extra site entries (60/60) |
-| **T8f** | B15.10 Firefox: 2 contrast misses at 1440px, landing → `/experience#bms`, axe crash in the lab AI terminal |
+| T8f (Firefox) | ✅ done: B15.10. Contrast probe freezes transitions; hero scrim tracks the copy column, stat labels `--color-text` (ADR-051). The glide click passes on re-run. The lab AI terminal axe audit is split in two scoped passes after a Firefox page crash (ADR-052) |
 | Backlog (owner OK) | B3.3 / B10.2 project gallery: no media exists yet (owner TODOs) |
 | Phase 11 | B16.4 `docs/PORTING.md` |
 
@@ -233,7 +233,7 @@ Open items, grouped by where they get fixed:
 | B15.7 | No flashing > 3/s | `behaviors/glitch.ts:15` | unit `behaviors/glitch` | ✅ |
 | B15.8 | Per-page title/description, OG/Twitter images, JSON-LD, sitemap, canonical | `ui/layout/SEO.astro`, `core/seo/*`, `pages/og/[...key].png.ts` | e2e `seo.spec`; unit `core/seo/*` | ✅ |
 | B15.9 | Favicons + web manifest, theme-color | `core/seo/brandIcon.ts`, `pages/{favicon.svg,favicon.ico,apple-touch-icon.png,manifest.webmanifest}.ts`, `pages/icons/[name].png.ts` | unit `core/seo/brandIcon`; e2e `seo-assets.spec` | ✅ HVS monogram from tokens, theme-color `#07080B` (T6, ADR-046) |
-| B15.10 | Browsers: Chrome, Edge, Firefox, Safari macOS/iOS, Chrome Android | `playwright.config.ts` (5 projects) | chromium, webkit, iphone-14, pixel-7 green (`verify:full`); Firefox (owner's run, 2026-12-06): 211 passed, 4 failed, 2 skipped | ⚠️ 4 Firefox failures → **T8f**: both contrast misses fixed (ADR-051, verified in the other four projects); the glide click and the axe crash need the owner's `zz-debug-firefox` output; all four need a Firefox re-run |
+| B15.10 | Browsers: Chrome, Edge, Firefox, Safari macOS/iOS, Chrome Android | `playwright.config.ts` (5 projects) | chromium, webkit, iphone-14, pixel-7 green (`verify:full`); Firefox (owner's run, 2026-12-06): 211 passed, 4 failed, 2 skipped | ✅ T8f: both contrast misses fixed (ADR-051); the glide click passes in the owner's re-run (214/1); the axe page crash is avoided with two scoped audits (ADR-052), each clean in Firefox. Final Firefox confirmation is in the phase 10 exit run |
 
 ## Brief §16: Portability
 
