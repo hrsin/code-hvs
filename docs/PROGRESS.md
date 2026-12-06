@@ -5,10 +5,10 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** Phase 10 exit checklist (re-run)
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T8f DONE (8362572, 5d77920). Re-run the phase 10 exit checklist: `npm run verify:full` here (chromium/webkit/iphone-14/pixel-7 + LHCI), and the owner runs `npx playwright test --project=firefox` (this sandbox cannot launch Firefox). If both are green, update the Phase 10 exit report to COMPLETE, mark T8 done, `git tag phase-10-complete`, then Next: prompts/11-deploy-and-porting-docs.md.
-- **Last verify result:** PASS (2026-12-06, phase-10 T8f; `npm run verify`; a11y AI terminal test on chromium + pixel-7; owner Firefox re-run 214 passed / 1 failed (the axe crash, now worked around))
+- **Current task:** none (phase 10 exit: only Firefox confirmation is left, deferred to phase 11 CI)
+- **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Start phase 11 (`prompts/11-deploy-and-porting-docs.md`). Carried from phase 10: CI must run `npx playwright test --project=firefox` on its own. When it is green, set the Phase 10 exit report to COMPLETE and `git tag phase-10-complete` on that commit. Owner OK'd the deferral on 2026-12-06.
+- **Last verify result:** PASS (2026-12-06, phase 10 exit re-run: `verify:full` on chromium/webkit/iphone-14/pixel-7, 740 e2e passed, 0 flaky; LHCI met)
 - **Last commit:** 5d77920
 
 ## Phase overview
@@ -36,7 +36,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T5 — Cross-browser & devices: Playwright chromium/firefox/webkit + iPhone 14 + Pixel 7; Safari fixes (VT, backdrop-filter, WebGL2, clipboard, 100dvh); no hover-only functionality; suite green on all projects — DONE 1b58c03 (⚠️ Firefox configured, not run: sandbox cannot launch it; owner/CI)
 - [x] T6 — SEO & metadata final: unique title/description, canonical, OG image, JSON-LD, sitemap/robots, themed 404 (`notFound` waypoint), favicons + web manifest (HVS, theme-color `#07080B`); checklist in AUDIT.md — DONE eab0b7b
 - [x] T7 — Code health: dead code, files > 250 lines, `any` without reason, unhandled promises, missing disposes, stray `console.log`; core lint guard; README; `npm run verify:full` = verify + e2e + LHCI — DONE c68f9da
-- [ ] T8 — Fix list from T1 (T8a, T8b, …); AUDIT.md all ✅ or deferred with owner OK — TODO
+- [x] T8 — Fix list from T1 (T8a, T8b, …); AUDIT.md all ✅ or deferred with owner OK — DONE (T8a–T8f)
   - [x] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — DONE 3a741f7
   - [x] T8b — Unit tests for `core/scene/deviceSignals.ts`, `core/motion/scrollDriver.ts`, `core/scene/props/monitorUi.ts` — DONE 38a77da
   - [x] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — DONE bfe1df2
@@ -339,27 +339,24 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-06 | phase-10 | exit | NOT COMPLETE | exit checklist run: verify:full green on 4 projects + LHCI; owner's Firefox run 211 passed / 4 failed / 2 skipped → T8f; no tag | —
 2026-12-06 | phase-10 | T8f | IN PROGRESS | part 1: contrast probe freezes transitions ("Details →" was a mid-fade artifact); hero scrim solid to the copy column end + stat labels --color-text (ADR-051), hero margin 1.62/1.38; zz-debug-firefox.spec (DEBUG_T8F=1) for the owner: glide click path + axe split; verify PASS | 8362572
 2026-12-06 | phase-10 | T8f | DONE | owner's Firefox re-run 214/1 (contrast + glide pass); axe crash isolated in 4 owner-run rounds to whole-page axe after a terminal answer; a11y.spec audits /lab closed + answered panel scoped (ADR-052, owner chose workaround); diagnostic spec removed; AUDIT Brief 127/2/2; verify PASS | 5d77920
+2026-12-06 | phase-10 | exit | NOT COMPLETE | re-run: verify:full green alone on 4 projects (740/0/0) + LHCI; first attempt spoiled by a concurrent Firefox run (shared dist/ and port); Firefox confirmation deferred to phase 11 CI (owner OK); no tag | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
 
-### Phase 10 exit report (2026-12-06): NOT COMPLETE. Firefox fixes (T8f) left
+### Phase 10 exit report (2026-12-06, re-run): NOT COMPLETE. Only a clean Firefox run is left, deferred to phase 11 CI (owner OK)
 | Criterion | | Evidence |
 |---|---|---|
 | T1–T7 DONE | ✅ | d28fec0 (audit), T2 axe, T3 LHCI, T4 stress, 1b58c03 (browsers), eab0b7b (SEO), c68f9da (health). |
-| T8 fix list | ❌ | T8a 3a741f7, T8b 38a77da, T8c bfe1df2, T8d 7638c63 and T8e a9cfc54 are done. **T8f is open**: the owner's first Firefox run found 4 failures (below). |
-| `npm run verify:full` passes | ❌ | Chromium, WebKit, iPhone 14 and Pixel 7: green. 608 unit tests; 735 e2e passed, 128 skipped, 5 load flakes passed on retry; LHCI assertions met (a9cfc54). **Firefox** (owner's run): 211 passed, 4 failed, 2 skipped. |
-| AUDIT.md complete: every requirement traced and verified | ✅ | 131 brief + 28 rule rows, each with where/how verified. Brief 126 ✅ / 3 ⚠️ / 2 ❌, CLAUDE.md 28/0/0. Open: B3.3/B10.2 gallery (backlog, owner OK), B15.10 Firefox (→ T8f), B14.2/B16.4 `PORTING.md` (phase 11 by plan). |
-| Lighthouse and axe targets met and enforced in config | ✅ | `lighthouserc.cjs` + `lighthouserc.desktop.cjs` assert Brief §15 on 4 URLs, mobile and desktop, 3 runs each; all assertions pass. `a11y.spec` fails on serious/critical axe violations on every public route and state. Firefox's contrast sweep is a separate gap (T8f). |
-| Stress tests pass on all browsers | ❌ | `stress.spec` + `transitions.spec`: all green on 4 projects, rapid nav 60/60 (T8e), and all green in the owner's Firefox run. But Firefox fails `experience.spec` (landing → `/experience#bms`). See T8f. |
-| Tag `phase-10-complete` | ❌ | Not tagged; waits for T8f. |
+| T8 fix list | ✅ | T8a 3a741f7, T8b 38a77da, T8c bfe1df2, T8d 7638c63, T8e a9cfc54, T8f 8362572 + 5d77920. |
+| `npm run verify:full` passes | ⚠️ | Chromium, WebKit, iPhone 14 and Pixel 7 (68994b4, run alone): 608 unit tests; 740 e2e passed, 0 failed, 0 flaky, 128 skipped; LHCI mobile + desktop assertions met (4 URLs × 3 runs each). **Firefox:** the owner's last clean run (before 5d77920) was 214 passed, 1 failed: the lab AI terminal axe crash. 5d77920 scopes that audit to two checks, and both passed in Firefox in diagnostic round 3. A full Firefox run after 5d77920 was spoiled: it ran alongside this run and both shared one test server and `dist/`. **Deferred to phase 11 CI**, owner's call (2026-12-06). |
+| AUDIT.md complete: every requirement traced and verified | ✅ | 131 brief + 28 rule rows. Brief 127 ✅ / 2 ⚠️ / 2 ❌, CLAUDE.md 28/0/0. Open: B3.3/B10.2 gallery (backlog, owner OK), B14.2/B16.4 `PORTING.md` (phase 11 by plan). |
+| Lighthouse and axe targets met and enforced in config | ✅ | `lighthouserc.cjs` + `lighthouserc.desktop.cjs` assert Brief §15; all pass. `a11y.spec` fails on serious/critical axe violations on every public route and state; the lab AI terminal is audited in two scoped passes (ADR-052). Contrast is measured on every browser (ADR-051). |
+| Stress tests pass on all browsers | ⚠️ | `stress.spec` + `transitions.spec` green on the 4 projects above, and green in the owner's Firefox run before 5d77920 (which changed only `a11y.spec`). Final Firefox confirmation is in phase 11 CI. |
+| Tag `phase-10-complete` | ❌ | Not tagged. Tag it once phase 11 CI shows a green Firefox run (or the owner's clean `npx playwright test --project=firefox`, run on its own). |
 
-**T8f: Firefox failures (owner's run, 2026-12-06):**
-1. `landing-contrast.spec` 1440px, scene auto: "Formula Bharat 2026" (hero) is 4.1:1, needs 4.5. A real AA miss in Firefox.
-2. `landing-contrast.spec` 1440px, scene off: "Details →" (experience section) is 4.31–4.37:1, needs 4.5. A real AA miss in Firefox.
-3. `experience.spec.ts:54`: from the landing page, the link to `/experience#bms` never arrives. The log shows "navigated to /" 7 times, which may be a reload loop. Likely a real bug.
-4. `a11y.spec.ts:116` (lab, AI terminal open): "Page crashed" inside axe's `analyze()` on Firefox. Possibly a browser or tooling crash. Needs a re-run before deciding.
-The sandbox cannot launch Firefox (ADR-045), so T8f needs either the owner's machine (`npx playwright test --project=firefox`) or CI in phase 11.
+**T8f resolution:** see ADR-051 (contrast: the probe froze no transitions; the hero scrim stopped short of the copy column) and ADR-052 (Firefox crashes the page when axe walks all of `/lab` after a terminal answer; isolated in four owner-run rounds; the audit is split). The landing → `/experience#bms` glide passed in the owner's re-run without a change, so it was most likely load timing.
+**Running suites:** never run two Playwright suites at once on this machine. Both build into `dist/` and share port 4322 (`reuseExistingServer`).
 
 ### Phase 09 exit report (2026-12-05): PHASE 09 COMPLETE
 | Criterion | | Evidence |
