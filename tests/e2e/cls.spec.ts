@@ -22,7 +22,7 @@ test('no layout shift from the loader or from page transitions', async ({ page }
     await page.locator('.nav__list a', { hasText: label }).click();
     // A navigation can take several seconds when the whole suite shares the machine.
     await expect(page.locator('h1')).toHaveText(label, { timeout: 15_000 });
-    await expect(page.locator('[data-transition-overlay]')).toBeHidden();
+    await expect(page.locator('[data-transition-overlay]')).toBeHidden({ timeout: 15_000 });
   }
   const total = await cls();
   console.log(`CLS across loader + 3 navigations: ${total.toFixed(4)}`);

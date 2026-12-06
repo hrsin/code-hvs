@@ -43,11 +43,6 @@ let booted = false;
 let handle: SceneHandle | null = null;
 let cut: MotionHandle | null = null;
 
-/** For e2e and the dev console. */
-export function getScene(): SceneHandle | null {
-  return handle;
-}
-
 export function bootScene(root: HTMLElement): void {
   if (booted) return;
   booted = true;

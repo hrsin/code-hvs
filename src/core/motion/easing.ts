@@ -59,10 +59,3 @@ export function ease(key: EaseToken): string {
 export function dur(key: keyof typeof durMs): number {
   return durMs[key] / 1000;
 }
-
-/** Test helper. */
-export function resetEasesForTests(): void {
-  registered = false;
-  available.clear();
-  available.add('linear');
-}

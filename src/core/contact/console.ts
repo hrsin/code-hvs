@@ -4,6 +4,7 @@
  */
 import { formatEmail, type ContactProvider } from './provider';
 
+// eslint-disable-next-line no-console -- reason: logging *is* this dev provider's delivery.
 export function createConsoleProvider(log: (line: string) => void = console.info): ContactProvider {
   let n = 0;
   return {

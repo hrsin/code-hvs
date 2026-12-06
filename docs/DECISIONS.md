@@ -576,3 +576,20 @@ Values the brief does not pin, chosen here:
 - A port keeps `brandIcon.ts` as is and needs a "tree → SVG/PNG" renderer: Satori and sharp, or any SVG rasteriser fed the same tree.
 - Any page that is not what its URL prefix suggests sets `waypoint`.
 - e2e: `tests/e2e/seo-assets.spec.ts`.
+
+### ADR-047: Promise and console lint, Prettier in `verify`, `verify:full` (2026-12-06, phase-10)
+**Decision:**
+- **Type-aware lint** for `src/**/*.ts` and `scripts/**/*.ts` (`parserOptions.projectService`):
+  - `@typescript-eslint/no-floating-promises`: an intentional fire-and-forget is written `void promise`.
+  - `no-misused-promises`, with `checksVoidReturn.arguments` off, because async event listeners are an accepted pattern here; their own bodies handle errors.
+  - `.astro` files are not type-checked by ESLint; their scripts are thin calls into these modules.
+- **`no-console`** in `src` allows only `warn` and `error`. The two deliberate `console.info` calls (the dev "console" contact provider, the lab harness log) carry a reasoned disable. Scripts are CLIs and print freely.
+- **`verify`** now runs `prettier --check .`. `.gitattributes` (`eol=lf`) plus Prettier's `endOfLine: lf` keep Windows checkouts from drifting.
+- **`npm run verify:full`** = `verify` + `test:e2e` (all Playwright projects) + `lhci`: the phase-exit gate. `E2E_PROJECTS=chromium,webkit,…` narrows the projects (`playwright.config.ts`) on a machine that cannot launch one of them. This sandbox cannot launch Firefox (ADR-045). Its e2e step runs with `--retries=1`. With every project sharing one machine, 2–4 different timing specs failed on each full run, and each passed alone and on repeat. A retry reports them as **flaky** (still listed) instead of failing the gate, while a spec that fails twice still fails. CI keeps its 2 retries. Plain `npm run test:e2e` keeps 0, so debugging stays strict. Alternative: fewer workers, but that roughly doubles a 8-minute run and still doesn't remove the variance.
+**Why:** Phase 10 T7 / CLAUDE.md §5. Unhandled rejections were caught only by review, and formatting drifted on Windows (~87 files) because nothing enforced it.
+**Alternatives considered:**
+- Type-aware lint for the whole repo, including `.astro`: much slower, and the Astro parser's type info for frontmatter is partial.
+- A dead-code tool such as knip: a new dependency. A one-off export scan found three dead functions; ESLint already catches unused locals and imports.
+**Consequences / porting notes:**
+- Lint takes ~13 s instead of ~5 s.
+- New code that starts a promise without awaiting it must say `void` on purpose, or handle it.

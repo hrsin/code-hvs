@@ -1,6 +1,4 @@
 /** Helpers shared by behaviors: option coercion (opts come from untrusted JSON) and state checks. */
-import { durMs } from '@design/generated/tokens';
-import { prefersReducedMotion } from '../motion/reducedMotion';
 
 export function num(value: unknown, fallback: number, min = -Infinity, max = Infinity): number {
   const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
@@ -19,11 +17,6 @@ export function oneOf<T extends string>(value: unknown, allowed: readonly T[], f
 
 export function str(value: unknown, fallback: string): string {
   return typeof value === 'string' && value.length > 0 ? value : fallback;
-}
-
-/** A token duration in ms, or 0 when the user prefers reduced motion. */
-export function motionMs(key: keyof typeof durMs): number {
-  return prefersReducedMotion() ? 0 : durMs[key];
 }
 
 /** Disabled controls get no effects (Brief §6: "no glow" etc.). */

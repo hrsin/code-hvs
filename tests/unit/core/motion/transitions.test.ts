@@ -83,6 +83,27 @@ describe('transition controller', () => {
     );
   });
 
+  it('the watchdog also resets an enter whose motion never finishes', async () => {
+    const t = make();
+    const entered = t.enter();
+    expect(t.state).toBe('entering');
+    vi.advanceTimersByTime(1000);
+    await entered; // killed handles settle, so the awaiting navigation never hangs
+    expect(t.state).toBe('idle');
+    expect(gsapStub.set).toHaveBeenCalledWith(overlay, expect.objectContaining({ autoAlpha: 0 }));
+  });
+
+  it('a finished enter disarms its watchdog', async () => {
+    const t = make();
+    const entered = t.enter();
+    completeAll();
+    await entered;
+    const left = t.leave();
+    vi.advanceTimersByTime(999); // the old enter's timer must not cut the new leave short
+    expect(t.state).toBe('leaving');
+    void left;
+  });
+
   it('enter({focus:false}) leaves focus alone; focusHeading copes with no h1', () => {
     const t = make();
     void t.enter({ focus: false });

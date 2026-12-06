@@ -9,6 +9,7 @@ const MESSAGES: Record<string, string> = {
   danger: 'Transmission failed. Try again.',
 };
 
+/** Once per document: every listener is delegated on `document`, so it survives page swaps. */
 export function initLabDemo(): void {
   document.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
@@ -31,11 +32,14 @@ export function initLabDemo(): void {
     });
   };
   document.addEventListener('hvs:sound-change', renderSound);
+  // Bundled module scripts run once per document; a later visit to the page (client-side
+  // navigation) gets fresh elements, so look them up when needed and re-render on each load.
+  document.addEventListener('astro:page-load', renderSound);
   renderSound();
 
-  const out = document.querySelector('[data-lab-cursor-out]');
   document.addEventListener(CURSOR_LABEL_EVENT, (e) => {
     const { label } = (e as CustomEvent<CursorLabelDetail>).detail;
+    const out = document.querySelector('[data-lab-cursor-out]');
     if (out) out.textContent = `cursor label: ${label ?? '—'}`;
   });
 }

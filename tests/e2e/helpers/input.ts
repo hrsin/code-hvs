@@ -20,9 +20,18 @@ export async function scrollAsUser(page: Page, dy: number): Promise<void> {
 export async function clickNav(page: Page, label: string): Promise<void> {
   const open = page.getByRole('button', { name: 'Open menu' });
   if (await open.isVisible()) {
-    await open.click();
-    await page.locator('#nav-menu').getByRole('link', { name: label, exact: true }).click();
-    return;
+    const link = page.locator('#nav-menu').getByRole('link', { name: label, exact: true });
+    // A navigation already in flight closes the menu when it starts (shell.ts); on a loaded
+    // machine that can land just after the menu opened. A user would open it again; so do we.
+    for (let attempt = 0; ; attempt++) {
+      if (await open.isVisible()) await open.click();
+      try {
+        await link.click({ timeout: 3000 });
+        return;
+      } catch (e) {
+        if (attempt >= 2) throw e;
+      }
+    }
   }
   await page
     .getByRole('navigation', { name: 'Primary' })

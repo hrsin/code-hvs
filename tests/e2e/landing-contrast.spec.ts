@@ -19,12 +19,10 @@ async function sweep(page: Page): Promise<(ContrastRun & { at: string })[]> {
   const failures: (ContrastRun & { at: string })[] = [];
   for (const id of SECTIONS) {
     const sel = id === 'hero' ? '[data-scene-section="hero"]' : `#${id}`;
-    const { top, height } = await page
-      .locator(sel)
-      .evaluate((e) => {
-        const r = e.getBoundingClientRect();
-        return { top: r.top + scrollY, height: r.height };
-      });
+    const { top, height } = await page.locator(sel).evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return { top: r.top + scrollY, height: r.height };
+    });
     const vh = page.viewportSize()!.height;
     for (let y = top; y < top + Math.max(height - vh, 0) + 1; y += vh * 0.8) {
       await page.evaluate((to) => window.scrollTo({ top: to, behavior: 'instant' }), y);

@@ -30,8 +30,9 @@ import type {
   SceneTheme,
   WaypointName,
 } from './types';
-import { frameWaypoint, layoutFor } from './framing';
-import { getWaypoint, LANDING_PATH } from './waypoints';
+import { frameWaypoint } from './framing';
+import { getWaypoint } from './waypoints';
+import { createWaypointNav } from './waypointNav';
 import { createWorld } from './world';
 
 /** Default theme blend; long enough to read as a mood change, short enough to not feel laggy. */
@@ -122,29 +123,13 @@ export function mountScene(
     input: createLookInput({ reducedMotion, gyro: options.flags?.gyro ?? false }),
   });
   rig.update(0, 0); // place the camera before the first frame
-  let waypoint: { name: WaypointName | null; flight: Promise<void> } = {
-    name: options.waypoint ?? 'hero',
-    flight: Promise.resolve(),
-  };
-  // Re-frame on resize once the camera is parked (a flight in progress keeps its aim; the
-  // next resize or navigation corrects it). Every resize, not only layout flips, since the
-  // focus offset depends on the exact aspect.
-  let flying = false;
-  const track = (flight: Promise<void>) => {
-    flying = true;
-    void flight.then(() => (flying = waypoint.flight !== flight));
-    return flight;
-  };
-  let lastLayout = layoutFor(engine.camera.aspect);
-  engine.onResize(() => {
-    const layout = layoutFor(engine.camera.aspect);
-    if (waypoint.name && (!flying || layout !== lastLayout)) {
-      waypoint = {
-        name: waypoint.name,
-        flight: track(rig.flyTo(framed(waypoint.name), { instant: true })),
-      };
-    }
-    lastLayout = layout;
+  let disposed = false;
+  const nav = createWaypointNav({
+    engine,
+    rig,
+    framed,
+    start: options.waypoint ?? 'hero',
+    isDisposed: () => disposed,
   });
 
   const applyTheme = (next: SceneTheme) => {
@@ -187,7 +172,6 @@ export function mountScene(
     if (postfx?.enabled()) postfx.setLens(world.lens(engine.camera.aspect), engine.camera.aspect);
   });
 
-  let disposed = false;
   // Ready = assets settled + shaders compiled + one frame rendered with them.
   // No frame is drawn until the shaders are compiled: a frame drawn earlier compiles every
   // program synchronously inside that one render (a ~0.4 s long task, measured on a real GPU).
@@ -214,19 +198,8 @@ export function mountScene(
   })();
 
   return {
-    setWaypoint(name, opts) {
-      if (disposed) return Promise.resolve();
-      // Same destination again (adapters call this on several router events): keep the flight.
-      if (name === waypoint.name && !opts?.instant) return waypoint.flight;
-      const flight = track(rig.flyTo(framed(name), opts));
-      waypoint = { name, flight };
-      return flight;
-    },
-    scrubPath(progress, path = LANDING_PATH) {
-      if (disposed) return;
-      waypoint = { name: null, flight: Promise.resolve() };
-      rig.scrubPath(progress, path.map(framed));
-    },
+    setWaypoint: nav.setWaypoint,
+    scrubPath: nav.scrubPath,
     highlight(ids) {
       if (disposed) return;
       interaction.highlight(ids === null ? [] : typeof ids === 'string' ? [ids] : ids);

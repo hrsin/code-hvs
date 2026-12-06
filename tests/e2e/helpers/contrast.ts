@@ -58,13 +58,20 @@ async function collectRuns(page: Page, root: string): Promise<Run[]> {
       range.selectNodeContents(n);
       const rects = [...range.getClientRects()]
         .filter((r) => r.width > 2 && r.height > 2) // visually-hidden copy is 1×1
-        .filter((r) => r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth)
+        .filter(
+          (r) => r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
+        )
         .map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
       if (rects.length === 0) continue;
       const size = parseFloat(cs.fontSize);
       const bold = parseInt(cs.fontWeight, 10) >= 700;
       const large = size >= 24 || (bold && size >= 18.66);
-      runs.push({ text: text.slice(0, 40), rects, rgb: rgbOf(cs.color), required: large ? 3 : 4.5 });
+      runs.push({
+        text: text.slice(0, 40),
+        rects,
+        rgb: rgbOf(cs.color),
+        required: large ? 3 : 4.5,
+      });
     }
     return runs;
   }, root);
