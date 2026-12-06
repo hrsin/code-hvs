@@ -5,8 +5,8 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** T8b (TODO)
-- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Current task:** T8b (IN PROGRESS @ 2026-12-06)
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** Phase 10 T8b: unit tests for `src/core/scene/deviceSignals.ts`, `scrollDriver.ts` and `monitorUi.ts` (AUDIT C5.4). Then T8c (Toast `behaviors`/`behaviorOpts` pass-through), T8d (pause the scene loop while the canvas is fully covered), then the exit checklist. Gate: `E2E_PROJECTS=chromium,webkit,iphone-14,pixel-7 npm run verify:full` here (Firefox can't launch in this sandbox; owner runs it).
 - **Last verify result:** PASS (2026-12-06, phase-10 T6; unit 579; e2e chromium 216/216; seo specs on webkit/iphone/pixel 54/54; LHCI mobile + desktop assertions pass)
 - **Last commit:** 3a741f7
@@ -38,7 +38,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T7 — Code health: dead code, files > 250 lines, `any` without reason, unhandled promises, missing disposes, stray `console.log`; core lint guard; README; `npm run verify:full` = verify + e2e + LHCI — DONE c68f9da
 - [ ] T8 — Fix list from T1 (T8a, T8b, …); AUDIT.md all ✅ or deferred with owner OK — TODO
   - [x] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — DONE 3a741f7
-  - [ ] T8b — Unit tests for `core/scene/deviceSignals.ts`, `core/motion/scrollDriver.ts`, `core/scene/props/monitorUi.ts` — TODO
+  - [ ] T8b — Unit tests for `core/scene/deviceSignals.ts`, `core/motion/scrollDriver.ts`, `core/scene/props/monitorUi.ts` — IN PROGRESS @ 2026-12-06
   - [ ] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — TODO
   - [ ] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — TODO
 
