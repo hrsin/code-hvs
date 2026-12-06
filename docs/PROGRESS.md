@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** T8d (IN PROGRESS @ 2026-12-06)
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 10 T8d: pause the scene loop while the canvas is fully covered (see AUDIT T8d row). Then the exit checklist: AUDIT open items, Phase Exit Report, `git tag phase-10-complete`. Gate: `E2E_PROJECTS=chromium,webkit,iphone-14,pixel-7 npm run verify:full` here (Firefox can't launch in this sandbox; owner runs it).
+- **Current task:** T8e (TODO)
+- **Status:** NOT STARTED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** Phase 10 T8e: `transitions.spec.ts:33` (rapid navigation through 5 routes) fails on iphone-14 about 2–5 times in 15, also on `main` before T8d. The last Projects click after the Contact header button is lost: the URL stays `/contact`, and on retry the Projects link never becomes visible+stable (header hidden or moving?). Reproduce: `E2E_PROJECTS=iphone-14 npx playwright test transitions.spec.ts:33 --repeat-each=15`. Chromium hit the same case once under full load. Then the exit checklist. Gate: `E2E_PROJECTS=chromium,webkit,iphone-14,pixel-7 npm run verify:full` (Firefox: owner).
 - **Last verify result:** PASS (2026-12-06, phase-10 T6; unit 579; e2e chromium 216/216; seo specs on webkit/iphone/pixel 54/54; LHCI mobile + desktop assertions pass)
-- **Last commit:** bfe1df2
+- **Last commit:** 7638c63
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -40,7 +40,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
   - [x] T8a — Token hygiene: `Section.astro:114-115` `#000` mask stops → a token; `nav.css:38` `z-index: 1` → a token (ADR if a new token) — DONE 3a741f7
   - [x] T8b — Unit tests for `core/scene/deviceSignals.ts`, `core/motion/scrollDriver.ts`, `core/scene/props/monitorUi.ts` — DONE 38a77da
   - [x] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — DONE bfe1df2
-  - [ ] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — IN PROGRESS @ 2026-12-06
+  - [x] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — DONE 7638c63
+  - [ ] T8e — Rapid navigation loses the last click on iphone-14 (`transitions.spec.ts:33`, ~2–5/15, pre-existing; found by T8d's verify:full) — TODO
 
 <details><summary>Phase 09 board (archived)</summary>
 
@@ -588,3 +589,4 @@ Notes:
 2026-12-06 | phase-10 | T8a | DONE | --z-local-* tokens replace every literal z-index in src/ui (7 components, ADR-048); Section mask stops → var(--color-bg); AUDIT C3.6 ✅ (CLAUDE 27/1/0); verify + nav/contrast/CLS/axe e2e green | 3a741f7
 2026-12-06 | phase-10 | T8b | DONE | 15 unit tests: deviceSignals (probe, signals, override with blocked storage), scrollDriver (trigger + refresh lifecycle), monitorUi (CAN log, drawing); AUDIT C5.4 ✅ (CLAUDE 28/0/0); verify 596 tests | 38a77da
 2026-12-06 | phase-10 | T8c | DONE | Toast passes behaviors/behaviorOpts to its region; primitives.test guards every §6 primitive (first Astro-container render tests); AUDIT B6.5 ✅ (Brief 126/3/2); verify 599 tests | bfe1df2
+2026-12-06 | phase-10 | T8d | DONE | coverWatch pauses the engine while an opaque [data-scene-cover] hides the canvas (menu, AI sheet now opaque; ADR-049); measured against the canvas box (Chromium gutter); unit + draw-count e2e on 4 projects; verify:full otherwise green: transitions.spec:33 fails on iphone-14 (also 2/15 without T8d) → new T8e | 7638c63

@@ -26,6 +26,7 @@ Open items, grouped by where they get fixed:
 | T8b (unit) | ✅ done: C5.4 |
 | T8c (Toast) | ✅ done: B6.5 |
 | T8d (cover pause) | ✅ done: B7.5.3 |
+| **T8e** | B8.2.5 rapid navigation: the last click lost on iphone-14 (`transitions.spec.ts:33`, ~2–5/15, found by T8d's full run) |
 | Backlog (owner OK) | B3.3 / B10.2 project gallery: no media exists yet (owner TODOs) |
 | Phase 11 | B16.4 `docs/PORTING.md` |
 
