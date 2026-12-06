@@ -78,8 +78,6 @@ test('landing → /experience#bms click path', async ({ page }) => {
   }
 });
 
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
-
 test.describe('lab AI terminal axe crash', () => {
   test.use({ labSession: true });
   test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
@@ -108,7 +106,12 @@ test.describe('lab AI terminal axe crash', () => {
     });
 
     type Terminal = 'closed' | 'open' | 'answered';
-    const run = async (name: string, terminal: Terminal, make: (p: Page) => AxeBuilder) => {
+    const run = async (
+      name: string,
+      terminal: Terminal,
+      make: (p: Page) => AxeBuilder,
+      tweak?: () => void,
+    ) => {
       const page = await context.newPage();
       const t0 = Date.now();
       let crashed = false;
@@ -128,6 +131,7 @@ test.describe('lab AI terminal axe crash', () => {
             await page.getByRole('log').and(page.locator('[aria-busy="false"]')).waitFor();
           }
         }
+        if (tweak) await page.evaluate(tweak);
         log(`case start: ${name} (terminal ${terminal}) at ${Date.now() - t0}ms`);
         const { violations } = await make(page).analyze();
         log(`case done: ${name} at ${Date.now() - t0}ms, violations ${violations.length}`);
@@ -142,16 +146,30 @@ test.describe('lab AI terminal axe crash', () => {
     };
 
     const rule = (p: Page) => new AxeBuilder({ page: p }).withRules(['aria-allowed-attr']);
-    const full = (p: Page) => new AxeBuilder({ page: p }).withTags(TAGS);
-    await run('A aria-allowed-attr alone, first run', 'answered', rule);
-    await run('B aria-allowed-attr alone', 'closed', rule);
-    await run('C full a11y.spec set', 'closed', full);
-    await run('D full a11y.spec set', 'open', full);
-    await run('E full set, terminal panel only', 'answered', (p) =>
-      full(p).include('#ai-term-panel'),
-    );
-    await run('F full set, all but the panel', 'answered', (p) =>
-      full(p).exclude('#ai-term-panel'),
-    );
+    // Round 3 (owner, Firefox): crashes only with the terminal answered and axe looking at the
+    // whole page (A) or all but the panel (F); panel only (E), open but unanswered (D) and
+    // closed (B, C) pass. The DOM outside the panel is the same before and after an answer.
+    // Round 4: undo one thing the answer changed, then rerun A.
+    await run('A again (control)', 'answered', rule);
+    await run('G log scrolled back to top', 'answered', rule, () => {
+      document.querySelector<HTMLElement>('[data-ai-log]')!.scrollTop = 0;
+    });
+    await run('H log not a scroll container', 'answered', rule, () => {
+      document.querySelector<HTMLElement>('[data-ai-log]')!.style.overflow = 'visible';
+    });
+    await run('I answer links turned into text', 'answered', rule, () => {
+      document
+        .querySelectorAll('[data-ai-log] a')
+        .forEach((a) => a.replaceWith(document.createTextNode(a.textContent ?? '')));
+    });
+    await run('J answer messages removed', 'answered', rule, () => {
+      document.querySelectorAll('[data-ai-msg]').forEach((m) => m.remove());
+    });
+    await run('K input blurred', 'answered', rule, () => {
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+    await run('L input value cleared', 'answered', rule, () => {
+      document.querySelector<HTMLInputElement>('[data-ai-input]')!.value = '';
+    });
   });
 });
