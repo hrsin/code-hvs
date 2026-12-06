@@ -593,3 +593,8 @@ Values the brief does not pin, chosen here:
 **Consequences / porting notes:**
 - Lint takes ~13 s instead of ~5 s.
 - New code that starts a promise without awaiting it must say `void` on purpose, or handle it.
+
+### ADR-048: Local stacking tokens (`--z-local-*`); mask stops from a colour token (2026-12-06, phase-10)
+- **Context:** CLAUDE.md §4 bans hard-coded z-indexes. The T1 audit found `z-index: 1` in `nav.css`. Seven components also layered pseudo-elements with literal `-1`/`-2` inside their own stacking context. Separately, `Section.astro` used `#000` as gradient mask stops.
+- **Decision:** add three semantic z tokens for ordering *inside* one component's stacking context: `--z-local-bottom` (−2), `--z-local-below` (−1), `--z-local-above` (1). Primitives are `z.layer.minus-2`, `z.layer.minus-1` and `z.layer.1`. These tokens never compete with the global layers (canvas … cursor). Mask stops use `var(--color-bg)`: a mask reads only alpha, and the page ground is opaque. This is additive, so no existing token or public API changes.
+- **Alternatives:** exempting local values from the rule would leave a grep-based audit with standing exceptions. Reworking each component to rely on DOM order alone would be fragile (the menu panel relies on `.nav` forming a stacking context).

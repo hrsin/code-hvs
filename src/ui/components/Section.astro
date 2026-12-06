@@ -106,15 +106,15 @@ const headingId = title
     content: '';
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: var(--z-local-below);
     pointer-events: none;
     background: color-mix(in oklab, var(--color-bg) var(--section-scrim), transparent);
-    /* Mask stops are alpha only (black = shown), not a colour. */
+    /* A mask reads only alpha: any opaque token means "shown", so the page ground stands in. */
     mask-image: linear-gradient(
       to bottom,
       transparent,
-      #000 calc(var(--section-pad) * 0.75),
-      #000 calc(100% - var(--section-pad) * 0.75),
+      var(--color-bg) calc(var(--section-pad) * 0.75),
+      var(--color-bg) calc(100% - var(--section-pad) * 0.75),
       transparent
     );
   }

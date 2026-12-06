@@ -7,7 +7,7 @@
 .nav__menu {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: var(--z-local-below);
   display: flex;
   flex-direction: column;
   justify-content: center;

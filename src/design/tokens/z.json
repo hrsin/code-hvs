@@ -1,8 +1,11 @@
 {
-  "$description": "Z-index scale. Brief §5, plus toast and tooltip layers between overlay and loader, and a widget layer (floating AI terminal) between nav and overlay.",
+  "$description": "Z-index scale. Brief \u00a75, plus toast and tooltip layers between overlay and loader, and a widget layer (floating AI terminal) between nav and overlay. The local-* steps order layers inside one component's own stacking context (isolation: isolate), never against the global layers.",
   "primitive": {
     "layer": {
+      "minus-2": -2,
+      "minus-1": -1,
       "0": 0,
+      "1": 1,
       "10": 10,
       "100": 100,
       "400": 400,
@@ -15,6 +18,9 @@
   },
   "semantic": {
     "z": {
+      "local-bottom": "{z.layer.minus-2}",
+      "local-below": "{z.layer.minus-1}",
+      "local-above": "{z.layer.1}",
       "canvas": "{z.layer.0}",
       "content": "{z.layer.10}",
       "nav": "{z.layer.100}",

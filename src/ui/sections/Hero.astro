@@ -114,7 +114,7 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
     content: '';
     position: absolute;
     inset: calc(-1 * var(--nav-h)) 0 0;
-    z-index: -1;
+    z-index: var(--z-local-below);
     pointer-events: none;
     background: linear-gradient(
       to bottom,
