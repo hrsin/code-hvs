@@ -7,9 +7,9 @@
 - **Current phase:** 10-quality-a11y-perf-seo
 - **Current task:** T8f (IN PROGRESS @ 2026-12-06)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Phase 10 T8f: fix the 4 Firefox failures listed in the Phase 10 exit report (hero and Details → contrast at 1440px, landing → /experience#bms navigation, axe crash on the lab AI terminal). This sandbox cannot launch Firefox, so the owner runs `npx playwright test --project=firefox` (or `-g` for one test) and pastes the output, or CI in phase 11 runs it. Then re-run the exit checklist and tag `phase-10-complete`.
-- **Last verify result:** PASS (2026-12-06, phase-10 T6; unit 579; e2e chromium 216/216; seo specs on webkit/iphone/pixel 54/54; LHCI mobile + desktop assertions pass)
-- **Last commit:** a9cfc54
+- **Next step (precise):** Phase 10 T8f, part 1 committed (8362572): both Firefox contrast misses fixed (ADR-051; verified in chromium/webkit/iphone-14/pixel-7). Waiting on the owner, since this sandbox cannot launch Firefox: (1) `$env:DEBUG_T8F='1'; npx playwright test zz-debug-firefox --project=firefox --reporter=line --workers=1` and paste the `DBG` lines (landing → /experience#bms click path; which axe pass crashes on the lab AI terminal); (2) `npx playwright test --project=firefox`. Then fix the glide click and the axe crash from that output, delete `tests/e2e/zz-debug-firefox.spec.ts`, mark T8f DONE, re-run the exit checklist and tag `phase-10-complete`.
+- **Last verify result:** PASS (2026-12-06, phase-10 T8f part 1; `npm run verify`; landing-contrast + experience specs 48/48 on chromium/webkit/iphone-14/pixel-7)
+- **Last commit:** 8362572
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -42,7 +42,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
   - [x] T8c — `Toast.astro`: accept `behaviors` / `behaviorOpts` like every §6 primitive — DONE bfe1df2
   - [x] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — DONE 7638c63
   - [x] T8e — Rapid navigation loses the last click on iphone-14 (`transitions.spec.ts:33`, ~2–5/15, pre-existing; found by T8d's verify:full) — DONE a9cfc54
-  - [ ] T8f — Firefox: 4 failures from the owner's run (2 contrast misses at 1440px, landing → `/experience#bms` never arrives, axe page crash in lab AI terminal); see the Phase 10 exit report — IN PROGRESS @ 2026-12-06
+  - [ ] T8f — Firefox: 4 failures from the owner's run (2 contrast misses at 1440px, landing → `/experience#bms` never arrives, axe page crash in lab AI terminal); see the Phase 10 exit report — IN PROGRESS @ 2026-12-06; contrast fixed in 8362572, glide click + axe crash wait on the owner's `zz-debug-firefox` output
 
 <details><summary>Phase 09 board (archived)</summary>
 
@@ -337,6 +337,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-06 | phase-10 | T8d | DONE | coverWatch pauses the engine while an opaque [data-scene-cover] hides the canvas (menu, AI sheet now opaque; ADR-049); measured against the canvas box (Chromium gutter); unit + draw-count e2e on 4 projects; verify:full otherwise green: transitions.spec:33 fails on iphone-14 (also 2/15 without T8d) → new T8e | 7638c63
 2026-12-06 | phase-10 | T8e | DONE | 3 WebKit lost-click cases around view transitions found with page logs + trace timings (split press, document listeners skipped after swap, release after end); viewTransitionInput tracks presses, listens on window (ADR-050); rapid-nav 60/60 on 4 projects; stress back/forward test pads history; verify:full green (5 load flakes passed on retry) | a9cfc54
 2026-12-06 | phase-10 | exit | NOT COMPLETE | exit checklist run: verify:full green on 4 projects + LHCI; owner's Firefox run 211 passed / 4 failed / 2 skipped → T8f; no tag | —
+2026-12-06 | phase-10 | T8f | IN PROGRESS | part 1: contrast probe freezes transitions ("Details →" was a mid-fade artifact); hero scrim solid to the copy column end + stat labels --color-text (ADR-051), hero margin 1.62/1.38; zz-debug-firefox.spec (DEBUG_T8F=1) for the owner: glide click path + axe split; verify PASS | 8362572
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
