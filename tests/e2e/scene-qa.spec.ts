@@ -80,6 +80,46 @@ test('tab hide and show pauses and resumes without errors', async ({ page }) => 
   expect(errs).toEqual([]);
 });
 
+test('the loop pauses while the mobile menu covers the canvas (Brief §7.5)', async ({ page }) => {
+  const errs = errors(page);
+  // Count WebGL draw calls: the scene draws every frame while it runs, never while paused.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __draws: number };
+    w.__draws = 0;
+    const proto = WebGL2RenderingContext.prototype;
+    for (const name of ['drawElements', 'drawArrays'] as const) {
+      const original = proto[name] as (...a: unknown[]) => void;
+      (proto as unknown as Record<string, unknown>)[name] = function (
+        this: unknown,
+        ...a: unknown[]
+      ) {
+        w.__draws++;
+        return original.apply(this, a);
+      };
+    }
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await ready(page);
+  const drawsOver = async (ms: number) => {
+    const before = await page.evaluate(() => (window as unknown as { __draws: number }).__draws);
+    await page.waitForTimeout(ms);
+    const after = await page.evaluate(() => (window as unknown as { __draws: number }).__draws);
+    return after - before;
+  };
+  expect(await drawsOver(500)).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await expect(page.locator('#nav-menu')).toHaveCSS('opacity', '1'); // fade finished: covered
+  await page.waitForTimeout(200); // the frame already queued may still draw
+  expect(await drawsOver(600)).toBe(0);
+
+  await page.keyboard.press('Escape');
+  await expect.poll(() => drawsOver(300), { timeout: 10_000 }).toBeGreaterThan(0);
+  await expect(root(page)).toHaveAttribute('data-scene-state', 'ready');
+  expect(errs).toEqual([]);
+});
+
 test('resizing desktop → phone → desktop resizes the drawing buffer', async ({ page }) => {
   const errs = errors(page);
   await page.goto('/');

@@ -89,7 +89,7 @@ const aria = (href: string) => (href === current ? 'page' : undefined);
       </span>
     </button>
 
-    <div class="nav__menu" id="nav-menu" data-nav-menu inert>
+    <div class="nav__menu" id="nav-menu" data-nav-menu data-scene-cover inert>
       <ul class="nav__menu-list" role="list">
         {nav.items.map((item, i) => (
           <li style={`--i: ${i}`}>

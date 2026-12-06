@@ -598,3 +598,13 @@ Values the brief does not pin, chosen here:
 - **Context:** CLAUDE.md §4 bans hard-coded z-indexes. The T1 audit found `z-index: 1` in `nav.css`. Seven components also layered pseudo-elements with literal `-1`/`-2` inside their own stacking context. Separately, `Section.astro` used `#000` as gradient mask stops.
 - **Decision:** add three semantic z tokens for ordering *inside* one component's stacking context: `--z-local-bottom` (−2), `--z-local-below` (−1), `--z-local-above` (1). Primitives are `z.layer.minus-2`, `z.layer.minus-1` and `z.layer.1`. These tokens never compete with the global layers (canvas … cursor). Mask stops use `var(--color-bg)`: a mask reads only alpha, and the page ground is opaque. This is additive, so no existing token or public API changes.
 - **Alternatives:** exempting local values from the rule would leave a grep-based audit with standing exceptions. Reworking each component to rely on DOM order alone would be fragile (the menu panel relies on `.nav` forming a stacking context).
+
+### ADR-049: Pause the scene while an opaque element covers the canvas (`data-scene-cover`) (2026-12-06, phase-10)
+- **Context:** Brief §7.5 says "the loop pauses when the tab is hidden or the canvas is fully covered". Only the tab-hidden pause existed. On phones the mobile menu and the AI terminal sheet cover the whole canvas, yet the scene kept rendering underneath, wasting battery.
+- **Decision:** `core/scene/coverWatch.ts`, created by the engine, pauses with the existing `offscreen` reason. Elements that may cover the scene opt in with `data-scene-cover`. One counts as covering only while its box contains the **canvas's** box and it is visible, with opacity 1 and an opaque background. So a fading menu, the desktop-size terminal panel or a translucent sheet never freezes a visible scene. Re-checks are batched to one per frame. They run on state attribute changes (`hidden`, `inert`, `open`, `data-open`, `data-menu-open`), child-list changes, transition/animation ends and resize. `style`/`class` are not watched, because GSAP writes them every frame.
+- **Measured against the canvas, not the viewport:** with `scrollbar-gutter: stable`, Chromium's fixed menu stops 10px short of `clientWidth`, as does the canvas.
+- **Side change:** the AI terminal's full-screen phone sheet is now opaque (`--color-bg` instead of 94%). Nothing behind it was legible anyway, and the opaque sheet lets the scene pause.
+- **Alternatives:**
+  - Components announce their state to the scene. This couples every overlay to the scene API.
+  - IntersectionObserver. It reports viewport intersection, not occlusion.
+

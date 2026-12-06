@@ -1,5 +1,6 @@
 /**
- * Engine: renderer, the single animation loop, resize, visibility pause and disposal.
+ * Engine: renderer, the single animation loop, resize, pauses (tab hidden, canvas covered) and
+ * disposal.
  * Everything GPU-side created anywhere in the scene is released by `dispose()`: objects in the
  * scene graph are traversed; anything outside it (render targets, composers) must be `track()`ed.
  */
@@ -14,6 +15,7 @@ import {
   type Object3D,
   type WebGLRendererParameters,
 } from 'three';
+import { createCoverWatch } from './coverWatch';
 
 export type PauseReason =
   'hidden' | 'manual' | 'context-lost' | 'offscreen' | 'tier-off' | 'compiling';
@@ -144,6 +146,11 @@ export function createEngine(canvas: HTMLCanvasElement, opts: EngineOptions): En
 
   const onVisibility = () => (document.hidden ? engine.pause('hidden') : engine.resume('hidden'));
   listen(document, 'visibilitychange', onVisibility);
+  // Nothing of the canvas is visible under a full-screen opaque menu or sheet (coverWatch.ts).
+  const covers = createCoverWatch(canvas, (on) =>
+    on ? engine.pause('offscreen') : engine.resume('offscreen'),
+  );
+  cleanups.push(covers.dispose);
 
   listen(canvas, 'webglcontextlost', (e) => {
     e.preventDefault(); // allows the browser to restore the context
