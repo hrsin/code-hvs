@@ -625,3 +625,19 @@ Values the brief does not pin, chosen here:
   - Slow the test's clicks down. Same problem.
   - `::view-transition { pointer-events: none }`. Already ruled out for Chrome in ADR-044, and it does not address WebKit's skipped document dispatch.
 
+
+### ADR-051: The contrast probe freezes transitions; the hero scrim tracks the copy column (2026-12-06, phase-10)
+- **Context:** The owner's Firefox run (T8f) failed two landing contrast checks at 1440px:
+  - "Details →" in Experience read 4.3:1. It reads 9:1 or more in Chromium and WebKit.
+  - The hero award label "Formula Bharat 2026" read 4.1:1. Its Chromium minimum was 5.5:1.
+  - **"Details →" was a measuring artifact.** The probe makes text transparent with `color: transparent !important`. `Link` has a colour transition, so the change animated, and Firefox took its screenshot mid-fade. Half-faded glyph pixels then counted as "background".
+  - **The hero label was a real thin margin.** The landscape scrim was solid only to 45% of the viewport. At 1440px the stats row runs to 728px, so the label's tail sat in the fade, where a bright scene shows through. Muted text on even the full 72% scrim also drops to about 3.3:1 over a white scene pixel.
+- **Decision:**
+  - The probe style also sets `transition: none !important`, so text is transparent in the frame that is screenshotted.
+  - The landscape hero scrim stays solid to `max(45%, copy end + space-8)`, where copy end is the container inset plus `--hero-copy-max` (38rem). It fades out by `max(78%, copy end + space-24)`.
+  - `Stat` gains `--stat-label-c` (default `--color-text-muted`). This is additive: no prop or existing token changes. The hero sets it to `--color-text`, which holds AA over any scene pixel behind the 72% scrim.
+  - Measured after the change in Chromium, WebKit and the phone projects: hero worst margin 1.62 at 1440px and 1.38 at 390px (was 1.22 and 1.08). Firefox is confirmed by the owner's run.
+- **Alternatives:**
+  - A denser hero scrim (above 72%). This dims the scene across the whole left half to fix one small label.
+  - A box behind the stats. The design rule is "a gradient from the text side, never a box".
+  - Lowering the test threshold, or skipping Firefox. Either would hide a real miss.

@@ -102,6 +102,7 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
     /* Portrait: the copy spans the whole width over the scene, so the scrim is denser (measured,
        docs/MOTION.md "Text contrast over the scene"). Landscape uses the token scrim. */
     --hero-scrim: color-mix(in oklab, var(--color-bg) 84%, transparent);
+    --hero-copy-max: 38rem;
     position: relative;
     isolation: isolate;
     display: grid;
@@ -126,13 +127,19 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
   @media (min-aspect-ratio: 1/1) and (min-width: 48rem) {
     .hero {
       --hero-scrim: var(--color-scrim);
+      /* Where the copy column ends (the container's inset + its max width), so the solid part of
+         the scrim always reaches past the widest line, the stats row included. A fixed 45% left
+         the award label's tail in the fade on wide screens (T8f). */
+      --hero-copy-end: calc(
+        max(var(--space-gutter), (100% - var(--size-container)) / 2) + var(--hero-copy-max)
+      );
     }
     .hero::before {
       background: linear-gradient(
         to right,
         var(--hero-scrim) 0%,
-        var(--hero-scrim) 45%,
-        transparent 78%
+        var(--hero-scrim) max(45%, var(--hero-copy-end) + var(--space-8)),
+        transparent max(78%, var(--hero-copy-end) + var(--space-24))
       );
     }
   }
@@ -141,7 +148,7 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
-    max-width: 38rem;
+    max-width: var(--hero-copy-max);
   }
   .hero__inner {
     min-width: 0;
@@ -179,6 +186,9 @@ const SCRAMBLE_CHARS = 'ABCDEFHKMNRSVXZ0123456789';
   }
   .hero :global(.hero__stat) {
     --stat-size: var(--text-3xl);
+    /* Small mono caps over the live scene: muted grey left too little margin where the scene is
+       bright (Firefox, 4.1:1 at 1440px, T8f). Full text colour holds AA over any scene pixel. */
+    --stat-label-c: var(--color-text);
   }
   .hero :global(.hero__stat .stat__value) {
     white-space: nowrap;

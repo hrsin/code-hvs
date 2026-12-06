@@ -87,7 +87,11 @@ export async function measureContrast(page: Page, root: string): Promise<Contras
       style.id = 'contrast-probe-style';
       style.textContent = `[${attr}], [${attr}] * { color: transparent !important;
         -webkit-text-fill-color: transparent !important; text-shadow: none !important;
-        text-decoration-color: transparent !important; caret-color: transparent !important; }`;
+        text-decoration-color: transparent !important; caret-color: transparent !important;
+        transition: none !important; }`;
+      // Without transition: none, a colour transition (links, buttons) fades the
+      // text out over its duration and Firefox screenshots it half-faded, so glyph pixels count
+      // as "background" (T8f: "Details →" read 4.3:1 there, 9:1+ elsewhere).
       document.head.append(style);
       document.querySelector(sel)?.setAttribute(attr, '');
     },

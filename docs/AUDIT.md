@@ -233,7 +233,7 @@ Open items, grouped by where they get fixed:
 | B15.7 | No flashing > 3/s | `behaviors/glitch.ts:15` | unit `behaviors/glitch` | ✅ |
 | B15.8 | Per-page title/description, OG/Twitter images, JSON-LD, sitemap, canonical | `ui/layout/SEO.astro`, `core/seo/*`, `pages/og/[...key].png.ts` | e2e `seo.spec`; unit `core/seo/*` | ✅ |
 | B15.9 | Favicons + web manifest, theme-color | `core/seo/brandIcon.ts`, `pages/{favicon.svg,favicon.ico,apple-touch-icon.png,manifest.webmanifest}.ts`, `pages/icons/[name].png.ts` | unit `core/seo/brandIcon`; e2e `seo-assets.spec` | ✅ HVS monogram from tokens, theme-color `#07080B` (T6, ADR-046) |
-| B15.10 | Browsers: Chrome, Edge, Firefox, Safari macOS/iOS, Chrome Android | `playwright.config.ts` (5 projects) | chromium, webkit, iphone-14, pixel-7 green (`verify:full`); Firefox (owner's run, 2026-12-06): 211 passed, 4 failed, 2 skipped | ⚠️ 4 Firefox failures → **T8f** (Phase 10 exit report) |
+| B15.10 | Browsers: Chrome, Edge, Firefox, Safari macOS/iOS, Chrome Android | `playwright.config.ts` (5 projects) | chromium, webkit, iphone-14, pixel-7 green (`verify:full`); Firefox (owner's run, 2026-12-06): 211 passed, 4 failed, 2 skipped | ⚠️ 4 Firefox failures → **T8f**: both contrast misses fixed (ADR-051, verified in the other four projects); the glide click and the axe crash need the owner's `zz-debug-firefox` output; all four need a Firefox re-run |
 
 ## Brief §16: Portability
 
