@@ -80,12 +80,15 @@ test('a nav click while the view transition snapshot shows is not lost', async (
 
 test('back/forward spam settles on the right page', async ({ page }) => {
   const errors = trackErrors(page);
+  // Two site entries ahead of '/': if WebKit drops every forward, five backs from skills must
+  // still land on a page of the site, not on the context's initial about:blank.
+  await page.goto('/contact');
   await page.goto('/');
   for (const r of ROUTES) {
     await navLink(page, r.label).click();
     await page.waitForURL(`**${r.path}`);
   }
-  // history: / → projects → experience → skills. Spam without waiting.
+  // history: contact → / → projects → experience → skills. Spam without waiting.
   for (const dir of ['back', 'back', 'forward', 'back', 'back', 'forward', 'back', 'forward'])
     await page.evaluate((d) => (d === 'back' ? history.back() : history.forward()), dir);
   // Net −2 from skills (index 3) → index 1, projects, if every call lands. Browsers may coalesce
@@ -93,9 +96,11 @@ test('back/forward spam settles on the right page', async ({ page }) => {
   // is: wherever history settled, that page is intact (never a mix of two pages).
   await page.waitForTimeout(1500);
   const settled = new URL(page.url()).pathname;
-  const route = [{ path: '/', h1: 'Harshvardhan Singh' }, ...ROUTES].find(
-    (r) => r.path === settled,
-  )!;
+  const start = [
+    { path: '/contact', h1: 'Contact' },
+    { path: '/', h1: 'Harshvardhan Singh' },
+  ];
+  const route = [...start, ...ROUTES].find((r) => r.path === settled)!;
   expect(route, `settled on ${settled}`).toBeDefined();
   await expectIntact(page, route);
   expect(errors).toEqual([]);

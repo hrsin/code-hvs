@@ -608,3 +608,20 @@ Values the brief does not pin, chosen here:
   - Components announce their state to the scene. This couples every overlay to the scene API.
   - IntersectionObserver. It reports viewport intersection, not occlusion.
 
+### ADR-050: View-transition click recovery also covers split presses, and listens on the window (2026-12-06, phase-10)
+- **Context:** T8d's full run found `transitions.spec.ts:33` (5 nav clicks fired without waiting) losing the last click on iphone-14 (2–5 in 15, also before T8d). Page-side event logs lined up with Playwright trace timings found three WebKit cases that ADR-044 missed:
+  1. **Split press.** The press began on the link just before the snapshot took over hit-testing, and the release went to `<html>`. WebKit then fired **no click at all**, so the `<html>` click ADR-044 waits for never came.
+  2. **Swap window.** Within ~20 ms after Astro's DOM swap, WebKit dispatched `pointerdown`/`pointerup`/`click` on `<html>` to **window** capture listeners but skipped every **document** listener. That includes the ADR-044 recovery and the router's own link handler. Each event's `composedPath()` still listed the document, and nothing cancelled it.
+  3. **Release after the end.** Found under full-suite load. The press hit `<html>` while the transition was still active, the transition finished in the same millisecond, and the release hit the live link. The browser clicked `<html>`, the common ancestor of the two targets, after the transition had ended, so nothing was recorded.
+  Playwright's "stable" check waits for animation frames, which resumed exactly when the transition started. So the test clicked at that instant every time, while a person would hit the window only by chance.
+- **Decision:** `viewTransitionInput.ts` tracks the press as well as the click.
+  - A `pointerup` on `<html>` during an armed or held transition is remembered with where the press began. That is either `'snapshot'` (on `<html>`) or the control it began on.
+  - On finish, the point is replayed only onto a persisted control, as before. A press that began on a control replays only onto that same control. A press on plain content (a text selection) replays nothing.
+  - The listeners moved from `document` to `window` (capture).
+  - A press that began on the snapshot but is released after the transition ended is resolved at the release point. A press on `<html>` outside a transition counts as plain content.
+  - Unit tests cover the split press, the single replay when the browser also clicks `<html>`, and the press-elsewhere and plain-content cases.
+- **Alternatives:**
+  - Relax the test to accept either of the last two routes. That would hide a real lost click.
+  - Slow the test's clicks down. Same problem.
+  - `::view-transition { pointer-events: none }`. Already ruled out for Chrome in ADR-044, and it does not address WebKit's skipped document dispatch.
+
