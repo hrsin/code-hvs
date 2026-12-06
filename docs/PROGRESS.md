@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** none (T4 done; T5 next)
+- **Current task:** T5 (IN PROGRESS)
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** Phase 10 T5: add Playwright projects firefox, webkit, iPhone 14, Pixel 7 (`npx playwright install firefox webkit`); fix Safari specifics (VT fallback, backdrop-filter, WebGL2, clipboard, `SceneA11yMirror.astro:84` 100vh → dvh); hover-only audit. T7 note: `prettier --check .` ~87 files CRLF drift (not in verify).
 - **Last verify result:** PASS (2026-12-06, phase-10 T4; unit 572; e2e 210/210)
@@ -33,7 +33,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [x] T2 — Accessibility: `@axe-core/playwright` (ADR), axe on every public route + states (menu open, modal open, form errors, AI terminal with flag on); fix serious/critical; manual keyboard / focus-after-transition / route announcements / 200%+400% zoom checklist in AUDIT.md — DONE ea9018e
 - [x] T3 — Performance: Lighthouse CI `@lhci/cli` (ADR) on `/`, `/projects`, a project page, `/contact`, mobile + desktop; hit §15; budgets as LHCI assertions; scores table in AUDIT.md — DONE bb7deba
 - [x] T4 — Motion & view integrity stress tests (rapid nav 10 clicks/3 s, back/forward spam, resize mid-transition, scroll during loader, reduced-motion change mid-session, tab switch during flyTo, 6x CPU); nothing hidden/offset/duplicated; e2e for the worst cases — DONE 33b3016
-- [ ] T5 — Cross-browser & devices: Playwright chromium/firefox/webkit + iPhone 14 + Pixel 7; Safari fixes (VT, backdrop-filter, WebGL2, clipboard, 100dvh); no hover-only functionality; suite green on all projects — TODO
+- [ ] T5 — Cross-browser & devices: Playwright chromium/firefox/webkit + iPhone 14 + Pixel 7; Safari fixes (VT, backdrop-filter, WebGL2, clipboard, 100dvh); no hover-only functionality; suite green on all projects — IN PROGRESS @ 2026-12-06
 - [ ] T6 — SEO & metadata final: unique title/description, canonical, OG image, JSON-LD, sitemap/robots, themed 404 (`notFound` waypoint), favicons + web manifest (HVS, theme-color `#07080B`); checklist in AUDIT.md — TODO
 - [ ] T7 — Code health: dead code, files > 250 lines, `any` without reason, unhandled promises, missing disposes, stray `console.log`; core lint guard; README; `npm run verify:full` = verify + e2e + LHCI — TODO
 - [ ] T8 — Fix list from T1 (T8a, T8b, …); AUDIT.md all ✅ or deferred with owner OK — TODO

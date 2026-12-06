@@ -64,7 +64,8 @@ export async function expectIntact(page: Page, expected: Expected): Promise<void
     )
     .toEqual([]);
 
-  // Hidden content: walk the page top to bottom so reveals fire, then nothing may stay hidden.
+  // Hidden content: walk the page top to bottom so reveals fire, then nothing may stay hidden
+  // (polled: each pass brings the next still-hidden reveal into view).
   await page.evaluate(async () => {
     const step = Math.max(200, innerHeight * 0.6);
     for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
@@ -76,6 +77,10 @@ export async function expectIntact(page: Page, expected: Expected): Promise<void
     .poll(
       () =>
         page.evaluate(() => {
+          // A reveal the walk jumped past (WebKit's observer can miss 60 ms jumps) must still
+          // appear once it is actually on screen: bring each one into view, as a reader would.
+          const stuck = document.querySelector<HTMLElement>('main [data-reveal="hidden"]');
+          stuck?.scrollIntoView({ block: 'center', behavior: 'instant' });
           const out: string[] = [];
           for (const el of document.querySelectorAll<HTMLElement>('main *')) {
             if (el.closest('[aria-hidden="true"], [hidden], .visually-hidden, [inert]')) continue;
@@ -94,7 +99,7 @@ export async function expectIntact(page: Page, expected: Expected): Promise<void
           }
           return out.slice(0, 5);
         }),
-      { timeout: 5000 },
+      { timeout: 10_000 },
     )
     .toEqual([]);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));

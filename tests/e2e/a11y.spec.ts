@@ -7,7 +7,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from './fixtures';
-import { addLabSession } from './lab';
+import { addLabSession, dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const PUBLIC = [
@@ -104,6 +104,7 @@ test.describe('with the 3D scene on', () => {
 
 test.describe('lab states (owner session)', () => {
   test.use({ labSession: true });
+  test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
   test('axe: /lab/ui with the modal open', async ({ page }) => {
     await page.goto('/lab/ui');

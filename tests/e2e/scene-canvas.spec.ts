@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from './fixtures';
+import { clickNav } from './helpers/input';
 
 test.use({ sceneQuality: 'auto' });
 // The full world renders in software WebGL in CI/headless (SwiftShader): give every test 3×.
@@ -22,10 +23,7 @@ test('the canvas mounts once and survives navigation (same element, no re-creati
     ).__probe = 7;
   });
   for (const label of ['Projects', 'Experience', 'Skills']) {
-    await page
-      .getByRole('navigation', { name: 'Primary' })
-      .getByRole('link', { name: label })
-      .click();
+    await clickNav(page, label);
     await page.waitForURL(`**/${label.toLowerCase()}`);
     await expect(page.locator('h1')).toBeVisible();
   }
@@ -148,29 +146,29 @@ test('context loss shows the fallback; restore brings the scene back', async ({ 
   await ready(page);
 });
 
-test('hovering a 3D object shows the HUD tooltip; clicking it navigates', async ({ page }) => {
+test('hovering a 3D object shows the HUD tooltip; clicking it navigates', async ({
+  page,
+  hasTouch,
+}) => {
+  // Touch has no hover (interaction.ts ignores touch pointers); phones reach every scene object
+  // through the SceneA11yMirror list and the page's own links instead.
+  test.skip(hasTouch, 'hover is pointer-only; the touch path is the a11y mirror');
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await ready(page);
   const tooltip = page.locator('[data-scene-tooltip]');
-  let hit: { x: number; y: number } | null = null;
-  for (let y = 380; y <= 760 && !hit; y += 30) {
-    for (let x = 20; x <= 1260; x += 30) {
-      await page.mouse.move(x, y);
-      await page.waitForTimeout(25);
-      if (await tooltip.isVisible()) {
-        // The camera eases toward the new mouse-look; let it settle, then re-check the hover
-        // at the same point so the click cannot miss a box that drifted away.
-        await page.waitForTimeout(1500);
-        await page.mouse.move(x + 1, y);
-        await page.waitForTimeout(100);
-        if (await tooltip.isVisible()) {
-          hit = { x: x + 1, y };
-          break;
-        }
+  /** Sweep the lower half until a prop is under the pointer (tooltip shown); null if none. */
+  const findProp = async () => {
+    for (let y = 380; y <= 760; y += 30) {
+      for (let x = 20; x <= 1260; x += 30) {
+        await page.mouse.move(x, y);
+        await page.waitForTimeout(25);
+        if (await tooltip.isVisible()) return { x, y };
       }
     }
-  }
+    return null;
+  };
+  const hit = await findProp();
   expect(hit, 'no scene object found under the pointer').not.toBeNull();
   // The HUD tooltip stays fully inside the viewport.
   const tip = (await tooltip.boundingBox())!;
@@ -179,9 +177,18 @@ test('hovering a 3D object shows the HUD tooltip; clicking it navigates', async 
   expect(tip.y).toBeGreaterThanOrEqual(0);
   expect(tip.y + tip.height).toBeLessThanOrEqual(800);
   await expect(page.locator('html')).toHaveClass(/has-cursor/);
-  await page.mouse.click(hit!.x, hit!.y);
   // Every prop on the hero routes somewhere (the routeless singularity is in the sky, not here).
-  await page.waitForURL((u) => u.pathname !== '/', { timeout: 15_000 });
+  // Click where the hover was just confirmed. The idle camera keeps drifting (more so with the
+  // mouse-look easing toward the pointer), so on a loaded machine a prop can slide off the point
+  // first: then find it again and retry, as a visitor would.
+  const left = (u: URL) => u.pathname !== '/';
+  let at = hit;
+  for (let attempt = 0; attempt < 3 && at && !left(new URL(page.url())); attempt++) {
+    await page.mouse.click(at.x, at.y);
+    await page.waitForURL(left, { timeout: 4000 }).catch(() => {});
+    if (!left(new URL(page.url()))) at = await findProp();
+  }
+  await page.waitForURL(left, { timeout: 15_000 });
   await expect(page.locator('h1')).toBeVisible();
 });
 

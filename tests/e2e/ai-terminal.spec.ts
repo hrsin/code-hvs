@@ -4,7 +4,10 @@
  * streamed reply with page links, stop, clear, Escape, and a full-screen sheet on phones.
  */
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
-import { addLabSession } from './lab';
+import { addLabSession, dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
+
+// The lab session cookie is Secure; see tests/e2e/lab.ts.
+test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
 async function previewAiChat(context: BrowserContext, baseURL: string) {
   await addLabSession(context, baseURL);
@@ -49,7 +52,9 @@ test.describe('flag on (lab preview)', () => {
 
   test('`/` opens it; a question streams a canned reply with page links', async ({ page }) => {
     await page.goto('/lab');
-    const launcher = page.getByRole('button', { name: /Ask my portfolio/ });
+    // By attribute, not role: the phone sheet hides the launcher while it is open.
+    const launcher = page.locator('[data-ai-open]');
+    await expect(launcher).toHaveAccessibleName(/Ask my portfolio/);
     await expect(launcher).toHaveAttribute('aria-expanded', 'false');
     await page.locator('body').press('/');
     const panel = page.getByRole('dialog', { name: 'Ask my portfolio' });

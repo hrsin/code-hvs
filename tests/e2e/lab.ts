@@ -12,6 +12,15 @@ export const TEST_LAB_ENV = {
 
 const HOUR = 60 * 60 * 1000;
 
+/**
+ * WebKit drops `Secure` cookies on plain-http localhost (Chromium and Firefox treat localhost as
+ * secure). The lab session is Secure by design and production is HTTPS, so specs that need a lab
+ * session skip WebKit-based projects (desktop Safari, iPhone) here; Chromium covers them.
+ */
+export const NO_SECURE_COOKIES_ON_HTTP = 'WebKit ignores Secure cookies on http://localhost';
+export const dropsSecureCookies = ({ browserName }: { browserName: string }) =>
+  browserName === 'webkit';
+
 export async function sessionToken(scope: string[] = ['/lab'], ttl = HOUR): Promise<string> {
   const now = Date.now();
   return signSession({ iat: now, exp: now + ttl, scope }, TEST_LAB_ENV.LAB_SECRET);

@@ -2,7 +2,10 @@
  * Lab home, lab projects and gated static builds (phase 09 T4) against the production build.
  */
 import { test, expect, type APIRequestContext } from '@playwright/test';
-import { addLabSession, sessionToken } from './lab';
+import { addLabSession, sessionToken, dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
+
+// The lab session cookie is Secure; see tests/e2e/lab.ts.
+test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
 const get = (request: APIRequestContext, path: string, cookie?: string) =>
   request.get(path, {

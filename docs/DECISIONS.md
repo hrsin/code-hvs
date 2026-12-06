@@ -522,3 +522,30 @@ Values the brief does not pin, chosen here:
 **Consequences / porting notes:**
 - A port with any router that uses `document.startViewTransition` needs the same arm/hold calls around its swap.
 - Tests that need "10 clicks in 3 s" use raw `page.mouse.click` at precomputed nav coordinates: locator round-trips under full-suite load made the harness, not the site, miss the window.
+
+### ADR-045: Five browser projects; Safari fixes for lost clicks, short anchor glides and stripped prefixes (2026-12-06, phase-10)
+**Decision:**
+- **Projects** (`playwright.config.ts`, Brief §15 browsers): `chromium` (Chrome, Edge), `firefox`, `webkit` (Safari macOS), `iphone-14` (iOS Safari emulation, WebKit) and `pixel-7` (Chrome Android emulation). `npm run test:e2e` runs all five. A spec that cannot run somewhere skips itself with a stated reason, never silently:
+  - CDP-only (network and CPU throttling): Chromium only.
+  - Lab owner session: WebKit drops `Secure` cookies on `http://localhost`, so lab specs skip on WebKit (`tests/e2e/lab.ts` `dropsSecureCookies`); the gate's stranger-side tests still run.
+  - Keyboard order: Playwright's Windows WebKit build never moves Tab focus to links, with or without Option (`tabSkipsLinks` in `fixtures.ts`). On macOS the fixture maps Tab to ⌥Tab, Safari's link-inclusive Tab.
+  - Pointer hover on scene objects: skipped where `hasTouch` (touch has no hover; the SceneA11yMirror list is the touch path).
+  - Desktop widths above 1280 px: skipped on phone profiles.
+- **Device-neutral helpers** (`tests/e2e/helpers/input.ts`): `scrollAsUser` (the wheel, or a document scroll where mobile WebKit has no wheel) and `clickNav` (through the menu at phone widths). Phone specs tap rather than click where a parked mouse pointer would change what is measured.
+- **Fix 1, scramble lost clicks in Safari:** the `scramble` behavior replaced its Text node on every frame (`textContent =`). WebKit dispatches no click when the mousedown node has left the DOM by mouseup, so hovering a scramble button (e.g. "Constellation view") and clicking within its ~0.5 s run did nothing: about 13 of 24 hover-then-click runs failed in WebKit, none in Chromium. The behavior now rewrites one Text node's `data`, and its unit test asserts the node stays the same.
+- **Fix 2, anchor glide stopped short:** `targetTop` (`core/motion/hashScroll.ts`) measured the target with `getBoundingClientRect`, which includes the transform of a scroll reveal still in its "before" state (`translateY(24px)`). The glide aimed there, the reveal played, and the target ended 24 px under the nav (seen at phone width, `/experience#bms`). It now subtracts the in-flight translation of the target and its ancestors (`matrixShiftY`, unit-tested).
+- **Fix 3, vendor prefixes:** Astro builds CSS for `esnext`, and with no targets the minifier (lightningcss) *drops* vendor prefixes: `-webkit-backdrop-filter` (Safari/iOS before 18), `-webkit-user-select`, `-webkit-text-decoration-color`. `astro.config` now sets `vite.build.cssTarget` to Vite 8's Baseline "widely available" list (Chrome/Edge 111, Firefox 114, Safari/iOS 16.4); the minifier then adds the prefixes itself. Source CSS stays unprefixed.
+- `SceneA11yMirror` caps its height with `100dvh` (`100vh` kept as the fallback), so on iOS the list is not cut off under the toolbar.
+- `transitions.spec` removes `startViewTransition` and checks that the router's fallback swap still settles and keeps the persisted shell (Brief §8.2.6). Chromium and WebKit both pass.
+**Why:** Phase 10 T5 / Brief §15 browser matrix; CLAUDE.md §4: mobile is first-class, and animation must never block input.
+**Alternatives considered:**
+- Adding `-webkit-` declarations by hand: the minifier removed them again. A build target fixes every prefix at once.
+- Giving the scramble copy `pointer-events: none`: it would hide the symptom for this one element; keeping the hit-tested node stable is the actual contract.
+- Running Firefox here with the sandbox disabled: the sandbox cannot spawn `firefox.exe` ("spawn UNKNOWN"), as with full Chrome in T3. Firefox is configured but **not run in this session**. Run it with `npx playwright install firefox` and then `npx playwright test --project=firefox`; CI (phase 11) runs every project.
+**Consequences / porting notes:**
+- Results, 2026-12-06 (Windows, 25 % workers):
+  - chromium: 211/211. webkit: 152 run, 59 skipped; 2 load flakes under the combined run, each passes alone.
+  - iphone-14 + pixel-7: 352 passed, 69 skipped, 1 load flake (the detail journey on the emulated iPhone at 1280 × 800 and DPR 3, i.e. a 3840 × 2400 software-WebGL frame) that passes alone.
+- Under full parallel load, the emulated iPhone (DPR 3, software WebGL) can stretch transition timing past single-test timeouts. CI's `retries: 2` is the intended cushion; on a developer machine, re-run the failed test alone before suspecting the site.
+- Any text effect must mutate nodes in place, never replace the node under the pointer.
+- Any scroll-to-element code must measure layout position, not the transformed box.

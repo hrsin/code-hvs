@@ -6,7 +6,16 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import { signInvite } from '../../src/core/lab/auth';
-import { addLabSession, inviteToken, TEST_LAB_ENV } from './lab';
+import {
+  addLabSession,
+  inviteToken,
+  TEST_LAB_ENV,
+  dropsSecureCookies,
+  NO_SECURE_COOKIES_ON_HTTP,
+} from './lab';
+
+// The lab session cookie is Secure; see tests/e2e/lab.ts.
+test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
 const ip = () =>
   `10.${randomUUID()

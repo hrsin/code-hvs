@@ -1,4 +1,5 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test, tabSkipsLinks, TAB_SKIPS_LINKS, type Page } from './fixtures';
+import { scrollAsUser } from './helpers/input';
 
 /** Start collecting layout-shift entries (including ones flagged as input-driven). */
 async function watchShifts(page: Page) {
@@ -18,7 +19,11 @@ const shiftTotal = (page: Page) =>
 test.describe('desktop nav', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('keyboard-only: tab to a link, Enter navigates, active state follows', async ({ page }) => {
+  test('keyboard-only: tab to a link, Enter navigates, active state follows', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(tabSkipsLinks(browserName), TAB_SKIPS_LINKS);
     await page.goto('/');
     await page.keyboard.press('Tab'); // skip link
     await page.keyboard.press('Tab'); // logo
@@ -41,13 +46,13 @@ test.describe('desktop nav', () => {
     const header = page.locator('#site-header');
     await expect(header).toHaveAttribute('data-nav-scrolled', 'false');
     await page.mouse.move(600, 300);
-    await page.mouse.wheel(0, 300);
+    await scrollAsUser(page, 300);
     await expect(header).toHaveAttribute('data-nav-hidden', 'true');
     await expect(header).toHaveAttribute('data-nav-scrolled', 'true');
     // Smooth scroll eases; wait until it settles before reversing direction.
     await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(250);
     await page.waitForTimeout(1200);
-    await page.mouse.wheel(0, -60);
+    await scrollAsUser(page, -60);
     await expect(header).toHaveAttribute('data-nav-hidden', 'false');
   });
 });
@@ -57,7 +62,9 @@ test.describe('mobile menu', () => {
 
   test('opens by keyboard, traps focus, Esc closes and restores focus, no CLS', async ({
     page,
+    browserName,
   }) => {
+    test.skip(tabSkipsLinks(browserName), TAB_SKIPS_LINKS);
     await page.goto('/experience');
     const toggle = page.locator('[data-nav-toggle]');
     const before = await page.locator('main h1').boundingBox();

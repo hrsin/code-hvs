@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test, tabSkipsLinks, TAB_SKIPS_LINKS, type Page } from './fixtures';
 import { ROUTES } from './routes';
 
 test.use({ labSession: true }); // ROUTES includes /lab
@@ -49,6 +49,8 @@ async function layoutIssues(page: Page) {
 for (const size of SIZES) {
   test.describe(`at ${size.name}`, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
+    // No phone is this wide; the desktop projects cover it (and at DPR 3 the frame is 9× the pixels).
+    test.skip(({ isMobile }) => isMobile && size.width > 1280, 'desktop width on a phone profile');
 
     test('every route lays out without overflow or nav overlap', async ({ page }) => {
       for (const route of ROUTES) {
@@ -57,7 +59,11 @@ for (const size of SIZES) {
       }
     });
 
-    test('keyboard focus order: skip link, nav, then page content', async ({ page }) => {
+    test('keyboard focus order: skip link, nav, then page content', async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(tabSkipsLinks(browserName), TAB_SKIPS_LINKS);
       await page.goto('/projects');
       await page.keyboard.press('Tab');
       await expect(page.locator('.skip-link')).toBeFocused();
@@ -91,7 +97,8 @@ for (const size of SIZES) {
 }
 
 test.describe('skip link', () => {
-  test('moves focus into main', async ({ page }) => {
+  test('moves focus into main', async ({ page, browserName }) => {
+    test.skip(tabSkipsLinks(browserName), TAB_SKIPS_LINKS);
     await page.goto('/skills');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');

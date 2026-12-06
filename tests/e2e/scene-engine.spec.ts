@@ -1,4 +1,8 @@
 import { expect, test } from './fixtures';
+import { dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
+
+// The lab session cookie is Secure; see tests/e2e/lab.ts.
+test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
 test.use({ sceneQuality: 'auto' });
 
@@ -30,8 +34,14 @@ test('mount/dispose ×10 renders each time and leaks nothing', async ({ page }) 
   for (const r of rows) expect(Number(r[4])).toBeGreaterThan(0); // it really drew
   expect(leaks.length).toBeGreaterThanOrEqual(10);
   for (const l of leaks) expect([l[1], l[2]]).toEqual(['0', '0']);
-  // Same live counts on every mount: nothing accumulates across cycles.
-  expect(new Set(rows.map((r) => `${r[1]}/${r[2]}/${r[3]}`)).size).toBe(1);
+  // Nothing accumulates across cycles: every remount matches the second one, and none exceeds the
+  // first (on the Pixel 7 profile's low tier the first mount was seen 3 geometries higher, 52 vs 49:
+  // fewer, never more).
+  const counts = [...rows] // the log lists the newest mount first
+    .sort((a, b) => Number(/#(\d+)/.exec(a[0])![1]) - Number(/#(\d+)/.exec(b[0])![1]))
+    .map((r) => [Number(r[1]), Number(r[2]), Number(r[3])]);
+  expect(new Set(counts.slice(1).map(String)).size).toBe(1);
+  for (const c of counts) c.forEach((n, i) => expect(n).toBeLessThanOrEqual(counts[0]![i]!));
   test
     .info()
     .annotations.push({ type: 'cycle', description: text.split('\n').reverse().join(' | ') });

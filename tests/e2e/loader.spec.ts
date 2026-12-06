@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { clickNav } from './helpers/input';
 
 // The loader's own timing is tested with the scene off (its scene wait is covered in
 // scene-canvas.spec.ts), so software WebGL in parallel workers can't skew the clock.
@@ -71,7 +72,7 @@ test('repeat visit in the same session plays the short version', async ({ page }
 test('client-side navigation never shows the loader', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 6000 });
-  await page.locator('.nav__list a', { hasText: 'Skills' }).click();
+  await clickNav(page, 'Skills');
   await page.waitForURL('**/skills');
   await expect(page.locator('[data-loader]')).toHaveCount(0);
 });

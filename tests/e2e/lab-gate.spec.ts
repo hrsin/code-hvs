@@ -5,7 +5,7 @@
  * Login itself arrives in T3; here the session cookie is signed with the test secret.
  */
 import { test as plain, expect, type APIRequestContext } from '@playwright/test';
-import { addLabSession, sessionToken } from './lab';
+import { addLabSession, sessionToken, dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
 
 const LAB_HEADERS = {
   'x-robots-tag': 'noindex, nofollow',
@@ -60,7 +60,9 @@ plain.describe('with a session', () => {
 
   plain(
     'in the browser: the cookie gets the page, and the page says noindex',
-    async ({ page, baseURL }) => {
+    async ({ page, baseURL, browserName }) => {
+      // The lab session cookie is Secure; see tests/e2e/lab.ts.
+      plain.skip(dropsSecureCookies({ browserName }), NO_SECURE_COOKIES_ON_HTTP);
       await addLabSession(page.context(), baseURL!);
       await page.goto('/lab/ui');
       await expect(page.locator('h1')).toHaveText('UI lab');

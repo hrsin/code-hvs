@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test, tabSkipsLinks, TAB_SKIPS_LINKS } from './fixtures';
 
 /**
  * SceneA11yMirror (Brief §7.4): every interactive scene object is reachable by keyboard and has
@@ -6,7 +6,9 @@ import { expect, test } from './fixtures';
  */
 test('Tab reaches every scene object link; the list shows on focus and hides again', async ({
   page,
+  browserName,
 }) => {
+  test.skip(tabSkipsLinks(browserName), TAB_SKIPS_LINKS);
   await page.goto('/');
   const mirror = page.getByRole('navigation', { name: 'Scene objects' });
   const items = mirror.locator('[data-scene-object]');

@@ -1,4 +1,9 @@
 import { expect, test, type Page } from './fixtures';
+import { dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
+import { scrollAsUser } from './helpers/input';
+
+// The lab session cookie is Secure; see tests/e2e/lab.ts.
+test.skip(dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP);
 
 test.use({ labSession: true }); // /lab/ui is behind the gate
 
@@ -29,7 +34,7 @@ for (const width of [360, 1440]) {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    await page.mouse.wheel(0, 20000);
+    await scrollAsUser(page, 20000);
     await page.waitForTimeout(300);
     expect(errors).toEqual([]);
   });
