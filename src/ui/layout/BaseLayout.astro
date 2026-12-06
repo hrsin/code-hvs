@@ -21,6 +21,7 @@
  * - noindex?: boolean              (robots noindex,nofollow)
  * - jsonLd?: JsonLd[]              (structured data blocks)
  * - preloadDisplayFont?: boolean   (default true; the hero headline uses Chakra Petch 700)
+ * - waypoint?: WaypointName        (scene waypoint for this page whatever the URL; the 404)
  * Slots: default (page content, inside <main>), `head` (extra head tags).
  */
 import '@design/styles/index.css';
@@ -40,8 +41,10 @@ import SEO from './SEO.astro';
 import { LOADER_LATE_CLASS, LOADER_TIMING } from '@core/motion/loaderController';
 import { site } from '@ui/lib/content';
 import { flagsFor } from '@ui/lib/flags';
+import { THEME_COLOR } from '@core/seo/brandIcon';
 import { DEFAULT_OG_KEY, ogImagePath } from '@core/seo/meta';
 import type { JsonLd } from '@core/seo/jsonLd';
+import type { WaypointName } from '@core/scene/types';
 import displayFont from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
 
 interface Props {
@@ -52,6 +55,8 @@ interface Props {
   noindex?: boolean;
   jsonLd?: JsonLd[];
   preloadDisplayFont?: boolean;
+  /** Override the URL's scene waypoint (the 404 page: `notFound` at any path). */
+  waypoint?: WaypointName | undefined;
 }
 
 const {
@@ -62,6 +67,7 @@ const {
   noindex = false,
   jsonLd,
   preloadDisplayFont = true,
+  waypoint,
 } = Astro.props;
 // Flags that are on, for CSS and scripts: build flags, or the owner's lab preview (ADR-038).
 const flags = flagsFor(Astro.locals);
@@ -89,8 +95,13 @@ const flags = flagsFor(Astro.locals);
         Math.max(0, loaderMaxMs - performance.now()),
       );
     </script>
+    <!-- Icons and theme colour are generated from the tokens (ADR-046). `sizes` on the ICO keeps
+         browsers that understand SVG from choosing it. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content={THEME_COLOR} />
     {preloadDisplayFont && (
       <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     )}
@@ -113,7 +124,7 @@ const flags = flagsFor(Astro.locals);
     <IconSprite />
     <SceneCanvas transition:persist="scene-canvas" />
     <Nav transition:persist="site-header" />
-    <main id="main" class="site-main" tabindex="-1">
+    <main id="main" class="site-main" tabindex="-1" data-page-waypoint={waypoint}>
       <slot />
     </main>
     <SceneA11yMirror />

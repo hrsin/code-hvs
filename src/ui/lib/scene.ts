@@ -24,7 +24,7 @@ import { showToast } from '@core/ui/toast';
 import { tokens } from '@design/generated/tokens';
 import { readBrowserOverride, readSignals } from '@core/scene/deviceSignals';
 import { resolveTier } from '@core/scene/quality';
-import { isDetailRoute, routeToWaypoint } from '@core/scene/routes';
+import { declaredWaypoint, isDetailRoute, routeToWaypoint } from '@core/scene/routes';
 import type { ObjectHoverEvent, SceneData, SceneHandle, WaypointName } from '@core/scene/types';
 import { navigate } from 'astro:transitions/client';
 import { landingWaypoint, startLandingScroll, stopLandingScroll } from './landingScroll';
@@ -66,10 +66,11 @@ export function bootScene(root: HTMLElement): void {
       void handle.setWaypoint(name);
     }
   };
-  const go = (pathname: string) => {
+  /** `page`: what the swapped-in page declares (only known once it is in the DOM). */
+  const go = (pathname: string, page: WaypointName | null = null) => {
     // Dim before anything else: the fallback image is dimmed on detail pages too.
-    root.dataset.sceneDim = String(isDetailRoute(pathname));
-    moveTo(waypointFor(pathname));
+    root.dataset.sceneDim = String(!page && isDetailRoute(pathname));
+    moveTo(page ?? waypointFor(pathname));
   };
   const startLanding = () => {
     const mode = prefersReducedMotion() ? 'cut' : 'scrub';
@@ -89,6 +90,7 @@ export function bootScene(root: HTMLElement): void {
   document.addEventListener(SCENE_HIGHLIGHT_EVENT, (e) => {
     handle?.highlight((e as CustomEvent<SceneHighlightDetail>).detail.ids);
   });
+  // Before the swap the URL is all there is; after it, the page may correct it (the 404).
   document.addEventListener('astro:before-preparation', (e) => {
     handle?.highlight(null);
     stopLandingScroll();
@@ -96,9 +98,9 @@ export function bootScene(root: HTMLElement): void {
   });
   document.addEventListener('astro:page-load', () => {
     if (location.pathname === '/') startLanding();
-    go(location.pathname);
+    go(location.pathname, pageWaypoint());
   });
-  root.dataset.sceneDim = String(isDetailRoute(location.pathname));
+  root.dataset.sceneDim = String(!pageWaypoint() && isDetailRoute(location.pathname));
 
   // After first paint: two frames, then a macrotask.
   requestAnimationFrame(() =>
@@ -128,7 +130,7 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
   handle = api.createScene(canvas, {
     data: readSceneData(root),
     reducedMotion: prefersReducedMotion(),
-    waypoint: waypointFor(location.pathname),
+    waypoint: pageWaypoint() ?? waypointFor(location.pathname),
     flags: {
       gyro: isEnabled('gyro'),
       labTeaser: isEnabled('labTeaser'),
@@ -178,6 +180,8 @@ async function mount(root: HTMLElement, setState: (s: SceneState) => void): Prom
     positionTooltip(document.querySelector<HTMLElement>('[data-scene-tooltip]'), e),
   );
 }
+
+const pageWaypoint = () => declaredWaypoint(document.getElementById('main')?.dataset.pageWaypoint);
 
 /** The route's waypoint; on `/` the one the scroll position asks for. */
 function waypointFor(pathname: string): WaypointName {

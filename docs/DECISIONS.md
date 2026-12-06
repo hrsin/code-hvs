@@ -549,3 +549,30 @@ Values the brief does not pin, chosen here:
 - Under full parallel load, the emulated iPhone (DPR 3, software WebGL) can stretch transition timing past single-test timeouts. CI's `retries: 2` is the intended cushion; on a developer machine, re-run the failed test alone before suspecting the site.
 - Any text effect must mutate nodes in place, never replace the node under the pointer.
 - Any scroll-to-element code must measure layout position, not the transformed box.
+
+### ADR-046: HVS monogram icons and web manifest from the tokens; noindex pages name no canonical; pages can declare their waypoint (2026-12-06, phase-10)
+**Decision:**
+- **Icons:** `src/core/seo/brandIcon.ts` defines an original HVS monogram as a Satori element tree, like the OG card (ADR-032). It shows the initials in Chakra Petch 700, `--color-primary` on `--color-bg`, with a `--color-accent` underscore. The tree comes in three variants:
+  - `tile`: rounded, bordered, transparent corners.
+  - `full`: opaque square, which iOS rounds.
+  - `maskable`: the mark inside the 80 % safe zone.
+- **Build routes** (prerendered, through `ui/lib/og.ts` with Satori and sharp, no new dependency):
+  - `/favicon.svg`: text as paths, so no font is needed.
+  - `/favicon.ico`: 16/32/48 PNG-in-ICO, packed by the pure `pngToIco`.
+  - `/apple-touch-icon.png`: 180 px.
+  - `/icons/{icon-192,icon-512,maskable-512}.png`.
+  - `/manifest.webmanifest`: `webManifest()`, with the name from `homeTitle(profile)`, `short_name` "HVS", the profile tagline, `display: standalone`, and theme/background `#07080B`.
+- **Head (`BaseLayout`):** `favicon.ico` with `sizes="32x32"`, then the SVG icon, `apple-touch-icon`, `manifest`, and `theme-color` from `THEME_COLOR` (= `tokens.color.bg`).
+- **Removed `public/favicon.svg` and `public/favicon.ico`:** they were Astro's starter logo, a third-party mark (CLAUDE.md §2) and not the brief's HVS monogram.
+- **`SEO.astro`:** pages with `noindex` (404, lab) emit no `<link rel=canonical>` and no `og:url`. The prerendered 404 HTML is served for every unknown path, and its canonical pointed at `/404`, a URL that itself returns 404.
+- **`robots.txt`** finalised: `Disallow: /lab` and `/api/`, plus the sitemap.
+- **Declared waypoint:** `BaseLayout` takes `waypoint?: WaypointName`, rendered as `<main data-page-waypoint>`, and `404.astro` sets `notFound`. `ui/lib/scene.ts` still starts the flight from the URL on `astro:before-preparation`, then corrects it on `astro:page-load` from the page's declaration (`declaredWaypoint` in `core/scene/routes.ts`). It does the same at mount, with no dimming. Before this, `/projects/typo` showed "Signal lost" over the dimmed *projects* waypoint.
+**Why:** Phase 10 T6 / Brief §15 (favicons, manifest, theme-color `#07080B`), Brief §3 (themed 404 on `notFound`). Every icon and colour derives from tokens and content, so a theme or name change cannot leave a stale icon behind.
+**Alternatives considered:**
+- Hand-drawn static icon files in `public/`: they would duplicate the palette and font outside the token system and need regenerating by hand.
+- A favicon or PWA plugin: it adds a dependency for what ~150 lines on the existing OG pipeline do.
+- A service worker or offline support: not in the brief. The manifest only gives a proper name, colour and icon on install or home-screen add.
+**Consequences / porting notes:**
+- A port keeps `brandIcon.ts` as is and needs a "tree → SVG/PNG" renderer: Satori and sharp, or any SVG rasteriser fed the same tree.
+- Any page that is not what its URL prefix suggests sets `waypoint`.
+- e2e: `tests/e2e/seo-assets.spec.ts`.

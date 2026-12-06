@@ -1,7 +1,7 @@
 ---
 /**
  * SEO: the document's title and share metadata (Brief §15): title from the template
- * (`%s · Harshvardhan Singh`), description, canonical, Open Graph + Twitter card with the
+ * (`%s · Harshvardhan Singh`), description, canonical (indexable pages only), Open Graph + Twitter card with the
  * build-time OG image, optional noindex, and JSON-LD blocks. The rules live in `@core/seo`.
  *
  * Props
@@ -47,14 +47,19 @@ const alt = imageAlt ?? `${title ?? profile.name}: ${profile.domain}`;
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex, nofollow" />}
+{/* A noindex page (404, lab) names no canonical: the 404 HTML is served for every unknown
+    path, and a canonical pointing at /404 would send crawlers to a URL that itself 404s. */}
+{noindex ? (
+  <meta name="robots" content="noindex, nofollow" />
+) : (
+  <link rel="canonical" href={canonical} />
+)}
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={profile.domain} />
 <meta property="og:locale" content="en" />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:url" content={canonical} />
+{!noindex && <meta property="og:url" content={canonical} />}
 <meta property="og:image" content={imageUrl} />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content={String(OG_SIZE.width)} />

@@ -2,7 +2,7 @@
  * Route → waypoint map (Brief §3). Pure and three-free, so the UI can import it eagerly.
  * Matching is by path prefix, after normalising trailing slashes and `index.html`.
  */
-import type { WaypointName } from './types';
+import { WAYPOINT_NAMES, type WaypointName } from './types';
 
 /** Ordered: the first matching prefix wins, so more specific routes come first. */
 export const ROUTE_WAYPOINTS: ReadonlyArray<readonly [prefix: string, waypoint: WaypointName]> = [
@@ -32,6 +32,17 @@ export function routeToWaypoint(pathname: string): WaypointName {
     if (path === prefix || path.startsWith(`${prefix}/`)) return wp;
   }
   return 'notFound';
+}
+
+/**
+ * A waypoint the served page declares for itself (`<main data-page-waypoint>`), or null. The 404
+ * HTML is served at any unknown path, including under a known prefix (`/projects/typo`), where
+ * the URL alone would say `projects`; the page knows it is the 404 (phase 10 T6).
+ */
+export function declaredWaypoint(value: string | null | undefined): WaypointName | null {
+  return (WAYPOINT_NAMES as readonly string[]).includes(value ?? '')
+    ? (value as WaypointName)
+    : null;
 }
 
 /** Detail pages (Brief §10) keep the scene behind a ~70% background overlay for readability. */
