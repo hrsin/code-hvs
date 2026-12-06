@@ -10,7 +10,7 @@
 | | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
 | Brief §1–§16 | 125 | 4 | 2 |
-| CLAUDE.md §2–§5 | 26 | 2 | 0 |
+| CLAUDE.md §2–§5 | 27 | 1 | 0 |
 
 Open items, grouped by where they get fixed:
 
@@ -22,7 +22,7 @@ Open items, grouped by where they get fixed:
 | T5 (browsers) | ✅ done: B8.2.6, B7.4.4, C4.6; B15.10 ⚠️ until Firefox runs (owner or CI, phase 11) |
 | T6 (SEO) | ✅ done: B15.9 |
 | T7 (health) | ✅ done: C5.2, C5.6; `verify:full`; Prettier in `verify` |
-| **T8a** | C3.6 hard-coded `#000` mask stops (`Section.astro`) and `z-index: 1` (`nav.css`) |
+| T8a (tokens) | ✅ done: C3.6 |
 | **T8b** | C5.4 unit tests for `deviceSignals.ts`, `scrollDriver.ts`, `monitorUi.ts` |
 | **T8c** | B6.5 `Toast` lacks `behaviors` / `behaviorOpts` pass-through |
 | **T8d** | B7.5.3 pause the render loop while the canvas is fully covered |
@@ -265,7 +265,7 @@ Open items, grouped by where they get fixed:
 | C3.3 | `src/core` framework-free | `eslint.config.js:61`; grep: no `astro`/`react` imports | ✅ |
 | C3.4 | `ui` may import core, never reverse | ESLint guard | ✅ |
 | C3.5 | Pages: routes only | `src/pages/*` compose sections | ✅ |
-| C3.6 | No hard-coded colors / durations / z-index / font sizes in components | grep | ⚠️ `#000` mask stops `Section.astro:114-115`; `z-index: 1` `nav.css:38` → **T8a**. (`0s` delays and `font-size: 0.875em` relative inline-code sizing are not tokens' domain; kept, noted) |
+| C3.6 | No hard-coded colors / durations / z-index / font sizes in components | grep `src/ui`, `src/pages` for hex colours and literal `z-index`: none | ✅ (T8a). The `Section.astro` mask stops use `var(--color-bg)` (a mask reads only alpha). Every literal `z-index` (`1`, and `-1`/`-2` pseudo-layers in 6 components) now uses `--z-local-above/below/bottom` (ADR-048). `0s` delays and the relative `font-size: 0.875em` for inline code aren't token values; kept, noted |
 | C3.7 | Behavior signature + `data-behavior` discovery | every `behaviors/*.ts` exports `name` + `attach` (except registry/init/index/opts) | ✅ |
 | C3.8 | Scene is vanilla Three in core, imperative API | `scene/api.ts` | ✅ |
 

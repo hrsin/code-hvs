@@ -102,6 +102,9 @@ export const tokens = {
     linear: 'linear',
   },
   z: {
+    'local-bottom': -2,
+    'local-below': -1,
+    'local-above': 1,
     canvas: 0,
     content: 10,
     nav: 100,

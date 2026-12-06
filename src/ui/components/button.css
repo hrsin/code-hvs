@@ -171,7 +171,7 @@
 .btn[data-variant='hud']::after {
   content: '';
   position: absolute;
-  z-index: -2;
+  z-index: var(--z-local-bottom);
   clip-path: var(--_chamfer);
   transition: background-color var(--btn-dur) var(--btn-ease);
 }
