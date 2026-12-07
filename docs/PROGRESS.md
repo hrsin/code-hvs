@@ -31,7 +31,7 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — CI (GitHub Actions) `.github/workflows/ci.yml`: npm cache → `npm run verify` → Playwright (chromium on PRs, all projects on main; Firefox closes phase 10) → LHCI on the Vercel preview URL; Playwright report artifact on failure; validated by syntax check (`act` unavailable) — DONE 1bd0599
 - [x] T2 — Vercel config: `vercel.json` security headers (CSP with every allowance documented, HSTS, nosniff, Permissions-Policy, long cache for hashed assets/models/fonts) + `docs/DEPLOY.md` (repo, env vars, domain + www→apex, DNS records, rollback); `astro build` with the adapter (`vercel` CLI unavailable) — DONE e8b86f9
-- [ ] T3 — Deploy (owner's explicit yes; owner OK'd creating private `code-hvs` with `gh`): push, preview deploy, smoke (routes, contact, lab gate, `curl -I` headers) logged here — BLOCKED (waiting on the owner's yes to create + push, and Vercel project import)
+- [ ] T3 — Deploy (owner's explicit yes; owner OK'd creating private `code-hvs` with `gh`): push, preview deploy, smoke (routes, contact, lab gate, `curl -I` headers) logged here — IN PROGRESS: repo created + pushed 2026-12-07 (owner's yes); waiting on the owner's Vercel import for a preview URL
 - [ ] T4 — `docs/PORTING.md` (layer table, React/Next, SvelteKit, Vite recipes, component contract table) + `examples/vanilla-port/` that builds — TODO
 - [ ] T5 — `docs/HANDBOOK.md` owner recipes, each followed once — TODO
 - [ ] T6 — Final content check: every `TODO(owner)` + email verification as one checklist in "Questions for owner" — TODO
@@ -358,6 +358,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-07 | phase-11 | T2 | IN PROGRESS | started | —
 2026-12-07 | phase-11 | T2 | DONE | vercel.json headers (hash-based CSP, HSTS 2y no preload, nosniff, XFO, COOP, Permissions-Policy, Referrer-Policy outside /lab, 1-day cache for models/textures); scripts/security-headers.ts copies them into the Build Output + fails on unhashed inline scripts; CSP caught zod JIT probe, inlined small scripts, inline onsubmit, duplicate headers in serve-build: all fixed; security-headers.spec; DEPLOY.md; .env.example flag name fixed (PUBLIC_FLAG_AI_CHAT); ADR-054; verify PASS, e2e 4 projects green | e8b86f9
 2026-12-07 | phase-11 | T3 | BLOCKED | waiting on the owner's explicit yes to create the repo + push, and the Vercel import | —
+2026-12-07 | phase-11 | T3 | IN PROGRESS | owner said yes: history scanned for secrets (none), `gh repo create code-hvs --private --source . --push` + tags; first CI run 47768714182 started; waiting on the Vercel import | —
+2026-12-07 | phase-11 | T1 | FOLLOW-UP | first CI run 47768714182 red (~190 runner-min): verify ✅; Firefox: WebGL2 unavailable in headless Linux (all scene specs) + job hit the 60-min timeout; chromium/webkit/iphone-14/pixel-7: timing failures on 2-vCPU private-repo runners (loader > 7 s, reveals not settled in 10 s, mount×10 > 150 s, contrast measured mid-fade). CI scope/cost question to the owner; nothing pushed since | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
