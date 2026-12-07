@@ -4,7 +4,7 @@
  * filled or the form sent faster than a person types), which the API answers with a quiet
  * "success" so bots learn nothing. Field messages are written for people.
  */
-import { z } from 'zod';
+import { z } from '../zod';
 
 export const SUBJECTS = ['job', 'collaboration', 'formula-student', 'other'] as const;
 export type Subject = (typeof SUBJECTS)[number];

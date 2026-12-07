@@ -13,7 +13,7 @@ import LabBlock from './LabBlock.astro';
 ---
 
 <Section id="forms" eyebrow="FormField" title="Forms" behaviors={['-reveal']}>
-  <form class="lab-form" onsubmit="return false" novalidate>
+  <form class="lab-form" data-lab-demo-form novalidate>
     <Input label="Name" name="lab-name" autocomplete="name" placeholder="Ada" required />
     <Input
       label="Email"
@@ -88,3 +88,12 @@ import LabBlock from './LabBlock.astro';
     grid-column: 1 / -1;
   }
 </style>
+
+<script>
+  // A demo form: never submits. A bundled listener, not `onsubmit=`, which the CSP blocks (ADR-054).
+  document.addEventListener('submit', (e) => {
+    if (e.target instanceof HTMLFormElement && e.target.matches('[data-lab-demo-form]')) {
+      e.preventDefault();
+    }
+  });
+</script>

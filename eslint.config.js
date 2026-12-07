@@ -85,6 +85,23 @@ export default defineConfig(
   },
   {
     files: ['src/core/**/*.{ts,js,mts}'],
+    ignores: ['src/core/zod.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          ...CORE_FORBIDDEN,
+          paths: [
+            ...CORE_FORBIDDEN.paths,
+            // Zod's JIT probe trips the CSP (ADR-054); src/core/zod.ts turns it off.
+            { name: 'zod', message: "Import { z } from src/core/zod.ts, not 'zod'." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/core/zod.ts'],
     rules: { 'no-restricted-imports': ['error', CORE_FORBIDDEN] },
   },
 );

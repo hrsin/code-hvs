@@ -2,7 +2,7 @@
  * Schemas for the site-wide data files in `src/content/site/` (Brief §14).
  * Framework-free; re-exported from `./types`.
  */
-import { z } from 'zod';
+import { z } from '../zod';
 import { kebab, metricSchema, yearMonth } from './primitives';
 import { FLAG_NAMES, type FlagName } from '../flags';
 

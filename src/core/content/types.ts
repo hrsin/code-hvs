@@ -5,7 +5,7 @@
  * It is framework-free: `src/content.config.ts` (Astro) re-uses these schemas, and a
  * port to another framework re-uses them unchanged (Brief §14, §16).
  */
-import { z } from 'zod';
+import { z } from '../zod';
 import { kebab, metricSchema, yearMonth } from './primitives';
 
 export { metricSchema } from './primitives';

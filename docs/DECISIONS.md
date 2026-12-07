@@ -670,3 +670,18 @@ Values the brief does not pin, chosen here:
   - All browsers on every PR. Slower, for little gain on a single-owner repo.
   - LHCI against a CI-local build. That's already `verify:full`. The preview measures the real CDN and HTTP/2.
   - Downloading `actionlint`. Declined: not a project dependency, and we'd need to download a binary.
+
+### ADR-054: Security headers live in vercel.json and are copied into the Build Output after the build (2026-12-07, phase-11)
+- **Context:** T2 needs a CSP, HSTS, nosniff, Permissions-Policy and cache headers. The Astro Vercel adapter writes the Build Output API (`.vercel/output/config.json`) itself. It isn't documented whether Vercel also applies `vercel.json` `headers` on top of a framework's Build Output, and `scripts/serve-build.ts` (e2e, LHCI) only reads `config.json`. Astro's built-in `security.csp` hashes scripts and styles, but it doesn't support `<ClientRouter />`, and it would break the `style="--i: n"` attributes.
+- **Decision:** `vercel.json` is the single source. `scripts/security-headers.ts` runs after `astro build` (in `build` and `verify`). It prepends the rules to `config.json` as `continue` routes, so the headers reach production either way and every local run enforces the same CSP. It also fails the build when a built page has an inline script whose sha256 isn't in `script-src`. `script-src` is `'self'`, the two `BaseLayout` inline-script hashes and `'wasm-unsafe-eval'` (asset decoders): no `unsafe-eval`, no `unsafe-inline`. `style-src` keeps `'unsafe-inline'`. Every allowance is explained in `docs/DEPLOY.md`. `tests/e2e/security-headers.spec.ts` checks the headers and that pages, client navigation and the lab iframe raise no CSP violation.
+- **What enforcing the CSP locally caught (fixed in the same task):**
+  - Zod 4 probes `new Function` for its JIT, which counts as `script-src eval`. `src/core/zod.ts` sets `z.config({ jitless: true })`, and ESLint stops core from importing `'zod'` directly.
+  - Astro inlines processed scripts under 4 KB. Hashes can't cover them on on-demand lab pages, so `vite.build.assetsInlineLimit` returns `false` for `.js`.
+  - `LabOverlays.astro` had `onsubmit="return false"`. It's now a bundled listener.
+  - `serve-build.ts` merges route and function headers by lower-case name, so the function wins, as an override should. Before, it sent `nosniff, nosniff`.
+- **If Vercel applies both:** the same header twice with the same value. Two identical CSPs enforce the same thing. T3 checks with `curl -I`.
+- **Alternatives:**
+  - `security.csp` in Astro. It doesn't support ClientRouter (see above).
+  - Nonces through middleware. That would make every page on-demand and lose static hosting.
+  - `'unsafe-inline'` for scripts. Weaker, and unnecessary with only two stable inline scripts.
+  - Headers in `vercel.json` only. They'd be untested locally, and might not apply.
