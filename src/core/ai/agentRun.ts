@@ -3,7 +3,7 @@
  * an ordered list of steps (plan → tool call → observation → … → answer). Today the data is a
  * mock JSON file; a recorded real run (docs/FUTURE_AI.md) uses the same shape.
  */
-import { z } from 'zod';
+import { z } from '../zod';
 
 export const STEP_KINDS = ['plan', 'tool', 'observation', 'answer'] as const;
 export type StepKind = (typeof STEP_KINDS)[number];

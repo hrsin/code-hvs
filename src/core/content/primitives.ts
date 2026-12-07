@@ -1,5 +1,5 @@
 /** Small zod building blocks shared by the content schemas. Framework-free. */
-import { z } from 'zod';
+import { z } from '../zod';
 
 /** kebab-case id: used for slugs, anchors and ids so they are URL-safe. */
 export const kebab = z

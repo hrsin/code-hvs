@@ -49,6 +49,10 @@ export default defineConfig({
   },
   vite: {
     build: {
+      // Never inline a processed <script> into the HTML: the CSP allows inline scripts by hash
+      // only (ADR-054), and an on-demand lab page can't be hashed at build time. Images, fonts
+      // and CSS keep Vite's default 4 KB rule (`undefined` = default).
+      assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined),
       // The only chunk above Vite's 500 KB default is the lazily imported three.js engine with
       // its glTF/KTX2/meshopt loaders (~860 KB min, ~230 KB gzip, 2026-12-05), loaded after first
       // paint (ADR-015). Warn when it grows past that.

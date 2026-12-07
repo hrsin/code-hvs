@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "predev": "npm run tokens",
-    "build": "astro build",
+    "build": "astro build && node scripts/security-headers.ts",
     "prebuild": "npm run tokens",
     "preview": "node scripts/serve-build.ts",
     "astro": "astro",
@@ -21,7 +21,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "astro check",
-    "verify": "npm run tokens && astro check && eslint . && prettier --check . && vitest run && astro build",
+    "verify": "npm run tokens && astro check && eslint . && prettier --check . && vitest run && astro build && node scripts/security-headers.ts",
     "verify:full": "npm run verify && npm run test:e2e -- --retries=1 && npm run lhci",
     "tokens": "node scripts/build-tokens.ts",
     "contrast": "node scripts/check-contrast.ts",

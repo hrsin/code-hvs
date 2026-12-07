@@ -99,7 +99,8 @@ test.describe('signed in', () => {
     const index = await get(request, '/lab/builds/hello/', token);
     expect(index.status()).toBe(200);
     expect(index.headers()['content-type']).toContain('text/html');
-    expect(index.headers()['content-security-policy']).toBe("frame-ancestors 'self'");
+    // The build's own CSP plus the site-wide one (ADR-054); both allow framing by self only.
+    expect(index.headers()['content-security-policy']).toContain("frame-ancestors 'self'");
     expect(index.headers()['x-content-type-options']).toBe('nosniff');
     expect(index.headers()['cache-control']).toBe('private, no-store');
     for (const path of [

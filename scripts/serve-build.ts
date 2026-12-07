@@ -134,7 +134,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, routes: Route[]
       continue;
     }
     if (!route.src || !new RegExp(route.src).test(pathname)) continue;
-    Object.assign(headers, route.headers);
+    // Lower-case names, so a function header of the same name replaces a route one (no dupes).
+    for (const [k, v] of Object.entries(route.headers ?? {})) headers[k.toLowerCase()] = v;
     if (route.continue) continue;
     const dest = route.dest ?? pathname;
     if (dest.startsWith('/')) {
