@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 11-deploy-and-porting-docs
-- **Current task:** T1 — CI (GitHub Actions)
+- **Current task:** T2 — Vercel config + DEPLOY.md
 - **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** Start phase 11 (`prompts/11-deploy-and-porting-docs.md`). Carried from phase 10: CI must run `npx playwright test --project=firefox` on its own. When it is green, set the Phase 10 exit report to COMPLETE and `git tag phase-10-complete` on that commit. Owner OK'd the deferral on 2026-12-06.
-- **Last verify result:** PASS (2026-12-06, phase 10 exit re-run: `verify:full` on chromium/webkit/iphone-14/pixel-7, 740 e2e passed, 0 flaky; LHCI met)
-- **Last commit:** 5d77920
+- **Next step (precise):** T2: `vercel.json` headers + `docs/DEPLOY.md`. Carried from phase 10: the first CI run on main runs Firefox (`e2e (firefox)`); when it is green, set the Phase 10 exit report to COMPLETE and `git tag phase-10-complete` on that commit.
+- **Last verify result:** PASS (2026-12-07, T1: 612 unit tests)
+- **Last commit:** 1bd0599
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -29,8 +29,8 @@
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
-- [ ] T1 — CI (GitHub Actions) `.github/workflows/ci.yml`: npm cache → `npm run verify` → Playwright (chromium on PRs, all projects on main; Firefox closes phase 10) → LHCI on the Vercel preview URL; Playwright report artifact on failure; validated by syntax check (`act` unavailable) — IN PROGRESS @ 2026-12-07
-- [ ] T2 — Vercel config: `vercel.json` security headers (CSP with every allowance documented, HSTS, nosniff, Permissions-Policy, long cache for hashed assets/models/fonts) + `docs/DEPLOY.md` (repo, env vars, domain + www→apex, DNS records, rollback); `astro build` with the adapter (`vercel` CLI unavailable) — TODO
+- [x] T1 — CI (GitHub Actions) `.github/workflows/ci.yml`: npm cache → `npm run verify` → Playwright (chromium on PRs, all projects on main; Firefox closes phase 10) → LHCI on the Vercel preview URL; Playwright report artifact on failure; validated by syntax check (`act` unavailable) — DONE 1bd0599
+- [ ] T2 — Vercel config: `vercel.json` security headers (CSP with every allowance documented, HSTS, nosniff, Permissions-Policy, long cache for hashed assets/models/fonts) + `docs/DEPLOY.md` (repo, env vars, domain + www→apex, DNS records, rollback); `astro build` with the adapter (`vercel` CLI unavailable) — IN PROGRESS @ 2026-12-07
 - [ ] T3 — Deploy (owner's explicit yes; owner OK'd creating private `code-hvs` with `gh`): push, preview deploy, smoke (routes, contact, lab gate, `curl -I` headers) logged here — TODO
 - [ ] T4 — `docs/PORTING.md` (layer table, React/Next, SvelteKit, Vite recipes, component contract table) + `examples/vanilla-port/` that builds — TODO
 - [ ] T5 — `docs/HANDBOOK.md` owner recipes, each followed once — TODO
@@ -354,6 +354,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-06 | phase-10 | exit | NOT COMPLETE | re-run: verify:full green alone on 4 projects (740/0/0) + LHCI; first attempt spoiled by a concurrent Firefox run (shared dist/ and port); Firefox confirmation deferred to phase 11 CI (owner OK); no tag | —
 2026-12-07 | phase-11 | — | IN PROGRESS | preflight: verify PASS, no remote, no act/vercel CLI; owner: private repo `code-hvs` (Claude may create it), DNS provider not chosen, Resend key ready; owner said go | —
 2026-12-07 | phase-11 | T1 | IN PROGRESS | started | —
+2026-12-07 | phase-11 | T1 | DONE | ci.yml: verify; e2e chromium on PRs / 5 projects on main; LHCI on Vercel preview deployment_status (lighthouserc remote mode, skips is-crawlable, bypass header); HTML report artifact on failure; syntax check = ciWorkflow.test.ts (act unavailable); ADR-053; verify PASS | 1bd0599
+2026-12-07 | phase-11 | T2 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
