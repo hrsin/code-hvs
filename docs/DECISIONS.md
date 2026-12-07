@@ -658,3 +658,15 @@ Values the brief does not pin, chosen here:
   - Skip the test on Firefox. That would lose Firefox coverage of this state.
   - Keep the one whole-page audit and accept a red Firefox run.
   - Keep bisecting. Declined by the owner.
+
+### ADR-053: CI: verify, a split Playwright matrix, and Lighthouse on the Vercel preview (2026-12-07, phase-11)
+- **Context:** Phase 11 T1 needs GitHub Actions. The full e2e suite takes long, and Firefox could not run in the dev sandbox (phase 10 exit deferred it to CI). `act` is not installed, so the workflow can't be run locally.
+- **Decision:** `.github/workflows/ci.yml` has three jobs.
+  - `verify` runs `npm run verify` on every push to main and on every PR.
+  - `e2e` runs one job per Playwright project: chromium only on PRs (fast feedback), all five on main. The Playwright report and traces are uploaded when a job fails (the CI reporter now writes HTML too).
+  - `lhci` runs on the Vercel `deployment_status` event for successful **preview** deployments. `lighthouserc.cjs` gained a remote mode (`LHCI_BASE_URL`). It skips `is-crawlable`, because previews send `noindex` on purpose, and sends `x-vercel-protection-bypass` when the optional `VERCEL_AUTOMATION_BYPASS_SECRET` repo secret is set. A local LHCI run is unchanged (`npm run lhci`, part of `verify:full`).
+- **Validation:** `tests/unit/scripts/ciWorkflow.test.ts` parses the workflow and checks the matrix JSON. It also checks that main covers every Playwright project with the right engine and that actions are pinned. That is the syntax check; the first real run is in T3.
+- **Alternatives:**
+  - All browsers on every PR. Slower, for little gain on a single-owner repo.
+  - LHCI against a CI-local build. That's already `verify:full`. The preview measures the real CDN and HTTP/2.
+  - Downloading `actionlint`. Declined: not a project dependency, and we'd need to download a binary.

@@ -4,9 +4,9 @@
 > It is the source of truth for "where are we?". Git is the source of truth for "what exists?".
 
 ## Current state
-- **Current phase:** 10-quality-a11y-perf-seo
-- **Current task:** none (phase 10 exit: only Firefox confirmation is left, deferred to phase 11 CI)
-- **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Current phase:** 11-deploy-and-porting-docs
+- **Current task:** T1 — CI (GitHub Actions)
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** Start phase 11 (`prompts/11-deploy-and-porting-docs.md`). Carried from phase 10: CI must run `npx playwright test --project=firefox` on its own. When it is green, set the Phase 10 exit report to COMPLETE and `git tag phase-10-complete` on that commit. Owner OK'd the deferral on 2026-12-06.
 - **Last verify result:** PASS (2026-12-06, phase 10 exit re-run: `verify:full` on chromium/webkit/iphone-14/pixel-7, 740 e2e passed, 0 flaky; LHCI met)
 - **Last commit:** 5d77920
@@ -24,11 +24,21 @@
 | 08 | Detail pages & contact | ✅ | phase-08-complete |
 | 09 | Lab (private), feature flags, AI/RAG future slots | ✅ | phase-09-complete |
 | 10 | Quality: a11y, perf, SEO, tests, mobile | 🟡 | |
-| 11 | Deploy & porting docs | ⬜ | |
+| 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
+- [ ] T1 — CI (GitHub Actions) `.github/workflows/ci.yml`: npm cache → `npm run verify` → Playwright (chromium on PRs, all projects on main; Firefox closes phase 10) → LHCI on the Vercel preview URL; Playwright report artifact on failure; validated by syntax check (`act` unavailable) — IN PROGRESS @ 2026-12-07
+- [ ] T2 — Vercel config: `vercel.json` security headers (CSP with every allowance documented, HSTS, nosniff, Permissions-Policy, long cache for hashed assets/models/fonts) + `docs/DEPLOY.md` (repo, env vars, domain + www→apex, DNS records, rollback); `astro build` with the adapter (`vercel` CLI unavailable) — TODO
+- [ ] T3 — Deploy (owner's explicit yes; owner OK'd creating private `code-hvs` with `gh`): push, preview deploy, smoke (routes, contact, lab gate, `curl -I` headers) logged here — TODO
+- [ ] T4 — `docs/PORTING.md` (layer table, React/Next, SvelteKit, Vite recipes, component contract table) + `examples/vanilla-port/` that builds — TODO
+- [ ] T5 — `docs/HANDBOOK.md` owner recipes, each followed once — TODO
+- [ ] T6 — Final content check: every `TODO(owner)` + email verification as one checklist in "Questions for owner" — TODO
+- [ ] T7 — Wrap-up: README badges/links, `verify:full`, `CHANGELOG.md`, PROGRESS "PROJECT v1.0 COMPLETE", tags `phase-11-complete` + `v1.0.0` — TODO
+
+<details><summary>Phase 10 board (archived)</summary>
+
 - [x] T1 — Requirements traceability audit: `docs/AUDIT.md`, one row per requirement in Brief §1–§16 + CLAUDE.md §2–§5 (ID, requirement, where, how verified, ✅/⚠️/❌); every ⚠️/❌ → T8a… or backlog with owner OK — DONE d28fec0
 - [x] T2 — Accessibility: `@axe-core/playwright` (ADR), axe on every public route + states (menu open, modal open, form errors, AI terminal with flag on); fix serious/critical; manual keyboard / focus-after-transition / route announcements / 200%+400% zoom checklist in AUDIT.md — DONE ea9018e
 - [x] T3 — Performance: Lighthouse CI `@lhci/cli` (ADR) on `/`, `/projects`, a project page, `/contact`, mobile + desktop; hit §15; budgets as LHCI assertions; scores table in AUDIT.md — DONE bb7deba
@@ -43,6 +53,8 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
   - [x] T8d — Pause the scene loop while the canvas is fully covered (mobile menu open, AI terminal sheet) (Brief §7.5; was parked in the backlog in phase 06, never done) — DONE 7638c63
   - [x] T8e — Rapid navigation loses the last click on iphone-14 (`transitions.spec.ts:33`, ~2–5/15, pre-existing; found by T8d's verify:full) — DONE a9cfc54
   - [x] T8f — Firefox: 2 contrast misses fixed (ADR-051), glide click passes on re-run, lab AI terminal axe crash avoided with two scoped audits (ADR-052) — DONE 8362572, 5d77920
+
+</details>
 
 <details><summary>Phase 09 board (archived)</summary>
 
@@ -340,6 +352,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-06 | phase-10 | T8f | IN PROGRESS | part 1: contrast probe freezes transitions ("Details →" was a mid-fade artifact); hero scrim solid to the copy column end + stat labels --color-text (ADR-051), hero margin 1.62/1.38; zz-debug-firefox.spec (DEBUG_T8F=1) for the owner: glide click path + axe split; verify PASS | 8362572
 2026-12-06 | phase-10 | T8f | DONE | owner's Firefox re-run 214/1 (contrast + glide pass); axe crash isolated in 4 owner-run rounds to whole-page axe after a terminal answer; a11y.spec audits /lab closed + answered panel scoped (ADR-052, owner chose workaround); diagnostic spec removed; AUDIT Brief 127/2/2; verify PASS | 5d77920
 2026-12-06 | phase-10 | exit | NOT COMPLETE | re-run: verify:full green alone on 4 projects (740/0/0) + LHCI; first attempt spoiled by a concurrent Firefox run (shared dist/ and port); Firefox confirmation deferred to phase 11 CI (owner OK); no tag | —
+2026-12-07 | phase-11 | — | IN PROGRESS | preflight: verify PASS, no remote, no act/vercel CLI; owner: private repo `code-hvs` (Claude may create it), DNS provider not chosen, Resend key ready; owner said go | —
+2026-12-07 | phase-11 | T1 | IN PROGRESS | started | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

@@ -4,6 +4,10 @@
  * emulation, slow 4G, 4x CPU); `lighthouserc.desktop.cjs` reuses it with the desktop preset.
  * `npm run lhci` runs both against a fresh build.
  *
+ * Remote mode (phase 11 CI): `LHCI_BASE_URL=https://<preview>.vercel.app` audits a deployed URL
+ * instead of starting the local server. `VERCEL_AUTOMATION_BYPASS_SECRET`, when set, is sent as
+ * `x-vercel-protection-bypass` so a protected preview can be audited.
+ *
  * Chrome: `CHROME_PATH` wins; otherwise Playwright's chrome-headless-shell (installed for e2e),
  * so every machine scores with the same engine. Its full Chromium can't be spawned by
  * chrome-launcher in some sandboxes (Windows "spawn UNKNOWN"), the headless shell can.
@@ -35,23 +39,37 @@ function headlessShell() {
 
 const PORT = 4340;
 const chromePath = process.env.CHROME_PATH || headlessShell();
+const BASE = process.env.LHCI_BASE_URL?.replace(/\/$/, '');
+const BYPASS = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+const PATHS = ['/', '/projects', '/projects/six-layer-ecu', '/contact'];
+
+/** Local: serve the build. Remote: just open the deployed URLs. */
+const target = BASE
+  ? { url: PATHS.map((p) => `${BASE}${p}`) }
+  : {
+      startServerCommand: `node scripts/serve-build.ts --port ${PORT}`,
+      startServerReadyPattern: 'localhost',
+      url: PATHS.map((p) => `http://localhost:${PORT}${p}`),
+    };
+
+const skipAudits = BASE
+  ? // Vercel previews send `X-Robots-Tag: noindex` on purpose; production does not.
+    ['is-crawlable']
+  : // The local server speaks HTTP/1.1; production (Vercel) serves HTTP/2+.
+    ['uses-http2'];
 
 /** @param {'mobile' | 'desktop'} formFactor */
 const config = (formFactor) => ({
   ci: {
     collect: {
-      startServerCommand: `node scripts/serve-build.ts --port ${PORT}`,
-      startServerReadyPattern: 'localhost',
-      url: ['/', '/projects', '/projects/six-layer-ecu', '/contact'].map(
-        (p) => `http://localhost:${PORT}${p}`,
-      ),
+      ...target,
       numberOfRuns: 3,
       chromePath,
       settings: {
         ...(formFactor === 'desktop' ? { preset: 'desktop' } : {}),
         chromeFlags: '--headless --no-sandbox',
-        // The local server speaks HTTP/1.1; production (Vercel) serves HTTP/2+.
-        skipAudits: ['uses-http2'],
+        skipAudits,
+        ...(BYPASS ? { extraHeaders: { 'x-vercel-protection-bypass': BYPASS } } : {}),
       },
     },
     assert: {
