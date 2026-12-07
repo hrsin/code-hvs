@@ -14,7 +14,8 @@ export default defineConfig({
   workers: '25%',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  // CI keeps an HTML report too; the workflow uploads it when a run fails.
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://localhost:${PORT}`, trace: 'on-first-retry' },
   // Brief §15 browsers: desktop Chromium (Chrome/Edge), Firefox, WebKit (Safari), plus phone
   // emulation for iOS Safari and Chrome Android (phase 10 T5, ADR-045). Chromium-only specs

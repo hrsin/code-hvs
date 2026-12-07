@@ -1,0 +1,100 @@
+# CI (phase 11 T1). Three jobs:
+#   verify  - tokens, astro check, eslint, prettier, vitest, build (npm run verify)
+#   e2e     - Playwright against the production build: chromium on PRs, every project on main
+#   lhci    - Lighthouse CI on the Vercel preview URL, once Vercel reports the preview is ready
+# Why the split: PRs get fast feedback; main pays for the full browser matrix (Firefox and
+# WebKit included, which a Windows dev sandbox cannot always launch).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Sent by the Vercel GitHub integration for each deployment (preview and production).
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A deployment run is keyed by environment too, so a production event can't cancel a preview audit.
+  group: ci-${{ github.event_name }}-${{ github.event.deployment_status.environment }}-${{ github.event.deployment.sha || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.event_name != 'deployment_status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+
+  e2e:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # `browser` is what `playwright install` needs for that project.
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request'
+            && '[{"project":"chromium","browser":"chromium"}]'
+            || '[{"project":"chromium","browser":"chromium"},{"project":"firefox","browser":"firefox"},{"project":"webkit","browser":"webkit"},{"project":"iphone-14","browser":"webkit"},{"project":"pixel-7","browser":"chromium"}]') }}
+    name: e2e (${{ matrix.project }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # The Playwright web server builds the site and serves it (playwright.config.ts).
+      - run: npx playwright test --project=${{ matrix.project }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  lhci:
+    # Only when a Vercel *preview* finished deploying. Production is audited by hand after promote.
+    if: >-
+      github.event_name == 'deployment_status'
+      && github.event.deployment_status.state == 'success'
+      && startsWith(github.event.deployment_status.environment, 'Preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LHCI_BASE_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+      # Optional: Vercel > Settings > Deployment Protection > Protection Bypass for Automation.
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # lighthouserc.cjs runs Playwright's chrome-headless-shell.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lhci:mobile
+      - run: npm run lhci:desktop
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 14
