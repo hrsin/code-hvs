@@ -80,7 +80,12 @@ export async function expectIntact(page: Page, expected: Expected): Promise<void
           // A reveal the walk jumped past (WebKit's observer can miss 60 ms jumps) must still
           // appear once it is actually on screen: bring each one into view, as a reader would.
           const stuck = document.querySelector<HTMLElement>('main [data-reveal="hidden"]');
-          stuck?.scrollIntoView({ block: 'center', behavior: 'instant' });
+          // A card in the pinned horizontal strip is moved by a transform, so scrollIntoView
+          // can't reach it; focusing its link makes the strip bring it in (as for a keyboard user).
+          const inStrip = stuck?.closest('[data-hscroll="on"]');
+          const link = inStrip ? stuck!.querySelector<HTMLElement>('a, button') : null;
+          if (link) link.focus();
+          else stuck?.scrollIntoView({ block: 'center', behavior: 'instant' });
           const out: string[] = [];
           for (const el of document.querySelectorAll<HTMLElement>('main *')) {
             if (el.closest('[aria-hidden="true"], [hidden], .visually-hidden, [inert]')) continue;
