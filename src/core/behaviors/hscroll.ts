@@ -10,6 +10,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getSmoothScroll } from '../motion/lenis';
+import { cancelFrame, requestFrame } from '../utils/raf';
 import { str } from './opts';
 import type { Cleanup } from './types';
 
@@ -67,6 +68,7 @@ export function attach(el: HTMLElement, opts: Partial<HscrollOpts> = {}): Cleanu
   });
 
   // Tabbing to a card that is translated off screen: move the page so the strip shows it.
+  let pending = 0;
   const onFocus = (e: FocusEvent) => {
     const st = trigger;
     if (!st || !(e.target instanceof HTMLElement)) return;
@@ -76,13 +78,19 @@ export function attach(el: HTMLElement, opts: Partial<HscrollOpts> = {}): Cleanu
     if (distance === 0) return;
     const shift = shiftForItem(item.offsetLeft, item.offsetWidth, track.clientWidth, distance);
     const y = st.start + (shift / distance) * (st.end - st.start);
-    const smooth = getSmoothScroll();
-    if (smooth) smooth.jumpTo(y);
-    else window.scrollTo(0, y);
+    // Next frame: WebKit runs its own focus scroll after `focusin` and would undo a jump made
+    // now (phase 11 CI, WebKit on Linux). Landing a frame later, ours is the last word.
+    cancelFrame(pending);
+    pending = requestFrame(() => {
+      const smooth = getSmoothScroll();
+      if (smooth) smooth.jumpTo(y);
+      else window.scrollTo(0, y);
+    });
   };
   el.addEventListener('focusin', onFocus);
 
   return () => {
+    cancelFrame(pending);
     el.removeEventListener('focusin', onFocus);
     mm.revert();
   };
