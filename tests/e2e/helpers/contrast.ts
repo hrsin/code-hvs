@@ -79,6 +79,14 @@ async function collectRuns(page: Page, root: string): Promise<Run[]> {
 
 /** Measure every text run in view under `root` (see the file comment). */
 export async function measureContrast(page: Page, root: string): Promise<ContrastRun[]> {
+  // A reveal still sliding in moves the text between collecting its boxes and the screenshot, so
+  // the boxes land on the moving tag's own border and glyphs (phase 11 CI, iphone-14: an amber tag
+  // read 3.37:1). Wait for finite CSS animations and transitions; endless ones (scanlines) don't count.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+  );
   const runs = await collectRuns(page, root);
   if (runs.length === 0) return [];
   await page.evaluate(
