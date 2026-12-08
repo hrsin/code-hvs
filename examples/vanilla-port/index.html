@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>code-hvs core, vanilla port</title>
+  </head>
+  <body>
+    <!-- The scene contract: a canvas inside a root that carries the state (docs/PORTING.md). -->
+    <div class="port-scene" data-scene-root data-scene-state="loading" aria-hidden="true">
+      <canvas></canvas>
+    </div>
+    <main class="port-main">
+      <h1>Vanilla port</h1>
+      <p data-scene-status>Loading the scene…</p>
+      <!-- The Button contract: what Button.astro renders for variant="primary" behaviors={['magnetic']}. -->
+      <button
+        class="btn"
+        type="button"
+        data-variant="primary"
+        data-size="md"
+        data-behavior="ripple magnetic"
+        data-behavior-opts='{"magnetic":{"strength":0.4}}'
+      >
+        <span class="btn__label">Fly to projects</span>
+      </button>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

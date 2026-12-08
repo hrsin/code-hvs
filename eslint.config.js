@@ -35,6 +35,7 @@ export default defineConfig(
   {
     ignores: [
       'dist/',
+      '**/dist/',
       '.astro/',
       '.vercel/',
       'node_modules/',

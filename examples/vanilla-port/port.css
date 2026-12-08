@@ -1,0 +1,29 @@
+/* Page layout for the example only; every value is a design token. */
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+.port-scene {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-canvas);
+}
+
+.port-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.port-main {
+  position: relative;
+  z-index: var(--z-content);
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-8);
+}

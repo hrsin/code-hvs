@@ -12,6 +12,20 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "preview", "--", "--port", "4331"],
       "port": 4331
+    },
+    {
+      "name": "vanilla-port",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--config",
+        "examples/vanilla-port/vite.config.ts",
+        "--port",
+        "4410",
+        "--strictPort"
+      ],
+      "port": 4410
     }
   ]
 }

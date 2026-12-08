@@ -685,3 +685,11 @@ Values the brief does not pin, chosen here:
   - Nonces through middleware. That would make every page on-demand and lose static hosting.
   - `'unsafe-inline'` for scripts. Weaker, and unnecessary with only two stable inline scripts.
   - Headers in `vercel.json` only. They'd be untested locally, and might not apply.
+
+### ADR-055: The porting proof builds with Vite, declared as a devDependency (2026-12-08, phase-11)
+- **Context:** T4 needs `examples/vanilla-port/` to prove that `src/core` runs without Astro, and it must build. Astro already installs Vite 8, but only as its own transitive dependency.
+- **Decision:** add `vite` (`^8.4.1`, the version Astro already resolves) to `devDependencies`. No new package is downloaded. The example's `vite.config.ts` only sets the `@core` and `@design` aliases. `npm run example:build` runs at the end of `npm run verify`, so a change that ties core to Astro breaks the build. The example's own `dist/` is git-ignored.
+- **Alternatives:**
+  - Rely on the hoisted transitive Vite. That breaks silently if Astro changes how it bundles Vite.
+  - A framework example (React). It would need React as a dependency just for the proof.
+  - Typecheck only. It wouldn't prove the bundle resolves or that the scene runs.
