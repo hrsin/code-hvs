@@ -16,7 +16,10 @@ test('no layout shift from the loader or from page transitions', async ({ page }
   const cls = () => page.evaluate(() => (window as unknown as { __cls: number }).__cls);
 
   await page.goto('/'); // full first visit: loader runs
-  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 7000 });
+  // The loader waits for the scene build, which takes longer on a CI runner without a GPU.
+  await page
+    .locator('[data-loader]')
+    .waitFor({ state: 'detached', timeout: process.env.CI ? 20_000 : 7000 });
   expect(await cls()).toBeLessThan(0.01);
 
   // Client-side navigations keep the same document, so the observer keeps counting.
