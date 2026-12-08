@@ -24,7 +24,15 @@ export default defineConfig({
   // them); CI runs them all.
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // Headless Firefox on a GPU-less Linux runner blocklists WebGL ("WebGL2 is unavailable"),
+        // so every scene spec failed in CI; force its software path like Chromium's SwiftShader.
+        launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
+      },
+    },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
     { name: 'iphone-14', use: { ...devices['iPhone 14'] } },
     { name: 'pixel-7', use: { ...devices['Pixel 7'] } },

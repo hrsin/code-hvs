@@ -360,6 +360,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-07 | phase-11 | T3 | BLOCKED | waiting on the owner's explicit yes to create the repo + push, and the Vercel import | —
 2026-12-07 | phase-11 | T3 | IN PROGRESS | owner said yes: history scanned for secrets (none), `gh repo create code-hvs --private --source . --push` + tags; first CI run 47768714182 started; waiting on the Vercel import | —
 2026-12-07 | phase-11 | T1 | FOLLOW-UP | first CI run 47768714182 red (~190 runner-min): verify ✅; Firefox: WebGL2 unavailable in headless Linux (all scene specs) + job hit the 60-min timeout; chromium/webkit/iphone-14/pixel-7: timing failures on 2-vCPU private-repo runners (loader > 7 s, reveals not settled in 10 s, mount×10 > 150 s, contrast measured mid-fade). CI scope/cost question to the owner; nothing pushed since | —
+2026-12-08 | phase-11 | T1 | FOLLOW-UP | owner chose: make the repo public (unlimited minutes, 4-vCPU runners; lab content + project TODOs now public, owner accepted). Firefox `webgl.force-enabled`; e2e job timeout 120 min; actions v5 (Node 24); verify PASS; pushed | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

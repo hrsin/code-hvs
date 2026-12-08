@@ -31,7 +31,7 @@ function matrices(): {
 }
 
 const playwrightProjects = [
-  ...readFileSync(`${ROOT}/playwright.config.ts`, 'utf8').matchAll(/\{ name: '([\w-]+)', use:/g),
+  ...readFileSync(`${ROOT}/playwright.config.ts`, 'utf8').matchAll(/\bname: '([\w-]+)',\s*use:/g),
 ].map((m) => m[1]);
 
 describe('ci.yml', () => {

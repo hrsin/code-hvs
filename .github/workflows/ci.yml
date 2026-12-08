@@ -27,8 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -38,7 +38,8 @@ jobs:
   e2e:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Firefox needed more than 60 minutes on the first run (one worker, software WebGL).
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -49,8 +50,8 @@ jobs:
             || '[{"project":"chromium","browser":"chromium"},{"project":"firefox","browser":"firefox"},{"project":"webkit","browser":"webkit"},{"project":"iphone-14","browser":"webkit"},{"project":"pixel-7","browser":"chromium"}]') }}
     name: e2e (${{ matrix.project }})
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -59,7 +60,7 @@ jobs:
       # The Playwright web server builds the site and serves it (playwright.config.ts).
       - run: npx playwright test --project=${{ matrix.project }}
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: playwright-report-${{ matrix.project }}
           path: |
@@ -80,10 +81,10 @@ jobs:
       # Optional: Vercel > Settings > Deployment Protection > Protection Bypass for Automation.
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.deployment.sha }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -93,7 +94,7 @@ jobs:
       - run: npm run lhci:mobile
       - run: npm run lhci:desktop
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: lighthouse-reports
           path: .lighthouseci/
