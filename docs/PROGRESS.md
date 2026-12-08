@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 11-deploy-and-porting-docs
-- **Current task:** T6 — owner TODO checklist (T3 BLOCKED on the owner's Vercel import)
-- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** T3 needs the owner's explicit yes: `gh repo create code-hvs --private --source . --push`, then the owner imports it in Vercel (docs/DEPLOY.md §1–2) and Claude smoke-tests the preview. T4–T6 are local and can run meanwhile if the owner says so. Carried from phase 10: the first CI run on main runs Firefox (`e2e (firefox)`); when green, set the Phase 10 exit report to COMPLETE and `git tag phase-10-complete` on that commit.
+- **Current task:** none in progress. T3 BLOCKED on the owner's Vercel import; T7 waits for T3 and a green CI
+- **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Next step (precise):** (1) CI run 48001710455 (public runners, Firefox WebGL fix): if Firefox is green, set the Phase 10 exit report to COMPLETE and `git tag phase-10-complete`; fix any red jobs. (2) T3: the owner imports the repo in Vercel and sends the preview URL; smoke it (routes, contact, lab gate, `curl -I` headers; does Vercel apply the headers once or twice?). (3) T7 wrap-up.
 - **Last verify result:** PASS (2026-12-07, T2: 617 unit tests; e2e chromium/webkit/iphone-14/pixel-7 green under the CSP)
-- **Last commit:** ad50a7c
+- **Last commit:** 3629a63
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -34,7 +34,7 @@ Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>
 - [ ] T3 — Deploy (owner's explicit yes; owner OK'd creating private `code-hvs` with `gh`): push, preview deploy, smoke (routes, contact, lab gate, `curl -I` headers) logged here — BLOCKED: repo created + pushed 2026-12-07 (public since 2026-12-08, owner's choice); waiting on the owner's Vercel import for a preview URL
 - [x] T4 — `docs/PORTING.md` (layer table, React/Next, SvelteKit, Vite recipes, component contract table) + `examples/vanilla-port/` that builds — DONE 665b4b4
 - [x] T5 — `docs/HANDBOOK.md` owner recipes, each followed once — DONE ad50a7c
-- [ ] T6 — Final content check: every `TODO(owner)` + email verification as one checklist in "Questions for owner" — IN PROGRESS @ 2026-12-08
+- [x] T6 — Final content check: every `TODO(owner)` + email verification as one checklist in "Questions for owner" — DONE 3629a63
 - [ ] T7 — Wrap-up: README badges/links, `verify:full`, `CHANGELOG.md`, PROGRESS "PROJECT v1.0 COMPLETE", tags `phase-11-complete` + `v1.0.0` — TODO
 
 <details><summary>Phase 10 board (archived)</summary>
@@ -366,6 +366,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-08 | phase-11 | T5 | IN PROGRESS | started | —
 2026-12-08 | phase-11 | T5 | DONE | HANDBOOK.md: 14 recipes, each followed once on a scratch copy and reverted (new/hidden/featured project, job, skill, motion token, one-button tokens, behavior, theme, flag, lab project + scoped invite checked against the local build, dev server, resume path, CI triage); 3D prop recipe points at SCENE.md (built that way in phase 06, not re-run). Found: content tests pin resume facts (documented which to update), hiding a project needs its slug out of skills usedIn, Git Bash rewrites /lab paths (MSYS_NO_PATHCONV); verify PASS | ad50a7c
 2026-12-08 | phase-11 | T6 | IN PROGRESS | started | —
+2026-12-08 | phase-11 | T6 | DONE | git grep TODO(owner): 24 lines in 5 project files (none elsewhere in content); email already verified; Questions for owner rewritten as one checklist (deploy, privacy: the phone number in profile.json is public since the repo went public, content, resume wording, repos, Firefox) | 3629a63
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
