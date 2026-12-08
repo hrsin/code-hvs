@@ -97,6 +97,11 @@ export async function measureContrast(page: Page, root: string): Promise<Contras
     },
     [root, PROBE_ATTR] as const,
   );
+  // Let the transparent text paint before the shot. On a slow CI runner WebKit captured a frame
+  // from before the style change, so glyphs counted as "background" (phase 11 CI: tags at 1.18:1).
+  await page.evaluate(
+    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+  );
   const shot = await page.screenshot({ scale: 'css' });
   await page.evaluate(
     ([sel, attr]) => {

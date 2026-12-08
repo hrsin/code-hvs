@@ -658,6 +658,7 @@ Values the brief does not pin, chosen here:
   - Skip the test on Firefox. That would lose Firefox coverage of this state.
   - Keep the one whole-page audit and accept a red Firefox run.
   - Keep bisecting. Declined by the owner.
+- **Update (2026-12-08, phase 11):** with a newer Firefox, the crash moved earlier. Typing into the terminal's input after the whole-page pass crashes the page, before any answer (bisected locally: no audit passes; audit then click passes; audit then type crashes). The test now reloads `/lab` between the closed audit and the terminal, so the terminal runs in a document axe never walked. Coverage is unchanged.
 
 ### ADR-053: CI: verify, a split Playwright matrix, and Lighthouse on the Vercel preview (2026-12-07, phase-11)
 - **Context:** Phase 11 T1 needs GitHub Actions. The full e2e suite takes long, and Firefox could not run in the dev sandbox (phase 10 exit deferred it to CI). `act` is not installed, so the workflow can't be run locally.
@@ -670,6 +671,9 @@ Values the brief does not pin, chosen here:
   - All browsers on every PR. Slower, for little gain on a single-owner repo.
   - LHCI against a CI-local build. That's already `verify:full`. The preview measures the real CDN and HTTP/2.
   - Downloading `actionlint`. Declined: not a project dependency, and we'd need to download a binary.
+- **Update (2026-12-08, CI runs 1-3):**
+  - **Firefox WebGL:** on `ubuntu-latest`, Firefox had no WebGL2, so the scene fell back to the poster (28 failures, over an hour per run). The `webgl.force-enabled` pref alone did not help. Installing Mesa (`libgl1-mesa-dri`, `libegl-mesa0`) did. A one-off probe in run 3 found WebGL2 in every launch setup, headless included. The Firefox job runs headed under `xvfb-run` with `LIBGL_ALWAYS_SOFTWARE=1`, the setup that ran the suite (about 10 minutes).
+  - **Runner speed:** public-repo runners have 4 vCPUs; private ones had 2 and timed out. A few timing budgets are larger when `CI` is set.
 
 ### ADR-054: Security headers live in vercel.json and are copied into the Build Output after the build (2026-12-07, phase-11)
 - **Context:** T2 needs a CSP, HSTS, nosniff, Permissions-Policy and cache headers. The Astro Vercel adapter writes the Build Output API (`.vercel/output/config.json`) itself. It isn't documented whether Vercel also applies `vercel.json` `headers` on top of a framework's Build Output, and `scripts/serve-build.ts` (e2e, LHCI) only reads `config.json`. Astro's built-in `security.csp` hashes scripts and styles, but it doesn't support `<ClientRouter />`, and it would break the `style="--i: n"` attributes.
