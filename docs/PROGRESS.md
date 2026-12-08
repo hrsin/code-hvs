@@ -624,15 +624,32 @@ Notes:
 - **Project gallery** (Brief §3/§10): build when the owner supplies photos/plots/screenshots (owner OK 2026-12-05; AUDIT B3.3/B10.2).
 
 ## Questions for owner
-- **Firefox e2e (phase 10 T5):** this sandbox cannot launch Firefox. Please run `npx playwright install firefox`, then `npx playwright test --project=firefox`, and report failures (or leave it to CI in phase 11). B15.10 stays ⚠️ until then.
-- **Lab on Vercel (phase 09):** set `LAB_PASSWORD` and `LAB_SECRET` (32+ random chars) in `.env.local` and the Vercel project; on the first preview deploy, sign in and check `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`, verified only locally, ADR-037).
-- **GitHub repos (phase 03):** should additional public repos from github.com/hrsin be listed as projects? If yes, which? (Proceeding with the 5 resume projects until answered.)
-- ~~**Email (`profile.json`, `_verify: true`):** confirm `code.hvs@gmail.com` is the address to publish on the site.~~ **Answered 2026-12-04: yes, publish `code.hvs@gmail.com`** (`_verify` removed).
-- **Resume wording:** (a) the FSA 2024 achievement says you "Led Orion Racing India's Software team", while your 2024 role was Senior DAQ Engineer; is "Software team lead" correct for that event? (b) the DAQ bullet calls the endurance finish "a first for an Indian EV team" while the achievement says 2 Indian teams finished. Both are copied verbatim; confirm or reword.
-- **Project TODOs** (each file has `TODO(owner):` lines with prompting questions):
-  - `six-layer-ecu`: old-setup pain points; layer stack-up, grounding, EDA tool, RTOS; block diagram + CAN FD bitrate + radio roles; how 20x/8x were measured; photos; lessons.
-  - `driverless-perception`: detection targets + latency/range goals; calibration, sync, fusion method, ROS?, compute platform; diagram; measurable results + media; lessons; dates.
-  - `lap-analysis-toolchain`: prior manual process; libraries + logger file formats + DBC use; diagram; plots, GitHub link; lessons.
-  - `verse-job-tracker`: problem; what "secure" covers; Gemini output handling; diagram; dates, solo?; outcomes, screenshots, links; lessons.
-  - `orion-website`: Node.js role; sole developer?; site structure; **live URL**; outcomes, screenshots; lessons.
-- ~~Social icons: generic glyphs or official GitHub/LinkedIn marks?~~ **Answered 2026-12-02: keep the generic glyphs** (ADR-009).
+One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
+
+**Deploy (blocks T3)**
+- [ ] Import `hrsin/code-hvs` in Vercel and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `LAB_PASSWORD`, `LAB_SECRET` (docs/DEPLOY.md §1–2). Send Claude the preview URL.
+- [ ] Preview access for smoke tests and CI Lighthouse: create the Protection Bypass for Automation secret and add it to GitHub as `VERCEL_AUTOMATION_BYPASS_SECRET` (DEPLOY.md §5), or turn preview protection off.
+- [ ] Pick a DNS setup for code-hvs.com: Vercel nameservers (simplest), or A/CNAME records at the registrar (DEPLOY.md §3). Is the domain bought?
+- [ ] Optional: verify code-hvs.com in Resend and set `CONTACT_FROM_EMAIL`. Without it, mail only reaches the Resend account owner's inbox (DEPLOY.md §4).
+- [ ] After the first preview: sign in to `/lab` and check that `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`; verified locally only, ADR-037).
+
+**Privacy (new since the repo went public)**
+- [ ] Your **phone number** is in `src/content/site/profile.json`, which is now public on GitHub. It isn't shown on the site (`showPhone: false`), but it is in `public/resume.pdf`, which the site serves anyway. Keep it, or remove it from `profile.json` (and/or the PDF)? Removing it from git history would need a history rewrite: ask first.
+
+**Content (24 `TODO(owner)` lines; each shows "Details coming soon" in production until answered)**
+- [ ] `six-layer-ecu` (5): what limited the old setup; layer stack-up, ground separation, EDA tool, RTOS; block diagram + CAN FD bitrate + what each radio is for; how 20x/8x were measured + photos; lessons.
+- [ ] `driverless-perception` (5): detection targets + latency/range goals; calibration, time sync, fusion method, ROS?, language/compute; diagram; measurable results + media; lessons.
+- [ ] `lap-analysis-toolchain` (5): the manual process before; libraries, logger file formats, DBC decoding; diagram; example plots + GitHub link; lessons.
+- [ ] `verse-job-tracker` (5): the problem it solved; what "secure" covers + how Gemini output is validated; diagram, dates, solo?; outcomes, screenshots, links; lessons.
+- [ ] `orion-website` (4): Node.js's role + sole developer?; site structure; **live URL**, outcomes, screenshots; lessons.
+- [ ] Resume wording: (a) the FSA 2024 achievement says you "Led Orion Racing India's Software team", while your 2024 role was Senior DAQ Engineer. Is "Software team lead" right for that event? (b) The DAQ bullet calls the endurance finish "a first for an Indian EV team", while the achievement says 2 Indian teams finished. Both are copied verbatim; confirm or reword.
+- [ ] GitHub repos (phase 03): should other public repos from github.com/hrsin be listed as projects? Which ones? (The 5 resume projects stay until you answer.)
+
+**Quality**
+- [ ] Firefox e2e: now runs in CI on every push to `main` (phase 11). Phase 10 gets tagged once it's green. Nothing to do unless it stays red.
+
+**Answered**
+- ~~Email: publish `code.hvs@gmail.com`?~~ **Yes (2026-12-04)**; `_verify` removed.
+- ~~Social icons: generic glyphs or official marks?~~ **Generic glyphs (2026-12-02)**, ADR-009.
+- ~~GitHub remote: name/visibility?~~ **`code-hvs`, created 2026-12-07; made public 2026-12-08 for CI minutes and runner size.**
+- ~~Resend key ready?~~ **Yes (2026-12-07).** DNS provider: not chosen yet (see above).
