@@ -4,6 +4,8 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 /** Layout shifts are recorded from the first paint (init script), across loader and navigations. */
 test('no layout shift from the loader or from page transitions', async ({ page }) => {
+  // The full loader plus three navigations can pass 30 s on a CI runner without a GPU.
+  test.slow();
   await page.addInitScript(() => {
     const w = window as unknown as { __cls: number };
     w.__cls = 0;

@@ -16,8 +16,10 @@ test.beforeEach(() => test.slow());
  */
 test('mount/dispose ×10 renders each time and leaks nothing', async ({ page }) => {
   // Ten full-world builds + shader compiles in software WebGL, next to 7 other workers: ~60 s
-  // alone, so allow 3 minutes rather than the slow() default of 90 s.
-  test.setTimeout(180_000);
+  // alone, so allow 3 minutes rather than the slow() default of 90 s. A CI runner without a GPU
+  // needs ~20 s per cycle (phase 11), so CI gets 6.
+  const cycleBudget = process.env.CI ? 330_000 : 150_000;
+  test.setTimeout(cycleBudget + 30_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/lab/scene');
@@ -25,7 +27,7 @@ test('mount/dispose ×10 renders each time and leaks nothing', async ({ page }) 
   await expect(log).toContainText('ready tier=', { timeout: 45_000 });
 
   await page.locator('[data-harness-action="cycle"]').click();
-  await expect(log).toContainText('cycle ×10 end', { timeout: 150_000 });
+  await expect(log).toContainText('cycle ×10 end', { timeout: cycleBudget });
 
   const text = (await log.textContent()) ?? '';
   const rows = [...text.matchAll(/#\d+ live=(\d+)g\/(\d+)t\/(\d+)p calls=(\d+)/g)];

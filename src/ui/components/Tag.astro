@@ -107,7 +107,9 @@ const type = !href && button ? 'button' : undefined;
     --tag-on: var(--color-on-success);
   }
   .tag:not([data-tone='default']) {
-    --tag-bg: color-mix(in oklab, var(--tag-c) 12%, transparent);
+    /* Tint an opaque surface, not transparency: over a bright part of the 3D scene a see-through
+       pill let amber text fall to ~3.3:1 (WebKit on Linux, phase 11 CI). Opaque keeps AA anywhere. */
+    --tag-bg: color-mix(in oklab, var(--tag-c) 12%, var(--color-surface-2));
     --tag-border: color-mix(in oklab, var(--tag-c) 40%, transparent);
   }
   .tag[data-variant='outline'] {
