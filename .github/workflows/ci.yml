@@ -57,8 +57,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Firefox headless on a GPU-less Linux runner has no WebGL2 (CI runs 1-2), so Firefox runs
+      # headed on a virtual display with Mesa's software GL. The probe logs which setups give WebGL2.
+      - if: matrix.browser == 'firefox'
+        run: sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl-mesa0
+      - if: matrix.browser == 'firefox'
+        continue-on-error: true
+        run: xvfb-run -a node scripts/ci/firefox-webgl-probe.mjs
       # The Playwright web server builds the site and serves it (playwright.config.ts).
-      - run: npx playwright test --project=${{ matrix.project }}
+      - if: matrix.browser != 'firefox'
+        run: npx playwright test --project=${{ matrix.project }}
+      - if: matrix.browser == 'firefox'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a npx playwright test --project=${{ matrix.project }} --headed
       - if: failure()
         uses: actions/upload-artifact@v5
         with:
