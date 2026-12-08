@@ -5,8 +5,8 @@
 
 ## Current state
 - **Current phase:** 11-deploy-and-porting-docs
-- **Current task:** T3 — Deploy (BLOCKED on the owner)
-- **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
+- **Current task:** T4 — PORTING.md + vanilla-port (T3 BLOCKED on the owner's Vercel import)
+- **Status:** IN PROGRESS   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** T3 needs the owner's explicit yes: `gh repo create code-hvs --private --source . --push`, then the owner imports it in Vercel (docs/DEPLOY.md §1–2) and Claude smoke-tests the preview. T4–T6 are local and can run meanwhile if the owner says so. Carried from phase 10: the first CI run on main runs Firefox (`e2e (firefox)`); when green, set the Phase 10 exit report to COMPLETE and `git tag phase-10-complete` on that commit.
 - **Last verify result:** PASS (2026-12-07, T2: 617 unit tests; e2e chromium/webkit/iphone-14/pixel-7 green under the CSP)
 - **Last commit:** e8b86f9
@@ -31,8 +31,8 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — CI (GitHub Actions) `.github/workflows/ci.yml`: npm cache → `npm run verify` → Playwright (chromium on PRs, all projects on main; Firefox closes phase 10) → LHCI on the Vercel preview URL; Playwright report artifact on failure; validated by syntax check (`act` unavailable) — DONE 1bd0599
 - [x] T2 — Vercel config: `vercel.json` security headers (CSP with every allowance documented, HSTS, nosniff, Permissions-Policy, long cache for hashed assets/models/fonts) + `docs/DEPLOY.md` (repo, env vars, domain + www→apex, DNS records, rollback); `astro build` with the adapter (`vercel` CLI unavailable) — DONE e8b86f9
-- [ ] T3 — Deploy (owner's explicit yes; owner OK'd creating private `code-hvs` with `gh`): push, preview deploy, smoke (routes, contact, lab gate, `curl -I` headers) logged here — IN PROGRESS: repo created + pushed 2026-12-07 (owner's yes); waiting on the owner's Vercel import for a preview URL
-- [ ] T4 — `docs/PORTING.md` (layer table, React/Next, SvelteKit, Vite recipes, component contract table) + `examples/vanilla-port/` that builds — TODO
+- [ ] T3 — Deploy (owner's explicit yes; owner OK'd creating private `code-hvs` with `gh`): push, preview deploy, smoke (routes, contact, lab gate, `curl -I` headers) logged here — BLOCKED: repo created + pushed 2026-12-07 (public since 2026-12-08, owner's choice); waiting on the owner's Vercel import for a preview URL
+- [ ] T4 — `docs/PORTING.md` (layer table, React/Next, SvelteKit, Vite recipes, component contract table) + `examples/vanilla-port/` that builds — IN PROGRESS @ 2026-12-08
 - [ ] T5 — `docs/HANDBOOK.md` owner recipes, each followed once — TODO
 - [ ] T6 — Final content check: every `TODO(owner)` + email verification as one checklist in "Questions for owner" — TODO
 - [ ] T7 — Wrap-up: README badges/links, `verify:full`, `CHANGELOG.md`, PROGRESS "PROJECT v1.0 COMPLETE", tags `phase-11-complete` + `v1.0.0` — TODO
@@ -361,6 +361,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-07 | phase-11 | T3 | IN PROGRESS | owner said yes: history scanned for secrets (none), `gh repo create code-hvs --private --source . --push` + tags; first CI run 47768714182 started; waiting on the Vercel import | —
 2026-12-07 | phase-11 | T1 | FOLLOW-UP | first CI run 47768714182 red (~190 runner-min): verify ✅; Firefox: WebGL2 unavailable in headless Linux (all scene specs) + job hit the 60-min timeout; chromium/webkit/iphone-14/pixel-7: timing failures on 2-vCPU private-repo runners (loader > 7 s, reveals not settled in 10 s, mount×10 > 150 s, contrast measured mid-fade). CI scope/cost question to the owner; nothing pushed since | —
 2026-12-08 | phase-11 | T1 | FOLLOW-UP | owner chose: make the repo public (unlimited minutes, 4-vCPU runners; lab content + project TODOs now public, owner accepted). Firefox `webgl.force-enabled`; e2e job timeout 120 min; actions v5 (Node 24); verify PASS; pushed | —
+2026-12-08 | phase-11 | T4 | IN PROGRESS | started while T3 waits on the owner; CI run 48001710455 in progress | —
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
