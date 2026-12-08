@@ -5,9 +5,9 @@
 
 ## Current state
 - **Current phase:** 11-deploy-and-porting-docs
-- **Current task:** none in progress. T3 BLOCKED on the owner's Vercel import; T7 waits for T3 and a green CI
+- **Current task:** none in progress. T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
 - **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** (1) CI run 48001710455 (public runners, Firefox WebGL fix): if Firefox is green, set the Phase 10 exit report to COMPLETE and `git tag phase-10-complete`; fix any red jobs. (2) T3: the owner imports the repo in Vercel and sends the preview URL; smoke it (routes, contact, lab gate, `curl -I` headers; does Vercel apply the headers once or twice?). (3) T7 wrap-up.
+- **Next step (precise):** (1) CI is green on all five projects (run 48022726554, a03bfa2); phase 10 is tagged. (2) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (3) T7 wrap-up.
 - **Last verify result:** PASS (2026-12-07, T2: 617 unit tests; e2e chromium/webkit/iphone-14/pixel-7 green under the CSP)
 - **Last commit:** 3629a63
 
@@ -31,7 +31,7 @@
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — CI (GitHub Actions) `.github/workflows/ci.yml`: npm cache → `npm run verify` → Playwright (chromium on PRs, all projects on main; Firefox closes phase 10) → LHCI on the Vercel preview URL; Playwright report artifact on failure; validated by syntax check (`act` unavailable) — DONE 1bd0599
 - [x] T2 — Vercel config: `vercel.json` security headers (CSP with every allowance documented, HSTS, nosniff, Permissions-Policy, long cache for hashed assets/models/fonts) + `docs/DEPLOY.md` (repo, env vars, domain + www→apex, DNS records, rollback); `astro build` with the adapter (`vercel` CLI unavailable) — DONE e8b86f9
-- [ ] T3 — Deploy (owner's explicit yes; owner OK'd creating private `code-hvs` with `gh`): push, preview deploy, smoke (routes, contact, lab gate, `curl -I` headers) logged here — BLOCKED: repo created + pushed 2026-12-07 (public since 2026-12-08, owner's choice); waiting on the owner's Vercel import for a preview URL
+- [ ] T3 — Deploy (owner's explicit yes; owner OK'd creating private `code-hvs` with `gh`): push, preview deploy, smoke (routes, contact, lab gate, `curl -I` headers) logged here — BLOCKED: deployed to https://code-hvs.vercel.app (owner, 2026-12-08); public smoke passed; lab + contact answer 503 until the env vars reach Production
 - [x] T4 — `docs/PORTING.md` (layer table, React/Next, SvelteKit, Vite recipes, component contract table) + `examples/vanilla-port/` that builds — DONE 665b4b4
 - [x] T5 — `docs/HANDBOOK.md` owner recipes, each followed once — DONE ad50a7c
 - [x] T6 — Final content check: every `TODO(owner)` + email verification as one checklist in "Questions for owner" — DONE 3629a63
@@ -370,20 +370,23 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-08 | phase-11 | T3 | SMOKE | https://code-hvs.vercel.app (owner's deploy): 7 routes + /resume.pdf, sitemap, robots 200; unknown path and /projects/lab-sample 404; headers present exactly once (CSP, HSTS, nosniff, XFO, COOP, Permissions-Policy, Referrer-Policy) so Vercel applies vercel.json + config.json without duplicates; /_astro immutable 1y, /models 1d+swr; contact API validates (422 + mailto, no mail sent); browser: scene ready, client nav, 0 CSP violations, 0 console errors. Open: /lab answers 503 'Lab unavailable' (LAB_SECRET missing or < 32 chars in this deployment); real contact send not tried (owner's OK needed); no GitHub deployment events seen, so the CI lhci job can't trigger yet | —
 2026-12-08 | phase-11 | T3 | SMOKE | owner OK'd one real contact send: /api/contact answered 503 `unavailable` (no RESEND_API_KEY + CONTACT_TO_EMAIL in this deployment, or Resend down); nothing sent. With the lab's 503 this points at env vars not reaching the deployment (scope or no redeploy) | —
 2026-12-08 | phase-11 | T1 | FOLLOW-UP | run 48001710455 (public runners): pixel-7 green; chromium 1 (mount×10 > 150 s), webkit 2, iphone-14 4 failures. Fixed: toned Tags tint an opaque surface (Honors tag 3.3:1 on WebKit/Linux), CI headroom for mount×10, click storm, CLS (609e45f). Open: WebKit/Linux-only `landing` strip focus (iphone-14) and reveal after scrolling during the loader (stress:166); need the CI traces | 609e45f
+2026-12-08 | phase-11 | T1 | FOLLOW-UP | run 3 (9ec37f6): Firefox 28 → 1 failure after installing Mesa (probe: WebGL2 in every launch setup); webkit/iphone-14 contrast + Firefox AI-terminal crash left | 9ec37f6
+2026-12-08 | phase-11 | T1 | FOLLOW-UP | Firefox crash bisected locally to axe-then-type, test reloads between passes; contrast probe waits two frames, then for reveals to settle; CLS loader wait has CI headroom | bcba7b3, a03bfa2
+2026-12-08 | phase-10 | EXIT | PHASE 10 COMPLETE | CI run 48022726554 green on chromium, firefox, webkit, iphone-14, pixel-7; exit report closed; tagged phase-10-complete | a03bfa2
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
 
-### Phase 10 exit report (2026-12-06, re-run): NOT COMPLETE. Only a clean Firefox run is left, deferred to phase 11 CI (owner OK)
+### Phase 10 exit report (2026-12-06, closed 2026-12-08 by phase 11 CI): PHASE 10 COMPLETE
 | Criterion | | Evidence |
 |---|---|---|
 | T1–T7 DONE | ✅ | d28fec0 (audit), T2 axe, T3 LHCI, T4 stress, 1b58c03 (browsers), eab0b7b (SEO), c68f9da (health). |
 | T8 fix list | ✅ | T8a 3a741f7, T8b 38a77da, T8c bfe1df2, T8d 7638c63, T8e a9cfc54, T8f 8362572 + 5d77920. |
-| `npm run verify:full` passes | ⚠️ | Chromium, WebKit, iPhone 14 and Pixel 7 (68994b4, run alone): 608 unit tests; 740 e2e passed, 0 failed, 0 flaky, 128 skipped; LHCI mobile + desktop assertions met (4 URLs × 3 runs each). **Firefox:** the owner's last clean run (before 5d77920) was 214 passed, 1 failed: the lab AI terminal axe crash. 5d77920 scopes that audit to two checks, and both passed in Firefox in diagnostic round 3. A full Firefox run after 5d77920 was spoiled: it ran alongside this run and both shared one test server and `dist/`. **Deferred to phase 11 CI**, owner's call (2026-12-06). |
+| `npm run verify:full` passes | ✅ | Chromium, WebKit, iPhone 14 and Pixel 7 (68994b4, run alone): 608 unit tests; 740 e2e passed, 0 failed, 0 flaky, 128 skipped; LHCI mobile + desktop assertions met (4 URLs × 3 runs each). **Firefox:** the owner's last clean run (before 5d77920) was 214 passed, 1 failed: the lab AI terminal axe crash. 5d77920 scopes that audit to two checks, and both passed in Firefox in diagnostic round 3. A full Firefox run after 5d77920 was spoiled: it ran alongside this run and both shared one test server and `dist/`. **Deferred to phase 11 CI**, owner's call (2026-12-06). | **Closed 2026-12-08:** CI run 48022726554 (a03bfa2) is green on all five projects, Firefox included. Firefox needed Mesa software GL on the runner (ADR-053) and a reload between the two scoped audits (ADR-052 update).
 | AUDIT.md complete: every requirement traced and verified | ✅ | 131 brief + 28 rule rows. Brief 127 ✅ / 2 ⚠️ / 2 ❌, CLAUDE.md 28/0/0. Open: B3.3/B10.2 gallery (backlog, owner OK), B14.2/B16.4 `PORTING.md` (phase 11 by plan). |
 | Lighthouse and axe targets met and enforced in config | ✅ | `lighthouserc.cjs` + `lighthouserc.desktop.cjs` assert Brief §15; all pass. `a11y.spec` fails on serious/critical axe violations on every public route and state; the lab AI terminal is audited in two scoped passes (ADR-052). Contrast is measured on every browser (ADR-051). |
-| Stress tests pass on all browsers | ⚠️ | `stress.spec` + `transitions.spec` green on the 4 projects above, and green in the owner's Firefox run before 5d77920 (which changed only `a11y.spec`). Final Firefox confirmation is in phase 11 CI. |
-| Tag `phase-10-complete` | ❌ | Not tagged. Tag it once phase 11 CI shows a green Firefox run (or the owner's clean `npx playwright test --project=firefox`, run on its own). |
+| Stress tests pass on all browsers | ✅ | `stress.spec` + `transitions.spec` green on the 4 projects above, and green in the owner's Firefox run before 5d77920 (which changed only `a11y.spec`). Final Firefox confirmation is in phase 11 CI. | Confirmed in CI runs 4 and 5 (bcba7b3, a03bfa2): Firefox green.
+| Tag `phase-10-complete` | ✅ | Tagged on a03bfa2, the first commit with a fully green CI run (48022726554). |
 
 **T8f resolution:** see ADR-051 (contrast: the probe froze no transitions; the hero scrim stopped short of the copy column) and ADR-052 (Firefox crashes the page when axe walks all of `/lab` after a terminal answer; isolated in four owner-run rounds; the audit is split). The landing → `/experience#bms` glide passed in the owner's re-run without a change, so it was most likely load timing.
 **Running suites:** never run two Playwright suites at once on this machine. Both build into `dist/` and share port 4322 (`reuseExistingServer`).
@@ -650,7 +653,7 @@ One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answere
 - [ ] GitHub repos (phase 03): should other public repos from github.com/hrsin be listed as projects? Which ones? (The 5 resume projects stay until you answer.)
 
 **Quality**
-- [ ] Firefox e2e: now runs in CI on every push to `main` (phase 11). Phase 10 gets tagged once it's green. Nothing to do unless it stays red.
+- [x] Firefox e2e: green in CI since 2026-12-08 (runs 4 and 5); `phase-10-complete` tagged on a03bfa2.
 
 **Answered**
 - ~~Email: publish `code.hvs@gmail.com`?~~ **Yes (2026-12-04)**; `_verify` removed.
