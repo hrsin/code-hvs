@@ -132,6 +132,9 @@ test.describe('lab states (owner session)', () => {
     // audited on its own.
     await page.goto('/lab');
     await audit(page, 'lab, terminal closed');
+    // A fresh document for the terminal: on Firefox, typing into the input after a whole-page axe
+    // pass crashes the page, even before any answer (phase 11 CI; bisected locally).
+    await page.reload();
     await page.getByRole('button', { name: /Ask my portfolio/ }).click();
     const input = page.getByLabel('Your question');
     await input.fill('Tell me about the ECU');
