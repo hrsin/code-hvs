@@ -3,12 +3,12 @@
  * given plenty of time. What it looks like is checked by eye; these check that it starts, moves
  * with the page, gives way to the still picture, and keeps clear of data savers.
  */
-import { expect, heading, test, type Page } from './fixtures';
+import { CITY_TEST, expect, heading, test, type Page } from './fixtures';
 import { trackErrors } from './helpers/integrity';
 
 test.use({ sceneQuality: 'auto', viewport: { width: 900, height: 600 } });
 test.skip(({ browserName }) => browserName !== 'chromium', 'one software renderer is enough');
-test.beforeEach(() => test.setTimeout(180_000));
+test.beforeEach(() => test.setTimeout(CITY_TEST));
 
 const state = (page: Page) => page.locator('html');
 

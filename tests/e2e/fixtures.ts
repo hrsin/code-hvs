@@ -23,6 +23,14 @@ export async function pageReady(page: Page, timeout = 10_000): Promise<void> {
 }
 
 /**
+ * How long the 3D city may take to start when it is drawn in software. It needs about 98 s on GitHub's runner
+ * (shader compiles and the reflections drawn at start-up); on a real graphics card it is seconds.
+ */
+export const CITY_START = 180_000;
+/** For a test that starts the city and then uses it. */
+export const CITY_TEST = 360_000;
+
+/**
  * `sceneQuality`: specs run with the 3D city off (`hvs:quality` = off), so parallel workers
  * rendering software WebGL (SwiftShader) don't starve each other. Specs of the 3D city opt in with `test.use({ sceneQuality: 'auto' })`.
  * `labSession`: off by default, so the gate is exercised as a stranger sees it.
@@ -54,7 +62,7 @@ export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: bool
     const goto = page.goto.bind(page);
     page.goto = async (...args: Parameters<Page['goto']>) => {
       const response = await goto(...args);
-      await pageReady(page, sceneQuality === 'auto' ? 90_000 : 10_000);
+      await pageReady(page, sceneQuality === 'auto' ? CITY_START : 10_000);
       return response;
     };
     await use(page);
