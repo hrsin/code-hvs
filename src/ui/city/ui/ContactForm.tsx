@@ -1,0 +1,184 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { identity } from '@core/city/content';
+import { mailtoHref, outcomeMessage, sendContact } from '@core/contact/client';
+import {
+  CONTACT_FIELDS,
+  HONEYPOT,
+  LIMITS,
+  SUBJECT_LABELS,
+  SUBJECTS,
+  validateField,
+  type ContactField,
+} from '@core/contact/schema';
+import { Print } from '../type/Words';
+
+type Values = Record<ContactField, string>;
+type Errors = Partial<Record<ContactField, string>>;
+type Phase = 'idle' | 'sending' | 'sent' | 'failed';
+
+const EMPTY: Values = { name: '', email: '', subject: '', message: '' };
+const BUTTON: Record<Phase, string> = {
+  idle: 'Transmit →',
+  sending: 'Sending…',
+  sent: 'Message sent',
+  failed: 'Try again →',
+};
+
+/**
+ * The contact form, in the city's last section and on the contact page. It posts to /api/contact; whatever goes
+ * wrong, the message stays in the form and an email link carries it too.
+ */
+export function ContactForm() {
+  const id = useId();
+  const form = useRef<HTMLFormElement>(null);
+  const trap = useRef<HTMLInputElement>(null);
+  const shown = useRef(0);
+  const [values, setValues] = useState(EMPTY);
+  const [errors, setErrors] = useState<Errors>({});
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => void (shown.current = performance.now()), []);
+
+  const check = (field: ContactField, value: string) =>
+    setErrors((e) => ({ ...e, [field]: validateField(field, value) ?? undefined }));
+  const set = (field: ContactField) => (e: { target: { value: string } }) => {
+    const { value } = e.target;
+    setValues((v) => ({ ...v, [field]: value }));
+    if (errors[field]) check(field, value); // clears as soon as it is right
+    if (phase === 'sent' || phase === 'failed') setPhase('idle');
+  };
+  const refuse = (found: Errors) => {
+    setErrors(found);
+    const first = CONTACT_FIELDS.find((f) => found[f]);
+    if (first) form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+  };
+
+  const submit = async (e: { preventDefault(): void }) => {
+    e.preventDefault();
+    if (phase === 'sending') return;
+    const found: Errors = {};
+    for (const f of CONTACT_FIELDS) {
+      const problem = validateField(f, values[f]);
+      if (problem) found[f] = problem;
+    }
+    if (Object.keys(found).length) {
+      setStatus('Please fix the highlighted fields.');
+      return refuse(found);
+    }
+    setPhase('sending');
+    setStatus('Sending your message…');
+    // The server takes anything faster than a person for a bot and drops it silently: an autofilled form waits.
+    const early = LIMITS.minElapsedMs + 100 - (performance.now() - shown.current);
+    if (early > 0) await new Promise((done) => setTimeout(done, early));
+    const outcome = await sendContact({
+      ...values,
+      [HONEYPOT]: trap.current?.value ?? '',
+      elapsedMs: Math.round(performance.now() - shown.current),
+    });
+    setStatus(outcomeMessage(outcome));
+    if (outcome.ok) {
+      setPhase('sent');
+      setValues(EMPTY);
+      setErrors({});
+      return;
+    }
+    setPhase('failed');
+    if (outcome.error === 'invalid') refuse(outcome.fields);
+  };
+
+  const field = (name: ContactField) => ({
+    id: `${id}-${name}`,
+    name,
+    value: values[name],
+    onChange: set(name),
+    onBlur: () => values[name] && check(name, values[name]),
+    required: true,
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
+  });
+  const problem = (name: ContactField) =>
+    errors[name] && (
+      <span id={`${id}-${name}-error`} className="field__error">
+        {errors[name]}
+      </span>
+    );
+
+  return (
+    <form
+      ref={form}
+      className="form"
+      onSubmit={(e) => void submit(e)}
+      noValidate
+      aria-label="Contact"
+      data-phase={phase}
+    >
+      <div className="form__pair">
+        <div className="field">
+          <label htmlFor={`${id}-name`}>Name</label>
+          <input
+            {...field('name')}
+            autoComplete="name"
+            maxLength={LIMITS.name.max}
+            placeholder="Your name"
+          />
+          {problem('name')}
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-email`}>Email</label>
+          <input
+            {...field('email')}
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            maxLength={LIMITS.email.max}
+            placeholder="name@example.com"
+          />
+          {problem('email')}
+        </div>
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-subject`}>About</label>
+        <select {...field('subject')}>
+          <option value="" disabled>
+            Choose a topic
+          </option>
+          {SUBJECTS.map((s) => (
+            <option key={s} value={s}>
+              {SUBJECT_LABELS[s]}
+            </option>
+          ))}
+        </select>
+        {problem('subject')}
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-message`}>Message</label>
+        <textarea
+          {...field('message')}
+          rows={3}
+          maxLength={LIMITS.message.max}
+          placeholder="Your message"
+        />
+        {problem('message')}
+      </div>
+      {/* for bots: people never see it or reach it */}
+      <div className="form__trap" aria-hidden="true">
+        <label htmlFor={`${id}-website`}>Website</label>
+        <input ref={trap} id={`${id}-website`} name={HONEYPOT} tabIndex={-1} autoComplete="off" />
+      </div>
+      <button className="btn" type="submit" aria-disabled={phase === 'sending'}>
+        {/* key: the new words print afresh */}
+        <Print key={phase} text={BUTTON[phase]} play cell={4} />
+      </button>
+      <p className="form__status" role="status" data-phase={phase}>
+        {status}
+        {phase === 'failed' && (
+          <>
+            {' '}
+            <a href={mailtoHref(identity.email, values)}>Email it instead</a>
+          </>
+        )}
+      </p>
+    </form>
+  );
+}

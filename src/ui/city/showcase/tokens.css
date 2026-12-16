@@ -1,0 +1,32 @@
+/* Sizes on the stage are stage px (the 1080 × 1080 stage is scaled as a whole). The light, the backdrop and the
+   cards are drawn on the canvas (src/lib/shaders.ts, src/lib/faces.ts) with their colours there. */
+.sc-root {
+  --stage: 1080px;
+  --page: #010103;
+  --text: #eef3ff;
+  --muted: rgb(190 210 255 / 0.5);
+  --line: rgb(160 190 255 / 0.16);
+  --accent: #7fb2ff; /* the current project's accent, set from content.ts */
+
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+
+  /* the middle card, for its link */
+  --card-left: 340px;
+  --card-top: 280px;
+  --card-width: 400px;
+  --card-height: 520px;
+  --card-radius: 32px;
+
+  /* the corners: title, counter, controls (screen px) */
+  --hud-pad: clamp(16px, 3.2vmin, 40px);
+}
+
+/* Day: the project page's tints and wells turn over with the palette (palette.ts sets the text and page colours). */
+.sc-root[data-mode='day'] {
+  --tint: 22 34 52;
+  --shade: 246 249 251;
+  --well: #e3eaef;
+  --on-accent: #fff;
+  --drop: 0.35;
+}

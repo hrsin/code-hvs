@@ -23,7 +23,7 @@ describe('renderOgPng', () => {
         (y * info.width + x) * info.channels + 3,
       ),
     ];
-    expect(px(33, 60)).toEqual([0x22, 0xd3, 0xee]);
-    expect(px(1166, 60)).toEqual([0x22, 0xd3, 0xee]);
+    expect(px(33, 60)).toEqual([0x19, 0xf0, 0xff]);
+    expect(px(1166, 60)).toEqual([0x19, 0xf0, 0xff]);
   }, 20_000);
 });

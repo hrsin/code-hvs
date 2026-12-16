@@ -1,0 +1,114 @@
+/* Fills its parent, which needs a width and a height, and has no background of its own. The script measures the box
+   and sets --name, --chosen, --across, --hit, --top and --bottom. */
+
+.skill-strands {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* only the helix and the picker take the pointer, not the empty space beside them */
+  pointer-events: none;
+  color: var(--paper);
+  font-family: var(--sans);
+}
+
+.skill-strands__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* the strands sink away at both ends instead of being cut off */
+  mask-image: linear-gradient(
+    transparent var(--top),
+    #000 calc(var(--top) + 48px),
+    #000 calc(var(--bottom) - 48px),
+    transparent var(--bottom)
+  );
+}
+
+.skill-strands__stage {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  width: var(--hit);
+  height: calc(var(--bottom) - var(--top));
+  transform: translateX(-50%);
+  border-radius: 8px;
+  pointer-events: auto;
+  cursor: grab;
+  /* a finger can still scroll the page; sideways it turns the helix */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.skill-strands__stage:active {
+  cursor: grabbing;
+}
+
+.skill-strands :focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: -2px;
+}
+
+.skill-strands__names,
+.skill-strands__names ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-strands__names {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  text-shadow:
+    0 0 4px var(--plate-solid),
+    0 0 12px var(--plate-solid);
+}
+
+.skill-strands__names [data-skill] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  font-size: var(--name);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  transform-origin: 0 50%;
+  transition: font-size 0.5s;
+  will-change: transform;
+}
+
+/* fewer names have room to be larger */
+.skill-strands[data-chosen] .skill-strands__names [data-skill] {
+  font-size: var(--chosen);
+}
+
+.skill-strands__names [data-lit] {
+  color: var(--mark);
+}
+
+.skill-strands__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.skill-strands__picker {
+  position: absolute;
+  top: var(--bottom);
+  left: 50%;
+  width: var(--across);
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-strands__names [data-skill] {
+    transition: none;
+  }
+}

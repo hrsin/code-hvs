@@ -10,7 +10,13 @@ metrics:
 featured: true
 order: 3
 visibility: public
-sceneProp: can-stream
+card:
+  name: Lap Analysis
+  kind: Data · Python
+  tagline: Python pipelines for automated data filtering, decoding and performance evaluation.
+  tags: [Python]
+  visual: lap
+  accent: '#7fe0c0'
 ---
 
 ## Problem

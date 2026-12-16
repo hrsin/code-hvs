@@ -1,0 +1,63 @@
+/** Schema of `src/content/site/city.json`: the wording and choices only the city UI needs. */
+import { z } from '../zod';
+import { kebab } from './primitives';
+
+const text = z.string().min(1);
+const titled = z.object({ title: text, text });
+const step = z.object({ place: text, title: text, text: text.optional() });
+
+export const citySchema = z.object({
+  /** The three large figures. `from` + `value` must match a metric of that role. */
+  stats: z.array(z.object({ from: kebab, value: text, label: text })).length(3),
+  /** Skills shown as tools, apart from the groups (names from skills.json). */
+  toolbelt: z.array(text),
+  /** Skill name → shorter names for the helix, where the full one would not fit. */
+  shortSkillNames: z.record(z.string(), z.array(text).min(1)),
+  copy: z.object({
+    /** One per flight between the five sections. */
+    flightLines: z.array(text).length(4),
+    panels: z.object({
+      experience: text,
+      projects: text,
+      skills: text,
+      contact: text,
+      contactLede: text,
+    }),
+    selectedWork: text,
+    about: z.object({
+      intro: titled.extend({ story: text }),
+      experienceTitle: text,
+      strengths: z.object({ title: text, items: z.array(titled).min(1), hint: text }),
+      activity: z.object({ github: titled, hours: titled, hint: text }),
+      goodToKnow: z.object({
+        title: text,
+        readers: z.array(
+          z.object({
+            who: text,
+            text,
+            link: z.object({ label: text, href: z.string().startsWith('/') }),
+          }),
+        ),
+      }),
+      contact: titled.extend({ button: text, done: text }),
+      map: z.object({
+        label: text,
+        steps: z.array(step).length(3),
+        pins: z
+          .array(
+            z.object({
+              place: text,
+              note: text,
+              lon: z.number(),
+              lat: z.number(),
+              side: z.enum(['left', 'right']),
+            }),
+          )
+          .min(1),
+      }),
+    }),
+    projectsPage: titled,
+    contactPage: titled,
+  }),
+});
+export type CityData = z.infer<typeof citySchema>;

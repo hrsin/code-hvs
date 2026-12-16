@@ -1,14 +1,15 @@
 ---
 /**
- * BaseLayout: the persistent document shell every page lives in (Brief §3, §8).
+ * BaseLayout: the document shell of the lab and the 404 page (Brief §3, §8). The public pages
+ * are the city: see CityLayout.
  * - `<html class="no-js">` becomes `js` from an inline head script, so JS-only chrome (loader,
  *   cursor, overlay) is gated in CSS and never appears without JS.
  * - Meta/SEO via `SEO.astro`: templated title, description, canonical, Open Graph + Twitter card
  *   (build-time OG image), optional noindex, JSON-LD (ADR-032).
  * - Landmarks: skip link → persisted `<header>` (Nav) → `<main id="main">` (page slot) →
- *   "Scene objects" nav (SceneA11yMirror, hidden until focused) → `<footer>`.
+ *   `<footer>`.
  * - `<html data-flags>` lists the flags that are on (ADR-038); `aiChat` mounts AiTerminal (ADR-039).
- * - `<ClientRouter />` view transitions. SceneCanvas, the header/Nav, Cursor, TransitionOverlay
+ * - `<ClientRouter />` view transitions. The header/Nav, Cursor, TransitionOverlay
  *   and the toast region are `transition:persist`, so they keep their DOM identity across routes.
  * - Client boot (`@ui/lib/shell`): behaviors on `astro:page-load`, cleanup on `astro:before-swap`.
  *
@@ -21,7 +22,6 @@
  * - noindex?: boolean              (robots noindex,nofollow)
  * - jsonLd?: JsonLd[]              (structured data blocks)
  * - preloadDisplayFont?: boolean   (default true; the hero headline uses Chakra Petch 700)
- * - waypoint?: WaypointName        (scene waypoint for this page whatever the URL; the 404)
  * Slots: default (page content, inside <main>), `head` (extra head tags).
  */
 import '@design/styles/index.css';
@@ -32,8 +32,6 @@ import Toast from '@ui/components/Toast.astro';
 import Nav from './Nav.astro';
 import Footer from './Footer.astro';
 import AiTerminal from '@ui/components/AiTerminal.astro';
-import SceneA11yMirror from './SceneA11yMirror.astro';
-import SceneCanvas from './SceneCanvas.astro';
 import Cursor from './Cursor.astro';
 import TransitionOverlay from './TransitionOverlay.astro';
 import Loader from './Loader.astro';
@@ -44,7 +42,6 @@ import { flagsFor } from '@ui/lib/flags';
 import { THEME_COLOR } from '@core/seo/brandIcon';
 import { DEFAULT_OG_KEY, ogImagePath } from '@core/seo/meta';
 import type { JsonLd } from '@core/seo/jsonLd';
-import type { WaypointName } from '@core/scene/types';
 import displayFont from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
 
 interface Props {
@@ -55,8 +52,6 @@ interface Props {
   noindex?: boolean;
   jsonLd?: JsonLd[];
   preloadDisplayFont?: boolean;
-  /** Override the URL's scene waypoint (the 404 page: `notFound` at any path). */
-  waypoint?: WaypointName | undefined;
 }
 
 const {
@@ -67,7 +62,6 @@ const {
   noindex = false,
   jsonLd,
   preloadDisplayFont = true,
-  waypoint,
 } = Astro.props;
 // Flags that are on, for CSS and scripts: build flags, or the owner's lab preview (ADR-038).
 const flags = flagsFor(Astro.locals);
@@ -122,12 +116,10 @@ const flags = flagsFor(Astro.locals);
       Skip to content
     </a>
     <IconSprite />
-    <SceneCanvas transition:persist="scene-canvas" />
     <Nav transition:persist="site-header" />
-    <main id="main" class="site-main" tabindex="-1" data-page-waypoint={waypoint}>
+    <main id="main" class="site-main" tabindex="-1">
       <slot />
     </main>
-    <SceneA11yMirror />
     <Footer />
     {/* Flag aiChat (ADR-038/039): off → no terminal HTML and no JS on the page. */}
     {flags.isEnabled('aiChat') && <AiTerminal />}

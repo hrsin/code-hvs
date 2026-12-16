@@ -115,7 +115,7 @@ test.describe('invites', () => {
     expect(page.url()).not.toContain('token');
     await expect(page.locator('h1')).toHaveText('UI lab');
 
-    for (const other of ['/lab', '/lab/scene']) {
+    for (const other of ['/lab', '/lab/embed']) {
       await page.goto(other);
       expect(new URL(page.url()).pathname, other).toBe('/lab/login');
     }
@@ -124,10 +124,10 @@ test.describe('invites', () => {
   test('the invite response is a 303 with a scoped cookie and no token anywhere', async ({
     request,
   }) => {
-    const token = await inviteToken(['/lab/scene']);
+    const token = await inviteToken(['/lab/embed']);
     const res = await request.get(`/lab/invite?token=${token}`, { maxRedirects: 0 });
     expect(res.status()).toBe(303);
-    expect(res.headers()['location']).toBe('/lab/scene');
+    expect(res.headers()['location']).toBe('/lab/embed');
     expect(res.headers()['referrer-policy']).toBe('no-referrer');
     expect(res.headers()['set-cookie']).toMatch(/^lab_session=/);
   });

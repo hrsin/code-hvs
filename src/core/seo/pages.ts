@@ -19,7 +19,14 @@ export interface SeoPage {
   card: { eyebrow: string; title: string; tags?: string[] };
 }
 
-export const STATIC_PAGES = ['home', 'projects', 'experience', 'skills', 'contact'] as const;
+export const STATIC_PAGES = [
+  'home',
+  'about',
+  'projects',
+  'experience',
+  'skills',
+  'contact',
+] as const;
 export type StaticPageKey = (typeof STATIC_PAGES)[number];
 
 interface SeoContent {
@@ -53,6 +60,13 @@ export function staticSeoPages(content: SeoContent): Record<StaticPageKey, SeoPa
       undefined,
       profile.tagline,
       `// ${profile.title.split(/\s+[—–-]\s+/)[0]}`,
+    ),
+    about: page(
+      'about',
+      '/about',
+      'About',
+      `Who ${profile.name} is: roles, skills, awards and education, and how to get in touch.`,
+      '// profile',
     ),
     projects: page(
       'projects',

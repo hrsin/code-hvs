@@ -1,0 +1,89 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import type { EngineHandle } from '@core/city/engine/Engine';
+import { DaySwitch } from '../../ui/DaySwitch';
+import { closePage, follow, isSiteLink, kept, plainClick, type PageId } from '../../ui/pages';
+
+interface Props {
+  id: PageId;
+  label: string;
+  /** the data-section to start at */
+  section?: string | undefined;
+  engine: EngineHandle | null;
+  ready: boolean;
+  children: ReactNode;
+}
+
+/** A page that stands over the city: the city behind a veil, the bar with the way back, and scrolling of its own. */
+export function CityPage({ id, label, section, engine, ready, children }: Props) {
+  const page = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+
+  // start at the section asked for, or where the page was left
+  useEffect(() => {
+    const el = page.current!;
+    // an address such as /experience#daq names one part of the page
+    const part = /^#[a-z][a-z0-9-]*$/.test(location.hash) ? el.querySelector(location.hash) : null;
+    if (kept[id]) el.scrollTop = kept[id];
+    else if (part) part.scrollIntoView({ block: 'start' });
+    else if (section)
+      el.querySelector(`[data-section="${section}"]`)?.scrollIntoView({ block: 'start' });
+  }, [id, section]);
+
+  // The city is live behind the top of the page; past that it holds still under a deeper veil.
+  useEffect(() => {
+    const el = page.current!;
+    let past: boolean | null = null;
+    const onScroll = () => {
+      kept[id] = el.scrollTop;
+      const k = Math.min(1, el.scrollTop / (innerHeight * 0.7));
+      el.style.setProperty('--deep', k.toFixed(3));
+      if ((k === 1) !== past) engine?.setCovered((past = k === 1));
+    };
+    onScroll();
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      engine?.setCovered(false);
+    };
+  }, [engine, id]);
+
+  useEffect(() => {
+    back.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) closePage(); // the helix uses Escape itself
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <div
+      ref={page}
+      className="about"
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      data-ui
+      data-city={ready}
+      onClick={(e) => {
+        // the site's own links go through one door, so that "back" returns here
+        const href = (e.target as Element).closest('a')?.getAttribute('href');
+        if (!isSiteLink(href) || !plainClick(e)) return;
+        e.preventDefault();
+        follow(href, engine);
+      }}
+    >
+      <div className="about__veil" aria-hidden="true" />
+      <header className="about__bar">
+        <button ref={back} type="button" className="about__back" onClick={closePage}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          Back to the city
+        </button>
+        <DaySwitch engine={engine} />
+      </header>
+      {children}
+    </div>
+  );
+}

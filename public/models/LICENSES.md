@@ -1,9 +1,10 @@
-# 3D asset licenses
-
-Every 3D asset (`public/models/`, `public/textures/`, the scene fallback still) with its source and license.
+# 3D and font asset licenses
 
 | File | Source | License |
 |---|---|---|
-| `../scene-fallback.avif` | Still of the procedural Neon Megacity scene at the hero waypoint, rendered by the engine with `scripts/capture-fallback.ts` | Owner's own work |
+| `../textures/*` (5 sets) | [Poly Haven](https://polyhaven.com) scans, as WebP | CC0 |
+| `../fonts/Geist*.woff2` | Geist by Vercel | SIL OFL 1.1 (`../fonts/OFL.txt`) |
+| `../stills/*.webp` | The city, rendered by `npm run capture:stills` | Owner's own work |
+| `src/core/city/about/map/data/map.json` | [DataMeet](https://github.com/datameet) boundaries, simplified | CC BY 4.0 / CC BY-SA 2.5 IN (credited on the About page) |
 
-Every scene prop is procedural (built in code), so there are no model or texture files today. Add a row for any file placed in `public/models/` or `public/textures/`; `npm run assets` checks budget, power-of-two sizes and glTF compression.
+There are no model files: everything else in the city is built in code. Add a row for any file you add; `npm run assets` checks budget, power-of-two sizes and glTF compression.
