@@ -39,22 +39,21 @@ export const PROJECT_FILTERS = [
   'ai',
 ] as const satisfies readonly ProjectCategory[];
 
-/**
- * Ids of the interactive 3D props (Brief §4). Phase 06 builds a prop for each id;
- * a project's `sceneProp` says which prop links to it (ADR-010).
- */
-export const SCENE_PROPS = [
-  'orion-ev',
-  'lidar-scanner',
-  'pcb-tower',
-  'can-stream',
-  'battery-tower',
-  'billboard',
-  'workstation',
-  'trophy',
-  'singularity',
-] as const;
-export type SceneProp = (typeof SCENE_PROPS)[number];
+/** The drawings a project card can show (core/city/showcase/lib/faces.ts). */
+export const CARD_VISUALS = ['board', 'lidar', 'lap', 'pipeline', 'site', 'signal'] as const;
+
+/** How a project appears in the city: its card, and the top of its page. */
+export const cardSchema = z.object({
+  /** Short: the card has room for about 18 characters. */
+  name: z.string().min(1).max(20),
+  kind: z.string().min(1),
+  /** Up to two lines on the card (about 90 characters). */
+  tagline: z.string().min(1).max(100),
+  tags: z.array(z.string().min(1)).min(1),
+  visual: z.enum(CARD_VISUALS),
+  /** Different for each project. */
+  accent: z.string().regex(/^#[0-9a-f]{6}$/, 'must be #rrggbb in lower case'),
+});
 
 export const periodSchema = z
   .object({
@@ -91,7 +90,8 @@ export const projectSchema = z.object({
   /** Lower comes first. */
   order: z.number().int().min(0),
   visibility: z.enum(VISIBILITIES).default('public'),
-  sceneProp: z.enum(SCENE_PROPS).optional(),
+  /** Required for every project with a page in the city (checked by cityContent). */
+  card: cardSchema.optional(),
 });
 export type Project = z.infer<typeof projectSchema>;
 export type ProjectInput = z.input<typeof projectSchema>;
@@ -103,6 +103,8 @@ export const experienceSchema = z.object({
   anchor: kebab,
   period: periodSchema,
   location: z.string().min(1).optional(),
+  /** Two or three sentences for the city's panels; the bullets when absent. */
+  summary: z.string().min(1).optional(),
   bullets: z.array(z.string().min(1)).min(1),
   /** One-line key results for the landing page; the first is shown by default. */
   highlights: z.array(z.string().min(1)).min(1),

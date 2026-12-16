@@ -41,6 +41,8 @@ export const achievementSchema = z.object({
   event: z.string().min(1).optional(),
   year: z.number().int().min(1900).max(2100).optional(),
   description: z.string().min(1),
+  /** A shorter telling for the city's narrow panels. */
+  short: z.object({ title: z.string().min(1), text: z.string().min(1) }).optional(),
   metrics: z.array(metricSchema).default([]),
 });
 export const achievementsSchema = z.object({ items: z.array(achievementSchema) });

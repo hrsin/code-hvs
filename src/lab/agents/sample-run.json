@@ -21,7 +21,7 @@
     {
       "kind": "observation",
       "title": "Routes found",
-      "output": "[\"/lab\", \"/lab/ui\", \"/lab/scene\", \"/lab/embed\", \"/lab/agents\", \"/lab/ml\"]",
+      "output": "[\"/lab\", \"/lab/ui\", \"/lab/embed\", \"/lab/agents\", \"/lab/ml\"]",
       "durationMs": 20
     },
     {

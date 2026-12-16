@@ -12,7 +12,7 @@ const LAB_HEADERS = {
   'cache-control': 'private, no-store',
   'referrer-policy': 'no-referrer',
 };
-const LAB_ROUTES = ['/lab', '/lab/ui', '/lab/scene'];
+const LAB_ROUTES = ['/lab', '/lab/ui', '/lab/embed'];
 
 const get = (request: APIRequestContext, path: string, cookie?: string) =>
   request.get(path, {
@@ -73,7 +73,7 @@ plain.describe('with a session', () => {
   plain('a scoped session opens its prefix only', async ({ request }) => {
     const token = await sessionToken(['/lab/ui']);
     expect((await get(request, '/lab/ui', token)).status()).toBe(200);
-    for (const path of ['/lab', '/lab/scene']) {
+    for (const path of ['/lab', '/lab/embed']) {
       const res = await get(request, path, token);
       expect(res.status(), path).toBe(302);
       expect(res.headers()['location']).toMatch(/^\/lab\/login/);

@@ -28,7 +28,7 @@ export interface OgCardInput {
 }
 
 /** Font families the renderer must register under these names. */
-export const OG_FONTS = { display: 'Chakra Petch', mono: 'JetBrains Mono' } as const;
+export const OG_FONTS = { display: 'Chakra Petch', mono: 'IBM Plex Mono' } as const;
 
 const c = tokens.color;
 const PAD = { top: 72, x: 88, bottom: 56 } as const;

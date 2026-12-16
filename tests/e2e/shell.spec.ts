@@ -1,37 +1,55 @@
-import { expect, test, tabSkipsLinks } from './fixtures';
+/** The classic shell (header, footer, loader, cursor), now only around the lab and the 404 page. */
+import { expect, heading, test, tabSkipsLinks, TAB_SKIPS_LINKS } from './fixtures';
+import { SHELL_ROUTES } from './routes';
 
-test('shell: landmarks, skip link and js class', async ({ page, browserName }) => {
-  await page.goto('/');
-  await expect(page.locator('html')).toHaveClass(/\bjs\b/);
-  await expect(page.locator('body > header#site-header')).toHaveCount(1);
-  await expect(page.locator('main#main')).toHaveCount(1);
-  await expect(page.locator('body > footer')).toHaveCount(1);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /code-hvs\.com\/$/);
-  if (tabSkipsLinks(browserName)) return; // the skip link is a link (ADR-045)
+for (const route of SHELL_ROUTES) {
+  test(`${route}: landmarks, and no 3D`, async ({ page }) => {
+    await page.goto(route);
+    await expect(page.locator('body > header#site-header')).toHaveCount(1);
+    await expect(page.locator('main#main')).toHaveCount(1);
+    await expect(page.locator('body > footer')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('canvas')).toHaveCount(0);
+  });
+}
+
+test('the skip link moves focus into main', async ({ page, browserName }) => {
+  test.skip(tabSkipsLinks(browserName), TAB_SKIPS_LINKS);
+  await page.goto('/no-such-page');
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main#main')).toBeFocused();
 });
 
-test('shell: persisted nav keeps its DOM node across a client-side navigation', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await page.waitForLoadState('networkidle');
-  await page.evaluate(() => {
-    // Tag the live node; a fresh node from the next page would not carry this property.
-    (document.querySelector('#site-header') as HTMLElement & { __probe?: number }).__probe = 42;
-    const a = document.createElement('a');
-    a.href = '/projects';
-    a.id = 'probe-link';
-    a.textContent = 'probe';
-    document.querySelector('main')!.append(a);
-  });
-  await page.click('#probe-link');
-  await page.waitForURL('**/projects');
-  await expect(page.locator('h1')).toHaveText('Projects');
-  const probe = await page.evaluate(
-    () => (document.querySelector('#site-header') as HTMLElement & { __probe?: number }).__probe,
-  );
-  expect(probe).toBe(42);
-  await expect(page.locator('html')).toHaveClass(/\bjs\b/);
+test('its links lead to the city', async ({ page }) => {
+  await page.goto('/no-such-page');
+  await page.getByRole('link', { name: 'Return to base' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-city', 'flat');
+  await expect(heading(page)).toBeVisible();
+});
+
+test('mobile menu: opens, holds focus, Esc closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto('/no-such-page');
+  const toggle = page.locator('[data-nav-toggle]');
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.nav__menu-link').first()).toBeFocused();
+  await expect(page.locator('main')).toHaveJSProperty('inert', true);
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+});
+
+test('footer: external links are safe, the resume is there', async ({ page }) => {
+  await page.goto('/no-such-page');
+  const footer = page.locator('footer.site-footer');
+  for (const a of await footer.locator('a[href^="http"]').all()) {
+    await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(a).toContainText('(opens in a new tab)');
+  }
+  expect((await page.request.get('/resume.pdf')).status()).toBe(200);
 });

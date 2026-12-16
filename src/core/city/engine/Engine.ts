@@ -1,0 +1,632 @@
+import * as THREE from 'three';
+import { TIERS, type Tier } from './quality';
+import { createFpsProbe, downgrade } from '../quality';
+import { shared, COLORS } from './shared';
+import { nextFrame, clamp, smoothstep, damp } from './util';
+import {
+  TOTAL,
+  SECTION_IDS,
+  sectionOpacity,
+  sectionAnchor,
+  sample,
+  type SectionId,
+} from './timeline';
+import { CameraRig, cameraCorridor } from './rig';
+import { Post } from './post';
+import { Picker, type HoverInfo, type Target } from './picker';
+import { PROJECTS_EYE, SITES } from './layout';
+import { createSky } from './world/sky';
+import { createBuildings } from './world/buildings';
+import { createGround } from './world/ground';
+import { createRain } from './world/rain';
+import { createSigns } from './world/signs';
+import { createTraffic } from './world/traffic';
+import { createStreet } from './world/street';
+import { createAtmosphere } from './world/atmosphere';
+import { createTrain } from './world/train';
+import { createMetro } from './world/metro';
+import { createScreens } from './world/screens';
+import { createHeroCar } from './world/car';
+import { createDataTower } from './world/datatower';
+import { createDeck } from './world/deck';
+import { createLandmarks } from './world/landmarks';
+import { createStage } from './world/stage';
+import { createOrbit, type OrbitApi } from '../showcase/orbit';
+import { derivePalette, sampleScene, paletteOverrides } from '../showcase/palette';
+import { createNeonEnvironment } from './world/env';
+import {
+  captureEnvironment,
+  swapEnvironment,
+  useEnvironment as applyEnvironment,
+} from './world/capture';
+import { bakeSunShadow, setDaylight, sunlit, SUN_DIR } from './daylight';
+import { loadTextures } from './textures';
+import type { FrameCtx, Part } from './types';
+
+export interface FrameInfo {
+  T: number;
+  opacities: number[];
+  active: number;
+  shift: number;
+}
+
+export interface EngineCallbacks {
+  progress?(p: number, label: string): void;
+  ready?(): void;
+  frame?(f: FrameInfo): void;
+  hover?(h: HoverInfo | null): void;
+  error?(e: Error): void;
+}
+
+export interface EngineHandle {
+  scrollToSection(id: SectionId): void;
+  /** Instantly place page and camera at timeline position T (no easing): for tests and deep links. */
+  jumpTo(T: number): void;
+  stats(): { fps: number; calls: number; triangles: number; tier: Tier };
+  /** The orbit showcase round the car's stage (the projects section). */
+  showcase: OrbitApi;
+  /** Turn the scene between night (0) and day (1). It eases there like a fast sunrise; `instant` cuts. */
+  setDay(d: number, instant?: boolean): void;
+  /** A page is over the view: hold the last frame until it is gone (only the time of day still moves). */
+  setCovered(on: boolean): void;
+  dispose(): void;
+}
+
+const CITY_SEED = 20261211;
+
+export interface EngineOptions {
+  tier: Tier;
+  /** May step the tier down when the frame rate says so. */
+  auto: boolean;
+}
+
+export async function createEngine(
+  canvas: HTMLCanvasElement,
+  opts: EngineOptions,
+  cb: EngineCallbacks = {},
+  signal?: AbortSignal,
+): Promise<EngineHandle> {
+  const gl = canvas.getContext('webgl2', {
+    antialias: false,
+    powerPreference: 'high-performance',
+    alpha: false,
+    stencil: false,
+  });
+  if (!gl) throw new Error('WebGL 2 is not available');
+  let tier = opts.tier;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.setClearColor('#05040a');
+  // Only the studio's downlight casts shadows, and nothing in the studio moves: render it once.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.info.autoReset = false; // count draw calls across all passes of a frame
+  const dprFor = (t: Tier) => Math.min(window.devicePixelRatio || 1, TIERS[t].dpr);
+  renderer.setPixelRatio(dprFor(tier));
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(shared.uFogColor.value.clone(), 0.0016);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 20000);
+  camera.position.set(90, 245, 300);
+
+  const step = async (p: number, label: string) => {
+    cb.progress?.(p, label);
+    await nextFrame();
+    if (signal?.aborted) {
+      // Unmounted mid-build: free what exists so far and stop.
+      scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+      renderer.dispose();
+      throw new DOMException('Engine build aborted', 'AbortError');
+    }
+  };
+
+  // ---------- build ----------
+  const parts: Part[] = [];
+  await step(0.02, 'Waking the grid');
+  await document.fonts.load('600 64px "Chakra Petch"').catch(() => undefined);
+  await document.fonts.load('400 16px "IBM Plex Mono"').catch(() => undefined);
+
+  // Photo textures load in the background while the city is generated.
+  // The low tier (weak devices, data saver) keeps the procedural surfaces and skips the 2.6 MB.
+  const texturesP = tier === 'low' ? Promise.resolve(null) : loadTextures(renderer);
+  scene.environment = createNeonEnvironment(renderer);
+  scene.environmentIntensity = 0.55;
+  const hemi = new THREE.HemisphereLight('#3a2f6e', '#1a0b18', 0.55);
+  scene.add(hemi);
+  const moon = new THREE.DirectionalLight('#8fa6ff', 0.35);
+  moon.position.set(-400, 600, 500);
+  scene.add(moon);
+
+  const sky = createSky();
+  parts.push(sky);
+  await step(0.1, 'Painting the sky');
+
+  const city = createBuildings(CITY_SEED, 0.92, cameraCorridor());
+  parts.push(city);
+  await step(0.3, `Raising ${(city.object.children[0] as THREE.InstancedMesh).count} towers`);
+
+  const signs = createSigns(city.facades, city.roofSigns, CITY_SEED);
+  parts.push(signs, createScreens(city.facades, city.northFaces, CITY_SEED));
+  await step(0.42, 'Lighting the signs');
+
+  const ground = createGround(tier);
+  parts.push(ground);
+  const rain = createRain(tier);
+  parts.push(rain);
+  await step(0.52, 'Wetting the streets');
+
+  const traffic = createTraffic(tier, CITY_SEED);
+  const street = createStreet(CITY_SEED);
+  const train = createTrain();
+  // A missing texture file must not take the scene down: fall back to the procedural look.
+  const tex = await texturesP.catch((e) => {
+    console.warn('Photo textures unavailable, using procedural surfaces', e);
+    return null;
+  });
+  if (tex) {
+    const u = ((city.object.children[0] as THREE.Mesh).material as THREE.ShaderMaterial).uniforms;
+    const A = tex.facadePanels;
+    const B = tex.facadeWall;
+    u.uFacA.value = A.diff;
+    u.uFacAn.value = A.nor;
+    u.uFacAr.value = A.rough;
+    u.uFacAInfo.value.set(A.size, 1 / A.lum, 0);
+    u.uFacB.value = B.diff;
+    u.uFacBn.value = B.nor;
+    u.uFacBr.value = B.rough;
+    u.uFacBInfo.value.set(B.size, 1 / B.lum, 0);
+    const g = ((ground.object as THREE.Mesh).material as THREE.ShaderMaterial).uniforms;
+    g.uAsph.value = tex.asphalt.diff;
+    g.uAsphN.value = tex.asphalt.nor;
+    g.uAsphR.value = tex.asphalt.rough;
+    g.uAsphInfo.value.set(tex.asphalt.size, 1 / tex.asphalt.lum);
+    g.uPave.value = tex.pavement.diff;
+    g.uPaveN.value = tex.pavement.nor;
+    g.uPaveR.value = tex.pavement.rough;
+    g.uPaveInfo.value.set(tex.pavement.size, 1 / tex.pavement.lum);
+  }
+  const metro = createMetro(CITY_SEED, tex?.metal);
+  parts.push(traffic, street, train, metro);
+  await step(0.62, 'Starting the traffic');
+
+  const atmosphere = createAtmosphere(city.roofs, city.blinkers, CITY_SEED);
+  const car = createHeroCar();
+  const tower = createDataTower();
+  const deck = createDeck();
+  const marks = createLandmarks();
+  const stage = createStage();
+  // the project cards ring the car's stage, their front toward the projects camera (rig key 5)
+  const pIdx = SECTION_IDS.indexOf('projects');
+  const orbit = createOrbit(
+    car.anchor,
+    new THREE.Vector3(PROJECTS_EYE.x, PROJECTS_EYE.y, PROJECTS_EYE.z),
+    (T) => sectionOpacity(pIdx, T),
+  );
+  parts.push(atmosphere, car, tower, deck, marks, stage, orbit);
+  await step(0.72, 'Placing landmarks');
+
+  for (const p of parts) scene.add(p.object);
+  for (const p of parts) p.setTier?.(tier);
+
+  // Reflections of the real scene: one capture above the avenue for the city, one inside the
+  // studio (its glass, floor and desk reflect the room and the skyline through the window).
+  await step(0.76, 'Catching reflections');
+  const placeholderEnv = scene.environment;
+  const buildingMat = (city.object.children[0] as THREE.Mesh).material as THREE.ShaderMaterial;
+
+  // Day mode: the sun's shadows are baked once, the standard materials learn to read them, and everything that
+  // reflects gets a second capture taken by day.
+  const sunShadow = bakeSunShadow(renderer, scene, [
+    city.object,
+    metro.object,
+    street.object,
+    tower.object,
+    deck.object,
+    car.object,
+  ]);
+  for (const p of [city, metro, street, train, traffic, tower, marks]) sunlit(p.object);
+  for (const p of [car, deck, orbit, stage]) sunlit(p.object, false);
+  const NIGHT = {
+    hemi: new THREE.Color('#3a2f6e'),
+    ground: new THREE.Color('#1a0b18'),
+    moon: new THREE.Color('#8fa6ff'),
+    fogDensity: 0.0016,
+  };
+  const DAY = { hemi: new THREE.Color('#bcd4ee'), ground: new THREE.Color('#8d7b68') };
+  const moonDir = new THREE.Vector3(-400, 600, 500).normalize();
+  const lightWorld = (d: number) => {
+    setDaylight(d);
+    const fog = scene.fog as THREE.FogExp2;
+    fog.color.copy(shared.uFogColor.value);
+    fog.density = NIGHT.fogDensity + (0.0011 - NIGHT.fogDensity) * d;
+    hemi.color.lerpColors(NIGHT.hemi, DAY.hemi, d);
+    hemi.groundColor.lerpColors(NIGHT.ground, DAY.ground, d);
+    hemi.intensity = 0.55 + 1.25 * d;
+    // one directional light plays both: the moon at night, the sun by day (dimmest while it swings round)
+    moon.position.copy(moonDir).lerp(SUN_DIR, d).multiplyScalar(1000);
+    moon.color.lerpColors(
+      NIGHT.moon,
+      shared.uSunCol.value.clone().multiplyScalar(1 / Math.max(0.01, 1.9 * d)),
+      Math.min(1, d * 2),
+    );
+    moon.intensity = 0.35 + 5.6 * d * d;
+    for (const p of parts) p.day?.(d);
+  };
+
+  const captureAll = (night: boolean) => {
+    const city = captureEnvironment(renderer, scene, new THREE.Vector3(0, 55, -330), {
+      hide: [rain.object],
+      keepCube: (cube) =>
+        ((night ? buildingMat.uniforms.uEnvCube : buildingMat.uniforms.uEnvDay).value = cube), // glass towers reflect the city
+    });
+    scene.environment = city;
+    const studio = captureEnvironment(renderer, scene, deck.probe, {
+      near: 0.05,
+      hide: [rain.object],
+    });
+    // The hero car is mostly reflection: give it the plaza around it, captured at bumper height.
+    const plaza = captureEnvironment(renderer, scene, car.anchor.clone().setY(1.2), {
+      near: 0.2,
+      hide: [rain.object, car.object, orbit.object],
+      keepCube: (cube) => orbit.setEnvironment(cube, night), // the cards' glass reflects the plaza
+    });
+    // the showcase's colours, from the scene round the ring (ScenePalette)
+    const ringAt = car.anchor.clone().setY(2.6);
+    const palette = derivePalette(
+      sampleScene(renderer, scene, ringAt, stage.object, shared.uFogColor.value, [
+        rain.object,
+        orbit.object,
+        car.object,
+      ]),
+      night ? paletteOverrides : { ...paletteOverrides, mode: 'day' },
+      [COLORS.cyan, COLORS.magenta, COLORS.amber, COLORS.violet, COLORS.lime],
+    );
+    return { city, studio, plaza, palette };
+  };
+  lightWorld(0);
+  const envNight = captureAll(true);
+  deck.setEnvironment(envNight.studio);
+  applyEnvironment(car.object, envNight.plaza, 0.6);
+  await step(0.78, 'Waiting for sunrise');
+  lightWorld(1);
+  const envDay = captureAll(false);
+  lightWorld(0);
+  scene.environment = envNight.city;
+  placeholderEnv?.dispose();
+  orbit.setPalette(envNight.palette);
+
+  let day = 0;
+  let dayTarget = 0;
+  let envIsDay = false;
+  let sunDayK = 1;
+  const applyDay = () => {
+    lightWorld(day);
+    // Reflections change over halfway, when the day ones are still as faint as the night ones, then rise.
+    const want = day > 0.5;
+    if (want !== envIsDay) {
+      envIsDay = want;
+      const [to, from] = want ? [envDay, envNight] : [envNight, envDay];
+      scene.environment = to.city;
+      swapEnvironment(scene, from.studio, to.studio);
+      swapEnvironment(scene, from.plaza, to.plaza);
+      orbit.setPalette(to.palette);
+    }
+    scene.environmentIntensity = 0.55 * (want ? 0.15 + 0.95 * smoothstep(0.5, 1, day) : 1);
+    post.setDay(day);
+    sunDayK = 1 - day;
+  };
+
+  const rig = new CameraRig();
+  rig.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const post = new Post(renderer, scene, camera);
+  post.setTier(tier);
+
+  const m = SITES.monolith;
+  const targets: Target[] = [
+    {
+      id: 'monolith',
+      label: 'Experience log',
+      section: 'about',
+      volume: new THREE.Box3(
+        new THREE.Vector3(m.x - m.w / 2 - 3, 110, m.z - 18),
+        new THREE.Vector3(m.x - m.w / 2, 190, m.z + 18),
+      ),
+      setHover: (v) => marks.holos.about.forEach((h) => h.setHover(v)),
+    },
+    {
+      id: 'car',
+      label: 'Projects — the race car',
+      section: 'projects',
+      volume: new THREE.Sphere(car.anchor, 2.2),
+    },
+    {
+      id: 'tower',
+      label: 'Skills — the circuit tower',
+      section: 'skills',
+      volume: new THREE.Box3(
+        new THREE.Vector3(SITES.datatower.x - 20, 0, SITES.datatower.z - 20),
+        new THREE.Vector3(SITES.datatower.x + 20, 250, SITES.datatower.z + 20),
+      ),
+      setHover: (v) => tower.setHover(v),
+    },
+    {
+      id: 'deck',
+      label: 'Contact — the studio',
+      section: 'contact',
+      volume: new THREE.Sphere(deck.anchor, 1.1),
+      setHover: (v) => deck.setHover(v),
+    },
+    {
+      id: 'moon',
+      label: 'The moons — back to the top',
+      section: 'hero',
+      volume: new THREE.Sphere(new THREE.Vector3(SITES.moon.x, SITES.moon.y, SITES.moon.z), 650),
+    },
+  ];
+  const picker = new Picker(targets);
+
+  // ---------- sizing ----------
+  let W = 1;
+  let H = 1;
+  let owed = 0; // frames still to draw although the city is covered: a resize wipes the canvas
+  const resize = () => {
+    owed = 12;
+    W = Math.max(1, canvas.clientWidth);
+    H = Math.max(1, canvas.clientHeight);
+    renderer.setPixelRatio(dprFor(tier));
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+    post.setSize(W, H);
+    const pr = renderer.getPixelRatio();
+    ground.resize(W * pr, H * pr);
+    orbit.setSize(W, H, pr);
+  };
+  resize();
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+
+  // ---------- precompile ----------
+  await step(0.8, 'Compiling shaders');
+  rig.apply(camera, 0, 0, W, H, 0);
+  try {
+    await renderer.compileAsync(scene, camera);
+  } catch {
+    /* compileAsync is an optimisation; rendering compiles anything missed */
+  }
+  await step(0.94, 'Warming the lens');
+  post.render(scene, camera, 0, 0);
+  await step(1, 'Ready');
+
+  // ---------- input ----------
+  const onMove = (e: PointerEvent) => {
+    const overUi = !!(e.target as Element | null)?.closest?.('[data-ui]');
+    rig.setPointer((e.clientX / W) * 2 - 1, -((e.clientY / H) * 2 - 1));
+    // over a project card the showcase has the pointer (no landmark hover under it)
+    const overCard = !overUi && orbit.api.hit(e.clientX, e.clientY) !== null;
+    if (overCard) canvas.style.cursor = 'pointer';
+    else if (canvas.style.cursor === 'pointer' && !picker.current) canvas.style.cursor = '';
+    if (e.pointerType === 'mouse') picker.move(e.clientX, e.clientY, W, H, overUi || overCard);
+  };
+  const onLeave = () => {
+    picker.leave();
+    rig.setPointer(0, 0);
+  };
+  const onClick = (e: MouseEvent) => {
+    if ((e.target as Element | null)?.closest?.('[data-ui]')) return;
+    if (orbit.api.presence > 0.5 && orbit.api.hit(e.clientX, e.clientY)) return; // the showcase handles it
+    const c = picker.current;
+    if (c) scrollToSection(c.section);
+  };
+  window.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('pointerleave', onLeave);
+  window.addEventListener('click', onClick);
+
+  const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const scrollToSection = (id: SectionId) => {
+    const i = SECTION_IDS.indexOf(id);
+    const T = sectionAnchor(i);
+    window.scrollTo({
+      top: (T / TOTAL) * maxScroll(),
+      behavior: rig.reducedMotion ? 'auto' : 'smooth',
+    });
+  };
+
+  // ---------- quality ----------
+  const setTier = (next: Tier) => {
+    tier = next;
+    for (const p of parts) p.setTier?.(tier);
+    post.setTier(tier);
+    resize(); // the pixel ratio goes with the tier
+  };
+  // the first seconds still upload textures, so they say nothing about the steady rate
+  const newProbe = () => createFpsProbe({ window: 3, warmup: 2 });
+  let probe = opts.auto && tier !== 'low' ? newProbe() : null;
+
+  // The browser can take the context away (a driver reset, too many tabs): the page goes on without 3D.
+  const onLost = (e: Event) => {
+    e.preventDefault();
+    cb.error?.(new Error('The graphics context was lost'));
+  };
+  canvas.addEventListener('webglcontextlost', onLost);
+
+  // ---------- loop ----------
+  let current = 0;
+  let last = performance.now();
+  let elapsed = 0;
+  let paused = false;
+  let covered = false;
+  const prevPos = new THREE.Vector3().copy(camera.position);
+  let rush = 0;
+  const opacities = SECTION_IDS.map(() => 0);
+  let fps = 60;
+  let fpsAcc = 0;
+  let fpsN = 0;
+
+  const onVis = () => {
+    paused = document.hidden;
+    last = performance.now();
+  };
+  document.addEventListener('visibilitychange', onVis);
+
+  const ctx: FrameCtx = { dt: 0, t: 0, camera, street: 0, scroll: 0 };
+  const moonWorld = new THREE.Vector3(SITES.moon.x, SITES.moon.y, SITES.moon.z);
+  const sunNdc = new THREE.Vector3();
+
+  const frame = () => {
+    const now = performance.now();
+    const real = (now - last) / 1000;
+    let dt = Math.min(real, 1 / 20);
+    last = now;
+    // a covered city still turns to day or night, and redraws itself after a resize
+    if (paused || (covered && day === dayTarget && owed === 0)) return;
+    if (owed > 0) owed--;
+    if (dt <= 0) dt = 1 / 60;
+    elapsed += dt;
+    // a gap this long is a stall or a page that covered the city, not a frame
+    if (probe && real < 0.5 && probe.feed(real) !== 'pending') {
+      const slow = probe.feed(real) === 'downgrade';
+      if (slow) setTier(downgrade(tier));
+      probe = slow && tier !== 'low' ? newProbe() : null;
+    }
+
+    fpsAcc += dt;
+    fpsN++;
+    if (fpsAcc > 0.5) {
+      fps = fpsN / fpsAcc;
+      fpsAcc = 0;
+      fpsN = 0;
+    }
+
+    // Scroll → timeline, with weight: the camera eases after the page, never jumps.
+    const target = clamp(window.scrollY / maxScroll()) * TOTAL;
+    if (rig.reducedMotion) current = target;
+    else {
+      const was = current;
+      current += (target - current) * damp(3.2, dt);
+      const maxRate = Math.abs(target - current) > 4 ? Infinity : 2.6; // timeline units per second
+      if (Math.abs(current - was) > maxRate * dt)
+        current = was + Math.sign(current - was) * maxRate * dt;
+      if (Math.abs(target - current) < 1e-4) current = target;
+    }
+
+    shared.uTime.value = elapsed;
+    rig.apply(camera, current, dt, W, H, elapsed);
+    camera.updateMatrixWorld();
+
+    // A jump (rail click from far away, deep link) is a cut, not a flight: no speed blur for it.
+    const moved = camera.position.distanceTo(prevPos);
+    const speed = moved > 60 ? 0 : moved / dt;
+    prevPos.copy(camera.position);
+    rush += (clamp((speed - 25) / 120) - rush) * damp(4, dt);
+
+    ctx.dt = dt;
+    ctx.t = elapsed;
+    ctx.street = 1 - smoothstep(10, 70, camera.position.y);
+    ctx.scroll = current;
+    if (day !== dayTarget) {
+      day += (dayTarget - day) * (rig.reducedMotion ? 1 : damp(2.6, dt));
+      if (Math.abs(dayTarget - day) < 0.002) day = dayTarget;
+      applyDay();
+    }
+    rain.setIntensity((0.36 + 0.14 * ctx.street) * Math.max(0, 1 - day * 1.4)); // the rain clears before noon
+    for (const p of parts) p.update?.(ctx);
+    post.setStreet(ctx.street);
+    // Contact shadows where it shows: inside the studio (fine) and at street level (broad).
+    const inStudio = 1 - smoothstep(6, 14, camera.position.distanceTo(deck.anchor));
+    post.setAO(Math.max(inStudio, ctx.street * 0.8), inStudio > 0.5 ? 0.45 : 2.2);
+    sunNdc.copy(moonWorld).project(camera);
+    const onScreen =
+      sunNdc.z < 1 ? 1 - smoothstep(0.7, 1.5, Math.max(Math.abs(sunNdc.x), Math.abs(sunNdc.y))) : 0;
+    post.setSun(
+      (sunNdc.x + 1) / 2,
+      (sunNdc.y + 1) / 2,
+      onScreen * (1 - 0.8 * ctx.street) * sunDayK,
+    );
+
+    if (picker.update(camera, dt)) {
+      const info = picker.info();
+      canvas.style.cursor = info ? 'pointer' : '';
+      cb.hover?.(info);
+    } else if (picker.current) cb.hover?.(picker.info());
+
+    renderer.info.reset();
+    post.render(scene, camera, elapsed, rig.reducedMotion ? 0 : rush);
+
+    let active = 0;
+    let best = -1;
+    for (let i = 0; i < opacities.length; i++) {
+      opacities[i] = sectionOpacity(i, current);
+      if (opacities[i] > best) {
+        best = opacities[i];
+        active = i;
+      }
+    }
+    if (best < 0.05) {
+      // Mid-flight no panel is up: the rail shows the destination once past halfway.
+      const s = sample(current);
+      active = s.flight > 0.5 ? s.to : s.from;
+    }
+    cb.frame?.({ T: current, opacities, active, shift: rig.shift });
+  };
+
+  renderer.setAnimationLoop(frame);
+  cb.ready?.();
+
+  return {
+    scrollToSection,
+    jumpTo(T) {
+      current = clamp(T / TOTAL) * TOTAL;
+      window.scrollTo({ top: (current / TOTAL) * maxScroll(), behavior: 'auto' });
+    },
+    showcase: orbit.api,
+    setDay(d, instant) {
+      dayTarget = d < 0.003 ? 0 : d > 0.997 ? 1 : d; // the knob's spring settles a hair off its ends
+      if (!instant) return;
+      day = dayTarget;
+      applyDay();
+    },
+    setCovered(on) {
+      covered = on;
+    },
+    stats: () => ({
+      fps,
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      tier,
+    }),
+    dispose() {
+      renderer.setAnimationLoop(null);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      ro.disconnect();
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('click', onClick);
+      document.removeEventListener('visibilitychange', onVis);
+      for (const p of parts) p.dispose?.();
+      const mats = new Set<THREE.Material>();
+      scene.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        mesh.geometry?.dispose();
+        const mat = mesh.material;
+        if (Array.isArray(mat)) mat.forEach((x) => mats.add(x));
+        else if (mat) mats.add(mat);
+      });
+      mats.forEach((mt) => {
+        for (const v of Object.values(mt as unknown as Record<string, unknown>))
+          if (v instanceof THREE.Texture) v.dispose();
+        mt.dispose();
+      });
+      for (const s of [envNight, envDay]) for (const t of [s.city, s.studio, s.plaza]) t.dispose();
+      sunShadow.depthTexture?.dispose();
+      sunShadow.dispose();
+      post.dispose();
+      renderer.dispose();
+    },
+  };
+}

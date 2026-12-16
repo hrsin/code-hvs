@@ -1,0 +1,51 @@
+.picker {
+  position: relative;
+  display: flex;
+  width: 100%;
+  pointer-events: auto;
+}
+/* a thin segment inside a target that is easy to hit */
+.picker button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+}
+.picker button::before {
+  content: '';
+  position: absolute;
+  inset: 12px 2px auto;
+  height: 4px;
+  background: var(--grain);
+  opacity: 0.45;
+  transition:
+    background 0.15s,
+    opacity 0.15s;
+}
+.picker button:hover::before {
+  opacity: 1;
+}
+.picker button[aria-pressed='true']::before {
+  background: var(--mark);
+  opacity: 1;
+}
+.picker button:focus-visible {
+  outline-offset: -2px;
+}
+.picker__named {
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  pointer-events: none;
+}
+.picker__named[data-chosen] {
+  color: var(--mark);
+}

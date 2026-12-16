@@ -8,7 +8,13 @@ metrics: []
 featured: true
 order: 4
 visibility: public
-sceneProp: billboard
+card:
+  name: Verse
+  kind: Web · AI
+  tagline: A secure desktop job tracker that uses Google Gemini to parse postings and resumes.
+  tags: [React, Electron, PostgreSQL, Gemini]
+  visual: pipeline
+  accent: '#c3a6ff'
 ---
 
 ## Problem

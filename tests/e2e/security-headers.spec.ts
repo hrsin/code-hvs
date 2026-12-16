@@ -44,22 +44,26 @@ test('every response carries the security headers', async ({ request }) => {
   expect(lab.headers()['referrer-policy']).toBe('no-referrer');
 });
 
-test.describe('with the scene on', () => {
+test.describe('with the city running', () => {
   test.use({ sceneQuality: 'auto' });
 
-  test('public pages and client navigation run with no CSP violation', async ({ page }) => {
+  test('public pages and client navigation run with no CSP violation', async ({
+    page,
+    browserName,
+  }) => {
     const violations = await watchViolations(page);
-    await page.goto('/');
-    // Client navigation (view-transition router), through links visible at every width.
-    for (const href of ['/projects', '/projects/six-layer-ecu']) {
-      await page.locator(`a[href="${href}"]:visible`).first().click();
-      await expect(page).toHaveURL(new RegExp(`${href}$`));
-    }
+    test.setTimeout(180_000);
+    // Textures, shaders, fonts: whatever the city loads. One software renderer is enough (city-scene.spec.ts).
+    await page.goto(browserName === 'chromium' ? '/?quality=low' : '/?quality=off');
+    expect(await violations()).toEqual([]);
+    await page.goto('/projects?quality=off');
+    await page.locator('.about a[href="/projects/six-layer-ecu"]').first().click();
+    await expect(page).toHaveURL(/six-layer-ecu/);
     expect(await violations()).toEqual([]);
     // The contact form's validation (zod) runs on input: no JIT probe under the CSP.
-    await page.goto('/contact');
-    await page.getByLabel(/email/i).first().fill('not-an-email');
-    await page.getByLabel(/email/i).first().blur();
+    await page.goto('/contact?quality=off');
+    await page.locator('.about').getByLabel('Email').fill('not-an-email');
+    await page.locator('.about').getByLabel('Email').blur();
     expect(await violations()).toEqual([]);
   });
 });

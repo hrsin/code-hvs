@@ -697,3 +697,32 @@ Values the brief does not pin, chosen here:
   - Rely on the hoisted transitive Vite. That breaks silently if Astro changes how it bundles Vite.
   - A framework example (React). It would need React as a dependency just for the proof.
   - Typecheck only. It wouldn't prove the bundle resolves or that the scene runs.
+
+### ADR-056: The public site is the neon-deck city; React draws its interface (2026-12-15, neon-deck-ui)
+- **Context:** the owner asked to replace the site's UI with their neon-deck project (Vite + React 19 + three.js) and chose the whole public site. Design: `docs/superpowers/specs/2026-12-15-neon-deck-ui-design.md`.
+- **Decision:** port neon-deck into the existing layers. Its three.js engine and drawing code is `src/core/city/` (framework-free); its React interface is `src/ui/city/`. Astro still makes a real page for every address, with SEO, a plain HTML copy for readers without JavaScript, and the content as JSON. Inside the app, moving between pages uses the History API, so the city is built once. `/experience` and `/skills` open those parts of the About page. The old scene (`src/core/scene`), the landing and detail sections and the behaviors only they used are gone.
+- **Dependencies added:**
+  - `react`, `react-dom` (and their types, dev): neon-deck's interface is about 4,000 lines of React. Rewriting it in Astro would risk the look the owner asked to keep. `@astrojs/react` isn't needed: one script mounts the app.
+  - `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`: neon-deck's fonts, self-hosted. `@fontsource-variable/inter` and `@fontsource/jetbrains-mono` were removed with the old look. Geist (the project cards) is in `public/fonts` with its OFL licence.
+- **Weight:** about 126 KB of script (gzip) before the 3D, which loads after it: three.js 146 KB, engine 81 KB, and 2.6 MB of photo textures except on the low tier.
+- **Alternatives:** serve neon-deck's build as it is (a second copy of every fact, no page per project, no tiers); an Astro rewrite (slow, and likely to drift from the original).
+
+### ADR-057: Two exceptions to CLAUDE.md for the ported city (2026-12-15, neon-deck-ui)
+- **Approval:** both exceptions (this one, and adding React) were proposed in chat with the design; the owner's reply was "Whole public site", without naming them.
+- **Decision:** in `src/core/city/**` and `src/ui/city/**`, (1) files may be longer than 250 lines, and (2) 3D and canvas code and neon-deck's own CSS keep their built-in colours, sizes and timings instead of design tokens. Everything else still follows the rules, the layering included. New code there should still prefer small files.
+- **Why:** splitting and re-colouring about 20,000 ported lines would change a look the owner asked to keep, for no visible gain.
+
+### ADR-058: Content feeds the city through one adapter (2026-12-15, neon-deck-ui)
+- **Decision:** `core/content/cityContent.ts` maps the content collections to the city's shapes and the build fails if a public project has no card. Schema changes: project `sceneProp` is replaced by `card` (name, kind, tagline, tags, visual, accent); roles gain `summary`; achievements gain `short`; new `site/city.json` (headings and copy) and `site/activity.json` (the activity grid, refreshed with `npm run github`). All call sites were updated in the same change.
+- **Location:** only "Mumbai, India" is public. neon-deck's map also marked the owner's neighbourhood; that layer and its data were left out.
+
+### ADR-059: Quality tiers, stills and the contact form carry over (2026-12-15, neon-deck-ui)
+- **Decision:** neon-deck drew one quality level. The old scene's tier detection, `?quality=` override and FPS step-down (`quality.ts`, `deviceSignals.ts`) now drive it; `off`, missing WebGL2 and a lost context show the same sections over a still. Both contact forms use the site's `/api/contact` (validation, honeypot, rate limit, mailto fallback) in place of neon-deck's mailto form.
+- **Flags:** `sceneThemeSwitcher`, `webgpu` and `gyro` stay in `flags.json` (the schema requires all flags) but nothing reads them now.
+
+### ADR-060: The lab and the 404 page keep the classic shell, in the city's palette (2026-12-15, neon-deck-ui)
+- **Decision:** `BaseLayout` and the Astro components now serve only `/lab/**` and 404. The colour, glow and font tokens take neon-deck's values, and all 35 pairs in `npm run contrast` pass AA. `/lab/scene` went with the old scene.
+- **Contrast in the city** is measured from painted pixels (`tests/e2e/contrast.spec.ts`), night and day, on the still version. axe can't see the picture behind the text, so its contrast rule is off on city pages only.
+- **CSP:** one more inline-script hash (`CityLayout`: drops `no-js`, applies the remembered day theme). Vite no longer inlines small fonts as `data:` URLs, which `font-src 'self'` refuses.
+- **Budget:** the shipped textures are 2.6 MB, within the 3 MB high-tier budget; the unit test now checks that number. The medium tier loads them too, above its former 1 MB.
+

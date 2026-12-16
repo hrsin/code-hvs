@@ -69,7 +69,7 @@ export default defineConfig(
     // where a void callback is expected swallows it. Type-aware, so only for TypeScript files
     // (`.astro` frontmatter/scripts are thin and call into these modules). Fire-and-forget is
     // allowed when written as `void promise`, which says it on purpose.
-    files: ['src/**/*.ts', 'scripts/**/*.ts'],
+    files: ['src/**/*.{ts,tsx}', 'scripts/**/*.ts'],
     languageOptions: { parserOptions: { projectService: true } },
     rules: {
       '@typescript-eslint/no-floating-promises': 'error',
@@ -81,7 +81,7 @@ export default defineConfig(
   },
   {
     // Site code reports through the UI (toasts, states) or console.warn/error; scripts are CLIs.
-    files: ['src/**/*.{ts,astro}'],
+    files: ['src/**/*.{ts,tsx,astro}'],
     rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
   },
   {

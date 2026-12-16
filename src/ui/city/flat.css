@@ -1,0 +1,136 @@
+/* Without 3D (no WebGL 2, a lost context, or ?quality=off): the sections stand one under another, over a still
+   picture of the city. App sets html[data-city]. Also the plain page that is there until the app starts. */
+.still {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.7)),
+    var(--ink) url('/stills/city-night.webp') center / cover no-repeat;
+}
+html[data-theme='day'] .still {
+  background-image:
+    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.7)),
+    url('/stills/city-day.webp');
+}
+
+html[data-city='flat'] {
+  scroll-padding-top: 72px;
+}
+html[data-city='flat'] .ui {
+  position: relative;
+  inset: auto;
+  padding-bottom: 12vh;
+}
+html[data-city='flat'] .ui::before {
+  display: none;
+}
+html[data-city='flat'] .top {
+  position: fixed;
+  z-index: 3;
+}
+html[data-city='flat'] .rail {
+  position: fixed;
+}
+html[data-city='flat'] .rail__fill {
+  display: none;
+}
+html[data-city='flat'] .panel {
+  --enter: 0;
+  position: relative;
+  inset: auto;
+  width: min(760px, 100% - var(--pad) * 2);
+  max-height: none;
+  margin: 0 auto;
+  padding-top: 16vh;
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+}
+html[data-city='flat'] .panel--hero {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: 9vh;
+}
+html[data-city='flat'] .panel__glass {
+  max-height: none;
+  overflow: visible;
+}
+html[data-city='flat'] .ui .panel [data-ui],
+html[data-city='flat'] .ui .panel .print {
+  pointer-events: auto;
+}
+html[data-city='flat'] .panel__head {
+  width: auto;
+  max-width: 100%;
+}
+
+/* by day the headings are over the pale picture, not the dark street the flight passes: dark ink again */
+html[data-city='flat'][data-theme='day'] .panel__head {
+  --paper: #101a28;
+  --paper-70: rgba(16, 26, 40, 0.82);
+  --paper-30: rgba(16, 26, 40, 0.42);
+  --cyan: #00434c;
+  --lime: #3f6600;
+}
+html[data-city='flat'][data-theme='day'] .ui .panel__head,
+html[data-city='flat'][data-theme='day'] .ui .panel__head :is(h2, p, span) {
+  text-shadow: none;
+}
+html[data-city='flat'][data-theme='day'] .panel__head::before {
+  background: linear-gradient(transparent, rgba(var(--scrim-rgb), 0.82) 45%);
+}
+
+/* ---------- the plain page ---------- */
+.plain {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 64px var(--pad);
+  line-height: 1.65;
+}
+.plain :is(h1, h2, h3) {
+  font-family: var(--display);
+  line-height: 1.15;
+}
+.plain h1 {
+  font-size: clamp(36px, 6vw, 64px);
+}
+.plain a {
+  color: var(--cyan);
+}
+.plain nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 0;
+  list-style: none;
+}
+/* With JS it waits behind the loading screen; if the app has not started by then, it shows after all. */
+html:not(.no-js) .plain {
+  visibility: hidden;
+  animation: plain-in 0s 12s forwards;
+}
+html:not(.no-js) .loader--first {
+  animation: first-out 0s 12s forwards;
+}
+html.no-js .loader--first {
+  display: none;
+}
+@keyframes plain-in {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes first-out {
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* styles.css cuts every animation short; these two are only a delay */
+  html:not(.no-js) :is(.plain, .loader--first) {
+    animation-duration: 0s !important;
+  }
+}

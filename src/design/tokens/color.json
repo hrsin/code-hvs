@@ -1,29 +1,29 @@
 {
-  "$description": "Colour. Brief §5. Primitives are the raw palette; semantic roles reference them as {color.<path>}. Components use semantic tokens only.",
+  "$description": "Colour. The neon-deck city palette (docs/DECISIONS.md), used by the lab and the 404 page. Primitives are the raw palette; semantic roles reference them as {color.<path>}. Components use semantic tokens only.",
   "primitive": {
     "neutral": {
-      "950": "#07080B",
-      "900": "#0E1016",
-      "850": "#151821",
-      "800": "#232734",
-      "700": "#353B4D",
-      "500": "#6B7285",
-      "400": "#9AA1B2",
-      "100": "#E6E8EE"
+      "950": "#05040A",
+      "900": "#0B0A16",
+      "850": "#131225",
+      "800": "#24233B",
+      "700": "#3A3958",
+      "500": "#74789A",
+      "400": "#A3A9C6",
+      "100": "#ECF2FF"
     },
     "cyan": {
-      "950": "#041014",
-      "400": "#22D3EE",
-      "300": "#67E8F9"
+      "950": "#031316",
+      "400": "#19F0FF",
+      "300": "#7DF6FF"
     },
     "magenta": {
-      "500": "#F0389B"
+      "500": "#FF2BD6"
     },
     "amber": {
-      "500": "#F5A524"
+      "500": "#FF9A3C"
     },
     "green": {
-      "400": "#34D399"
+      "400": "#B6FF3A"
     },
     "rose": {
       "500": "#F43F5E"
@@ -41,7 +41,7 @@
       "text-faint": "{color.neutral.500}",
       "primary": "{color.cyan.400}",
       "primary-hover": "{color.cyan.300}",
-      "primary-soft": "rgb(34 211 238 / 0.1)",
+      "primary-soft": "rgb(25 240 255 / 0.1)",
       "on-primary": "{color.cyan.950}",
       "accent": "{color.magenta.500}",
       "on-accent": "{color.neutral.950}",
@@ -51,7 +51,7 @@
       "danger": "{color.rose.500}",
       "on-danger": "{color.neutral.950}",
       "focus": "{color.cyan.400}",
-      "scrim": "rgb(7 8 11 / 0.72)"
+      "scrim": "rgb(5 4 10 / 0.72)"
     }
   }
 }

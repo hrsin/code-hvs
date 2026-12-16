@@ -1,13 +1,16 @@
 /**
- * Proof for docs/PORTING.md: `src/core` mounted by plain Vite + TypeScript, no Astro. The tokens
- * and component CSS are shared as-is. Behaviors attach from the same `data-behavior` contract,
- * and the scene runs through the same imperative API that the Astro adapter uses.
+ * Proof for docs/PORTING.md: `src/core` mounted by plain Vite + TypeScript, with no Astro and no
+ * React. The content, tokens and component CSS are shared as they are, behaviors attach from the
+ * same `data-behavior` contract, and the city runs through the API the site's React app uses.
  */
 import '../../src/design/generated/tokens.css';
 import '../../src/ui/components/button.css';
 import '../../src/ui/components/button-states.css';
 import './port.css';
 import { destroyBehaviors, initBehaviors, registerDefaultBehaviors } from '@core/behaviors';
+import { readBrowserOverride, readSignals } from '@core/city/deviceSignals';
+import { resolveTier } from '@core/city/quality';
+import { addCityContent } from './content';
 
 document.documentElement.classList.replace('no-js', 'js');
 
@@ -17,29 +20,41 @@ initBehaviors();
 const root = document.querySelector<HTMLElement>('[data-scene-root]')!;
 const canvas = root.querySelector('canvas')!;
 const status = document.querySelector<HTMLElement>('[data-scene-status]')!;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// Lazy, like the site: three.js never blocks first paint.
-const { createScene } = await import('@core/scene/api');
-const scene = createScene(canvas, { reducedMotion });
-
-scene.on('progress', ({ value }) => (status.textContent = `Loading ${Math.round(value * 100)}%`));
-scene.on('ready', () => {
-  root.dataset.sceneState = 'ready';
-  status.textContent = 'Scene ready. Click a prop, or the button.';
-});
-scene.on('error', ({ message }) => {
+const say = (text: string) => (status.textContent = text);
+const fallBack = (why: string) => {
   root.dataset.sceneState = 'fallback';
-  status.textContent = `Static fallback: ${message}`;
-});
-scene.on('objectClick', ({ route }) => {
-  if (route) status.textContent = `A port would navigate to ${route}`;
-});
+  say(`No 3D: ${why}`);
+};
 
-document.querySelector('.btn')!.addEventListener('click', () => void scene.setWaypoint('projects'));
-
-// A port's page teardown: behaviors first, then the scene (CLAUDE.md §5: dispose everything).
-addEventListener('pagehide', () => {
-  destroyBehaviors();
-  scene.dispose();
-});
+const { tier, auto } = resolveTier('auto', readBrowserOverride(), readSignals);
+if (tier === 'off') fallBack('off, or not supported here');
+else {
+  addCityContent(); // the engine's modules read it when they load
+  const { createEngine } = await import('@core/city/engine/Engine');
+  const { TOTAL } = await import('@core/city/engine/timeline');
+  // The page's scroll is the camera's timeline: give it the length.
+  document.querySelector<HTMLElement>('[data-scene-scroll]')!.style.height =
+    `${(TOTAL + 1) * 100}vh`;
+  try {
+    const engine = await createEngine(
+      canvas,
+      { tier, auto },
+      {
+        progress: (p, label) => say(`${label} ${Math.round(p * 100)}%`),
+        error: (e) => fallBack(e.message),
+      },
+    );
+    root.dataset.sceneState = 'ready';
+    say('The city is ready. Scroll, or press the button.');
+    document
+      .querySelector('.btn')!
+      .addEventListener('click', () => engine.scrollToSection('projects'));
+    // A port's page teardown: behaviors first, then the scene (CLAUDE.md §5: dispose everything).
+    addEventListener('pagehide', () => {
+      destroyBehaviors();
+      engine.dispose();
+    });
+  } catch (e) {
+    fallBack(e instanceof Error ? e.message : String(e));
+  }
+}

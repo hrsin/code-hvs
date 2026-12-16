@@ -1,0 +1,225 @@
+.home-map {
+  /* violet like everything drawn on the page, and home is the marked place; HomeMap.tsx hands these to three.js */
+  --map-land: #8d74d6;
+  --map-land-far: #3d2f6e;
+  --map-state: #7a5cd0;
+  --map-home: var(--mark);
+  --map-home-edge: color-mix(in srgb, var(--mark) 84%, var(--grain));
+  --map-border: #1a1036;
+
+  position: relative;
+  color: var(--paper);
+}
+
+html[data-theme='day'] .home-map {
+  --map-land: #9480d2;
+  --map-land-far: #ab9ddb;
+  --map-state: #7455c4;
+  --map-border: #5d46a0;
+}
+
+.home-map__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.home-map__stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Land thins out behind the text column. */
+@media (min-width: 800px) {
+  .home-map__stage canvas {
+    mask-image: linear-gradient(
+      to right,
+      transparent 20%,
+      rgb(0 0 0 / 0.22) 27%,
+      rgb(0 0 0 / 0.6) 34%,
+      rgb(0 0 0 / 0.88) 41%,
+      #000 50%
+    );
+  }
+}
+
+/* Zero-size anchor on the city; the stem and the label grow upwards from it. */
+.home-map__pin {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.home-map__pin::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  height: 64px;
+  background: var(--paper);
+}
+
+.home-map__pin::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--paper);
+  animation: home-map-pulse 2.4s ease-out infinite;
+}
+
+.home-map__pin span {
+  position: absolute;
+  bottom: 64px;
+  left: -1px;
+  padding: 5px 12px 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.home-map__pin[data-side='left'] span {
+  right: -1px;
+  left: auto;
+}
+
+.home-map__pin small {
+  display: block;
+  font-size: 0.875rem;
+  font-family: var(--sans);
+  font-weight: 400;
+}
+
+@keyframes home-map-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--paper) 70%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 26px color-mix(in srgb, var(--paper) 0%, transparent);
+  }
+}
+
+.home-map__scale {
+  position: absolute;
+  right: 32px;
+  bottom: 28px;
+  padding: 5px 0 4px;
+  background: var(--plate-solid);
+  border: solid var(--paper);
+  border-width: 0 1px 1px;
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.home-map__picker {
+  position: absolute;
+  z-index: 2;
+  bottom: 12px;
+  left: var(--edge);
+  width: 210px;
+}
+
+/* The cards scroll over the pinned map. */
+.home-map__steps {
+  position: relative;
+  margin-top: -100vh;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+
+.home-map__step {
+  display: flex;
+  align-items: center;
+  min-height: 160vh;
+  padding-left: var(--edge);
+}
+
+.home-map__step:first-child,
+.home-map__step:last-child {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.home-map__card {
+  width: min(25rem, 30vw);
+  pointer-events: auto;
+}
+
+.home-map__card h3 {
+  margin: 0 0 0.4em;
+  font-family: var(--display);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 600;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.home-map__card p {
+  margin: 0;
+  color: var(--paper-70);
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+@media (max-width: 799px) {
+  .home-map__step {
+    align-items: flex-end;
+    padding: 0 var(--edge) 84px;
+  }
+
+  /* Taller than the screen by 60vh, so lift the card to where the other two sit. */
+  .home-map__step:nth-child(2) {
+    padding-bottom: calc(30vh + 84px);
+  }
+
+  .home-map__card {
+    width: 100%;
+    padding: 20px;
+    background: linear-gradient(160deg, var(--plate-top), var(--plate));
+    clip-path: var(--cut-corners);
+  }
+
+  .home-map__card h3 {
+    font-size: 1.875rem;
+  }
+
+  .home-map__card p {
+    font-size: 1.0625rem;
+  }
+
+  .home-map__picker {
+    width: 168px;
+  }
+
+  .home-map__scale {
+    right: 20px;
+    bottom: 20px;
+  }
+}
+
+.home-map[data-map='off'] .home-map__stage {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-map__pin::after {
+    animation: none;
+  }
+}
