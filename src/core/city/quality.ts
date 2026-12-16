@@ -21,16 +21,23 @@ export interface DeviceSignals {
   touch?: boolean;
 }
 
-/** Integrated or software renderers that cannot hold 45 fps with bloom. */
+/** No graphics card: the browser draws WebGL on the processor, and the city takes 40 to 100 s to start. */
+const SOFTWARE_GPU = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+/** Integrated graphics that cannot hold 45 fps with bloom. */
 const WEAK_GPU =
-  /swiftshader|llvmpipe|softpipe|software|basic render|intel\(r\) (hd|uhd) graphics (2|3|4|5)\d{2}\b|intel hd graphics|mali-[4t]\d|adreno \(tm\) [1-5]\d{2}\b|powervr|videocore/i;
+  /intel\(r\) (hd|uhd) graphics (2|3|4|5)\d{2}\b|intel hd graphics|mali-[4t]\d|adreno \(tm\) [1-5]\d{2}\b|powervr|videocore/i;
+
+export function isSoftwareGpu(gpu: string | undefined): boolean {
+  return !!gpu && SOFTWARE_GPU.test(gpu);
+}
 
 export function isWeakGpu(gpu: string | undefined): boolean {
   return !!gpu && WEAK_GPU.test(gpu);
 }
 
 export function detectTier(s: DeviceSignals): QualityTier {
-  if (!s.webgl2) return 'off';
+  if (!s.webgl2 || isSoftwareGpu(s.gpu)) return 'off';
   if (s.saveData || isWeakGpu(s.gpu)) return 'low';
   const cores = s.cores ?? 4;
   // Safari and Firefox don't say: judge them by the rest, and let the FPS probe correct it.

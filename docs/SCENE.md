@@ -57,14 +57,14 @@ Nothing personal is written in the code. `src/core/content/cityContent.ts` (`toC
 | low | 1 | no | 4500 | 8 / 24 / 40 (and no photo textures: 2.6 MB less) |
 | off | no canvas, no engine download: the sections over a still picture | | | |
 
-Detection: no WebGL2 → off; data saver or a weak/software GPU → low; ≤ 2 cores or ≤ 2 GB → low;
+Detection: no WebGL2, or WebGL drawn in software (no graphics card) → off; data saver or a weak GPU → low; ≤ 2 cores or ≤ 2 GB → low;
 ≤ 4 cores, ≤ 4 GB, touch-only or reduced motion → medium; else high. A detected tier steps down
 when the frame rate stays low (never to off). `?quality=high|medium|low|off` overrides it and is
 remembered (`localStorage['hvs:quality']`); `?quality=auto` forgets it.
 
 ## Without 3D
 
-`html[data-city="flat"]` (no WebGL2, a lost context, an engine error, or `?quality=off`): the same
+`html[data-city="flat"]` (no WebGL2, no graphics card, a lost context, an engine error, or `?quality=off`): the same
 sections stand one under another over `public/stills/city-{night,day}.webp` (`src/ui/city/flat.css`).
 Without JavaScript, or if the app never starts, `PlainPage.astro` is the page. Re-render the stills
 with `npm run capture:stills` when the first view changes.

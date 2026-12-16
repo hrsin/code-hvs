@@ -34,6 +34,17 @@ test('a lost graphics context leaves a readable page', async ({ page }) => {
   await expect(page.locator('#contact form')).toBeVisible();
 });
 
+test('without a graphics card, the still picture shows and the engine stays away', async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on('request', (r) => asked.push(r.url()));
+  await page.goto('/'); // no choice made: this browser draws WebGL in software
+  await expect(state(page)).toHaveAttribute('data-city', 'flat');
+  await expect(heading(page)).toBeVisible();
+  expect(asked.filter((u) => /\/Engine\./.test(u))).toEqual([]);
+});
+
 test('with 3D off, neither the engine nor its textures are downloaded', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (r) => asked.push(r.url()));

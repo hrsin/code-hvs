@@ -5,6 +5,7 @@ import {
   isWeakGpu,
   QUALITY_STORAGE_KEY,
   readOverride,
+  resolveTier,
 } from '@core/city/quality';
 import { TIERS } from '@core/city/engine/quality';
 import { describe, expect, it } from 'vitest';
@@ -20,9 +21,23 @@ describe('detectTier', () => {
     expect(detectTier({ ...desktop, webgl2: false })).toBe('off');
   });
 
-  it('saveData or a weak/software GPU → low', () => {
+  it('no graphics card (WebGL drawn in software) → off', () => {
+    for (const gpu of [
+      'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)',
+      'llvmpipe (LLVM 17.0.6, 256 bits)',
+      'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0)',
+    ])
+      expect(detectTier({ ...desktop, gpu }), gpu).toBe('off');
+  });
+
+  it('an explicit choice still turns 3D on without a graphics card', () => {
+    const signals = () => ({ ...desktop, gpu: 'Google SwiftShader' });
+    expect(resolveTier('auto', null, signals).tier).toBe('off');
+    expect(resolveTier('auto', 'low', signals).tier).toBe('low');
+  });
+
+  it('saveData or a weak GPU → low', () => {
     expect(detectTier({ ...desktop, saveData: true })).toBe('low');
-    expect(detectTier({ ...desktop, gpu: 'Google SwiftShader' })).toBe('low');
     expect(detectTier({ ...desktop, gpu: 'Intel(R) HD Graphics 520' })).toBe('low');
   });
 

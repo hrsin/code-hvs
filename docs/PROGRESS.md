@@ -379,6 +379,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-08 | phase-10 | EXIT | PHASE 10 COMPLETE | CI run 48022726554 green on chromium, firefox, webkit, iphone-14, pixel-7; exit report closed; tagged phase-10-complete | a03bfa2
 2026-12-15 | neon-deck-ui | N1 | DONE | public site is the neon-deck city (ADR-056…060); not pushed; Lighthouse and a live contact send not checked | (squash commit)
 2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | PR #1: e2e (chromium) timed out on GitHub (city ready at 98 s, limit 90 s); limit raised to 180 s | (this commit)
+2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | no graphics card → still picture (owner's yes; ADR-060); CI green at 903a9fe before this | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -637,7 +638,6 @@ Notes:
 - **Project gallery** (Brief §3/§10): build when the owner supplies photos/plots/screenshots (owner OK 2026-12-05; AUDIT B3.3/B10.2).
 
 ## Questions for owner
-- Neon-deck: visitors without a graphics card wait 40 to 100 s for the 3D city. Show them the still picture instead (ADR-060, last point)?
 - Neon-deck: `public/resume.pdf` is now neon-deck's copy, without the phone number. Keep it?
 One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
 
