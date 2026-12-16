@@ -5,7 +5,7 @@
  */
 import type { Page } from '@playwright/test';
 import { dropsSecureCookies } from './lab';
-import { expect, test } from './fixtures';
+import { CITY_TEST, expect, test } from './fixtures';
 
 /** Collect CSP violations from the first script on every document, iframes included. */
 async function watchViolations(page: Page): Promise<() => Promise<string[]>> {
@@ -52,7 +52,7 @@ test.describe('with the city running', () => {
     browserName,
   }) => {
     const violations = await watchViolations(page);
-    test.setTimeout(180_000);
+    test.setTimeout(CITY_TEST);
     // Textures, shaders, fonts: whatever the city loads. One software renderer is enough (city-scene.spec.ts).
     await page.goto(browserName === 'chromium' ? '/?quality=low' : '/?quality=off');
     expect(await violations()).toEqual([]);
