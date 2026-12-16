@@ -12,7 +12,9 @@ test.beforeEach(() => test.setTimeout(CITY_TEST));
 
 const state = (page: Page) => page.locator('html');
 
-test('builds, and flies to a section from its link', async ({ page }) => {
+test('builds, and goes to a section from its link', async ({ page }) => {
+  // Straight there: the flight takes 36 frames, and a CI runner draws one every 5 s (timeline.test.ts flies it).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = trackErrors(page);
   await page.goto('/?quality=low');
   await expect(state(page)).toHaveAttribute('data-city', 'ready');

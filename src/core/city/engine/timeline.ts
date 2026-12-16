@@ -2,7 +2,7 @@
 // (the camera rests at a station while its section is on screen) with flights between them.
 // Pure data + maths: the React layer reads it for page length and section windows.
 
-import { smoothstep, easeInOut } from './util';
+import { damp, smoothstep, easeInOut } from './util';
 
 export type SectionId = 'hero' | 'about' | 'projects' | 'skills' | 'contact';
 export const SECTION_IDS: SectionId[] = ['hero', 'about', 'projects', 'skills', 'contact'];
@@ -70,4 +70,12 @@ export function sectionOpacity(i: number, T: number): number {
 export function sectionAnchor(i: number): number {
   const h = HOLD_WINDOWS[i];
   return i === 0 ? 0 : h.start + (h.end - h.start) * 0.35;
+}
+
+/** One frame of the flight, in timeline units: eases after the page, at a limited speed unless it is far behind. */
+export function flyStep(current: number, target: number, dt: number): number {
+  const next = current + (target - current) * damp(3.2, dt);
+  const maxRate = Math.abs(target - next) > 4 ? Infinity : 2.6; // timeline units per second
+  const step = Math.sign(next - current) * Math.min(Math.abs(next - current), maxRate * dt);
+  return Math.abs(target - current - step) < 1e-4 ? target : current + step;
 }

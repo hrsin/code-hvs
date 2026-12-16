@@ -380,6 +380,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-15 | neon-deck-ui | N1 | DONE | public site is the neon-deck city (ADR-056…060); not pushed; Lighthouse and a live contact send not checked | (squash commit)
 2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | PR #1: e2e (chromium) timed out on GitHub (city ready at 98 s, limit 90 s); limit raised to 180 s | (this commit)
 2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | no graphics card → still picture (owner's yes; ADR-060); CI green at 903a9fe before this | (this commit)
+2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | CI at 324fefd: the camera flight (36 frames, about 5 s each on the runner) outran its 90 s; the e2e test now uses reduced motion, the flight step is unit-tested (`flyStep`) | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

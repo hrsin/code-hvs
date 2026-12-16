@@ -4,6 +4,7 @@ import { createFpsProbe, downgrade } from '../quality';
 import { shared, COLORS } from './shared';
 import { nextFrame, clamp, smoothstep, damp } from './util';
 import {
+  flyStep,
   TOTAL,
   SECTION_IDS,
   sectionOpacity,
@@ -505,15 +506,7 @@ export async function createEngine(
 
     // Scroll → timeline, with weight: the camera eases after the page, never jumps.
     const target = clamp(window.scrollY / maxScroll()) * TOTAL;
-    if (rig.reducedMotion) current = target;
-    else {
-      const was = current;
-      current += (target - current) * damp(3.2, dt);
-      const maxRate = Math.abs(target - current) > 4 ? Infinity : 2.6; // timeline units per second
-      if (Math.abs(current - was) > maxRate * dt)
-        current = was + Math.sign(current - was) * maxRate * dt;
-      if (Math.abs(target - current) < 1e-4) current = target;
-    }
+    current = rig.reducedMotion ? target : flyStep(current, target, dt);
 
     shared.uTime.value = elapsed;
     rig.apply(camera, current, dt, W, H, elapsed);
