@@ -1,0 +1,32 @@
+.write {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 48px clamp(40px, 6vw, 88px);
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: calc(var(--bar) + 40px);
+  padding-bottom: 48px;
+}
+.write h1 {
+  margin-bottom: 24px;
+  font-size: clamp(40px, 6.2vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+}
+.about__section .write__email {
+  display: inline-block;
+  margin: 24px 0 8px;
+  font-family: var(--display);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 600;
+}
+.write__plate {
+  padding: clamp(24px, 3vw, 40px);
+}
+@media (max-width: 860px) {
+  .write {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "stats": [
+    {
+      "from": "lead",
+      "value": "20x",
+      "label": "faster ECU processing"
+    },
+    {
+      "from": "daq",
+      "value": "190+",
+      "label": "sensor channels at 100% uptime"
+    },
+    {
+      "from": "bms",
+      "value": "40%",
+      "label": "fewer cell faults"
+    }
+  ],
+  "toolbelt": ["Git", "STM32CubeIDE", "Altium", "asammdf GUI", "Docker"],
+  "shortSkillNames": {
+    "Python (Tkinter, data pipelines)": ["Python"],
+    "Linux & Shell Scripting": ["Linux & shell scripting"],
+    "Mixed-Signal Multi-Layer PCB Design": ["Mixed-signal PCB design"],
+    "CAN Bus / DBC (Vector CANalyzer, CANdb++)": ["CAN bus / DBC", "Vector CANalyzer", "CANdb++"],
+    "Data Analysis & Visualization": ["Data analysis"]
+  },
+  "copy": {
+    "flightLines": [
+      "I build the electronics in race cars",
+      "Three years, three roles, one race team",
+      "Data you can trust",
+      "Say hello"
+    ],
+    "panels": {
+      "experience": "Embedded systems, data and firmware for Formula Student EVs.",
+      "projects": "Five projects across embedded, data and web.",
+      "skills": "Skills and tools.",
+      "contact": "Get in touch.",
+      "contactLede": "Write to me about a role or a project. I reply by email."
+    },
+    "selectedWork": "Selected work",
+    "about": {
+      "intro": {
+        "title": "I build the electronics in race cars, and the software around them.",
+        "text": "I’m Harshvardhan Singh, a software engineer in Mumbai and a final-year B.Tech student in Electronics and Computer Programming.",
+        "story": "I spent three years on Formula Student electric cars at Orion Racing India. I started with battery firmware, moved on to the car’s data system, and ended up leading the embedded systems and driverless team."
+      },
+      "experienceTitle": "Three years, three roles, one race team",
+      "strengths": {
+        "title": "What I’m good at",
+        "items": [
+          {
+            "title": "Hardware and firmware that fit together",
+            "text": "I replaced 5+ separate circuit boards with a single 6-layer one. It processes 20x faster and moves data between nodes 8x faster."
+          },
+          {
+            "title": "Data you can trust",
+            "text": "My data system recorded 190+ sensor channels with 100% uptime on every competition day at Formula Student Austria 2024."
+          },
+          {
+            "title": "Tools that save people time",
+            "text": "My Python pipelines filter, decode and evaluate lap data automatically. Lap analysis became 3x faster for the vehicle dynamics team."
+          }
+        ],
+        "hint": "Drag the helix to spin it, or pick a category on the bar below it."
+      },
+      "activity": {
+        "github": {
+          "title": "My GitHub, day by day",
+          "text": "{count} public GitHub contributions since {since}. Each square is a day, and brighter means busier."
+        },
+        "hours": {
+          "title": "Where my time goes",
+          "text": "Hours from my own time tracker, next to my GitHub contributions. Each square is a day, and brighter means busier."
+        },
+        "hint": "Pick a month on the bar, or point at a day."
+      },
+      "goodToKnow": {
+        "title": "Good to know",
+        "readers": [
+          {
+            "who": "If you’re hiring",
+            "text": "I graduate in August 2027. My CGPA is 8.98 out of 10 through semester 6, with honors in Data Science and Machine Learning. I work across embedded systems, data and web.",
+            "link": {
+              "label": "Read my résumé",
+              "href": "/resume.pdf"
+            }
+          },
+          {
+            "who": "If we’ll work together",
+            "text": "I’ve coordinated 5+ engineering sub-teams. On the race car, I standardized how hardware and firmware connect and ran integration reviews, which cut problems between teams.",
+            "link": {
+              "label": "See the ECU project",
+              "href": "/projects/six-layer-ecu"
+            }
+          },
+          {
+            "who": "If you use what I build",
+            "text": "I also make software for people outside the garage, like Verse, a desktop job tracker that reads postings and résumés for you, and the Orion Racing India website.",
+            "link": {
+              "label": "See Verse",
+              "href": "/projects/verse-job-tracker"
+            }
+          }
+        ]
+      },
+      "contact": {
+        "title": "Say hello",
+        "text": "Write to me about a role, a project or a race car. Use the form, or email me directly.",
+        "button": "Send me a message",
+        "done": "Let’s talk"
+      },
+      "map": {
+        "label": "Mumbai",
+        "steps": [
+          {
+            "place": "India",
+            "title": "Based in India"
+          },
+          {
+            "place": "Maharashtra",
+            "title": "On the west coast, in Maharashtra",
+            "text": "The raised block on the coast is Mumbai."
+          },
+          {
+            "place": "Mumbai",
+            "title": "I study in Mumbai",
+            "text": "I’m a student at K J Somaiya College of Engineering in Mumbai."
+          }
+        ],
+        "pins": [
+          {
+            "place": "Mumbai",
+            "note": "where I study",
+            "lon": 72.8998,
+            "lat": 19.0728,
+            "side": "left"
+          }
+        ]
+      }
+    },
+    "projectsPage": {
+      "title": "Circuit boards, race data and the web",
+      "text": "Four of these are for Orion Racing India, my Formula Student team. The fifth is a desktop job tracker."
+    },
+    "contactPage": {
+      "title": "Say hello",
+      "text": "Jobs, collaborations, Formula Student, or a question about a project: write and I will reply by email."
+    }
+  }
+}

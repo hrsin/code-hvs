@@ -1,0 +1,79 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- printed words ---------- */
+.print,
+.print__ink {
+  display: inline-block;
+}
+.print__ink {
+  transition: color 0.5s;
+}
+.print__ink[data-printing] {
+  color: var(--print, var(--cyan));
+  transition: none;
+}
+
+/* ---------- typed lines ---------- */
+.typed__rest {
+  visibility: hidden;
+}
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-right: -0.55em; /* takes no room in the line */
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: caret 0.7s steps(1) infinite;
+}
+.caret[hidden] {
+  display: none;
+}
+@keyframes caret {
+  60% {
+    opacity: 0;
+  }
+}
+
+/* ---------- rolling figures ---------- */
+.roll {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.roll__digit {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(0 -0.3em); /* cut above and below, not the glow at the sides */
+}
+.roll__size {
+  visibility: hidden;
+}
+.roll__strip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  user-select: none;
+  transform: translate(-50%, 0);
+}
+.roll__row[data-play='true'] .roll__strip {
+  transform: translate(-50%, var(--to));
+  transition: transform calc(0.8s + var(--i) * 0.16s) cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll__row .roll__strip {
+    transform: translate(-50%, var(--to));
+  }
+  .caret {
+    display: none;
+  }
+}

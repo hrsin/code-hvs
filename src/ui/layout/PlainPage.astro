@@ -1,0 +1,163 @@
+---
+/**
+ * PlainPage: one page of the city as ordinary HTML (see CityLayout). The app removes it when it
+ * starts, so it has the content and the links but none of the design.
+ */
+import type { CityContent } from '@core/city/contentTypes';
+import type { CityRoute } from '@core/city/routes';
+
+interface Props {
+  route: CityRoute;
+  content: CityContent;
+}
+const { route, content } = Astro.props;
+const { identity, copy } = content;
+const project = route.page === 'project' && content.projects.find((p) => p.slug === route.slug);
+const home = route.page === 'home';
+const about = route.page === 'about';
+const part = route.page === 'about' ? route.section : undefined;
+const heading = {
+  home: identity.name,
+  about:
+    part === 'experience'
+      ? copy.about.experienceTitle
+      : part === 'skills'
+        ? copy.about.strengths.title
+        : copy.about.intro.title,
+  projects: copy.projectsPage.title,
+  contact: copy.contactPage.title,
+  project: project ? project.detail.title : '',
+}[route.page];
+---
+
+<main id="plain" class="plain">
+  <nav aria-label="Pages">
+    <ul>
+      <li>
+        <a href="/">Home</a>
+      </li>
+      <li>
+        <a href="/about">About</a>
+      </li>
+      <li>
+        <a href="/experience">Experience</a>
+      </li>
+      <li>
+        <a href="/projects">Projects</a>
+      </li>
+      <li>
+        <a href="/skills">Skills</a>
+      </li>
+      <li>
+        <a href="/contact">Contact</a>
+      </li>
+    </ul>
+  </nav>
+  <h1>{heading}</h1>
+
+  {home && (
+    <p>
+      {identity.role}, {identity.location}. {identity.tagline}
+    </p>
+  )}
+  {about && !part && (
+    <>
+      <p>{copy.about.intro.text}</p>
+      <p>{copy.about.intro.story}</p>
+    </>
+  )}
+
+  {project && (
+    <article>
+      <p>{project.tagline}</p>
+      <ul>
+        {project.detail.highlights.map((h) => (
+          <li>
+            {h.value} {h.label}
+          </li>
+        ))}
+      </ul>
+      <h2>Overview</h2>
+      <p>{project.detail.overview}</p>
+      {project.detail.sections.map((s) => (
+        <section>
+          <h2>{s.title}</h2>
+          <p>{s.body}</p>
+        </section>
+      ))}
+      <h2>Built with</h2>
+      <p>{project.detail.stack.join(', ')}</p>
+      {project.detail.link && <a href={project.detail.link.href}>{project.detail.link.label}</a>}
+    </article>
+  )}
+
+  {(home || (about && part !== 'skills')) && (
+    <section>
+      <h2>Experience</h2>
+      {content.experience.map((r) => (
+        <>
+          <h3>
+            {r.title}, {r.org}
+          </h3>
+          <p>{r.when}</p>
+          <p>{r.text}</p>
+        </>
+      ))}
+      <h2>Awards</h2>
+      {content.awards.map((a) => (
+        <p>
+          <strong>{a.title}</strong> {a.when}. {a.text}
+        </p>
+      ))}
+      <h2>Education</h2>
+      {content.education.map((e) => (
+        <p>
+          <strong>{e.title}</strong>, {e.when}. {e.text}
+        </p>
+      ))}
+    </section>
+  )}
+
+  {(home || route.page === 'projects') && (
+    <section>
+      {home && <h2>Projects</h2>}
+      {route.page === 'projects' && <p>{copy.projectsPage.text}</p>}
+      <ul>
+        {content.projects.map((p) => (
+          <li>
+            <a href={`/projects/${p.slug}`}>{p.detail.title}</a>: {p.tagline}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {(home || (about && part !== 'experience')) && (
+    <section>
+      <h2>Skills</h2>
+      {content.skills.map((g) => (
+        <>
+          <h3>{g.title}</h3>
+          <p>{g.items.map((i) => i.name).join(', ')}</p>
+        </>
+      ))}
+      <h3>Tools</h3>
+      <p>{content.toolbelt.join(', ')}</p>
+    </section>
+  )}
+
+  <section>
+    {route.page !== 'contact' && <h2>Contact</h2>}
+    <p>{copy.contactPage.text}</p>
+    <ul>
+      <li>
+        <a href={`mailto:${identity.email}`}>{identity.email}</a>
+      </li>
+      {identity.links.map((l) => (
+        <li>
+          <a href={l.href}>{l.label}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</main>

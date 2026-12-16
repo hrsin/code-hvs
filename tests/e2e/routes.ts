@@ -1,10 +1,12 @@
-/** Every route in Brief §3 (one project slug stands in for /projects/[slug]). */
-export const ROUTES = [
+/** Every public route (one project stands in for /projects/[slug]): the city's. */
+export const CITY_ROUTES = [
   '/',
+  '/about',
   '/projects',
   '/projects/six-layer-ecu',
   '/experience',
   '/skills',
   '/contact',
-  '/lab',
 ] as const;
+/** Pages with the classic shell (BaseLayout) anyone can open. */
+export const SHELL_ROUTES = ['/lab/login', '/no-such-page'] as const;

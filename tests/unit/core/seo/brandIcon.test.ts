@@ -41,16 +41,16 @@ describe('iconTree', () => {
 });
 
 describe('webManifest', () => {
-  it('uses the theme colour (#07080B) and lists every PNG icon with its purpose', () => {
-    expect(THEME_COLOR).toBe('#07080B');
+  it('uses the theme colour (#05040A) and lists every PNG icon with its purpose', () => {
+    expect(THEME_COLOR).toBe('#05040A');
     const m = webManifest({ name: 'N', description: 'D' });
     expect(m).toMatchObject({
       name: 'N',
       short_name: 'HVS',
       start_url: '/',
       display: 'standalone',
-      theme_color: '#07080B',
-      background_color: '#07080B',
+      theme_color: '#05040A',
+      background_color: '#05040A',
     });
     expect(m.icons).toHaveLength(PNG_ICONS.length);
     expect(m.icons.map((i) => i.purpose)).toEqual(['any', 'any', 'maskable']);

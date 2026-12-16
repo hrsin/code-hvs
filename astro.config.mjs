@@ -50,12 +50,12 @@ export default defineConfig({
   vite: {
     build: {
       // Never inline a processed <script> into the HTML: the CSP allows inline scripts by hash
-      // only (ADR-054), and an on-demand lab page can't be hashed at build time. Images, fonts
-      // and CSS keep Vite's default 4 KB rule (`undefined` = default).
-      assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined),
-      // The only chunk above Vite's 500 KB default is the lazily imported three.js engine with
-      // its glTF/KTX2/meshopt loaders (~860 KB min, ~230 KB gzip, 2026-12-05), loaded after first
-      // paint (ADR-015). Warn when it grows past that.
+      // only (ADR-054), and an on-demand lab page can't be hashed at build time. Nor a font: the CSP
+      // takes fonts from this site only, not from data: URLs. Images and CSS keep Vite's default
+      // 4 KB rule (`undefined` = default).
+      assetsInlineLimit: (file) => (/\.(js|woff2?)$/.test(file) ? false : undefined),
+      // The only chunks above Vite's 500 KB default are three.js and the city's engine, loaded
+      // after first paint and only where there is 3D. Warn when one grows past this.
       chunkSizeWarningLimit: 900,
       // CSS for real browsers, not "esnext": with no targets the minifier also drops vendor
       // prefixes, e.g. -webkit-backdrop-filter, which Safari/iOS before 18 still need (ADR-045).

@@ -1,0 +1,58 @@
+import { useEffect, useRef } from 'react';
+import type { EngineCallbacks, EngineHandle, EngineOptions } from '@core/city/engine/Engine';
+
+// Thin React adapter: owns the canvas, builds the engine once, disposes it on unmount.
+// Callbacks are read through a ref so re-renders never rebuild the world.
+
+export function Stage(props: {
+  options: EngineOptions;
+  callbacks: EngineCallbacks;
+  onEngine(e: EngineHandle | null): void;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const cbs = useRef(props.callbacks);
+  cbs.current = props.callbacks;
+  const onEngine = useRef(props.onEngine);
+  onEngine.current = props.onEngine;
+
+  const options = useRef(props.options); // read once, when the city is built
+
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const ctrl = new AbortController();
+    let engine: EngineHandle | null = null;
+    const proxy: EngineCallbacks = {
+      progress: (p, l) => cbs.current.progress?.(p, l),
+      ready: () => cbs.current.ready?.(),
+      frame: (f) => cbs.current.frame?.(f),
+      hover: (h) => cbs.current.hover?.(h),
+      error: (e) => cbs.current.error?.(e),
+    };
+    // Loaded on its own, so the page around it doesn't wait for it (and goes without it when there is no 3D).
+    import('@core/city/engine/Engine')
+      .then(({ createEngine }) => {
+        ctrl.signal.throwIfAborted();
+        return createEngine(el, options.current, proxy, ctrl.signal);
+      })
+      .then((e) => {
+        if (ctrl.signal.aborted) {
+          e.dispose();
+          return;
+        }
+        engine = e;
+        onEngine.current(e);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        cbs.current.error?.(err instanceof Error ? err : new Error(String(err)));
+      });
+    return () => {
+      ctrl.abort();
+      engine?.dispose();
+      onEngine.current(null);
+    };
+  }, []);
+
+  return <canvas ref={canvas} className="stage" aria-hidden="true" />;
+}

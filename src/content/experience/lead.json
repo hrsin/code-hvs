@@ -2,7 +2,11 @@
   "org": "Orion Racing India",
   "role": "Lead, Embedded Systems & Driverless Team",
   "anchor": "lead",
-  "period": { "start": "2025-03", "end": "2026-09" },
+  "period": {
+    "start": "2025-03",
+    "end": "2026-09"
+  },
+  "summary": "Consolidated 5+ 2-layer PCBs into a single 6-layer mixed-signal PCB, delivering 20x faster processing and 8x faster inter-node data transfer. Coordinated 5+ engineering sub-teams.",
   "bullets": [
     "Architected the sensing, control, and communication pipeline for the team's 4th and 5th Formula Student EV prototype, coordinating 5+ engineering sub-teams.",
     "Developed the perception pipeline using MRS1000 LiDAR and stereo-vision cameras for driverless environment sensing.",
@@ -15,9 +19,18 @@
     "Coordinated 5+ engineering sub-teams"
   ],
   "metrics": [
-    { "value": "20x", "label": "faster processing" },
-    { "value": "8x", "label": "faster inter-node data transfer" },
-    { "value": "5+", "label": "engineering sub-teams coordinated" }
+    {
+      "value": "20x",
+      "label": "faster processing"
+    },
+    {
+      "value": "8x",
+      "label": "faster inter-node data transfer"
+    },
+    {
+      "value": "5+",
+      "label": "engineering sub-teams coordinated"
+    }
   ],
   "skills": [
     "Mixed-Signal Multi-Layer PCB Design",

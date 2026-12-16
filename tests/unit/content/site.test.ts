@@ -43,6 +43,7 @@ describe('site data', () => {
     expect(edu!.grade).toContain('8.98 / 10');
     const nav = navSchema.parse(navJson);
     expect(nav.items.map((i) => i.href)).toEqual([
+      '/about',
       '/projects',
       '/experience',
       '/skills',

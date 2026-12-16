@@ -9,7 +9,13 @@ metrics: []
 featured: true
 order: 2
 visibility: public
-sceneProp: lidar-scanner
+card:
+  name: Perception
+  kind: Embedded · Robotics
+  tagline: Real-time LiDAR and stereo-vision fusion for the team's first driverless prototype.
+  tags: [MRS1000 LiDAR, Stereo-vision cameras]
+  visual: lidar
+  accent: '#ff6b5e'
 ---
 
 ## Problem

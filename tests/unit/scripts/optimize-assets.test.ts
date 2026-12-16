@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BUDGET_BYTES,
   checkAssets,
   imageSize,
   isCompressedGltf,
@@ -34,6 +35,6 @@ describe('optimize-assets', () => {
   it('the shipped assets are within budget', () => {
     const { problems, total } = checkAssets();
     expect(problems).toEqual([]);
-    expect(total).toBeLessThan(1024 * 1024);
+    expect(total).toBeLessThanOrEqual(BUDGET_BYTES.high);
   });
 });

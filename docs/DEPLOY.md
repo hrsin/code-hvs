@@ -118,14 +118,14 @@ through `/contact`, and sign in at `/lab/login`.
 | `Referrer-Policy` | `strict-origin-when-cross-origin` everywhere except `/lab/**`, where the middleware sends `no-referrer`. |
 
 Caching: `/_astro/*` (hashed JS, CSS and fonts) is `immutable` for a year (set by the adapter).
-`/models/*` and `/textures/*` aren't hashed, so they get 1 day plus a week of
+`/models/*`, `/textures/*`, `/fonts/*` and `/stills/*` aren't hashed, so they get 1 day plus a week of
 `stale-while-revalidate`. A replaced model shows up within a day without a cache purge.
 
 ### CSP allowances, one by one
 | Directive | Allows | Why |
 |---|---|---|
 | `default-src 'self'` | own origin | Everything is self-hosted: fonts, models, scripts. No third-party origins at all. |
-| `script-src 'sha256-…'` ×2 | two inline scripts in `BaseLayout.astro` | The `no-js → js` class swap and the loader's 6 s fallback timer must run before first paint. `scripts/security-headers.ts` fails the build if their hashes change. Copy the new hash it prints into `vercel.json`. |
+| `script-src 'sha256-…'` ×3 | two inline scripts in `BaseLayout.astro`, one in `CityLayout.astro` (drops `no-js`, applies the remembered day theme) | The `no-js → js` class swap and the loader's 6 s fallback timer must run before first paint. `scripts/security-headers.ts` fails the build if their hashes change. Copy the new hash it prints into `vercel.json`. |
 | `script-src 'wasm-unsafe-eval'` | compiling WebAssembly | The Meshopt, Draco and KTX2 (Basis) decoders for 3D assets are WASM. This does **not** allow JS `eval`, and there's no `unsafe-eval`. |
 | `worker-src blob:` | workers from blob URLs | The KTX2 and Draco loaders start their decoder workers from generated blob URLs. |
 | `img-src data: blob:`, `connect-src data: blob:`, `media-src data: blob:` | in-memory resources | glTF embedded images and buffers, decoded textures, and sound effects. |

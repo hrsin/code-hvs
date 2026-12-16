@@ -5,9 +5,12 @@ framework-free. Only a thin Astro layer has to be rewritten. This guide maps tha
 file for three targets, and a working proof sits in [`examples/vanilla-port/`](../examples/vanilla-port/).
 
 > **Proof.** `npm run example:build` builds the vanilla port with plain Vite (no Astro), and it
-> runs in `npm run verify`. In a browser (2026-12-08) it rendered the 3D scene (`ready`, flying to
-> `projects` on click) and the magnetic + ripple button from the same `data-behavior` attributes
-> the site uses.
+> runs in `npm run verify`. It mounts the 3D city's engine and a button with the same `data-behavior`
+> attributes the lab uses.
+>
+> **Since 2026-12-15 (ADR-056)** the public site's interface is already React (`src/ui/city`), with
+> no Astro imports. A React or Next.js port keeps that folder and replaces only what
+> `CityLayout.astro` and `PlainPage.astro` do. The component tables below describe the lab and 404.
 
 ## 1. Layers: keep or rewrite
 
@@ -16,11 +19,11 @@ file for three targets, and a working proof sits in [`examples/vanilla-port/`](.
 | Content | `src/content/**` (Markdown + JSON) | **Copy as is** | Data only. Validate it with the zod schemas in `src/core/content/types.ts` and `siteTypes.ts`. |
 | Design tokens | `src/design/tokens/*.json` → `src/design/generated/tokens.{css,ts}` | **Copy as is** | `node scripts/build-tokens.ts` regenerates them. Import `tokens.css` once, globally. |
 | Global CSS | `src/design/styles/**` | **Copy as is** | Reset, typography and utilities. Everything is `var(--token)`. |
-| Core logic | `src/core/**` + `tests/unit/core/**` | **Copy as is** | Framework-free TypeScript: scene engine, behaviors, motion, nav, cursor, flags, lab auth/gate, contact (schema, providers, rate limit), SEO, AI client. Its unit tests come along too. It needs two path aliases (`@core`, `@design`) and a bundler that provides `import.meta.env` (or `isDev` reads `false`). |
+| Core logic | `src/core/**` + `tests/unit/core/**` | **Copy as is** | Framework-free TypeScript: the city's engine, behaviors, motion, nav, cursor, flags, lab auth/gate, contact (schema, providers, rate limit), SEO, AI client. Its unit tests come along too. It needs two path aliases (`@core`, `@design`) and a bundler that provides `import.meta.env` (or `isDev` reads `false`). |
 | Component CSS | `src/ui/components/*.css` and each `.astro` `<style>` | **Copy the CSS** | The styling contract is class names + `data-*` attributes (section 4). Move the `<style>` blocks into CSS modules or global files as they are. |
 | Scripts | `scripts/**` | **Copy as is** | Build-time Node scripts: tokens, OG images, diagrams, assets, security headers. `security-headers.ts` and `serve-build.ts` assume Vercel's Build Output, so drop them if you leave Vercel. |
-| UI adapters | `src/ui/components/*.astro`, `src/ui/sections/*.astro`, `src/ui/layout/*.astro`, `src/ui/lab/*.astro` | **Rewrite** | Templates only: props → markup (section 4). |
-| UI glue | `src/ui/lib/*.ts` | **Rewrite the event wiring** | `shell.ts`, `scene.ts`, `bootBehaviors.ts` and `landingScroll.ts` listen to `astro:page-load` / `astro:before-swap` and call `navigate()` from `astro:transitions/client`. Replace those with your router's hooks. `behaviorAttrs.ts`, `tokenStyle.ts` and `field.ts` are plain TS: keep them. |
+| UI adapters | `src/ui/components/*.astro`, `src/ui/layout/*.astro`, `src/ui/lab/*.astro` | **Rewrite** | Templates only: props → markup (section 4). |
+| UI glue | `src/ui/lib/*.ts` | **Rewrite the event wiring** | `shell.ts` and `bootBehaviors.ts` listen to `astro:page-load` / `astro:before-swap` and call `navigate()` from `astro:transitions/client`. Replace those with your router's hooks. `behaviorAttrs.ts`, `tokenStyle.ts` and `field.ts` are plain TS: keep them. |
 | Routes | `src/pages/**` | **Rewrite** | Composition only: fetch content, render sections. |
 | Content collections | `src/content.config.ts` | **Rewrite** | 30 lines: glob the folders and apply the core schemas. |
 | Middleware | `src/middleware.ts` | **Rewrite** | The `/lab` gate. All decisions live in `core/lab/gate.ts` (`decide()`) and `core/lab/auth.ts`, so only the request/response plumbing changes. |
@@ -35,13 +38,10 @@ file for three targets, and a working proof sits in [`examples/vanilla-port/`](.
 2. **Behaviors:** call `registerDefaultBehaviors()` once and `initBehaviors(root)` after each page
    render. Call `destroyBehaviors(root)` before the old DOM goes away. Behaviors are idempotent
    per element.
-3. **Scene:** one persistent `<canvas>` inside `[data-scene-root]`, which lives **outside** the
-   routed content so it survives navigation. Load `@core/scene/api` with a dynamic `import()`
-   after first paint and call `createScene(canvas, options)`. Call `scene.setWaypoint(name)` on
-   each route change (`routeToWaypoint(pathname)` in `core/scene/routes.ts`), wire
-   `objectClick` → your router, and call `dispose()` only when the whole app unmounts. Under
-   `?quality=off` or without WebGL it emits `error` and the UI shows the still fallback
-   (`/scene-fallback.avif`).
+3. **City:** print `toCityContent(...)` as JSON in `<script type="application/json"
+   id="city-content">` (see `CityLayout.astro`), then call `mountCity(root, plain)` from
+   `src/ui/city/main.tsx`. It needs a real document for every address in `core/city/routes.ts`. For
+   another UI framework, rewrite `src/ui/city` around `createEngine` (API in docs/SCENE.md).
 4. **Page transitions:** `core/motion/transitions.ts` (`createTransitionController`) runs the
    overlay wipe. Call `leave()` before navigation and `enter()` after the new page renders, then
    move focus to the `h1` and announce the title in a live region.
@@ -55,7 +55,7 @@ file for three targets, and a working proof sits in [`examples/vanilla-port/`](.
 ### React / Next.js (App Router)
 | Astro file | Next.js file |
 |---|---|
-| `src/ui/layout/BaseLayout.astro` | `app/layout.tsx`: html/body, `<SceneCanvas />` and `<Nav />` outside `{children}` |
+| `src/ui/layout/BaseLayout.astro` | `app/layout.tsx`: html/body; `<City />` on public pages, `<Nav />` in the lab's layout |
 | `src/pages/index.astro` (and every route) | `app/page.tsx`, `app/projects/page.tsx`, `app/projects/[slug]/page.tsx` (`generateStaticParams`) |
 | `src/content.config.ts` + `src/ui/lib/content.ts` | `lib/content.ts`: `fs` + `gray-matter` (or any front-matter parser), then `projectSchema.parse()` |
 | `src/middleware.ts` | `middleware.ts` with `matcher: ['/lab/:path*']` |
@@ -64,41 +64,15 @@ file for three targets, and a working proof sits in [`examples/vanilla-port/`](.
 | `src/ui/components/Button.astro` | `components/Button.tsx` (same markup, section 4) |
 
 ```tsx
-// components/SceneCanvas.tsx: mounted once in app/layout.tsx, so it survives navigation.
+// app/City.tsx: the whole public interface, client-side only.
 'use client';
 import { useEffect, useRef } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import type { SceneHandle } from '@core/scene/types';
-import { routeToWaypoint } from '@core/scene/routes';
+import { mountCity } from '@ui/city/main';
 
-export function SceneCanvas() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<SceneHandle | null>(null);
-  const router = useRouter();
-  const pathname = usePathname();
-
-  useEffect(() => {
-    let disposed = false;
-    import('@core/scene/api').then(({ createScene }) => {
-      if (disposed || !ref.current) return;
-      scene.current = createScene(ref.current, {
-        reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-      });
-      scene.current.on('objectClick', ({ route }) => route && router.push(route));
-    });
-    return () => {
-      disposed = true;
-      scene.current?.dispose();
-    };
-  }, [router]);
-
-  useEffect(() => void scene.current?.setWaypoint(routeToWaypoint(pathname)), [pathname]);
-
-  return (
-    <div data-scene-root aria-hidden="true" className="scene-canvas">
-      <canvas ref={ref} />
-    </div>
-  );
+export function City() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => void mountCity(root.current!, document.getElementById('plain')), []);
+  return <div ref={root} id="city" />;
 }
 ```
 
@@ -138,33 +112,21 @@ export function useBehaviors(ref: RefObject<HTMLElement | null>, deps: unknown[]
 ### SvelteKit
 | Astro | SvelteKit |
 |---|---|
-| `BaseLayout.astro` | `src/routes/+layout.svelte` (scene + nav outside `<slot />`) |
+| `BaseLayout.astro` | `src/routes/+layout.svelte` (nav outside `<slot />`) |
 | `src/pages/<route>.astro` | `src/routes/<route>/+page.svelte` + `+page.server.ts` (`load` reads content) |
 | `src/middleware.ts` | `src/hooks.server.ts` `handle` |
 | `api/contact.ts` | `src/routes/api/contact/+server.ts` |
 | `404.astro` | `src/routes/+error.svelte` |
 
 ```svelte
-<!-- +layout.svelte -->
+<!-- City.svelte: keeps the React interface. For a Svelte one, build on createEngine (docs/SCENE.md). -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { afterNavigate, goto } from '$app/navigation';
-  import { page } from '$app/state';
-  import type { SceneHandle } from '@core/scene/types';
-  import { routeToWaypoint } from '@core/scene/routes';
-  let canvas: HTMLCanvasElement;
-  let scene: SceneHandle | undefined;
-  onMount(() => {
-    import('@core/scene/api').then(({ createScene }) => {
-      scene = createScene(canvas, { reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches });
-      scene.on('objectClick', ({ route }) => route && goto(route));
-    });
-    return () => scene?.dispose();
-  });
-  afterNavigate(() => scene?.setWaypoint(routeToWaypoint(page.url.pathname)));
+  import { mountCity } from '@ui/city/main';
+  let root: HTMLDivElement;
+  onMount(() => void mountCity(root, document.getElementById('plain')));
 </script>
-<div data-scene-root aria-hidden="true"><canvas bind:this={canvas}></canvas></div>
-<slot />
+<div bind:this={root} id="city"></div>
 ```
 
 ```ts
@@ -181,10 +143,9 @@ Use `onNavigate` with `document.startViewTransition` for page transitions.
 
 ### Plain Vite + vanilla TS
 See [`examples/vanilla-port/`](../examples/vanilla-port/): `index.html` holds the markup
-contract, `main.ts` mounts behaviors and the scene, and `vite.config.ts` sets the two aliases.
+contract, `main.ts` mounts behaviors and the city's engine, and `vite.config.ts` sets the two aliases.
 For multiple pages, either use Vite's multi-page `build.rollupOptions.input`, or add a small
-client router that calls `destroyBehaviors(main)` → swap → `initBehaviors(main)` →
-`scene.setWaypoint()`. Server routes (contact, lab) need a separate server: a Vercel/Netlify
+client router that calls `destroyBehaviors(main)` → swap → `initBehaviors(main)`. Server routes (contact, lab) need a separate server: a Vercel/Netlify
 function or Hono/Express calling the same `core/contact` and `core/lab` modules.
 
 ## 4. Component contract
@@ -214,8 +175,6 @@ passes other attributes through.
 | Toast | `placement` | One `.toasts[data-placement][aria-live]` region per page. `core/ui/toast.ts` fills it. |
 | TimelineItem | `period`, `title`, `org`, `current`, `titleLevel` | `li.tl[data-current?]` › `.tl__node`, `.tl__period`, `.tl__body`, inside `ol.timeline`. B default: `reveal`. |
 | Prose | — | `.prose` around rendered Markdown. TODO-owner blocks carry `data-todo-owner` (hidden in production). |
-| SceneCanvas (layout) | — | `div#scene-canvas[data-scene-root][data-scene-state][aria-hidden=true]` › `canvas`, `script[type=application/json][data-scene-data]` (billboards), `span[data-scene-tooltip]`. Must persist across navigation. |
-| SceneA11yMirror (layout) | — | A visually hidden list of links mirroring the clickable 3D props (`ul` › `a[href]`), so the scene is reachable without WebGL or a pointer. |
 
 Component tokens (`--btn-*`, `--link-*`, `--card-*`, …) are defined in each component's CSS.
 The three customization levels (global tokens → variant → instance `style`) therefore work the

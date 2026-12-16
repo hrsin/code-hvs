@@ -1,28 +1,10 @@
 ---
-// /skills (phase 08 T4): every group, each skill with where it was used, and an optional map.
-import BaseLayout from '@ui/layout/BaseLayout.astro';
-import PageIntro from '@ui/layout/PageIntro.astro';
-import Section from '@ui/components/Section.astro';
-import SkillsIndex from '@ui/sections/SkillsIndex.astro';
-import { loadContent } from '@ui/lib/content';
-import { getSkillGroups, layoutSkillGraph } from '@core/content/skillGraph';
+// The About page, at its skills part.
 import { staticSeoPages } from '@core/seo/pages';
+import CityLayout from '@ui/layout/CityLayout.astro';
+import { loadContent } from '@ui/lib/content';
 
-const content = await loadContent();
-const { skills, projects, experience } = content;
-const seo = staticSeoPages(content).skills;
-const groups = getSkillGroups(skills, projects, experience);
-const graph = layoutSkillGraph(groups);
+const seo = staticSeoPages(await loadContent()).skills;
 ---
 
-<BaseLayout title={seo.title} description={seo.description} image={seo.image}>
-  <!-- Over the workstation waypoint: one scrim band for the whole page (contrast measured). -->
-  <Section scrim={90} behaviors={['-reveal']} style="--section-pad: var(--space-6)">
-    <PageIntro
-      title="Skills"
-      eyebrow="// stack"
-      lede="Grouped by area. Where the resume shows a skill in use, it links to the project or role."
-    />
-    <SkillsIndex groups={groups} graph={graph} />
-  </Section>
-</BaseLayout>
+<CityLayout route={{ page: 'about', section: 'skills' }} {...seo} />

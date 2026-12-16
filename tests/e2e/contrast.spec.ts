@@ -1,0 +1,58 @@
+/**
+ * Text against what is really painted behind it (helpers/contrast.ts), by night and by day. With
+ * the 3D off, the still picture of the city is behind the text: the same scene, holding still.
+ */
+import { expect, test } from './fixtures';
+import { measureContrast } from './helpers/contrast';
+
+test.skip(({ browserName }) => browserName !== 'chromium', 'the same pixels everywhere');
+test.use({ reducedMotion: 'reduce' });
+
+/**
+ * Not measured: names that turn with the helix and dim as they go round the back (each comes to
+ * the front, and its category lists it), the map's pins, which carry their own plate and move with
+ * the map, the counters' strips of digits, all but one of them cut off, and the liquid buttons, whose words are drawn on a canvas.
+ */
+const DRAWN = '.skill-strands__names, .home-map__pin, .roll__strip, .action--liquid[data-drawn]';
+
+for (const theme of ['night', 'day'])
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ])
+    for (const [path, root] of [
+      ['/', '.ui main'],
+      ['/about', '.about'],
+      ['/projects', '.about'],
+      ['/contact', '.about'],
+    ] as const)
+      test(`${path} by ${theme} at ${viewport.width}px`, async ({ page }) => {
+        test.slow();
+        await page.addInitScript((t) => localStorage.setItem('neon-deck:theme', t), theme);
+        await page.setViewportSize(viewport);
+        await page.goto(path);
+        const failures = new Set<string>();
+        let measured = 0;
+        for (let i = 0; i < 12; i++) {
+          await page.waitForTimeout(900);
+          const runs = await measureContrast(page, root, DRAWN);
+          measured += runs.length;
+          for (const r of runs)
+            if (r.ratio < r.required) failures.add(`${r.text} ${r.ratio.toFixed(2)}`);
+          const more = await page.evaluate((sel) => {
+            let el: Element | null = document.querySelector(sel);
+            const scrolls = (x: Element) =>
+              x.scrollHeight > x.clientHeight + 1 &&
+              /auto|scroll/.test(getComputedStyle(x).overflowY);
+            while (el && el !== document.body && !scrolls(el)) el = el.parentElement;
+            if (el === document.body) el = null;
+            const box = el ?? document.scrollingElement!;
+            const before = box.scrollTop;
+            box.scrollBy({ top: innerHeight * 0.8, behavior: 'instant' });
+            return box.scrollTop > before;
+          }, root);
+          if (!more) break;
+        }
+        expect(measured).toBeGreaterThan(8);
+        expect([...failures]).toEqual([]);
+      });

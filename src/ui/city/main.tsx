@@ -1,0 +1,22 @@
+import { createRoot } from 'react-dom/client';
+import { readBrowserOverride, readSignals } from '@core/city/deviceSignals';
+import { resolveTier } from '@core/city/quality';
+import { parseRoute } from '@core/city/routes';
+import { App } from './App';
+import { loadPage } from './ui/lazyPages';
+
+/**
+ * Starts the city in `root`, in place of the loading screen the server sent. `plain` is the same content as
+ * ordinary HTML: it goes once the app has taken over, and stays if the app never does.
+ * No StrictMode: its double mount would build the whole city twice in development.
+ */
+export async function mountCity(root: HTMLElement, plain: HTMLElement | null): Promise<void> {
+  const route = parseRoute(location.pathname);
+  // a page opened by its address is ready to show the moment the plain one goes
+  if (route && route.page !== 'home' && route.page !== 'project') await loadPage(route.page);
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
+  const { tier, auto } = resolveTier('auto', readBrowserOverride(), readSignals);
+  createRoot(root).render(<App quality={tier === 'off' ? null : { tier, auto }} />);
+  plain?.remove();
+}

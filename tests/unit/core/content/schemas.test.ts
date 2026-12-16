@@ -35,12 +35,12 @@ describe('projectSchema', () => {
       slug: 'Not Kebab',
       category: ['quantum'],
       visibility: 'secret',
-      sceneProp: 'death-star',
+      card: { accent: 'red' },
     });
     expect(r.success).toBe(false);
     const paths = r.error!.issues.map((i) => i.path.join('.'));
     expect(paths).toEqual(
-      expect.arrayContaining(['slug', 'category.0', 'visibility', 'sceneProp']),
+      expect.arrayContaining(['slug', 'category.0', 'visibility', 'card.accent']),
     );
   });
 });

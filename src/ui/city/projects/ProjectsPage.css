@@ -1,0 +1,73 @@
+/* On top of the About page's rules (about/AboutPage.css, about/shared/theme.css). */
+.projects__intro {
+  padding-top: calc(var(--bar) + clamp(56px, 11vh, 120px));
+}
+.projects__intro h1 {
+  max-width: 14em;
+  margin-bottom: 20px;
+  font-size: clamp(40px, 6.2vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+.projects__list {
+  display: grid;
+  gap: clamp(72px, 12vh, 128px);
+  padding-top: clamp(64px, 12vh, 128px);
+}
+.project .drift {
+  margin-bottom: 28px;
+}
+.project__plate {
+  display: grid;
+  grid-template-columns: 6fr 5fr;
+  gap: 24px clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(24px, 3vw, 40px);
+}
+.project__plate > * {
+  min-width: 0;
+}
+.project__words {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.about__section .project__words .waits {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.about__section .project__stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  color: var(--paper);
+  font-weight: 500;
+}
+.project__stat .grain-figure {
+  font-size: clamp(56px, 6vw, 80px);
+}
+.about__section .project__stack {
+  font-size: 15px;
+}
+.project__link {
+  margin-top: 6px;
+  color: var(--paper);
+  font-weight: 500;
+}
+.project__visual {
+  display: block;
+  width: 100%;
+}
+.projects__more h2 {
+  margin-bottom: 24px;
+}
+@media (max-width: 760px) {
+  .project__plate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project__visual {
+    order: -1;
+  }
+}

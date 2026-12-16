@@ -1,24 +1,35 @@
-import { expect, test } from './fixtures';
-import { ROUTES } from './routes';
+import { expect, heading, test } from './fixtures';
+import { trackErrors } from './helpers/integrity';
+import { CITY_ROUTES } from './routes';
 
-test.use({ labSession: true }); // ROUTES includes /lab
+const HEADINGS: Record<(typeof CITY_ROUTES)[number], RegExp> = {
+  '/': /Harshvardhan Singh/,
+  '/about': /I build the electronics in race cars/,
+  '/projects': /Circuit boards, race data and the web/,
+  '/projects/six-layer-ecu': /Custom 6-Layer Mixed-Signal ECU/,
+  '/experience': /I build the electronics in race cars/,
+  '/skills': /I build the electronics in race cars/,
+  '/contact': /Say hello/,
+};
 
-for (const route of ROUTES) {
-  test(`${route} responds 200 and has exactly one h1`, async ({ page }) => {
+for (const route of CITY_ROUTES) {
+  test(`${route} answers 200 and shows its page, with one h1 to read`, async ({ page }) => {
+    const errors = trackErrors(page);
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
-    await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('h1')).toBeVisible();
+    // Pages behind the open one are inert, so only its own heading counts.
+    const h1 = heading(page);
+    await expect(h1).toHaveCount(1);
+    await expect(h1).toHaveAccessibleName(HEADINGS[route]);
+    await expect(page.locator('#plain')).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 }
 
-test('unknown route serves the 404 page', async ({ page }) => {
-  const response = await page.goto('/no-such-page');
-  expect(response?.status()).toBe(404);
-  await expect(page.locator('h1')).toHaveText('Signal lost');
-});
-
-test('lab routes are noindex', async ({ page }) => {
-  await page.goto('/lab');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+test('unknown addresses serve the 404 page', async ({ page }) => {
+  for (const path of ['/no-such-page', '/projects/no-such-project']) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(page.locator('h1')).toHaveText('Signal lost');
+  }
 });

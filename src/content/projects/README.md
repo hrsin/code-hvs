@@ -1,3 +1,3 @@
 # `src/content/projects/`
 
-One Markdown file per project, with front matter as described in Brief ง14 (title, slug, summary, role, period, category, stack, metrics, links, cover, featured, order, visibility, sceneProp). Data only.
+One Markdown file per project, with front matter as described in Brief ยง14 (title, slug, summary, role, period, category, stack, metrics, links, cover, featured, order, visibility, card). Data only.

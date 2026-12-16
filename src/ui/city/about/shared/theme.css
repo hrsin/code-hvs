@@ -1,0 +1,24 @@
+/* One rule set for everything on the About page, on top of the site's own tokens (styles.css).
+   - What is drawn is violet grain: --grain-quiet sinks back, --grain is the body, --grain-lit is where light falls.
+   - --mark, the site's lime, only ever marks the one thing that is chosen.
+   - Plates are the site's glass panels: cut corners, a hairline, a short mark along the top.
+   The canvases and shaders read these same values (color.ts). */
+.about {
+  --grain-quiet: #3a2b6b;
+  --grain-deep: #5a3bb0;
+  --grain: #a98cff;
+  --grain-lit: #eef0ff;
+  --mark: var(--lime);
+  --plate-top: #17102cd9;
+  --plate: #0c0819d1;
+  --plate-solid: #110b21; /* behind names on the helix, and what far grains sink into */
+}
+html[data-theme='day'] .about {
+  --grain-quiet: #c3b8e6;
+  --grain-deep: #9c86dc;
+  --grain: #6a48c9;
+  --grain-lit: #2a1470;
+  --plate-top: #fbfcfee6;
+  --plate: #eef2f8d6;
+  --plate-solid: #f2f4fa;
+}
