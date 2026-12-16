@@ -32,53 +32,80 @@ interface Run {
 }
 
 /** Text runs in view under `root`, with their boxes, colour and required ratio. */
-async function collectRuns(page: Page, root: string): Promise<Run[]> {
-  return page.evaluate((sel) => {
-    const host = document.querySelector(sel);
-    if (!host) return [];
-    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-    const rgbOf = (css: string): [number, number, number] => {
-      ctx.clearRect(0, 0, 1, 1);
-      ctx.fillStyle = '#000';
-      ctx.fillStyle = css;
-      ctx.fillRect(0, 0, 1, 1);
-      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-      return [r!, g!, b!];
-    };
-    const runs: Run[] = [];
-    const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const text = n.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-      const el = n.parentElement;
-      if (!text || !el) continue;
-      const cs = getComputedStyle(el);
-      // Screen-reader-only copy is clipped to nothing; Range rects would still report its line.
-      if (cs.visibility !== 'visible' || el.closest('svg, .visually-hidden')) continue;
-      const range = document.createRange();
-      range.selectNodeContents(n);
-      const rects = [...range.getClientRects()]
-        .filter((r) => r.width > 2 && r.height > 2) // visually-hidden copy is 1×1
-        .filter(
-          (r) => r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
-        )
-        .map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
-      if (rects.length === 0) continue;
-      const size = parseFloat(cs.fontSize);
-      const bold = parseInt(cs.fontWeight, 10) >= 700;
-      const large = size >= 24 || (bold && size >= 18.66);
-      runs.push({
-        text: text.slice(0, 40),
-        rects,
-        rgb: rgbOf(cs.color),
-        required: large ? 3 : 4.5,
-      });
-    }
-    return runs;
-  }, root);
+async function collectRuns(page: Page, root: string, skip: string): Promise<Run[]> {
+  return page.evaluate(
+    ([sel, skip]) => {
+      const host = document.querySelector(sel);
+      if (!host) return [];
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const rgbOf = (css: string): [number, number, number] => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = '#000';
+        ctx.fillStyle = css;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+        return [r!, g!, b!];
+      };
+      const runs: Run[] = [];
+      let lastWord: Element | null = null;
+      const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const text = n.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        const el = n.parentElement;
+        if (!text || !el) continue;
+        const cs = getComputedStyle(el);
+        // Screen-reader-only copy is clipped to nothing; Range rects would still report its line.
+        if (cs.visibility !== 'visible' || el.closest('svg, .visually-hidden')) continue;
+        if (skip && el.closest(skip)) continue;
+        // Drawn as an outline, or on a canvas in place of these letters: there is no fill to measure.
+        if (/, 0\)$/.test(cs.webkitTextFillColor)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        const rects = [...range.getClientRects()]
+          .filter((r) => r.width > 2 && r.height > 2) // visually-hidden copy is 1×1
+          .filter(
+            (r) => r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
+          )
+          // Passing under a bar or button that stays put, that is what the visitor sees.
+          .filter((r) =>
+            [r.left - 8, r.left + r.width / 2, r.right + 8]
+              .flatMap((x) =>
+                [r.top - 8, r.top + r.height / 2, r.bottom + 8].map((y) =>
+                  document.elementFromPoint(x, y),
+                ),
+              )
+              .every((top) => {
+                const bar = top?.closest('button, a, header');
+                return !bar || bar.contains(el);
+              }),
+          )
+          .map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
+        if (rects.length === 0) continue;
+        // A word split into letters to animate is still read as a word: one run, as if it were whole.
+        const word = text.length === 1 ? el.parentElement : null;
+        if (word && word === lastWord) {
+          runs.at(-1)!.rects.push(...rects);
+          continue;
+        }
+        lastWord = word;
+        const size = parseFloat(cs.fontSize);
+        const bold = parseInt(cs.fontWeight, 10) >= 700;
+        const large = size >= 24 || (bold && size >= 18.66);
+        runs.push({
+          text: `${text.slice(0, 40)} <${el.className || el.parentElement?.className}>`,
+          rects,
+          rgb: rgbOf(cs.color),
+          required: large ? 3 : 4.5,
+        });
+      }
+      return runs;
+    },
+    [root, skip] as const,
+  );
 }
 
 /** Measure every text run in view under `root` (see the file comment). */
-export async function measureContrast(page: Page, root: string): Promise<ContrastRun[]> {
+export async function measureContrast(page: Page, root: string, skip = ''): Promise<ContrastRun[]> {
   // A reveal still sliding in moves the text between collecting its boxes and the screenshot, so
   // the boxes land on the moving tag's own border and glyphs (phase 11 CI, iphone-14: an amber tag
   // read 3.37:1). Wait for finite CSS animations and transitions; endless ones (scanlines) don't count.
@@ -87,7 +114,7 @@ export async function measureContrast(page: Page, root: string): Promise<Contras
       .getAnimations()
       .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
   );
-  const runs = await collectRuns(page, root);
+  const runs = await collectRuns(page, root, skip);
   if (runs.length === 0) return [];
   await page.evaluate(
     ([sel, attr]) => {

@@ -1,0 +1,108 @@
+/**
+ * Moving around the public site without reloading: real addresses, titles, back and forward,
+ * focus, and the old site's links.
+ */
+import { expect, heading as h1, test, type Page } from './fixtures';
+import { trackErrors } from './helpers/integrity';
+
+/** A mark that a full page load would wipe. */
+const mark = (page: Page) =>
+  page.evaluate(() => ((window as unknown as { __kept: boolean }).__kept = true));
+const kept = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept === true);
+
+test('the city, a page and a project open and close without a reload', async ({ page }) => {
+  test.slow();
+  const errors = trackErrors(page);
+  await page.goto('/');
+  await mark(page);
+  await page.getByRole('link', { name: 'See all my projects' }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page).toHaveTitle(/^Projects · /);
+  await expect(h1(page)).toHaveAccessibleName(/Circuit boards/);
+
+  await page.locator('.about a[href="/projects/six-layer-ecu"]').first().click();
+  await expect(page).toHaveURL(/\/projects\/six-layer-ecu$/);
+  await expect(page).toHaveTitle(/^Custom 6-Layer/);
+  const project = page.getByRole('dialog', { name: /Custom 6-Layer/ });
+  await expect(project).toBeVisible();
+
+  await project.getByRole('button', { name: /^Next: / }).click();
+  await expect(page).toHaveURL(/\/projects\/driverless-perception$/);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/projects$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(h1(page)).toHaveAccessibleName('Harshvardhan Singh');
+  await page.goForward();
+  await expect(h1(page)).toHaveAccessibleName(/Circuit boards/);
+  expect(await kept(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('a page opened by its address closes to the city', async ({ page }) => {
+  await page.goto('/contact');
+  await page.getByRole('button', { name: 'Back to the city' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(h1(page)).toHaveAccessibleName('Harshvardhan Singh');
+});
+
+test("the old site's addresses still open the right part", async ({ page }) => {
+  for (const [path, what] of [
+    ['/experience#bms', '#bms'],
+    ['/skills', '#skills-page, [data-section="skills"], h2:has-text("good at")'],
+    ['/#contact', '#contact form'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator(what).first(), path).toBeInViewport();
+  }
+});
+
+test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.locator('.metro__toggle');
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('link', { name: /^About/ }).first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await page
+    .getByRole('link', { name: /^Contact/ })
+    .first()
+    .click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('day or night is remembered', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+  await page.evaluate(() => localStorage.setItem('neon-deck:theme', 'day'));
+  await page.goto('/about');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'day');
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('every page still has its text, its links and an email address', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    const { baseURL } = test.info().project.use;
+    for (const [path, text] of [
+      ['/', /embedded and data systems/],
+      ['/about', /Senior Data Acquisition Engineer/],
+      ['/projects', /Custom 6-Layer Mixed-Signal ECU/],
+      ['/projects/verse-job-tracker', /Verse/],
+      ['/contact', /code\.hvs@gmail\.com/],
+    ] as const) {
+      await page.goto(`${baseURL}${path}`);
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('#plain')).toContainText(text);
+      await expect(page.locator('#plain a[href="/contact"]').first()).toBeAttached();
+      await expect(page.locator('.loader')).toBeHidden();
+    }
+    await context.close();
+  });
+});

@@ -7,8 +7,16 @@ stack: [React, Node.js, JavaScript, Vercel]
 metrics: []
 featured: true
 order: 5
+links:
+  site: https://www.orionracingindia.com/
 visibility: public
-sceneProp: billboard
+card:
+  name: Orion Website
+  kind: Web
+  tagline: A responsive team website for engineering projects, recruitment and sponsor visibility.
+  tags: [React, Node.js, JavaScript, Vercel]
+  visual: site
+  accent: '#ffb27a'
 ---
 
 ## Problem
@@ -27,7 +35,7 @@ TODO(owner): Pages/sections of the site and how content is managed.
 
 ## Results
 
-TODO(owner): Live URL (the resume links it but the address is not in the PDF text)? Any traffic, recruitment or sponsor outcomes? Screenshots for the gallery?
+TODO(owner): Any traffic, recruitment or sponsor outcomes? Screenshots for the gallery?
 
 ## What I learned
 

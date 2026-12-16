@@ -1,20 +1,38 @@
 /**
  * Shared e2e fixture: pages start as a repeat visit (short loader) and `page.goto` resolves only
- * once the boot loader has gone, so shell tests never race the loader. The loader itself is
- * tested with the plain `@playwright/test` export in loader.spec.ts.
+ * once it is ready to use, so tests never race a loading screen.
  */
 import { test as base, expect, type Page } from '@playwright/test';
 import { addLabSession } from './lab';
 
-/** Scene specs render software WebGL here (SwiftShader), so boot gets more headroom. */
-export async function loaderGone(page: Page, timeout = 8000): Promise<void> {
-  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout });
+/**
+ * The page can be used: the city has taken over (with 3D or without), or, on the pages with the
+ * classic shell, the boot loader has gone. The 3D city is drawn in software here, so it gets more
+ * time.
+ */
+export async function pageReady(page: Page, timeout = 10_000): Promise<void> {
+  await page.waitForFunction(
+    () => {
+      const city = document.documentElement.dataset.city;
+      if (document.getElementById('city')) return city === 'ready' || city === 'flat';
+      return !document.querySelector('[data-loader]');
+    },
+    null,
+    { timeout },
+  );
 }
 
 /**
- * `sceneQuality`: shell specs run with the 3D scene off (`hvs:quality` = off), so six parallel
- * workers rendering software WebGL (SwiftShader) don't starve the shell's timing tests.
- * Scene specs opt in with `test.use({ sceneQuality: 'auto' })`.
+ * How long the 3D city may take to start when it is drawn in software. It needs about 98 s on GitHub's runner
+ * (shader compiles and the reflections drawn at start-up); on a real graphics card it is seconds.
+ */
+export const CITY_START = 180_000;
+/** For a test that starts the city and then uses it. */
+export const CITY_TEST = 360_000;
+
+/**
+ * `sceneQuality`: specs run with the 3D city off (`hvs:quality` = off), so parallel workers
+ * rendering software WebGL (SwiftShader) don't starve each other. Specs of the 3D city opt in with `test.use({ sceneQuality: 'auto' })`.
  * `labSession`: off by default, so the gate is exercised as a stranger sees it.
  */
 export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: boolean }>({
@@ -44,7 +62,7 @@ export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: bool
     const goto = page.goto.bind(page);
     page.goto = async (...args: Parameters<Page['goto']>) => {
       const response = await goto(...args);
-      await loaderGone(page, sceneQuality === 'auto' ? 30_000 : 8000);
+      await pageReady(page, sceneQuality === 'auto' ? CITY_START : 10_000);
       return response;
     };
     await use(page);
@@ -62,3 +80,6 @@ export const TAB_SKIPS_LINKS = "Windows WebKit's Tab never focuses links (ADR-04
 
 export { expect };
 export type { Page } from '@playwright/test';
+
+/** The page's heading a visitor can reach: what is behind an open page stays mounted, but inert. */
+export const heading = (page: Page) => page.locator('h1:not([inert] *)');

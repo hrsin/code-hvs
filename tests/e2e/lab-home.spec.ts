@@ -52,7 +52,6 @@ test.describe('signed in', () => {
     const tools = page.locator('#lab-tools');
     for (const [name, href] of [
       ['UI lab', '/lab/ui'],
-      ['Scene lab', '/lab/scene'],
       ['Embed template', '/lab/embed'],
     ]) {
       await expect(tools.getByRole('link', { name })).toHaveAttribute('href', href);

@@ -3,8 +3,8 @@
   "primitive": {
     "family": {
       "chakra": "'Chakra Petch', ui-sans-serif, system-ui, sans-serif",
-      "inter": "'Inter Variable', Inter, 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
-      "jetbrains": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+      "plex": "'IBM Plex Sans', 'IBM Plex Sans Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
+      "plex-mono": "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     },
     "scale": {
       "-2": "clamp(0.75rem, 0.7333rem + 0.0741vw, 0.8rem)",
@@ -25,8 +25,8 @@
   "semantic": {
     "font": {
       "display": "{typography.family.chakra}",
-      "body": "{typography.family.inter}",
-      "mono": "{typography.family.jetbrains}"
+      "body": "{typography.family.plex}",
+      "mono": "{typography.family.plex-mono}"
     },
     "text": {
       "xs": "{typography.scale.-2}",

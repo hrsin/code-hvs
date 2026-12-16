@@ -9,8 +9,13 @@ const src = (dir: string) => fileURLToPath(new URL(`../../src/${dir}`, import.me
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
-  resolve: { alias: { '@core': src('core'), '@design': src('design') } },
+  resolve: {
+    alias: { '@core': src('core'), '@design': src('design'), '@content': src('content') },
+  },
+  // The city's photo textures (public/textures) are fetched from the site root.
+  publicDir: fileURLToPath(new URL('../../public', import.meta.url)),
   build: {
+    copyPublicDir: false,
     outDir: 'dist',
     emptyOutDir: true,
     // Top-level await (the lazy scene import) needs a modern target.

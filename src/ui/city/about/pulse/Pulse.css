@@ -1,0 +1,38 @@
+.pulse {
+  display: grid;
+  gap: 16px;
+}
+.pulse > * {
+  min-width: 0;
+}
+.pulse canvas {
+  display: block;
+  width: 100%;
+  font-family: var(--sans);
+  cursor: pointer;
+}
+.pulse__kinds {
+  justify-self: center;
+  width: min(100%, 320px);
+}
+.pulse__numbers {
+  min-height: 124px; /* a month with less to say doesn't move the page */
+  text-align: center;
+}
+.about .pulse__numbers p {
+  max-width: none;
+}
+.about .pulse__total {
+  margin-bottom: 6px;
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.about .pulse__day {
+  min-height: 1.65em;
+  margin-top: 6px;
+  color: var(--paper);
+  font-weight: 500;
+}

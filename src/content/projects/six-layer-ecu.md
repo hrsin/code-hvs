@@ -12,7 +12,13 @@ metrics:
 featured: true
 order: 1
 visibility: public
-sceneProp: pcb-tower
+card:
+  name: 6-Layer ECU
+  kind: Embedded · Hardware
+  tagline: 5+ 2-layer PCBs consolidated into one 6-layer board, built around an STM32H753.
+  tags: [STM32H753, CAN FD, USB FS, 2.4 GHz]
+  visual: board
+  accent: '#7fb2ff'
 ---
 
 ## Problem

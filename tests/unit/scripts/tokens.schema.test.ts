@@ -13,12 +13,12 @@ describe('design token files', () => {
     expect(Object.keys(set).sort()).toEqual([...TOKEN_FILES].sort());
     const t = resolveTokens(set);
     // Spot-check Brief §5 values survive the primitive → semantic indirection.
-    expect(t.color?.bg).toBe('#07080B');
-    expect(t.color?.primary).toBe('#22D3EE');
+    expect(t.color?.bg).toBe('#05040A');
+    expect(t.color?.primary).toBe('#19F0FF');
     expect(t.dur?.fast).toBe('150ms');
     expect(t.z?.cursor).toBe(1100);
     expect(t.space?.['24']).toBe('6rem');
-    expect(t.glow?.primary).toBe('0 0 12px rgb(34 211 238 / 0.45)');
+    expect(t.glow?.primary).toBe('0 0 12px rgb(25 240 255 / 0.45)');
   });
 });
 

@@ -17,14 +17,14 @@ describe('project content', () => {
     for (const p of projects) expect(p.file.endsWith(`/${p.data.slug}.md`), p.file).toBe(true);
   });
 
-  it('the five resume projects are public, featured and linked to a scene prop', () => {
+  it('the five resume projects are public, featured and have a card', () => {
     // Other projects may be added (see src/content/README.md); these five must stay.
     for (const slug of RESUME_SLUGS) {
       const p = projects.find((x) => x.data.slug === slug)?.data;
       expect(p, slug).toBeDefined();
       expect(p!.visibility, slug).toBe('public');
       expect(p!.featured, slug).toBe(true);
-      expect(p!.sceneProp, slug).toBeDefined();
+      expect(p!.card, slug).toBeDefined();
     }
   });
 

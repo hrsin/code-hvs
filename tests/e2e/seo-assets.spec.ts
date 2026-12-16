@@ -7,13 +7,13 @@ import { expect, test } from './fixtures';
 const pngSize = (buf: Buffer) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
 const PNG_MAGIC = '89504e470d0a1a0a';
 
-test('every page links the icons, the manifest and theme-color #07080B', async ({ page }) => {
+test('every page links the icons, the manifest and theme-color #05040A', async ({ page }) => {
   for (const path of ['/', '/projects/six-layer-ecu', '/contact', '/no-such-page']) {
     await page.goto(path);
     const head = await page.evaluate(() => {
       const attr = (sel: string, a: string) => document.querySelector(sel)?.getAttribute(a);
       return {
-        theme: attr('meta[name="theme-color"]', 'content'),
+        theme: attr('meta[name="theme-color"]', 'content')?.toLowerCase(),
         manifest: attr('link[rel="manifest"]', 'href'),
         svg: attr('link[rel="icon"][type="image/svg+xml"]', 'href'),
         ico: attr('link[rel="icon"][sizes="32x32"]', 'href'),
@@ -21,7 +21,7 @@ test('every page links the icons, the manifest and theme-color #07080B', async (
       };
     });
     expect(head, path).toEqual({
-      theme: '#07080B',
+      theme: '#05040a',
       manifest: '/manifest.webmanifest',
       svg: '/favicon.svg',
       ico: '/favicon.ico',
@@ -47,8 +47,8 @@ test('the manifest parses and every icon it lists is a PNG of the stated size', 
   expect(m).toMatchObject({
     short_name: 'HVS',
     start_url: '/',
-    theme_color: '#07080B',
-    background_color: '#07080B',
+    theme_color: '#05040A',
+    background_color: '#05040A',
   });
   expect(m.name).toMatch(/Harshvardhan Singh/);
   expect(m.icons.map((i) => i.purpose).sort()).toEqual(['any', 'any', 'maskable']);
@@ -90,27 +90,13 @@ test('robots.txt: the lab and the API are disallowed; the sitemap is announced',
   expect(robots).not.toMatch(/placeholder/i);
 });
 
-test('404: themed "signal lost" page on the notFound waypoint, noindex, no canonical', async ({
-  page,
-}) => {
+test('404: themed "signal lost" page, noindex, no canonical', async ({ page }) => {
   const res = await page.goto('/projects/no-such-project');
   expect(res?.status()).toBe(404);
   await expect(page).toHaveTitle('Signal lost · Harshvardhan Singh');
   await expect(page.locator('h1')).toHaveText('Signal lost');
-  await expect(page.locator('html')).toHaveAttribute('data-waypoint', 'notFound');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Return to base' })).toHaveAttribute('href', '/');
-  // Reached by a client-side navigation too: the URL says `projects`, the page says `notFound`.
-  await page.goto('/');
-  await page.evaluate(() => {
-    const a = Object.assign(document.createElement('a'), { href: '/projects/typo', id: 'typo' });
-    a.textContent = 'typo';
-    document.querySelector('main')!.append(a);
-  });
-  await page.click('#typo');
-  await expect(page.locator('h1')).toHaveText('Signal lost');
-  await expect(page.locator('html')).toHaveAttribute('data-waypoint', 'notFound');
-  await expect(page.locator('[data-scene-root]')).toHaveAttribute('data-scene-dim', 'false');
 });

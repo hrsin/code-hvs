@@ -23,6 +23,7 @@ test('the sitemap lists the public pages only, in canonical form', async ({ requ
   expect(paths).toEqual(
     [
       '/',
+      '/about',
       '/contact',
       '/experience',
       '/projects',

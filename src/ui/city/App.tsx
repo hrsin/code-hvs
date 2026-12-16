@@ -1,0 +1,285 @@
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
+import { Stage } from './ui/Stage';
+import { EngineContext, FlatContext, emitFrame } from './ui/scene';
+import { AboutPanel, ContactPanel, HeroPanel, ProjectsPanel, SkillsPanel } from './ui/Sections';
+import { identity, sections, titles } from '@core/city/content';
+
+import { TOTAL, SECTION_IDS } from '@core/city/engine/timeline';
+import type {
+  EngineCallbacks,
+  EngineHandle,
+  EngineOptions,
+  FrameInfo,
+} from '@core/city/engine/Engine';
+import type { HoverInfo } from '@core/city/engine/picker';
+import { SiteMenu } from './ui/SiteMenu';
+import { DaySwitch } from './ui/DaySwitch';
+import { useDay } from './ui/theme';
+import { OrbitShowcase } from './showcase/components/OrbitShowcase';
+import { fly, useCityRoute, usePage, usePath } from './ui/pages';
+import { AboutPage, ContactPage, ProjectsPage } from './ui/lazyPages';
+import { FlightLines } from './type/FlightLines';
+
+// The section rail's curve: the middle of an ellipse's right side, in a 100 × 100 box (stretched by the CSS).
+// SPAN is how much of the ellipse's half height it covers; nearer 1 bends the ends harder.
+const SPAN = 0.846;
+const DEPTH = 1 - Math.sqrt(1 - SPAN * SPAN);
+const RAIL_ARC = `M0 0 A${100 / DEPTH} ${50 / SPAN} 0 0 1 0 100`;
+/** how far the curve has fallen back from its apex at height t (0 top … 1 bottom): 0 at the middle, 1 at the ends */
+const railBow = (t: number) => (1 - Math.sqrt(1 - ((2 * t - 1) * SPAN) ** 2)) / DEPTH;
+
+/** `quality`: how the city is drawn, or null for no 3D at all. */
+export function App({ quality }: { quality: EngineOptions | null }) {
+  const [flat, setFlat] = useState(quality === null);
+  const [engine, setEngine] = useState<EngineHandle | null>(null);
+  const [progress, setProgress] = useState({ p: 0, label: 'Booting' });
+  const [built, setBuilt] = useState(false);
+  const ready = built || flat;
+  const [active, setActive] = useState(0);
+  const [hover, setHover] = useState<HoverInfo | null>(null);
+  const [fps, setFps] = useState(0);
+  const day = useDay();
+  const page = usePage();
+  const covered = page !== null;
+  const over = useCityRoute().page !== 'home'; // a page, or a project's
+  const path = usePath();
+
+  const panels = useRef<(HTMLElement | null)[]>([]);
+  const railFill = useRef<HTMLSpanElement>(null);
+  const activeRef = useRef(0);
+  const tip = useRef<HTMLDivElement>(null);
+
+  const onFrame = useCallback((f: FrameInfo) => {
+    f.opacities.forEach((o, i) => {
+      const el = panels.current[i];
+      if (!el) return;
+      el.style.opacity = o.toFixed(3);
+      el.style.setProperty('--enter', (1 - o).toFixed(3));
+      const on = o > 0.55;
+      if (el.dataset.on !== String(on)) el.dataset.on = String(on);
+      el.style.visibility = o < 0.005 ? 'hidden' : 'visible';
+    });
+    panels.current[0]
+      ?.closest<HTMLElement>('.ui')
+      ?.style.setProperty('--scrim', (0.35 + 0.65 * f.opacities[0]).toFixed(3));
+    if (railFill.current)
+      railFill.current.style.clipPath = `inset(-8px -10px ${(100 - (f.T / TOTAL) * 100).toFixed(2)}% -10px)`;
+    if (f.active !== activeRef.current) {
+      activeRef.current = f.active;
+      setActive(f.active);
+    }
+    emitFrame(f);
+  }, []);
+
+  const callbacks: EngineCallbacks = {
+    progress: (p, label) => setProgress({ p, label }),
+    ready: () => setBuilt(true),
+    frame: onFrame,
+    hover: (h) => {
+      setHover((prev) => (prev?.id === h?.id ? prev : h));
+      if (h && tip.current) tip.current.style.transform = `translate(${h.x + 18}px, ${h.y + 14}px)`;
+    },
+    error: (e) => {
+      console.warn('The 3D city stopped; showing the page without it.', e);
+      setFlat(true);
+    },
+  };
+
+  useEffect(() => {
+    if (!engine) return;
+    const id = window.setInterval(() => setFps(Math.round(engine.stats().fps)), 1000);
+    return () => window.clearInterval(id);
+  }, [engine]);
+
+  useEffect(() => {
+    document.title = titles[path.replace(/(.)\/$/, '$1')] ?? titles['/']!;
+  }, [path]);
+
+  // before the other effects: what they measure depends on it
+  useLayoutEffect(() => {
+    document.documentElement.dataset.city = flat ? 'flat' : built ? 'ready' : 'loading';
+  }, [flat, built]);
+
+  // Without the engine nothing reports where the reader is: watch the sections themselves.
+  useEffect(() => {
+    if (!flat) return;
+    panels.current.forEach((el) => el?.removeAttribute('style'));
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach(
+          (e) =>
+            e.isIntersecting &&
+            setActive(SECTION_IDS.indexOf(e.target.id as (typeof SECTION_IDS)[number])),
+        ),
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    panels.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, [flat]);
+
+  // The About, Projects and Contact pages stand over the city, in place of the site's own overlay.
+  useEffect(() => {
+    if (!covered) return;
+    const root = document.documentElement;
+    root.classList.add('about-open');
+    return () => {
+      root.classList.remove('about-open');
+      // a project opened from the page takes the focus itself
+      if (location.pathname === '/')
+        document.querySelector<HTMLElement>('.metro__toggle')?.focus({ preventScroll: true });
+    };
+  }, [covered]);
+
+  // Keyboard: ↑/↓ or PageUp/PageDown step between sections.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        !engine ||
+        e.defaultPrevented ||
+        (e.target as Element)?.closest?.('input, textarea, select')
+      )
+        return;
+      // an open page keeps the scene still
+      if (document.documentElement.matches('.work-open, .about-open')) return;
+      const down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
+      const up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
+      if (!down && !up) return;
+      e.preventDefault();
+      const next = Math.max(
+        0,
+        Math.min(SECTION_IDS.length - 1, activeRef.current + (down ? 1 : -1)),
+      );
+      engine.scrollToSection(SECTION_IDS[next]);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [engine]);
+
+  return (
+    <EngineContext.Provider value={engine}>
+      <FlatContext.Provider value={flat}>
+        {flat || !quality ? (
+          <div className="still" aria-hidden="true" />
+        ) : (
+          <>
+            <Stage options={quality} callbacks={callbacks} onEngine={setEngine} />
+            <div className="scroll-space" style={{ height: `${(TOTAL + 1) * 100}vh` }} />
+          </>
+        )}
+
+        <div className={`ui ${ready ? 'is-ready' : ''}`} inert={over}>
+          <header className="top" data-ui>
+            <button
+              className="brand"
+              onClick={() => fly('hero', engine)}
+              aria-label={`${identity.name}, back to the top`}
+            >
+              <span className="brand__mark">◢◤</span>
+              <span className="brand__name">{identity.name}</span>
+            </button>
+            {/* those pages have their own switch: start this one afresh from where that one was left */}
+            <DaySwitch key={covered ? 'covered' : 'shown'} engine={engine} />
+          </header>
+
+          <nav
+            className="rail"
+            aria-label="Sections"
+            data-ui
+            data-over={active === 0 || flat ? 'haze' : 'city'}
+          >
+            <span className="rail__arc" aria-hidden="true">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d={RAIL_ARC} />
+              </svg>
+              <span ref={railFill} className="rail__fill">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="rail-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" style={{ stopColor: 'var(--cyan)' }} />
+                      <stop offset="1" style={{ stopColor: 'var(--magenta)' }} />
+                    </linearGradient>
+                  </defs>
+                  <path d={RAIL_ARC} />
+                </svg>
+              </span>
+            </span>
+            {sections.map((s, i) => (
+              <button
+                key={s.id}
+                className={`rail__item ${active === i ? 'is-active' : ''}`}
+                style={{ '--k': railBow(i / (sections.length - 1)) } as CSSProperties}
+                onClick={() => fly(s.id, engine)}
+                aria-current={active === i}
+              >
+                <span className="rail__index">{s.index}</span>
+                <span className="rail__label">{s.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          <main>
+            {!flat && <FlightLines />}
+            <HeroPanel ready={ready} ref={(el) => void (panels.current[0] = el)} />
+            <AboutPanel ref={(el) => void (panels.current[1] = el)} />
+            <ProjectsPanel ref={(el) => void (panels.current[2] = el)} />
+            <SkillsPanel ref={(el) => void (panels.current[3] = el)} />
+            <ContactPanel ref={(el) => void (panels.current[4] = el)} />
+          </main>
+
+          <div ref={tip} className={`tip ${hover ? 'is-on' : ''}`} aria-hidden="true">
+            <span className="tip__label">{hover?.label}</span>
+            <span className="tip__hint">Click to travel</span>
+          </div>
+
+          {!flat && (
+            <footer className="hud" aria-hidden="true">
+              <span>{fps} FPS</span>
+              <span>{day ? 'SECTOR 7 · CLEAR 24°' : 'SECTOR 7 · RAIN 94%'}</span>
+            </footer>
+          )}
+        </div>
+
+        <div inert={covered}>
+          <OrbitShowcase />
+          {ready && (
+            <div inert={over}>
+              <SiteMenu active={active} />
+            </div>
+          )}
+        </div>
+
+        {page && (
+          <Suspense fallback={null}>
+            {page.id === 'about' && (
+              <AboutPage engine={engine} ready={ready} section={page.section} />
+            )}
+            {page.id === 'projects' && <ProjectsPage engine={engine} ready={ready} />}
+            {page.id === 'contact' && <ContactPage engine={engine} ready={ready} />}
+          </Suspense>
+        )}
+
+        <div className={`loader ${ready ? 'is-done' : ''}`} role="status" aria-live="polite">
+          <div className="loader__top">{identity.role} · Portfolio</div>
+          <div className="loader__frame">
+            <span className="loader__title">{identity.name}</span>
+            <span className="loader__bar" style={{ transform: `scaleX(${progress.p})` }} />
+          </div>
+          <div className="loader__bottom">
+            <span className="loader__count">
+              {String(Math.round(progress.p * 100)).padStart(3, '0')}
+            </span>
+            <span className="loader__label">{progress.label}</span>
+          </div>
+        </div>
+      </FlatContext.Provider>
+    </EngineContext.Provider>
+  );
+}

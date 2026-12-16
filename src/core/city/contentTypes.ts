@@ -1,0 +1,135 @@
+/**
+ * The shapes the city reads (panels, holograms, cards and pages). They are neon-deck's own, kept
+ * so its components work unchanged; `core/content/cityContent.ts` fills them from `src/content`.
+ */
+
+/** What a project card's screen shows; each is drawn in showcase/lib/faces.ts. */
+export type Visual =
+  | { type: 'board' } // a six-layer circuit board, its layers lifting apart
+  | { type: 'lidar' } // the car's view of a coned track, swept by the scanner
+  | { type: 'lap' } // a lap being driven over its trace
+  | { type: 'pipeline' } // documents scanned, then moved along a board's stages
+  | { type: 'site' } // a browser window with the race car in it
+  | { type: 'signal' }; // a CAN bus pair on a scope: for a project with no drawing of its own
+
+export interface Detail {
+  title: string;
+  stack: string[];
+  year?: string | undefined;
+  role?: string | undefined;
+  team?: string | undefined;
+  duration?: string | undefined;
+  overview: string;
+  highlights: { value: string; label: string }[];
+  sections: { title: string; body: string }[];
+  link?: { label: string; href: string } | undefined;
+}
+
+export interface CardProject {
+  slug: string;
+  /** Short: the card has room for about 18 characters. */
+  name: string;
+  kind: string;
+  tagline: string;
+  status?: string | undefined;
+  stat?:
+    | {
+        label: string;
+        value: number;
+        decimals: number;
+        prefix?: string;
+        suffix?: string;
+        change?: string;
+      }
+    | undefined;
+  visual: Visual;
+  /** #rrggbb, different for each project (palette.ts looks colours up by it). */
+  accent: string;
+  tags: string[];
+  detail: Detail;
+}
+
+export interface Role {
+  anchor: string;
+  when: string;
+  title: string;
+  org: string;
+  text: string;
+}
+export interface Credit {
+  when: string;
+  title: string;
+  text: string;
+}
+export interface SkillGroup {
+  title: string;
+  items: { name: string; level?: number }[];
+}
+export interface Step {
+  place: string;
+  title: string;
+  text?: string | undefined;
+}
+export interface Pin {
+  place: string;
+  note: string;
+  lon: number;
+  lat: number;
+  side: 'left' | 'right';
+}
+export interface Reader {
+  who: string;
+  text: string;
+  link: { label: string; href: string };
+}
+type TitledText = { title: string; text: string };
+
+/** The site's own wording (`src/content/site/city.json`). */
+export interface CityCopy {
+  flightLines: string[];
+  panels: {
+    experience: string;
+    projects: string;
+    skills: string;
+    contact: string;
+    contactLede: string;
+  };
+  selectedWork: string;
+  about: {
+    intro: TitledText & { story: string };
+    experienceTitle: string;
+    strengths: { title: string; items: TitledText[]; hint: string };
+    activity: { github: TitledText; hours: TitledText; hint: string };
+    goodToKnow: { title: string; readers: Reader[] };
+    contact: TitledText & { button: string; done: string };
+    map: { label: string; steps: Step[]; pins: Pin[] };
+  };
+  projectsPage: TitledText;
+  contactPage: TitledText;
+}
+
+export interface CityContent {
+  identity: {
+    name: string;
+    role: string;
+    tagline: string;
+    location: string;
+    email: string;
+    links: { label: string; href: string }[];
+  };
+  experience: Role[];
+  stats: { value: string; label: string }[];
+  awards: Credit[];
+  education: Credit[];
+  projects: CardProject[];
+  skills: SkillGroup[];
+  toolbelt: string[];
+  /** Names short enough to stand beside a strand of the helix. */
+  helix: { title: string; skills: { name: string }[] }[];
+  copy: CityCopy;
+  /** Document titles by path, for moves between pages that don't reload. */
+  titles: Record<string, string>;
+}
+
+/** The id of the page's JSON block that carries the content. */
+export const CITY_CONTENT_ID = 'city-content';

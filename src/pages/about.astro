@@ -1,0 +1,10 @@
+---
+// Who I am, over the city.
+import { staticSeoPages } from '@core/seo/pages';
+import CityLayout from '@ui/layout/CityLayout.astro';
+import { loadContent } from '@ui/lib/content';
+
+const seo = staticSeoPages(await loadContent()).about;
+---
+
+<CityLayout route={{ page: 'about' }} {...seo} />

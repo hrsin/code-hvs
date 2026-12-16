@@ -26,7 +26,7 @@ function loadFonts() {
     },
     {
       name: OG_FONTS.mono,
-      data: font('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff'),
+      data: font('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff'),
       weight: 400,
       style: 'normal',
     },

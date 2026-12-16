@@ -7,22 +7,13 @@ import { createNav, type NavController } from '@core/nav';
 import { createCursor } from '@core/cursor/cursor';
 import { focusTarget, hashTarget, scrollToTarget } from '@core/motion/hashScroll';
 import { createSmoothScroll, getSmoothScroll } from '@core/motion/lenis';
-import { hasBootedThisSession, runLoader, windowLoadSource } from '@core/motion/loaderController';
+import { runLoader, windowLoadSource } from '@core/motion/loaderController';
 import { createViewTransitionInput } from '@core/motion/viewTransitionInput';
-import { combineProgress, createProgressChannel } from '@core/motion/progressChannel';
 import { createTransitionController } from '@core/motion/transitions';
 import { bootBehaviors } from './bootBehaviors';
 
 let booted = false;
 let nav: NavController | null = null;
-
-/**
- * Scene loading progress for the boot sequence. The scene adapter (SceneCanvas) feeds it from
- * the engine's `progress` events and completes it when there is no scene (tier off, no WebGL).
- */
-export const sceneBootProgress = createProgressChannel();
-/** Share of the boot bar: document readiness vs. scene assets + shader compile. */
-const BOOT_WEIGHTS = { document: 1, scene: 4 } as const;
 
 export function bootShell(): void {
   if (booted) return;
@@ -106,14 +97,6 @@ export function bootShell(): void {
 
   const loader = document.querySelector<HTMLElement>('[data-loader]');
   if (loader) {
-    // Only the first visit waits for the scene; the short repeat version (Brief §8.1) never
-    // does, and the canvas simply fades in when it is ready.
-    const source = hasBootedThisSession()
-      ? windowLoadSource()
-      : combineProgress([
-          [windowLoadSource(), BOOT_WEIGHTS.document],
-          [sceneBootProgress, BOOT_WEIGHTS.scene],
-        ]);
-    runLoader({ el: loader, source, main: document.getElementById('main') });
+    runLoader({ el: loader, source: windowLoadSource(), main: document.getElementById('main') });
   }
 }

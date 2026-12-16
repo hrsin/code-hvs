@@ -48,11 +48,10 @@ npm run build; npm run preview -- --port 4322   # the production build, served t
 `orion-website` vanished from `/projects`, its page stayed reachable with `noindex`, and verify
 flagged the stale `usedIn` until it was removed. A duplicate `order` failed verify.*
 
-## Feature a project on the landing page
-Set `featured: true` (public projects only) and choose its position with `order` (lower comes
-first). Optional: `sceneProp: billboard` puts it on a 3D billboard. **Check:** `npm run verify`,
-then look at the "Featured projects" strip in `npm run dev`.
-*Tested: the trial project showed in the landing strip.*
+## Choose how a project appears in the city
+Every public project is on the orbiting cards and the Projects page, sorted by `order`. Its card is
+the `card:` block in its front matter (fields in `src/content/README.md`). **Check:** `npm run verify`
+(it fails if a public project has no card).
 
 ## Add a job
 Copy `src/content/experience/lead.json` to `<anchor>.json`. Every name in its `skills` must exist
@@ -108,22 +107,13 @@ on that button only.*
 *Tested: a trial behavior attached from `data-behavior` in a jsdom test, and the registry test
 flagged the new name until it was listed.*
 
-## Add a 3D prop
-Follow **"How to add an interactive prop (5 steps)"** in [`docs/SCENE.md`](SCENE.md#how-to-add-an-interactive-prop-5-steps):
-register it, build it, make it interactive, animate and theme it, then wire it in and test.
-Link a project to it with `sceneProp: <id>`.
-*Tested: not re-run in T5. Every existing prop (`orion-ev`, `lidar-scanner`, `pcb-tower`,
-`can-stream`, `battery-tower`, `billboard`, `workstation`, `trophy`, `singularity`) was built by
-these steps in phase 06, and `tests/unit/core/scene/props.test.ts` covers each one.*
+## Change the 3D city
+See "Changing things" in [`docs/SCENE.md`](SCENE.md#changing-things). If the first view changes, run
+`npm run dev` and, in another terminal, `npm run capture:stills`.
 
-## Switch the scene theme
-- **For everyone:** in `src/core/scene/themes/index.ts`, set
-  `export const DEFAULT_THEME = desertDune;` (or another theme).
-- **To let visitors switch:** set `"sceneThemeSwitcher": true` in `flags.json`. In dev, try any
-  theme from the browser console: `__hvsScene.setTheme('desertDune')`.
-- **A new theme:** "How to add a theme" in `docs/SCENE.md`.
-**Check:** `npm run verify`, then look at it in `npm run dev`.
-*Tested: switching `DEFAULT_THEME` to `desertDune` type-checked and built.*
+## Change the city's words
+Headings, button-side copy, the three headline numbers and the tool belt are in
+`src/content/site/city.json`. **Check:** `npm run verify`.
 
 ## Add a lab project and send a reviewer an invite
 1. Add a project as above with `visibility: lab` (and a unique `order`). It renders only at

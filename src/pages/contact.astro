@@ -1,51 +1,10 @@
 ---
-// /contact (phase 08 T6): the form, and every other way to reach me beside it.
-import BaseLayout from '@ui/layout/BaseLayout.astro';
-import PageIntro from '@ui/layout/PageIntro.astro';
-import Section from '@ui/components/Section.astro';
-import ContactForm from '@ui/sections/ContactForm.astro';
-import ContactChannels from '@ui/sections/ContactChannels.astro';
-import { loadContent } from '@ui/lib/content';
+// The contact form, over the city.
 import { staticSeoPages } from '@core/seo/pages';
-import { resolveSocials } from '@core/content/selectors';
+import CityLayout from '@ui/layout/CityLayout.astro';
+import { loadContent } from '@ui/lib/content';
 
-const content = await loadContent();
-const { profile } = content;
-const seo = staticSeoPages(content).contact;
-const socials = resolveSocials(content.socials, profile).filter((s) => s.id !== 'email');
+const seo = staticSeoPages(await loadContent()).contact;
 ---
 
-<BaseLayout title={seo.title} description={seo.description} image={seo.image}>
-  <!-- Over the contact waypoint: one scrim band for the whole page (contrast measured). -->
-  <Section scrim={90} behaviors={['-reveal']} style="--section-pad: var(--space-6)">
-    <PageIntro
-      title="Contact"
-      eyebrow="// open channel"
-      lede="Jobs, collaborations, Formula Student, or a question about a project: write and I will reply by email."
-    />
-    <div class="contact">
-      <ContactForm email={profile.email} />
-      <ContactChannels
-        email={profile.email}
-        socials={socials}
-        resume={profile.resume}
-        location={profile.location}
-        phone={profile.showPhone ? profile.phone : undefined}
-      />
-    </div>
-  </Section>
-</BaseLayout>
-
-<style>
-  .contact {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-12);
-    align-items: start;
-  }
-  @media (min-width: 64rem) {
-    .contact {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    }
-  }
-</style>
+<CityLayout route={{ page: 'contact' }} {...seo} />

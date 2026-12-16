@@ -1,13 +1,10 @@
 /**
  * /contact (phase 08 T6), against the real `/api/contact` (served from the Vercel build by
  * `npm run preview`, console provider via CONTACT_PROVIDER): inline errors, a sent message,
- * the honeypot's quiet "success", the fallback mailto, the API's typed errors, the no-JS
- * mailto, and AA contrast over the scene. Each test claims its own client address, so the
+ * the honeypot's quiet "success", the fallback mailto and the API's typed errors. Each test claims its own client address, so the
  * per-client rate limit (5 per 10 minutes) never couples tests.
  */
-import { test as plain } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { measureContrast } from './helpers/contrast';
 import type { Page } from '@playwright/test';
 
 const EMAIL = 'code.hvs@gmail.com';
@@ -17,11 +14,15 @@ const randomClient = () =>
 const asNewClient = (page: Page) => page.setExtraHTTPHeaders({ 'x-forwarded-for': randomClient() });
 
 async function fill(page: Page, overrides: Partial<Record<string, string>> = {}) {
-  await page.getByLabel('Name').fill(overrides.name ?? 'Ada Lovelace');
-  await page.locator('#contact-email-field').fill(overrides.email ?? 'ada@example.test');
-  await page.getByLabel('What is it about?').selectOption(overrides.subject ?? 'collaboration');
-  await page.getByLabel('Message').fill(overrides.message ?? 'Hello! Long enough message text.');
+  const f = form(page);
+  await f.getByLabel('Name').fill(overrides.name ?? 'Ada Lovelace');
+  await f.getByLabel('Email').fill(overrides.email ?? 'ada@example.test');
+  await f.getByLabel('About').selectOption(overrides.subject ?? 'collaboration');
+  await f.getByLabel('Message').fill(overrides.message ?? 'Hello! Long enough message text.');
 }
+
+/** The form on /contact: the city's own, behind it, is inert but still there. */
+const form = (page: Page) => page.locator('.about form');
 
 /** The API treats a form sent faster than a person types as a bot; wait past that. */
 const pastBotWindow = (page: Page) => page.waitForTimeout(3200);
@@ -32,32 +33,37 @@ test.beforeEach(async ({ page }) => {
 
 test('an invalid submit shows inline errors and focuses the first one', async ({ page }) => {
   await page.goto('/contact');
-  const status = page.getByRole('status').filter({ hasText: /./ });
-  await page.getByRole('button', { name: 'Send message' }).click();
-  for (const label of ['Name', 'What is it about?', 'Message']) {
-    await expect(page.getByLabel(label)).toHaveAttribute('aria-invalid', 'true');
+  const status = form(page).getByRole('status').filter({ hasText: /./ });
+  await form(page)
+    .getByRole('button', { name: /transmit/i })
+    .click();
+  for (const label of ['Name', 'About', 'Message']) {
+    await expect(form(page).getByLabel(label, { exact: true })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
   }
-  await expect(page.locator('#contact-email-field')).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByLabel('Name')).toBeFocused();
-  await expect(page.locator('#contact-name-error')).toHaveText(/at least 2 characters/);
+  await expect(form(page).getByLabel('Email')).toHaveAttribute('aria-invalid', 'true');
+  await expect(form(page).getByLabel('Name')).toBeFocused();
+  await expect(form(page).locator('.field__error').first()).toHaveText(/at least 2 characters/);
   await expect(status).toHaveText('Please fix the highlighted fields.');
 
   // Fixing a field clears its error as you type (it has been checked once).
-  await page.getByLabel('Name').fill('Ada');
-  await expect(page.getByLabel('Name')).not.toHaveAttribute('aria-invalid');
-  await expect(page.locator('#contact-name-error')).toBeHidden();
+  await form(page).getByLabel('Name').fill('Ada');
+  await expect(form(page).getByLabel('Name')).not.toHaveAttribute('aria-invalid');
+  await expect(form(page).getByText(/at least 2 characters/)).toHaveCount(0);
 });
 
 test('a field is checked when it loses focus, not while typing the first time', async ({
   page,
 }) => {
   await page.goto('/contact');
-  const email = page.locator('#contact-email-field');
+  const email = form(page).getByLabel('Email');
   await email.fill('not-an-email');
   await expect(email).not.toHaveAttribute('aria-invalid');
   await email.blur();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
-  await expect(email).toHaveAttribute('aria-describedby', /contact-email-field-error/);
+  await expect(email).toHaveAttribute('aria-describedby', /-email-error$/);
   await email.fill('ada@example.test');
   await expect(email).not.toHaveAttribute('aria-invalid');
 });
@@ -68,32 +74,33 @@ test('a valid message is sent (console provider) and the form resets', async ({ 
   await page.goto('/contact');
   await fill(page);
   await pastBotWindow(page);
-  const button = page.getByRole('button', { name: 'Send message' });
-  await button.click();
+  await form(page)
+    .getByRole('button', { name: /transmit/i })
+    .click();
   const res = await sent;
   expect(res.status()).toBe(200);
   expect(await res.json()).toEqual({ ok: true });
-  await expect(page.getByRole('status').filter({ hasText: /./ })).toHaveText(/Message sent/);
-  await expect(button).toHaveAttribute('data-state', 'success');
-  await expect(button).not.toHaveAttribute('aria-busy');
-  await expect(page.getByLabel('Name')).toHaveValue('');
-  await expect(page.locator('[data-contact-fallback-wrap]')).toBeHidden();
+  await expect(form(page).getByRole('status').filter({ hasText: /./ })).toHaveText(/Message sent/);
+  await expect(form(page).getByLabel('Name')).toHaveValue('');
+  await expect(form(page).getByRole('link', { name: 'Email it instead' })).toHaveCount(0);
 });
 
 test('a filled honeypot is answered with a quiet success', async ({ page }) => {
   test.slow();
   await page.goto('/contact');
   // People never see this field; a bot fills it.
-  await expect(page.locator('#contact-website')).toHaveAttribute('tabindex', '-1');
-  await page.locator('#contact-website').fill('http://spam.example');
+  await expect(form(page).locator('input[name="website"]')).toHaveAttribute('tabindex', '-1');
+  await form(page).locator('input[name="website"]').fill('http://spam.example');
   await fill(page);
   await pastBotWindow(page);
   const sent = page.waitForResponse('**/api/contact');
-  await page.getByRole('button', { name: 'Send message' }).click();
+  await form(page)
+    .getByRole('button', { name: /transmit/i })
+    .click();
   const res = await sent;
   expect(res.status()).toBe(200);
   expect(await res.json()).toEqual({ ok: true });
-  await expect(page.getByRole('status').filter({ hasText: /./ })).toHaveText(/Message sent/);
+  await expect(form(page).getByRole('status').filter({ hasText: /./ })).toHaveText(/Message sent/);
 });
 
 test('a failure shows the error and a mailto carrying the message', async ({ page }) => {
@@ -106,18 +113,19 @@ test('a failure shows the error and a mailto carrying the message', async ({ pag
   );
   await page.goto('/contact');
   await fill(page, { subject: 'job', message: 'Would you like to talk about a role?' });
-  await page.getByRole('button', { name: 'Send message' }).click();
-  await expect(page.getByRole('status').filter({ hasText: /./ })).toHaveText(/offline/);
-  await expect(page.getByRole('button', { name: 'Send message' })).toHaveAttribute(
-    'data-state',
-    'error',
-  );
-  const link = page.getByRole('link', { name: `Email ${EMAIL} instead` });
+  await form(page)
+    .getByRole('button', { name: /transmit/i })
+    .click();
+  await expect(form(page).getByRole('status').filter({ hasText: /./ })).toHaveText(/offline/);
+  await expect(form(page).getByRole('button', { name: /try again/i })).toBeEnabled();
+  const link = form(page).getByRole('link', { name: 'Email it instead' });
   await expect(link).toBeVisible();
   const href = (await link.getAttribute('href'))!;
   expect(href).toMatch(new RegExp(`^mailto:${EMAIL}\\?subject=Job%20opportunity`));
   expect(decodeURIComponent(href)).toContain('Would you like to talk about a role?');
-  await expect(page.getByLabel('Message')).toHaveValue('Would you like to talk about a role?');
+  await expect(form(page).getByLabel('Message')).toHaveValue(
+    'Would you like to talk about a role?',
+  );
 });
 
 test('the API answers typed JSON errors and leaks nothing', async ({ request }) => {
@@ -145,60 +153,21 @@ test('the API answers typed JSON errors and leaks nothing', async ({ request }) 
   expect(JSON.stringify(body)).not.toMatch(/resend|api[_-]?key|re_/i);
 });
 
-test('the side panel: email with copy, socials, resume; no phone unless opted in', async ({
-  page,
-}) => {
+test('the form in the city works too', async ({ page }) => {
+  await page.goto('/#contact');
+  await page
+    .locator('#contact')
+    .getByRole('button', { name: /transmit/i })
+    .click();
+  await expect(page.locator('#contact').getByLabel('Name')).toBeFocused();
+  await expect(page.locator('#contact').getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('email, socials and the resume; no phone number', async ({ page }) => {
   await page.goto('/contact');
-  const panel = page.getByRole('complementary', { name: 'Direct lines' });
-  await expect(panel.getByRole('link', { name: EMAIL })).toHaveAttribute('href', `mailto:${EMAIL}`);
-  await expect(panel.getByRole('button', { name: 'Copy email' })).toBeVisible();
-  await expect(panel.getByRole('link', { name: /GitHub/ })).toBeVisible();
-  await expect(panel.getByRole('link', { name: /LinkedIn/ })).toBeVisible();
-  await expect(panel.getByRole('link', { name: /Resume/ })).toHaveAttribute('download', '');
-  await expect(panel.locator('a[href^="tel:"]')).toHaveCount(0); // showPhone is false
-});
-
-plain.describe('without JavaScript', () => {
-  plain.use({ javaScriptEnabled: false });
-  plain('the form is replaced by a mailto; copy is not offered', async ({ page }) => {
-    await page.goto('/contact');
-    await expect(page.getByRole('form', { name: 'Contact form' })).toBeHidden();
-    await expect(page.getByText('The form needs JavaScript.')).toBeVisible();
-    await expect(page.locator('.contact-form__nojs a')).toHaveAttribute('href', `mailto:${EMAIL}`);
-    await expect(page.getByRole('button', { name: 'Copy email' })).toBeHidden();
-  });
-});
-
-test.describe('contrast over the scene', () => {
-  test.use({ sceneQuality: 'auto' });
-
-  for (const viewport of [
-    { width: 1440, height: 900 },
-    { width: 390, height: 844 },
-  ]) {
-    test(`every text run meets AA at ${viewport.width}px, errors showing`, async ({ page }) => {
-      test.slow();
-      await page.setViewportSize(viewport);
-      await page.goto('/contact');
-      // Submit from the keyboard: a mouse parked over the scene would raise a billboard's hover
-      // label over the text as the page scrolls under it (pointer UI, not a contrast defect).
-      const send = page.getByRole('button', { name: 'Send message' });
-      await send.focus();
-      await send.press('Enter'); // errors + status
-      const height = await page.evaluate(() => document.documentElement.scrollHeight);
-      const failures: string[] = [];
-      let measured = 0;
-      for (let y = 0; y < height; y += viewport.height * 0.8) {
-        await page.evaluate((to) => window.scrollTo({ top: to, behavior: 'instant' }), y);
-        await page.waitForTimeout(1200);
-        const runs = await measureContrast(page, '#main');
-        measured += runs.length;
-        for (const r of runs) {
-          if (r.ratio < r.required) failures.push(`${y | 0}: ${r.text} ${r.ratio.toFixed(2)}`);
-        }
-      }
-      expect(measured).toBeGreaterThan(15);
-      expect(failures).toEqual([]);
-    });
-  }
+  const main = page.locator('.about');
+  await expect(main.getByRole('link', { name: EMAIL })).toHaveAttribute('href', `mailto:${EMAIL}`);
+  for (const name of [/GitHub/, /LinkedIn/, /Résumé/])
+    await expect(main.getByRole('link', { name })).toBeVisible();
+  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
 });

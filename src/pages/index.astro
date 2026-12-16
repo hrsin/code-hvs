@@ -1,93 +1,14 @@
 ---
-// Landing page (Brief §9): composes the sections; content comes from the content layer.
-// Each section carries `data-scene-section` = its waypoint, which drives the scroll camera.
+// The city itself, at its first section.
 import { personJsonLd } from '@core/seo/jsonLd';
 import { staticSeoPages } from '@core/seo/pages';
-import BaseLayout from '@ui/layout/BaseLayout.astro';
-import Hero from '@ui/sections/Hero.astro';
-import FeaturedProjects from '@ui/sections/FeaturedProjects.astro';
-import ExperienceTimeline from '@ui/sections/ExperienceTimeline.astro';
-import SkillsClusters from '@ui/sections/SkillsClusters.astro';
-import ContactCta from '@ui/sections/ContactCta.astro';
+import CityLayout from '@ui/layout/CityLayout.astro';
 import { loadContent } from '@ui/lib/content';
-import {
-  formatPeriod,
-  getFeaturedProjects,
-  getHeadlineStats,
-  getProjectsForSkill,
-  getTimeline,
-  resolveSocials,
-} from '@core/content/selectors';
-import { sceneObjectId } from '@core/scene/props/registry';
 
 const content = await loadContent();
-const { profile } = content;
+const { profile, socials } = content;
 const seo = staticSeoPages(content).home;
-const person = personJsonLd(profile, content.socials, Astro.site ?? `https://${profile.domain}`);
-const stats = getHeadlineStats(content);
-const socials = resolveSocials(content.socials, profile);
-const featured = getFeaturedProjects(content.projects, 5).map((p) => ({
-  ...p,
-  sceneId: sceneObjectId(p.sceneProp, p.slug),
-}));
-// Oldest first: the line reads as a progression toward the current role.
-const roles = getTimeline(content.experience, 'asc').map((r) => ({
-  anchor: r.anchor,
-  role: r.role,
-  org: r.org,
-  period: formatPeriod(r.period),
-  highlight: r.highlights[0] ?? '',
-}));
-
-// Four clusters here; Web/Design (shown by the site itself) and the rest are on /skills.
-const SKILL_GROUPS = ['software', 'embedded', 'data-networking', 'ai-ml'];
-const skillGroups = content.skills.groups
-  .filter((g) => SKILL_GROUPS.includes(g.id))
-  .map((g) => ({
-    id: g.id,
-    label: g.label,
-    items: g.items.map((item) => {
-      const projects = getProjectsForSkill(content.projects, content.skills, item.name);
-      return {
-        name: item.name,
-        sceneIds: projects
-          .map((p) => sceneObjectId(p.sceneProp, p.slug))
-          .filter((id): id is string => Boolean(id)),
-        projects: projects.map((p) => ({ slug: p.slug, title: p.title })),
-      };
-    }),
-  }));
+const person = personJsonLd(profile, socials, Astro.site ?? `https://${profile.domain}`);
 ---
 
-<BaseLayout description={seo.description} image={seo.image} jsonLd={[person]}>
-  <Hero
-    name={profile.name}
-    title={profile.title}
-    valueProp={profile.tagline}
-    stats={stats}
-    socials={socials}
-    projectsHref="/projects"
-    contactHref="/contact"
-    nextId="projects"
-  />
-  <FeaturedProjects
-    projects={featured}
-    allHref="/projects"
-    eyebrow="01 / Projects"
-    title="Featured projects"
-  />
-  <ExperienceTimeline
-    roles={roles}
-    allHref="/experience"
-    eyebrow="02 / Experience"
-    title="Experience"
-  />
-  <SkillsClusters groups={skillGroups} allHref="/skills" eyebrow="03 / Skills" title="Skills" />
-  <ContactCta
-    email={profile.email}
-    location={profile.location}
-    contactHref="/contact"
-    eyebrow="04 / Contact"
-    title="Contact"
-  />
-</BaseLayout>
+<CityLayout route={{ page: 'home' }} {...seo} jsonLd={[person]} />

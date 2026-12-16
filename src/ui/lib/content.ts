@@ -23,6 +23,8 @@ import type {
   Skills,
   Social,
 } from '@core/content/types';
+import { citySchema, type CityData } from '@core/content/cityTypes';
+import cityJson from '@content/site/city.json';
 import profileJson from '@content/site/profile.json';
 import socialsJson from '@content/site/socials.json';
 import achievementsJson from '@content/site/achievements.json';
@@ -37,10 +39,13 @@ export interface SiteData {
   education: Education[];
   nav: Nav;
   flags: Flags;
+  city: CityData;
 }
 
 export interface SiteContent extends SiteData {
   projects: Project[];
+  /** Markdown body by project slug. */
+  bodies: Record<string, string>;
   experience: Experience[];
   skills: Skills;
 }
@@ -53,6 +58,7 @@ export const site: SiteData = {
   education: educationSchema.parse(educationJson).items,
   nav: navSchema.parse(navJson),
   flags: flagsSchema.parse(flagsJson) as Flags,
+  city: citySchema.parse(cityJson),
 };
 
 let cache: Promise<SiteContent> | undefined;
@@ -70,6 +76,7 @@ export function loadContent(): Promise<SiteContent> {
     return {
       ...site,
       projects: projects.map((e) => e.data),
+      bodies: Object.fromEntries(projects.map((e) => [e.data.slug, e.body ?? ''])),
       experience: experience.map((e) => e.data),
       skills: skillsData,
     };

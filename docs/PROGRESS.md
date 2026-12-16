@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 11-deploy-and-porting-docs
-- **Current task:** none in progress. T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
+- **Current task:** neon-deck UI on branch `feat/neon-deck-ui` N1 done; squashed, pushed and opened as a PR with the owner's yes (2026-12-16). N2: owner reviews and merges. On main: T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
 - **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** (1) CI is green on all five projects (run 48022726554, a03bfa2); phase 10 is tagged. (2) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (3) T7 wrap-up.
-- **Last verify result:** PASS (2026-12-07, T2: 617 unit tests; e2e chromium/webkit/iphone-14/pixel-7 green under the CSP)
-- **Last commit:** 3629a63
+- **Last verify result:** PASS (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
+- **Last commit:** (squash commit)
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -27,6 +27,10 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
+- [x] N1 — Replace the public site's UI with neon-deck; keep addresses, content files, contact sender and lab — DONE (squash commit)
+- [ ] N2 — Owner reviews the branch, then merge, which deploys — IN REVIEW (PR open)
+
 <!-- Claude copies the current phase's task list here at phase start.
 Format: - [ ] T1 — title — STATUS (TODO | IN PROGRESS @ <time> | DONE <hash>) -->
 - [x] T1 — CI (GitHub Actions) `.github/workflows/ci.yml`: npm cache → `npm run verify` → Playwright (chromium on PRs, all projects on main; Firefox closes phase 10) → LHCI on the Vercel preview URL; Playwright report artifact on failure; validated by syntax check (`act` unavailable) — DONE 1bd0599
@@ -373,6 +377,10 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-08 | phase-11 | T1 | FOLLOW-UP | run 3 (9ec37f6): Firefox 28 → 1 failure after installing Mesa (probe: WebGL2 in every launch setup); webkit/iphone-14 contrast + Firefox AI-terminal crash left | 9ec37f6
 2026-12-08 | phase-11 | T1 | FOLLOW-UP | Firefox crash bisected locally to axe-then-type, test reloads between passes; contrast probe waits two frames, then for reveals to settle; CLS loader wait has CI headroom | bcba7b3, a03bfa2
 2026-12-08 | phase-10 | EXIT | PHASE 10 COMPLETE | CI run 48022726554 green on chromium, firefox, webkit, iphone-14, pixel-7; exit report closed; tagged phase-10-complete | a03bfa2
+2026-12-15 | neon-deck-ui | N1 | DONE | public site is the neon-deck city (ADR-056…060); not pushed; Lighthouse and a live contact send not checked | (squash commit)
+2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | PR #1: e2e (chromium) timed out on GitHub (city ready at 98 s, limit 90 s); limit raised to 180 s | (this commit)
+2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | no graphics card → still picture (owner's yes; ADR-060); CI green at 903a9fe before this | (this commit)
+2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | CI at 324fefd: the camera flight (36 frames, about 5 s each on the runner) outran its 90 s; the e2e test now uses reduced motion, the flight step is unit-tested (`flyStep`) | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -631,6 +639,7 @@ Notes:
 - **Project gallery** (Brief §3/§10): build when the owner supplies photos/plots/screenshots (owner OK 2026-12-05; AUDIT B3.3/B10.2).
 
 ## Questions for owner
+- Neon-deck: `public/resume.pdf` is now neon-deck's copy, without the phone number. Keep it?
 One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
 
 **Deploy (blocks T3)**
