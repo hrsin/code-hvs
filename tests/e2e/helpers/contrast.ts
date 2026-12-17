@@ -78,7 +78,7 @@ async function collectRuns(page: Page, root: string, skip: string): Promise<Run[
                 ),
               )
               .every((top) => {
-                const bar = top?.closest('button, a, header');
+                const bar = top?.closest('button, a, header, .tower'); // .tower: the roles pass under it on a phone
                 return !bar || bar.contains(el);
               }),
           )

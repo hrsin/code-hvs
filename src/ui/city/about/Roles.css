@@ -24,10 +24,10 @@
 }
 /* the ones not being read step back */
 .roles:has([data-active]) li:not([data-active]) {
-  opacity: 0.62;
+  opacity: 0.76; /* less, and it can't be read easily enough */
 }
 html[data-theme='day'] .roles:has([data-active]) li:not([data-active]) {
-  opacity: 0.8;
+  opacity: 0.82;
 }
 .roles li[data-active] h3 {
   color: var(--mark);
