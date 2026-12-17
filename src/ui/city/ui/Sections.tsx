@@ -128,36 +128,32 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** The roles as a short list: one is open at a time, by pointing at it, tapping it, or from the keyboard. */
+/** The roles by title alone. A click opens one, with its team, dates and what I did; a second click shuts it. */
 function Timeline() {
-  const [open, setOpen] = useState(0);
-  const wait = useRef(0);
+  const [open, setOpen] = useState<number | null>(null);
   return (
     <ol className="timeline">
       {experience.map((r, i) => (
-        <li
-          key={r.when}
-          className="timeline__item"
-          data-open={open === i}
-          onPointerEnter={(e) => {
-            if (e.pointerType !== 'mouse') return;
-            wait.current = window.setTimeout(() => setOpen(i), 140); // not while the pointer is only passing
-          }}
-          onPointerLeave={() => clearTimeout(wait.current)}
-        >
+        <li key={r.when} className="timeline__item" data-open={open === i}>
           <h3 className="timeline__title">
             <button
               type="button"
               aria-expanded={open === i}
               aria-controls={`role-${i}`}
-              onClick={() => setOpen(i)}
+              onClick={() => setOpen(open === i ? null : i)}
             >
-              <span className="timeline__when">{r.when}</span>
-              {r.title} <span className="timeline__org">· {r.org}</span>
+              {r.title}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
             </button>
           </h3>
           <div id={`role-${i}`} className="timeline__more" inert={open !== i}>
-            <p className="timeline__text">{r.text}</p>
+            <div className="timeline__text">
+              <p className="timeline__org">{r.org}</p>
+              <p className="timeline__when">{r.when}</p>
+              <p>{r.text}</p>
+            </div>
           </div>
         </li>
       ))}
