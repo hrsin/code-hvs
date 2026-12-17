@@ -12,7 +12,8 @@ import {
   type Block,
 } from '../layout';
 import { mulberry32, range, type Rng } from '../util';
-import { createBuildingMaterial } from './buildingShader';
+import { createBuildingMaterial, createModelMaterial } from './buildingShader';
+import { Placer, type Kit, type Placed } from './kit';
 import { NEON_LIST, GLSL_COMMON, GLSL_OUTPUT, shared, COLORS } from '../shared';
 import type { Facade, NorthFace, Part, RoofSign } from '../types';
 
@@ -32,6 +33,7 @@ interface Tower {
   crownP?: number;
   noCrown?: boolean;
   bridge?: boolean;
+  model?: Placed; // stands here as a model (kit.ts): this box is only its outline, and is not drawn
 }
 
 export interface CityResult extends Part {
@@ -42,15 +44,23 @@ export interface CityResult extends Part {
   blinkers: THREE.Vector3[];
   /** Axis-aligned boxes of every tower piece (for coarse line-of-sight tests). */
   boxes: THREE.Box3[];
+  /** Finds real walls and roofs on the models (null when the city is all generated boxes). */
+  placer: Placer | null;
 }
 
 const tmp = new THREE.Object3D();
+
+// The building models, when they are loaded (set per build).
+let PLACER: Placer | null = null;
 
 // Elevated roadways actually built (those the camera path leaves room for).
 let SKY: { z: number; y: number }[] = [];
 
 // Camera flight path (set per build): towers stay this far below and beside it.
 let CORRIDOR: THREE.Vector3[] = [];
+
+// Share of the towers' spires, needles and roof masts that are built (1 = all of them).
+const SPIRES = 0.5;
 const CLEAR_SIDE = 12;
 const CLEAR_BELOW = 14;
 
@@ -154,6 +164,8 @@ function stackTiers(out: Tower[], rng: Rng, b: Omit<Tower, 'y0'>): void {
   }
 }
 
+let MODEL_RNG: Rng = Math.random;
+
 function fillBlock(
   out: Tower[],
   facades: Facade[],
@@ -211,6 +223,24 @@ function fillBlock(
       };
       const before = out.length;
       stackTiers(out, rng, t);
+      if (PLACER) {
+        // A model fills the lot instead of the stacked boxes (which still draw their random numbers, so every lot
+        // keeps its place and height).
+        const roofSign = front && h < 95;
+        const n = out.length - before;
+        out.length = before;
+        // the stacks had neon on their upper tiers too: models get it more often instead
+        if (!t.edge && MODEL_RNG() < (front ? 0.42 : 0.3)) t.edge = 1 + Math.floor(MODEL_RNG() * 4);
+        const aInfo = new THREE.Vector4(t.seed, t.lit, t.style + 4 * t.edge, 0);
+        const model = PLACER.add(
+          MODEL_RNG,
+          t,
+          lim,
+          { near: blk.col < 2 && cz > -1150, flat: roofSign, side: dir },
+          aInfo,
+        );
+        for (let k = 0; k < n; k++) out.push({ ...t, h: model.body, y0: 0, model }); // trimmed to one below
+      }
       if (front) {
         const base = out[before];
         northFaces.push({ x: base.x, z: base.z + base.d / 2, w: base.w, h: base.h });
@@ -241,6 +271,7 @@ function fillBlock(
           });
         }
       }
+      if (PLACER) out.length = before + 1;
       if (front && Math.abs(near) <= FRONT + 0.01) {
         facades.push({
           x: near + dir * 0.4,
@@ -256,6 +287,35 @@ function fillBlock(
 
 function landmarks(out: Tower[]): void {
   const m = SITES.monolith;
+  const tm = m.model;
+  const design = PLACER?.kit.designs.find((d) => d.name === tm.design);
+  if (PLACER && design) {
+    // The experience tower: a stepped, faceted design in black mirror glass, its edges drawn in light (shader mode 2).
+    const k = tm.w / design.w;
+    const d = design.d * k;
+    const model = PLACER.put(
+      design,
+      { x: tm.x, z: tm.z, w: tm.w, d },
+      tm.h,
+      0,
+      new THREE.Vector4(2.913, 0.16, 2, 0),
+    );
+    out.push({
+      x: tm.x,
+      z: tm.z,
+      w: tm.w,
+      d,
+      h: model.body,
+      y0: 0,
+      seed: 2.913,
+      lit: 0.16,
+      style: 2,
+      edge: 0,
+      noCrown: true,
+      model,
+    });
+    return; // the studio tower is a model too (added in createBuildings)
+  }
   // The monolith: a dark curtain-glass slab with a stepped crown.
   out.push({
     x: m.x,
@@ -296,6 +356,7 @@ function landmarks(out: Tower[]): void {
     edge: 1,
     noCrown: true,
   });
+  if (PLACER) return; // the studio tower is a model too (added in createBuildings)
   // The deck tower is built around the studio room: below it, above it, and three pieces of the
   // room's own floor (east, north, west sliver) so the room is a real hole in the building.
   const d = SITES.deck;
@@ -355,8 +416,11 @@ export function createBuildings(
   seed: number,
   density = 0.98,
   corridor: THREE.Vector3[] = [],
+  kit: Kit | null = null,
 ): CityResult {
   CORRIDOR = corridor;
+  PLACER = kit && new Placer(kit);
+  MODEL_RNG = mulberry32(seed + 31);
   const rng = mulberry32(seed);
   const towers: Tower[] = [];
   const facades: Facade[] = [];
@@ -364,6 +428,7 @@ export function createBuildings(
   const northFaces: NorthFace[] = [];
   for (const b of blocks()) fillBlock(towers, facades, northFaces, roofSigns, rng, b, density);
   landmarks(towers);
+  PLACER?.thinSpires(mulberry32(seed + 43), SPIRES);
   farRing(towers, rng);
 
   SKY = SKYWAYS.map((s) => ({ z: crossStreetZ(s.k), y: s.y })).filter(
@@ -388,8 +453,9 @@ export function createBuildings(
       tops.add(t);
   }
   const crng = mulberry32(seed + 7);
+  const hrng = mulberry32(seed + 47);
   for (const t of tops) {
-    if (t.noCrown || t.bridge || t.h < 30) continue;
+    if (t.noCrown || t.bridge || t.model || t.h < 30) continue;
     const r = crng();
     if (r < 0.36) continue;
     if (r < 0.68) {
@@ -401,6 +467,7 @@ export function createBuildings(
     } else {
       t.crown = 2;
       t.crownP = crng() < 0.55 ? 0.02 : range(crng, 0.18, 0.4);
+      if (t.crownP < 0.1 && hrng() > SPIRES) t.crownP = range(hrng, 0.3, 0.5); // blunt instead of a needle
       t.crownH = Math.min(range(crng, 0.7, 1.9) * Math.min(t.w, t.d), t.h * 0.5);
     }
   }
@@ -410,10 +477,11 @@ export function createBuildings(
   const box = new THREE.BoxGeometry(1, 1, 1, 1, 2, 1);
   box.translate(0, 0.5, 0);
   const mat = createBuildingMaterial();
-  const mesh = new THREE.InstancedMesh(box, mat, towers.length);
-  const info = new Float32Array(towers.length * 4);
-  const crown = new Float32Array(towers.length * 4);
-  towers.forEach((t, i) => {
+  const drawn = towers.filter((t) => !t.model);
+  const mesh = new THREE.InstancedMesh(box, mat, drawn.length);
+  const info = new Float32Array(drawn.length * 4);
+  const crown = new Float32Array(drawn.length * 4);
+  drawn.forEach((t, i) => {
     crown.set([t.crown ?? 0, t.crownH ?? 0, t.crownP ?? 0, 0], i * 4);
     tmp.position.set(t.x, t.y0, t.z);
     tmp.scale.set(t.w, t.h, t.d);
@@ -426,6 +494,7 @@ export function createBuildings(
   mesh.computeBoundingSphere();
   mesh.frustumCulled = false;
   group.add(mesh);
+  if (kit && PLACER) group.add(modelBatch(PLACER, mat), studioTower(kit, mat));
 
   // Rooftop clutter + neon tier trims + aircraft warning lights.
   const decorate = towers.filter((t) => t.h > 6 && Math.abs(t.z) < 2000 && !inDeckBelowTop(t));
@@ -452,6 +521,13 @@ export function createBuildings(
   };
   for (const t of decorate) {
     if (t.bridge) continue;
+    if (t.model) {
+      // models bring their own roofs and spires: only the aircraft light goes on top
+      const tip = PLACER!.tip(t.model);
+      if (tip.y > 70 && Math.abs(t.x) < 700) blinkers.push(tip.setY(tip.y + 0.5));
+      if (t.model.body > 150) roofs.push(new THREE.Vector3(t.x, t.model.body, t.z));
+      continue;
+    }
     const crowned = (t.crown ?? 0) > 0;
     // trims wrap the shoulder of a crowned top
     const top = t.y0 + t.h - (crowned ? Math.min(t.crownH ?? 0, t.h * 0.6) : 0);
@@ -497,8 +573,9 @@ export function createBuildings(
       const mh = Math.min(range(rng, 8, 34), room);
       const px = t.x + (rng() - 0.5) * t.w * 0.4;
       const pz = t.z + (rng() - 0.5) * t.d * 0.4;
-      put(masts, px, top, pz, 0.35, mh, 0.35);
-      blinkers.push(new THREE.Vector3(px, top + mh + 0.4, pz));
+      const stands = hrng() < SPIRES;
+      if (stands) put(masts, px, top, pz, 0.35, mh, 0.35);
+      blinkers.push(new THREE.Vector3(px, top + (stands ? mh : 0) + 0.4, pz));
     }
     if (top > 150) roofs.push(new THREE.Vector3(t.x, top, t.z));
   }
@@ -536,23 +613,43 @@ export function createBuildings(
     const n = 1 + Math.floor(rng() * 3);
     for (let i = 0; i < n; i++) {
       const r = range(rng, 0.25, 0.6);
-      put(
-        pipes,
-        t.x + range(rng, -0.42, 0.42) * t.w,
-        0,
-        faceZ + sgn * (r + 0.3),
-        r,
-        t.h * range(rng, 0.45, 0.98),
-        r,
-      );
+      const px = t.x + range(rng, -0.42, 0.42) * t.w;
+      const ph = t.h * range(rng, 0.45, 0.98);
+      let pz = faceZ;
+      if (t.model) {
+        const at = PLACER!.mount(
+          new THREE.Vector3(px, ph / 2, faceZ),
+          new THREE.Vector3(0, 0, sgn),
+          2,
+          ph,
+          0.8,
+          8,
+        );
+        if (!at) continue;
+        pz = at.z;
+      }
+      put(pipes, px, 0, pz + sgn * (r + 0.3), r, ph, r);
     }
     const step = range(rng, 16, 30);
     const gw = range(rng, 0.3, 0.6) * t.w;
     const gx = t.x + range(rng, -0.25, 0.25) * (t.w - gw);
     for (let y = range(rng, 10, 20); y < t.h - 6; y += step) {
       if (rng() < 0.3) continue;
-      put(gantries, gx, y, faceZ + sgn * 0.9, gw, 0.3, 1.6);
-      put(gantries, gx, y + 1.05, faceZ + sgn * 1.65, gw, 0.08, 0.08);
+      let gz = faceZ;
+      if (t.model) {
+        const at = PLACER!.mount(
+          new THREE.Vector3(gx, y, faceZ),
+          new THREE.Vector3(0, 0, sgn),
+          gw,
+          1,
+          0.8,
+          8,
+        );
+        if (!at) continue;
+        gz = at.z;
+      }
+      put(gantries, gx, y, gz + sgn * 0.9, gw, 0.3, 1.6);
+      put(gantries, gx, y + 1.05, gz + sgn * 1.65, gw, 0.08, 0.08);
     }
   }
   const metal = new THREE.MeshStandardMaterial({
@@ -599,16 +696,64 @@ export function createBuildings(
         new THREE.Vector3(t.x + t.w / 2, t.y0 + t.h, t.z + t.d / 2),
       ),
   );
+  // Billboards stand on the real roof; where it is too broken up for one, there is none.
+  const standing = roofSigns.filter((r) => {
+    if (!PLACER) return true;
+    const dx = Math.cos(r.rotY) * r.w * 0.42;
+    const dz = -Math.sin(r.rotY) * r.w * 0.42;
+    const ys = [-1, 0, 1].map((k) => PLACER!.roofAt(r.x + dx * k, r.z + dz * k));
+    if (ys.some((y) => y === null)) return false;
+    const top = Math.max(...(ys as number[]));
+    if (top - Math.min(...(ys as number[])) > 6) return false;
+    r.y = top + r.w / 4 + 1.2;
+    return true;
+  });
   return {
     object: group,
     day: (d: number) => void trimMat.color.setScalar(1 - 0.45 * d),
     facades,
     northFaces,
-    roofSigns,
+    roofSigns: standing,
     roofs: roofs.slice(0, 14),
     blinkers,
     boxes,
+    placer: PLACER,
   };
+}
+
+/** Every model in the city in one draw call; whatever is out of view is skipped, building by building. */
+function modelBatch(placer: Placer, city: THREE.ShaderMaterial): THREE.BatchedMesh {
+  const designs = [...new Set(placer.placed.map((p) => p.design))];
+  let v = 0;
+  let n = 0;
+  for (const d of designs) {
+    v += d.geo.getAttribute('position').count;
+    n += d.geo.index!.count;
+  }
+  const batch = new THREE.BatchedMesh(placer.placed.length, v, n, createModelMaterial(city));
+  batch.name = 'models';
+  batch.sortObjects = false;
+  const ids = new Map(designs.map((d) => [d, batch.addGeometry(d.geo)]));
+  for (const p of placer.placed) {
+    const id = batch.addInstance(ids.get(p.design)!);
+    batch.setMatrixAt(id, p.mesh.matrixWorld);
+    batch.setColorAt(id, p.aInfo);
+  }
+  batch.computeBoundingSphere();
+  return batch;
+}
+
+/** The tower the studio is in: modelled in place, with the studio's floor cut out of it. */
+function studioTower(kit: Kit, city: THREE.ShaderMaterial): THREE.Mesh {
+  const m = new THREE.Mesh(
+    kit.studioTower,
+    createModelMaterial(city, {
+      uInfo: { value: new THREE.Vector4(0.377, 0.35, 1 + 4 * 4, 0) }, // amber strips, as before
+      uFloor: { value: new THREE.Vector2(5.4, 77.3) },
+    }),
+  );
+  m.name = 'studio-tower';
+  return m;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -664,11 +809,36 @@ function skyBridges(towers: Tower[], rng: Rng): void {
       const zS = tb.z + tb.d / 2;
       if (SKY.some((k) => k.z > zS && k.z < zN)) continue;
       if (corridorLimit(cx - bw / 2, cx + bw / 2, zS, zN) < y + bh + 4) continue;
+      let z0 = zS;
+      let z1 = zN;
+      if (PLACER) {
+        // reach in to the models' real walls at both ends
+        const mid = new THREE.Vector3(cx, y + bh / 2, (zN + zS) / 2);
+        const toN = PLACER.mount(
+          new THREE.Vector3(cx, mid.y, zN),
+          new THREE.Vector3(0, 0, -1),
+          bw,
+          bh,
+          3,
+          7,
+        );
+        const toS = PLACER.mount(
+          new THREE.Vector3(cx, mid.y, zS),
+          new THREE.Vector3(0, 0, 1),
+          bw,
+          bh,
+          3,
+          7,
+        );
+        if (!toN || !toS) continue;
+        z1 = toN.z + 2;
+        z0 = toS.z - 2;
+      }
       const br: Tower = {
         x: cx,
-        z: (zN + zS) / 2,
+        z: (z1 + z0) / 2,
         w: bw,
-        d: zN - zS + 0.4,
+        d: z1 - z0 + 0.4,
         h: bh,
         y0: y,
         seed: rng(),
@@ -693,6 +863,17 @@ function cables(towers: Tower[], rng: Rng): THREE.LineSegments {
     (t) => t.y0 === 0 && !t.bridge && Math.abs(t.z) < 1500 && Math.abs(t.x) < 300 && t.h > 30,
   );
   const tryCable = (a: THREE.Vector3, b: THREE.Vector3, sag: number) => {
+    if (PLACER) {
+      // both ends on a real wall
+      const dir = b.clone().sub(a).normalize();
+      const mid = a.clone().add(b).multiplyScalar(0.5);
+      const half = a.distanceTo(b) / 2;
+      const da = PLACER.cast(mid, dir.clone().negate(), half + 16);
+      const db = PLACER.cast(mid, dir, half + 16);
+      if (da === null || db === null) return false;
+      a = mid.clone().addScaledVector(dir, -da);
+      b = mid.clone().addScaledVector(dir, db);
+    }
     const seg = 14;
     const line: THREE.Vector3[] = [];
     for (let i = 0; i <= seg; i++) {
@@ -780,12 +961,15 @@ function gasFlares(towers: Tower[], tops: Set<Tower>, rng: Rng): THREE.Vector3[]
   const out: THREE.Vector3[] = [];
   for (const t of cand) {
     if (out.length >= 6) break;
-    const top = t.y0 + t.h;
     const p = new THREE.Vector3(
       t.x + range(rng, -0.25, 0.25) * t.w,
-      top + 16,
+      0,
       t.z + range(rng, -0.25, 0.25) * t.d,
     );
+    const top = (t.model ? PLACER!.roofAt(p.x, p.z) : null) ?? t.y0 + t.h;
+    if (t.model && t.model.design.body < t.model.design.h * 0.85) continue; // not beside a spire
+    if (t.model?.design.name.endsWith('_bare') || top > 330) continue; // nor where one was taken off, nor up on the skyline: a flame there looks like one
+    p.y = top + 16;
     if (out.some((o) => o.distanceTo(p) < 180)) continue;
     if (corridorLimit(p.x - 20, p.x + 20, p.z - 20, p.z + 20) < top + 40) continue;
     out.push(p);

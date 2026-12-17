@@ -21,6 +21,7 @@ import type {
 } from '@core/city/engine/Engine';
 import type { HoverInfo } from '@core/city/engine/picker';
 import { SiteMenu } from './ui/SiteMenu';
+import { BrushCopy } from './ui/BrushCopy';
 import { DaySwitch } from './ui/DaySwitch';
 import { useDay } from './ui/theme';
 import { OrbitShowcase } from './showcase/components/OrbitShowcase';
@@ -176,6 +177,7 @@ export function App({ quality }: { quality: EngineOptions | null }) {
         )}
 
         <div className={`ui ${ready ? 'is-ready' : ''}`} inert={over}>
+          <div className="ui__scrim" />
           <header className="top" data-ui>
             <button
               className="brand"
@@ -254,6 +256,8 @@ export function App({ quality }: { quality: EngineOptions | null }) {
               <SiteMenu active={active} />
             </div>
           )}
+          {/* after them all: it copies what they show */}
+          {ready && !flat && <BrushCopy />}
         </div>
 
         {page && (

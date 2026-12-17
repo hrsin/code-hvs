@@ -103,3 +103,29 @@ export const hullMaterial = (): THREE.MeshStandardMaterial =>
     roughness: 0.32,
     envMapIntensity: 1,
   });
+
+/** The flying car's paint: white vertices take the instance's colour, the dark ones (glass, trim) stay dark. */
+export const flyerMaterial = (): THREE.MeshStandardMaterial =>
+  new THREE.MeshStandardMaterial({
+    color: '#ffffff',
+    vertexColors: true,
+    side: THREE.DoubleSide,
+    metalness: 0.6,
+    roughness: 0.28,
+    envMapIntensity: 1.2,
+  });
+
+/** Its lamps: two slim bars at the nose, one full-width bar at the back, and a glow under each pod. */
+export function flyerLights(): { head: THREE.BufferGeometry; tail: THREE.BufferGeometry } {
+  const bar = (x: number, y: number, z: number, w: number, h: number, d: number) =>
+    new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+  const join = (l: THREE.BufferGeometry[]) => {
+    const g = mergeGeometries(l)!;
+    l.forEach((p) => p.dispose());
+    return g;
+  };
+  return {
+    head: join([bar(-0.58, 0.05, 2.62, 0.42, 0.07, 0.08), bar(0.58, 0.05, 2.62, 0.42, 0.07, 0.08)]),
+    tail: join([bar(0, 0.12, -2.46, 1.35, 0.07, 0.08)]),
+  };
+}

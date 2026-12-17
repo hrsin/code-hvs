@@ -48,7 +48,7 @@ export function FlightLines() {
   });
 
   return (
-    <div aria-hidden="true">
+    <div className="flights" aria-hidden="true">
       {flightLines.map((text, i) => (
         <p
           key={text}

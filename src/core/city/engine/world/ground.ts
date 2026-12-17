@@ -147,6 +147,8 @@ void main(){
 
 export interface GroundPart extends Part {
   resize(w: number, h: number): void;
+  /** the next draws only show this part of the screen (px from the bottom left): reflect no more than that */
+  only(area: { x: number; y: number; w: number; h: number } | null): void;
 }
 
 export function createGround(tier: Tier): GroundPart {
@@ -222,6 +224,20 @@ export function createGround(tier: Tier): GroundPart {
   return {
     object: reflector,
     resize,
+    only(area) {
+      const rt = reflector.getRenderTarget();
+      rt.scissorTest = area !== null;
+      if (!area) return (rt.scissor.set(0, 0, rt.width, rt.height), undefined);
+      // the reflection is stored mirrored left to right; the ripples reach a little past the area
+      const pad = 0.06 * rt.height;
+      const x = rt.width - (area.x + area.w) * scale - pad;
+      rt.scissor.set(
+        Math.floor(x),
+        Math.floor(area.y * scale - pad),
+        Math.ceil(area.w * scale + pad * 2),
+        Math.ceil(area.h * scale + pad * 2),
+      );
+    },
     setTier: applyTier,
     dispose: () => reflector.dispose(),
   };

@@ -76,7 +76,16 @@ export interface Zone {
 
 // Landmark sites, in world metres. Kept here so camera stations and props agree.
 export const SITES = {
-  monolith: { x: 50, z: -255, w: 42, d: 52, h: 300 },
+  // x - w/2 is the wall the experience board hangs on (z is the board's centre). `model` is the tower that stands
+  // there: placed so the bow front of its middle tier (y 112-212) meets that wall, its wider foot reaching x 22.
+  monolith: {
+    x: 50,
+    z: -255,
+    w: 42,
+    d: 52,
+    h: 300,
+    model: { design: 'Corporate_6', x: 56.4, z: -258.5, w: 70, h: 330 },
+  },
   plaza: { x: 57, z: -435, car: { x: 32, z: -432 } },
   datatower: { x: -56, z: -615, w: 40, h: 230 },
   deck: { x: 52, z: -795, w: 46, h: 170 },
