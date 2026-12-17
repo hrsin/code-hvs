@@ -1,6 +1,6 @@
 # Fix list (owner, 2026-12-17)
 
-Status: **answered (2026-12-17).** Done: step 0 (neon-deck's newer work, ADR-061) and the quick fixes (ADR-062). Item numbers are the owner's.
+Status: **answered (2026-12-17).** Done: step 0 (neon-deck's newer work, ADR-061) the quick fixes (ADR-062) and the wording (ADR-063). Item numbers are the owner's.
 Tick an item only when it is verified in the running site and `npm run verify` passes.
 
 - **Effort:** S = one small change; M = one component or page; L = several parts or a new system.
@@ -73,7 +73,7 @@ Tick an item only when it is verified in the running site and `npm run verify` p
       cannot be published as the owner's (CLAUDE.md §2).
       **Owner:** hours are not recorded yet. The chart adapts to whatever data points exist (kinds, days, gaps), and the lab gets a
       form to enter them. Until then the page shows only GitHub's.
-- [ ] **15. Wording.** **Owner:** do not name sectors or say "open to any domain"; just stop narrowing the skills to one sector or
+- [x] **15. Wording.** **Owner:** do not name sectors or say "open to any domain"; just stop narrowing the skills to one sector or
       application. Edit `profile.json`, `city.json` and `seo/pages.ts`. Résumé facts stay; the race-car work is where they happened.
 
 ### Private side
@@ -98,7 +98,7 @@ Tick an item only when it is verified in the running site and `npm run verify` p
 
 0. **neon-deck's newer work:** done.
 1. **Quick fixes:** 4, 12, 14, 9, 7a: done.
-2. **Wording:** 15.
+2. **Wording:** 15: done.
 3. **Look and feel:** mockups of 1, 2, 3, 11 and 7b together, so they read as one family; then build 1 → 3 → 8 → 2 → 11 → 7b.
 4. **Content-led:** 10 and 13, when their material is in.
 5. **Private side:** 6 → 5a → 5b → 5c. Can run beside 3 and 4, since it shares almost no files with them.
