@@ -72,7 +72,7 @@ export function staticSeoPages(content: SeoContent): Record<StaticPageKey, SeoPa
       'projects',
       '/projects',
       'Projects',
-      'Embedded, data, web and AI projects: what was built, how, and what it achieved.',
+      'Software, data, AI, web and hardware projects: what was built, how, and what it achieved.',
       '// index',
     ),
     experience: page(
@@ -93,7 +93,7 @@ export function staticSeoPages(content: SeoContent): Record<StaticPageKey, SeoPa
       'contact',
       '/contact',
       'Contact',
-      `Get in touch with ${profile.name}: jobs, collaborations, Formula Student.`,
+      `Get in touch with ${profile.name}: jobs, collaborations and projects.`,
       '// open channel',
     ),
   };

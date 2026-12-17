@@ -52,7 +52,7 @@ describe('parseContact', () => {
     expect(parseContact({ ...valid, subject: 'spam' })).toMatchObject({
       errors: { subject: 'Please choose what this is about.' },
     });
-    for (const subject of ['collaboration', 'formula-student', 'other']) {
+    for (const subject of ['collaboration', 'other']) {
       expect(parseContact({ ...valid, subject }).ok).toBe(true);
     }
   });

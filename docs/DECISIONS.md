@@ -743,3 +743,8 @@ Values the brief does not pin, chosen here:
 - **Contact:** the menu and About's button open `/contact`. `/#contact` still opens the section in the city, which keeps its form.
 - **Schema change:** `copy.flightLines` left `city.json` with the text between sections (item 4).
 - **Not covered:** the lab and the 404 page keep the classic shell and its own menu (ADR-060).
+
+### ADR-063: Wording that does not narrow to one field (2026-12-17, fix list 15)
+- **Decision:** the tagline, the city's section lines, About, Projects and the search descriptions lead with abilities; the racing work is the evidence. They name no sector and do not say "open to any". The owner approved every line. Job titles, dates, awards, skills, project pages and the résumé keep their facts.
+- **Schema change:** the contact form's subjects lose `formula-student`. A request that still sends it (a page left open across the deploy) gets the "choose what this is about" error.
+- **Contrast:** the new line breaks moved the role line onto a bright part of the still night picture on phones (4.36:1), so the still's lower scrim went from 0.7 to 0.8. This shows only without 3D. The contrast test also counted text passing under a narrow fixed button; it now looks for one every 24 px along the line.

@@ -26,8 +26,8 @@
   },
   "copy": {
     "panels": {
-      "experience": "Embedded systems, data and firmware for Formula Student EVs.",
-      "projects": "Five projects across embedded, data and web.",
+      "experience": "Real-time systems, data tools and team leadership.",
+      "projects": "Five projects, from a circuit board to a desktop app.",
       "skills": "Skills and tools.",
       "contact": "Get in touch.",
       "contactLede": "Write to me about a role or a project. I reply by email."
@@ -35,25 +35,25 @@
     "selectedWork": "Selected work",
     "about": {
       "intro": {
-        "title": "I build the electronics in race cars, and the software around them.",
+        "title": "I make slow things fast and messy data useful.",
         "text": "I’m Harshvardhan Singh, a software engineer in Mumbai and a final-year B.Tech student in Electronics and Computer Programming.",
-        "story": "I spent three years on Formula Student electric cars at Orion Racing India. I started with battery firmware, moved on to the car’s data system, and ended up leading the embedded systems and driverless team."
+        "story": "I spent three years building systems with Orion Racing India, a student engineering team. I started with firmware, moved on to a live data system with 190+ channels, and ended up coordinating 5+ sub-teams. I’ve also built a desktop app that uses AI, and the team’s website."
       },
-      "experienceTitle": "Three years, three roles, one race team",
+      "experienceTitle": "Three years, three roles, one team",
       "strengths": {
         "title": "What I’m good at",
         "items": [
           {
-            "title": "Hardware and firmware that fit together",
-            "text": "I replaced 5+ separate circuit boards with a single 6-layer one. It processes 20x faster and moves data between nodes 8x faster."
+            "title": "Making things faster",
+            "text": "I replaced 5+ separate circuit boards with one. It processes 20x faster and moves data between nodes 8x faster."
           },
           {
             "title": "Data you can trust",
-            "text": "My data system recorded 190+ sensor channels with 100% uptime on every competition day at Formula Student Austria 2024."
+            "text": "My data system recorded 190+ channels with 100% uptime on every day of an international competition in 2024."
           },
           {
             "title": "Tools that save people time",
-            "text": "My Python pipelines filter, decode and evaluate lap data automatically. Lap analysis became 3x faster for the vehicle dynamics team."
+            "text": "My Python pipelines filter, decode and evaluate data automatically, which made the team’s analysis 3x faster."
           }
         ],
         "hint": "Drag the helix to spin it, or pick a category on the bar below it."
@@ -74,7 +74,7 @@
         "readers": [
           {
             "who": "If you’re hiring",
-            "text": "I graduate in August 2027. My CGPA is 8.98 out of 10 through semester 6, with honors in Data Science and Machine Learning. I work across embedded systems, data and web.",
+            "text": "I graduate in August 2027. My CGPA is 8.98 out of 10 through semester 6, with honors in Data Science and Machine Learning. I work across systems, data, AI and web.",
             "link": {
               "label": "Read my résumé",
               "href": "/resume.pdf"
@@ -82,7 +82,7 @@
           },
           {
             "who": "If we’ll work together",
-            "text": "I’ve coordinated 5+ engineering sub-teams. On the race car, I standardized how hardware and firmware connect and ran integration reviews, which cut problems between teams.",
+            "text": "I’ve coordinated 5+ engineering sub-teams. I standardized how our hardware and software connect and ran integration reviews, which cut problems between teams.",
             "link": {
               "label": "See the ECU project",
               "href": "/projects/six-layer-ecu"
@@ -90,7 +90,7 @@
           },
           {
             "who": "If you use what I build",
-            "text": "I also make software for people outside the garage, like Verse, a desktop job tracker that reads postings and résumés for you, and the Orion Racing India website.",
+            "text": "I also build things people use directly, like Verse, a desktop job tracker that reads postings and résumés for you, and a team website.",
             "link": {
               "label": "See Verse",
               "href": "/projects/verse-job-tracker"
@@ -100,7 +100,7 @@
       },
       "contact": {
         "title": "Say hello",
-        "text": "Write to me about a role, a project or a race car. Use the form, or email me directly.",
+        "text": "Write to me about a role or a project. Use the form, or email me directly.",
         "button": "Send me a message",
         "done": "Let’s talk"
       },
@@ -134,8 +134,8 @@
       }
     },
     "projectsPage": {
-      "title": "Circuit boards, race data and the web",
-      "text": "Four of these are for Orion Racing India, my Formula Student team. The fifth is a desktop job tracker."
+      "title": "Things I’ve built",
+      "text": "Hardware, data, AI and web. Four were built with Orion Racing India, a student engineering team. The fifth is a desktop job tracker."
     },
     "contactPage": {
       "title": "Say hello",
