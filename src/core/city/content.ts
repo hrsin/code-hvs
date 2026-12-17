@@ -40,7 +40,6 @@ export const projects: Project[] = CONTENT.projects.map((p) => ({
 }));
 
 /** One large line for each flight between sections, in order (ui/city/type/FlightLines.tsx). */
-export const flightLines = copy.flightLines;
 
 export interface Section {
   id: 'hero' | 'about' | 'projects' | 'skills' | 'contact';

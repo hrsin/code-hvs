@@ -25,12 +25,6 @@
     "Data Analysis & Visualization": ["Data analysis"]
   },
   "copy": {
-    "flightLines": [
-      "I build the electronics in race cars",
-      "Three years, three roles, one race team",
-      "Data you can trust",
-      "Say hello"
-    ],
     "panels": {
       "experience": "Embedded systems, data and firmware for Formula Student EVs.",
       "projects": "Five projects across embedded, data and web.",
