@@ -764,3 +764,8 @@ Values the brief does not pin, chosen here:
 - **Drawn with SVG and CSS, not a canvas:** the day/night brush copies a canvas as it is, so a figure drawn by night would stay night-coloured in the day stroke.
 - **Schema change:** each figure in `city.json` gains `short`, its name on the switch. `overlayTwin.ts` can cut round corners as well as cut ones.
 - **Accents:** Projects is amber and Contact magenta, as in the menu.
+
+### ADR-067: Section cards can be dragged aside (2026-12-17, fix list 8)
+- **Decision:** `core/city/card/drag.ts` moves a card up to 160px sideways and 90px up or down, less where the window ends; past that it stretches a little and springs back. It stays where it is left until its section goes.
+- **What takes hold of it:** for a mouse, any empty part of the card; for a finger, only the grip in its corner, so the card still scrolls. Links, fields and text keep their own behaviour.
+- **Off** with reduced motion and in the flat view. It is an extra for looking at the city, not needed for anything, so it has no keyboard equivalent.

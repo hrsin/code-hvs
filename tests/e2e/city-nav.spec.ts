@@ -168,3 +168,11 @@ test.describe('without JavaScript', () => {
     await context.close();
   });
 });
+
+test('the key figures change with the capsule', async ({ page }) => {
+  await page.goto('/');
+  const figures = page.locator('#about .figures');
+  await expect(figures.locator('.figures__label')).toHaveText('faster ECU processing');
+  await figures.getByRole('radio', { name: /^190\+/ }).check({ force: true });
+  await expect(figures.locator('.figures__label')).toHaveText('sensor channels at 100% uptime');
+});
