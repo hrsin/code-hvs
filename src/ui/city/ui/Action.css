@@ -28,6 +28,13 @@
     margin-top: 20px;
   }
 }
+/* only the button takes the pointer: the words under the fade round it can still be selected */
+.ui .panel .panel__action {
+  pointer-events: none;
+}
+.ui .panel:is([data-on='true'], [data-city='flat'] *) .panel__action a {
+  pointer-events: auto;
+}
 /* without 3D a card shows all it has: nothing scrolls under the button */
 html[data-city='flat'] .panel__action {
   position: static;

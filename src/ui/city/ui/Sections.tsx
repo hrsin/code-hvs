@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   awards,
   copy,
@@ -13,7 +13,8 @@ import {
 } from '@core/city/content';
 import { HeroName } from '../type/HeroName';
 import { Print, Roll, Scramble, Typed, type PrintHandle } from '../type/Words';
-import { Arrived, useArrived } from '../type/effects';
+import { draggable } from '@core/city/card/drag';
+import { Arrived, still, useArrived } from '../type/effects';
 import { Action } from './Action';
 import { ContactForm } from './ContactForm';
 import { Beam, Figures } from './Figures';
@@ -70,12 +71,29 @@ function Head({ index, label, title }: { index: string; label: string; title: st
   );
 }
 
-const Glass = ({ children }: { children: ReactNode }) => (
-  <div className="panel__glass" data-ui>
-    <Beam />
-    {children}
-  </div>
-);
+/** The section's card. It can be dragged aside, and is back in its place the next time the section arrives. */
+function Glass({ children }: { children: ReactNode }) {
+  const flat = useFlat();
+  const on = useArrived();
+  const card = useRef<HTMLDivElement>(null);
+  const grip = useRef<HTMLSpanElement>(null);
+  const drag = useRef<ReturnType<typeof draggable> | null>(null);
+  useEffect(() => {
+    if (flat || still.matches) return;
+    drag.current = draggable(card.current!, grip.current!);
+    return () => drag.current?.stop();
+  }, [flat]);
+  useEffect(() => {
+    if (!on) drag.current?.home();
+  }, [on]);
+  return (
+    <div ref={card} className="panel__glass" data-ui>
+      <Beam />
+      <span ref={grip} className="grip" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}
 
 function HeroWords() {
   const flat = useFlat();
