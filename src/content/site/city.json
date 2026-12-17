@@ -105,7 +105,7 @@
         "done": "Let’s talk"
       },
       "map": {
-        "label": "Mumbai",
+        "label": "Mumbai and Navi Mumbai",
         "steps": [
           {
             "place": "India",
@@ -114,12 +114,12 @@
           {
             "place": "Maharashtra",
             "title": "On the west coast, in Maharashtra",
-            "text": "The raised block on the coast is Mumbai."
+            "text": "The raised blocks on the coast are my two cities, Mumbai and Navi Mumbai."
           },
           {
             "place": "Mumbai",
-            "title": "I study in Mumbai",
-            "text": "I’m a student at K J Somaiya College of Engineering in Mumbai."
+            "title": "I study in Mumbai and live in Navi Mumbai",
+            "text": "I’m a student at K J Somaiya College of Engineering in Mumbai, and I live across the creek in Navi Mumbai."
           }
         ],
         "pins": [
@@ -129,6 +129,13 @@
             "lon": 72.8998,
             "lat": 19.0728,
             "side": "left"
+          },
+          {
+            "place": "Navi Mumbai",
+            "note": "where I live",
+            "lon": 73.02,
+            "lat": 19.04,
+            "side": "right"
           }
         ]
       }

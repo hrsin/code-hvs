@@ -714,7 +714,7 @@ Values the brief does not pin, chosen here:
 
 ### ADR-058: Content feeds the city through one adapter (2026-12-15, neon-deck-ui)
 - **Decision:** `core/content/cityContent.ts` maps the content collections to the city's shapes and the build fails if a public project has no card. Schema changes: project `sceneProp` is replaced by `card` (name, kind, tagline, tags, visual, accent); roles gain `summary`; achievements gain `short`; new `site/city.json` (headings and copy) and `site/activity.json` (the activity grid, refreshed with `npm run github`). All call sites were updated in the same change.
-- **Location:** only "Mumbai, India" is public. neon-deck's map also marked the owner's neighbourhood; that layer and its data were left out.
+- **Location:** only "Mumbai, India" is public. neon-deck's map also marked the owner's neighbourhood; that layer and its data were left out. (Navi Mumbai came back, as a city: ADR-064.)
 
 ### ADR-059: Quality tiers, stills and the contact form carry over (2026-12-15, neon-deck-ui)
 - **Decision:** neon-deck drew one quality level. The old scene's tier detection, `?quality=` override and FPS step-down (`quality.ts`, `deviceSignals.ts`) now drive it; `off`, missing WebGL2 and a lost context show the same sections over a still. Both contact forms use the site's `/api/contact` (validation, honeypot, rate limit, mailto fallback) in place of neon-deck's mailto form.
@@ -748,3 +748,8 @@ Values the brief does not pin, chosen here:
 - **Decision:** the tagline, the city's section lines, About, Projects and the search descriptions lead with abilities; the racing work is the evidence. They name no sector and do not say "open to any". The owner approved every line. Job titles, dates, awards, skills, project pages and the résumé keep their facts.
 - **Schema change:** the contact form's subjects lose `formula-student`. A request that still sends it (a page left open across the deploy) gets the "choose what this is about" error.
 - **Contrast:** the new line breaks moved the role line onto a bright part of the still night picture on phones (4.36:1), so the still's lower scrim went from 0.7 to 0.8. This shows only without 3D. The contrast test also counted text passing under a narrow fixed button; it now looks for one every 24 px along the line.
+
+### ADR-064: Navi Mumbai is back on About's map (2026-12-17, owner's request)
+- **Decision:** the map shows Mumbai and Navi Mumbai again, as neon-deck drew them: the second city's block, its borders and its place in the flight. This replaces the **Location** line of ADR-058 for the map only.
+- **How precise:** the pins name the two cities, not the neighbourhoods neon-deck named, and Navi Mumbai's stands at the city's centre. `profile.json` still says "Mumbai, India".
+- **Checked at the same time:** every file of neon-deck and its four backups against this repo. Nothing else was missing: the menu is the newest version there is, and the other differences are the fix list's own (items 4, 14 and 15).
