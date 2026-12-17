@@ -7,4 +7,4 @@
 | `../stills/*.webp` | The city, rendered by `npm run capture:stills` | Owner's own work |
 | `src/core/city/about/map/data/map.json` | [DataMeet](https://github.com/datameet) boundaries, simplified | CC BY 4.0 / CC BY-SA 2.5 IN (credited on the About page) |
 
-There are no model files: everything else in the city is built in code. Add a row for any file you add; `npm run assets` checks budget, power-of-two sizes and glTF compression.
+The city can also load four models (`city`, `studio-tower`, `sofa`, `flyer`, all `.glb`). They derive from downloaded files and are not in this repository while their licences are being checked (ADR-061); without them the city builds its own shapes. Everything else is built in code. Add a row for any file you add; `npm run assets` checks budget, power-of-two sizes and glTF compression.

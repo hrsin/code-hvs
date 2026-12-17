@@ -124,7 +124,7 @@ function mergeStatic(root: THREE.Object3D): void {
   }
 }
 
-export function createDeck(): Part & {
+export function createDeck(sofa?: THREE.Group): Part & {
   anchor: THREE.Vector3;
   probe: THREE.Vector3;
   setEnvironment(tex: THREE.Texture): void;
@@ -282,6 +282,11 @@ export function createDeck(): Part & {
   add(box(W + 0.5, 0.25, 0.35), frame, cx, y - 0.05, z0 - 0.05);
   add(box(0.3, h, 0.35), frame, x0 - 0.05, y + h / 2, z0 - 0.05);
   add(box(0.3, h, 0.35), frame, x1 + 0.05, y + h / 2, z0 - 0.05);
+  // A lit line round the window, on the outside: the one the camera is coming for.
+  const line = emissive(0.5, 2.2, 2.6);
+  for (const yy of [y - 0.12, y + h + 0.14]) add(box(W + 0.5, 0.05, 0.03), line, cx, yy, z0 - 0.24);
+  for (const xx of [x0 - 0.14, x1 + 0.14])
+    add(box(0.05, h + 0.3, 0.03), line, xx, y + h / 2, z0 - 0.24);
   for (const mx of MULLIONS) add(box(0.07, h, 0.14), frame, mx, y + h / 2, z0);
   add(box(W, 0.05, 0.22), frame, cx, y + 0.42, z0 + 0.06);
   const glass = new THREE.MeshStandardMaterial({
@@ -415,6 +420,22 @@ export function createDeck(): Part & {
       l.scale.set(0.05, 0.32, 0.012);
       l.rotation.set(Math.sin(a) * 0.6, a, Math.cos(a) * 0.6);
     }
+  }
+
+  // The sofa along the back wall, under the sign, facing the desk and the view.
+  if (sofa) {
+    sofa.position.set(cx - 0.25, y + 0.02, z1 - T - 0.12);
+    sofa.traverse((c) => {
+      const m = (c as THREE.Mesh).material;
+      if (!(m instanceof THREE.MeshStandardMaterial)) return;
+      m.envMapIntensity = 0.5;
+      // the cove light over the back wall, which no lamp here stands in for
+      m.emissive.copy(m.color);
+      m.map?.repeat.setScalar(4); // a fine weave; the folds keep their own size
+      m.emissiveMap = m.map;
+      m.emissiveIntensity = 0.13;
+    });
+    root.add(sofa);
   }
 
   // ---------- Workstation (faces the glass, -Z) ----------

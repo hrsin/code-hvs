@@ -1,7 +1,7 @@
 /**
- * 3D asset gate (phase 06 T10, Brief §15, ADR-019). Every scene prop is procedural today, so
- * there is nothing to compress; this script keeps the rules enforced for the day an asset lands:
- * - total 3D assets under budget (high tier < 3 MB; the medium tier loads at most 1 MB of it);
+ * 3D asset gate (phase 06 T10, Brief §15, ADR-019). Most of the scene is procedural;
+ * this script checks the files that are not:
+ * - total 3D assets under budget (6 MB: 2.6 MB of photo textures and 2.7 MB of models, none of it on the low tier; ADR-061);
  * - textures (`.png`, `.jpg`, `.webp`) have power-of-two sizes (mipmaps, KTX2 transcoding);
  * - glTF files are meshopt- or Draco-compressed. Compress with the gltf-transform CLI, run on
  *   demand so it is not a project dependency:
@@ -12,7 +12,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const BUDGET_BYTES = { high: 3 * 1024 * 1024, medium: 1024 * 1024 } as const;
+export const BUDGET_BYTES = { high: 6 * 1024 * 1024 } as const;
 const ROOTS = ['public/models', 'public/textures'];
 const TEXTURE = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 const MODEL = new Set(['.glb', '.gltf']);
@@ -74,7 +74,7 @@ export function checkAssets(root = '.'): { lines: string[]; problems: string[]; 
       problems.push(`${name}: not meshopt/Draco compressed (see the command in this file)`);
   }
   if (total > BUDGET_BYTES.high)
-    problems.push(`total ${(total / 1048576).toFixed(2)} MB is over the 3 MB high-tier budget`);
+    problems.push(`total ${(total / 1048576).toFixed(2)} MB is over the 6 MB high-tier budget`);
   return { lines, problems, total };
 }
 

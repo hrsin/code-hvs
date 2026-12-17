@@ -250,6 +250,7 @@ export function createStreet(seed: number): Part {
 
   let people = N;
   let dayK = 0;
+  let near = false;
   return {
     object: group,
     day(d) {
@@ -257,6 +258,7 @@ export function createStreet(seed: number): Part {
       // the lamps go out halfway to day (with their light cones), and the umbrellas fold away with the rain
       headMat.color.lerpColors(lampOn, lampOff, Math.min(1, d * 2));
       cones.visible = d < 0.99;
+      umbrellas.visible = near && d < 0.97;
     },
     setTier(t) {
       people = t === 'high' ? N : t === 'medium' ? 100 : 40;
@@ -264,7 +266,7 @@ export function createStreet(seed: number): Part {
     update({ dt, t, street }) {
       paintSignals(t);
       // Pedestrians only matter near street level; skip the work from the sky.
-      const show = street > 0.05;
+      const show = (near = street > 0.05);
       bodies.visible = show;
       umbrellas.visible = show && dayK < 0.97;
       if (!show) return;
@@ -282,7 +284,8 @@ export function createStreet(seed: number): Part {
         o.scale.setScalar(1);
         o.updateMatrix();
         bodies.setMatrixAt(i, o.matrix);
-        if (dayK > 0) {
+        // folded away they are only hidden: the day/night brush may open them
+        if (dayK > 0 && dayK < 0.97) {
           o.scale.set(Math.max(0.001, 1 - dayK), 1, Math.max(0.001, 1 - dayK));
           o.updateMatrix();
         }

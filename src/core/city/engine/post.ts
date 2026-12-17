@@ -32,6 +32,7 @@ class SolidGTAOPass extends GTAOPass {
     this.hiddenExtra.length = 0;
   }
 }
+import { BrushPass } from './brushPass';
 import { TIERS, type Tier } from './quality';
 
 // Lens: HDR bloom on the neon (rendered half-res), ACES tone mapping, then a finishing pass in
@@ -50,18 +51,23 @@ const FinishShader = {
     uSun: { value: new THREE.Vector2(0.5, 0.7) },
     uRays: { value: 0 },
     uDay: { value: 0 },
+    tMask: { value: null as THREE.Texture | null },
+    uBrush: { value: 0 },
   },
   vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
-    uniform float uTime, uCA, uGrain, uRush, uAspect, uRays, uDay;
+    uniform float uTime, uCA, uGrain, uRush, uAspect, uRays, uDay, uBrush;
+    uniform sampler2D tMask;
     uniform vec2 uSun;
     varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
       vec2 c = vUv - 0.5;
+      // under the brush it is the other time of day
+      float day = uBrush > 0.5 ? mix(uDay, 1.0 - uDay, texture2D(tMask, vUv).r) : uDay;
       float r2 = dot(c * vec2(uAspect, 1.0), c * vec2(uAspect, 1.0));
-      vec2 off = c * r2 * 0.012 * uCA * (1.0 - 0.8 * uDay); // daylight edges fringe far more visibly than neon
+      vec2 off = c * r2 * 0.012 * uCA * (1.0 - 0.8 * day); // daylight edges fringe far more visibly than neon
       vec3 col;
       col.r = texture2D(tDiffuse, vUv + off).r;
       col.g = texture2D(tDiffuse, vUv).g;
@@ -77,7 +83,8 @@ const FinishShader = {
       }
       // Light shafts from the near moon: march toward it, gathering only bright warm light,
       // so its smog-warmed glow streams through the gaps between towers.
-      if (uRays > 0.01) {
+      float rays = uRays * (1.0 - day); // the moon's, gone by day
+      if (rays > 0.01) {
         vec2 stepv = (uSun - vUv) / 30.0;
         vec2 suv = vUv;
         float decay = 1.0;
@@ -86,20 +93,21 @@ const FinishShader = {
           suv += stepv;
           vec3 s = texture2D(tDiffuse, suv).rgb;
           float warm = max(s.r - s.b, 0.0);
+          if (uBrush > 0.5) warm *= 1.0 - mix(uDay, 1.0 - uDay, texture2D(tMask, suv).r);
           shafts += s * max(dot(s, vec3(0.4, 0.45, 0.15)) - 0.5, 0.0) * warm * decay;
           decay *= 0.95;
         }
         // no shafts on top of the moon's disc itself
         float clear = smoothstep(0.06, 0.22, length((vUv - uSun) * vec2(uAspect, 1.0)));
-        col += shafts * uRays * 0.16 * clear * vec3(1.0, 0.72, 0.45);
+        col += shafts * rays * 0.16 * clear * vec3(1.0, 0.72, 0.45);
       }
       // cool lift in the blacks, warm in the highlights
-      col = col + vec3(0.006, 0.004, 0.016) * (1.0 - col) * (1.0 - uDay);
+      col = col + vec3(0.006, 0.004, 0.016) * (1.0 - col) * (1.0 - day);
       // day: a touch more contrast and warmth, like the air has cleared
-      col = mix(col, clamp(mix(col, col * col * (3.0 - 2.0 * col), 0.22) * vec3(1.02, 1.0, 0.975), 0.0, 1.0), uDay);
+      col = mix(col, clamp(mix(col, col * col * (3.0 - 2.0 * col), 0.22) * vec3(1.02, 1.0, 0.975), 0.0, 1.0), day);
       float vig = smoothstep(1.05, 0.25, length(c * vec2(uAspect * 0.85, 1.0)));
-      col *= mix(mix(0.55, 0.86, uDay), 1.0, vig);
-      col += (h(vUv * 1000.0 + fract(uTime) * 61.0) - 0.5) * uGrain * (1.0 - 0.5 * uDay);
+      col *= mix(mix(0.55, 0.86, day), 1.0, vig);
+      col += (h(vUv * 1000.0 + fract(uTime) * 61.0) - 0.5) * uGrain * (1.0 - 0.5 * day);
       gl_FragColor = vec4(col, 1.0);
     }
   `,
@@ -107,6 +115,8 @@ const FinishShader = {
 
 export class Post {
   composer: EffectComposer;
+  readonly brush: BrushPass;
+  private glow: Record<string, THREE.IUniform>;
   private bloom: UnrealBloomPass;
   private finish: ShaderPass;
   private output: OutputPass;
@@ -145,10 +155,33 @@ export class Post {
     });
     this.ao.enabled = false;
     this.composer.addPass(this.renderPass);
+    this.brush = new BrushPass(scene, camera);
+    this.composer.addPass(this.brush);
     this.composer.addPass(this.ao);
     this.composer.addPass(this.bloom);
     this.composer.addPass(this.output);
     this.composer.addPass(this.finish);
+    this.finish.uniforms.tMask.value = this.brush.mask;
+    // by day only far brighter light glows, and less: under the brush the bloom takes the other side's measure
+    const high = this.bloom.materialHighPassFilter;
+    this.glow = Object.assign(high.uniforms, {
+      tMask: { value: this.brush.mask },
+      uBrush: { value: 0 },
+      uOther: { value: new THREE.Vector2(1, 1) },
+    });
+    high.fragmentShader = /* glsl */ `
+      uniform sampler2D tDiffuse, tMask;
+      uniform float luminosityThreshold, smoothWidth, uBrush;
+      uniform vec2 uOther; // threshold, and strength against this side's
+      varying vec2 vUv;
+      void main(){
+        vec4 texel = texture2D(tDiffuse, vUv);
+        float v = dot(texel.rgb, vec3(0.299, 0.587, 0.114));
+        float m = uBrush > 0.5 ? texture2D(tMask, vUv).r : 0.0;
+        float here = smoothstep(luminosityThreshold, luminosityThreshold + smoothWidth, v);
+        float there = m > 0.0 ? uOther.y * smoothstep(uOther.x, uOther.x + smoothWidth, v) : 0.0;
+        gl_FragColor = texel * mix(here, there, m);
+      }`;
   }
 
   setTier(t: Tier): void {
@@ -161,14 +194,22 @@ export class Post {
 
   /** Street level has many close, large emissives: less bloom there keeps the air clear. */
   setStreet(street: number): void {
-    this.bloom.strength = (0.85 - 0.4 * street) * (1 - 0.65 * this.day);
+    const strength = (d: number) => (0.85 - 0.4 * street) * (1 - 0.65 * d);
+    const threshold = (d: number) => 0.85 + 0.15 * street + 0.55 * d; // sunlit walls must not glow
+    this.bloom.strength = strength(this.day);
     this.bloom.radius = 0.55 - 0.2 * street;
-    this.bloom.threshold = 0.85 + 0.15 * street + 0.55 * this.day; // sunlit walls must not glow
+    this.bloom.threshold = threshold(this.day);
+    this.glow.uOther.value.set(
+      threshold(1 - this.day),
+      strength(1 - this.day) / strength(this.day),
+    );
   }
 
   setDay(d: number): void {
     this.day = d;
     this.finish.uniforms.uDay.value = d;
+    // the liquid's rim: plain white round a window of day, warm sun (and a film behind it) round a window of night
+    this.brush.light(0.9 + 0.65 * d, 0.9 + 0.2 * d, 0.9 - 0.05 * d, d);
   }
 
   /** Contact shadows: weight 0..1 (0 switches the pass off) and reach in metres. */
@@ -194,6 +235,7 @@ export class Post {
     }
     this.finish.uniforms.uTime.value = time;
     this.finish.uniforms.uRush.value = rush;
+    this.finish.uniforms.uBrush.value = this.glow.uBrush.value = this.brush.enabled ? 1 : 0;
     this.composer.render();
   }
 
@@ -205,6 +247,7 @@ export class Post {
 
   dispose(): void {
     this.bloom.dispose();
+    this.brush.dispose();
     this.ao.dispose();
     this.finish.dispose();
     this.output.dispose();

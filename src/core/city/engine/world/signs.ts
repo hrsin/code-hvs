@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLSL_COMMON, GLSL_OUTPUT, shared, NEON_LIST } from '../shared';
 import { mulberry32, pick, range } from '../util';
+import type { Placer } from './kit';
 import type { Facade, Part, RoofSign } from '../types';
 
 // Every street sign in the city comes from one canvas atlas and one instanced draw call.
@@ -151,8 +152,30 @@ export interface SignsPart extends Part {
   texture: THREE.CanvasTexture;
 }
 
-export function createSigns(facades: Facade[], roofSigns: RoofSign[], seed: number): SignsPart {
+export function createSigns(
+  facades: Facade[],
+  roofSigns: RoofSign[],
+  seed: number,
+  placer: Placer | null = null,
+): SignsPart {
   const rng = mulberry32(seed ^ 0x5e1);
+  const rng2 = mulberry32(seed ^ 0x77b);
+  /** On the models, finds the wall behind a sign; nudges it up and along until it lies flat, or gives up. */
+  const onWall = (f: Facade, y: number, z: number, w: number, h: number): THREE.Vector3 | null => {
+    if (!placer) return new THREE.Vector3(f.x, y, z);
+    const n = new THREE.Vector3(f.nx, 0, 0);
+    for (let k = 0; k < 14; k++) {
+      const at = new THREE.Vector3(
+        f.x,
+        y + (k ? (rng2() - 0.3) * 8 : 0),
+        k ? Math.min(f.z1 - w / 2, Math.max(f.z0 + w / 2, z + (rng2() - 0.5) * 8)) : z,
+      );
+      if (at.y - h / 2 < 3) continue;
+      const p = placer.mount(at, n, w, h, 1, 7);
+      if (p) return p;
+    }
+    return null;
+  };
   const tex = new THREE.CanvasTexture(drawAtlas());
   tex.colorSpace = THREE.NoColorSpace;
   tex.anisotropy = 4;
@@ -200,7 +223,8 @@ export function createSigns(facades: Facade[], roofSigns: RoofSign[], seed: numb
       const y = range(rng, 7, Math.max(8, Math.min(f.h - h - 2, 34))) + h / 2;
       if (y + h / 2 > f.h) continue;
       // rotation 0: the plane's normal is ±Z, so it faces up and down the avenue
-      add(new THREE.Vector3(f.x + f.nx * 1.4, y, z), 0, 1.8, h, true);
+      const p = onWall(f, y, z, 0.4, h);
+      if (p) add(p.setX(p.x + f.nx * (placer ? 1.05 : 1.4)), 0, 1.8, h, true);
     }
     // Flat signs above the shop fronts, facing the avenue.
     const flats = Math.floor(len / 12);
@@ -210,13 +234,8 @@ export function createSigns(facades: Facade[], roofSigns: RoofSign[], seed: numb
       const w = range(rng, 5, 9);
       const y = rng() < 0.6 ? 6.2 : range(rng, 10, Math.max(11, f.h - 4));
       if (y + 1.5 > f.h) continue;
-      add(
-        new THREE.Vector3(f.x + f.nx * 0.25, y, z),
-        f.nx > 0 ? Math.PI / 2 : -Math.PI / 2,
-        w,
-        w / 2,
-        false,
-      );
+      const p = onWall(f, y, z, w, w / 2);
+      if (p) add(p.setX(p.x + f.nx * 0.25), f.nx > 0 ? Math.PI / 2 : -Math.PI / 2, w, w / 2, false);
     }
   }
 

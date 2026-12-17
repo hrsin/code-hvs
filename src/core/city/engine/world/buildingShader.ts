@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLSL_COMMON, GLSL_OUTPUT, shared, COLORS } from '../shared';
+import { SITES } from '../layout';
 
 // One material draws every tower in the city (a single instanced draw call). Windows, floor
 // slabs, storefronts and neon edge trims are all computed from the fragment's position on the
@@ -8,6 +9,48 @@ import { GLSL_COMMON, GLSL_OUTPUT, shared, COLORS } from '../shared';
 // aInfo: x = seed, y = lit ratio, z = style + 4 * edgeColour, w = tier base height.
 // aCrown: x = top shape (0 flat, 1 slanted, 2 pointed), y = crown height in metres,
 //         z = slant direction (0..3) or the pointed top's taper (0 = needle point).
+
+// The models (kit.ts) use the same fragment shader with MODEL defined. They carry no textures: each triangle knows
+// the wall it belongs to, so windows still land in whole bays and stop short of every corner, on any shape.
+// aFace = metres along the wall, its width, its bottom, its top; aKind = what the surface is (KIND, build-models.mjs).
+// Buildings are drawn in one batch, their aInfo in the batch's colour; the studio tower is a mesh of its own.
+const modelVertex = /* glsl */ `
+#include <batching_pars_vertex>
+attribute vec4 aFace;
+attribute float aKind;
+uniform vec4 uInfo;
+varying vec3 vL;
+varying vec3 vN;
+varying vec3 vW;
+varying vec4 vInfo;
+varying vec3 vSize;
+varying vec4 vFace;
+varying float vKind;
+void main(){
+  mat4 M = modelMatrix;
+  vInfo = uInfo;
+  #ifdef USE_BATCHING
+    float id = getIndirectIndex(gl_DrawID);
+    M = modelMatrix * getBatchingMatrix(id);
+    #ifdef USE_BATCHING_COLOR
+      vInfo = getBatchingColor(id);
+    #endif
+  #endif
+  vec3 s = vec3(length(M[0].xyz), length(M[1].xyz), length(M[2].xyz));
+  vN = normalize(mat3(M) * (normal / (s * s)));
+  vec4 w = M * vec4(position, 1.);
+  vW = w.xyz;
+  vL = vW;
+  vSize = s;
+  // stretch along the wall: flat walls know their direction, curved ones take the average
+  vec2 t = vec2(-normal.z, normal.x);
+  float tl = length(t);
+  float us = aKind > 1.5 && aKind < 2.5 || tl < 1e-3 ? (s.x + s.z) * .5 : length(t / tl * s.xz);
+  vFace = vec4(aFace.xy * us, aFace.zw * s.y);
+  vKind = aKind;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}
+`;
 
 const vertex = /* glsl */ `
 attribute vec4 aInfo;
@@ -61,6 +104,13 @@ void main(){
 
 const fragment = /* glsl */ `
 ${GLSL_COMMON}
+#ifdef MODEL
+#define NEON_MIN_HALF 6.5
+#define NEON_MIN_HEIGHT 14.
+#else
+#define NEON_MIN_HALF 0.
+#define NEON_MIN_HEIGHT 0.
+#endif
 uniform vec3 uMoonDir;
 uniform vec3 uWin0; uniform vec3 uWin1; uniform vec3 uWin2;
 uniform vec3 uGlowA; uniform vec3 uGlowB;
@@ -75,7 +125,12 @@ uniform float uGlassRefl;
 // Rooftop gas flares: xyz position, w strength. They light the walls around them, flickering.
 uniform vec4 uFlare[6];
 varying vec3 vL; varying vec3 vN; varying vec3 vW; varying vec4 vInfo; varying vec3 vSize;
+#ifdef MODEL
+varying vec4 vFace; varying float vKind;
+#else
 varying float vCrown; varying float vSlant;
+#endif
+uniform vec2 uFloor; // glass floors: storey height, and where the first one starts
 
 vec3 edgeColor(float e){ return e < 1.5 ? uEdge1 : e < 2.5 ? uEdge2 : e < 3.5 ? uEdge3 : uEdge4; }
 
@@ -85,6 +140,13 @@ vec3 envAt(vec3 r){
   vec3 dayC = textureCube(uEnvDay, r).rgb;
   return uDay > .999 ? dayC : mix(textureCube(uEnvCube, r).rgb, dayC, uDay);
 }
+
+#ifdef MODEL
+// The wall behind the experience board (landmarks.ts): kept plain, so nothing shines through the text.
+float behindBoard(vec3 p, vec3 n){
+  return n.x < -.2 && p.x < 46. && abs(p.y - 150.) < 31. && abs(p.z - (${SITES.monolith.z.toFixed(1)})) < 27. ? 1. : 0.;
+}
+#endif
 
 vec3 flareLight(vec3 p, vec3 n){
   vec3 acc = vec3(0.);
@@ -116,6 +178,7 @@ void main(){
   float palD = hash11(seed * 23.9);
   vec3 skin = palD < 0.2 ? vec3(0.31, 0.30, 0.29) : palD < 0.44 ? vec3(0.13, 0.17, 0.205) : palD < 0.66 ? vec3(0.062, 0.072, 0.088) : palD < 0.8 ? vec3(0.21, 0.165, 0.125) : palD < 0.9 ? vec3(0.19, 0.085, 0.055) : vec3(0.07, 0.15, 0.155);
   skin *= 0.85 + 0.3 * hash11(seed * 91.);
+  if (mode > 1.5) { concrete = vec3(.006, .0065, .008); skin = vec3(.008, .009, .012); } // black all over
   // lamps that were on at night are mostly lost in daylight
   float winGain = uWindowGain * (1. - 0.72 * uDay);
   vec3 L = daylight(vW, n);
@@ -128,8 +191,24 @@ void main(){
   float gsel = smoothstep(0.42, 0.58, noise2(vW.xz * 0.02 + seed * 10.));
   vec3 streetGlow = mix(uGlowA, uGlowB, gsel) * up * up * 0.09 * uNeon * (1. - uDay);
   vec3 col;
+  #ifdef MODEL
+    float mk = floor(vKind + .5);
+    const float vCrown = 0.;
+    bool isCrown = mk < .5;
+    bool isRoof = mk > 2.5 && mk < 3.5 && n.y > 0.;
+    bool isUnder = mk > 2.5 && mk < 3.5 && n.y <= 0.;
+    if (mk > 3.5 && mk < 4.5) mode = 1.;
+  #else
+    const float mk = 1.;
+    bool isCrown = vCrown > 0.0005 || (vSlant > 0.5 && n.y > 0.5);
+    bool isRoof = n.y > 0.5;
+    bool isUnder = n.y < -0.5;
+  #endif
 
-  if (vCrown > 0.0005 || (vSlant > 0.5 && n.y > 0.5)) {
+  if (mk > 4.5 && mk < 5.5) {
+    // a light strip: the tower's own neon
+    col = edgeColor(max(edge, 1.)) * 2.6 * uNeon;
+  } else if (isCrown) {
     // Crown: dark glass and metal panels (facet normal from screen derivatives), reflecting the
     // city, ribbed every floor, with a faint glow at a pointed top's tip.
     vec3 cr = cross(dFdx(vW), dFdy(vW));
@@ -139,18 +218,28 @@ void main(){
     float F = 0.04 + 0.96 * pow(1. - max(dot(fn, V), 0.), 5.);
     vec3 env = envAt(reflect(-V, fn));
     float rib = smoothstep(0.9, 0.96, fract(vW.y / 3.6));
+    #ifdef MODEL
+      rib = 0.; // pipes, ledges and plant: bare metal, rounded where the model is
+      fn = dot(n, V) < 0. ? -n : n;
+      F = 0.04 + 0.96 * pow(1. - max(dot(fn, V), 0.), 5.);
+      env = envAt(reflect(-V, fn));
+    #endif
     col = concrete * 0.7 + env * F * uGlassRefl * 0.85 + uWin1 * rib * 0.035 * winGain;
     if (uDay > .001) col += (skin * .55 * daylight(vW, fn) * (1. - .35 * rib) + env * .12) * uDay;
-    col *= 0.85 + 0.3 * hash11(floor(vW.y / 3.6) + seed * 13.);
+    #ifndef MODEL
+      col *= 0.85 + 0.3 * hash11(floor(vW.y / 3.6) + seed * 13.);
+    #endif
     col += (edge > 0.5 ? edgeColor(edge) : uWin0) * pow(vCrown, 8.) * 0.5 * uNeon;
-  } else if (n.y > 0.5) {
+  } else if (isRoof) {
     float g = noise2(vW.xz * 0.35);
     col = concrete * (0.5 + 0.5 * g) + vec3(0.004, 0.005, 0.010);
-    vec2 e2 = vSize.xz * 0.5 - abs(vL.xz);
-    col += (1. - smoothstep(0.35, 0.6, min(e2.x, e2.y))) * 0.012;
+    #ifndef MODEL
+      vec2 e2 = vSize.xz * 0.5 - abs(vL.xz);
+      col += (1. - smoothstep(0.35, 0.6, min(e2.x, e2.y))) * 0.012;
+    #endif
     col += flareLight(vW, n) * 0.08 * (1. - uDay);
     col += skin * (.55 + .35 * g) * L;
-  } else if (n.y < -0.5) {
+  } else if (isUnder) {
     col = concrete * 0.4 + skin * .6 * L;
   } else {
     bool sideX = abs(n.x) > 0.5;
@@ -158,6 +247,15 @@ void main(){
     float halfW = (sideX ? vSize.z : vSize.x) * 0.5;
     float u = uc * (sideX ? sign(n.x) : -sign(n.z)) + halfW;
     float y = vL.y + vInfo.w;
+    float yTop = vSize.y + vInfo.w;
+    float yBase = vInfo.w;
+    #ifdef MODEL
+      u = vFace.x;
+      halfW = vFace.y * .5;
+      y = vW.y;
+      yBase = vFace.z;
+      yTop = vFace.w;
+    #endif
     float face = sideX ? (n.x > 0. ? 1. : 2.) : (n.z > 0. ? 3. : 4.);
     float shopBand = 0.;
     if (mode > 0.5) {
@@ -165,8 +263,9 @@ void main(){
       vec3 Vg = normalize(cameraPosition - vW);
       float Fg = 0.04 + 0.96 * pow(1. - max(dot(Vg, n), 0.), 5.);
       vec3 envG = envAt(reflect(-Vg, n));
-      float fy = fract(y / 3.6);
-      float fl = floor(y / 3.6);
+      float FH = uFloor.x;
+      float fy = fract((y - uFloor.y) / FH);
+      float fl = floor((y - uFloor.y) / FH);
       if (mode < 1.5) {
         // Studio tower: every floor is floor-to-ceiling glass between slim mullions, onto open,
         // empty rooms (like the studio itself): a lit ceiling, a pale floor, a far wall.
@@ -180,9 +279,9 @@ void main(){
         vec3 tu = abs(n.x) > 0.5 ? vec3(0., 0., sign(n.x)) : vec3(-sign(n.z), 0., 0.);
         vec3 rd = -Vg;
         vec3 d = vec3(dot(rd, tu), rd.y, max(dot(rd, -n), 0.05));
-        vec3 p0 = vec3(bu * bayW, fy * 3.6, 0.);
+        vec3 p0 = vec3(bu * bayW, fy * FH, 0.);
         float depth = 9.;
-        float ty = d.y > 0. ? (3.6 - p0.y) / d.y : -p0.y / min(d.y, -1e-4);
+        float ty = d.y > 0. ? (FH - p0.y) / d.y : -p0.y / min(d.y, -1e-4);
         float tz = depth / d.z;
         float t = min(ty, tz);
         vec3 hp = p0 + d * t;
@@ -192,16 +291,24 @@ void main(){
         else shade = 0.16;
         shade *= 1. - 0.4 * hp.z / depth;
         vec3 room = vec3(0.92, 0.9, 0.86) * shade * 0.2 * on * winGain + vec3(0.006, 0.007, 0.01);
+        #ifdef MODEL
+          room *= 1.9; // the studio tower is the one the story ends in: its floors burn brighter
+        #endif
         vec3 glassC = room * (1. - Fg) + envG * min(Fg, 0.3) * 0.22;
         vec3 frame = vec3(0.012, 0.012, 0.014) + envG * 0.04 + vec3(.30, .31, .33) * L;
         glassC += envG * mix(.18, .6, Fg) * vec3(.8, .92, 1.) * uDay;
         col = mix(glassC, frame, max(mull, slab));
       } else {
         // Experience tower: black mirror glass in big panels, a faint seam grid, very few lit rooms.
+        envG = min(envG, vec3(.7)); // a neighbour's neon in the glass must not run through the billboard
         vec2 pq = vec2(u / 1.8, y / 3.6);
         vec2 pf = fract(pq);
         float seam = 1. - smoothstep(0.015, 0.035, min(min(pf.x, 1. - pf.x) * 1.8, min(pf.y, 1. - pf.y) * 3.6) / 1.8);
         float litW = step(0.985, hash12(floor(pq) + seed * 7.));
+        #ifdef MODEL
+          litW *= 1. - behindBoard(vW, n);
+          L *= .25; // by day it stays black: what shows is the sky and the city in the glass, not a grey wall
+        #endif
         vec3 blackGlass = vec3(0.002, 0.0025, 0.004) + envG * mix(mix(0.05, 0.17, uDay), 0.45, Fg) * vec3(0.85, 0.9, 1.0) + vec3(.02, .022, .028) * L;
         col = blackGlass * (1. - 0.6 * seam) + uWin1 * litW * 0.08 * winGain;
       }
@@ -235,8 +342,11 @@ void main(){
       win *= mix(blob, step(0.52, hash12(floor(cell / vec2(3., 5.)) + seed * 57. + face)), uDay);
     }
     win *= smoothstep(0.6, 1.4, min(u, 2. * halfW - u));
-    win *= step(y, vSize.y + vInfo.w - 1.4);
-    shopBand = vInfo.w < 0.5 ? 1. - step(5.2, y) : 0.;
+    win *= step(y, yTop - 1.4);
+    #ifdef MODEL
+      win *= step(yBase + .8, y) * (mk > 5.5 && mk < 6.5 ? 0. : 1.);
+    #endif
+    shopBand = yBase < 0.5 ? 1. - step(5.2, y) : 0.;
     win *= 1. - shopBand;
 
     // A few windows switch on/off every few seconds; a very few flicker.
@@ -370,7 +480,7 @@ void main(){
     }
     // A full-height neon slot down the middle of the face on a few towers, pulsing slowly.
     float sk = hash11(seed * 43.9);
-    if (sk < 0.14 && halfW > 8. && mode < 0.5) {
+    if (sk < 0.14 && halfW > 8. && mode < 0.5 && yTop - yBase > 30.) {
       float sw = abs(u - halfW);
       // Never thinner than ~1.5 px, so it stays a solid line at any distance (no crawling dots),
       // and one long, soft band of extra light drifts up it.
@@ -381,14 +491,35 @@ void main(){
       col += edgeColor(1. + floor(sk / 0.14 * 4.)) * strip * 2.4 * pulse * uNeon;
       col += edgeColor(1. + floor(sk / 0.14 * 4.)) * exp(-sw * 0.6) * 0.04 * uNeon;
     }
-    if (edge > 0.5) {
+    #ifdef MODEL
+    if (mode > 1.5 && mk < 1.5 && halfW > 1.6 && yTop - yBase > 9.) {
+      // The black tower: hair-thin light along every edge of its glass, which is what draws its shape at night.
+      float e = min(min(u, 2. * halfW - u), yTop - y);
+      float w = max(.16, fwidth(u) + fwidth(y));
+      float line = (1. - smoothstep(w * .5, w, e)) * min(1., .16 / w + .25);
+      line *= 1. - behindBoard(vW, n);
+      float run = .75 + .25 * sin((y / 160. - uTime * .05) * 6.2832); // a slow breath of light climbing it
+      col = mix(col, vec3(0.), line * uDay * .8);
+      col += edgeColor(1.) * (line * 1.5 * run + exp(-e * .9) * .018) * uNeon;
+    } else
+    #endif
+    if (edge > 0.5 && (mk < 1.5 || mk > 5.5) && halfW > NEON_MIN_HALF && yTop - yBase > NEON_MIN_HEIGHT) {
       // Steady corner lines, anti-aliased: a minimum on-screen width keeps distant ones solid
       // instead of breaking into a flickering dotted pattern.
       float e = min(u, 2. * halfW - u);
       float eWid = max(0.5, fwidth(u) * 1.6);
       float line = (1. - smoothstep(eWid * 0.4, eWid, e)) * min(1., 0.5 / eWid);
+      #ifdef MODEL
+        // along the top as well (the boxes have real tubes there)
+        float eH = max(0.5, fwidth(y) * 1.6);
+        line = max(line, (1. - smoothstep(eH * 0.4, eH, yTop - y)) * min(1., 0.5 / eH));
+      #endif
       col = mix(col, vec3(0.), line * uDay);
-      col += edgeColor(edge) * line * 3.0 * uNeon;
+      #ifdef MODEL
+        col += edgeColor(edge) * (line * 4.2 + exp(-min(e, yTop - y) * .45) * .05) * uNeon; // and a soft spill on the wall
+      #else
+        col += edgeColor(edge) * line * 3.0 * uNeon;
+      #endif
     }
     col += streetGlow;
   }
@@ -407,6 +538,8 @@ export function createBuildingMaterial(): THREE.ShaderMaterial {
     fragmentShader: fragment,
     uniforms: {
       ...shared,
+      uFloor: { value: new THREE.Vector2(3.6, 0) },
+      uInfo: { value: new THREE.Vector4() },
       uMoonDir: { value: new THREE.Vector3(-0.4, 0.6, 0.5).normalize() },
       uWin0: c('#ffb46a'),
       uWin1: c('#b8dcff'),
@@ -432,4 +565,19 @@ export function createBuildingMaterial(): THREE.ShaderMaterial {
       uFacBInfo: { value: new THREE.Vector3(2.7, 1, 0) },
     },
   });
+}
+
+/** The same facades for models. Shares the city material's uniforms (textures and captures are set there, later). */
+export function createModelMaterial(
+  city: THREE.ShaderMaterial,
+  own: Record<string, THREE.IUniform> = {},
+): THREE.ShaderMaterial {
+  const m = new THREE.ShaderMaterial({
+    name: 'building-model',
+    vertexShader: modelVertex,
+    fragmentShader: fragment,
+    defines: { MODEL: 1 },
+  });
+  m.uniforms = { ...city.uniforms, ...own }; // the uniform objects themselves, not copies
+  return m;
 }
