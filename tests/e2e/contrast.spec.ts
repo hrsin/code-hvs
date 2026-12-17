@@ -11,9 +11,9 @@ test.use({ reducedMotion: 'reduce' });
 /**
  * Not measured: names that turn with the helix and dim as they go round the back (each comes to
  * the front, and its category lists it), the map's pins, which carry their own plate and move with
- * the map, the counters' strips of digits, all but one of them cut off, and the liquid buttons, whose words are drawn on a canvas.
+ * the map, and the counters' strips of digits, all but one of them cut off.
  */
-const DRAWN = '.skill-strands__names, .home-map__pin, .roll__strip, .action--liquid[data-drawn]';
+const DRAWN = '.skill-strands__names, .home-map__pin, .roll__strip';
 
 for (const theme of ['night', 'day'])
   for (const viewport of [

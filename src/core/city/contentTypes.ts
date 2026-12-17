@@ -117,7 +117,8 @@ export interface CityContent {
     links: { label: string; href: string }[];
   };
   experience: Role[];
-  stats: { value: string; label: string }[];
+  /** `short` is the figure's name on the switch that shows it. */
+  stats: { value: string; label: string; short: string }[];
   awards: Credit[];
   education: Credit[];
   projects: CardProject[];

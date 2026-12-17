@@ -1,126 +1,49 @@
 import { useEffect, useRef } from 'react';
+import { floorAt } from '@core/city/about/lift';
 import { experience } from '@core/city/content';
-import { css, hash, mix, readColors } from '@core/city/about/shared/color';
+import { Room } from './Rooms';
 import './Roles.css';
 
-const TURN = 190; // px of height for one full turn
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+const FLOOR = 170; // in the drawing's units, like everything below
+const ROOF = 66;
+const CAR = 58;
+const DOWN = ROOF + experience.length * FLOOR; // the street
 
-/**
- * The roles, newest first, hung on a strand of the helix: a bead for each, and the one being read is the marked one.
- * The strand turns with the scroll and rests when the page does.
- */
+/** The roles, newest first, beside a tower with a floor for each: the lift goes where one reads, and lights it. */
 export function Roles() {
-  const list = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = list.current!;
-    const cv = canvas.current!;
-    const ctx = cv.getContext('2d')!;
+    const el = root.current!;
     const page = el.closest<HTMLElement>('.about')!;
     const items = [...el.querySelectorAll('li')];
-    const c = readColors(el, {
-      quiet: '--grain-quiet',
-      deep: '--grain-deep',
-      body: '--grain',
-      lit: '--grain-lit',
-      mark: '--mark',
-    });
-    let w = 0;
-    let h = 0;
-    let beads: number[] = [];
+    const floors = [...el.querySelectorAll('.tower__floor')];
+    const car = el.querySelector('.tower__car')!;
+    const cable = el.querySelector('.tower__cable')!;
+    const tower = el.querySelector<HTMLElement>('.tower')!;
     let raf = 0;
 
-    const draw = () => {
+    const move = () => {
       raf = 0;
       const box = el.getBoundingClientRect();
       if (box.bottom < 0 || box.top > innerHeight) return;
-      const reading = innerHeight * 0.45 - box.top;
-      const active = beads.reduce((best, y, i) => (y <= reading ? i : best), 0);
-      items.forEach((li, i) => li.toggleAttribute('data-active', i === active));
-
-      const spin = still.matches ? 0.6 : page.scrollTop * 0.006;
-      const R = w * 0.3;
-      const at = (y: number, side: number) => {
-        const a = (y / TURN) * Math.PI * 2 + spin + side * Math.PI;
-        return { x: w / 2 + Math.cos(a) * R, z: Math.sin(a) };
-      };
-      ctx.clearRect(0, 0, w, h);
-      const grain = (x: number, y: number, z: number, size: number, seed: number) => {
-        const near = (z + 1) / 2;
-        ctx.fillStyle = css(
-          mix(
-            mix(c.quiet, c.deep, near),
-            mix(c.body, c.lit, seed > 0.93 ? 0.8 : 0),
-            near * (0.45 + 0.55 * seed),
-          ),
-          0.35 + 0.65 * near,
-        );
-        ctx.fillRect(x - size / 2, y - size / 2, size, size);
-      };
-      for (let y = 0; y < h; y += 1.1) {
-        const fade = Math.min(1, y / 40, (h - y) / 40); // the ends thin out
-        for (const side of [0, 1]) {
-          for (let k = 0; k < 2; k++) {
-            const seed = hash(y * 10, side, k);
-            if (seed > fade) continue;
-            const p = at(y, side);
-            grain(
-              p.x + (hash(y * 10, side, k + 5) - 0.5) * 7,
-              y + (seed - 0.5) * 3,
-              p.z,
-              1 + hash(y * 10, side, k + 9) * 0.9,
-              seed,
-            );
-          }
-        }
-      }
-      for (let y = 24; y < h - 24; y += 19) {
-        const a = at(y, 0);
-        const b = at(y, 1);
-        for (let t = 0.08; t < 0.94; t += 0.05)
-          grain(
-            a.x + (b.x - a.x) * t,
-            y + (hash(y, t * 100) - 0.5) * 2,
-            a.z + (b.z - a.z) * t - 0.3,
-            1.1,
-            hash(y, t * 100, 3) * 0.7,
-          );
-      }
-      beads.forEach((y, i) => {
-        const x = w / 2;
-        const on = i === active;
-        const color = on ? c.mark : c.lit;
-        const halo = ctx.createRadialGradient(x, y, 0, x, y, 22);
-        halo.addColorStop(0, css(on ? c.mark : c.body, 0.35));
-        halo.addColorStop(1, css(on ? c.mark : c.body, 0));
-        ctx.fillStyle = halo;
-        ctx.fillRect(x - 22, y - 22, 44, 44);
-        for (let k = 0; k < 70; k++) {
-          const a = hash(i, k) * Math.PI * 2;
-          const d = Math.sqrt(hash(i, k, 2)) * 7;
-          ctx.fillStyle = css(mix(c.body, color, 0.55 + 0.45 * hash(i, k, 4)));
-          ctx.fillRect(x + Math.cos(a) * d - 0.8, y + Math.sin(a) * d - 0.8, 1.7, 1.7);
-        }
-      });
+      // on a phone the tower stands over the words, and one reads below it
+      const over = tower.offsetWidth > box.width * 0.6 ? tower.getBoundingClientRect().bottom : 0;
+      const at = floorAt(
+        items.map((li) => li.getBoundingClientRect().top),
+        over + (innerHeight - over) * 0.42,
+      );
+      const y = ROOF + at * FLOOR + FLOOR - CAR - 4;
+      car.setAttribute('transform', `translate(0 ${y.toFixed(1)})`);
+      cable.setAttribute('d', `M321 ${ROOF}V${y.toFixed(1)}`);
+      const now = Math.round(at);
+      for (const set of [items, floors])
+        set.forEach((x, i) => x.toggleAttribute('data-active', i === now));
     };
     const ask = () => {
-      raf ||= requestAnimationFrame(draw);
+      raf ||= requestAnimationFrame(move);
     };
-    const resize = new ResizeObserver(() => {
-      w = cv.clientWidth;
-      h = cv.clientHeight;
-      const dpr = Math.min(2, devicePixelRatio || 1);
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      beads = items.map((li) => {
-        const title = li.querySelector('h3')!;
-        return li.offsetTop + title.offsetTop + 15;
-      });
-      ask();
-    });
+    const resize = new ResizeObserver(ask);
     resize.observe(el);
     page.addEventListener('scroll', ask, { passive: true });
     return () => {
@@ -131,8 +54,33 @@ export function Roles() {
   }, []);
 
   return (
-    <div ref={list} className="roles">
-      <canvas ref={canvas} aria-hidden="true" />
+    <div ref={root} className="roles">
+      <div className="tower" aria-hidden="true">
+        <svg viewBox={`0 0 380 ${DOWN + 24}`}>
+          <path d={`M190 ${ROOF}V6M180 22h20M184 12h12M60 ${ROOF}V48h56v18M250 ${ROOF}V40h30v26`} />
+          <path className="tower__walls" d={`M20 ${ROOF}H360V${DOWN + 14}H20z`} />
+          {experience.map((r, i) => (
+            <g
+              key={r.anchor}
+              className="tower__floor"
+              transform={`translate(0 ${ROOF + i * FLOOR})`}
+            >
+              <rect className="tower__light" x="20" width="262" height={FLOOR} />
+              <g className="tower__room">
+                <Room of={r.anchor} />
+              </g>
+              <path className="tower__lamp" d="M100 5H202" />
+              <path d={`M20 ${FLOOR}H360`} />
+            </g>
+          ))}
+          <path d={`M282 ${ROOF}V${DOWN}M300 ${ROOF}V${DOWN}M342 ${ROOF}V${DOWN}`} />
+          <path className="tower__cable" />
+          <g className="tower__car">
+            <rect x="303" width="36" height={CAR} />
+            <path d="M321 4v50" />
+          </g>
+        </svg>
+      </div>
       <ol>
         {experience.map((r) => (
           <li key={r.anchor} id={r.anchor}>

@@ -87,11 +87,11 @@ export function toCardProject(project: Project, markdown: string): CardProject {
 }
 
 function stats(city: CityData, experience: readonly Experience[]): CityContent['stats'] {
-  return city.stats.map(({ from, value, label }) => {
+  return city.stats.map(({ from, value, label, short }) => {
     const role = experience.find((r) => r.anchor === from);
     if (!role?.metrics.some((m) => m.value === value))
       throw new Error(`city.json: "${value}" is not a metric of the role "${from}"`);
-    return { value, label };
+    return { value, label, short };
   });
 }
 
