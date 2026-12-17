@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PROJECTS } from './content';
+import { takeOut } from '../engine/warmup';
 
 // ScenePalette: the showcase's colours worked out from the scene it sits in (its sky, fog, key light and the
 // stage's materials), so the glass, the beam and the ink look lit by that world. All maths in OKLCH on linear
@@ -221,10 +222,9 @@ export function sampleScene(
   const rt = new THREE.WebGLCubeRenderTarget(16, { type: THREE.UnsignedByteType });
   const cam = new THREE.CubeCamera(0.3, 4000, rt);
   cam.position.copy(at);
-  const was = hide.map((o) => o.visible);
-  hide.forEach((o) => (o.visible = false));
+  const putBack = takeOut(hide);
   cam.update(renderer, scene);
-  hide.forEach((o, i) => (o.visible = was[i]));
+  putBack();
   const px = new Uint8Array(16 * 16 * 4);
   const sum = (c: THREE.Color, rows: [number, number] | null) => {
     let n = 0;
