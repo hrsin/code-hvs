@@ -43,8 +43,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  /* on the right, room for the site's menu button (MetroMenu.css) */
-  padding: 16px calc(clamp(16px, 4vw, 48px) + 136px) 16px clamp(16px, 4vw, 48px);
+  padding: 16px clamp(16px, 4vw, 48px);
   background: rgb(var(--shade, 4 6 15) / 0.78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -113,9 +112,6 @@
 }
 
 @media (max-width: 620px) {
-  .bar {
-    padding-right: 88px;
-  }
   .count {
     display: none;
   }
@@ -130,7 +126,7 @@
   position: relative;
   max-width: 1160px;
   margin: 0 auto;
-  padding: 24px clamp(16px, 4vw, 48px) 96px;
+  padding: 24px max(clamp(16px, 4vw, 48px), var(--tab)) 96px clamp(16px, 4vw, 48px);
 }
 
 .body > * {

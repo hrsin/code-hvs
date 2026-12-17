@@ -769,3 +769,13 @@ Values the brief does not pin, chosen here:
 - **Decision:** `core/city/card/drag.ts` moves a card up to 160px sideways and 90px up or down, less where the window ends; past that it stretches a little and springs back. It stays where it is left until its section goes.
 - **What takes hold of it:** for a mouse, any empty part of the card; for a finger, only the grip in its corner, so the card still scrolls. Links, fields and text keep their own behaviour.
 - **Off** with reduced motion and in the flat view. It is an extra for looking at the city, not needed for anything, so it has no keyboard equivalent.
+
+### ADR-068: The menu hangs on the window's right edge (2026-12-17, fix list 2)
+- **Decision:** one piece of glass holds the whole menu: a strip down the edge, a tab on it, and the panel the tab opens into. `core/city/menu/spine.ts` makes its outline from five numbers, so GSAP only moves numbers. The tab runs along the edge, then opens; two light trails follow the outline.
+- **Kept as they were:** the LED board, the track and its train, the four drawings and their animation, the sub-links, the outside links, focus, Escape and what the menu does on each page.
+- **`--tab`** is the room the tab takes of the right edge (58px, 40px on phones). Page text keeps clear of it.
+- **Day/night brush:** the spine is one piece with a blur of its own; the cut corners in `overlayTwin.ts` are gone, as nothing uses them now.
+
+### ADR-069: The roles ride a lift, not the helix (2026-12-17, fix list 11)
+- **Decision:** beside the roles on About stands a tower in SVG, one floor for each role, and the lift goes to the one being read. It replaces the strand copied from the skills helix. The helix itself stays with Skills.
+- **New roles:** the tower grows a floor by itself. `about/Rooms.tsx` has a drawing for each role's anchor, and a plain office for one without.

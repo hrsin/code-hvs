@@ -162,7 +162,7 @@ html[data-theme='day'] .about__veil {
 
 /* ---------- sections ---------- */
 .about__section {
-  padding: clamp(72px, 11vw, 144px) var(--edge) 0;
+  padding: clamp(72px, 11vw, 144px) max(var(--edge), var(--tab)) 0 var(--edge);
 }
 .about__section h2 {
   margin-bottom: 28px;

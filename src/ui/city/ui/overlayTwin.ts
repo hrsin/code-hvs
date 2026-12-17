@@ -11,11 +11,10 @@ import { isDay } from './theme';
  * A mask also ends at its element's box, so the pieces that draw past theirs have a clear border (brushCopy.css).
  */
 const PIECES =
-  '.ui__scrim, .brand, .rail, .hero__kicker, .hero__name, .hero__rest, .eyebrow, .panel__title, .panel__glass, .hud, .tip, .metro__toggle';
+  '.ui__scrim, .brand, .rail, .hero__kicker, .hero__name, .hero__rest, .eyebrow, .panel__title, .panel__glass, .hud, .tip, .metro__spine';
 /** Not in the picture: these look the same by day and by night, or aren't for the eye, or the brush stays off them. */
-const LEFT_OUT = '.sky, .metro__wrap, .sc-root > :not(:first-child)';
-/** the pieces with cut corners (the clip-path in MetroMenu.css), and those with round ones (styles.css): px */
-const CORNERS: Record<string, number> = { '.metro__toggle': 10 };
+const LEFT_OUT = '.sky, .metro__wrap, .metro__overlay, .sc-root > :not(:first-child)';
+/** the pieces with round corners (styles.css): px */
 const ROUND: Record<string, number> = { '.panel__glass': 22 };
 const sized = (sizes: Record<string, number>, el: Element) =>
   Object.entries(sizes).find(([s]) => el.matches(s))?.[1] ?? 0;
@@ -61,8 +60,6 @@ function styles(): CSSStyleSheet {
 
 interface Piece {
   el: HTMLElement;
-  /** px cut off its top right and bottom left by a clip-path */
-  corner: number;
   /** px: the radius of its corners */
   round: number;
   /** the path in its mask */
@@ -79,11 +76,17 @@ const draw = (line: number[]): string => {
     d += `${i ? 'L' : ''}${line[i].toFixed(1)} ${line[i + 1].toFixed(1)}`;
   return d + 'z';
 };
-/** a box with k px cut off its top right and bottom left */
-const cornered = (x: number, y: number, w: number, h: number, k: number) =>
-  k
-    ? [x, y, x + w - k, y, x + w, y + k, x + w, y + h, x + k, y + h, x, y + h - k]
-    : [x, y, x + w, y, x + w, y + h, x, y + h];
+/** a box, its corners clockwise */
+const box = (x: number, y: number, w: number, h: number) => [
+  x,
+  y,
+  x + w,
+  y,
+  x + w,
+  y + h,
+  x,
+  y + h,
+];
 /** the same with round corners, r px */
 const rounded = (x: number, y: number, w: number, h: number, r: number) =>
   [
@@ -98,7 +101,7 @@ const rounded = (x: number, y: number, w: number, h: number, r: number) =>
     ]),
   );
 const outline = (p: Piece, x: number, y: number, w: number, h: number) =>
-  p.round ? rounded(x, y, w, h, p.round) : cornered(x, y, w, h, p.corner);
+  p.round ? rounded(x, y, w, h, p.round) : box(x, y, w, h);
 const span = (line: number[]): [number, number, number, number] => {
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
   for (let i = 0; i < line.length; i += 2) {
@@ -241,7 +244,6 @@ export function brushCopy(engine: EngineHandle): { update(): void; stop(): void 
   const dry = (p: Piece) => {
     p.lit = false;
     p.el.style.removeProperty('mask-image');
-    if (p.corner) p.el.style.removeProperty('clip-path');
     const c = twin.get(p.el) as HTMLElement | undefined;
     c?.style.removeProperty('clip-path');
     c?.setAttribute('data-dry', '');
@@ -279,7 +281,6 @@ export function brushCopy(engine: EngineHandle): { update(): void; stop(): void 
       (el) =>
         was.get(el) ?? {
           el,
-          corner: sized(CORNERS, el),
           round: sized(ROUND, el),
           hole: holeFor(),
           lit: false,
@@ -330,8 +331,6 @@ export function brushCopy(engine: EngineHandle): { update(): void; stop(): void 
         p.lit = true;
         c.removeAttribute('data-dry');
         p.el.style.maskImage = `url(#${p.hole.parentElement!.id})`;
-        // Chrome drops the mask of an element that has both a clip-path and blurred glass, so the mask cuts the corners
-        if (p.corner) p.el.style.clipPath = 'none';
       }
       const { width: w, height: h } = b;
       const plate = outline(p, 0, 0, w, h);

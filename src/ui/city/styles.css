@@ -16,6 +16,7 @@
   --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: clamp(18px, 2.6vw, 40px);
+  --tab: 58px; /* what the menu's tab takes of the right edge: words keep clear of it */
   --rail: 132px;
   --panel: min(480px, 36vw); /* the width of a section's glass */
   --glass-top: rgba(22, 22, 36, 0.84);
@@ -27,6 +28,8 @@
   --tip: rgba(6, 6, 14, 0.8);
   --on-accent: #0a0612;
   --accent-hover: #fff;
+  --spine: rgba(10, 10, 20, 0.62); /* the menu's glass, shut and open */
+  --spine-open: rgba(8, 8, 17, 0.88);
   --well: #020206; /* what the site's hardware (buttons, switches) is set in, and its faces */
   --face1: #2a2c3c;
   --face2: #12131e;
@@ -58,6 +61,8 @@ html[data-theme='day'] {
   --tip: rgba(246, 249, 251, 0.92);
   --on-accent: #fff;
   --accent-hover: #101a28;
+  --spine: rgba(240, 245, 248, 0.8);
+  --spine-open: rgba(243, 247, 250, 0.93);
   --well: #8797a3;
   --face1: #fff;
   --face2: #d7e0e7;
@@ -416,7 +421,7 @@ html[data-city='flat'] .grip {
 .panel--right {
   --print: var(--lime);
   left: auto;
-  right: var(--pad);
+  right: max(var(--pad), var(--tab));
 }
 .panel--right .panel__glass {
   --accent: var(--lime);
@@ -1292,5 +1297,10 @@ html[data-theme='day'] .hud {
       rgba(var(--scrim-rgb), 0.7) 42%,
       rgba(var(--scrim-rgb), 0) 62%
     );
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  :root {
+    --tab: 40px;
   }
 }
