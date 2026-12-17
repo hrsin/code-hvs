@@ -27,7 +27,6 @@ import { useDay } from './ui/theme';
 import { OrbitShowcase } from './showcase/components/OrbitShowcase';
 import { fly, useCityRoute, usePage, usePath } from './ui/pages';
 import { AboutPage, ContactPage, ProjectsPage } from './ui/lazyPages';
-import { FlightLines } from './type/FlightLines';
 
 // The section rail's curve: the middle of an ellipse's right side, in a 100 × 100 box (stretched by the CSS).
 // SPAN is how much of the ellipse's half height it covers; nearer 1 bends the ends harder.
@@ -228,7 +227,6 @@ export function App({ quality }: { quality: EngineOptions | null }) {
           </nav>
 
           <main>
-            {!flat && <FlightLines />}
             <HeroPanel ready={ready} ref={(el) => void (panels.current[0] = el)} />
             <AboutPanel ref={(el) => void (panels.current[1] = el)} />
             <ProjectsPanel ref={(el) => void (panels.current[2] = el)} />

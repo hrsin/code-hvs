@@ -13,7 +13,7 @@ import { isDay } from './theme';
 const PIECES =
   '.ui__scrim, .brand, .rail, .hero__kicker, .hero__name, .hero__rest, .eyebrow, .panel__title, .panel__glass, .hud, .tip, .metro__toggle';
 /** Not in the picture: these look the same by day and by night, or aren't for the eye, or the brush stays off them. */
-const LEFT_OUT = '.sky, .flights, .metro__wrap, .sc-root > :not(:first-child)';
+const LEFT_OUT = '.sky, .metro__wrap, .sc-root > :not(:first-child)';
 /** the pieces with cut corners (their clip-paths in styles.css and MetroMenu.css) */
 const CORNERS: Record<string, number> = { '.panel__glass': 22, '.metro__toggle': 10 };
 /** px round a piece that its glow may still reach */

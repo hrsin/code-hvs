@@ -14,8 +14,6 @@ export const citySchema = z.object({
   /** Skill name → shorter names for the helix, where the full one would not fit. */
   shortSkillNames: z.record(z.string(), z.array(text).min(1)),
   copy: z.object({
-    /** One per flight between the five sections. */
-    flightLines: z.array(text).length(4),
     panels: z.object({
       experience: text,
       projects: text,
