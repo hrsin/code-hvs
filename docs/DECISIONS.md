@@ -794,3 +794,10 @@ Values the brief does not pin, chosen here:
 - **Schema change:** `CardProject` gains `fields`, from the content's `category` and the existing `PROJECT_FILTERS`. `drawVisual` takes the colour to draw in.
 - **Colours:** both pages use a project's own `accent`, not the sign colour the scene gives its card, and a deeper one by day. Without 3D the project page now follows day and night too.
 - **Replaces:** the grain drawings (`GrainVisual`) and the flat card on the project page.
+
+### ADR-072: One private file, read in one place (2026-12-17, fix list 6)
+- **Decision:** every secret and private value lives in `.env.local`, which Git ignores; `.env.example` is its template. `core/private/settings.ts` holds the names and types them, and `ui/lib/private.ts` is the only file that may read them (ESLint). The Astro config, the scripts and the tests use the same list. No new dependency.
+- **On Vercel** the same names are set in the project's settings, as a deployed site can't read a file on the owner's computer.
+- **`npm run private`** says which names are set, missing or too short, without printing a value.
+- **Content change:** `profile.json` loses `phone` and `showPhone`; nothing showed them. The number is in the owner's `.env.local` as `OWNER_PHONE`, which the site never reads. The copy of the resume in `docs/source/` had it too and is now the public one, the same text without the number. A unit test refuses a `+91` number or a `.env` file in tracked text files.
+- **Not done:** the number is still in the git history and the older branches. Taking it out means rewriting published history, which needs the owner's explicit yes, and copies made by others would stay.

@@ -27,7 +27,9 @@ deploy. Vercel also posts deployment events to GitHub, and those trigger the Lig
 ## 2. Environment variables
 Set these in Vercel under **Project → Settings → Environment Variables**. Tick both **Production**
 and **Preview** unless the table says otherwise. They are server secrets: none of them reaches the
-browser.
+browser. On your own computer the same names go in `.env.local`, a copy of `.env.example` that Git
+ignores; `npm run private` lists which are set there. Vercel can't read that file, so each value has
+to be entered in both places. `OWNER_PHONE` is your own record: don't add it to Vercel.
 
 | Variable | Required | Purpose |
 |---|---|---|
