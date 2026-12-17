@@ -24,9 +24,51 @@
 .write__plate {
   padding: clamp(24px, 3vw, 40px);
 }
+/* the mast stands between the two; where three don't fit side by side, under the words */
+.write:has(.write__mast) {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr);
+  gap: 24px clamp(16px, 2.4vw, 40px);
+}
+.write:has(.write__mast) h1 {
+  font-size: clamp(40px, 4.6vw, 72px);
+}
+.write__mast {
+  height: min(74vh, 680px);
+  min-width: 0;
+}
+.write__mast canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.write__mast canvas:active {
+  cursor: grabbing;
+}
+@media (max-width: 1180px) {
+  .write:has(.write__mast) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .write__mast {
+    grid-column: 1;
+    height: min(46vh, 420px);
+  }
+  .write:has(.write__mast) .write__plate {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
 @media (max-width: 860px) {
-  .write {
+  .write,
+  .write:has(.write__mast) {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
+  }
+  .write__mast {
+    height: 320px;
+  }
+  .write:has(.write__mast) .write__plate {
+    grid-area: auto;
   }
 }

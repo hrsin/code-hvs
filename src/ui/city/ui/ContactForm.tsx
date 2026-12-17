@@ -14,6 +14,14 @@ import { Flaps } from './Flaps';
 
 type Values = Record<ContactField, string>;
 type Errors = Partial<Record<ContactField, string>>;
+/** What happens in the form, for something beside it to act out. Fields are numbered as in CONTACT_FIELDS. */
+export interface FormSignals {
+  /** which fields are right, whenever that may have changed */
+  valid(fields: boolean[]): void;
+  typed(): void;
+  refused(field: number): void;
+  sent(): void;
+}
 type Phase = 'idle' | 'sending' | 'sent' | 'failed';
 
 const EMPTY: Values = { name: '', email: '', subject: '', message: '' };
@@ -30,7 +38,7 @@ const AIM = 'To my inbox';
  * The contact form, in the city's last section and on the contact page. It posts to /api/contact; whatever goes
  * wrong, the message stays in the form and an email link carries it too.
  */
-export function ContactForm() {
+export function ContactForm({ signals }: { signals?: FormSignals }) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const trap = useRef<HTMLInputElement>(null);
@@ -43,16 +51,22 @@ export function ContactForm() {
 
   useEffect(() => void (shown.current = performance.now()), []);
 
+  useEffect(() => {
+    signals?.valid(CONTACT_FIELDS.map((f) => !validateField(f, values[f])));
+  }, [signals, values]);
+
   const check = (field: ContactField, value: string) =>
     setErrors((e) => ({ ...e, [field]: validateField(field, value) ?? undefined }));
   const set = (field: ContactField) => (e: { target: { value: string } }) => {
     const { value } = e.target;
     setValues((v) => ({ ...v, [field]: value }));
+    signals?.typed();
     if (errors[field]) check(field, value); // clears as soon as it is right
     if (phase === 'sent' || phase === 'failed') setPhase('idle');
   };
   const refuse = (found: Errors) => {
     setErrors(found);
+    CONTACT_FIELDS.forEach((f, i) => found[f] && signals?.refused(i));
     const first = CONTACT_FIELDS.find((f) => found[f]);
     if (first) form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
   };
@@ -82,6 +96,7 @@ export function ContactForm() {
     setStatus(outcomeMessage(outcome));
     if (outcome.ok) {
       setPhase('sent');
+      signals?.sent();
       setValues(EMPTY);
       setErrors({});
       return;
