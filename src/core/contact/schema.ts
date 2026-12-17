@@ -6,12 +6,11 @@
  */
 import { z } from '../zod';
 
-export const SUBJECTS = ['job', 'collaboration', 'formula-student', 'other'] as const;
+export const SUBJECTS = ['job', 'collaboration', 'other'] as const;
 export type Subject = (typeof SUBJECTS)[number];
 export const SUBJECT_LABELS: Record<Subject, string> = {
   job: 'Job opportunity',
   collaboration: 'Collaboration',
-  'formula-student': 'Formula Student',
   other: 'Other',
 };
 

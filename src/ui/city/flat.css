@@ -5,12 +5,12 @@
   inset: 0;
   z-index: 0;
   background:
-    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.7)),
+    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)),
     var(--ink) url('/stills/city-night.webp') center / cover no-repeat;
 }
 html[data-theme='day'] .still {
   background-image:
-    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.7)),
+    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)),
     url('/stills/city-day.webp');
 }
 
