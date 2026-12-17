@@ -24,6 +24,11 @@
 
 /* Day: the project page's tints and wells turn over with the palette (palette.ts sets the text and page colours). */
 .sc-root[data-mode='day'] {
+  /* until the scene's palette sets them, and without 3D */
+  --page: #eef2f5;
+  --text: #101a28;
+  --muted: rgb(16 26 40 / 0.7);
+  --line: rgb(20 50 75 / 0.2);
   --tint: 22 34 52;
   --shade: 246 249 251;
   --well: #e3eaef;

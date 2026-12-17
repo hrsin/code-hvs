@@ -25,6 +25,7 @@ for (const theme of ['night', 'day'])
       ['/about', '.about'],
       ['/projects', '.about'],
       ['/contact', '.about'],
+      ['/projects/six-layer-ecu', '.sc-root [role="dialog"]'],
     ] as const)
       test(`${path} by ${theme} at ${viewport.width}px`, async ({ page }) => {
         test.slow();

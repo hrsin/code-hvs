@@ -1,16 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
-import { PROJECTS, type Project } from '@core/city/showcase/content';
-import { drawFace } from '@core/city/showcase/lib/faces';
-import { CARD_H, CARD_W, TEXTURE_SCALE } from '@core/city/showcase/lib/geometry';
-import { SETTLED } from '@core/city/showcase/lib/motion';
-import { useEngine } from '../../ui/scene';
+import { memory, takeOpening } from '@core/city/projects/memory';
+import { PROJECTS } from '@core/city/showcase/content';
+import { Screen } from '../../projects/Screen';
+import { PROJECTS_PAGE, plainClick, replacePath } from '../../ui/pages';
 import { useScroller } from '../../ui/scroller';
 import { Soft } from '../../type/PageWords';
 import { Print, Roll } from '../../type/Words';
 import { useSeen } from '../../type/effects';
 import styles from './ProjectPage.module.css';
 
-const pad = (n: number) => String(n).padStart(2, '0');
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** ms: the page opening out of the card and closing back into it (keep equal to the CSS transition) */
 const EXPAND_MS = 720;
@@ -33,19 +31,35 @@ function clipTo(r: DOMRect | null) {
   return `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`;
 }
 
+/** Moves the page's screen from where the picture was to its own place. */
+function growFrom(screen: HTMLElement, from: DOMRect) {
+  if (reducedMotion()) return;
+  const to = screen.getBoundingClientRect();
+  screen.animate(
+    [
+      {
+        transformOrigin: '0 0',
+        transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+      },
+      { transformOrigin: '0 0', transform: 'none' },
+    ],
+    { duration: EXPAND_MS, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' },
+  );
+}
+
 /**
- * A project's own page. It opens out of the middle card (a clip-path growing from the card's rectangle to the
- * window) and closes back into it; Esc, the back button or the browser's back closes it.
+ * A project's own page: its screen and story scroll on the left, the facts stay on the right. From the city it opens
+ * out of the middle card (a clip-path growing from the card's rectangle to the window) and closes back into it; from
+ * the projects page, the screen chosen there grows into this one. Esc, the back button or the browser's back closes it.
  */
 export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed }: Props) {
-  // the sign colour the card has in the scene (by day deep enough to read on a pale page)
-  const palette = useEngine()?.showcase.palette;
-  const tuned = (accent: string) => palette?.accents.get(accent) ?? accent;
   const project = PROJECTS[index];
   const next = PROJECTS[(index + 1) % PROJECTS.length];
   const prev = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length];
   const page = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
+  const screen = useRef<HTMLCanvasElement>(null);
+  const fromList = useRef(false);
   const originRef = useRef(origin);
   const closedRef = useRef(onClosed);
   useEffect(() => {
@@ -60,6 +74,12 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
     const el = page.current;
     if (!el) return;
     back.current?.focus({ preventScroll: true });
+    const picture = takeOpening();
+    if (picture) {
+      fromList.current = true;
+      growFrom(screen.current!, picture);
+      return;
+    }
     const from = originRef.current();
     if (reducedMotion() || from === undefined) return;
     el.style.transition = 'none';
@@ -84,8 +104,9 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
     return () => clearTimeout(done);
   }, [closing]);
 
-  // another project: start at the top
+  // another project: start at the top, and the projects page will start at it too
   useEffect(() => {
+    memory.slug = PROJECTS[index].slug;
     page.current?.scrollTo({ top: 0 });
   }, [index]);
 
@@ -98,17 +119,43 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
   }, [onClose]);
 
   const d = project.detail;
-  const meta = [
-    ['Year', d.year],
+  const facts = [
     ['Role', d.role],
     ['Team', d.team],
+    ['Year', d.year],
     ['Duration', d.duration],
+    ['Field', project.kind.replaceAll(' · ', ', ')],
+    ['Built with', d.stack.join(', ')],
   ].filter(([, value]) => value);
+  const steps = (
+    <>
+      <button
+        className={styles.turn}
+        onClick={() => onShow(prev.slug)}
+        aria-label={`Previous: ${prev.name}`}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+        <span>Previous</span>
+      </button>
+      <button
+        className={styles.turn}
+        onClick={() => onShow(next.slug)}
+        aria-label={`Next: ${next.name}`}
+      >
+        <span>Next: {next.name}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </>
+  );
   return (
     <div
       ref={page}
       className={`${styles.page} ${closing ? styles.closing : ''}`}
-      style={{ '--accent': tuned(project.accent) } as CSSProperties}
+      style={{ '--hue': project.accent } as CSSProperties}
       role="dialog"
       aria-label={d.title}
     >
@@ -120,116 +167,107 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
           </svg>
           Back
         </button>
-        <span className={styles.count}>
-          {pad(index + 1)} <span className={styles.muted}>/ {pad(PROJECTS.length)}</span>
-        </span>
-        <span className={styles.step}>
-          <button
-            className={styles.round}
-            onClick={() => onShow(prev.slug)}
-            aria-label={`Previous: ${prev.name}`}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </button>
-          <button
-            className={styles.round}
-            onClick={() => onShow(next.slug)}
-            aria-label={`Next: ${next.name}`}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </span>
+        {/* a narrow window's way on: a wide one has it at the foot of the facts */}
+        <span className={styles.step}>{steps}</span>
       </header>
 
       {/* key: each project's content animates in afresh */}
       <article key={project.slug} className={styles.body}>
-        <section className={styles.hero}>
-          <div className={styles.intro}>
-            <p className={styles.kicker}>
-              {pad(index + 1)} — {project.kind}
-              {project.status && <span className={styles.status}>{project.status}</span>}
-            </p>
-            <h1 className={styles.name}>
-              <Print text={d.title} play cell={10} delay={420} />
-            </h1>
-            <p className={styles.tagline}>{project.tagline}</p>
-            {meta.length > 0 && (
-              <dl className={styles.meta}>
-                {meta.map(([term, value]) => (
-                  <div key={term}>
-                    <dt>{term}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {d.link && (
-              <a className={styles.cta} href={d.link.href} target="_blank" rel="noreferrer">
-                {d.link.label}
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 17L17 7M9 7h8v8" />
-                </svg>
-              </a>
-            )}
+        <div className={styles.hero}>
+          <Screen
+            ref={screen}
+            project={project}
+            run="always"
+            label={
+              project.stat
+                ? `${project.name}: ${project.stat.label}, ${project.stat.prefix ?? ''}${project.stat.value}${project.stat.suffix ?? ''}`
+                : project.name
+            }
+          />
+        </div>
+
+        <div className={styles.facts}>
+          <div className={styles.where}>
+            <a
+              href={PROJECTS_PAGE}
+              onClick={(e) => {
+                if (!plainClick(e)) return;
+                e.preventDefault();
+                if (fromList.current) onClose();
+                else replacePath(PROJECTS_PAGE);
+              }}
+            >
+              All projects
+            </a>
+            <span>
+              {index + 1} of {PROJECTS.length}
+            </span>
           </div>
-          <LiveCard project={project} index={index} />
-        </section>
-
-        {d.highlights.length > 0 && (
-          <section className={styles.highlights} aria-label="Highlights">
-            {d.highlights.map((h) => (
-              <Highlight key={h.label} {...h} />
-            ))}
-          </section>
-        )}
-
-        <section className={styles.overview}>
-          <h2 className={styles.heading}>Overview</h2>
-          <Soft text={d.overview} />
-        </section>
-
-        {d.sections.length > 0 && (
-          <section
-            className={styles.sections}
-            style={{ '--count': d.sections.length } as CSSProperties}
-          >
-            {d.sections.map((s, i) => (
-              <div key={s.title} className={styles.section}>
-                <span className={styles.num}>{pad(i + 1)}</span>
-                <h2>{s.title}</h2>
-                <Soft text={s.body} />
+          <h1 className={styles.name}>
+            <Print text={d.title} play cell={10} delay={420} />
+          </h1>
+          {project.status && <p className={styles.status}>{project.status}</p>}
+          <p className={styles.tagline}>{project.tagline}</p>
+          <dl className={styles.meta}>
+            {facts.map(([term, value]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
               </div>
             ))}
+          </dl>
+          {d.link && (
+            <a className={styles.cta} href={d.link.href} target="_blank" rel="noreferrer">
+              {d.link.label}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" />
+              </svg>
+            </a>
+          )}
+          <div className={styles.foot}>{steps}</div>
+        </div>
+
+        <div className={styles.story}>
+          {d.highlights.length > 0 && (
+            <section className={styles.highlights} aria-label="Highlights">
+              {d.highlights.map((h) => (
+                <Highlight key={h.label} {...h} />
+              ))}
+            </section>
+          )}
+
+          <section className={styles.overview} aria-label="Overview">
+            <Soft text={d.overview} />
           </section>
-        )}
 
-        <section className={styles.stack}>
-          <h2 className={styles.heading}>Built with</h2>
-          <ul>
-            {d.stack.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </section>
+          {d.sections.length > 0 && (
+            <div className={styles.sections}>
+              {d.sections.map((s) => (
+                <section key={s.title}>
+                  <h2>{s.title}</h2>
+                  <Soft text={s.body} />
+                </section>
+              ))}
+            </div>
+          )}
 
-        <button
-          className={styles.next}
-          onClick={() => onShow(next.slug)}
-          style={{ '--next': tuned(next.accent) } as CSSProperties}
-        >
-          <span className={styles.nextLabel}>Next project</span>
-          <span className={styles.nextName}>
-            <span className={styles.nextInk}>{next.name}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </span>
-          <span className={styles.nextKind}>{next.kind}</span>
-        </button>
+          <button
+            className={styles.next}
+            onClick={() => onShow(next.slug)}
+            style={{ '--hue': next.accent } as CSSProperties}
+          >
+            <Screen project={next} run="never" className={styles.nextScreen} />
+            <span className={styles.nextWords}>
+              <span className={styles.nextLabel}>Next project</span>
+              <span className={styles.nextName}>
+                <span className={styles.nextInk}>{next.name}</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </span>
+          </button>
+        </div>
       </article>
     </div>
   );
@@ -243,44 +281,6 @@ function Highlight({ value, label }: { value: string; label: string }) {
         <Roll text={value} play={useSeen(box)} />
       </span>
       <span className={styles.label}>{label}</span>
-    </div>
-  );
-}
-
-/** The project's card, flat and live: it counts up as the page opens, its visual keeps moving */
-function LiveCard({ project, index }: { project: Project; index: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current?.getContext('2d');
-    if (!c) return;
-    if (reducedMotion()) {
-      drawFace(c, project, index, SETTLED, 6, 1);
-      return;
-    }
-    let raf = 0,
-      t0 = -1;
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      if (t0 < 0) t0 = now;
-      const t = (now - t0) / 1000;
-      drawFace(c, project, index, Math.min(t - 0.3, SETTLED), t + 6, 1);
-    };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [project, index]);
-  return (
-    <div className={styles.card}>
-      <canvas
-        ref={ref}
-        width={CARD_W * TEXTURE_SCALE}
-        height={CARD_H * TEXTURE_SCALE}
-        role="img"
-        aria-label={
-          project.stat
-            ? `${project.name}: ${project.stat.label}, ${project.stat.prefix ?? ''}${project.stat.value}${project.stat.suffix ?? ''}`
-            : project.name
-        }
-      />
     </div>
   );
 }

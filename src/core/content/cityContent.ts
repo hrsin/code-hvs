@@ -14,7 +14,7 @@ import { homeTitle, formatTitle } from '../seo/meta';
 import { staticSeoPages } from '../seo/pages';
 import type { CityData } from './cityTypes';
 import { markdownSections } from './markdownSections';
-import { formatPeriod, getPublicProjects, getTimeline, projectHref } from './selectors';
+import { formatPeriod, getFields, getPublicProjects, getTimeline, projectHref } from './selectors';
 import type { Achievement, Education, Experience, Profile, Project, Skills, Social } from './types';
 
 export interface CityInput {
@@ -70,6 +70,7 @@ export function toCardProject(project: Project, markdown: string): CardProject {
     kind: card.kind,
     tagline: card.tagline,
     tags: card.tags,
+    fields: getFields(project),
     accent: card.accent,
     visual: { type: card.visual } as Visual,
     stat: stat(project),

@@ -1,53 +1,79 @@
-import { CityPage } from '../about/shared/CityPage';
+import { useState, type MouseEvent } from 'react';
 import type { EngineHandle } from '@core/city/engine/Engine';
 import { copy } from '@core/city/content';
+import { fields, inField, memory, openFrom, type View } from '@core/city/projects/memory';
 import { PROJECTS } from '@core/city/showcase/content';
+import { CityPage } from '../about/shared/CityPage';
+import { Rise, Soft } from '../type/PageWords';
 import { Action } from '../ui/Action';
-import { ABOUT } from '../ui/pages';
-import { Drift, Gather, Rise, Soft } from '../type/PageWords';
-import { useDay } from '../ui/theme';
-import { GrainVisual } from './GrainVisual';
+import { ABOUT, plainClick } from '../ui/pages';
+import { Grid } from './Grid';
+import { WallView } from './WallView';
 import './ProjectsPage.css';
 
 const words = copy.projectsPage;
+const FIELDS = fields(PROJECTS);
+const VIEWS: [View, string][] = [
+  ['wall', 'Wall'],
+  ['grid', 'Grid'],
+];
 
-/** Every project, each with its drawing from the city's cards and the way to its own page. */
+/** Every project: on a curved wall of screens to move along, or in a grid, all of them or one field's. */
 export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; ready: boolean }) {
-  const theme = useDay() ? 'day' : 'night';
+  const [view, setView] = useState(memory.view);
+  const [field, setField] = useState(memory.field);
+  const shown = inField(PROJECTS, field);
+
+  // a project opened from its picture grows out of it
+  const leave = (e: MouseEvent) => {
+    const picture = (e.target as Element).closest('a[href^="/projects/"]')?.querySelector('canvas');
+    if (picture && plainClick(e)) openFrom(picture.getBoundingClientRect());
+  };
+
   return (
     <CityPage id="projects" label="Projects" engine={engine} ready={ready}>
-      <section className="about__section projects__intro">
-        <Rise as="h1" text={words.title} />
-        <Soft text={words.text} />
-      </section>
-      <section className="about__section projects__list" aria-label="All projects">
-        {PROJECTS.map((p) => (
-          <article key={p.slug} className="project">
-            <Drift text={p.detail.title} />
-            <div className="about__plate project__plate">
-              <div className="project__words">
-                <Soft text={p.tagline} />
-                {p.stat && (
-                  <p className="project__stat">
-                    <Gather
-                      text={`${p.stat.prefix ?? ''}${p.stat.value.toFixed(p.stat.decimals)}${p.stat.suffix ?? ''}`}
-                    />{' '}
-                    {p.stat.label}
-                  </p>
-                )}
-                <p className="project__stack">
-                  Built with {new Intl.ListFormat('en-GB').format(p.detail.stack)}.
-                </p>
-                <a className="project__link" href={`/projects/${p.slug}`}>
-                  Open {p.name}
-                </a>
-              </div>
-              <GrainVisual key={theme} project={p} />
-            </div>
-          </article>
-        ))}
-      </section>
-      <section className="about__section about__contact projects__more">
+      <div className="works" data-view={view} onClickCapture={leave}>
+        <div className="works__top about__section">
+          <div className="works__intro">
+            <Rise as="h1" text={words.title} />
+            <Soft text={words.text} />
+          </div>
+          <div className="works__controls">
+            <fieldset className="works__fields">
+              <legend className="visually-hidden">Show</legend>
+              {FIELDS.map(({ name, count }) => (
+                <label key={name}>
+                  <input
+                    type="radio"
+                    name="works-field"
+                    checked={field === name}
+                    onChange={() => setField((memory.field = name))}
+                  />
+                  <span>
+                    {name} <small>{count}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <fieldset className="works__views">
+              <legend className="visually-hidden">View</legend>
+              {VIEWS.map(([id, label]) => (
+                <label key={id}>
+                  <input
+                    type="radio"
+                    name="works-view"
+                    checked={view === id}
+                    onChange={() => setView((memory.view = id))}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </fieldset>
+          </div>
+        </div>
+        {view === 'wall' ? <WallView shown={shown} /> : <Grid shown={shown} />}
+      </div>
+      <section className="about__section about__contact works__more">
         <Rise text="Want to know who built them?" />
         <Action href={ABOUT} label="Get to know me" done="Come on in" />
       </section>

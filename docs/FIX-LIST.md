@@ -62,7 +62,7 @@ Tick an item only when it is verified in the running site and `npm run verify` p
       that travels as you scroll and lights the floor being read. (A metro line would repeat the menu.)
 - [x] **7b. Contact form.** Proposal: a rooftop signal mast beside the form. Each valid field adds a lit segment; sending fires the
       beacon; an error flickers the segment at fault. The form works fully without it.
-- [ ] **13. Projects.** The reference is a curved strip of large pictures with category filters and a strip/grid switch; a case page
+- [x] **13. Projects.** The reference is a curved strip of large pictures with category filters and a strip/grid switch; a case page
       has a short statement, facts (year, client, work, role), a long picture run and a link to the next project.
       **Owner:** there are no photos or videos and the project content stays as it is. Take only the layout, positioning and
       interactivity, for a new separate projects page. The pictures are the drawings the project cards already have.

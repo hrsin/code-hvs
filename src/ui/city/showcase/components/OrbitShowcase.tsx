@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useEngine, useSceneFrame } from '../../ui/scene';
 import { HEADING, PROJECTS, SUBHEADING, projectIndex } from '@core/city/showcase/content';
+import { useDay } from '../../ui/theme';
 import { useRoute } from '../lib/route';
 import { applyPalette } from '@core/city/showcase/applyPalette';
 import { ProjectPage } from './ProjectPage';
@@ -41,7 +42,9 @@ export function OrbitShowcase() {
   const [on, setOn] = useState(false);
   const [paused, setPaused] = useState(false);
   const [grabbing, setGrabbing] = useState(false);
-  const [mode, setMode] = useState('night');
+  const [tuned, setMode] = useState<string | null>(null);
+  const day = useDay();
+  const mode = tuned ?? (day ? 'day' : 'night'); // the scene's, once there is one
 
   // the page on show: the open one, or the one still closing after the route went back
   const [prevSlug, setPrevSlug] = useState(route.slug);
