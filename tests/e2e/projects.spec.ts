@@ -1,0 +1,86 @@
+/** The projects page: the wall of screens, its fields, the grid, and the way into a project and back. */
+import { expect, test, type Page } from './fixtures';
+
+const now = (page: Page) => page.locator('.wall__now h2');
+const wallBox = async (page: Page) => (await page.locator('.wall__screens').boundingBox())!;
+
+test('the wall moves by button, key, drag and click', async ({ page }) => {
+  await page.goto('/projects');
+  await expect(now(page)).toHaveText('6-Layer ECU');
+  await page.getByRole('button', { name: 'Next project' }).click();
+  await expect(now(page)).toHaveText('Perception');
+  await page.keyboard.press('ArrowLeft');
+  await expect(now(page)).toHaveText('6-Layer ECU');
+  await page.getByRole('button', { name: 'Previous project' }).click();
+  await expect(now(page)).toHaveText('Orion Website'); // it goes round
+  await page.getByRole('button', { name: 'Next project' }).click();
+  await expect(now(page)).toHaveText('6-Layer ECU');
+
+  await page.waitForTimeout(900); // at rest
+  const box = await wallBox(page);
+  const y = box.y + box.height * 0.4;
+  await page.mouse.move(box.x + box.width * 0.6, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.3, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(now(page)).not.toHaveText('6-Layer ECU');
+  await page.waitForTimeout(900);
+  const name = await now(page).textContent();
+  await page.mouse.click(box.x + box.width / 2, y);
+  await expect(page).toHaveURL(/\/projects\/.+/);
+  await page.keyboard.press('Escape');
+  await expect(now(page)).toHaveText(name!); // as it was left
+});
+
+test('the wheel moves along the wall, then gives the page back', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no wheel');
+  await page.goto('/projects');
+  const box = await wallBox(page);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.4);
+  const top = () => page.locator('.about').evaluate((el) => el.scrollTop);
+  for (const name of ['Perception', 'Lap Analysis', 'Verse', 'Orion Website']) {
+    await page.mouse.wheel(0, 240);
+    await expect(now(page)).toHaveText(name);
+    await page.waitForTimeout(400);
+  }
+  expect(await top()).toBe(0);
+  await page.mouse.wheel(0, 240);
+  await expect.poll(top).toBeGreaterThan(50);
+});
+
+test('a field narrows the wall and the grid, and is kept', async ({ page }) => {
+  await page.goto('/projects');
+  await page.getByRole('radio', { name: 'Web 2' }).check();
+  await expect(now(page)).toHaveText('Verse');
+  await expect(page.getByRole('button', { name: 'Previous project' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Next project' }).click();
+  await expect(now(page)).toHaveText('Orion Website');
+  await expect(page.getByRole('button', { name: 'Next project' })).toBeDisabled();
+
+  await page.getByRole('radio', { name: 'Grid' }).check();
+  await expect(page.locator('.work')).toHaveCount(2);
+  await page.locator('.work', { hasText: 'Verse' }).click();
+  const project = page.getByRole('dialog', { name: /Verse/ });
+  await expect(project.getByText('4 of 5')).toBeVisible();
+  await project.getByRole('link', { name: 'All projects' }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.locator('.work')).toHaveCount(2);
+});
+
+test('a project opened by its address leads to all of them, then to the city', async ({ page }) => {
+  await page.goto('/projects/lap-analysis-toolchain');
+  await page.getByRole('link', { name: 'All projects' }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(now(page)).toHaveText('Lap Analysis');
+  await page.getByRole('button', { name: 'Back to the city' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('every project can be reached by name from the keyboard', async ({ page }) => {
+  await page.goto('/projects');
+  const link = page.locator('.wall__names a', { hasText: 'Automated Lap-Analysis' });
+  await link.focus();
+  await expect(now(page)).toHaveText('Lap Analysis');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/lap-analysis-toolchain$/);
+});

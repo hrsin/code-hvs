@@ -120,8 +120,8 @@ export function drawFace(
 /** The size of a project's drawing on its card, in card px */
 export const visualSize = (pr: Project) => ({ width: W, height: screenEnd(pr) - LED });
 
-/** Only the drawing, in white on whatever is there, for the projects page. `k`: canvas px per card px */
-export function drawVisual(c: Ctx, pr: Project, t: number, k: number) {
+/** Only the drawing, on whatever is there, for the projects page. `k`: canvas px per card px */
+export function drawVisual(c: Ctx, pr: Project, t: number, k: number, light: string) {
   c.setTransform(k, 0, 0, k, 0, -LED * k);
   c.globalAlpha = 1;
   c.textBaseline = 'alphabetic';
@@ -131,7 +131,7 @@ export function drawVisual(c: Ctx, pr: Project, t: number, k: number) {
   c.save();
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  DRAW[pr.visual.type](c, '#ffffff', SETTLED, t, LED, screenEnd(pr));
+  DRAW[pr.visual.type](c, light, SETTLED, t, LED, screenEnd(pr));
   c.restore();
 }
 

@@ -784,3 +784,13 @@ Values the brief does not pin, chosen here:
 - **Decision:** on the contact page a Three.js mast stands between the words and the form (`core/city/contact/mast.ts`, its own canvas, loaded only there). Each of the four fields that is right turns one section true and lights it; a refused field flashes its section red; a sent message goes out as beams and rings.
 - **How they talk:** `ContactForm` takes an optional `signals` object and knows nothing of the mast. The form in the city's last section has none.
 - **Without 3D** the page is laid out as before, with no gap. With reduced motion the mast holds still and changes at once. It frees its graphics context when the page closes, as a browser allows few.
+
+### ADR-071: The projects page is a curved wall of screens (2026-12-17, fix list 13)
+- **Decision:** `/projects` shows the projects as screens round the inside of a round room, with the one in the middle live, filters by field, and a switch to a grid. An open project has its screen and story on the left and its facts pinned on the right. The owner approved a mockup first. Only the layout, positioning and interactivity follow the reference; the pictures are the cards' own drawings.
+- **One 2D canvas, not WebGL:** `core/city/projects/room.ts` works out where each column of the canvas looks on the wall, and `drawWall.ts` draws column by column. It costs no graphics context and is the same without 3D. It draws only while something moves, and once with reduced motion.
+- **The wheel** moves along the wall but never round it: past the last project, or before the first, the page scrolls. Buttons, arrow keys and dragging do go round when there are five or more.
+- **For the keyboard and screen readers** the canvas is hidden; beside it stand a link to each project by name, and reaching one brings its screen round.
+- **Into a project:** the chosen screen grows into the project's own (`memory.ts` hands over its place); from the city the page still opens out of the card. The page remembers its view, field and project for the visit.
+- **Schema change:** `CardProject` gains `fields`, from the content's `category` and the existing `PROJECT_FILTERS`. `drawVisual` takes the colour to draw in.
+- **Colours:** both pages use a project's own `accent`, not the sign colour the scene gives its card, and a deeper one by day. Without 3D the project page now follows day and night too.
+- **Replaces:** the grain drawings (`GrainVisual`) and the flat card on the project page.

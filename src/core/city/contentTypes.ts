@@ -46,6 +46,8 @@ export interface CardProject {
   /** #rrggbb, different for each project (palette.ts looks colours up by it). */
   accent: string;
   tags: string[];
+  /** The fields the projects page can be narrowed to: "Embedded", "Data"… */
+  fields: string[];
   detail: Detail;
 }
 
