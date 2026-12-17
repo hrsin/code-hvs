@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLSL_COMMON, GLSL_OUTPUT, shared } from '../shared';
 import { mulberry32, range } from '../util';
 import { MONO_FONT } from './hologram';
+import type { Placer } from './kit';
 import type { Facade, NorthFace, Part } from '../types';
 
 // Big advertising screens on the avenue towers, after the dense street views of neon cities:
@@ -277,8 +278,39 @@ void main(){
 }
 `;
 
-export function createScreens(facades: Facade[], northFaces: NorthFace[], seed: number): Part {
+export function createScreens(
+  facades: Facade[],
+  northFaces: NorthFace[],
+  seed: number,
+  placer: Placer | null = null,
+): Part {
   const rng = mulberry32(seed ^ 0x5c4ee);
+  const rng2 = mulberry32(seed ^ 0x3d1);
+  /** On the models, finds flat wall for a screen between two heights (and within `slide` along the face). */
+  const fit = (
+    p: { x: number; z: number; nx: number; nz: number; w: number; h: number; y: number },
+    lo: number,
+    hi: number,
+    slide: number,
+  ): boolean => {
+    if (!placer) return true;
+    const n = new THREE.Vector3(p.nx, 0, p.nz);
+    for (let k = 0; k < 14; k++) {
+      const s = k ? (rng2() - 0.5) * slide : 0;
+      const at = new THREE.Vector3(
+        p.x + (p.nz ? s : 0),
+        k ? range(rng2, lo, Math.max(lo, hi)) : p.y,
+        p.z + (p.nx ? s : 0),
+      );
+      const q = placer.mount(at, n, p.w, p.h, 1.2, 10);
+      if (!q) continue;
+      p.x = q.x;
+      p.y = q.y;
+      p.z = q.z;
+      return true;
+    }
+    return false;
+  };
   const group = new THREE.Group();
   group.name = 'screens';
 
@@ -302,7 +334,7 @@ export function createScreens(facades: Facade[], northFaces: NorthFace[], seed: 
     if (w > f.w - 3) continue;
     const top = Math.min(105, f.h - 4);
     if (top - h < 45) continue;
-    picks.push({
+    const p = {
       x: f.x + (range(rng, -1, 1) * (f.w - w - 3)) / 2,
       z: f.z,
       nx: 0,
@@ -310,7 +342,9 @@ export function createScreens(facades: Facade[], northFaces: NorthFace[], seed: 
       w,
       h,
       y: range(rng, 45 + h / 2, top - h / 2),
-    });
+    };
+    if (!fit(p, 45 + h / 2, top - h / 2, (f.w - w) * 0.6)) continue;
+    picks.push(p);
     lastN[side] = f.z;
   }
   // A few more on the avenue facades themselves, seen from the street and the metro ride.
@@ -324,7 +358,7 @@ export function createScreens(facades: Facade[], northFaces: NorthFace[], seed: 
     const w = Math.min(w0, len - 2);
     const top = Math.min(100, f.h - 3);
     if (top - h < 30) continue;
-    picks.push({
+    const p = {
       x: f.x,
       z: f.z0 + range(rng, w / 2 + 1, Math.max(w / 2 + 1, len - w / 2 - 1)),
       nx: f.nx,
@@ -332,7 +366,9 @@ export function createScreens(facades: Facade[], northFaces: NorthFace[], seed: 
       w,
       h,
       y: range(rng, 30 + h / 2, top - h / 2),
-    });
+    };
+    if (!fit(p, 30 + h / 2, top - h / 2, (len - w) * 0.6)) continue;
+    picks.push(p);
     lastA[f.nx] = f.z0;
   }
 

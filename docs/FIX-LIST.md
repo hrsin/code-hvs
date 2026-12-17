@@ -1,0 +1,118 @@
+# Fix list (owner, 2026-12-17)
+
+Status: **answered (2026-12-17).** Step 0, neon-deck's newer work, is in (ADR-061); no item below is built yet. Item numbers are the owner's.
+Tick an item only when it is verified in the running site and `npm run verify` passes.
+
+- **Effort:** S = one small change; M = one component or page; L = several parts or a new system.
+- **Test:** easy = a unit or e2e check settles it; look = needs the owner's eye; hard = needs live accounts, real traffic, or many devices.
+
+| # | Item | Effort | Test | Waiting on |
+|---|---|---|---|---|
+| 4 | Remove the text between sections | S | easy | — |
+| 12 | Softer night toggle rim, more depth | S | look | — |
+| 14 | Experience section: titles only, details on demand | S | easy | — |
+| 9 | Menu on every page | S–M | easy | — |
+| 15 | Wording: software engineer, any sector | M | look | — |
+| 7a | Contact page: own text, links go to it | S | easy | — |
+| 1 | Distinctive buttons | M | look | look approval |
+| 2 | Spine-style menu opening | M | look | look approval |
+| 3 | Home cards, capsule-recorder feel | M | look | look approval |
+| 8 | Draggable section cards | M | hard | after 3 |
+| 11 | About: new roles animation, no helix | M | look | look approval |
+| 10 | About: daily hours chart | M | easy | 5a and its database, to enter hours |
+| 7b | Contact form with a reacting 3D structure | L | hard | look approval |
+| 13 | Projects index and project pages | L | look | look approval |
+| 6 | One private file for secrets and personal data | S–M | easy | — |
+| 5a | Lab login with user ID, plus Google | M | hard | Google keys |
+| 5b | Lab analytics dashboard | L | hard | database account |
+| 5c | Coding and social profile tracking | L | hard | database account |
+
+## What the code and references show
+
+- **Branch:** PR #1 is merged. New work starts from `main`, not `feat/neon-deck-ui`.
+- **neon-deck moved on:** `D:\ui-components\neon-deck` changed after it was copied here on 2026-12-15 (a day/night brush, reworked
+  buildings, street and signs). Merged into the site first, on branch `feat/neon-deck-sync`.
+- **References:** the four uberdesigner items are paid ("pro"). Their licence forbids sharing the template, prompt or files, and this
+  repo is public. So: original components inspired by the look, with none of their source or prompts in the repo.
+
+## Items
+
+### Ready to build
+- [ ] **4. Text between sections.** Delete `FlightLines`, its CSS, `copy.flightLines` and its schema rule.
+- [ ] **12. Toggle.** `SkySwitch.css`: the rim is 1.5px cyan mixed with white. Thinner, dimmer rim at night; inset shadow and a darker
+      well so it sits into the bar.
+- [ ] **14. Experience section.** Today the first role opens by itself and others open on hover. Show title, team and dates only; a
+      chevron button opens one role's details. All closed at first; no opening on hover.
+- [ ] **9. Menu everywhere.** Pages cover the menu and make it inert; project pages hide it. Put it above About, Projects, Contact and
+      project pages, with the right station lit. Check Escape (closes the menu first, then the page), focus and the back button.
+      The lab and the 404 page use the older shell, which has its own nav.
+- [ ] **7a. Contact page.** `/contact` exists, but the menu and About's button go to the home section. Point them at the page, and add
+      brief text. The home section keeps its form.
+
+### Needs a look approved first
+- [ ] **1. Buttons.** `Action.tsx` has two looks, electric and liquid; the form button is a third. Design one family for all.
+- [ ] **2. Menu.** A tab on a glass spine at the window's edge; it runs along the spine, then spills into the panel. The metro line,
+      stations and train stay inside. Reuse the section rail's side or the opposite one, so the two do not collide.
+- [ ] **3. Home cards.** Dark frosted glass, a beam of light over the key figure, dot-matrix numerals, small mono captions, a capsule
+      control. Tied to the scene: the beam takes the section's neon colour, and day mode has its own version.
+- [ ] **8. Dragging.** Each section's card drags in any direction within a limit, with spring resistance at the edge. Links, text
+      selection, the card's own scrolling and the orbiting project cards keep working. Off for reduced motion; on phones only from a
+      handle, so the page still scrolls. Proposal: it stays where it is dropped and returns when the section changes.
+- [ ] **11. Roles.** Replace the helix strand in `Roles.tsx`. Proposal: a neon tower in cross-section, one floor per role, with a lift
+      that travels as you scroll and lights the floor being read. (A metro line would repeat the menu.)
+- [ ] **7b. Contact form.** Proposal: a rooftop signal mast beside the form. Each valid field adds a lit segment; sending fires the
+      beacon; an error flickers the segment at fault. The form works fully without it.
+- [ ] **13. Projects.** The reference is a curved strip of large pictures with category filters and a strip/grid switch; a case page
+      has a short statement, facts (year, client, work, role), a long picture run and a link to the next project.
+      **Owner:** there are no photos or videos and the project content stays as it is. Take only the layout, positioning and
+      interactivity, for a new separate projects page. The pictures are the drawings the project cards already have.
+
+### Content-led
+- [ ] **10. Daily hours.** The chart already supports GitHub, Coding, Gaming, YouTube, Socials, Relaxing and All hours; each shows once
+      `activity.json` has data for it. The hours in `D:\ui-components\pulse` come from `make-sample.mjs`: they are invented, so they
+      cannot be published as the owner's (CLAUDE.md §2).
+      **Owner:** hours are not recorded yet. The chart adapts to whatever data points exist (kinds, days, gaps), and the lab gets a
+      form to enter them. Until then the page shows only GitHub's.
+- [ ] **15. Wording.** **Owner:** do not name sectors or say "open to any domain"; just stop narrowing the skills to one sector or
+      application. Edit `profile.json`, `city.json` and `seo/pages.ts`. Résumé facts stay; the race-car work is where they happened.
+
+### Private side
+- [ ] **6. One private file.** `.env.local` already is that file: git-ignored, with `.env.example` as its template. Put every secret
+      and private value there, read through one typed module. Production cannot read a local file, so the same names must be set in
+      Vercel. `profile.json` has a phone number in this public repo: move it out. It stays in git history unless the history is
+      rewritten, which needs the owner's explicit yes.
+- [ ] **5a. Login.** Today: one shared password, rate limited. Add a user ID, store a password hash, and offer Google sign-in limited to
+      the owner's address. The owner creates the Google credentials. On 2026-12-17 the live lab answers 503: its Vercel variables are
+      still missing (PROGRESS, T3).
+- [ ] **5b. Analytics.** Needs a database and a small event collector (the site has neither): visits, pages, time, retention, clicks for
+      the heatmap, device, country, projects viewed, emails sent, load time by region. No raw IP addresses; a privacy note on the site.
+      Real numbers only start once it is live. The earlier plan listed analytics as a non-goal; record the change in DECISIONS.md.
+- [ ] **5c. Profiles.** GitHub has an official API. LeetCode has no official public one, so its feed can break. LinkedIn gives no
+      API for personal profile statistics: manual entry or its data export. A daily job stores a snapshot of each.
+      **Owner:** these three for now, with a way to add more. So a profile is a row in the database (name, link, how it updates,
+      which numbers it has), not code. Suggested next, for a job seeker: Stack Overflow (official API) if answers are posted there;
+      one contest site, Codeforces (official API) or HackerRank (manual); Kaggle for the data and ML side (manual);
+      one place for articles, such as dev.to (official API); and a job-application log (manual: applied, replied, interview, offer).
+
+## Order
+
+0. **neon-deck's newer work:** done.
+1. **Quick fixes:** 4, 12, 14, 9, 7a. One branch, one PR.
+2. **Wording:** 15.
+3. **Look and feel:** mockups of 1, 2, 3, 11 and 7b together, so they read as one family; then build 1 → 3 → 8 → 2 → 11 → 7b.
+4. **Content-led:** 10 and 13, when their material is in.
+5. **Private side:** 6 → 5a → 5b → 5c. Can run beside 3 and 4, since it shares almost no files with them.
+
+## The owner's answers (2026-12-17)
+
+1. **neon-deck's newer work:** bring it in first.
+2. **Hours:** not recorded yet; the chart must adapt to the data given, and the lab needs a way to enter it.
+3. **Sectors:** don't mention any; only stop limiting the scope to one.
+4. **Projects:** no photos or videos; content stays; use the reference for layout, positioning and interactivity only.
+5. **Analytics and profiles:** a free database plan is fine; three profiles now, with a way to add more.
+6. **Model licences:** yes, the four `.glb` files may be in this public repo.
+
+## Still open
+
+- **First start is slow:** 26 s before the sync and 32 to 36 s after it, with an empty browser cache, on the owner's laptop (headless
+  Chromium). Later visits take about 4 s. Most of it is one step, capturing reflections. Not on the owner's list.

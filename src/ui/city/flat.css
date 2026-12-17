@@ -22,7 +22,7 @@ html[data-city='flat'] .ui {
   inset: auto;
   padding-bottom: 12vh;
 }
-html[data-city='flat'] .ui::before {
+html[data-city='flat'] .ui__scrim {
   display: none;
 }
 html[data-city='flat'] .top {

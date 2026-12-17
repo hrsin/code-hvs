@@ -1249,8 +1249,7 @@ html[data-theme='day'] .field select {
 }
 
 /* Legibility scrim behind the hero title: darkens the bottom-left of the city only. */
-.ui::before {
-  content: '';
+.ui__scrim {
   position: absolute;
   inset: 0;
   background: radial-gradient(
@@ -1262,7 +1261,7 @@ html[data-theme='day'] .field select {
   pointer-events: none;
 }
 /* a sunlit city is busier than a dark one: more of it has to go behind the title, as morning haze */
-html[data-theme='day'] .ui::before {
+html[data-theme='day'] .ui__scrim {
   background: radial-gradient(
     78% 74% at 14% 82%,
     rgba(var(--scrim-rgb), 0.94) 0%,
@@ -1285,7 +1284,7 @@ html[data-theme='day'] .hud {
   color: var(--paper-70);
 }
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  html[data-theme='day'] .ui::before {
+  html[data-theme='day'] .ui__scrim {
     background: linear-gradient(
       to top,
       rgba(var(--scrim-rgb), 0.92) 30%,

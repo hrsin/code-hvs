@@ -13,10 +13,12 @@ import {
   type SectionId,
 } from './timeline';
 import { CameraRig, cameraCorridor } from './rig';
+import { Brush } from './brush';
 import { Post } from './post';
 import { Picker, type HoverInfo, type Target } from './picker';
 import { PROJECTS_EYE, SITES } from './layout';
 import { createSky } from './world/sky';
+import { loadKit } from './world/kit';
 import { createBuildings } from './world/buildings';
 import { createGround } from './world/ground';
 import { createRain } from './world/rain';
@@ -66,6 +68,8 @@ export interface EngineHandle {
   stats(): { fps: number; calls: number; triangles: number; tier: Tier };
   /** The orbit showcase round the car's stage (the projects section). */
   showcase: OrbitApi;
+  /** The day/night brush: its outlines this frame, in page px, for the overlay to follow. */
+  brush: Brush;
   /** Turn the scene between night (0) and day (1). It eases there like a fast sunrise; `instant` cuts. */
   setDay(d: number, instant?: boolean): void;
   /** A page is over the view: hold the last frame until it is gone (only the time of day still moves). */
@@ -147,12 +151,24 @@ export async function createEngine(
   parts.push(sky);
   await step(0.1, 'Painting the sky');
 
-  const city = createBuildings(CITY_SEED, 0.92, cameraCorridor());
+  // The building models, the studio tower, the sofa and the flying car. Without them (the low tier, or a failed
+  // download) the city builds its own shapes.
+  const kit =
+    tier === 'low'
+      ? null
+      : await loadKit().catch((e) => {
+          console.warn('Models unavailable, using generated buildings', e);
+          return null;
+        });
+  const city = createBuildings(CITY_SEED, 0.92, cameraCorridor(), kit);
   parts.push(city);
-  await step(0.3, `Raising ${(city.object.children[0] as THREE.InstancedMesh).count} towers`);
+  await step(
+    0.3,
+    `Raising ${(city.object.children[0] as THREE.InstancedMesh).count + (city.placer?.placed.length ?? 0)} towers`,
+  );
 
-  const signs = createSigns(city.facades, city.roofSigns, CITY_SEED);
-  parts.push(signs, createScreens(city.facades, city.northFaces, CITY_SEED));
+  const signs = createSigns(city.facades, city.roofSigns, CITY_SEED, city.placer);
+  parts.push(signs, createScreens(city.facades, city.northFaces, CITY_SEED, city.placer));
   await step(0.42, 'Lighting the signs');
 
   const ground = createGround(tier);
@@ -161,7 +177,7 @@ export async function createEngine(
   parts.push(rain);
   await step(0.52, 'Wetting the streets');
 
-  const traffic = createTraffic(tier, CITY_SEED);
+  const traffic = createTraffic(tier, CITY_SEED, kit?.flyer);
   const street = createStreet(CITY_SEED);
   const train = createTrain();
   // A missing texture file must not take the scene down: fall back to the procedural look.
@@ -198,7 +214,7 @@ export async function createEngine(
   const atmosphere = createAtmosphere(city.roofs, city.blinkers, CITY_SEED);
   const car = createHeroCar();
   const tower = createDataTower();
-  const deck = createDeck();
+  const deck = createDeck(kit?.sofa);
   const marks = createLandmarks();
   const stage = createStage();
   // the project cards ring the car's stage, their front toward the projects camera (rig key 5)
@@ -299,33 +315,55 @@ export async function createEngine(
   lightWorld(0);
   scene.environment = envNight.city;
   placeholderEnv?.dispose();
-  orbit.setPalette(envNight.palette);
+  orbit.setPalette(envNight.palette, envDay.palette);
 
   let day = 0;
   let dayTarget = 0;
   let envIsDay = false;
-  let sunDayK = 1;
-  const applyDay = () => {
-    lightWorld(day);
+  const showWorld = (d: number) => {
+    lightWorld(d);
     // Reflections change over halfway, when the day ones are still as faint as the night ones, then rise.
-    const want = day > 0.5;
+    const want = d > 0.5;
     if (want !== envIsDay) {
       envIsDay = want;
       const [to, from] = want ? [envDay, envNight] : [envNight, envDay];
       scene.environment = to.city;
       swapEnvironment(scene, from.studio, to.studio);
       swapEnvironment(scene, from.plaza, to.plaza);
-      orbit.setPalette(to.palette);
     }
-    scene.environmentIntensity = 0.55 * (want ? 0.15 + 0.95 * smoothstep(0.5, 1, day) : 1);
+    scene.environmentIntensity = 0.55 * (want ? 0.15 + 0.95 * smoothstep(0.5, 1, d) : 1);
+  };
+  let paletteIsDay = false;
+  const applyDay = () => {
+    showWorld(day);
+    if (envIsDay !== paletteIsDay) {
+      paletteIsDay = envIsDay;
+      orbit.setPalette(
+        ...(envIsDay
+          ? ([envDay.palette, envNight.palette] as const)
+          : ([envNight.palette, envDay.palette] as const)),
+      );
+    }
     post.setDay(day);
-    sunDayK = 1 - day;
   };
 
   const rig = new CameraRig();
   rig.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const post = new Post(renderer, scene, camera);
   post.setTier(tier);
+
+  // ---------- the day/night brush ----------
+  const ctx: FrameCtx = { dt: 0, t: 0, camera, street: 0, scroll: 0 };
+  const brush = new Brush();
+  brush.plain = rig.reducedMotion;
+  const rainAt = (d: number) => (0.36 + 0.14 * ctx.street) * Math.max(0, 1 - d * 1.4); // the rain clears before noon
+  post.brush.flip = (area) => {
+    const d = area ? 1 - day : day;
+    showWorld(d);
+    rain.setIntensity(rainAt(d));
+    orbit.flip(area !== null);
+    ground.only(area);
+  };
 
   const m = SITES.monolith;
   const targets: Target[] = [
@@ -401,7 +439,14 @@ export async function createEngine(
     /* compileAsync is an optimisation; rendering compiles anything missed */
   }
   await step(0.94, 'Warming the lens');
+  if (tier !== 'low' && matchMedia('(any-hover: hover) and (any-pointer: fine)').matches) {
+    // the brush's first frame too, so that the first stroke doesn't stutter
+    brush.move(W / 2, H / 2);
+    brush.update(0.1, W, H);
+    post.brush.set(brush, W, H);
+  }
   post.render(scene, camera, 0, 0);
+  brush.lift();
   await step(1, 'Ready');
 
   // ---------- input ----------
@@ -412,10 +457,21 @@ export async function createEngine(
     const overCard = !overUi && orbit.api.hit(e.clientX, e.clientY) !== null;
     if (overCard) canvas.style.cursor = 'pointer';
     else if (canvas.style.cursor === 'pointer' && !picker.current) canvas.style.cursor = '';
-    if (e.pointerType === 'mouse') picker.move(e.clientX, e.clientY, W, H, overUi || overCard);
+    if (e.pointerType === 'mouse') {
+      // the low tier can't afford it; what is being typed, the open menu and the pages over the city stay as they are
+      if (
+        tier === 'low' ||
+        document.documentElement.matches('.work-open, .about-open') ||
+        (e.target as Element | null)?.closest?.('input, textarea, select, .metro[data-open="true"]')
+      )
+        brush.lift();
+      else brush.move(e.clientX, e.clientY);
+      picker.move(e.clientX, e.clientY, W, H, overUi || overCard);
+    }
   };
   const onLeave = () => {
     picker.leave();
+    brush.lift();
     rig.setPointer(0, 0);
   };
   const onClick = (e: MouseEvent) => {
@@ -443,6 +499,7 @@ export async function createEngine(
     tier = next;
     for (const p of parts) p.setTier?.(tier);
     post.setTier(tier);
+    if (tier === 'low') brush.lift();
     resize(); // the pixel ratio goes with the tier
   };
   // the first seconds still upload textures, so they say nothing about the steady rate
@@ -475,7 +532,6 @@ export async function createEngine(
   };
   document.addEventListener('visibilitychange', onVis);
 
-  const ctx: FrameCtx = { dt: 0, t: 0, camera, street: 0, scroll: 0 };
   const moonWorld = new THREE.Vector3(SITES.moon.x, SITES.moon.y, SITES.moon.z);
   const sunNdc = new THREE.Vector3();
 
@@ -485,7 +541,7 @@ export async function createEngine(
     let dt = Math.min(real, 1 / 20);
     last = now;
     // a covered city still turns to day or night, and redraws itself after a resize
-    if (paused || (covered && day === dayTarget && owed === 0)) return;
+    if (paused || (covered && day === dayTarget && owed === 0 && !brush.active)) return;
     if (owed > 0) owed--;
     if (dt <= 0) dt = 1 / 60;
     elapsed += dt;
@@ -527,7 +583,10 @@ export async function createEngine(
       if (Math.abs(dayTarget - day) < 0.002) day = dayTarget;
       applyDay();
     }
-    rain.setIntensity((0.36 + 0.14 * ctx.street) * Math.max(0, 1 - day * 1.4)); // the rain clears before noon
+    rain.setIntensity(rainAt(day));
+    brush.update(dt, W, H);
+    post.brush.set(brush, W, H);
+    orbit.brushed = brush.active;
     for (const p of parts) p.update?.(ctx);
     post.setStreet(ctx.street);
     // Contact shadows where it shows: inside the studio (fine) and at street level (broad).
@@ -536,11 +595,7 @@ export async function createEngine(
     sunNdc.copy(moonWorld).project(camera);
     const onScreen =
       sunNdc.z < 1 ? 1 - smoothstep(0.7, 1.5, Math.max(Math.abs(sunNdc.x), Math.abs(sunNdc.y))) : 0;
-    post.setSun(
-      (sunNdc.x + 1) / 2,
-      (sunNdc.y + 1) / 2,
-      onScreen * (1 - 0.8 * ctx.street) * sunDayK,
-    );
+    post.setSun((sunNdc.x + 1) / 2, (sunNdc.y + 1) / 2, onScreen * (1 - 0.8 * ctx.street));
 
     if (picker.update(camera, dt)) {
       const info = picker.info();
@@ -578,6 +633,7 @@ export async function createEngine(
       window.scrollTo({ top: (current / TOTAL) * maxScroll(), behavior: 'auto' });
     },
     showcase: orbit.api,
+    brush,
     setDay(d, instant) {
       dayTarget = d < 0.003 ? 0 : d > 0.997 ? 1 : d; // the knob's spring settles a hair off its ends
       if (!instant) return;
