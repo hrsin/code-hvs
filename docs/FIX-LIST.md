@@ -114,5 +114,6 @@ Tick an item only when it is verified in the running site and `npm run verify` p
 
 ## Still open
 
-- **First start is slow:** 26 s before the sync and 32 to 36 s after it, with an empty browser cache, on the owner's laptop (headless
-  Chromium). Later visits take about 4 s. Most of it is one step, capturing reflections. Not on the owner's list.
+- [x] **First start is slow:** fixed on 2026-12-17 (ADR-073). With an empty browser cache it took 30 to 36 s on the owner's laptop and
+  now takes under 4 s; later visits went from 10 to 18 s to under 3 s (both without download time). The wait was shader programs, not
+  the reflections themselves. The scene looks the same.
