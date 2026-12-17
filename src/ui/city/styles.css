@@ -26,6 +26,10 @@
   --tip: rgba(6, 6, 14, 0.8);
   --on-accent: #0a0612;
   --accent-hover: #fff;
+  --well: #020206; /* what the site's hardware (buttons, switches) is set in, and its faces */
+  --face1: #2a2c3c;
+  --face2: #12131e;
+  --face-ink: #eef4ff;
   --scrim-rgb: 3, 2, 8;
   color-scheme: dark;
 }
@@ -52,13 +56,16 @@ html[data-theme='day'] {
   --tip: rgba(246, 249, 251, 0.92);
   --on-accent: #fff;
   --accent-hover: #101a28;
+  --well: #8797a3;
+  --face1: #fff;
+  --face2: #d7e0e7;
+  --face-ink: #101a28;
   --scrim-rgb: 232, 239, 244;
   color-scheme: light;
 }
 /* glows are for the dark */
 html[data-theme='day'] .ui *,
-html[data-theme='day'] .ui *::before,
-html[data-theme='day'] .ui .btn {
+html[data-theme='day'] .ui *::before {
   text-shadow: none;
   box-shadow: none;
 }
@@ -1004,46 +1011,16 @@ html[data-theme='day'] .field select {
 .form__status[data-phase='failed'] {
   color: var(--amber);
 }
-.btn[aria-disabled='true'] {
-  cursor: progress;
-  opacity: 0.7;
-}
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
   border-color: var(--magenta);
   box-shadow: 0 0 0 1px rgba(255, 43, 214, 0.3);
 }
-.btn {
-  --print: var(--on-accent);
+.form__send {
+  --acc: var(--magenta);
   justify-self: start;
   margin-top: 4px;
-  padding: 11px 20px;
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--on-accent);
-  background: var(--magenta);
-  box-shadow: 0 0 24px rgba(255, 43, 214, 0.45);
-  clip-path: polygon(
-    10px 0,
-    100% 0,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    0 100%,
-    0 10px
-  );
-  transition:
-    background 0.3s,
-    box-shadow 0.3s;
-}
-.btn:hover,
-.btn:focus-visible {
-  background: var(--accent-hover);
-  box-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
-  outline: none;
 }
 .links {
   display: flex;

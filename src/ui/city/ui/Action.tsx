@@ -1,57 +1,65 @@
-import { useEffect, useRef } from 'react';
-import { electric, ELECTRIC_WAIT } from '@core/city/action/electric';
-import { liquid, LIQUID_WAIT } from '@core/city/action/liquid';
-import { still } from '@core/city/action/painter';
+import { useEffect, useRef, useState } from 'react';
+import { FLAP_WAIT, still } from '@core/city/action/flap';
+import { parseRoute } from '@core/city/routes';
+import { Flaps } from './Flaps';
 import { follow, plainClick } from './pages';
 import { useEngine } from './scene';
-import { useDay } from './theme';
 import './Action.css';
 
-type Props = {
+const PLACES = {
+  home: 'To the city',
+  about: 'To About',
+  projects: 'To Projects',
+  project: 'To the project',
+  contact: 'To Contact',
+};
+
+interface Props {
   /** one of the site's own addresses: /about, /skills, /projects, /contact */
   href: string;
   label: string;
-} & (
-  | { look: 'electric' } // in the city
-  | { look: 'liquid'; done: string } // on the pages over it; `done` surfaces as the link opens
-);
+  /** what the board turns to on a click, as the link opens; without it, the place it goes to */
+  done?: string;
+}
 
-/** The site's button for going somewhere: a real link, drawn by one of the two button designs. */
-export function Action(props: Props) {
-  const { href, label, look } = props;
-  const done = props.look === 'liquid' ? props.done : '';
+/** The site's button for going somewhere: a real link on a departure board, which names the place when pointed at. */
+export function Action({ href, label, done }: Props) {
   const engine = useEngine();
-  const day = useDay();
-  const link = useRef<HTMLAnchorElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const place = PLACES[parseRoute(href)?.page ?? 'home'];
+  const last = done ?? place;
+  const [over, setOver] = useState(false);
+  const [busy, setBusy] = useState(false);
   const leaving = useRef(0);
-
-  useEffect(
-    () =>
-      look === 'electric'
-        ? electric(link.current!, canvas.current!)
-        : liquid(link.current!, canvas.current!, label, done, day),
-    [look, label, done, day],
-  );
   useEffect(() => () => clearTimeout(leaving.current), []);
 
   return (
     <a
-      ref={link}
-      className={`action action--${look}`}
+      className="flapped action"
       href={href}
+      aria-label={label}
+      data-busy={busy}
+      onPointerEnter={() => setOver(true)}
+      onPointerLeave={() => setOver(false)}
+      onFocus={(e) => setOver(e.currentTarget.matches(':focus-visible'))}
+      onBlur={() => setOver(false)}
       onClick={(e) => {
         if (!plainClick(e)) return;
         e.preventDefault();
         e.stopPropagation();
         clearTimeout(leaving.current);
+        setBusy(true);
         // the click plays first, briefly
-        const wait = still.matches ? 0 : look === 'electric' ? ELECTRIC_WAIT : LIQUID_WAIT;
-        leaving.current = window.setTimeout(() => follow(href, engine), wait);
+        leaving.current = window.setTimeout(
+          () => {
+            setBusy(false);
+            setOver(false);
+            follow(href, engine);
+          },
+          still.matches ? 0 : FLAP_WAIT,
+        );
       }}
     >
-      <canvas ref={canvas} aria-hidden="true" />
-      <span>{label}</span>
+      <Flaps texts={[label, place, last]} show={busy ? last : over ? place : label} />
     </a>
   );
 }

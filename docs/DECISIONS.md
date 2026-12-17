@@ -753,3 +753,8 @@ Values the brief does not pin, chosen here:
 - **Decision:** the map shows Mumbai and Navi Mumbai again, as neon-deck drew them: the second city's block, its borders and its place in the flight. This replaces the **Location** line of ADR-058 for the map only.
 - **How precise:** the pins name the two cities, not the neighbourhoods neon-deck named, and Navi Mumbai's stands at the city's centre. `profile.json` still says "Mumbai, India".
 - **Checked at the same time:** every file of neon-deck and its four backups against this repo. Nothing else was missing: the menu is the newest version there is, and the other differences are the fix list's own (items 4, 14 and 15).
+
+### ADR-065: One button for the site, a departure board (2026-12-17, fix list 1)
+- **Decision:** every button that goes somewhere, and the contact form's, is a flap board (`ui/Flaps.tsx`, `core/city/action/flap.ts`): a flap for each letter, which turn to the place it leads to when pointed at. The owner chose it from three mockups. The links stay links, and the name a screen reader gives is always the label.
+- **Replaces:** the electric and liquid buttons and their shared WebGL painter, removed with their two contexts. `Action` loses `look`; `done` is now optional on any button.
+- **Small screens:** the letters shrink to 14px at least, then the board takes a second line.
