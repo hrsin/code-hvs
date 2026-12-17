@@ -49,7 +49,7 @@ export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; r
       </section>
       <section className="about__section about__contact projects__more">
         <Rise text="Want to know who built them?" />
-        <Action look="liquid" href={ABOUT} label="Get to know me" done="Come on in" />
+        <Action href={ABOUT} label="Get to know me" done="Come on in" />
       </section>
     </CityPage>
   );

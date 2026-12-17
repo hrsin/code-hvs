@@ -219,7 +219,7 @@ export function AboutPage({
         <Rise text={contact.title} />
         <Soft text={contact.text} />
         <div className="about__write">
-          <Action look="liquid" href={CONTACT} label={contact.button} done={contact.done} />
+          <Action href={CONTACT} label={contact.button} done={contact.done} />
         </div>
         <a className="about__email" href={`mailto:${identity.email}`}>
           {identity.email}

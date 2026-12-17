@@ -1,83 +1,8 @@
-/* The box each button design is drawn over. Until it is drawn, or without WebGL, the button has a plain look. */
-a.action,
-a.action:hover {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--display);
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
-  text-decoration: none;
-  outline: none;
-}
-a.action canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  max-width: none;
-  pointer-events: none;
-}
-a.action span {
-  position: relative;
-}
-
-a.action--electric,
-a.action--electric:hover {
-  min-height: 56px;
-  padding: 8px 30px;
-  border-radius: 13px;
-  background: #0a0d0e;
-  box-shadow: 0 0 0 2px #00d2ff;
-  color: #e0f7f8;
-  font-size: 16px;
-  letter-spacing: 0.04em;
-  text-shadow:
-    0 0 12px rgb(0 210 255 / 0.6),
-    0 1px 4px rgb(0 0 0 / 0.8);
-  transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.5, 1);
-}
-a.action--electric:hover {
-  transform: translateY(-2px);
-}
-a.action--electric:active {
-  transform: translateY(1px) scale(0.99);
-}
-
-a.action--liquid,
-a.action--liquid:hover {
-  min-height: 66px;
-  padding: 8px 40px;
-  border-radius: 33px;
-  background: #08070c;
-  color: #f7f7f7;
-  font-size: 19px;
-}
-a.action[data-drawn] {
-  background: none;
-  box-shadow: none;
-}
-/* its words are drawn in the liquid, so they can bend */
-a.action--liquid[data-drawn] span {
-  opacity: 0;
-}
-a.action:focus-visible::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 2px solid #fff;
-  border-radius: 9px;
-}
-a.action--liquid:focus-visible::after {
-  inset: 7px;
-  border-radius: 30px;
-}
+/* Where the site's buttons stand. Their look is in Flaps.css. */
 
 /* under the landing page's paragraph */
 .hero__action {
+  container-type: inline-size;
   margin-top: 26px;
 }
 /* at the foot of a scene card: in sight however far the card is scrolled */
@@ -85,19 +10,19 @@ a.action--liquid:focus-visible::after {
   position: sticky;
   z-index: 1;
   bottom: -26px; /* down over the card’s own padding */
-  display: grid;
+  container-type: inline-size;
   margin: 12px -28px -26px;
-  padding: 26px 48px 24px;
+  padding: 26px 28px 24px;
   background: linear-gradient(to top, var(--ink) 72%, transparent);
 }
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   .panel__action {
     bottom: -20px;
     margin: 8px -18px -20px;
-    padding: 20px 34px 18px;
+    padding: 20px 18px 18px;
   }
-  .panel__action a.action {
-    min-height: 46px;
+  .panel__action .flaps {
+    --flap: 1.85em; /* two lines of them, on a card that is short of room */
   }
   .hero__action {
     margin-top: 20px;
