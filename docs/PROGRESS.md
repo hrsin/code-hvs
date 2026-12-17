@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 11-deploy-and-porting-docs
-- **Current task:** the owner's fix list (`docs/FIX-LIST.md`). Step 0, the neon-deck sync, is merged (PR #2). Quick fixes 4, 12, 14, 9 and 7a are merged (PR #3). Item 15 (wording) is PR #4, open. **IN PROGRESS (2026-12-17):** look and feel on branch `feat/look-and-feel` (cut from `feat/wording`): map restored, then items 1, 3, 8, 2, 11, 7b. On main: T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
+- **Current task:** the owner's fix list (`docs/FIX-LIST.md`). Step 0, the neon-deck sync, is merged (PR #2). Quick fixes 4, 12, 14, 9 and 7a are merged (PR #3). Item 15 (wording) is PR #4, open. Look and feel, items 1, 3, 8, 2, 11 and 7b plus Navi Mumbai back on the map, is DONE on branch `feat/look-and-feel` (cut from `feat/wording`, not pushed). Next: items 10 and 13, then 6, 5a, 5b, 5c. On main: T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
 - **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** (0) Fix list: mockups of items 1, 2, 3, 11 and 7b together, for the owner to choose from. (1) CI is green on all five projects (run 48022726554, a03bfa2); phase 10 is tagged. (2) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (3) T7 wrap-up.
 - **Last verify result:** PASS (2026-12-17, wording: e2e on chromium and pixel-7 268 passed, 2 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
@@ -386,6 +386,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-17 | neon-deck-sync | N3 | DONE | owner confirmed the model licences; the four models are committed | (this commit)
 2026-12-17 | fix-list | 4, 12, 14, 9, 7a | DONE | quick fixes; menu on every page (ADR-062) | 41a9d9c, de99218, 3297925 and later on `feat/quick-fixes`
 2026-12-17 | fix-list | 15 | DONE | wording no longer narrows to one field (ADR-063) | on `feat/wording`
+2026-12-17 | fix-list | 1, 3, 8, 2, 11, 7b | DONE | buttons, home card, dragging, menu spine, tower, mast; map restored | 33bdee4 90773e0 daeaa61 21aadb9 fb4dc3a fb23398 c8fa698
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
