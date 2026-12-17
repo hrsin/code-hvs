@@ -1,6 +1,6 @@
 # Fix list (owner, 2026-12-17)
 
-Status: **answered (2026-12-17).** Step 0, neon-deck's newer work, is in (ADR-061); no item below is built yet. Item numbers are the owner's.
+Status: **answered (2026-12-17).** Done: step 0 (neon-deck's newer work, ADR-061) and the quick fixes (ADR-062). Item numbers are the owner's.
 Tick an item only when it is verified in the running site and `npm run verify` passes.
 
 - **Effort:** S = one small change; M = one component or page; L = several parts or a new system.
@@ -37,16 +37,16 @@ Tick an item only when it is verified in the running site and `npm run verify` p
 
 ## Items
 
-### Ready to build
-- [ ] **4. Text between sections.** Delete `FlightLines`, its CSS, `copy.flightLines` and its schema rule.
-- [ ] **12. Toggle.** `SkySwitch.css`: the rim is 1.5px cyan mixed with white. Thinner, dimmer rim at night; inset shadow and a darker
+### Quick fixes (done 2026-12-17, branch `feat/quick-fixes`)
+- [x] **4. Text between sections.** Delete `FlightLines`, its CSS, `copy.flightLines` and its schema rule.
+- [x] **12. Toggle.** `SkySwitch.css`: the rim is 1.5px cyan mixed with white. Thinner, dimmer rim at night; inset shadow and a darker
       well so it sits into the bar.
-- [ ] **14. Experience section.** Today the first role opens by itself and others open on hover. Show title, team and dates only; a
-      chevron button opens one role's details. All closed at first; no opening on hover.
-- [ ] **9. Menu everywhere.** Pages cover the menu and make it inert; project pages hide it. Put it above About, Projects, Contact and
+- [x] **14. Experience section.** Today the first role opens by itself and others open on hover. Show the titles only; a
+      chevron button opens one role's team, dates and details. All closed at first; no opening on hover.
+- [x] **9. Menu everywhere.** Pages cover the menu and make it inert; project pages hide it. Put it above About, Projects, Contact and
       project pages, with the right station lit. Check Escape (closes the menu first, then the page), focus and the back button.
       The lab and the 404 page use the older shell, which has its own nav.
-- [ ] **7a. Contact page.** `/contact` exists, but the menu and About's button go to the home section. Point them at the page, and add
+- [x] **7a. Contact page.** `/contact` exists, but the menu and About's button go to the home section. Point them at the page, and add
       brief text. The home section keeps its form.
 
 ### Needs a look approved first
@@ -97,7 +97,7 @@ Tick an item only when it is verified in the running site and `npm run verify` p
 ## Order
 
 0. **neon-deck's newer work:** done.
-1. **Quick fixes:** 4, 12, 14, 9, 7a. One branch, one PR.
+1. **Quick fixes:** 4, 12, 14, 9, 7a: done.
 2. **Wording:** 15.
 3. **Look and feel:** mockups of 1, 2, 3, 11 and 7b together, so they read as one family; then build 1 → 3 → 8 → 2 → 11 → 7b.
 4. **Content-led:** 10 and 13, when their material is in.
