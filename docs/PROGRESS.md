@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current phase:** 11-deploy-and-porting-docs
-- **Current task:** the owner's fix list (`docs/FIX-LIST.md`). Step 0, the neon-deck sync, is done on branch `feat/neon-deck-sync` (not pushed: waits for the model licence answer). PR #1 is merged. On main: T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
+- **Current task:** the owner's fix list (`docs/FIX-LIST.md`). Step 0, the neon-deck sync, is done on branch `feat/neon-deck-sync` (models included, licences confirmed by the owner; not pushed yet). PR #1 is merged. On main: T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
 - **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** (0) Fix list: quick fixes 4, 12, 14, 9, 7a. (1) CI is green on all five projects (run 48022726554, a03bfa2); phase 10 is tagged. (2) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (3) T7 wrap-up.
 - **Last verify result:** PASS (2026-12-17, neon-deck sync: 460 unit tests; e2e on chromium and pixel-7 262 passed, 2 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
@@ -383,6 +383,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | no graphics card → still picture (owner's yes; ADR-060); CI green at 903a9fe before this | (this commit)
 2026-12-16 | neon-deck-ui | N2 | IN PROGRESS | CI at 324fefd: the camera flight (36 frames, about 5 s each on the runner) outran its 90 s; the e2e test now uses reduced motion, the flight step is unit-tested (`flyStep`) | (this commit)
 2026-12-17 | neon-deck-sync | N3 | DONE | brush and models merged; flat view overflow found by e2e and fixed; owner's fix list triaged and answered | (this commit)
+2026-12-17 | neon-deck-sync | N3 | DONE | owner confirmed the model licences; the four models are committed | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

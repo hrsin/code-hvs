@@ -735,5 +735,5 @@ Values the brief does not pin, chosen here:
   - **API:** `createEngine`'s handle gains `brush`; `Orbit.setPalette` takes both palettes; `applyPalette.ts` is split into `facePalette` and `hudPalette`.
 - **Budget:** the 3D asset budget goes from 3 MB to 6 MB (5.2 MB used: 2.6 MB of textures, 2.7 MB of models). This replaces the Brief's §15 number for the high and medium tiers.
 - **Measured (2026-12-17, RTX 5060 laptop, headless Chromium, 1440 by 900):** 60 FPS in every section, 56 to 61 while brushing. First start with an empty cache: 26 s before, 32 to 36 s after.
-- **Not in git yet:** the models derive from downloaded files, and whether their licences allow a copy in a public repo is the owner's to answer. They are excluded locally (`.git/info/exclude`), so a clone or a deploy from git gets the fallback.
+- **Model licences:** the models derive from downloaded files. The owner confirmed on 2026-12-17 that their licences allow a copy in this public repo, so they are committed; sources are in `public/models/LICENSES.md`.
 - **No new dependency:** the loader and decoder ship with three.
