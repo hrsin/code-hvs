@@ -7,7 +7,7 @@ import type { ContactMessage } from '@core/contact/schema';
 const MSG: ContactMessage = {
   name: 'Ada',
   email: 'ada@example.com',
-  subject: 'formula-student',
+  subject: 'collaboration',
   message: 'Loved the BMS write-up; can we talk?',
 };
 const KEY = 're_test_SECRET_123';
@@ -15,7 +15,7 @@ const KEY = 're_test_SECRET_123';
 describe('formatEmail', () => {
   it('names the topic and sender; replies go to the sender', () => {
     const e = formatEmail(MSG);
-    expect(e.subject).toBe('[code-hvs] Formula Student: Ada');
+    expect(e.subject).toBe('[code-hvs] Collaboration: Ada');
     expect(e.replyTo).toBe('ada@example.com');
     expect(e.text).toContain('From: Ada <ada@example.com>');
     expect(e.text).toContain(MSG.message);
@@ -46,7 +46,7 @@ describe('console provider', () => {
     const log = vi.fn();
     const r = await createConsoleProvider(log).send(MSG);
     expect(r).toEqual({ ok: true, id: 'console-1' });
-    expect(log.mock.calls[0]![0]).toContain('Subject: [code-hvs] Formula Student: Ada');
+    expect(log.mock.calls[0]![0]).toContain('Subject: [code-hvs] Collaboration: Ada');
   });
 });
 

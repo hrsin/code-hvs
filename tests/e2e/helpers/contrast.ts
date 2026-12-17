@@ -66,9 +66,12 @@ async function collectRuns(page: Page, root: string, skip: string): Promise<Run[
           .filter(
             (r) => r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
           )
-          // Passing under a bar or button that stays put, that is what the visitor sees.
+          // Passing under a bar or button that stays put, that is what the visitor sees. Looked for every
+          // 24 px along the line, so that no button is narrow enough to fall between two looks.
           .filter((r) =>
-            [r.left - 8, r.left + r.width / 2, r.right + 8]
+            Array.from({ length: Math.ceil((r.width + 16) / 24) + 1 }, (_, i) =>
+              Math.min(r.left - 8 + i * 24, r.right + 8),
+            )
               .flatMap((x) =>
                 [r.top - 8, r.top + r.height / 2, r.bottom + 8].map((y) =>
                   document.elementFromPoint(x, y),
