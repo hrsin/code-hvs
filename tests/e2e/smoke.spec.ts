@@ -4,11 +4,11 @@ import { CITY_ROUTES } from './routes';
 
 const HEADINGS: Record<(typeof CITY_ROUTES)[number], RegExp> = {
   '/': /Harshvardhan Singh/,
-  '/about': /I build the electronics in race cars/,
-  '/projects': /Circuit boards, race data and the web/,
+  '/about': /I make slow things fast/,
+  '/projects': /Things I’ve built/,
   '/projects/six-layer-ecu': /Custom 6-Layer Mixed-Signal ECU/,
-  '/experience': /I build the electronics in race cars/,
-  '/skills': /I build the electronics in race cars/,
+  '/experience': /I make slow things fast/,
+  '/skills': /I make slow things fast/,
   '/contact': /Say hello/,
 };
 

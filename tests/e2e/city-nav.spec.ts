@@ -19,7 +19,7 @@ test('the city, a page and a project open and close without a reload', async ({ 
   await page.getByRole('link', { name: 'See all my projects' }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page).toHaveTitle(/^Projects · /);
-  await expect(h1(page)).toHaveAccessibleName(/Circuit boards/);
+  await expect(h1(page)).toHaveAccessibleName(/Things I’ve built/);
 
   await page.locator('.about a[href="/projects/six-layer-ecu"]').first().click();
   await expect(page).toHaveURL(/\/projects\/six-layer-ecu$/);
@@ -35,7 +35,7 @@ test('the city, a page and a project open and close without a reload', async ({ 
   await expect(page).toHaveURL(/\/$/);
   await expect(h1(page)).toHaveAccessibleName('Harshvardhan Singh');
   await page.goForward();
-  await expect(h1(page)).toHaveAccessibleName(/Circuit boards/);
+  await expect(h1(page)).toHaveAccessibleName(/Things I’ve built/);
   expect(await kept(page)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -153,7 +153,7 @@ test.describe('without JavaScript', () => {
     const page = await context.newPage();
     const { baseURL } = test.info().project.use;
     for (const [path, text] of [
-      ['/', /embedded and data systems/],
+      ['/', /fast, reliable software/],
       ['/about', /Senior Data Acquisition Engineer/],
       ['/projects', /Custom 6-Layer Mixed-Signal ECU/],
       ['/projects/verse-job-tracker', /Verse/],

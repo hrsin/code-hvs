@@ -49,14 +49,14 @@ describe('mailtoHref', () => {
   it('prefills the subject label and the message, signed', () => {
     const href = mailtoHref('me@example.test', {
       name: ' Ada ',
-      subject: 'formula-student',
+      subject: 'collaboration',
       message: 'Hi & thanks\nline two',
     });
     const url = new URL(href);
     expect(url.protocol).toBe('mailto:');
     expect(url.pathname).toBe('me@example.test');
     const q = new URLSearchParams(href.split('?')[1]!.replace(/\+/g, '%2B'));
-    expect(q.get('subject')).toBe('Formula Student (via code-hvs.com)');
+    expect(q.get('subject')).toBe('Collaboration (via code-hvs.com)');
     expect(q.get('body')).toBe('Hi & thanks\nline two\n\n— Ada');
   });
 
