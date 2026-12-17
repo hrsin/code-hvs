@@ -737,3 +737,9 @@ Values the brief does not pin, chosen here:
 - **Measured (2026-12-17, RTX 5060 laptop, headless Chromium, 1440 by 900):** 60 FPS in every section, 56 to 61 while brushing. First start with an empty cache: 26 s before, 32 to 36 s after.
 - **Model licences:** the models derive from downloaded files. The owner confirmed on 2026-12-17 that their licences allow a copy in this public repo, so they are committed; sources are in `public/models/LICENSES.md`.
 - **No new dependency:** the loader and decoder ship with three.
+
+### ADR-062: One menu over every page of the city (2026-12-17, fix list 9 and 7a)
+- **Decision:** `SiteMenu` is drawn once, above the pages, and is never inert. It lights the open page's station (`aria-current="page"`). Escape closes the menu before the page under it. About, Projects, Contact and the project pages stay `role="dialog"` but are no longer `aria-modal`, since the menu beside them has to be reachable by screen readers. `--scroller` (`ui/scroller.ts`) keeps the button clear of a page's own scrollbar; phones show the button's icon alone on pages.
+- **Contact:** the menu and About's button open `/contact`. `/#contact` still opens the section in the city, which keeps its form.
+- **Schema change:** `copy.flightLines` left `city.json` with the text between sections (item 4).
+- **Not covered:** the lab and the 404 page keep the classic shell and its own menu (ADR-060).

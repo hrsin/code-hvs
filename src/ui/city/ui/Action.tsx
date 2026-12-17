@@ -8,7 +8,7 @@ import { useDay } from './theme';
 import './Action.css';
 
 type Props = {
-  /** one of the site's own addresses: /about, /skills, /projects, /#contact */
+  /** one of the site's own addresses: /about, /skills, /projects, /contact */
   href: string;
   label: string;
 } & (

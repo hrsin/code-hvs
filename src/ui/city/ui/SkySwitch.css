@@ -10,6 +10,10 @@
   touch-action: pan-y;
   border-radius: 20px;
   isolation: isolate;
+  /* sunk into the bar: shade above it, a thread of light along its lower lip */
+  box-shadow:
+    0 -1px 1px rgb(0 0 0 / 0.5),
+    0 1px 0 rgb(255 255 255 / 0.16) !important; /* kept by day, when the overlay drops its shadows */
 }
 .sky:active {
   cursor: grabbing;
@@ -49,22 +53,21 @@
   fill: #ffb15c;
 }
 /* ---------- the glass ---------- */
-/* over the view: a lit rim, light caught along the top edge and pooled at the bottom, a bright sheet of reflection */
+/* over the view: a fine, dim rim, the shade of the edge it lies under, and a sheet of reflection that brightens by day */
 .sky__gloss {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 1.5px solid color-mix(in srgb, var(--cyan) 75%, #fff);
+  border: 1px solid color-mix(in srgb, var(--cyan) 30%, transparent);
   background: linear-gradient(
-    rgb(255 255 255 / 0.42),
-    rgb(255 255 255 / 0.1) 42%,
-    transparent 46% 78%,
-    rgb(255 255 255 / 0.16)
+    rgb(255 255 255 / calc(0.1 + var(--p) * 0.24)),
+    rgb(255 255 255 / 0.05) 42%,
+    transparent 46% 80%,
+    rgb(255 255 255 / 0.08)
   );
   box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.7),
-    inset 0 -5px 8px -3px rgb(255 255 255 / 0.35),
-    inset 0 3px 8px rgb(0 0 0 / 0.35) !important; /* kept by day, when the overlay drops its shadows */
+    inset 0 4px 9px rgb(0 0 0 / calc(0.7 - var(--p) * 0.35)),
+    inset 0 -1px 3px rgb(255 255 255 / 0.16) !important;
 }
 /* 32 px across, 4 px from the ends */
 .sky__thumb {
@@ -92,10 +95,10 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1.5px solid rgb(255 255 255 / 0.85);
+  border: 1px solid rgb(255 255 255 / calc(0.5 + var(--p) * 0.3));
   background:
-    radial-gradient(ellipse 62% 34% at 46% 17%, rgb(255 255 255 / 0.8), transparent),
-    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.12) 45%, rgb(255 255 255 / 0.5));
+    radial-gradient(ellipse 62% 34% at 46% 17%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.08) 45%, rgb(255 255 255 / 0.32));
   transition: background-color 0.25s;
 }
 .sky:hover .sky__thumb::after {

@@ -76,6 +76,68 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('the roles show their titles, and one at a time opens on a click', async ({ page }) => {
+  await page.goto('/#about');
+  const roles = page.locator('#about .timeline__title button');
+  await expect(page.locator('#about [aria-expanded="true"]')).toHaveCount(0);
+  await roles.nth(0).click();
+  await expect(roles.nth(0)).toHaveAttribute('aria-expanded', 'true');
+  await roles.nth(1).click();
+  await expect(page.locator('#about [aria-expanded="true"]')).toHaveCount(1);
+  await expect(page.locator('#role-1 .timeline__when')).toBeVisible();
+  await roles.nth(1).click();
+  await expect(page.locator('#about [aria-expanded="true"]')).toHaveCount(0);
+});
+
+test('the menu is on every page, and Escape closes only the menu', async ({ page }) => {
+  test.slow();
+  for (const [path, station] of [
+    ['/about', 'About'],
+    ['/projects', 'Projects'],
+    ['/projects/six-layer-ecu', 'Projects'],
+    ['/contact', 'Contact'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator('[role="dialog"] header').first(), path).toBeVisible();
+    const toggle = page.locator('.metro__toggle');
+    await toggle.click();
+    await expect(toggle, path).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.metro [aria-current]'), path).toHaveText(station);
+    await page.keyboard.press('Escape');
+    await expect(toggle, path).toHaveAttribute('aria-expanded', 'false');
+    await expect(page, path).toHaveURL(new RegExp(`${path}$`));
+    // nothing else in the page's bar lies under the button
+    const clear = await toggle.evaluate((el) => {
+      const a = el.getBoundingClientRect();
+      const bar = document.querySelector('[role="dialog"] header')!;
+      return [...bar.querySelectorAll('button')].every((b) => {
+        const r = b.getBoundingClientRect();
+        return r.right <= a.left || r.left >= a.right || r.bottom <= a.top || r.top >= a.bottom;
+      });
+    });
+    expect(clear, path).toBe(true);
+  }
+});
+
+test('the menu goes from page to page, and back to the city', async ({ page }) => {
+  test.slow();
+  await page.goto('/projects/six-layer-ecu');
+  await mark(page);
+  const go = async (name: string) => {
+    await page.locator('.metro__toggle').click();
+    await page.locator('.metro__station', { hasText: name }).click();
+  };
+  await go('Contact');
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(h1(page)).toHaveAccessibleName('Say hello');
+  await go('About');
+  await expect(page).toHaveURL(/\/about$/);
+  await go('Home');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(h1(page)).toHaveAccessibleName('Harshvardhan Singh');
+  expect(await kept(page)).toBe(true);
+});
+
 test('day or night is remembered', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');

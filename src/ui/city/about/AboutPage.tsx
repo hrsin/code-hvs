@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode 
 import { awards, education, identity, stats, type Credit } from '@core/city/content';
 import type { EngineHandle } from '@core/city/engine/Engine';
 import { Action } from '../ui/Action';
-import { isSiteLink } from '../ui/pages';
+import { CONTACT, isSiteLink } from '../ui/pages';
 import { useDay } from '../ui/theme';
 import {
   activity,
@@ -219,7 +219,7 @@ export function AboutPage({
         <Rise text={contact.title} />
         <Soft text={contact.text} />
         <div className="about__write">
-          <Action look="liquid" href="/#contact" label={contact.button} done={contact.done} />
+          <Action look="liquid" href={CONTACT} label={contact.button} done={contact.done} />
         </div>
         <a className="about__email" href={`mailto:${identity.email}`}>
           {identity.email}

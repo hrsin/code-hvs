@@ -25,12 +25,6 @@
     "Data Analysis & Visualization": ["Data analysis"]
   },
   "copy": {
-    "flightLines": [
-      "I build the electronics in race cars",
-      "Three years, three roles, one race team",
-      "Data you can trust",
-      "Say hello"
-    ],
     "panels": {
       "experience": "Embedded systems, data and firmware for Formula Student EVs.",
       "projects": "Five projects across embedded, data and web.",
@@ -145,7 +139,7 @@
     },
     "contactPage": {
       "title": "Say hello",
-      "text": "Jobs, collaborations, Formula Student, or a question about a project: write and I will reply by email."
+      "text": "Write to me about a role, a project you have in mind, or something I’ve built. A few lines are enough: what it is, and how I can help. I reply by email."
     }
   }
 }
