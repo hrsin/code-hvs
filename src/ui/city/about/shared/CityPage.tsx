@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { EngineHandle } from '@core/city/engine/Engine';
 import { DaySwitch } from '../../ui/DaySwitch';
+import { useScroller } from '../../ui/scroller';
 import { closePage, follow, isSiteLink, kept, plainClick, type PageId } from '../../ui/pages';
 
 interface Props {
@@ -18,6 +19,8 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
   const page = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
 
+  useScroller(page);
+
   // start at the section asked for, or where the page was left
   useEffect(() => {
     const el = page.current!;
@@ -27,6 +30,7 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
     else if (part) part.scrollIntoView({ block: 'start' });
     else if (section)
       el.querySelector(`[data-section="${section}"]`)?.scrollIntoView({ block: 'start' });
+    else el.scrollTop = 0; // from one part of the page to all of it
   }, [id, section]);
 
   // The city is live behind the top of the page; past that it holds still under a deeper veil.
@@ -48,7 +52,9 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
   }, [engine, id]);
 
   useEffect(() => {
-    back.current?.focus({ preventScroll: true });
+    // on a slow line the menu can be open before the page is here: it keeps the focus
+    if (!document.querySelector('.metro[data-open="true"]'))
+      back.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented) closePage(); // the helix uses Escape itself
     };
@@ -61,7 +67,6 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
       ref={page}
       className="about"
       role="dialog"
-      aria-modal="true"
       aria-label={label}
       data-ui
       data-city={ready}
@@ -75,11 +80,19 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
     >
       <div className="about__veil" aria-hidden="true" />
       <header className="about__bar">
-        <button ref={back} type="button" className="about__back" onClick={closePage}>
+        <button
+          ref={back}
+          type="button"
+          className="about__back"
+          aria-label="Back to the city"
+          onClick={closePage}
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>
-          Back to the city
+          <span>
+            Back<span className="about__back-rest"> to the city</span>
+          </span>
         </button>
         <DaySwitch engine={engine} />
       </header>

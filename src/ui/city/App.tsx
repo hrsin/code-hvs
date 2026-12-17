@@ -249,11 +249,6 @@ export function App({ quality }: { quality: EngineOptions | null }) {
 
         <div inert={covered}>
           <OrbitShowcase />
-          {ready && (
-            <div inert={over}>
-              <SiteMenu active={active} />
-            </div>
-          )}
           {/* after them all: it copies what they show */}
           {ready && !flat && <BrushCopy />}
         </div>
@@ -267,6 +262,9 @@ export function App({ quality }: { quality: EngineOptions | null }) {
             {page.id === 'contact' && <ContactPage engine={engine} ready={ready} />}
           </Suspense>
         )}
+
+        {/* over the pages too: it is the way round the whole site */}
+        {(ready || over) && <SiteMenu active={active} />}
 
         <div className={`loader ${ready ? 'is-done' : ''}`} role="status" aria-live="polite">
           <div className="loader__top">{identity.role} · Portfolio</div>
