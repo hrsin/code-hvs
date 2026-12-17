@@ -110,10 +110,9 @@ Tick an item only when it is verified in the running site and `npm run verify` p
 3. **Sectors:** don't mention any; only stop limiting the scope to one.
 4. **Projects:** no photos or videos; content stays; use the reference for layout, positioning and interactivity only.
 5. **Analytics and profiles:** a free database plan is fine; three profiles now, with a way to add more.
+6. **Model licences:** yes, the four `.glb` files may be in this public repo.
 
 ## Still open
 
-- **Model licences:** may the four `.glb` files be in this public repo? They derive from downloaded models (ADR-061). Until then they
-  are only on the owner's machine, and a deploy from git shows the generated towers instead.
 - **First start is slow:** 26 s before the sync and 32 to 36 s after it, with an empty browser cache, on the owner's laptop (headless
   Chromium). Later visits take about 4 s. Most of it is one step, capturing reflections. Not on the owner's list.
