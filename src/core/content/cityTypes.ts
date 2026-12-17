@@ -8,7 +8,7 @@ const step = z.object({ place: text, title: text, text: text.optional() });
 
 export const citySchema = z.object({
   /** The three large figures. `from` + `value` must match a metric of that role. */
-  stats: z.array(z.object({ from: kebab, value: text, label: text })).length(3),
+  stats: z.array(z.object({ from: kebab, value: text, label: text, short: text })).length(3),
   /** Skills shown as tools, apart from the groups (names from skills.json). */
   toolbelt: z.array(text),
   /** Skill name → shorter names for the helix, where the full one would not fit. */

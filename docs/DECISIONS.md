@@ -758,3 +758,9 @@ Values the brief does not pin, chosen here:
 - **Decision:** every button that goes somewhere, and the contact form's, is a flap board (`ui/Flaps.tsx`, `core/city/action/flap.ts`): a flap for each letter, which turn to the place it leads to when pointed at. The owner chose it from three mockups. The links stay links, and the name a screen reader gives is always the label.
 - **Replaces:** the electric and liquid buttons and their shared WebGL painter, removed with their two contexts. `Action` loses `look`; `done` is now optional on any button.
 - **Small screens:** the letters shrink to 14px at least, then the board takes a second line.
+
+### ADR-066: The home card: a figure under a beam, on round glass (2026-12-17, fix list 3)
+- **Decision:** the sections' cards are darker frosted glass with round corners and a beam in the section's colour. Experience shows one key figure at a time in lamps, changed with a capsule switch (native radio buttons). Roles, awards, education and the button are as they were.
+- **Drawn with SVG and CSS, not a canvas:** the day/night brush copies a canvas as it is, so a figure drawn by night would stay night-coloured in the day stroke.
+- **Schema change:** each figure in `city.json` gains `short`, its name on the switch. `overlayTwin.ts` can cut round corners as well as cut ones.
+- **Accents:** Projects is amber and Contact magenta, as in the menu.

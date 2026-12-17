@@ -73,7 +73,10 @@ describe('toCityContent', () => {
   });
 
   it('refuses a figure that is not in the role it cites', () => {
-    const city = { ...input.city, stats: [{ from: 'lead', value: '99x', label: 'made up' }] };
+    const city = {
+      ...input.city,
+      stats: [{ from: 'lead', value: '99x', label: 'made up', short: 'Made up' }],
+    };
     expect(() => toCityContent({ ...input, city })).toThrow(/99x/);
   });
 

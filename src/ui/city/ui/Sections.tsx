@@ -7,7 +7,6 @@ import {
   identity,
   projects,
   skills,
-  stats,
   toolbelt,
   type Credit,
   type Project,
@@ -17,6 +16,7 @@ import { Print, Roll, Scramble, Typed, type PrintHandle } from '../type/Words';
 import { Arrived, useArrived } from '../type/effects';
 import { Action } from './Action';
 import { ContactForm } from './ContactForm';
+import { Beam, Figures } from './Figures';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
 import { useEngine, useFlat, useSceneFrame } from './scene';
 
@@ -72,6 +72,7 @@ function Head({ index, label, title }: { index: string; label: string; title: st
 
 const Glass = ({ children }: { children: ReactNode }) => (
   <div className="panel__glass" data-ui>
+    <Beam />
     {children}
   </div>
 );
@@ -112,21 +113,6 @@ export const HeroPanel = forwardRef<HTMLElement, { ready: boolean }>(function He
     </Panel>
   );
 });
-
-function Stat({ value, label }: { value: string; label: string }) {
-  const roll = useRef<PrintHandle>(null);
-  return (
-    <div
-      className="stat"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && roll.current?.again()}
-    >
-      <span className="stat__value">
-        <Roll ref={roll} text={value} play={useArrived()} />
-      </span>
-      <span className="stat__label">{label}</span>
-    </div>
-  );
-}
 
 /** The roles by title alone. A click opens one, with its team, dates and what I did; a second click shuts it. */
 function Timeline() {
@@ -184,11 +170,7 @@ export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
     <Panel ref={ref} at={1} id="about" label="Experience">
       <Head index="01" label="Experience" title={copy.panels.experience} />
       <Glass>
-        <div className="stats">
-          {stats.map((s) => (
-            <Stat key={s.label} {...s} />
-          ))}
-        </div>
+        <Figures />
         <Timeline />
         <Credits title="Awards" rows={awards} />
         <Credits title="Education" rows={education} />
