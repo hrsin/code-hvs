@@ -53,6 +53,16 @@ describe('toCityContent', () => {
     ]);
   });
 
+  it('names the fields each project can be found under', () => {
+    expect(content.projects.map((p) => p.fields)).toEqual([
+      ['Embedded'],
+      ['Embedded'],
+      ['Data'],
+      ['Web', 'AI'],
+      ['Web'],
+    ]);
+  });
+
   it("reads a card's figure from the project's first metric", () => {
     const [ecu, perception] = content.projects;
     expect(ecu!.stat).toEqual({ label: 'ECU processing', value: 20, decimals: 0, suffix: 'x' });

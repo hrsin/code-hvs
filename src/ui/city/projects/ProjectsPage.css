@@ -1,73 +1,350 @@
-/* On top of the About page's rules (about/AboutPage.css, about/shared/theme.css). */
-.projects__intro {
-  padding-top: calc(var(--bar) + clamp(56px, 11vh, 120px));
+/* On top of the About page's rules (about/AboutPage.css, about/shared/theme.css).
+   --hue is the project's own colour, as on its screen; --accent is that, deep enough for what it stands on. */
+@property --hue {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7fb2ff;
 }
-.projects__intro h1 {
-  max-width: 14em;
-  margin-bottom: 20px;
-  font-size: clamp(40px, 6.2vw, 88px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.015em;
+.about :is(.wall, .work) {
+  --accent: var(--hue);
 }
-.projects__list {
+html[data-theme='day'] .about :is(.wall, .work) {
+  --accent: color-mix(in oklab, var(--hue) 62%, #000);
+}
+
+.works[data-view='wall'] {
   display: grid;
-  gap: clamp(72px, 12vh, 128px);
-  padding-top: clamp(64px, 12vh, 128px);
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100vh;
+  height: 100svh;
+  min-height: 640px;
 }
-.project .drift {
-  margin-bottom: 28px;
-}
-.project__plate {
-  display: grid;
-  grid-template-columns: 6fr 5fr;
-  gap: 24px clamp(24px, 4vw, 56px);
-  align-items: center;
-  padding: clamp(24px, 3vw, 40px);
-}
-.project__plate > * {
-  min-width: 0;
-}
-.project__words {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
-}
-.about__section .project__words .waits {
-  font-size: 18px;
-  line-height: 1.5;
-}
-.about__section .project__stat {
+.works__top.about__section {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 14px;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  padding: calc(var(--bar) + 24px) max(var(--pad), var(--tab)) 0 var(--pad);
+}
+.works__intro {
+  flex: 1 1 420px;
+}
+.works__intro h1 {
+  margin-bottom: 10px;
+  font-size: clamp(34px, 4.4vw, 60px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+.works__intro p {
+  max-width: 56ch;
+}
+
+/* ---------- fields and views ---------- */
+.works__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+.works__controls fieldset {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.works__controls legend,
+.wall__names {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.works__controls label {
+  position: relative;
+}
+.works__controls input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.works__controls span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  color: var(--paper-70);
+  font: 500 15px var(--display);
+  transition: color 0.2s;
+}
+.works__controls small {
+  font: 500 13px var(--sans);
+}
+.works__controls label:hover span {
   color: var(--paper);
-  font-weight: 500;
 }
-.project__stat .grain-figure {
-  font-size: clamp(56px, 6vw, 80px);
+.works__controls label:active span {
+  translate: 0 1px;
 }
-.about__section .project__stack {
-  font-size: 15px;
+.works__controls :focus-visible + span {
+  outline: 2px solid var(--mark);
+  outline-offset: 3px;
 }
-.project__link {
-  margin-top: 6px;
+.works__fields :checked + span {
   color: var(--paper);
-  font-weight: 500;
+  box-shadow: inset 0 -2px var(--mark);
 }
-.project__visual {
+.works__views {
+  background: var(--chip);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.works__views :checked + span,
+.works__controls .works__views label:hover :checked + span {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ---------- the wall ---------- */
+.wall {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  transition: --hue 0.7s;
+}
+/* the middle screen lights the room, and the city behind sinks back */
+.wall::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(
+      60% 60% at 50% 88%,
+      color-mix(in srgb, var(--hue) 24%, transparent),
+      transparent
+    ),
+    linear-gradient(transparent, rgb(var(--veil) / 0.72) 26%);
+}
+.wall__screens {
   display: block;
   width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-mask: linear-gradient(#000 84%, transparent);
+  mask: linear-gradient(#000 84%, transparent);
 }
-.projects__more h2 {
+.wall__screens[data-over='true'] {
+  cursor: pointer;
+}
+.wall__screens[data-held='true'] {
+  cursor: grabbing;
+}
+/* the names under the picture can't be seen: the picture shows that one of them has the focus */
+.wall:has(.wall__names :focus-visible) .wall__screens {
+  outline: 2px solid var(--mark);
+  outline-offset: -6px;
+}
+.wall__caption {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 620px) 48px;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--tab) clamp(18px, 3.6vh, 40px);
+  text-align: center;
+}
+.wall__now {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: 156px;
+}
+.wall__now > div {
+  animation: wall-now 0.45s var(--ease);
+}
+@keyframes wall-now {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.wall__now h2 {
+  font-size: clamp(26px, 2.8vw, 38px);
+  line-height: 1.1;
+}
+.wall__now p {
+  margin: 6px 0 14px;
+  color: var(--paper-70);
+}
+.works__open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 22px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 16px var(--display);
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.works__open:hover {
+  background: color-mix(in srgb, var(--accent) 60%, var(--paper));
+}
+.works__open:active,
+.wall__step:active {
+  translate: 0 1px;
+}
+.wall__step {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  transition:
+    border-color 0.2s,
+    opacity 0.2s;
+}
+.wall__step:hover {
+  border-color: var(--accent);
+}
+.wall__step:disabled {
+  border-color: var(--line);
+  opacity: 0.35;
+  cursor: default;
+}
+.wall__step svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+/* ---------- the grid ---------- */
+.works__grid.about__section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px 24px;
+  padding: 44px max(var(--pad), calc(var(--tab) + 8px)) 0 var(--pad);
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px 24px;
+  align-content: start;
+  text-decoration: none;
+}
+.about__section .work:hover {
+  color: inherit;
+}
+.work[data-wide='true'] {
+  grid-column: 1 / -1;
+}
+.screen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+}
+.work .screen {
+  grid-column: 1 / -1;
+  border-bottom: 3px solid transparent;
+  transition: border-color 0.25s;
+}
+.work[data-wide='true'] .screen {
+  aspect-ratio: 21 / 9;
+}
+.work:is(:hover, :focus-visible) .screen {
+  border-color: var(--accent);
+}
+.work__words {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.works__grid .work h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+}
+.works__grid .work__stack {
+  font-size: 15px;
+}
+.works__grid .work__stat {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 500;
+}
+.work__stat .grain-figure {
+  font-size: clamp(44px, 4.4vw, 64px);
+}
+.works__more h2 {
   margin-bottom: 24px;
 }
-@media (max-width: 760px) {
-  .project__plate {
+
+@media (max-width: 820px) {
+  .works__top.about__section {
+    gap: 8px 24px;
+    padding-top: calc(var(--bar) + 12px);
+  }
+  .works__intro {
+    flex-basis: 100%;
+  }
+  .about .works__intro p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .works__controls span {
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .wall__caption {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 8px;
+    padding-inline: var(--pad) var(--tab);
+  }
+  .wall__step {
+    width: 44px;
+    height: 44px;
+  }
+  .wall__now {
+    min-height: 178px;
+  }
+  .wall__now p {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .works__grid.about__section {
     grid-template-columns: minmax(0, 1fr);
   }
-  .project__visual {
-    order: -1;
+  .work[data-wide='true'] .screen {
+    aspect-ratio: 8 / 5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall,
+  .work .screen {
+    transition: none;
+  }
+  .wall__now > div {
+    animation: none;
   }
 }
