@@ -181,7 +181,7 @@ html[data-theme='day'] .home-map {
 @media (max-width: 799px) {
   .home-map__step {
     align-items: flex-end;
-    padding: 0 var(--edge) 84px;
+    padding: 0 max(var(--edge), var(--tab)) 84px var(--edge);
   }
 
   /* Taller than the screen by 60vh, so lift the card to where the other two sit. */
