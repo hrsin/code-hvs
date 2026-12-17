@@ -3,11 +3,11 @@ import { identity, sections } from '@core/city/content';
 import { sectionAnchor } from '@core/city/engine/timeline';
 import { PROJECTS } from '@core/city/showcase/content';
 import { MetroMenu, type Station } from './MetroMenu';
-import { ABOUT, follow, PROJECTS_PAGE } from './pages';
+import { ABOUT, CONTACT, follow, PROJECTS_PAGE, useCityRoute } from './pages';
 import { useEngine, useFlat } from './scene';
 
-// The menu's stations. Each flies the camera to the scene's section of the same id, except About and
-// Projects: they open their pages. About's parts are the scene's Experience and Skills.
+// The menu's stations. Home flies the camera back to the start; the others open their pages. About's parts are
+// the scene's Experience and Skills.
 const stations: Station[] = [
   { id: 'hero', label: 'Home', href: '/', about: 'Back to the start', light: 'var(--cyan)' },
   {
@@ -30,16 +30,24 @@ const stations: Station[] = [
   {
     id: 'contact',
     label: 'Contact',
-    href: '/#contact',
+    href: CONTACT,
     about: 'Send me a message',
     light: 'var(--magenta)',
   },
 ];
 
-/** The site's main menu: each station flies the camera to its section, and About and Projects open their pages. */
+/** The site's main menu, on the city and on every page over it. `active` is the section the camera is at. */
 export function SiteMenu({ active }: { active: number }) {
   const engine = useEngine();
   const flat = useFlat();
+  const { page } = useCityRoute();
+
+  const go = (href: string) => {
+    // the page that is already open: back to its top, without another step in the history
+    if (page !== 'home' && href === location.pathname.replace(/(.)\/$/, '$1'))
+      return document.querySelector('.about')?.scrollTo({ top: 0 });
+    follow(href === '/' ? '/#hero' : href, engine);
+  };
 
   // a link opened in a new tab (or shared), e.g. /#skills, starts at that section
   useEffect(() => {
@@ -54,9 +62,10 @@ export function SiteMenu({ active }: { active: number }) {
   return (
     <MetroMenu
       stations={stations}
-      activeId={sections[active].id}
+      activeId={page === 'home' ? sections[active].id : page === 'project' ? 'projects' : page}
+      onPage={page !== 'home'}
       links={identity.links}
-      onNavigate={(_, href) => follow(href === '/' ? '/#hero' : href, engine)}
+      onNavigate={(_, href) => go(href)}
     />
   );
 }

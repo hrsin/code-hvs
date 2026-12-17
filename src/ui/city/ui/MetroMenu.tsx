@@ -82,6 +82,8 @@ function Track({ count, from, to }: { count: number; from: number; to: number })
 interface Props {
   stations: Station[];
   activeId: string;
+  /** a page is open, rather than a place in the city: its station is lit, none of the station's parts are */
+  onPage: boolean;
   onNavigate: (id: string, href: string) => void;
   links: { label: string; href: string }[];
 }
@@ -90,7 +92,7 @@ const holds = (s: Station, id: string) =>
   s.id === id || (typeof s.about !== 'string' && s.about.some((p) => p.id === id));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function MetroMenu({ stations, activeId, onNavigate, links }: Props) {
+export function MetroMenu({ stations, activeId, onPage, onNavigate, links }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLElement>(null);
@@ -168,18 +170,20 @@ export function MetroMenu({ stations, activeId, onNavigate, links }: Props) {
     const el = root.current;
     if (!open || !el) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') close();
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation(); // the menu only: the page under it stays open
+      close();
     };
     const hold = (e: Event) => {
       const m = menu.current;
       const scrolls = m && m.contains(e.target as Node) && m.scrollHeight > m.clientHeight;
       if (!scrolls) e.preventDefault();
     };
-    addEventListener('keydown', onKey);
+    addEventListener('keydown', onKey, true);
     el.addEventListener('wheel', hold, { passive: false });
     el.addEventListener('touchmove', hold, { passive: false });
     return () => {
-      removeEventListener('keydown', onKey);
+      removeEventListener('keydown', onKey, true);
       el.removeEventListener('wheel', hold);
       el.removeEventListener('touchmove', hold);
     };
@@ -276,7 +280,7 @@ export function MetroMenu({ stations, activeId, onNavigate, links }: Props) {
                     <a
                       href={s.href}
                       className="metro__station"
-                      aria-current={holds(s, activeId) ? 'location' : undefined}
+                      aria-current={holds(s, activeId) ? (onPage ? 'page' : 'location') : undefined}
                       onClick={(e) => follow(e, s.id, s.href)}
                     >
                       {s.label}
@@ -289,7 +293,7 @@ export function MetroMenu({ stations, activeId, onNavigate, links }: Props) {
                           <a
                             key={p.id}
                             href={p.href}
-                            aria-current={p.id === activeId ? 'location' : undefined}
+                            aria-current={!onPage && p.id === activeId ? 'location' : undefined}
                             onClick={(e) => follow(e, p.id, p.href)}
                             onMouseEnter={(e) => e.currentTarget.focus({ preventScroll: true })}
                           >

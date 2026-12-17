@@ -6,16 +6,17 @@
   z-index: 8; /* over the panels and the showcase, under the loader */
   pointer-events: none;
 }
-/* a project page has its own header */
-html.work-open .metro {
-  visibility: hidden;
+html.about-open .metro {
+  z-index: 12; /* over the page, which is over the loader */
 }
 
 /* ---------- the button: a sign plate with the train's doors on it ---------- */
 .metro__toggle {
   position: absolute;
   top: 10px;
-  right: calc(var(--pad) + 96px);
+  right: calc(
+    var(--pad) + 96px + var(--scroller, 0px)
+  ); /* --scroller: the open page's scrollbar (scroller.ts) */
   display: flex;
   align-items: center;
   gap: 12px;
@@ -49,6 +50,20 @@ html.work-open .metro {
 .metro__toggle-text {
   width: 3.4em;
   text-align: left;
+}
+/* a project's bar has no day switch beside it */
+html.work-open .metro__toggle {
+  top: 16px;
+  right: calc(clamp(16px, 4vw, 48px) + var(--scroller, 0px));
+}
+/* the bars of the pages are short of room on a phone: the doors alone */
+@media (max-width: 620px) {
+  html:is(.about-open, .work-open) .metro:not([data-open='true']) .metro__toggle {
+    padding: 0 14px;
+  }
+  html:is(.about-open, .work-open) .metro:not([data-open='true']) .metro__toggle-text {
+    display: none;
+  }
 }
 .metro__toggle svg {
   width: 22px;
