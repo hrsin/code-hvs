@@ -779,3 +779,8 @@ Values the brief does not pin, chosen here:
 ### ADR-069: The roles ride a lift, not the helix (2026-12-17, fix list 11)
 - **Decision:** beside the roles on About stands a tower in SVG, one floor for each role, and the lift goes to the one being read. It replaces the strand copied from the skills helix. The helix itself stays with Skills.
 - **New roles:** the tower grows a floor by itself. `about/Rooms.tsx` has a drawing for each role's anchor, and a plain office for one without.
+
+### ADR-070: A radio mast goes up with the contact form (2026-12-17, fix list 7b)
+- **Decision:** on the contact page a Three.js mast stands between the words and the form (`core/city/contact/mast.ts`, its own canvas, loaded only there). Each of the four fields that is right turns one section true and lights it; a refused field flashes its section red; a sent message goes out as beams and rings.
+- **How they talk:** `ContactForm` takes an optional `signals` object and knows nothing of the mast. The form in the city's last section has none.
+- **Without 3D** the page is laid out as before, with no gap. With reduced motion the mast holds still and changes at once. It frees its graphics context when the page closes, as a browser allows few.
