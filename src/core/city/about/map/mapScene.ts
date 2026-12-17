@@ -33,10 +33,12 @@ type Heights = (near: number) => [number, number, number];
 const HEIGHTS: Record<Layer, Heights> = {
   states: () => [0.02, 0.008, 0.006],
   districts: () => [0.02, PLATEAU, 0.008],
+  // A hair above the districts at first: Navi Mumbai lies on top of one and must not flicker.
   wards: (near) => [0.0207, PLATEAU + LIFT, 0.04 + 0.03 * near],
+  navi: () => [0.0207, PLATEAU + LIFT, 0.055],
 };
 
-type Layer = 'states' | 'districts' | 'wards';
+type Layer = 'states' | 'districts' | 'wards' | 'navi';
 interface Region {
   layer: Layer;
   mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
@@ -198,15 +200,19 @@ export class MapScene {
     sea.receiveShadow = true;
     this.scene.add(sea);
 
-    for (const layer of ['states', 'districts', 'wards'] as const) this.addLayer(layer, day);
+    for (const layer of ['states', 'districts', 'wards', 'navi'] as const)
+      this.addLayer(layer, day);
 
     this.pins = pins.map(({ lon, lat }) => {
       const at = toMap(lon, lat);
-      const cities = data.wards;
+      const cities = [...data.wards, ...data.navi];
       const under = cities.findIndex((c) =>
         c.polys.some((rings) => contains(decode(rings[0]), at.x, -at.z)),
       );
-      return { at, region: this.regions.filter((r) => r.layer === 'wards')[under] };
+      return {
+        at,
+        region: this.regions.filter((r) => r.layer === 'wards' || r.layer === 'navi')[under],
+      };
     });
   }
 
@@ -215,7 +221,7 @@ export class MapScene {
     const built = data[layer].map((region) => buildGeometry(region.polys));
     const reach = Math.max(...built.map((b) => b.center.length()));
     for (const { block, border, center } of built) {
-      const order = center.length() / reach;
+      const order = layer === 'navi' ? 0.5 : center.length() / reach;
       const near = 1 - order;
       const mesh = new THREE.Mesh(block, grainy(day));
       mesh.castShadow = mesh.receiveShadow = true;
@@ -234,6 +240,7 @@ export class MapScene {
           states: [land, far, far],
           districts: [land, state, far],
           wards: [land, home, homeEdge.clone().lerp(home, near)],
+          navi: [land, home, home],
         }[layer] as Region['colors'],
         order,
       });
@@ -305,7 +312,7 @@ export class MapScene {
     const cityUp = smooth(clamp((t - 0.45) / 0.55));
 
     for (const r of this.regions) {
-      const city = r.layer === 'wards';
+      const city = r.layer === 'wards' || r.layer === 'navi';
       const up = smooth(clamp(rise * 1.8 - r.order * 0.8));
       let height: number;
       if (from === 0) {
@@ -327,9 +334,12 @@ export class MapScene {
         r.mesh.material.color.lerpColors(r.colors[1], r.colors[2], own);
       }
       r.mesh.scale.y = Math.max(height * size * up, distance * (city ? 2e-4 : 1e-4));
-      const shown = { states: 0.55, districts: progress * 0.22, wards: (progress - 1) * 0.7 }[
-        r.layer
-      ];
+      const shown = {
+        states: 0.55,
+        districts: progress * 0.22,
+        wards: (progress - 1) * 0.7,
+        navi: (progress - 1) * 0.25,
+      }[r.layer];
       r.border.material.opacity = clamp(shown, 0, 0.6) * up;
       r.border.visible = r.border.material.opacity > 0.01;
     }

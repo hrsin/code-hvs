@@ -168,3 +168,21 @@ test.describe('without JavaScript', () => {
     await context.close();
   });
 });
+
+test('the key figures change with the capsule', async ({ page }) => {
+  await page.goto('/');
+  const figures = page.locator('#about .figures');
+  await expect(figures.locator('.figures__label')).toHaveText('faster ECU processing');
+  await figures.getByRole('radio', { name: /^190\+/ }).check({ force: true });
+  await expect(figures.locator('.figures__label')).toHaveText('sensor channels at 100% uptime');
+});
+
+test('the contact form says what is wrong, field by field', async ({ page }) => {
+  await page.goto('/contact');
+  const form = page.locator('.about .form');
+  await form.locator('[name=name]').fill('Ada');
+  await form.locator('.form__send').click();
+  await expect(form.locator('[name=name]')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(form.locator('[name=email]')).toBeFocused();
+  await expect(form.locator('[aria-invalid=true]')).toHaveCount(3);
+});

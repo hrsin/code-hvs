@@ -714,7 +714,7 @@ Values the brief does not pin, chosen here:
 
 ### ADR-058: Content feeds the city through one adapter (2026-12-15, neon-deck-ui)
 - **Decision:** `core/content/cityContent.ts` maps the content collections to the city's shapes and the build fails if a public project has no card. Schema changes: project `sceneProp` is replaced by `card` (name, kind, tagline, tags, visual, accent); roles gain `summary`; achievements gain `short`; new `site/city.json` (headings and copy) and `site/activity.json` (the activity grid, refreshed with `npm run github`). All call sites were updated in the same change.
-- **Location:** only "Mumbai, India" is public. neon-deck's map also marked the owner's neighbourhood; that layer and its data were left out.
+- **Location:** only "Mumbai, India" is public. neon-deck's map also marked the owner's neighbourhood; that layer and its data were left out. (Navi Mumbai came back, as a city: ADR-064.)
 
 ### ADR-059: Quality tiers, stills and the contact form carry over (2026-12-15, neon-deck-ui)
 - **Decision:** neon-deck drew one quality level. The old scene's tier detection, `?quality=` override and FPS step-down (`quality.ts`, `deviceSignals.ts`) now drive it; `off`, missing WebGL2 and a lost context show the same sections over a still. Both contact forms use the site's `/api/contact` (validation, honeypot, rate limit, mailto fallback) in place of neon-deck's mailto form.
@@ -748,3 +748,39 @@ Values the brief does not pin, chosen here:
 - **Decision:** the tagline, the city's section lines, About, Projects and the search descriptions lead with abilities; the racing work is the evidence. They name no sector and do not say "open to any". The owner approved every line. Job titles, dates, awards, skills, project pages and the résumé keep their facts.
 - **Schema change:** the contact form's subjects lose `formula-student`. A request that still sends it (a page left open across the deploy) gets the "choose what this is about" error.
 - **Contrast:** the new line breaks moved the role line onto a bright part of the still night picture on phones (4.36:1), so the still's lower scrim went from 0.7 to 0.8. This shows only without 3D. The contrast test also counted text passing under a narrow fixed button; it now looks for one every 24 px along the line.
+
+### ADR-064: Navi Mumbai is back on About's map (2026-12-17, owner's request)
+- **Decision:** the map shows Mumbai and Navi Mumbai again, as neon-deck drew them: the second city's block, its borders and its place in the flight. This replaces the **Location** line of ADR-058 for the map only.
+- **How precise:** the pins name the two cities, not the neighbourhoods neon-deck named, and Navi Mumbai's stands at the city's centre. `profile.json` still says "Mumbai, India".
+- **Checked at the same time:** every file of neon-deck and its four backups against this repo. Nothing else was missing: the menu is the newest version there is, and the other differences are the fix list's own (items 4, 14 and 15).
+
+### ADR-065: One button for the site, a departure board (2026-12-17, fix list 1)
+- **Decision:** every button that goes somewhere, and the contact form's, is a flap board (`ui/Flaps.tsx`, `core/city/action/flap.ts`): a flap for each letter, which turn to the place it leads to when pointed at. The owner chose it from three mockups. The links stay links, and the name a screen reader gives is always the label.
+- **Replaces:** the electric and liquid buttons and their shared WebGL painter, removed with their two contexts. `Action` loses `look`; `done` is now optional on any button.
+- **Small screens:** the letters shrink to 14px at least, then the board takes a second line.
+
+### ADR-066: The home card: a figure under a beam, on round glass (2026-12-17, fix list 3)
+- **Decision:** the sections' cards are darker frosted glass with round corners and a beam in the section's colour. Experience shows one key figure at a time in lamps, changed with a capsule switch (native radio buttons). Roles, awards, education and the button are as they were.
+- **Drawn with SVG and CSS, not a canvas:** the day/night brush copies a canvas as it is, so a figure drawn by night would stay night-coloured in the day stroke.
+- **Schema change:** each figure in `city.json` gains `short`, its name on the switch. `overlayTwin.ts` can cut round corners as well as cut ones.
+- **Accents:** Projects is amber and Contact magenta, as in the menu.
+
+### ADR-067: Section cards can be dragged aside (2026-12-17, fix list 8)
+- **Decision:** `core/city/card/drag.ts` moves a card up to 160px sideways and 90px up or down, less where the window ends; past that it stretches a little and springs back. It stays where it is left until its section goes.
+- **What takes hold of it:** for a mouse, any empty part of the card; for a finger, only the grip in its corner, so the card still scrolls. Links, fields and text keep their own behaviour.
+- **Off** with reduced motion and in the flat view. It is an extra for looking at the city, not needed for anything, so it has no keyboard equivalent.
+
+### ADR-068: The menu hangs on the window's right edge (2026-12-17, fix list 2)
+- **Decision:** one piece of glass holds the whole menu: a strip down the edge, a tab on it, and the panel the tab opens into. `core/city/menu/spine.ts` makes its outline from five numbers, so GSAP only moves numbers. The tab runs along the edge, then opens; two light trails follow the outline.
+- **Kept as they were:** the LED board, the track and its train, the four drawings and their animation, the sub-links, the outside links, focus, Escape and what the menu does on each page.
+- **`--tab`** is the room the tab takes of the right edge (58px, 40px on phones). Page text keeps clear of it.
+- **Day/night brush:** the spine is one piece with a blur of its own; the cut corners in `overlayTwin.ts` are gone, as nothing uses them now.
+
+### ADR-069: The roles ride a lift, not the helix (2026-12-17, fix list 11)
+- **Decision:** beside the roles on About stands a tower in SVG, one floor for each role, and the lift goes to the one being read. It replaces the strand copied from the skills helix. The helix itself stays with Skills.
+- **New roles:** the tower grows a floor by itself. `about/Rooms.tsx` has a drawing for each role's anchor, and a plain office for one without.
+
+### ADR-070: A radio mast goes up with the contact form (2026-12-17, fix list 7b)
+- **Decision:** on the contact page a Three.js mast stands between the words and the form (`core/city/contact/mast.ts`, its own canvas, loaded only there). Each of the four fields that is right turns one section true and lights it; a refused field flashes its section red; a sent message goes out as beams and rings.
+- **How they talk:** `ContactForm` takes an optional `signals` object and knows nothing of the mast. The form in the city's last section has none.
+- **Without 3D** the page is laid out as before, with no gap. With reduced motion the mast holds still and changes at once. It frees its graphics context when the page closes, as a browser allows few.

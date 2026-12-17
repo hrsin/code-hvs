@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   awards,
   copy,
@@ -7,16 +7,17 @@ import {
   identity,
   projects,
   skills,
-  stats,
   toolbelt,
   type Credit,
   type Project,
 } from '@core/city/content';
 import { HeroName } from '../type/HeroName';
 import { Print, Roll, Scramble, Typed, type PrintHandle } from '../type/Words';
-import { Arrived, useArrived } from '../type/effects';
+import { draggable } from '@core/city/card/drag';
+import { Arrived, still, useArrived } from '../type/effects';
 import { Action } from './Action';
 import { ContactForm } from './ContactForm';
+import { Beam, Figures } from './Figures';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
 import { useEngine, useFlat, useSceneFrame } from './scene';
 
@@ -70,11 +71,29 @@ function Head({ index, label, title }: { index: string; label: string; title: st
   );
 }
 
-const Glass = ({ children }: { children: ReactNode }) => (
-  <div className="panel__glass" data-ui>
-    {children}
-  </div>
-);
+/** The section's card. It can be dragged aside, and is back in its place the next time the section arrives. */
+function Glass({ children }: { children: ReactNode }) {
+  const flat = useFlat();
+  const on = useArrived();
+  const card = useRef<HTMLDivElement>(null);
+  const grip = useRef<HTMLSpanElement>(null);
+  const drag = useRef<ReturnType<typeof draggable> | null>(null);
+  useEffect(() => {
+    if (flat || still.matches) return;
+    drag.current = draggable(card.current!, grip.current!);
+    return () => drag.current?.stop();
+  }, [flat]);
+  useEffect(() => {
+    if (!on) drag.current?.home();
+  }, [on]);
+  return (
+    <div ref={card} className="panel__glass" data-ui>
+      <Beam />
+      <span ref={grip} className="grip" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}
 
 function HeroWords() {
   const flat = useFlat();
@@ -91,7 +110,7 @@ function HeroWords() {
         </p>
         <p className="hero__tagline">{identity.tagline}</p>
         <div className="hero__action" data-ui>
-          <Action look="electric" href={ABOUT} label="Get to know me" />
+          <Action href={ABOUT} label="Get to know me" />
         </div>
         <div className="hero__scroll">
           <span className="hero__scroll-line" />
@@ -112,21 +131,6 @@ export const HeroPanel = forwardRef<HTMLElement, { ready: boolean }>(function He
     </Panel>
   );
 });
-
-function Stat({ value, label }: { value: string; label: string }) {
-  const roll = useRef<PrintHandle>(null);
-  return (
-    <div
-      className="stat"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && roll.current?.again()}
-    >
-      <span className="stat__value">
-        <Roll ref={roll} text={value} play={useArrived()} />
-      </span>
-      <span className="stat__label">{label}</span>
-    </div>
-  );
-}
 
 /** The roles by title alone. A click opens one, with its team, dates and what I did; a second click shuts it. */
 function Timeline() {
@@ -184,16 +188,12 @@ export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
     <Panel ref={ref} at={1} id="about" label="Experience">
       <Head index="01" label="Experience" title={copy.panels.experience} />
       <Glass>
-        <div className="stats">
-          {stats.map((s) => (
-            <Stat key={s.label} {...s} />
-          ))}
-        </div>
+        <Figures />
         <Timeline />
         <Credits title="Awards" rows={awards} />
         <Credits title="Education" rows={education} />
         <div className="panel__action">
-          <Action look="electric" href={'/experience'} label="More about my experience" />
+          <Action href={'/experience'} label="More about my experience" />
         </div>
       </Glass>
     </Panel>
@@ -259,7 +259,7 @@ export const ProjectsPanel = forwardRef<HTMLElement>(function ProjectsPanel(_, r
           ))}
         </ul>
         <div className="panel__action">
-          <Action look="electric" href={PROJECTS_PAGE} label="See all my projects" />
+          <Action href={PROJECTS_PAGE} label="See all my projects" />
         </div>
       </Glass>
     </Panel>
@@ -300,7 +300,7 @@ export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) 
           ))}
         </div>
         <div className="panel__action">
-          <Action look="electric" href={'/skills'} label="See what I’m good at" />
+          <Action href={'/skills'} label="See what I’m good at" />
         </div>
       </Glass>
     </Panel>

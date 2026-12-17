@@ -2,7 +2,7 @@
 .metro {
   --row: clamp(74px, 15vh, 120px);
   position: fixed;
-  inset: 0;
+  inset: 0 var(--scroller, 0px) 0 0; /* --scroller: the open page's own scrollbar (scroller.ts) */
   z-index: 8; /* over the panels and the showcase, under the loader */
   pointer-events: none;
 }
@@ -10,59 +10,108 @@ html.about-open .metro {
   z-index: 12; /* over the page, which is over the loader */
 }
 
-/* ---------- the button: a sign plate with the train's doors on it ---------- */
+/* ---------- the glass: a strip down the window's edge, the tab on it, and the open panel ---------- */
+.metro__spine {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0; /* its width follows the glass */
+}
+.metro__glass {
+  position: absolute;
+  inset: 0;
+  background: var(--spine);
+  backdrop-filter: blur(20px) saturate(1.4);
+  transition: background 0.5s;
+}
+.metro[data-open='true'] .metro__glass {
+  background: var(--spine-open);
+}
+.metro__rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.metro__rim path {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 1.2;
+}
+/* light trails along its leading edge, closing up as it brakes */
+.metro__rim .metro__trail {
+  opacity: 0;
+  stroke: var(--cyan);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 7px var(--cyan));
+}
+.metro__rim .metro__trail--b {
+  stroke: var(--magenta);
+  filter: drop-shadow(0 0 7px var(--magenta));
+}
+html[data-theme='day'] .metro__rim .metro__trail {
+  filter: none;
+}
+
+/* ---------- the button: the tab's word, with the train's doors over it ---------- */
 .metro__toggle {
   position: absolute;
-  top: 10px;
-  right: calc(
-    var(--pad) + 96px + var(--scroller, 0px)
-  ); /* --scroller: the open page's scrollbar (scroller.ts) */
+  z-index: 2; /* over the panel, which is over the glass */
+  top: 0;
+  right: 0; /* and from there to the tab, by the component */
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  height: 40px;
-  padding: 0 14px 0 18px;
+  justify-content: center;
+  gap: 10px;
+  width: 48px;
+  height: 108px;
+  padding: 0;
   pointer-events: auto;
   color: var(--paper);
-  /* the border goes round the cut corners too */
-  background:
-    linear-gradient(225deg, var(--line) 8.2px, transparent 8.7px),
-    linear-gradient(45deg, var(--line) 8.2px, transparent 8.7px), var(--chip);
-  border: 1px solid var(--line);
-  clip-path: polygon(
-    0 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% 100%,
-    10px 100%,
-    0 calc(100% - 10px)
-  );
-  backdrop-filter: blur(12px);
   font-family: var(--display);
   font-weight: 600;
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition:
-    color 0.3s,
-    background 0.3s;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  transition: color 0.3s;
 }
 .metro__toggle-text {
-  width: 3.4em;
-  text-align: left;
+  order: 1;
+  writing-mode: vertical-rl;
 }
-/* a project's bar has no day switch beside it */
-html.work-open .metro__toggle {
-  top: 16px;
-  right: calc(clamp(16px, 4vw, 48px) + var(--scroller, 0px));
+.metro[data-small='true'] .metro__toggle {
+  width: 32px;
+  height: 100px;
+  font-size: 14px;
+  gap: 8px;
 }
-/* the bars of the pages are short of room on a phone: the doors alone */
-@media (max-width: 620px) {
-  html:is(.about-open, .work-open) .metro:not([data-open='true']) .metro__toggle {
-    padding: 0 14px;
-  }
-  html:is(.about-open, .work-open) .metro:not([data-open='true']) .metro__toggle-text {
-    display: none;
+.metro[data-small='true']:not([data-open='true']) .metro__toggle svg {
+  width: 17px;
+  height: 12px;
+}
+/* open: a plate in the panel's corner */
+.metro[data-open='true'] .metro__toggle {
+  top: calc(var(--panel-y) + 16px);
+  right: calc(var(--strip) + 20px);
+  flex-direction: row;
+  gap: 12px;
+  width: auto;
+  height: 40px;
+  padding: 0 14px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--chip);
+  transform: none !important;
+  animation: metro-close 0.4s 0.5s backwards;
+}
+.metro[data-open='true'] .metro__toggle-text {
+  order: 0;
+  writing-mode: initial;
+}
+@keyframes metro-close {
+  from {
+    opacity: 0;
   }
 }
 .metro__toggle svg {
@@ -93,32 +142,35 @@ html.work-open .metro__toggle {
   color: var(--cyan);
 }
 .metro__toggle:focus-visible {
-  color: var(--ink);
-  background: var(--cyan);
-  outline: none;
+  color: var(--cyan);
+  outline: 2px solid var(--cyan);
+  outline-offset: -4px;
+  border-radius: 12px;
 }
 
 /* ---------- the panel ---------- */
 .metro__wrap {
   display: none; /* opened by the component */
   position: absolute;
+  z-index: 1;
   inset: 0;
-  overflow: hidden;
 }
-.metro[data-open='true'] .metro__wrap {
-  pointer-events: auto; /* not while it pulls out: the page is already back in use */
+/* not while it pulls out: the page is already back in use */
+.metro[data-open='true'] :is(.metro__menu, .metro__overlay) {
+  pointer-events: auto;
 }
 .metro__overlay {
   position: absolute;
   inset: 0;
+  visibility: hidden;
   background: rgba(var(--scrim-rgb), 0.45);
 }
 .metro__menu {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(700px, 100%);
+  top: var(--panel-y);
+  right: var(--strip);
+  bottom: var(--panel-y);
+  width: var(--panel-w);
   outline: none;
 }
 .metro__body {
@@ -129,26 +181,18 @@ html.work-open .metro__toggle {
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  padding: 10px var(--pad) 28px 44px;
-  background: var(--ink);
+  padding: 16px var(--pad) 22px 40px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-30) transparent;
 }
-/* light trails along the leading edge, closing up as it brakes */
-.metro__trail {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -2px;
-  width: 2px;
-  background: var(--cyan);
-  box-shadow: 0 0 18px 2px var(--cyan);
-}
-.metro__trail--b {
-  left: -6px;
-  background: var(--magenta);
-  box-shadow: 0 0 18px 2px var(--magenta);
-}
-html[data-theme='day'] .metro__trail {
-  box-shadow: none;
+/* a chosen station's colour, washing over the page */
+.metro-flood {
+  position: fixed;
+  z-index: 13;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  mix-blend-mode: color;
 }
 
 /* the LED destination board off the front of the train: dark by day too */
@@ -469,7 +513,7 @@ html:not([data-theme='day']) .metro__art [data-on='true'] {
 
 @media (max-width: 620px) {
   .metro__body {
-    padding: 66px 20px 22px;
+    padding: 70px 18px 18px;
   }
   .metro__board {
     width: 100%;

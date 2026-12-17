@@ -143,9 +143,9 @@ export function AboutPage({
       </Near>
       <p className="about__source">
         Boundaries: <a href="https://github.com/datameet/maps">DataMeet</a>, simplified (
-        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>). Mumbai wards:{' '}
-        <a href="https://github.com/datameet/Municipal_Spatial_Data">DataMeet</a>, simplified (
-        <a href="https://creativecommons.org/licenses/by-sa/2.5/in/">CC BY-SA</a>).
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>). Mumbai and Navi Mumbai
+        wards: <a href="https://github.com/datameet/Municipal_Spatial_Data">DataMeet</a>, simplified
+        (<a href="https://creativecommons.org/licenses/by-sa/2.5/in/">CC BY-SA</a>).
       </p>
 
       <section className="about__section" data-section="experience">
@@ -219,7 +219,7 @@ export function AboutPage({
         <Rise text={contact.title} />
         <Soft text={contact.text} />
         <div className="about__write">
-          <Action look="liquid" href={CONTACT} label={contact.button} done={contact.done} />
+          <Action href={CONTACT} label={contact.button} done={contact.done} />
         </div>
         <a className="about__email" href={`mailto:${identity.email}`}>
           {identity.email}

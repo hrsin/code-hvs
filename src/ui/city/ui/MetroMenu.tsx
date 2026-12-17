@@ -9,12 +9,15 @@ import {
   type MouseEvent,
 } from 'react';
 import gsap from 'gsap';
+import { edge, glass, keen, shut, strip, wide, type Frame } from '@core/city/menu/spine';
 import { ART } from './menuArt';
 import './MetroMenu.css';
 
 // The main menu is the city's metro: Line 7, the one the camera rides between sections, with the site's pages as its
 // stations. A train waits at the station you're at and runs along the track to whichever one you point to; the LED
-// destination board (the one on the train's front) names it, and a neon drawing acts out the word (menuArt.tsx). The panel pulls in from the right like a train: fast, then a long brake, its light trails closing up.
+// destination board (the one on the train's front) names it, and a neon drawing acts out the word (menuArt.tsx). It all stands on one piece of glass
+// down the window's right edge (core/city/menu/spine.ts): its tab runs along the edge like a train, up, down and back,
+// then spills open into the panel, with its light trails closing up behind it.
 
 export interface Station {
   id: string;
@@ -96,6 +99,7 @@ export function MetroMenu({ stations, activeId, onPage, onNavigate, links }: Pro
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLElement>(null);
+  const wash = useRef<HTMLDivElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const started = useRef(false);
   const [open, setOpen] = useState(false);
@@ -112,6 +116,63 @@ export function MetroMenu({ stations, activeId, onPage, onNavigate, links }: Pro
     stations.findIndex((s) => holds(s, activeId)),
   );
 
+  // the glass, and the two light trails that follow it
+  const shapes = useRef<ReturnType<typeof shut>[] | null>(null);
+  const frame = useRef<Frame>({ w: 0, h: 0, small: false });
+  const draw = useCallback(() => {
+    const el = root.current!;
+    const f = frame.current;
+    const [body, ...trails] = shapes.current!;
+    const spine = el.querySelector<HTMLElement>('.metro__spine')!;
+    const w = Math.ceil(strip(f) + Math.max(...shapes.current!.map((s) => s.d)) + 6);
+    spine.style.width = `${w}px`;
+    spine.querySelector<HTMLElement>('.metro__glass')!.style.clipPath =
+      `path("${glass(body!, f, w)}")`;
+    spine
+      .querySelectorAll('.metro__rim path')
+      .forEach((p, i) => p.setAttribute('d', edge([...trails, body!][i]!, f, w)));
+    // what is on the glass shows as far as the glass has come
+    const full = wide(f);
+    const y = Math.max(0, full.h - body!.h);
+    menu.current!.style.clipPath = `inset(${y}px 0 ${y}px ${Math.max(0, full.d - body!.d)}px round ${body!.R}px)`;
+    if (el.dataset.open !== 'true')
+      toggle.current!.style.transform = `translate(${-strip(f) - body!.d + toggle.current!.offsetWidth}px, ${body!.y - toggle.current!.offsetHeight / 2}px)`;
+  }, []);
+
+  // in its place, whatever the window's size, and whenever that changes
+  useLayoutEffect(() => {
+    const el = root.current!;
+    const fit = () => {
+      const { clientWidth: w, clientHeight: h } = el;
+      const f: Frame = { w, h, small: w <= 760 || w / h <= 0.9 };
+      frame.current = f;
+      el.dataset.small = String(f.small);
+      const full = wide(f);
+      el.style.setProperty('--strip', `${strip(f)}px`);
+      el.style.setProperty('--panel-w', `${full.d}px`);
+      el.style.setProperty('--panel-y', `${full.y - full.h}px`);
+      timeline.current?.progress(1);
+      const rest = el.dataset.open === 'true' ? full : shut(f);
+      shapes.current = [{ ...rest }, { ...rest }, { ...rest }];
+      draw();
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [draw]);
+
+  const lean = (out: boolean) => {
+    if (open || timeline.current?.isActive() || reduced()) return;
+    gsap.to(shapes.current!, {
+      ...(out ? keen : shut)(frame.current),
+      duration: 0.25,
+      ease: 'power3.out',
+      overwrite: true,
+      onUpdate: draw,
+    });
+  };
+
   // open and close: each starts from wherever the other had got to
   useLayoutEffect(() => {
     const el = root.current;
@@ -121,25 +182,43 @@ export function MetroMenu({ stations, activeId, onPage, onNavigate, links }: Pro
     const wrap = q('.metro__wrap');
     const signs = q('.metro__sign');
     const trails = q('.metro__trail');
+    const f = frame.current;
+    const cars = shapes.current!;
     timeline.current?.kill();
-    const tl = gsap.timeline({ defaults: { overwrite: 'auto' } });
+    gsap.killTweensOf(cars);
+    const tl = gsap.timeline({ defaults: { overwrite: 'auto' }, onUpdate: draw });
     timeline.current = tl;
+    draw();
     if (open) {
-      if (getComputedStyle(wrap[0]).display === 'none') {
-        gsap.set(menu.current, { xPercent: 100 });
+      const fresh = getComputedStyle(wrap[0]).display === 'none';
+      if (fresh) {
+        gsap.set(menu.current, { opacity: 0 });
         gsap.set(q('.metro__overlay'), { autoAlpha: 0 });
-        gsap.set(trails, { x: (i: number) => -160 - i * 140, opacity: 1 });
         gsap.set(signs, { opacity: 0 });
         gsap.set(q('.metro__track'), { clipPath: 'inset(0% 0% 100% 0%)' });
       }
       gsap.set(wrap, { display: 'block' });
-      tl.to(q('.metro__overlay'), { autoAlpha: 1, duration: 0.4 }, 0)
-        .to(menu.current, { xPercent: 0, duration: 0.85, ease: 'expo.out' }, 0)
-        .to(trails, { x: 0, duration: 1.05, stagger: 0.08, ease: 'expo.out' }, 0.05)
+      // along the edge, as a tab, then open; the trails a little later each time, so they close up as it stops
+      const spill = fresh ? 0.58 : 0;
+      cars.forEach((car, i) => {
+        const late = i * 0.055;
+        if (fresh)
+          tl.to(
+            car,
+            { y: f.h * 0.2, d: shut(f).d * 0.8, duration: 0.18, ease: 'power2.inOut' },
+            late,
+          )
+            .to(car, { y: f.h * 0.8, duration: 0.24, ease: 'power2.inOut' }, 0.18 + late)
+            .to(car, { y: f.h / 2, duration: 0.16, ease: 'power2.inOut' }, 0.42 + late);
+        tl.to(car, { ...wide(f), duration: 0.8 + i * 0.1, ease: 'expo.out' }, spill + late);
+      });
+      tl.to(trails, { opacity: 1, duration: 0.1 }, 0)
+        .to(q('.metro__overlay'), { autoAlpha: 1, duration: 0.4 }, spill * 0.6)
+        .to(menu.current, { opacity: 1, duration: 0.25 }, spill)
         .to(
           q('.metro__track'),
           { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power2.inOut' },
-          0.2,
+          spill + 0.1,
         )
         // the signs strike like neon: a flash, a drop, then on
         .to(
@@ -150,18 +229,22 @@ export function MetroMenu({ stations, activeId, onPage, onNavigate, links }: Pro
             stagger: 0.06,
             ease: 'none',
           },
-          0.35,
+          spill + 0.2,
         );
       menu.current?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
     } else {
-      tl.to(menu.current, { xPercent: 100, duration: 0.5, ease: 'power3.in' }, 0)
-        .to(trails, { x: (i: number) => -60 - i * 50, duration: 0.5, ease: 'power3.in' }, 0)
+      cars.forEach((car, i) =>
+        tl.to(car, { ...shut(f), duration: 0.5, ease: 'power3.inOut' }, i * 0.055),
+      );
+      tl.to(menu.current, { opacity: 0, duration: 0.2 }, 0.05)
         .to(q('.metro__overlay'), { autoAlpha: 0, duration: 0.4 }, 0.15)
+        .to(trails, { opacity: 0, duration: 0.15 }, 0.5)
         .set(wrap, { display: 'none' });
       if (el.contains(document.activeElement)) toggle.current?.focus({ preventScroll: true });
     }
     if (reduced()) tl.progress(1);
-  }, [open]);
+    draw();
+  }, [open, draw]);
 
   useEffect(() => () => void timeline.current?.kill(), []);
 
@@ -175,7 +258,7 @@ export function MetroMenu({ stations, activeId, onPage, onNavigate, links }: Pro
       close();
     };
     const hold = (e: Event) => {
-      const m = menu.current;
+      const m = menu.current?.querySelector('.metro__body');
       const scrolls = m && m.contains(e.target as Node) && m.scrollHeight > m.clientHeight;
       if (!scrolls) e.preventDefault();
     };
@@ -225,120 +308,152 @@ export function MetroMenu({ stations, activeId, onPage, onNavigate, links }: Pro
     // a new tab or window is still the browser's business
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    flood(e.currentTarget as HTMLElement);
     close();
     onNavigate(id, href);
   };
+  // the station chosen washes the page with its colour, from where it stands
+  const flood = (from: HTMLElement) => {
+    const el = wash.current!;
+    if (reduced() || !el.animate) return;
+    const b = from.getBoundingClientRect();
+    const circle = (r: number) =>
+      `circle(${r}px at ${b.left + b.width / 2}px ${b.top + b.height / 2}px)`;
+    const all = Math.hypot(innerWidth, innerHeight);
+    el.style.background = getComputedStyle(from).getPropertyValue('--light');
+    el.animate(
+      [
+        { visibility: 'visible', opacity: 0.75, clipPath: circle(0) },
+        { visibility: 'visible', opacity: 0.75, clipPath: circle(all), offset: 0.6 },
+        { visibility: 'visible', opacity: 0, clipPath: circle(all) },
+      ],
+      { duration: 1300, easing: 'ease-out' },
+    );
+  };
 
   return (
-    <div
-      ref={root}
-      className="metro"
-      data-ui
-      data-open={open}
-      onKeyDown={onKeyDown}
-      style={{ '--light': at.light } as React.CSSProperties}
-    >
-      <div className="metro__wrap">
+    <>
+      <div ref={wash} className="metro-flood" aria-hidden="true" />
+      <div
+        ref={root}
+        className="metro"
+        data-ui
+        data-open={open}
+        onKeyDown={onKeyDown}
+        style={{ '--light': at.light } as React.CSSProperties}
+      >
         <div className="metro__overlay" onClick={close} />
-        <nav ref={menu} id={menuId} className="metro__menu" aria-label="Main menu" tabIndex={-1}>
-          <span className="metro__trail metro__trail--a" aria-hidden="true" />
-          <span className="metro__trail metro__trail--b" aria-hidden="true" />
-          <div className="metro__body">
-            <p className="metro__board" aria-hidden="true">
-              <span key={at.id}>Line 7 ▸ {at.label}</span>
-            </p>
-
-            <svg className="metro__art" viewBox="0 0 400 400" aria-hidden="true">
-              {stations.map((s) => (
-                <g key={s.id} className={`art art--${s.id}`} data-on={open && s.id === at.id}>
-                  {ART[s.id]}
-                </g>
-              ))}
+        {/* the day/night brush takes this as one piece (overlayTwin.ts) */}
+        <div className="metro__spine">
+          <div className="metro__glass" />
+          <svg className="metro__rim" aria-hidden="true">
+            <path className="metro__trail metro__trail--a" />
+            <path className="metro__trail metro__trail--b" />
+            <path />
+          </svg>
+          <button
+            ref={toggle}
+            type="button"
+            className="metro__toggle"
+            aria-label={open ? 'Close menu' : 'Menu'}
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpen((o) => !o)}
+            onPointerEnter={() => lean(true)}
+            onPointerLeave={() => lean(false)}
+          >
+            <span className="metro__toggle-text" aria-hidden="true">
+              {open ? 'Close' : 'Menu'}
+            </span>
+            {/* the train's doors: shut, and drawn apart while the menu is open */}
+            <svg viewBox="0 0 22 16" aria-hidden="true">
+              <path d="M1 1h20v14H1z" />
+              <path className="metro__door metro__door--l" d="M4 4h6v11H4z" />
+              <path className="metro__door metro__door--r" d="M12 4h6v11h-6z" />
             </svg>
+          </button>
+        </div>
+        <div className="metro__wrap">
+          <nav ref={menu} id={menuId} className="metro__menu" aria-label="Main menu" tabIndex={-1}>
+            <div className="metro__body">
+              <p className="metro__board" aria-hidden="true">
+                <span key={at.id}>Line 7 ▸ {at.label}</span>
+              </p>
 
-            <div className="metro__route">
-              <Track count={stations.length} from={here} to={to} />
-              <ul
-                className="metro__stations"
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) setAim(null);
-                }}
-              >
+              <svg className="metro__art" viewBox="0 0 400 400" aria-hidden="true">
                 {stations.map((s) => (
-                  <li
-                    key={s.id}
-                    className="metro__row metro__sign"
-                    data-aim={s.id === at.id}
-                    style={{ '--light': s.light } as React.CSSProperties}
-                    onFocus={() => setAim(s.id)}
-                    // the pointer carries the focus with it, so there is only ever one destination
-                    onMouseEnter={(e) =>
-                      e.currentTarget.querySelector('a')!.focus({ preventScroll: true })
-                    }
-                    onMouseLeave={() => open && menu.current?.focus({ preventScroll: true })}
-                  >
-                    <a
-                      href={s.href}
-                      className="metro__station"
-                      aria-current={holds(s, activeId) ? (onPage ? 'page' : 'location') : undefined}
-                      onClick={(e) => follow(e, s.id, s.href)}
+                  <g key={s.id} className={`art art--${s.id}`} data-on={open && s.id === at.id}>
+                    {ART[s.id]}
+                  </g>
+                ))}
+              </svg>
+
+              <div className="metro__route">
+                <Track count={stations.length} from={here} to={to} />
+                <ul
+                  className="metro__stations"
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) setAim(null);
+                  }}
+                >
+                  {stations.map((s) => (
+                    <li
+                      key={s.id}
+                      className="metro__row metro__sign"
+                      data-aim={s.id === at.id}
+                      style={{ '--light': s.light } as React.CSSProperties}
+                      onFocus={() => setAim(s.id)}
+                      // the pointer carries the focus with it, so there is only ever one destination
+                      onMouseEnter={(e) =>
+                        e.currentTarget.querySelector('a')!.focus({ preventScroll: true })
+                      }
+                      onMouseLeave={() => open && menu.current?.focus({ preventScroll: true })}
                     >
-                      {s.label}
+                      <a
+                        href={s.href}
+                        className="metro__station"
+                        aria-current={
+                          holds(s, activeId) ? (onPage ? 'page' : 'location') : undefined
+                        }
+                        onClick={(e) => follow(e, s.id, s.href)}
+                      >
+                        {s.label}
+                      </a>
+                      {typeof s.about === 'string' ? (
+                        <p className="metro__about">{s.about}</p>
+                      ) : (
+                        <p className="metro__about">
+                          {s.about.map((p) => (
+                            <a
+                              key={p.id}
+                              href={p.href}
+                              aria-current={!onPage && p.id === activeId ? 'location' : undefined}
+                              onClick={(e) => follow(e, p.id, p.href)}
+                              onMouseEnter={(e) => e.currentTarget.focus({ preventScroll: true })}
+                            >
+                              {p.label}
+                            </a>
+                          ))}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <ul className="metro__links">
+                {links.map((l) => (
+                  <li key={l.href} className="metro__sign">
+                    <a href={l.href} target="_blank" rel="noreferrer">
+                      {l.label}
                     </a>
-                    {typeof s.about === 'string' ? (
-                      <p className="metro__about">{s.about}</p>
-                    ) : (
-                      <p className="metro__about">
-                        {s.about.map((p) => (
-                          <a
-                            key={p.id}
-                            href={p.href}
-                            aria-current={!onPage && p.id === activeId ? 'location' : undefined}
-                            onClick={(e) => follow(e, p.id, p.href)}
-                            onMouseEnter={(e) => e.currentTarget.focus({ preventScroll: true })}
-                          >
-                            {p.label}
-                          </a>
-                        ))}
-                      </p>
-                    )}
                   </li>
                 ))}
               </ul>
             </div>
-
-            <ul className="metro__links">
-              {links.map((l) => (
-                <li key={l.href} className="metro__sign">
-                  <a href={l.href} target="_blank" rel="noreferrer">
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
+          </nav>
+        </div>
       </div>
-
-      <button
-        ref={toggle}
-        type="button"
-        className="metro__toggle"
-        aria-label={open ? 'Close menu' : 'Menu'}
-        aria-expanded={open}
-        aria-controls={menuId}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <span className="metro__toggle-text" aria-hidden="true">
-          {open ? 'Close' : 'Menu'}
-        </span>
-        {/* the train's doors: shut, and drawn apart while the menu is open */}
-        <svg viewBox="0 0 22 16" aria-hidden="true">
-          <path d="M1 1h20v14H1z" />
-          <path className="metro__door metro__door--l" d="M4 4h6v11H4z" />
-          <path className="metro__door metro__door--r" d="M12 4h6v11h-6z" />
-        </svg>
-      </button>
-    </div>
+    </>
   );
 }

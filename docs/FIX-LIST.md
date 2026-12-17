@@ -1,6 +1,6 @@
 # Fix list (owner, 2026-12-17)
 
-Status: **answered (2026-12-17).** Done: step 0 (neon-deck's newer work, ADR-061) the quick fixes (ADR-062) and the wording (ADR-063). Item numbers are the owner's.
+Status: **answered (2026-12-17).** Done: step 0 (neon-deck's newer work, ADR-061) the quick fixes (ADR-062) the wording (ADR-063) and the look and feel: items 1, 2, 3, 8, 11 and 7b (ADR-065 to 070). Item numbers are the owner's.
 Tick an item only when it is verified in the running site and `npm run verify` passes.
 
 - **Effort:** S = one small change; M = one component or page; L = several parts or a new system.
@@ -50,17 +50,17 @@ Tick an item only when it is verified in the running site and `npm run verify` p
       brief text. The home section keeps its form.
 
 ### Needs a look approved first
-- [ ] **1. Buttons.** `Action.tsx` has two looks, electric and liquid; the form button is a third. Design one family for all.
-- [ ] **2. Menu.** A tab on a glass spine at the window's edge; it runs along the spine, then spills into the panel. The metro line,
+- [x] **1. Buttons.** `Action.tsx` has two looks, electric and liquid; the form button is a third. Design one family for all.
+- [x] **2. Menu.** A tab on a glass spine at the window's edge; it runs along the spine, then spills into the panel. The metro line,
       stations and train stay inside. Reuse the section rail's side or the opposite one, so the two do not collide.
-- [ ] **3. Home cards.** Dark frosted glass, a beam of light over the key figure, dot-matrix numerals, small mono captions, a capsule
+- [x] **3. Home cards.** Dark frosted glass, a beam of light over the key figure, dot-matrix numerals, small mono captions, a capsule
       control. Tied to the scene: the beam takes the section's neon colour, and day mode has its own version.
-- [ ] **8. Dragging.** Each section's card drags in any direction within a limit, with spring resistance at the edge. Links, text
+- [x] **8. Dragging.** Each section's card drags in any direction within a limit, with spring resistance at the edge. Links, text
       selection, the card's own scrolling and the orbiting project cards keep working. Off for reduced motion; on phones only from a
       handle, so the page still scrolls. Proposal: it stays where it is dropped and returns when the section changes.
-- [ ] **11. Roles.** Replace the helix strand in `Roles.tsx`. Proposal: a neon tower in cross-section, one floor per role, with a lift
+- [x] **11. Roles.** Replace the helix strand in `Roles.tsx`. Proposal: a neon tower in cross-section, one floor per role, with a lift
       that travels as you scroll and lights the floor being read. (A metro line would repeat the menu.)
-- [ ] **7b. Contact form.** Proposal: a rooftop signal mast beside the form. Each valid field adds a lit segment; sending fires the
+- [x] **7b. Contact form.** Proposal: a rooftop signal mast beside the form. Each valid field adds a lit segment; sending fires the
       beacon; an error flickers the segment at fault. The form works fully without it.
 - [ ] **13. Projects.** The reference is a curved strip of large pictures with category filters and a strip/grid switch; a case page
       has a short statement, facts (year, client, work, role), a long picture run and a link to the next project.
