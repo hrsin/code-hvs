@@ -388,6 +388,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-17 | fix-list | 15 | DONE | wording no longer narrows to one field (ADR-063) | on `feat/wording`
 2026-12-17 | fix-list | 1, 3, 8, 2, 11, 7b | DONE | buttons, home card, dragging, menu spine, tower, mast; map restored | 33bdee4 90773e0 daeaa61 21aadb9 fb4dc3a fb23398 c8fa698
 2026-12-17 14:10 | fix list | 13 | DONE | Projects page: curved wall of screens, fields, grid; open project with pinned facts (ADR-071). Mockup approved by the owner first | see git log
+2026-12-17 18:00 | perf | first visit | DONE | Cold start 30 to 36 s → under 4 s, warm 10 to 18 s → under 3 s: shader programs built side by side, 249 → 95, same picture (ADR-073). Branch `perf/first-visit-speed`, not pushed | see git log
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
