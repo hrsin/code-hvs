@@ -67,6 +67,10 @@ export function getProjectsByCategory(
   return category === 'all' ? pub : pub.filter((p) => p.category.includes(category));
 }
 
+/** A project's fields, as the filter bar names them. */
+export const getFields = (project: Project): string[] =>
+  PROJECT_FILTERS.filter((id) => project.category.includes(id)).map((id) => FILTER_LABELS[id]);
+
 const FILTER_LABELS: Record<(typeof PROJECT_FILTERS)[number], string> = {
   embedded: 'Embedded',
   data: 'Data',
