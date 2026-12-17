@@ -86,7 +86,6 @@ type TitledText = { title: string; text: string };
 
 /** The site's own wording (`src/content/site/city.json`). */
 export interface CityCopy {
-  flightLines: string[];
   panels: {
     experience: string;
     projects: string;

@@ -43,7 +43,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px clamp(16px, 4vw, 48px);
+  /* on the right, room for the site's menu button (MetroMenu.css) */
+  padding: 16px calc(clamp(16px, 4vw, 48px) + 136px) 16px clamp(16px, 4vw, 48px);
   background: rgb(var(--shade, 4 6 15) / 0.78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -109,6 +110,18 @@
 .step {
   display: flex;
   gap: 8px;
+}
+
+@media (max-width: 620px) {
+  .bar {
+    padding-right: 88px;
+  }
+  .count {
+    display: none;
+  }
+  .step {
+    margin-left: auto;
+  }
 }
 
 /* ---- the content ---- */

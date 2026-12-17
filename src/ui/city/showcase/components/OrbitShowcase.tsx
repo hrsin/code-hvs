@@ -294,6 +294,7 @@ export function OrbitShowcase() {
             onShow={route.replace}
             onClosed={() => {
               setLeaving(null);
+              if (document.activeElement?.closest('.metro')) return; // left through the menu, for somewhere else
               // back to the card it came from: the front one, or without 3D the one in the list
               const card = document.querySelector<HTMLElement>(
                 `.card a[href="/projects/${pageSlug}"]`,

@@ -4,6 +4,7 @@ import { drawFace } from '@core/city/showcase/lib/faces';
 import { CARD_H, CARD_W, TEXTURE_SCALE } from '@core/city/showcase/lib/geometry';
 import { SETTLED } from '@core/city/showcase/lib/motion';
 import { useEngine } from '../../ui/scene';
+import { useScroller } from '../../ui/scroller';
 import { Soft } from '../../type/PageWords';
 import { Print, Roll } from '../../type/Words';
 import { useSeen } from '../../type/effects';
@@ -51,6 +52,8 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
     originRef.current = origin;
     closedRef.current = onClosed;
   });
+
+  useScroller(page);
 
   // open: from the card's rectangle to the whole window
   useLayoutEffect(() => {
@@ -107,7 +110,6 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
       className={`${styles.page} ${closing ? styles.closing : ''}`}
       style={{ '--accent': tuned(project.accent) } as CSSProperties}
       role="dialog"
-      aria-modal="true"
       aria-label={d.title}
     >
       <div className={styles.glow} aria-hidden="true" />

@@ -34,10 +34,7 @@
 html.about-open {
   scrollbar-width: none;
 }
-/* the site's overlay gives way; the city itself stays */
-html.about-open .metro {
-  visibility: hidden;
-}
+/* the site's overlay gives way; the city itself stays, and so does the menu */
 html.about-open :is(.ui, .sc-root, .loader) {
   opacity: 0;
   pointer-events: none;
@@ -150,6 +147,12 @@ html[data-theme='day'] .about__veil {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
+}
+
+@media (max-width: 620px) {
+  .about__back-rest {
+    display: none;
+  }
 }
 
 /* parts with an address of their own (/experience#bms) land below the bar */
