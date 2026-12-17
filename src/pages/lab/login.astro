@@ -1,13 +1,13 @@
 ---
 // /lab/login (phase 09 T3, ADR-036): the owner's password form. GET shows it; POST checks the
 // password (rate limited, one generic error) and sets the session. Logic: @core/lab/access.
-import { getSecret } from 'astro:env/server';
 import { scopeAllows } from '@core/lab/auth';
 import { INVITE_ERROR, login, LOGIN_UNAVAILABLE } from '@core/lab/access';
 import { safeNext, SESSION_COOKIE } from '@core/lab/gate';
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import LabLogin from '@ui/lab/LabLogin.astro';
 import { loginLimiter as limiter } from '@ui/lab/loginLimiter';
+import { privateSettings } from '@ui/lib/private';
 
 // Open path of the lab gate: rendered per request, never as static HTML.
 export const prerender = false;
@@ -23,7 +23,7 @@ if (Astro.request.method === 'POST') {
   next = safeNext(typeof formNext === 'string' ? formNext : null);
   const result = await login(
     { password: form?.get('password'), next, ip: Astro.clientAddress || 'unknown' },
-    { limiter, secret: getSecret('LAB_SECRET'), password: getSecret('LAB_PASSWORD') },
+    { limiter, ...privateSettings().lab },
   );
   if (result.ok) {
     Astro.cookies.set(SESSION_COOKIE, result.session.token, result.session.options);

@@ -7,6 +7,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidPlugin, todoOwnerPlugin } from './src/ui/lib/markdownPlugins.ts';
 import { onMissingDiagram, readDiagram } from './scripts/diagrams.ts';
 import { hiddenProjectSlugs } from './scripts/seo.ts';
+import { PRIVATE_NAMES } from './src/core/private/settings.ts';
 import { canonicalUrl, sitemapAllows } from './src/core/seo/meta.ts';
 
 const SITE = 'https://code-hvs.com';
@@ -25,17 +26,15 @@ export default defineConfig({
   output: 'static',
   adapter: vercel({ includeFiles: LAB_BUILD_FILES }),
   // Server-only secrets, read at request time (never inlined into a bundle). All optional: the
-  // contact route picks its provider from what is set (ADR-030/031); the lab closes (ADR-035).
+  // contact route picks its provider from what is set (ADR-030/031); the lab closes without its two
+  // (ADR-034/035). The names live in one list, shared with the module that reads them (ADR-072).
   env: {
-    schema: {
-      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
-      CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
-      CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
-      CONTACT_PROVIDER: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // Lab gate (ADR-034/035): shared password and the HMAC key; the lab is closed without them.
-      LAB_PASSWORD: envField.string({ context: 'server', access: 'secret', optional: true }),
-      LAB_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
-    },
+    schema: Object.fromEntries(
+      PRIVATE_NAMES.map((name) => [
+        name,
+        envField.string({ context: 'server', access: 'secret', optional: true }),
+      ]),
+    ),
   },
   markdown: {
     // Code colours come from --astro-code-* custom properties, mapped to tokens in Prose.astro.

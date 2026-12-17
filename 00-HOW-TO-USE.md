@@ -76,6 +76,6 @@ Never paste the *next* phase prompt until the current phase's Exit Report says `
 
 - [ ] **Email:** your message says `code-hvs@gmail.com` and your resume says `code.hvs@gmail.com`. Set the correct one in `src/content/site/profile.json` → `email`.
 - [ ] LinkedIn handle `harshvsingh2027` (taken from the resume).
-- [ ] Phone number: the kit hides it from the public site by default (`showPhone: false`) to reduce spam.
+- [x] Phone number: kept out of the site and the repository; it belongs in `.env.local` (ADR-072).
 - [ ] Before phase 08: a Resend account and API key for the contact form (or pick a different provider then).
 - [ ] Before phase 09: a lab password, set as a Vercel environment variable (never committed).

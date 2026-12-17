@@ -1,13 +1,13 @@
 // POST /api/contact (phase 08 T6): on demand (Vercel function). Gathers inputs and env for the
 // framework-free handler in core/contact; see ADR-030 / ADR-031.
 import type { APIRoute } from 'astro';
-import { getSecret } from 'astro:env/server';
 import { createConsoleProvider } from '@core/contact/console';
 import { handleContact } from '@core/contact/handler';
 import { chooseProvider, type ContactProvider } from '@core/contact/provider';
 import { CONTACT_RATE_LIMIT, createRateLimiter } from '@core/contact/rateLimit';
 import { createResendProvider } from '@core/contact/resend';
 import { site } from '@ui/lib/content';
+import { privateSettings } from '@ui/lib/private';
 
 export const prerender = false;
 
@@ -15,13 +15,7 @@ export const prerender = false;
 const limiter = createRateLimiter(CONTACT_RATE_LIMIT);
 
 function provider(): ContactProvider | null {
-  const choice = chooseProvider({
-    apiKey: getSecret('RESEND_API_KEY'),
-    to: getSecret('CONTACT_TO_EMAIL'),
-    from: getSecret('CONTACT_FROM_EMAIL'),
-    force: getSecret('CONTACT_PROVIDER'),
-    dev: import.meta.env.DEV,
-  });
+  const choice = chooseProvider({ ...privateSettings().contact, dev: import.meta.env.DEV });
   if (choice.kind === 'resend') return createResendProvider(choice);
   if (choice.kind === 'console') return createConsoleProvider();
   return null;

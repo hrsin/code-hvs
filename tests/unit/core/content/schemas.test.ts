@@ -84,7 +84,7 @@ describe('skillsSchema', () => {
 });
 
 describe('site schemas', () => {
-  it('profile requires a valid email and defaults showPhone to false', () => {
+  it('profile requires a valid email', () => {
     const base = {
       name: 'N',
       title: 'T',
@@ -95,7 +95,7 @@ describe('site schemas', () => {
       domain: 'example.com',
       resume: '/resume.pdf',
     };
-    expect(profileSchema.parse(base).showPhone).toBe(false);
+    expect(profileSchema.safeParse(base).success).toBe(true);
     expect(profileSchema.safeParse({ ...base, email: 'nope' }).success).toBe(false);
   });
 

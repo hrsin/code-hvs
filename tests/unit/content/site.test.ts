@@ -17,14 +17,12 @@ import navJson from '@content/site/nav.json';
 import flagsJson from '@content/site/flags.json';
 
 describe('site data', () => {
-  it('profile matches the resume and hides the phone', () => {
+  it('profile matches the resume', () => {
     const p = profileSchema.parse(profileJson);
     expect(p.name).toBe('Harshvardhan Singh');
     expect(p.location).toBe('Mumbai, India');
     expect(p.email).toBe('code.hvs@gmail.com');
     expect(p._verify).toBeUndefined(); // confirmed by the owner 2026-12-04
-    expect(p.phone).toBe('[phone removed]');
-    expect(p.showPhone).toBe(false);
     expect(p.domain).toBe('code-hvs.com');
   });
 
