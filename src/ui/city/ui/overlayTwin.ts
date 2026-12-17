@@ -14,8 +14,11 @@ const PIECES =
   '.ui__scrim, .brand, .rail, .hero__kicker, .hero__name, .hero__rest, .eyebrow, .panel__title, .panel__glass, .hud, .tip, .metro__toggle';
 /** Not in the picture: these look the same by day and by night, or aren't for the eye, or the brush stays off them. */
 const LEFT_OUT = '.sky, .metro__wrap, .sc-root > :not(:first-child)';
-/** the pieces with cut corners (their clip-paths in styles.css and MetroMenu.css) */
-const CORNERS: Record<string, number> = { '.panel__glass': 22, '.metro__toggle': 10 };
+/** the pieces with cut corners (the clip-path in MetroMenu.css), and those with round ones (styles.css): px */
+const CORNERS: Record<string, number> = { '.metro__toggle': 10 };
+const ROUND: Record<string, number> = { '.panel__glass': 22 };
+const sized = (sizes: Record<string, number>, el: Element) =>
+  Object.entries(sizes).find(([s]) => el.matches(s))?.[1] ?? 0;
 /** px round a piece that its glow may still reach */
 const GLOW = 48;
 
@@ -60,6 +63,8 @@ interface Piece {
   el: HTMLElement;
   /** px cut off its top right and bottom left by a clip-path */
   corner: number;
+  /** px: the radius of its corners */
+  round: number;
   /** the path in its mask */
   hole: SVGPathElement;
   lit: boolean;
@@ -79,6 +84,21 @@ const cornered = (x: number, y: number, w: number, h: number, k: number) =>
   k
     ? [x, y, x + w - k, y, x + w, y + k, x + w, y + h, x + k, y + h, x, y + h - k]
     : [x, y, x + w, y, x + w, y + h, x, y + h];
+/** the same with round corners, r px */
+const rounded = (x: number, y: number, w: number, h: number, r: number) =>
+  [
+    [x + w - r, y + r, -90],
+    [x + w - r, y + h - r, 0],
+    [x + r, y + h - r, 90],
+    [x + r, y + r, 180],
+  ].flatMap(([cx, cy, from]) =>
+    Array.from({ length: 7 }, (_, i) => ((from! + i * 15) * Math.PI) / 180).flatMap((a) => [
+      cx! + Math.cos(a) * r,
+      cy! + Math.sin(a) * r,
+    ]),
+  );
+const outline = (p: Piece, x: number, y: number, w: number, h: number) =>
+  p.round ? rounded(x, y, w, h, p.round) : cornered(x, y, w, h, p.corner);
 const span = (line: number[]): [number, number, number, number] => {
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
   for (let i = 0; i < line.length; i += 2) {
@@ -259,7 +279,8 @@ export function brushCopy(engine: EngineHandle): { update(): void; stop(): void 
       (el) =>
         was.get(el) ?? {
           el,
-          corner: Object.entries(CORNERS).find(([s]) => el.matches(s))?.[1] ?? 0,
+          corner: sized(CORNERS, el),
+          round: sized(ROUND, el),
           hole: holeFor(),
           lit: false,
         },
@@ -313,7 +334,7 @@ export function brushCopy(engine: EngineHandle): { update(): void; stop(): void 
         if (p.corner) p.el.style.clipPath = 'none';
       }
       const { width: w, height: h } = b;
-      const plate = cornered(0, 0, w, h, p.corner);
+      const plate = outline(p, 0, 0, w, h);
       let shape = '';
       for (const line of lines) {
         const own = line.map((v, j) => v - (j % 2 ? b.top : b.left));
@@ -346,7 +367,7 @@ export function brushCopy(engine: EngineHandle): { update(): void; stop(): void 
     pieces.forEach((p, i) => {
       const b = under[i];
       if (b && p.el.matches('.panel__glass'))
-        plates += draw(cornered(b.left, b.top, b.width, b.height, p.corner));
+        plates += draw(outline(p, b.left, b.top, b.width, b.height));
     });
     shine.style.display = plates ? '' : 'none';
     if (plates) {

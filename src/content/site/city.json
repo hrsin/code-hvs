@@ -3,17 +3,20 @@
     {
       "from": "lead",
       "value": "20x",
-      "label": "faster ECU processing"
+      "label": "faster ECU processing",
+      "short": "Speed"
     },
     {
       "from": "daq",
       "value": "190+",
-      "label": "sensor channels at 100% uptime"
+      "label": "sensor channels at 100% uptime",
+      "short": "Channels"
     },
     {
       "from": "bms",
       "value": "40%",
-      "label": "fewer cell faults"
+      "label": "fewer cell faults",
+      "short": "Faults"
     }
   ],
   "toolbelt": ["Git", "STM32CubeIDE", "Altium", "asammdf GUI", "Docker"],
