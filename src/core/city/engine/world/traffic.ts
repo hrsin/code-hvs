@@ -10,6 +10,8 @@ import {
   LANE_W,
 } from '../layout';
 import {
+  flyerLights,
+  flyerMaterial,
   hullGeometry,
   hullMaterial,
   lightsGeometry,
@@ -20,7 +22,7 @@ import { TIERS, type Tier } from '../quality';
 import type { Part } from '../types';
 
 // Two traffic systems share the same hull:
-//  - flyers: a few lanes in the air at different altitudes and speeds, with light trails;
+//  - flyers (their own model when it is loaded): a few lanes in the air at different altitudes and speeds, with light trails;
 //  - ground cars: lanes on the avenue and cross streets, car-following + traffic signals.
 
 export const SIGNAL_CYCLE = 18;
@@ -55,7 +57,11 @@ interface Lane {
 
 const STOP_OFFSET = STREET_HALF + 4.8;
 
-export function createTraffic(tier: Tier, seed: number): Part & { flyerCount(): number } {
+export function createTraffic(
+  tier: Tier,
+  seed: number,
+  flyerModel?: THREE.BufferGeometry,
+): Part & { flyerCount(): number } {
   const rng = mulberry32(seed ^ 0x7aff);
   const group = new THREE.Group();
   group.name = 'traffic';
@@ -139,6 +145,24 @@ export function createTraffic(tier: Tier, seed: number): Part & { flyerCount(): 
   const hulls = new THREE.InstancedMesh(hull, hullMat, total);
   const heads = new THREE.InstancedMesh(lights.head, headMat, total);
   const tails = new THREE.InstancedMesh(lights.tail, tailMat, total);
+  // The flying cars: one model, painted per car, its lamps where the model has them.
+  const fly = flyerModel && {
+    body: new THREE.InstancedMesh(flyerModel, flyerMaterial(), MAXF),
+    heads: new THREE.InstancedMesh(flyerLights().head, headMat, MAXF),
+    tails: new THREE.InstancedMesh(flyerLights().tail, tailMat, MAXF),
+  };
+  if (fly) {
+    const paints = ['#1b2740', '#3a0f1c', '#22252c', '#4a4d55', '#0f3034', '#54361c'].map(
+      (c) => new THREE.Color(c),
+    );
+    for (let i = 0; i < MAXF; i++) fly.body.setColorAt(i, paints[i % paints.length]);
+    for (const m of Object.values(fly)) {
+      m.frustumCulled = false;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.userData.moving = true;
+      group.add(m);
+    }
+  }
   const trails = new THREE.InstancedMesh(trailGeometry(), trailMaterial(), MAXF);
   const trailColor = new Float32Array(MAXF * 3);
   const palette = [
@@ -175,8 +199,15 @@ export function createTraffic(tier: Tier, seed: number): Part & { flyerCount(): 
   ) => {
     o.position.set(x, y, z);
     o.rotation.set(0, heading, bank);
-    o.scale.setScalar(scale);
+    o.scale.setScalar(fly && i < nf ? 1 : scale); // the model is life-size already
     o.updateMatrix();
+    if (fly && i < nf) {
+      fly.body.setMatrixAt(i, o.matrix);
+      fly.heads.setMatrixAt(i, o.matrix);
+      fly.tails.setMatrixAt(i, o.matrix);
+      o.scale.setScalar(0); // and takes the simple hull's place
+      o.updateMatrix();
+    }
     hulls.setMatrixAt(i, o.matrix);
     heads.setMatrixAt(i, o.matrix);
     tails.setMatrixAt(i, o.matrix);
@@ -207,7 +238,7 @@ export function createTraffic(tier: Tier, seed: number): Part & { flyerCount(): 
         const x = fl.axis === 'z' ? fl.a : fl.s;
         const z = fl.axis === 'z' ? fl.s : fl.a;
         place(i, x, fl.y + bob, z, heading, Math.sin(t * 0.5 + f) * 0.05, 1.15);
-        o.position.set(x, fl.y + bob + 0.6, z);
+        o.position.set(x, fl.y + bob + (fly ? 0 : 0.6), z);
         o.rotation.set(0, heading, 0);
         o.translateZ(-2.4);
         o.scale.set(1.3, 1.3, Math.abs(fl.v) * 0.9);
@@ -254,6 +285,11 @@ export function createTraffic(tier: Tier, seed: number): Part & { flyerCount(): 
         drawn++;
       }
       hulls.count = heads.count = tails.count = nf + drawn;
+      if (fly)
+        for (const m of Object.values(fly)) {
+          m.count = nf;
+          m.instanceMatrix.needsUpdate = true;
+        }
       hulls.instanceMatrix.needsUpdate = true;
       heads.instanceMatrix.needsUpdate = true;
       tails.instanceMatrix.needsUpdate = true;

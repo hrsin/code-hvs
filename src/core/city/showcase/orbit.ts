@@ -16,6 +16,7 @@ import {
   VISIBLE,
 } from './lib/geometry';
 import { easeInQuad, intro, prog, STILL_T } from './lib/motion';
+import { facePalette } from './applyPalette';
 import type { ScenePalette } from './palette';
 
 // The Orbit Showcase: the "Selected work" panels standing on the car's stage behind the car, on a concave arc that
@@ -65,11 +66,17 @@ export interface OrbitApi {
   /** called when the panel in front changes, and when presence crosses on / off */
   listen(fn: () => void): () => void;
   palette: ScenePalette | null;
+  /** the other time of day's, for what shows under the day/night brush */
+  otherPalette: ScenePalette | null;
 }
 
 export interface Orbit extends Part {
   api: OrbitApi;
-  setPalette(p: ScenePalette): void;
+  setPalette(p: ScenePalette, other: ScenePalette): void;
+  /** the day/night brush is out: keep the faces' other colours drawn too */
+  brushed: boolean;
+  /** turn the ring over to the other palette, and back, between two draws of one frame */
+  flip(on: boolean): void;
   /** the plaza's reflections: one capture by night, one by day (the palette's mode picks) */
   setEnvironment(cube: THREE.CubeTexture, night?: boolean): void;
   /** resize: the sparks' point size depends on the drawing buffer */
@@ -360,7 +367,7 @@ export function createOrbit(
   const envs: { night?: THREE.CubeTexture; day?: THREE.CubeTexture } = {};
 
   // faces: one canvas per project (drawn when it changes), one texture each
-  const faces = PROJECTS.map(() => {
+  const newFace = () => {
     const cv = document.createElement('canvas');
     cv.width = Math.round(CARD_W * FACE_SCALE);
     cv.height = Math.round(CARD_H * FACE_SCALE);
@@ -369,7 +376,10 @@ export function createOrbit(
     tex.flipY = false; // the panel's v runs down, like the canvas
     tex.anisotropy = 4;
     return { cv, ctx: cv.getContext('2d')!, tex, drawn: -1 };
-  });
+  };
+  const faces = PROJECTS.map(newFace);
+  // the same faces in the other palette, made when the day/night brush first needs them
+  let others: typeof faces | null = null;
 
   const geo = cardGeometry(24);
   const edgeGeo = cardGeometry(MESH_MARGIN);
@@ -434,7 +444,7 @@ export function createOrbit(
     foot.add(strip);
     foot.receiveShadow = true;
     root.add(foot);
-    return { core: a, margin: b, foot, stripMat, u, uMargin: margin.uniforms };
+    return { core: a, margin: b, foot, stripMat, strip: 1, u, uMargin: margin.uniforms };
   });
 
   // the light round the lit panel: the same arc a hair nearer the stage
@@ -547,6 +557,7 @@ export function createOrbit(
   let faceClock = 0;
   let lastLit = carousel.litCard();
   let switchAt = -10;
+  let beamA = 0;
   let camera: THREE.PerspectiveCamera | null = null;
   let W = 1;
   let H = 1;
@@ -665,11 +676,19 @@ export function createOrbit(
       return () => listeners.delete(fn);
     },
     palette: null,
+    otherPalette: null,
   };
 
-  const accentOf = (i: number) => {
+  const accentOf = (i: number, p = api.palette) => {
     const a = PROJECTS[i].accent;
-    return api.palette?.accents.get(a) ?? a;
+    return p?.accents.get(a) ?? a;
+  };
+  const show = (p: ScenePalette) => {
+    pal.halo.copy(p.halo);
+    pal.core.copy(p.core);
+    pal.violet.copy(p.violet);
+    pal.gain = p.beamStrength;
+    env.value = (p.mode === 'day' ? envs.day : envs.night) ?? env.value;
   };
 
   function update(ctx: FrameCtx) {
@@ -716,6 +735,7 @@ export function createOrbit(
     faceClock += ctx.dt;
     const tick10 = faceClock > 0.1;
     if (tick10) faceClock = 0;
+    if (part.brushed) others ??= PROJECTS.map(newFace);
     for (let i = 0; i < n; i++) {
       const p = slot(i, o, n);
       const ap = Math.abs(p);
@@ -736,12 +756,28 @@ export function createOrbit(
         centre.z + Math.sin(th) * ORBIT.radius,
       );
       card.foot.rotation.y = -th - Math.PI / 2; // its long side along the arc, +z toward the stage
-      card.stripMat.color.set(accentOf(i)).multiplyScalar(1.5 * (0.15 + 0.85 * power) * a);
+      card.strip = 1.5 * (0.15 + 0.85 * power) * a;
+      card.stripMat.color.set(accentOf(i)).multiplyScalar(card.strip);
       const f = faces[i];
       if (fontsIn && (f.drawn < 0 || ((ap < 0.6 || tick10) && !still))) {
         drawFace(f.ctx, PROJECTS[i], i, carousel.cardTime(i), t, started || still ? L.content : 0);
         f.tex.needsUpdate = true;
         f.drawn = t;
+      }
+      const g = others?.[i];
+      if (
+        g &&
+        part.brushed &&
+        fontsIn &&
+        api.palette &&
+        api.otherPalette &&
+        (g.drawn < 0 || (tick10 && !still))
+      ) {
+        facePalette(api.otherPalette);
+        drawFace(g.ctx, PROJECTS[i], i, carousel.cardTime(i), t, started || still ? L.content : 0);
+        facePalette(api.palette);
+        g.tex.needsUpdate = true;
+        g.drawn = t;
       }
     }
 
@@ -750,7 +786,7 @@ export function createOrbit(
     const thL = thetaOf(pl);
     const leave = 1 - prog(Math.abs(pl), 0.12, 0.45);
     const fade = still ? 1 : t - switchAt < 0.1 ? 0 : Math.min(1, (t - switchAt - 0.1) / 0.1);
-    const beamA = carousel.beam() * leave * fade * Math.min(1, here * 1.5);
+    beamA = carousel.beam() * leave * fade * Math.min(1, here * 1.5);
     edgeU.uTheta.value = thL;
     edgeU.uT.value = t;
     edgeU.uIgn.value = still ? 1 : carousel.ign();
@@ -786,19 +822,29 @@ export function createOrbit(
     }
   }
 
-  return {
+  const part: Orbit = {
     object: root,
     api,
     update,
-    setPalette(p) {
+    brushed: false,
+    setPalette(p, other) {
       api.palette = p;
-      pal.halo.copy(p.halo);
-      pal.core.copy(p.core);
-      pal.violet.copy(p.violet);
-      pal.gain = p.beamStrength;
-      env.value = (p.mode === 'day' ? envs.day : envs.night) ?? env.value;
-      faces.forEach((f) => (f.drawn = -1));
+      api.otherPalette = other;
+      show(p);
+      for (const f of [...faces, ...(others ?? [])]) f.drawn = -1;
       emit();
+    },
+    flip(on) {
+      const p = on ? api.otherPalette : api.palette;
+      if (!p || !root.visible) return;
+      show(p);
+      beamU.uGain.value = 0.55 * pal.gain;
+      sparkU.uStrength.value = beamA * pal.gain;
+      cards.forEach((card, i) => {
+        const f = on && others && others[i].drawn >= 0 ? others[i] : faces[i];
+        card.u.uTex.value = card.uMargin.uTex.value = f.tex;
+        card.stripMat.color.set(accentOf(i, p)).multiplyScalar(card.strip);
+      });
     },
     setEnvironment(cube, night = true) {
       envs[night ? 'night' : 'day'] = cube;
@@ -811,10 +857,11 @@ export function createOrbit(
       PR = pr;
     },
     dispose() {
-      faces.forEach((f) => f.tex.dispose());
+      for (const f of [...faces, ...(others ?? [])]) f.tex.dispose();
       footGeo.dispose();
       stripGeo.dispose();
       edgeGeo.dispose();
     },
   };
+  return part;
 }
