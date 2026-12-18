@@ -3,6 +3,7 @@
  * HoursKinds: the kinds on /lab/hours (ADR-077, lab redesign Task 7) as pills, each a remove
  * button in its own plain form, then the "add a kind" form. Plain HTML, no script: the server
  * checks every post.
+ * Each pill deletes a kind and all its hours, so it carries the danger colour and a title.
  * Props: kinds: Kind[]; notice?: { text: string } | null (a refused kind form, shown as an alert).
  */
 import { MAX_KINDS, type Kind } from '@core/hours/types';
@@ -29,9 +30,16 @@ const { kinds, notice } = Astro.props;
       <form method="post" action="/lab/hours/action">
         <input type="hidden" name="op" value="removeKind" />
         <input type="hidden" name="id" value={k.id} />
-        <button class="lab-pill" type="submit" aria-label={`Remove ${k.name} and its hours`}>
+        <button
+          class="lab-pill hours-kinds__remove"
+          type="submit"
+          aria-label={`Remove ${k.name} and its hours`}
+          title={`Remove ${k.name} and its hours`}
+        >
           {k.name}
-          <span aria-hidden="true">×</span>
+          <span class="hours-kinds__x" aria-hidden="true">
+            ×
+          </span>
         </button>
       </form>
     </li>
@@ -70,7 +78,15 @@ const { kinds, notice } = Astro.props;
     margin: 0 0 var(--space-4);
     padding: 0;
   }
-  .hours-kinds .lab-pill:hover {
+  /* Removing a kind deletes all of its hours: the × is in the danger colour, and so is the edge
+     on hover and focus. */
+  .hours-kinds__x {
+    color: var(--color-danger);
+    font-size: var(--text-lg);
+    line-height: 1;
+  }
+  .hours-kinds__remove:hover,
+  .hours-kinds__remove:focus-visible {
     border-color: var(--color-danger);
   }
   .hours-kinds__add {

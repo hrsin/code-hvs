@@ -24,6 +24,9 @@ export const prerender = false;
 ---
 
 <LabLayout title="UI lab" intro="Every component, variant and state." wide>
+  <p class="ui-note">
+    Edit <code>button.css</code> → all change. Add props → one changes.
+  </p>
   <nav class="ui-toc" aria-label="Lab sections">
     <ul class="ui-toc__list" role="list">
       {toc.map(([id, label]) => (
@@ -49,6 +52,11 @@ export const prerender = false;
 </script>
 
 <style>
+  .ui-note {
+    margin: 0 0 var(--space-4);
+    color: var(--color-amber);
+    font-family: var(--font-mono);
+  }
   .ui-toc__list {
     display: flex;
     flex-wrap: wrap;

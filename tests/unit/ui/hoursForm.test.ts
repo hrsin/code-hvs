@@ -48,9 +48,20 @@ describe('HoursRecent', () => {
     expect(hrefs[0]).toBe('2026-12-05');
     expect(hrefs[13]).toBe('2026-12-18');
     expect(html).toMatch(/day=2026-12-17"[^>]*aria-current="date"/);
-    expect(html).toContain('Friday 18 December: 4 hours');
-    expect(html).toContain('Thursday 17 December: 0 hours'); // saved as 0: recorded
-    expect(html).toContain('Wednesday 16 December: not recorded');
+    // No aria-label: each link's name is its text, starting with the visible date (WCAG 2.5.3).
+    expect(html).not.toMatch(/<a[^>]*class="hours-days__day"[^>]*aria-label/);
+    const text = (iso: string) => {
+      const a = html.match(new RegExp(`<a[^>]*day=${iso}"[^>]*>([\\s\\S]*?)</a>`))?.[1] ?? '';
+      const noSvg = a.replace(/<svg[\s\S]*?<\/svg>/g, '');
+      const shown = noSvg.replace(/<span[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, '');
+      return shown
+        .replace(/<[^>]+>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    };
+    expect(text('2026-12-18')).toBe('18 Dec, Friday: 4 hours');
+    expect(text('2026-12-17')).toBe('17 Dec, Thursday: 0 hours'); // saved as 0: recorded
+    expect(text('2026-12-16')).toBe('16 Dec, Wednesday: not recorded');
     expect(html).not.toContain('NaN');
     // 8 h is the top of the shared scale: its column is fully lit, 4 h half.
     expect((html.match(/data-dot="lit"/g) ?? []).length).toBe(6 + 3);

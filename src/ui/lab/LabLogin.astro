@@ -1,7 +1,8 @@
 ---
 /**
  * LabLogin: the password panel for /lab/login, a lab kit card with pill buttons (lab redesign
- * Task 7). A plain HTML form (works without JS); the page handles the POST. The error line keeps its space, so a message never shifts the layout.
+ * Task 7). A plain HTML form (works without JS); the page handles the POST. The error line
+ * keeps its space, so a message never shifts the layout.
  *
  * Props
  * - next: string        (validated post-login path, sent back as a hidden field)
@@ -11,6 +12,7 @@
  * - google?: boolean    (Google sign-in is set up: show its button under the form)
  */
 import Input from '@ui/components/Input.astro';
+import Text from '@ui/components/Text.astro';
 import LabCard from './kit/LabCard.astro';
 
 interface Props {
@@ -28,10 +30,12 @@ const googleHref = `/lab/google?next=${encodeURIComponent(next)}`;
 
 <div class="lab-login container">
   <LabCard class="lab-login__panel">
+    <Text variant="label" tone="primary">
+      // restricted
+    </Text>
     <h1 class="lab-login__title" id="lab-login-title">
       Lab access
     </h1>
-    <p class="lab-login__lede">Private sandbox. Sign in to go on.</p>
     <form class="lab-login__form stack" method="post" action="/lab/login">
       <input type="hidden" name="next" value={next} />
       {askUser && (
@@ -86,11 +90,6 @@ const googleHref = `/lab/google?next=${encodeURIComponent(next)}`;
   .lab-login__title {
     margin: 0;
     font: var(--weight-semibold) var(--text-2xl) / var(--leading-display) var(--font-display);
-  }
-  .lab-login__lede {
-    margin: var(--space-1) 0 0;
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
   }
   .lab-login__form {
     margin-block-start: var(--space-5);
