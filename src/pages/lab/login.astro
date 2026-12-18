@@ -2,7 +2,8 @@
 // /lab/login (phase 09 T3, ADR-036): the owner's password form. GET shows it; POST checks the
 // password (rate limited, one generic error) and sets the session. Logic: @core/lab/access.
 import { scopeAllows } from '@core/lab/auth';
-import { INVITE_ERROR, login, LOGIN_UNAVAILABLE } from '@core/lab/access';
+import { INVITE_ERROR, login, LOGIN_ERROR, LOGIN_UNAVAILABLE } from '@core/lab/access';
+import { googleReady } from '@core/lab/google';
 import { safeNext, SESSION_COOKIE } from '@core/lab/gate';
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import LabLogin from '@ui/lab/LabLogin.astro';
@@ -13,11 +14,15 @@ import { privateSettings } from '@ui/lib/private';
 export const prerender = false;
 
 const nextParam = Astro.url.searchParams.get('next');
-const settings = privateSettings().lab;
+const { lab: settings, google } = privateSettings();
 const askUser = Boolean(settings.user && settings.passwordHash);
 let next = safeNext(nextParam);
 let error: string | undefined =
-  Astro.url.searchParams.get('invite') === 'invalid' ? INVITE_ERROR : undefined;
+  Astro.url.searchParams.get('invite') === 'invalid'
+    ? INVITE_ERROR
+    : Astro.url.searchParams.get('google') === 'failed'
+      ? LOGIN_ERROR
+      : undefined;
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData().catch(() => null);
@@ -57,5 +62,11 @@ const unavailable = error === LOGIN_UNAVAILABLE;
 ---
 
 <BaseLayout title="Lab login" description="Private sandbox." noindex>
-  <LabLogin next={next} error={error} disabled={unavailable} askUser={askUser} />
+  <LabLogin
+    next={next}
+    error={error}
+    disabled={unavailable}
+    askUser={askUser}
+    google={googleReady(google)}
+  />
 </BaseLayout>

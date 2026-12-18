@@ -30,6 +30,11 @@ describe('private settings', () => {
       user: 'v:LAB_USER',
       passwordHash: 'v:LAB_PASSWORD_HASH',
     });
+    expect(s.google).toEqual({
+      email: 'v:LAB_GOOGLE_EMAIL',
+      clientId: 'v:GOOGLE_CLIENT_ID',
+      clientSecret: 'v:GOOGLE_CLIENT_SECRET',
+    });
   });
 
   it('counts a blank value as not set, and leaves others untouched', () => {

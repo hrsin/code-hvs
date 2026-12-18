@@ -8,6 +8,7 @@
  * - error?: string      (generic message from the route)
  * - disabled?: boolean  (lab not configured: the form stays visible but cannot submit)
  * - askUser?: boolean   (a user ID is set: ask for it before the password)
+ * - google?: boolean    (Google sign-in is set up: show its button under the form)
  */
 import Button from '@ui/components/Button.astro';
 import Heading from '@ui/components/Heading.astro';
@@ -20,9 +21,12 @@ interface Props {
   error?: string | undefined;
   disabled?: boolean;
   askUser?: boolean;
+  google?: boolean;
 }
 
-const { next, error, disabled = false, askUser = false } = Astro.props;
+const { next, error, disabled = false, askUser = false, google = false } = Astro.props;
+// A link, not a form: the CSP allows forms to post to this site only (form-action 'self').
+const googleHref = `/lab/google?next=${encodeURIComponent(next)}`;
 ---
 
 <div class="lab-login container">
@@ -69,6 +73,14 @@ const { next, error, disabled = false, askUser = false } = Astro.props;
         {error}
       </p>
     </form>
+    {google && (
+      <div class="lab-login__alt">
+        <p class="lab-login__or">or</p>
+        <Button href={googleHref} variant="ghost">
+          Sign in with Google
+        </Button>
+      </div>
+    )}
   </HudFrame>
 </div>
 
@@ -84,6 +96,16 @@ const { next, error, disabled = false, askUser = false } = Astro.props;
   }
   .lab-login__form {
     margin-block-start: var(--space-5);
+  }
+  .lab-login__alt {
+    display: grid;
+    gap: var(--space-3);
+    margin-block-start: var(--space-4);
+  }
+  .lab-login__or {
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
   }
   .lab-login__status {
     min-block-size: 1lh; /* reserve the line: no shift when a message appears */

@@ -15,7 +15,14 @@ describe('paths', () => {
     for (const p of ['/lab', '/lab/', '/lab/ui', '/lab/projects/x'])
       expect(isLabPath(p), p).toBe(true);
     for (const p of ['/', '/laboratory', '/projects', '/Lab']) expect(isLabPath(p), p).toBe(false);
-    for (const p of ['/lab/login', '/lab/login/', '/lab/invite', '/lab/logout']) {
+    for (const p of [
+      '/lab/login',
+      '/lab/login/',
+      '/lab/invite',
+      '/lab/logout',
+      '/lab/google',
+      '/lab/google/callback',
+    ]) {
       expect(isOpenLabPath(p), p).toBe(true);
     }
     expect(isOpenLabPath('/lab/login/extra')).toBe(false);

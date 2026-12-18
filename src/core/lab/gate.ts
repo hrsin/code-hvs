@@ -9,9 +9,18 @@ export const SESSION_COOKIE = 'lab_session';
 export const LOGIN_PATH = `${LAB_ROOT}/login`;
 export const INVITE_PATH = `${LAB_ROOT}/invite`;
 export const LOGOUT_PATH = `${LAB_ROOT}/logout`;
+/** Google sign-in (fix list 5a): the start and Google's way back. */
+export const GOOGLE_PATH = `${LAB_ROOT}/google`;
+export const GOOGLE_CALLBACK_PATH = `${GOOGLE_PATH}/callback`;
 
 /** Reachable without a session: the ways in and out. */
-export const OPEN_LAB_PATHS: readonly string[] = [LOGIN_PATH, INVITE_PATH, LOGOUT_PATH];
+export const OPEN_LAB_PATHS: readonly string[] = [
+  LOGIN_PATH,
+  INVITE_PATH,
+  LOGOUT_PATH,
+  GOOGLE_PATH,
+  GOOGLE_CALLBACK_PATH,
+];
 
 /** Every lab response: never indexed, never cached by a shared cache, never leaks a Referer. */
 export const LAB_HEADERS: Readonly<Record<string, string>> = {
