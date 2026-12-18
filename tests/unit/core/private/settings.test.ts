@@ -24,11 +24,16 @@ describe('private settings', () => {
       from: 'v:CONTACT_FROM_EMAIL',
       force: 'v:CONTACT_PROVIDER',
     });
-    expect(s.lab).toEqual({ password: 'v:LAB_PASSWORD', secret: 'v:LAB_SECRET' });
+    expect(s.lab).toEqual({
+      password: 'v:LAB_PASSWORD',
+      secret: 'v:LAB_SECRET',
+      user: 'v:LAB_USER',
+      passwordHash: 'v:LAB_PASSWORD_HASH',
+    });
   });
 
   it('counts a blank value as not set, and leaves others untouched', () => {
-    expect(readPrivate(() => '  ').lab).toEqual({ password: undefined, secret: undefined });
+    expect(readPrivate(() => '  ').lab.password).toBeUndefined();
     expect(readPrivate(() => ' a b ').lab.password).toBe(' a b ');
   });
 
@@ -46,6 +51,9 @@ describe('private settings', () => {
     expect(out).toMatch(/LAB_SECRET +TOO SHORT/);
     expect(out).toMatch(/RESEND_API_KEY +MISSING/);
     expect(out).not.toMatch(/hunter2|\bshort\b/);
+    expect(report({ LAB_PASSWORD_HASH: 'hunter2' }).join('\n')).toMatch(
+      /LAB_PASSWORD_HASH +NOT A HASH: make one with npm run lab-password/,
+    );
   });
 });
 

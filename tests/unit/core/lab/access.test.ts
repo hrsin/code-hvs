@@ -1,15 +1,17 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   INVITE_FAILED_PATH,
   login,
   LOGIN_ERROR,
   LOGIN_RATE_ERROR,
   LOGIN_RATE_LIMIT,
+  LOGIN_UNAVAILABLE,
   redeemInvite,
 } from '@core/lab/access';
 import { SESSION_MAX_MS, signInvite, verifySession } from '@core/lab/auth';
 import { createRateLimiter } from '@core/contact/rateLimit';
+import { hashPassword } from '@core/lab/passwordHash';
 
 const SECRET = 'unit-test-lab-secret-0123456789-abcdef';
 const PASSWORD = 'unit-test-password';
@@ -113,5 +115,70 @@ describe('redeemInvite', () => {
       });
     }
     expect((await redeemInvite(expired, undefined, NOW)).ok).toBe(false);
+  });
+});
+
+describe('login with a user ID and a password hash', async () => {
+  const HASH = await hashPassword(PASSWORD, { iterations: 1000 });
+  const owner = (over = {}) => deps({ user: 'owner', passwordHash: HASH, ...over });
+  const attempt = (user: unknown, password: unknown, ip = 'h') => ({
+    user,
+    password,
+    next: '/lab',
+    ip,
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('the right user and password give the 7-day owner session', async () => {
+    const r = await login(attempt('owner', PASSWORD), owner());
+    expect(r.ok).toBe(true);
+    const v = r.ok ? await verifySession(r.session.token, SECRET, NOW) : null;
+    expect(v?.ok && v.claims.scope).toEqual(['/lab']);
+  });
+
+  it('takes the user ID in any case, with spaces around it', async () => {
+    expect((await login(attempt(' OWNER ', PASSWORD), owner())).ok).toBe(true);
+  });
+
+  it('a wrong password, a wrong user or no user all get the same 401', async () => {
+    const d = owner();
+    for (const [user, password] of [
+      ['owner', 'nope'],
+      ['someone', PASSWORD],
+      [undefined, PASSWORD],
+      ['', PASSWORD],
+    ]) {
+      expect(await login(attempt(user, password, `x${user}`), d)).toEqual({
+        ok: false,
+        status: 401,
+        error: LOGIN_ERROR,
+      });
+    }
+  });
+
+  it('once set up, the old shared password no longer opens the lab', async () => {
+    const r = await login(attempt('owner', 'old-shared'), owner({ password: 'old-shared' }));
+    expect(r.ok).toBe(false);
+  });
+
+  it('before then, the old password still works and the user ID is ignored', async () => {
+    expect((await login(attempt('anything', PASSWORD), deps())).ok).toBe(true);
+    expect((await login(attempt(undefined, PASSWORD), deps({ user: 'owner' }))).ok).toBe(true);
+  });
+
+  it('accepts a hash pasted with quotes and a trailing newline', async () => {
+    const r = await login(attempt('owner', PASSWORD), owner({ passwordHash: `"${HASH}"\n` }));
+    expect(r.ok).toBe(true);
+  });
+
+  it('a hash that is not one closes the login instead of falling back', async () => {
+    const r = await login(attempt('owner', PASSWORD), owner({ passwordHash: 'hunter2' }));
+    expect(r).toEqual({ ok: false, status: 503, error: LOGIN_UNAVAILABLE });
+  });
+
+  it('a wrong user still costs a full password check', async () => {
+    const spy = vi.spyOn(crypto.subtle, 'deriveBits');
+    await login(attempt('someone', PASSWORD), owner());
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

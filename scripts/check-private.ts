@@ -4,6 +4,7 @@
  */
 import { pathToFileURL } from 'node:url';
 import { MIN_SECRET_LENGTH } from '../src/core/lab/auth.ts';
+import { isPasswordHash } from '../src/core/lab/passwordHash.ts';
 import { PRIVATE_NAMES, PRIVATE_SETTINGS } from '../src/core/private/settings.ts';
 import { PRIVATE_FILE, readPrivateFile } from './envFile.ts';
 
@@ -14,6 +15,13 @@ export function report(values: Record<string, string>): string[] {
     let state = value ? 'set' : needs ? `MISSING: ${needs} needs it` : 'not set (optional)';
     if (name === 'LAB_SECRET' && value && value.length < MIN_SECRET_LENGTH) {
       state = `TOO SHORT: use ${MIN_SECRET_LENGTH} characters or more`;
+    }
+    if (
+      name === 'LAB_PASSWORD_HASH' &&
+      value &&
+      !isPasswordHash(value.replace(/^(['"])(.*)\1$/, '$2'))
+    ) {
+      state = 'NOT A HASH: make one with npm run lab-password';
     }
     return `${name.padEnd(20)} ${state}`;
   });

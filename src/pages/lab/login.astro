@@ -13,6 +13,8 @@ import { privateSettings } from '@ui/lib/private';
 export const prerender = false;
 
 const nextParam = Astro.url.searchParams.get('next');
+const settings = privateSettings().lab;
+const askUser = Boolean(settings.user && settings.passwordHash);
 let next = safeNext(nextParam);
 let error: string | undefined =
   Astro.url.searchParams.get('invite') === 'invalid' ? INVITE_ERROR : undefined;
@@ -22,14 +24,25 @@ if (Astro.request.method === 'POST') {
   const formNext = form?.get('next');
   next = safeNext(typeof formNext === 'string' ? formNext : null);
   const result = await login(
-    { password: form?.get('password'), next, ip: Astro.clientAddress || 'unknown' },
-    { limiter, ...privateSettings().lab },
+    {
+      user: form?.get('user'),
+      password: form?.get('password'),
+      next,
+      ip: Astro.clientAddress || 'unknown',
+    },
+    { limiter, ...settings },
   );
   if (result.ok) {
     Astro.cookies.set(SESSION_COOKIE, result.session.token, result.session.options);
     return Astro.redirect(result.location, 303);
   }
-  if (result.status === 503) console.error('[lab] LAB_PASSWORD is not set: login is closed.');
+  if (result.status === 503) {
+    console.error(
+      askUser
+        ? '[lab] LAB_PASSWORD_HASH is not a valid hash: login is closed.'
+        : '[lab] LAB_USER and LAB_PASSWORD_HASH are not set: login is closed.',
+    );
+  }
   Astro.response.status = result.status;
   if (result.retryAfterSec) Astro.response.headers.set('Retry-After', `${result.retryAfterSec}`);
   error = result.error;
@@ -44,5 +57,5 @@ const unavailable = error === LOGIN_UNAVAILABLE;
 ---
 
 <BaseLayout title="Lab login" description="Private sandbox." noindex>
-  <LabLogin next={next} error={error} disabled={unavailable} />
+  <LabLogin next={next} error={error} disabled={unavailable} askUser={askUser} />
 </BaseLayout>

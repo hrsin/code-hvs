@@ -5,6 +5,7 @@
  */
 import { checkPassword, LAB_ROOT, SESSION_MAX_MS, signSession, verifyInvite } from './auth';
 import type { RateLimiter } from '../contact/rateLimit';
+import { isPasswordHash, verifyPasswordHash } from './passwordHash';
 import { LOGIN_PATH, safeNext, sessionCookieOptions, type CookieOptions } from './gate';
 
 /** 5 attempts per 15 minutes per client, successful or not (the limiter counts every try). */
@@ -28,6 +29,8 @@ export type LoginResult =
   | { ok: false; status: 401 | 429 | 503; error: string; retryAfterSec?: number };
 
 export interface LoginInput {
+  /** The user ID box; ignored until `user` and `passwordHash` are set. */
+  user?: unknown;
   password: unknown;
   next: unknown;
   /** Rate-limit key: the client address. */
@@ -37,7 +40,11 @@ export interface LoginInput {
 export interface LoginDeps {
   limiter: RateLimiter;
   secret: string | undefined;
-  password: string | undefined;
+  /** The old shared password (ADR-036): used only while `user` or `passwordHash` is unset. */
+  password?: string | undefined;
+  /** The owner's user ID and password hash (fix list 5a, ADR-074). */
+  user?: string | undefined;
+  passwordHash?: string | undefined;
   now?: number;
 }
 
@@ -46,7 +53,30 @@ async function newSession(scope: readonly string[], exp: number, secret: string,
   return { token, options: sessionCookieOptions(exp, now) };
 }
 
-/** Owner login: the shared password opens all of `/lab` for at most 7 days. */
+const userId = (value: unknown) => (typeof value === 'string' ? value.trim().toLowerCase() : '');
+/** A hash pasted into a settings page may bring quotes or a newline with it. */
+const cleanHash = (hash: string) => hash.trim().replace(/^(['"])(.*)\1$/, '$2');
+
+/**
+ * true or false for the attempt; null when the lab can't check it (nothing set, or a hash that
+ * isn't one). Both parts are always checked, so a wrong user ID takes as long as a
+ * wrong password. A broken hash closes the lab; it never falls back to the old password.
+ */
+async function checkCredentials(input: LoginInput, deps: LoginDeps): Promise<boolean | null> {
+  if (deps.user?.trim() && deps.passwordHash?.trim()) {
+    const hash = cleanHash(deps.passwordHash);
+    if (!isPasswordHash(hash)) return null;
+    const [password, user] = await Promise.all([
+      verifyPasswordHash(input.password, hash),
+      checkPassword(userId(input.user) || '\0', userId(deps.user)),
+    ]);
+    return password && user;
+  }
+  if (!deps.password) return null;
+  return checkPassword(input.password, deps.password);
+}
+
+/** Owner login: user ID and password (or, until those are set, the shared password) open all of `/lab` for at most 7 days. */
 export async function login(input: LoginInput, deps: LoginDeps): Promise<LoginResult> {
   const now = deps.now ?? Date.now();
   const rate = deps.limiter.check(input.ip || 'unknown');
@@ -54,12 +84,9 @@ export async function login(input: LoginInput, deps: LoginDeps): Promise<LoginRe
     const retryAfterSec = Math.ceil(rate.retryAfterMs / 1000);
     return { ok: false, status: 429, error: LOGIN_RATE_ERROR, retryAfterSec };
   }
-  if (!deps.secret || !deps.password) {
-    return { ok: false, status: 503, error: LOGIN_UNAVAILABLE };
-  }
-  if (!(await checkPassword(input.password, deps.password))) {
-    return { ok: false, status: 401, error: LOGIN_ERROR };
-  }
+  const allowed = deps.secret ? await checkCredentials(input, deps) : null;
+  if (allowed === null || !deps.secret) return { ok: false, status: 503, error: LOGIN_UNAVAILABLE };
+  if (!allowed) return { ok: false, status: 401, error: LOGIN_ERROR };
   const session = await newSession([LAB_ROOT], now + SESSION_MAX_MS, deps.secret, now);
   const next = typeof input.next === 'string' ? input.next : null;
   return { ok: true, location: safeNext(next), session };
