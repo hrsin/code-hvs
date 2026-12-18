@@ -7,6 +7,8 @@ import { googleReady } from '@core/lab/google';
 import { safeNext, SESSION_COOKIE } from '@core/lab/gate';
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import LabLogin from '@ui/lab/LabLogin.astro';
+// The lab's roles and pill, for the kit card; not LabLayout (see below).
+import '@ui/lab/kit/lab.css';
 import { loginLimiter as limiter } from '@ui/lab/loginLimiter';
 import { privateSettings } from '@ui/lib/private';
 
@@ -61,6 +63,8 @@ if (Astro.request.method === 'POST') {
 const unavailable = error === LOGIN_UNAVAILABLE;
 ---
 
+<!-- Not LabLayout: the login is outside the gate, so there is no session and no menu. It keeps
+     the site's header and footer (the shell specs pin them), with the lab's kit card inside. -->
 <BaseLayout title="Lab login" description="Private sandbox." noindex>
   <LabLogin
     next={next}

@@ -1,15 +1,16 @@
 ---
 // /lab/hours (ADR-077): the owner's daily hours per kind, behind the lab gate. What is saved here
 // shows on the About page chart within about ten minutes (/api/activity is cached that long).
-import BaseLayout from '@ui/layout/BaseLayout.astro';
-import PageIntro from '@ui/layout/PageIntro.astro';
-import Button from '@ui/components/Button.astro';
-import Section from '@ui/components/Section.astro';
+// On LabLayout (lab redesign Task 7): the last 14 days as dot columns, the day's boxes, the kinds.
 import HoursForm from '@ui/lab/HoursForm.astro';
+import HoursKinds from '@ui/lab/HoursKinds.astro';
+import HoursRecent from '@ui/lab/HoursRecent.astro';
+import LabLayout from '@ui/lab/LabLayout.astro';
+import LabCard from '@ui/lab/kit/LabCard.astro';
 import { hoursNotice } from '@core/hours/action';
 import { isDay, ownerToday, SEED_KINDS } from '@core/hours/forms';
 import { recentDays, recentFrom, type RecentDay } from '@core/hours/recent';
-import { MAX_KINDS, type DayHours, type Kind } from '@core/hours/types';
+import type { DayHours, Kind } from '@core/hours/types';
 import { hoursStore } from '@ui/lib/analyticsStore';
 
 export const prerender = false;
@@ -35,9 +36,9 @@ if (store) {
 }
 const say = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
-    weekday: 'short',
+    weekday: 'long',
     day: 'numeric',
-    month: 'short',
+    month: 'long',
     timeZone: 'UTC',
   });
 const ready = store && !failed;
@@ -47,100 +48,62 @@ const dayNotice = error === 'kind' ? null : notice;
 const kindNotice = error === 'kind' ? notice : null;
 ---
 
-<BaseLayout title="Hours" description="Daily hours by kind." noindex>
-  <Section scrim={85}>
-    <PageIntro
-      title="Hours"
-      eyebrow="// lab"
-      lede="How many hours went where, day by day. Saved days show on the About page within ten minutes."
-    />
-  </Section>
-
-  <Section scrim={85} id="hours-day" title={ready ? say(day) : undefined}>
-    {!store && (
+<LabLayout
+  title="Hours"
+  intro="How many hours went where, day by day. Saved days show on the About page within ten minutes."
+>
+  {!store && (
+    <LabCard>
       <p class="hours__note">
         Hours aren't set up yet. Add the database as described in docs/DEPLOY.md, section 9.
       </p>
-    )}
-    {failed && <p class="hours__note">The database didn't answer. Try again in a minute.</p>}
-    {ready && dayNotice && (
-      <p
-        class={`hours__notice hours__notice--${dayNotice.tone}`}
-        role={dayNotice.tone === 'error' ? 'alert' : 'status'}
-      >
-        {dayNotice.text}
-      </p>
-    )}
-    {ready && kinds.length === 0 && <p class="hours__note">Add a kind below to start recording.</p>}
-    {ready && kinds.length > 0 && (
-      <HoursForm day={day} today={today} kinds={kinds} values={values} />
-    )}
-  </Section>
-
-  {ready && (
-    <Section scrim={85} id="hours-recent" title="Last 14 days">
-      <ul class="hours__recent">
-        {recent.map((r) => (
-          <li>
-            <a href={`/lab/hours?day=${r.day}`} aria-current={r.day === day ? 'date' : undefined}>
-              <span>{say(r.day)}</span>
-              <span>{r.recorded ? `${r.total} h` : 'not recorded'}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    </LabCard>
+  )}
+  {failed && (
+    <LabCard>
+      <p class="hours__note">The database didn't answer. Try again in a minute.</p>
+    </LabCard>
   )}
 
   {ready && (
-    <Section scrim={85} id="hours-kinds" title="Kinds">
-      <p class="hours__note">
-        Up to {MAX_KINDS}. Removing a kind removes all of its hours, and it leaves the About page
-        chart.
-      </p>
-      {kindNotice && (
-        <p class="hours__notice hours__notice--error" role="alert">
-          {kindNotice.text}
-        </p>
-      )}
-      <ul class="hours__kinds">
-        {kinds.map((k) => (
-          <li>
-            <span>{k.name}</span>
-            <form method="post" action="/lab/hours/action">
-              <input type="hidden" name="op" value="removeKind" />
-              <input type="hidden" name="id" value={k.id} />
-              <Button
-                type="submit"
-                variant="danger"
-                size="sm"
-                aria-label={`Remove ${k.name} and its hours`}
-              >
-                Remove
-              </Button>
-            </form>
-          </li>
-        ))}
-      </ul>
-      {kinds.length < MAX_KINDS && (
-        <form method="post" action="/lab/hours/action" class="hours__add">
-          <input type="hidden" name="op" value="addKind" />
-          <label>
-            <span>New kind</span>
-            <input name="name" required maxlength="24" placeholder="Reading" />
-          </label>
-          <Button type="submit" variant="primary" size="sm">
-            Add kind
-          </Button>
-        </form>
-      )}
-    </Section>
+    <div class="hours">
+      <section id="hours-recent">
+        <LabCard title="Last 14 days">
+          <HoursRecent recent={recent} day={day} />
+        </LabCard>
+      </section>
+
+      <section id="hours-day">
+        <LabCard title={say(day)}>
+          {dayNotice && (
+            <p
+              class={`hours__notice hours__notice--${dayNotice.tone}`}
+              role={dayNotice.tone === 'error' ? 'alert' : 'status'}
+            >
+              {dayNotice.text}
+            </p>
+          )}
+          {kinds.length === 0 && <p class="hours__note">Add a kind below to start recording.</p>}
+          {kinds.length > 0 && <HoursForm day={day} today={today} kinds={kinds} values={values} />}
+        </LabCard>
+      </section>
+
+      <section id="hours-kinds">
+        <LabCard title="Kinds">
+          <HoursKinds kinds={kinds} notice={kindNotice} />
+        </LabCard>
+      </section>
+    </div>
   )}
-</BaseLayout>
+</LabLayout>
 
 <style>
+  .hours {
+    display: grid;
+    gap: var(--space-4);
+  }
   .hours__note {
-    margin: 0 0 var(--space-4);
+    margin: 0;
     color: var(--color-text-muted);
   }
   .hours__notice {
@@ -148,7 +111,7 @@ const kindNotice = error === 'kind' ? notice : null;
     padding: var(--space-2) var(--space-3);
     border-inline-start: 3px solid var(--color-border-strong);
     border-radius: var(--radius-sm);
-    background: var(--color-surface-1);
+    background: var(--lab-card-raised);
     color: var(--color-text);
   }
   .hours__notice--error {
@@ -156,66 +119,5 @@ const kindNotice = error === 'kind' ? notice : null;
   }
   .hours__notice--ok {
     border-inline-start-color: var(--color-success);
-  }
-  .hours__recent,
-  .hours__kinds {
-    display: grid;
-    gap: var(--space-1);
-    max-inline-size: 32rem;
-    margin: 0 0 var(--space-4);
-    padding: 0;
-    list-style: none;
-  }
-  .hours__recent a,
-  .hours__kinds li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-3);
-    min-block-size: 2.75rem;
-    padding-inline: var(--space-3);
-    border-radius: var(--radius-sm);
-  }
-  .hours__recent a {
-    color: var(--color-text);
-    text-decoration: none;
-  }
-  .hours__recent a:hover,
-  .hours__recent a[aria-current] {
-    background: var(--color-surface-1);
-  }
-  .hours__recent a:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-  .hours__recent a span:last-child {
-    color: var(--color-text-muted);
-  }
-  .hours__add {
-    display: grid;
-    grid-template-columns: minmax(0, 16rem) auto;
-    align-items: end;
-    gap: var(--space-3);
-  }
-  .hours__add label {
-    display: grid;
-    gap: var(--space-1);
-  }
-  .hours__add label > span {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-  }
-  .hours__add input {
-    min-block-size: 2.75rem;
-    padding-inline: var(--space-3);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-1);
-    color: var(--color-text);
-    font: inherit;
-  }
-  .hours__add input:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
   }
 </style>

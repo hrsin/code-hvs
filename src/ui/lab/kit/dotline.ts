@@ -15,6 +15,7 @@ function setUp(root: HTMLElement): () => void {
   const svg = root.querySelector<SVGSVGElement>('[data-dotline-svg]');
   const tip = root.querySelector<HTMLElement>('[data-dotline-tip]');
   const mark = root.querySelector<SVGCircleElement>('[data-dotline-mark]');
+  const live = root.querySelector<HTMLElement>('[data-dotline-live]');
   const points = JSON.parse(root.dataset.points ?? '[]') as Point[];
   if (!svg || !tip || !mark || points.length === 0) return () => {};
   const box = svg.viewBox.baseVal;
@@ -26,11 +27,14 @@ function setUp(root: HTMLElement): () => void {
     mark.setAttribute('cx', String(p.x * box.width));
     mark.setAttribute('cy', String((p.y ?? 0) * box.height));
     mark.setAttribute('visibility', p.y === null ? 'hidden' : 'visible');
+    // Unhide before writing, so the box measures with its new text; the tip itself is
+    // aria-hidden and the always-present live region is what a screen reader announces.
+    tip.hidden = false;
     const value = document.createElement('b');
     value.textContent = p.v;
     tip.replaceChildren(value, document.createElement('br'), p.l);
+    if (live) live.textContent = `${p.v}, ${p.l}`;
     tip.style.top = `${(p.y ?? 0.5) * 100}%`;
-    tip.hidden = false;
     // Centred on the point, but held inside the plot so the first and last tips aren't cut off.
     const plot = svg.getBoundingClientRect().width;
     const half = tip.offsetWidth / 2;

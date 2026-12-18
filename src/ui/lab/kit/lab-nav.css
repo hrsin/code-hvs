@@ -22,7 +22,8 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-.lab-side__menu {
+/* Two classes: outranks .lab-pill's display in lab.css, whichever sheet loads last. */
+.lab-side .lab-side__menu {
   display: none;
 }
 .lab-side__body {
@@ -130,7 +131,7 @@
   color: var(--color-text-muted);
   font-size: var(--text-xs);
 }
-.lab-side__logout {
+.lab-side .lab-side__logout {
   width: 100%;
 }
 
@@ -144,7 +145,7 @@
     border-inline-end: 0;
     border-block-end: 1px solid var(--color-border);
   }
-  .js .lab-side__menu {
+  .js .lab-side .lab-side__menu {
     display: inline-flex;
   }
   .js .lab-side__body:not([data-open]) {

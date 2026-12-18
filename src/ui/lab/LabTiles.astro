@@ -1,14 +1,13 @@
 ---
 /**
- * LabTiles: a grid of HUD cards for the lab home. A tile with `href` is one link (Card's
+ * LabTiles: a grid of kit cards for the lab overview. A tile with `href` is one link (LabCard's
  * stretched title link); a tile without one is a placeholder slot and says so with its status.
  *
  * Props
  * - items: { title, text, href?, status? }[]
  * - titleLevel?: 2 | 3   (default 3)
  */
-import Card from '@ui/components/Card.astro';
-import Tag from '@ui/components/Tag.astro';
+import LabCard from './kit/LabCard.astro';
 
 interface LabTile {
   title: string;
@@ -28,14 +27,10 @@ const { items, titleLevel = 3 } = Astro.props;
 <ul class="lab-tiles" role="list">
   {items.map((t) => (
     <li>
-      <Card title={t.title} titleLevel={titleLevel} href={t.href} variant="hud">
+      <LabCard title={t.title} level={titleLevel} href={t.href}>
         <p class="lab-tiles__text">{t.text}</p>
-        {t.status && (
-          <Tag size="sm" tone="amber" variant="outline">
-            {t.status}
-          </Tag>
-        )}
-      </Card>
+        {t.status && <p class="lab-tiles__status">{t.status}</p>}
+      </LabCard>
     </li>
   ))}
 </ul>
@@ -44,13 +39,25 @@ const { items, titleLevel = 3 } = Astro.props;
   .lab-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-    gap: var(--space-5);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
   }
   .lab-tiles > li {
     display: grid;
   }
   .lab-tiles__text {
+    margin: 0;
     color: var(--color-text-muted);
-    margin-block-end: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .lab-tiles__status {
+    display: inline-flex;
+    margin: var(--space-3) 0 0;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font: var(--text-xs) var(--font-mono);
   }
 </style>

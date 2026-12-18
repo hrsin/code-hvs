@@ -2,10 +2,12 @@
 /**
  * LabBrand: the lab's mark and name. It links to the public site, because the bare lab shell
  * (ADR-078) has no site header; used at the top of the owner's menu and in a guest's top bar.
+ * The name comes from its text ("Lab — back to the site", the tail visually hidden), not from
+ * an aria-label: a label that drops the visible "private" fails axe's label-content-name-mismatch.
  */
 ---
 
-<a class="lab-brand" href="/" aria-label="Lab — back to the site">
+<a class="lab-brand" href="/">
   <svg class="lab-brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     {Array.from({ length: 9 }, (_, i) => (
       <circle
@@ -17,6 +19,7 @@
     ))}
   </svg>
   <span class="lab-brand__name">Lab</span>
+  <span class="visually-hidden"> — back to the site</span>
   <small class="lab-brand__tag" aria-hidden="true">
     private
   </small>

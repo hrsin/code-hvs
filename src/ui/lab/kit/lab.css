@@ -1,7 +1,7 @@
 /*
  * The lab's roles, defined once from the tokens (lab redesign, Task 6). Every kit part and lab
  * page reads these, never the palette directly, so the look can be retuned here alone.
- * Loaded by LabLayout only, so the public pages never carry it.
+ * Loaded by LabLayout and the lab login only, so the public pages never carry it.
  */
 :root {
   --lab-stage: var(--color-bg);
@@ -39,6 +39,28 @@
   .site-main--bare {
     flex-basis: 100%;
   }
+}
+
+/* No menu (an invited guest): a slim bar with the way back to the site. */
+.lab-topbar {
+  display: flex;
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--lab-card);
+}
+
+/*
+ * A guest's top bar always takes its own row, with <main> under it, at every width. Child
+ * selectors outrank the single-class rules above and any scoped style, so this holds whatever
+ * order the stylesheets load in.
+ */
+.site-frame > .lab-topbar {
+  flex: 0 0 100%;
+  width: 100%;
+}
+
+.site-frame > .lab-topbar ~ .site-main--bare {
+  flex: 1 0 100%;
 }
 
 /* Figures and headings: the display face with even-width digits, so columns of numbers line up. */

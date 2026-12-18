@@ -2,7 +2,9 @@
 /**
  * DotLine: a line chart drawn over a field of dots (dots under the line are lit). A fixed
  * viewBox that keeps its aspect ratio, so the dots stay round at any width. The tooltip
- * (pointer and arrow keys) is `dotline.ts`; the visually hidden table is the text equivalent.
+ * (pointer and arrow keys) is `dotline.ts`; it is visual only, and a persistent visually hidden
+ * live region says the same value (a region that was hidden when written to may stay silent).
+ * The visually hidden table is the text equivalent.
  * A null value was not recorded: the line breaks there (never drawn as 0) and the table says "–".
  * Props: points: { label: string; value: number | null }[]; title: string (caption and SVG
  *        name); column?: string (the table's first heading, default "Period").
@@ -53,7 +55,8 @@ const data = points.map((p, i) => {
         <path class="line" d={geo.path} />
         <circle class="mark" r="5" cx="0" cy="0" visibility="hidden" data-dotline-mark />
       </svg>
-      <div class="lab-dotline__tip" aria-live="polite" hidden data-dotline-tip />
+      <div class="lab-dotline__tip" aria-hidden="true" hidden data-dotline-tip />
+      <p class="visually-hidden" aria-live="polite" data-dotline-live></p>
     </div>
   )}
   <table class="visually-hidden">

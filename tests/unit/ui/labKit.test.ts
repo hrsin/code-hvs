@@ -79,7 +79,9 @@ describe('lab kit', () => {
     expect(d).not.toContain('303.3');
     expect(html).toMatch(/<th[^>]*>\s*Tue\s*<\/th>\s*<td[^>]*>\s*–\s*<\/td>/);
     expect(html).toMatch(/<th[^>]*scope="col"[^>]*>\s*Week\s*</);
-    expect(html).toContain('aria-live="polite"');
+    // The live region is always in the page (never hidden); the tip is visual only.
+    expect(html).toMatch(/<p[^>]*aria-live="polite"[^>]*data-dotline-live/);
+    expect(html).not.toMatch(/aria-live[^>]*data-dotline-tip|data-dotline-tip[^>]*aria-live/);
     expect(html).not.toContain('NaN');
   });
 

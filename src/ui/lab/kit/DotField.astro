@@ -3,20 +3,23 @@
  * DotField: one column of dots per value, lit from the bottom up to the value's share of the max.
  * The top lit dot of each column is brightest. Decorative unless `label` is given: the figure
  * next to it carries the number.
- * Props: values: number[]; rows?: number (default 7); label?: string; class?: string.
+ * Props: values: number[]; rows?: number (default 7); max?: number (the value that fills a
+ *        column; default the largest of `values`, so several fields can share one scale);
+ *        label?: string; class?: string.
  */
 import { litCount, maxOf } from '@core/lab/kit';
 
 interface Props {
   values: number[];
   rows?: number;
+  max?: number | undefined;
   label?: string | undefined;
   class?: string | undefined;
 }
 
-const { values, rows = 7, label, class: extra } = Astro.props;
+const { values, rows = 7, max: scale, label, class: extra } = Astro.props;
 const STEP = 8; // viewBox units per dot; the SVG keeps its aspect ratio
-const max = maxOf(values);
+const max = scale ?? maxOf(values);
 const width = Math.max(1, values.length) * STEP;
 const height = rows * STEP;
 const dots = values.flatMap((v, col) => {

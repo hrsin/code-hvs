@@ -1,16 +1,16 @@
 ---
-// /lab/projects/[slug] (phase 09 T4): a `visibility: lab` project, rendered per request behind
-// the lab gate. Same layout as the public detail page, minus JSON-LD and the pager; any other
-// slug is a 404, so public and unlisted projects are never duplicated here.
-import BaseLayout from '@ui/layout/BaseLayout.astro';
+// /lab/projects/[slug] (phase 09 T4, lab redesign Task 7): a `visibility: lab` project, rendered
+// per request behind the lab gate, on LabLayout (an invited guest gets it without the menu).
+// The public detail page's content, minus JSON-LD and the pager; any other slug is a 404, so
+// public and unlisted projects are never duplicated here.
 import Prose from '@ui/components/Prose.astro';
-import Section from '@ui/components/Section.astro';
-import ProjectHero from '@ui/sections/ProjectHero.astro';
+import Tag from '@ui/components/Tag.astro';
+import LabLayout from '@ui/lab/LabLayout.astro';
+import FigureCard from '@ui/lab/kit/FigureCard.astro';
+import LabCard from '@ui/lab/kit/LabCard.astro';
 import ProjectLinks from '@ui/sections/ProjectLinks.astro';
-import PageIntro from '@ui/layout/PageIntro.astro';
-import Link from '@ui/components/Link.astro';
 import { loadContent, renderProject } from '@ui/lib/content';
-import { getLabProjects } from '@core/content/selectors';
+import { formatPeriod, getLabProjects } from '@core/content/selectors';
 
 // Behind the lab gate (src/middleware.ts): rendered per request, never as static HTML.
 export const prerender = false;
@@ -21,29 +21,99 @@ const rendered = project ? await renderProject(project.slug) : undefined;
 // The static /404 can't be rewritten to from an on-demand page: answer 404 here instead.
 if (!project || !rendered) Astro.response.status = 404;
 const Content = rendered?.Content;
+const facts = project
+  ? [
+      project.role && { term: 'Role', value: project.role },
+      project.period && { term: 'Period', value: formatPeriod(project.period) },
+    ].filter((f): f is { term: string; value: string } => Boolean(f))
+  : [];
 ---
 
 {project && Content ? (
-  <BaseLayout title={`${project.title} (lab)`} description={project.summary} noindex>
-    <article>
-      <Section scrim={85} behaviors={['-reveal']} style="--section-pad: var(--space-10)">
-        <ProjectHero project={project} back={{ href: '/lab', label: 'Lab' }} />
+  <LabLayout title={project.title} intro={project.summary}>
+    <a class="lab-pill" href="/lab" slot="actions">
+      ← Lab
+    </a>
+    <article class="lab-project">
+      {(facts.length > 0 || project.stack.length > 0) && (
+        <LabCard>
+          {facts.length > 0 && (
+            <dl class="lab-project__facts">
+              {facts.map((f) => (
+                <div>
+                  <dt>{f.term}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {project.stack.length > 0 && (
+            <ul class="lab-project__stack" role="list" aria-label="Stack">
+              {project.stack.map((s) => (
+                <li>
+                  <Tag>{s}</Tag>
+                </li>
+              ))}
+            </ul>
+          )}
+        </LabCard>
+      )}
+      {project.metrics.length > 0 && (
+        <ul class="lab-project__metrics" role="list" aria-label="Results">
+          {project.metrics.map((m) => (
+            <li>
+              <FigureCard label={m.label} value={String(m.value)} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <LabCard>
         <Prose>
           <Content />
         </Prose>
         <ProjectLinks links={project.links} />
-      </Section>
+      </LabCard>
     </article>
-  </BaseLayout>
+  </LabLayout>
 ) : (
-  <BaseLayout title="Signal lost (lab)" description="No lab project here." noindex>
-    <div class="container">
-      <PageIntro
-        title="Signal lost"
-        eyebrow="// error 404"
-        lede="No lab project at this address."
-      />
-      <Link href="/lab">← Lab</Link>
-    </div>
-  </BaseLayout>
+  <LabLayout title="Signal lost" intro="No lab project at this address.">
+    <a class="lab-pill" href="/lab">
+      ← Lab
+    </a>
+  </LabLayout>
 )}
+
+<style>
+  .lab-project {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .lab-project__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-10);
+    margin: 0 0 var(--space-4);
+  }
+  .lab-project__facts dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .lab-project__facts dd {
+    margin: 0;
+  }
+  .lab-project__stack,
+  .lab-project__metrics {
+    margin: 0;
+    padding: 0;
+  }
+  .lab-project__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .lab-project__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-4);
+  }
+</style>
