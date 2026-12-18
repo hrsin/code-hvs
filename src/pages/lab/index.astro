@@ -1,12 +1,12 @@
 ---
-// /lab (phase 09 T4): the lab home, behind the gate. Lab projects, tools, the AI/agent slots,
-// sub-project builds and the flag panel; one logout button. Brief §12.
-import BaseLayout from '@ui/layout/BaseLayout.astro';
-import PageIntro from '@ui/layout/PageIntro.astro';
-import Button from '@ui/components/Button.astro';
+// /lab (phase 09 T4, lab redesign Task 7): the lab overview, behind the gate, on LabLayout. Lab
+// projects, tools, the AI/agent slots, sub-project builds and the flag panel. Logout lives in the
+// menu. Analytics, Profiles and Hours are reached from the menu alone (the overview never
+// repeats a menu link the menu already gives); the tiles left are the ones with something to
+// say beyond their name. Brief §12.
 import ProjectCard from '@ui/components/ProjectCard.astro';
-import Section from '@ui/components/Section.astro';
 import LabFlags from '@ui/lab/LabFlags.astro';
+import LabLayout from '@ui/lab/LabLayout.astro';
 import LabTiles from '@ui/lab/LabTiles.astro';
 import { loadContent } from '@ui/lib/content';
 import { flagsFor } from '@ui/lib/flags';
@@ -19,13 +19,6 @@ const { projects } = await loadContent();
 const lab = getLabProjects(projects);
 
 const tools = [
-  { title: 'Analytics', text: 'Visits, pages, clicks and load speed.', href: '/lab/analytics' },
-  {
-    title: 'Profiles',
-    text: 'GitHub, LeetCode and LinkedIn numbers over time.',
-    href: '/lab/profiles',
-  },
-  { title: 'Hours', text: 'Daily hours by kind, for the About page chart.', href: '/lab/hours' },
   { title: 'UI lab', text: 'Every component, variant and state.', href: '/lab/ui' },
   {
     title: 'Embed template',
@@ -49,51 +42,67 @@ const flags = Object.entries(flagReader.resolved).map(([name, f]) => ({
 }));
 ---
 
-<BaseLayout title="Lab" description="Private sandbox." noindex>
-  <Section scrim={85} behaviors={['-reveal']}>
-    <PageIntro title="Lab" eyebrow="// restricted" lede="Unreleased projects, tools and demos.">
-      <form method="post" action="/lab/logout">
-        <Button type="submit" variant="ghost" size="sm">
-          Log out
-        </Button>
-      </form>
-    </PageIntro>
-  </Section>
+<LabLayout title="Lab" intro="Unreleased projects, tools and demos.">
+  <div class="lab-home">
+    <section id="lab-projects" aria-labelledby="lab-projects-title">
+      <h2 class="lab-home__title" id="lab-projects-title">
+        Lab projects
+      </h2>
+      {lab.length > 0 ? (
+        <ul class="lab-home__grid" role="list">
+          {lab.map((p) => (
+            <li>
+              <ProjectCard project={p} href={labProjectHref(p.slug)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="lab-home__empty">No lab projects yet.</p>
+      )}
+    </section>
 
-  <Section scrim={85} id="lab-projects" eyebrow="// projects" title="Lab projects">
-    {lab.length > 0 ? (
-      <ul class="lab-home__grid" role="list">
-        {lab.map((p) => (
-          <li>
-            <ProjectCard project={p} href={labProjectHref(p.slug)} />
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p class="lab-home__empty">No lab projects yet.</p>
-    )}
-  </Section>
+    <section id="lab-tools" aria-labelledby="lab-tools-title">
+      <h2 class="lab-home__title" id="lab-tools-title">
+        Tools
+      </h2>
+      <LabTiles items={tools} />
+    </section>
 
-  <Section scrim={85} id="lab-tools" eyebrow="// tools" title="Tools">
-    <LabTiles items={tools} />
-  </Section>
+    <section id="lab-ai" aria-labelledby="lab-ai-title">
+      <h2 class="lab-home__title" id="lab-ai-title">
+        AI and agents
+      </h2>
+      <LabTiles items={ai} />
+    </section>
 
-  <Section scrim={85} id="lab-ai" eyebrow="// ai" title="AI and agents">
-    <LabTiles items={ai} />
-  </Section>
-
-  <Section scrim={85} id="lab-flags" eyebrow="// flags" title="Feature flags">
-    <LabFlags flags={flags} />
-  </Section>
-</BaseLayout>
+    <section id="lab-flags" aria-labelledby="lab-flags-title">
+      <h2 class="lab-home__title" id="lab-flags-title">
+        Feature flags
+      </h2>
+      <LabFlags flags={flags} />
+    </section>
+  </div>
+</LabLayout>
 
 <style>
+  .lab-home {
+    display: grid;
+    gap: var(--space-8);
+  }
+  .lab-home__title {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-muted);
+    font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-body);
+  }
   .lab-home__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-5);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
   }
   .lab-home__empty {
+    margin: 0;
     color: var(--color-text-muted);
   }
 </style>

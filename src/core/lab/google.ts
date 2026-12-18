@@ -191,6 +191,6 @@ export async function finishGoogle(
   if ('reason' in got) return refused(got.reason);
   const failed = failedClaim(got.claims, state.n, deps, now);
   if (failed) return refused(`claims: ${failed}`);
-  const session = await newSession([LAB_ROOT], now + SESSION_MAX_MS, deps.secret, now);
+  const session = await newSession([LAB_ROOT], now + SESSION_MAX_MS, deps.secret, now, 'google');
   return { ok: true, location: safeNext(state.x), session };
 }

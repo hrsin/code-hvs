@@ -1,5 +1,6 @@
 // @vitest-environment node
 // Web Crypto as the server runs it (Node / Vercel), not jsdom's.
+import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   checkPassword,
@@ -182,5 +183,39 @@ describe('password', () => {
     expect(timingSafeEqual(new Uint8Array([1, 2, 3]), new Uint8Array([1, 2, 3]))).toBe(true);
     expect(timingSafeEqual(new Uint8Array([1, 2, 3]), new Uint8Array([1, 2, 4]))).toBe(false);
     expect(timingSafeEqual(new Uint8Array([1, 2]), new Uint8Array([1, 2, 3]))).toBe(false);
+  });
+});
+
+describe('how a session signed in (via)', () => {
+  /** A correctly signed token with arbitrary claims: what only a bug on our side could mint. */
+  function signed(claims: Record<string, unknown>): string {
+    const body = Buffer.from(JSON.stringify(claims)).toString('base64url');
+    return `${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`;
+  }
+  const wire = { t: 's', iat: NOW, exp: NOW + DAY, scope: ['/lab'] };
+
+  it('carries via google and password through sign and verify', async () => {
+    for (const via of ['google', 'password'] as const) {
+      const token = await signSession({ ...owner, via }, SECRET);
+      expect(await verifySession(token, SECRET, NOW)).toEqual({
+        ok: true,
+        claims: { ...owner, via },
+      });
+    }
+  });
+
+  it('a session signed without via verifies with via undefined', async () => {
+    const r = await verifySession(await signSession(owner, SECRET), SECRET, NOW);
+    expect(r.ok && r.claims.via).toBeUndefined();
+  });
+
+  it('any other via is malformed', async () => {
+    for (const via of ['x', '', 1, null, ['google']]) {
+      expect(await verifySession(signed({ ...wire, via }), SECRET, NOW), String(via)).toEqual({
+        ok: false,
+        reason: 'malformed',
+      });
+    }
+    expect((await verifySession(signed({ ...wire, via: 'google' }), SECRET, NOW)).ok).toBe(true);
   });
 });

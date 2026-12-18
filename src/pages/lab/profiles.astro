@@ -1,9 +1,9 @@
 ---
 // /lab/profiles (ADR-076): the owner's GitHub, LeetCode and by-hand numbers over time, behind the
 // lab gate. The three starting profiles are added on the first visit to an empty table.
-import BaseLayout from '@ui/layout/BaseLayout.astro';
-import PageIntro from '@ui/layout/PageIntro.astro';
-import Section from '@ui/components/Section.astro';
+// On LabLayout (lab redesign Task 7): kit cards, restyled rather than redesigned.
+import LabLayout from '@ui/lab/LabLayout.astro';
+import LabCard from '@ui/lab/kit/LabCard.astro';
 import ProfileCard from '@ui/lab/ProfileCard.astro';
 import ProfileForm from '@ui/lab/ProfileForm.astro';
 import { profileCards, type Card } from '@core/profiles/cards';
@@ -30,50 +30,60 @@ if (store) {
 }
 ---
 
-<BaseLayout title="Profiles" description="Coding and social profile numbers." noindex>
-  <Section scrim={85}>
-    <PageIntro
-      title="Profiles"
-      eyebrow="// lab"
-      lede="GitHub, LeetCode and anything you add, day by day. Automatic profiles update every night."
-    />
-  </Section>
-
-  <Section scrim={85} id="profiles-list">
+<LabLayout
+  title="Profiles"
+  intro="GitHub, LeetCode and anything you add, day by day. Automatic profiles update every night."
+>
+  <div class="profiles">
     {!store && (
-      <p class="profiles__note">
-        Profiles aren't set up yet. Add the database as described in docs/DEPLOY.md, section 9.
-      </p>
+      <LabCard>
+        <p class="profiles__note">
+          Profiles aren't set up yet. Add the database as described in docs/DEPLOY.md, section 9.
+        </p>
+      </LabCard>
     )}
-    {failed && <p class="profiles__note">The database didn't answer. Try again in a minute.</p>}
+    {failed && (
+      <LabCard>
+        <p class="profiles__note">The database didn't answer. Try again in a minute.</p>
+      </LabCard>
+    )}
     {cards.length > 0 && (
-      <div class="profiles__grid">
+      <div class="profiles__grid" id="profiles-list">
         {cards.map((card) => (
           <ProfileCard card={card} />
         ))}
       </div>
     )}
-  </Section>
 
-  {store && !failed && (
-    <Section scrim={85} id="profiles-add" title="Add profile">
-      <p class="profiles__note">
-        GitHub and LeetCode update by themselves. Any other site is by hand: name its numbers once,
-        then enter them whenever you like.
-      </p>
-      <ProfileForm />
-    </Section>
-  )}
-</BaseLayout>
+    {store && !failed && (
+      <section id="profiles-add">
+        <LabCard title="Add profile">
+          <p class="profiles__note profiles__note--gap">
+            GitHub and LeetCode update by themselves. Any other site is by hand: name its numbers
+            once, then enter them whenever you like.
+          </p>
+          <ProfileForm />
+        </LabCard>
+      </section>
+    )}
+  </div>
+</LabLayout>
 
 <style>
+  .profiles {
+    display: grid;
+    gap: var(--space-4);
+  }
   .profiles__note {
-    margin: 0 0 var(--space-4);
+    margin: 0;
     color: var(--color-text-muted);
+  }
+  .profiles__note--gap {
+    margin-block-end: var(--space-4);
   }
   .profiles__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
-    gap: var(--space-5);
+    gap: var(--space-4);
   }
 </style>

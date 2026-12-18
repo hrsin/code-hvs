@@ -1,7 +1,7 @@
 ---
 // The lab's form for one day's hours (ADR-077). Plain HTML, no script: the server checks it.
 // A blank box means "not recorded"; saving it blank removes what was there.
-import Button from '@ui/components/Button.astro';
+// Styled with the lab kit (pill inputs, pill buttons, as in the approved mockup).
 import type { DayHours, Kind } from '@core/hours/types';
 
 interface Props {
@@ -15,13 +15,13 @@ const { day, today, kinds, values } = Astro.props;
 ---
 
 <form method="get" action="/lab/hours" class="hours-form hours-form--pick">
-  <label>
+  <label class="hours-form__pick">
     <span>Day</span>
     <input type="date" name="day" value={day} min="2020-01-01" max={today} required />
   </label>
-  <Button type="submit" variant="ghost" size="sm">
+  <button class="lab-pill" type="submit">
     Show day
-  </Button>
+  </button>
 </form>
 
 <form method="post" action="/lab/hours/action" class="hours-form">
@@ -29,7 +29,7 @@ const { day, today, kinds, values } = Astro.props;
   <input type="hidden" name="day" value={day} />
   <div class="hours-form__boxes">
     {kinds.map((k) => (
-      <label>
+      <label class="hours-form__box">
         <span>{k.name}</span>
         <input
           name={`h:${k.id}`}
@@ -47,30 +47,38 @@ const { day, today, kinds, values } = Astro.props;
   <p class="hours-form__note">
     Hours in quarters (1.25 is an hour and a quarter). Up to 24 in a day.
   </p>
-  <Button type="submit" variant="primary" size="sm">
+  <button class="lab-pill lab-pill--accent hours-form__save" type="submit">
     Save day
-  </Button>
+  </button>
 </form>
 
 <style>
   .hours-form {
     display: grid;
     gap: var(--space-3);
-    max-inline-size: 40rem;
-    margin-block-end: var(--space-5);
   }
   .hours-form--pick {
-    grid-template-columns: minmax(0, 14rem) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: end;
+    margin-block-end: var(--space-4);
+  }
+  .hours-form__pick {
+    flex: 0 1 14rem;
   }
   .hours-form__boxes {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
     gap: var(--space-3);
   }
   .hours-form label {
     display: grid;
-    gap: var(--space-1);
+    gap: var(--space-2);
+  }
+  .hours-form__box {
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--lab-card-raised);
   }
   .hours-form label > span,
   .hours-form__note {
@@ -79,16 +87,32 @@ const { day, today, kinds, values } = Astro.props;
     font-size: var(--text-sm);
   }
   .hours-form input {
+    inline-size: 100%;
     min-block-size: 2.75rem;
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-4);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-1);
+    border-radius: var(--radius-pill);
+    background: var(--lab-stage);
     color: var(--color-text);
     font: inherit;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .hours-form__box input {
+    font: var(--weight-semibold) var(--text-lg) var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .hours-form__box input::placeholder {
+    color: var(--color-text-muted);
+    font: var(--text-sm) var(--font-body);
+  }
+  .hours-form input:hover {
+    border-color: var(--color-text-muted);
   }
   .hours-form input:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+  .hours-form__save {
+    justify-self: start;
   }
 </style>

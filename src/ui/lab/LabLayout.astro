@@ -1,0 +1,114 @@
+---
+/**
+ * LabLayout: the lab's shell (lab redesign, Task 6). Wraps BaseLayout with chrome={false}
+ * (ADR-078): no site header or footer, but the head, the ClientRouter, the behavior boot and the
+ * owner mark stay as they were. The menu (or a guest's bar) goes in BaseLayout's `aside` slot,
+ * outside <main>, so the skip link lands on the page.
+ * - The owner (session scope exactly ['/lab']) gets the left menu, LabNav.
+ * - An invited guest gets the same stage and page header with no menu, no Google status and no
+ *   sign-in method: none of it is rendered, so none of it reaches their HTML. A top bar with
+ *   the brand link gives them the way back to the site.
+ * Props: title: string (h1 and document title); intro?: string (one line under it);
+ *        wide?: boolean (no max width: charts and tables).
+ * Slots: default (the page), `actions` (beside the title: a PillGroup, a button).
+ */
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import LabNav from './LabNav.astro';
+import LabBrand from './kit/LabBrand.astro';
+import './kit/lab.css';
+import { googleReady } from '@core/lab/google';
+import { isOwnerScope, labNav, signInLine } from '@core/lab/nav';
+import { site } from '@ui/lib/content';
+import { privateSettings } from '@ui/lib/private';
+
+interface Props {
+  title: string;
+  intro?: string | undefined;
+  wide?: boolean;
+}
+
+const { title, intro, wide = false } = Astro.props;
+const session = Astro.locals.labSession;
+const owner = session != null && isOwnerScope(session.scope);
+const menu = owner
+  ? {
+      groups: labNav(Astro.url.pathname),
+      googleOn: googleReady(privateSettings().google),
+      signIn: signInLine(session.via),
+    }
+  : null;
+const hasActions = Astro.slots.has('actions');
+---
+
+<BaseLayout title={title} description="Private sandbox." noindex chrome={false}>
+  {menu ? (
+    <LabNav slot="aside" {...menu} name={site.profile.name} />
+  ) : (
+    <div slot="aside" class="lab-topbar">
+      <LabBrand />
+    </div>
+  )}
+  <div class="lab-light" aria-hidden="true"></div>
+  <div class:list={['lab-page', { 'lab-page--guest': !menu, 'lab-page--wide': wide }]}>
+    <header class="lab-head">
+      <div class="lab-head__text">
+        <h1 class="lab-head__title">{title}</h1>
+        {intro && <p class="lab-head__intro">{intro}</p>}
+      </div>
+      {hasActions && (
+        <div class="lab-head__actions">
+          <slot name="actions" />
+        </div>
+      )}
+    </header>
+    <slot />
+  </div>
+</BaseLayout>
+
+<style>
+  /* One soft light on the stage, behind the page (inside <main>'s own stacking context). */
+  .lab-light {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-local-below);
+    pointer-events: none;
+    background: radial-gradient(60rem 40rem at 70% -10%, var(--lab-glow), transparent 60%);
+  }
+  .lab-page {
+    width: 100%;
+    max-width: var(--size-container);
+    min-width: 0;
+    padding: var(--space-6) var(--space-8) var(--space-16);
+  }
+  .lab-page--guest {
+    margin-inline: auto;
+  }
+  .lab-page--wide {
+    max-width: none;
+  }
+  .lab-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-4);
+    margin-block-end: var(--space-6);
+  }
+  .lab-head__title {
+    margin: 0;
+    font: var(--weight-semibold) var(--text-3xl) / var(--leading-display) var(--font-display);
+    letter-spacing: var(--tracking-normal);
+  }
+  .lab-head__intro {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .lab-head__actions {
+    margin-inline-start: auto;
+  }
+  @media (max-width: 47.5em) {
+    .lab-page {
+      padding: var(--space-5) var(--space-4) var(--space-12);
+    }
+  }
+</style>

@@ -60,10 +60,61 @@ test.describe('signed in', () => {
     await expect(page.locator('#lab-flags tbody tr')).not.toHaveCount(0);
     await expect(page.locator('#lab-flags')).toContainText('aiChat');
 
+    // On a phone the logout sits in the folded menu: open it first.
+    const menu = page.getByRole('button', { name: 'Menu' });
+    if (await menu.isVisible()) await menu.click();
     await page.getByRole('button', { name: 'Log out' }).click();
     await page.waitForURL('**/lab/login');
     await page.goto('/lab');
     expect(new URL(page.url()).pathname).toBe('/lab/login');
+  });
+
+  test('the lab menu shows at 1280px and folds behind "Menu" at 360px', async ({
+    page,
+    baseURL,
+  }) => {
+    await addLabSession(page.context(), baseURL!);
+    const nav = page.locator('nav[aria-label="Lab"]');
+    const menu = page.getByRole('button', { name: 'Menu' });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab');
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(menu).toBeHidden();
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/lab');
+    await expect(nav).toBeHidden();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await menu.click();
+    await expect(nav).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(nav).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test('an invited guest gets the top bar above the page, with no menu', async ({
+    page,
+    baseURL,
+  }) => {
+    await addLabSession(page.context(), baseURL!, await sessionToken(['/lab/projects/lab-sample']));
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/lab/projects/lab-sample');
+      await expect(page.locator('h1')).toHaveText('Lab Sample');
+      await expect(page.locator('nav[aria-label="Lab"]')).toHaveCount(0);
+      const bar = await page.locator('.lab-topbar').boundingBox();
+      const main = await page.locator('main#main').boundingBox();
+      expect(bar && main, `${width}px`).toBeTruthy();
+      // Stacked, not side by side: the bar ends where <main> starts, and both span the width.
+      expect(main!.y, `${width}px`).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
+      expect(main!.width, `${width}px`).toBeGreaterThanOrEqual(bar!.width - 1);
+    }
   });
 
   test('lab-sample renders under /lab/projects; other slugs are a 404', async ({

@@ -1,0 +1,71 @@
+---
+/**
+ * FigureCard: one headline figure. `value` is already formatted by the caller ('–' when it was
+ * not recorded); `note` says what it means or what is missing. `dots` draws a small DotField of
+ * the figure's recent days beside it (decorative: the value is the text).
+ * The label is a <p>, not a heading, so figures inside a titled LabCard nest no headings.
+ * Props: label: string; value: string; note?: string; dots?: number[].
+ */
+import DotField from './DotField.astro';
+
+interface Props {
+  label: string;
+  value: string;
+  note?: string | undefined;
+  dots?: number[] | undefined;
+}
+
+const { label, value, note, dots } = Astro.props;
+const showDots = dots !== undefined && dots.length > 0;
+---
+
+<article class="lab-figure">
+  <p class="lab-figure__label">{label}</p>
+  <p class="lab-figure__value lab-num">{value}</p>
+  {note && <p class="lab-figure__note">{note}</p>}
+  {showDots && <DotField values={dots} class="lab-figure__dots" />}
+</article>
+
+<style>
+  .lab-figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: end;
+    gap: var(--space-2) var(--space-3);
+    min-width: 0;
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--lab-card);
+    overflow: hidden;
+  }
+  .lab-figure > :not(.lab-figure__dots) {
+    grid-column: 1;
+    margin: 0;
+  }
+  .lab-figure__label {
+    color: var(--color-text-muted);
+    font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-body);
+  }
+  .lab-figure__value {
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+  }
+  .lab-figure__note {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .lab-figure :global(.lab-figure__dots) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+  @media (max-width: 47.5em) {
+    .lab-figure__value {
+      font-size: var(--text-2xl);
+    }
+    .lab-figure :global(.lab-figure__dots) {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+/**
+ * HoursRecent: the last 14 days on /lab/hours (ADR-077, lab redesign Task 7), oldest on the left.
+ * Each day is a link to that day's form: a column of dots for its total hours (one scale for all
+ * 14), the total as text, and the date. A day with nothing saved shows "–" ("not recorded" to a
+ * screen reader) and lights no dots: it is never drawn as 0 h. The strip is a size container,
+ * so its 14 / 7 / wrapping columns follow the card's width beside the menu.
+ * Props: recent: RecentDay[] (newest first, as recentDays gives them); day: string (the day
+ *        open in the form, marked aria-current="date").
+ */
+import type { RecentDay } from '@core/hours/recent';
+import { maxOf } from '@core/lab/kit';
+import DotField from './kit/DotField.astro';
+
+interface Props {
+  recent: RecentDay[];
+  day: string;
+}
+
+const { recent, day } = Astro.props;
+const days = [...recent].reverse();
+const max = maxOf(days.map((d) => (d.recorded ? d.total : null)));
+const short = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+const weekday = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
+---
+
+<!--
+  No aria-label: each link's name is its own text, so it starts with what is on screen (WCAG
+  2.5.3): "18 Dec, Friday: 4 hours", the weekday and the word endings visually hidden. The date
+  comes first in the source and is moved under the dots with CSS order.
+-->
+<div class="hours-strip">
+  <ul class="hours-days" role="list">
+    {days.map((r) => (
+      <li>
+        <a
+          class="hours-days__day"
+          href={`/lab/hours?day=${r.day}`}
+          aria-current={r.day === day ? 'date' : undefined}
+          data-recorded={r.recorded ? 'true' : 'false'}
+        >
+          <span class="hours-days__date">
+            {short(r.day)}
+            <span class="visually-hidden">{`, ${weekday(r.day)}: `}</span>
+          </span>
+          <DotField
+            values={[r.recorded ? r.total : 0]}
+            max={max}
+            rows={6}
+            class="hours-days__dots"
+          />
+          {r.recorded ? (
+            <span class="hours-days__total lab-num">
+              {r.total} h<span class="visually-hidden">{r.total === 1 ? 'our' : 'ours'}</span>
+            </span>
+          ) : (
+            <span class="hours-days__total lab-num">
+              <span aria-hidden="true">–</span>
+              <span class="visually-hidden">not recorded</span>
+            </span>
+          )}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  /* Column counts follow the card's own width, not the viewport (the menu takes 15.5rem). */
+  .hours-strip {
+    container-type: inline-size;
+  }
+  .hours-days {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+  }
+  @container (min-width: 25rem) {
+    .hours-days {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      row-gap: var(--space-2);
+    }
+  }
+  @container (min-width: 52rem) {
+    .hours-days {
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+    }
+  }
+  .hours-days__day {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-1);
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    font: var(--text-xs) var(--font-mono);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .hours-days__day:hover {
+    background: var(--lab-card-raised);
+    color: var(--color-text);
+  }
+  .hours-days__day:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .hours-days__day[aria-current] {
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+  .hours-days__date {
+    order: 3;
+  }
+  .hours-days :global(.hours-days__dots) {
+    order: 1;
+    width: var(--space-3);
+  }
+  .hours-days__total {
+    order: 2;
+    color: var(--color-text);
+    font-size: var(--text-xs);
+  }
+  .hours-days__day[data-recorded='false'] .hours-days__total {
+    color: var(--color-text-muted);
+  }
+</style>
