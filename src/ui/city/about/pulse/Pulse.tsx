@@ -1,16 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { css, hash, mix, readColors } from '@core/city/about/shared/color';
 import { Picker } from '../shared/Picker';
-import { CATEGORIES } from '@core/city/about/pulse/content';
-import {
-  amount,
-  dayText,
-  layDays,
-  MONTHS,
-  monthNumbers,
-  strengths,
-  type Day,
-} from '@core/city/about/pulse/data';
+import type { Activity, Day } from '@core/city/about/pulse/activity';
 import './Pulse.css';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,7 +16,16 @@ interface Grid {
 }
 
 /** The year in grains: a cluster for every day, denser and brighter the busier it was. The chosen month is the marked one. */
-export function Pulse() {
+export function Pulse({ activity }: { activity: Activity }) {
+  const {
+    categories: CATEGORIES,
+    months: MONTHS,
+    layDays,
+    monthNumbers,
+    strengths,
+    amount,
+    dayText,
+  } = activity;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [cat, setCat] = useState(0);
@@ -33,7 +33,7 @@ export function Pulse() {
   const [day, setDay] = useState<number | null>(null); // index in grid.days: pointed at, or reached with the keys
   const [grid, setGrid] = useState<Grid | null>(null);
   const category = CATEGORIES[cat];
-  const all = useMemo(() => layDays(1), []);
+  const all = useMemo(() => layDays(1), [layDays]);
   const numbers = useMemo(() => monthNumbers(all, month, category), [all, month, category]);
 
   // a narrow box shows two half years, so the days stay large enough to see and to touch
@@ -47,7 +47,7 @@ export function Pulse() {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [layDays]);
 
   const place = (g: Grid, d: Day) => ({
     x: d.week * g.pitch,

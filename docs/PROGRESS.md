@@ -393,6 +393,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-18 | fix list | 5a | DONE | lab login: user ID and password hash, Google for the owner's address only (ADR-074) | see git log
 2026-12-18 | fix list | 5b | DONE | lab analytics: own collector, Neon store, weekly/monthly rollup, return-visit notice, /privacy, /lab/analytics with heat map (ADR-075); owner adds Neon + CRON_SECRET (DEPLOY.md §9) | see git log
 2026-12-18 | fix list | 5c | DONE | lab profiles: GitHub + LeetCode readers, by-hand profiles, daily snapshots in the Neon database, /lab/profiles with add/edit/remove/enter/update now (ADR-076); appears once the database from 5b is set up | see git log
+2026-12-18 | fix list | 10 | DONE | daily hours: /lab/hours (day form, last 14 days, kinds), hour tables in the Neon database, public cached /api/activity, About chart merges it live and falls back to GitHub (ADR-077); owner runs `npm run db:sql` in Neon's SQL Editor | see git log
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
