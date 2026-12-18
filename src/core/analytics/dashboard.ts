@@ -16,7 +16,7 @@ import {
 import { isPublicPath } from './events';
 import { weekStart } from './periods';
 import { retention, type Cohort } from './retention';
-import { emptySummary, mergeSummaries, SPEED_BUCKETS_MS, type Summary } from './summary';
+import { emptySummary, mergeSummaries, type Summary } from './summary';
 import type { Split, Vital } from './vitals';
 
 export { RANGE_DAYS, RANGES, type Range } from './dashboardRange';
@@ -50,8 +50,6 @@ export interface Dashboard {
   pages: { path: string; views: number; avgMs: number | null }[];
   retention: { rate: number | null; weeks: { label: string; rate: number; total: number }[] };
   top: { projects: Ranked; refs: Ranked; countries: Ranked; continents: Ranked; devices: Ranked };
-  /** Load speed by continent. Kept until the page stops using it (lab redesign task 8). */
-  speed: { continent: string; medianBucketLabel: string; slowShare: number }[];
   vitals: Record<Vital, VitalRows>;
   /** Speed readings with no LCP ("no reading"). */
   noLcp: number;
@@ -62,14 +60,6 @@ export interface Dashboard {
   empty: boolean;
 }
 
-/** One label per speed bucket: `≤ 0.2 s` … `> 4 s`. */
-export const SPEED_LABELS = [
-  ...SPEED_BUCKETS_MS.map((ms) => `≤ ${ms / 1000} s`),
-  `> ${SPEED_BUCKETS_MS.at(-1)! / 1000} s`,
-];
-/** Buckets above this are "slow" (Google's LCP threshold). */
-const SLOW_FROM = SPEED_BUCKETS_MS.indexOf(2500) + 1;
-
 const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const avg = (ms: number, n: number): number | null => (n > 0 ? Math.round(ms / n) : null);
 const readings = (s: Split): number => s[0] + s[1] + s[2];
@@ -78,14 +68,6 @@ const rank = (counts: Record<string, number>, max = 10): Ranked =>
   Object.entries(counts)
     .sort(([a, x], [b, y]) => y - x || byName(a, b))
     .slice(0, max);
-
-function speedRow(continent: string, buckets: number[]) {
-  const total = buckets.reduce((a, b) => a + b, 0);
-  let seen = 0;
-  const median = buckets.findIndex((n) => (seen += n) >= total / 2);
-  const slow = buckets.slice(SLOW_FROM).reduce((a, b) => a + b, 0);
-  return { continent, medianBucketLabel: SPEED_LABELS[median]!, slowShare: slow / total };
-}
 
 function vitalRows(v: Summary['vitals'][Vital]): VitalRows {
   return {
@@ -169,10 +151,6 @@ export function buildDashboard(input: {
       continents: rank(s.continents),
       devices: rank(s.devices),
     },
-    speed: Object.keys(s.speed)
-      .sort()
-      .filter((k) => s.speed[k]!.some((n) => n > 0))
-      .map((k) => speedRow(k, s.speed[k]!)),
     vitals: {
       lcp: vitalRows(s.vitals.lcp),
       inp: vitalRows(s.vitals.inp),

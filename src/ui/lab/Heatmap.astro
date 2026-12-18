@@ -3,9 +3,10 @@
  * Heatmap (ADR-075): where clicks land on a page. The real page is framed with `?heatmap=1`
  * (which sends nothing and hides the notice) at a phone or desktop width, scaled to fit, with
  * the click cells laid over it. Cells cover the page's whole height, so moving pages smear.
+ * Restyled for the lab kit (lab redesign task 8): pages and devices are radio pills.
  *
  * Props
- * - pages: string[]                                  (pages with clicks)
+ * - pages: string[]                                  (pages with clicks, offered as pills)
  * - clicks: Record<'path|device', Record<'c,r', n>>  (Dashboard.clicks)
  */
 import { GRID } from '@core/analytics/summary';
@@ -21,26 +22,39 @@ const { pages, clicks } = Astro.props;
 
 <div class="heat" data-heatmap data-cols={GRID.cols} data-rows={GRID.rows}>
   {pages.length === 0 ? (
-    <p class="heat__none">No clicks counted yet.</p>
+    <p class="heat__none">No clicks yet in this range.</p>
   ) : (
     <>
       <div class="heat__controls">
-        <label>
-          Page
-          <select data-heat-page>
-            {pages.map((p) => (
-              <option value={p}>{p}</option>
-            ))}
-          </select>
-        </label>
-        <fieldset class="heat__devices">
-          <legend>Device</legend>
-          <label>
-            <input type="radio" name="heat-device" value="phone" />
+        <fieldset class="heat__group" data-heat-page>
+          <legend class="visually-hidden">Page</legend>
+          {pages.map((p, i) => (
+            <label class="lab-pill heat__pill">
+              <input
+                class="visually-hidden"
+                type="radio"
+                name="heat-page"
+                value={p}
+                checked={i === 0}
+              />
+              {p}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset class="heat__group">
+          <legend class="visually-hidden">Device</legend>
+          <label class="lab-pill heat__pill">
+            <input class="visually-hidden" type="radio" name="heat-device" value="phone" />
             Phone
           </label>
-          <label>
-            <input type="radio" name="heat-device" value="desktop" checked />
+          <label class="lab-pill heat__pill">
+            <input
+              class="visually-hidden"
+              type="radio"
+              name="heat-device"
+              value="desktop"
+              checked
+            />
             Desktop
           </label>
         </fieldset>
@@ -75,36 +89,31 @@ const { pages, clicks } = Astro.props;
   .heat__controls {
     display: flex;
     flex-wrap: wrap;
-    align-items: end;
-    gap: var(--space-5);
+    justify-content: space-between;
+    gap: var(--space-3);
   }
-  .heat__controls label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-  .heat__controls select {
-    min-block-size: 2.75rem;
-    padding-inline: var(--space-2);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-1);
-    color: var(--color-text);
-    font: inherit;
-  }
-  .heat__devices {
+  .heat__group {
     display: flex;
-    gap: var(--space-4);
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    min-width: 0;
     margin: 0;
-    padding: 0;
+    padding: var(--space-1);
     border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--lab-card-raised);
   }
-  .heat__devices legend {
-    float: left;
-    margin-inline-end: var(--space-3);
+  .heat__pill {
+    border-color: transparent;
   }
-  .heat :is(select, input):focus-visible {
-    outline: 2px solid var(--color-accent);
+  /* The checked radio reads like a current pill (lab.css), and its focus ring shows on the pill. */
+  .heat__pill:has(input:checked) {
+    border-color: var(--color-text);
+    background: var(--color-text);
+    color: var(--lab-stage);
+  }
+  .heat__pill:has(input:focus-visible) {
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
   .heat__note,
@@ -117,9 +126,8 @@ const { pages, clicks } = Astro.props;
     position: relative;
     overflow: hidden;
     max-inline-size: 100%;
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: var(--color-surface-1);
+    background: var(--lab-card-raised);
   }
   .heat__stage {
     position: absolute;
@@ -138,6 +146,8 @@ const { pages, clicks } = Astro.props;
     display: grid;
   }
   .heat__cells span {
-    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+    background: var(--lab-accent);
+    box-shadow: var(--glow-primary-tight);
   }
 </style>

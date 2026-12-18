@@ -1,0 +1,37 @@
+---
+/**
+ * Speed: the three Core Web Vitals (load speed, response, layout shift), each by region and by
+ * page. Page loads that gave no LCP are counted under load speed, never guessed.
+ * Props: vitals: Dashboard['vitals']; noLcp: number.
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import SpeedVital from './SpeedVital.astro';
+import type { Dashboard } from '@core/analytics/dashboard';
+
+interface Props {
+  vitals: Dashboard['vitals'];
+  noLcp: number;
+}
+
+const { vitals, noLcp } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+const noReading =
+  noLcp > 0
+    ? `${nf.format(noLcp)} page ${noLcp === 1 ? 'load' : 'loads'} gave no load reading.`
+    : undefined;
+---
+
+<LabCard title="Speed">
+  <div class="an-speed">
+    <SpeedVital vital="lcp" rows={vitals.lcp} note={noReading} />
+    <SpeedVital vital="inp" rows={vitals.inp} />
+    <SpeedVital vital="cls" rows={vitals.cls} />
+  </div>
+</LabCard>
+
+<style>
+  .an-speed {
+    display: grid;
+    gap: var(--space-8);
+  }
+</style>

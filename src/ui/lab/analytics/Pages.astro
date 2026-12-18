@@ -1,0 +1,41 @@
+---
+/**
+ * Pages: every public page with its views and average time, most or least visited first
+ * (`?pages=least`). Pages nobody opened stay listed, drawn faint.
+ * Props: pages: Dashboard['pages'] (most viewed first); range: Range; order: PageOrder.
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import PillGroup from '@ui/lab/kit/PillGroup.astro';
+import DotRows from './DotRows.astro';
+import { duration } from '@core/analytics/display';
+import type { Dashboard, Range } from '@core/analytics/dashboard';
+import { pageQuery, type PageOrder } from './query';
+
+interface Props {
+  pages: Dashboard['pages'];
+  range: Range;
+  order: PageOrder;
+}
+
+const { pages, range, order } = Astro.props;
+const listed = order === 'least' ? [...pages].reverse() : pages;
+const rows = listed.map((p) => ({
+  key: p.path,
+  label: p.path,
+  n: p.views,
+  extra: duration(p.avgMs),
+}));
+const orders = [
+  { label: 'Most visited', href: pageQuery(range, 'most'), current: order === 'most' },
+  { label: 'Least visited', href: pageQuery(range, 'least'), current: order === 'least' },
+];
+---
+
+<LabCard title="Pages">
+  <PillGroup slot="actions" items={orders} label="Order" />
+  {rows.length === 0 ? (
+    <p class="an-empty">No pages yet in this range.</p>
+  ) : (
+    <DotRows rows={rows} unit="views" extraUnit="average time" />
+  )}
+</LabCard>

@@ -1,0 +1,89 @@
+---
+/**
+ * DotRows: a ranked list, one row per item: its name, a DotBar against the top value, the count
+ * and, when given, a second figure (a page's average time). The bar is decorative; the text says
+ * the numbers, with visually hidden units for screen readers. A row with no count is faint.
+ * Props: rows: { key: string; label: string; n: number; extra?: string }[];
+ *        unit: string (after the count, e.g. "views"); extraUnit?: string (before `extra`).
+ */
+import DotBar from '@ui/lab/kit/DotBar.astro';
+import { maxOf } from '@core/lab/kit';
+
+interface Props {
+  rows: { key: string; label: string; n: number; extra?: string | undefined }[];
+  unit: string;
+  extraUnit?: string | undefined;
+}
+
+const { rows, unit, extraUnit } = Astro.props;
+const max = maxOf(rows.map((r) => r.n));
+const nf = new Intl.NumberFormat('en-GB');
+const hasExtra = rows.some((r) => r.extra !== undefined);
+---
+
+<ol class:list={['an-rows', { 'an-rows--extra': hasExtra }]}>
+  {rows.map((r) => (
+    <li class:list={['an-row', { 'an-row--zero': r.n === 0 }]} data-row={r.key}>
+      <span class="an-row__name" title={r.label}>
+        {r.label}
+      </span>
+      <DotBar value={r.n} max={max} faint={r.n === 0} />
+      <span class="an-row__num lab-num">
+        {nf.format(r.n)}
+        <span class="visually-hidden"> {unit}</span>
+      </span>
+      {hasExtra && (
+        <span class="an-row__extra lab-num">
+          {extraUnit && <span class="visually-hidden">{extraUnit} </span>}
+          {r.extra ?? '–'}
+        </span>
+      )}
+    </li>
+  ))}
+</ol>
+
+<style>
+  .an-rows {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .an-row {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .an-rows--extra .an-row {
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3rem 4.5rem;
+  }
+  .an-row__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .an-row__num,
+  .an-row__extra {
+    text-align: end;
+  }
+  .an-row__extra {
+    color: var(--color-text-muted);
+  }
+  /* Muted, not faint: faint text would fall under AA contrast at this size. */
+  .an-row--zero {
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 30em) {
+    .an-row,
+    .an-rows--extra .an-row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .an-row :global(.lab-dotbar) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

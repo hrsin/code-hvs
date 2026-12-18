@@ -306,17 +306,6 @@ describe('buildDashboard', () => {
     ]);
   });
 
-  it('gives each region its middle speed band and the share slower than 2.5 s', () => {
-    const d = buildDashboard({
-      ...base,
-      current: sum({ views: 1, speed: { AS: [0, 0, 3, 0, 0, 1], EU: [0, 0, 0, 0, 0, 2] } }),
-    });
-    expect(d.speed).toEqual([
-      { continent: 'AS', medianBucketLabel: '≤ 1 s', slowShare: 0.25 },
-      { continent: 'EU', medianBucketLabel: '> 4 s', slowShare: 1 },
-    ]);
-  });
-
   it('lists the pages that have clicks, with the dropped count', () => {
     const d = buildDashboard({
       ...base,
