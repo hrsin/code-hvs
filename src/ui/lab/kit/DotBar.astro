@@ -1,0 +1,53 @@
+---
+/**
+ * DotBar: a row of dots, lit up to `value / max`. Decorative: the row it sits in shows the
+ * number as text. `faint` lights the dots dimmer (a secondary series, a page with no visits).
+ * Props: value: number; max: number; dots?: number (default 24); faint?: boolean.
+ */
+import { litCount } from '@core/lab/kit';
+
+interface Props {
+  value: number;
+  max: number;
+  dots?: number;
+  faint?: boolean;
+}
+
+const { value, max, dots = 24, faint = false } = Astro.props;
+const STEP = 8;
+const lit = litCount(value, max, dots);
+---
+
+<svg
+  class:list={['lab-dotbar', { faint }]}
+  viewBox={`0 0 ${dots * STEP} ${STEP}`}
+  aria-hidden="true"
+  focusable="false"
+>
+  {Array.from({ length: dots }, (_, i) => (
+    <circle
+      cx={i * STEP + STEP / 2}
+      cy={STEP / 2}
+      r={i < lit ? 2.4 : 1.6}
+      class:list={['dot', { on: i < lit }]}
+      data-dot={i < lit ? 'lit' : 'off'}
+    />
+  ))}
+</svg>
+
+<style>
+  .lab-dotbar {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .dot {
+    fill: var(--lab-dot-off);
+  }
+  .dot.on {
+    fill: var(--lab-dot-lit);
+  }
+  .faint .dot.on {
+    fill: var(--lab-dot-dim);
+  }
+</style>

@@ -55,13 +55,15 @@ export function setConsent(storage: Storage, yes: boolean, makeId: () => string)
 }
 
 const round4 = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 10_000) / 10_000;
+/** A layout shift can exceed 1, unlike a click position; the schema allows up to 10. */
+const shift4 = (v: number) => Math.round(Math.min(10, Math.max(0, v)) * 10_000) / 10_000;
 const whole = (v: number) => Math.max(0, Math.round(v));
 
 export interface Sender {
   pageView(path: string, ref: string, w: number, h: number): void;
   click(x: number, y: number): void;
   speed(ttfb: number, lcp?: number): void;
-  leave(visibleMs: number): void;
+  leave(visibleMs: number, vitals?: { inp?: number; cls?: number }): void;
   flush(): void;
 }
 
@@ -108,9 +110,17 @@ export function createSender(deps: {
     speed(ttfb, lcp) {
       if (view) push({ t: 'speed', view, ttfb: whole(ttfb), ...(lcp ? { lcp: whole(lcp) } : {}) });
     },
-    leave(visibleMs) {
+    leave(visibleMs, vitals) {
       if (!view) return;
-      push({ t: 'leave', view, ms: whole(visibleMs) });
+      const inp = vitals?.inp;
+      const cls = vitals?.cls;
+      push({
+        t: 'leave',
+        view,
+        ms: whole(visibleMs),
+        ...(inp !== undefined && Number.isFinite(inp) ? { inp: whole(inp) } : {}),
+        ...(cls !== undefined && Number.isFinite(cls) ? { cls: shift4(cls) } : {}),
+      });
       view = null; // one leave per view, however often leaving is reported
       flush();
     },

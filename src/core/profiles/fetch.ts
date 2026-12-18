@@ -39,3 +39,33 @@ export async function getJson(f: Fetch, url: string, init?: RequestInit): Promis
 
 export const num = (v: unknown): number | null =>
   typeof v === 'number' && Number.isFinite(v) ? v : null;
+
+/**
+ * Like `getJson`, but a non-OK answer that still carries a JSON body is returned with its status,
+ * so a reader can use the API's own reason (Codeforces and Stack Exchange answer 400 with one).
+ */
+export async function getJsonAnyStatus(
+  f: Fetch,
+  url: string,
+  init: RequestInit = {},
+): Promise<{ ok: boolean; status: number; body: unknown }> {
+  let res: Response;
+  try {
+    res = await f(url, {
+      ...init,
+      headers: { ...HEADERS, ...(init.headers as Record<string, string> | undefined) },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+  } catch {
+    throw new ProfileFetchError(`No answer from ${new URL(url).host}`);
+  }
+  let body: unknown = null;
+  try {
+    body = JSON.parse(await res.text());
+  } catch {
+    if (res.ok) throw new ProfileFetchError(`${new URL(url).host} sent something other than JSON`);
+  }
+  if (!res.ok && body === null)
+    throw new ProfileFetchError(`${new URL(url).host} answered ${res.status}`);
+  return { ok: res.ok, status: res.status, body };
+}

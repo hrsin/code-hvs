@@ -1,6 +1,7 @@
 /**
  * The lab's analytics page (ADR-075) against the production build, which runs without
- * DATABASE_URL: the page says so, and lab visits mark the browser as the owner's.
+ * DATABASE_URL: the page says so (on the lab shell, with no figures), and lab visits mark the
+ * browser as the owner's.
  */
 import { expect, test } from './fixtures';
 import { dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
@@ -22,6 +23,17 @@ test.describe('signed in', () => {
     expect(res?.status()).toBe(200);
     await expect(page.getByText("Analytics isn't set up yet.")).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Analytics', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your own visits', level: 2 })).toBeVisible();
+    // No data, no figures: no range pills and no cards that would show zeros as facts.
+    await expect(page.getByRole('group', { name: 'Time range' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Page views' })).toHaveCount(0);
+  });
+
+  test('the page is on the lab shell, with Analytics current in the menu', async ({ page }) => {
+    await page.goto('/lab/analytics?range=7d&pages=least');
+    // By selector, not role: on a phone the menu is folded away, so it has no accessible role.
+    const current = page.locator('nav[aria-label="Lab"] a[aria-current="page"]');
+    await expect(current).toHaveAttribute('href', '/lab/analytics');
   });
 
   test('the lab home links to it', async ({ page }) => {

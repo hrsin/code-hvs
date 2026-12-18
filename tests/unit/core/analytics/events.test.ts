@@ -30,6 +30,14 @@ describe('parseBatch', () => {
     expect(parseBatch(batch(ok))).toEqual(ok);
   });
 
+  it('accepts INP and CLS on a leave and refuses out-of-range ones', () => {
+    const leave = { t: 'leave', view: 'v1', ms: 1 };
+    const ok = { ...leave, inp: 120, cls: 0.03 };
+    expect(parseBatch(batch([ok]))).toEqual([ok]);
+    expect(parseBatch(batch([{ ...leave, cls: 11 }]))).toBeNull();
+    expect(parseBatch(batch([{ ...leave, inp: -1 }]))).toBeNull();
+  });
+
   it('refuses the whole batch for any bad event', () => {
     const bad: unknown[] = [
       { ...view, t: 'scroll' },

@@ -1,234 +1,107 @@
 ---
 /**
- * AnalyticsDashboard (ADR-075): the lab's view of the site's visits. Figures, ranked lists with
- * CSS bars (no chart library), load speed by continent, and views over time.
+ * AnalyticsDashboard (ADR-075, lab redesign task 8): the lab's view of the site's visits, on the
+ * lab kit. Figure cards, page views as a line over dots, pages most or least visited, come-back
+ * weeks, ranked lists, the click heat map and the speed scores. Every card has its own empty
+ * line, so a range with no data says what is missing rather than showing zeros as facts.
+ * The range pills sit in the page header (analytics/RangePills).
  *
  * Props
  * - dashboard: Dashboard (core/analytics/dashboard)
- * - range: Range         (the range shown; links switch it)
+ * - range: Range         (the range shown; links keep it)
+ * - order?: PageOrder    (the Pages card's order; default 'most')
  */
-import { RANGES, type Dashboard, type Range } from '@core/analytics/dashboard';
+import LabCard from './kit/LabCard.astro';
+import Heatmap from './Heatmap.astro';
+import Figures from './analytics/Figures.astro';
+import Pages from './analytics/Pages.astro';
+import Ranked from './analytics/Ranked.astro';
+import Retention from './analytics/Retention.astro';
+import Speed from './analytics/Speed.astro';
+import Views from './analytics/Views.astro';
+import './analytics/analytics.css';
+import { countryName, dayMonth, regionName } from '@core/analytics/display';
+import { totalsSince } from './analytics/query';
+import type { Dashboard, Range } from '@core/analytics/dashboard';
+import type { PageOrder } from './analytics/query';
 
 interface Props {
   dashboard: Dashboard;
   range: Range;
+  order?: PageOrder;
 }
 
-const { dashboard: d, range } = Astro.props;
-const RANGE_LABEL: Record<Range, string> = {
-  '7d': 'Last 7 days',
-  '30d': 'Last 30 days',
-  all: 'All time',
-};
-const nf = new Intl.NumberFormat('en');
-const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
-const pct = (share: number) => `${Math.round(share * 100)}%`;
-const figures = [
-  { label: 'Page views', value: nf.format(d.totals.views) },
-  { label: 'Visits', value: nf.format(d.totals.visits) },
-  { label: 'Return visits', value: nf.format(d.totals.returningVisits) },
-  { label: 'Average time on a page', value: seconds(d.totals.avgTimeMs) },
-  { label: 'Emails sent', value: nf.format(d.totals.emails) },
-];
-const lists = [
-  { title: 'Pages', rows: d.top.pages },
-  { title: 'Projects', rows: d.top.projects },
-  { title: 'Came from', rows: d.top.refs },
-  { title: 'Countries', rows: d.top.countries },
-  { title: 'Continents', rows: d.top.continents },
-  { title: 'Devices', rows: d.top.devices },
-];
-const peak = Math.max(1, ...d.series.map((p) => p.views));
+const { dashboard: d, range, order = 'most' } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+// Week-only cards always; the headline totals too when they are week-based (Important 1, review).
+const weekCards =
+  'average visit, pages, countries, continents, devices, sources, projects and speed';
+const weekNote = totalsSince(d, range)
+  ? `Page views, visits, emails, ${weekCards}`
+  : weekCards.charAt(0).toUpperCase() + weekCards.slice(1);
+const device = (k: string) => k.charAt(0).toUpperCase() + k.slice(1);
 ---
 
-<div class="dash">
-  <nav class="dash__ranges" aria-label="Time range">
-    {RANGES.map((r) => (
-      <a href={`?range=${r}`} aria-current={r === range ? 'page' : undefined}>
-        {RANGE_LABEL[r]}
-      </a>
-    ))}
-  </nav>
-
-  {d.empty ? (
-    <p class="dash__empty">No visits counted in this range yet.</p>
-  ) : (
-    <>
-      <dl class="dash__figures">
-        {figures.map((f) => (
-          <div class="dash__figure">
-            <dt>{f.label}</dt>
-            <dd>{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <section class="dash__block" aria-labelledby="dash-series">
-        <h3 id="dash-series">Page views over time</h3>
-        <ol class="dash__series">
-          {d.series.map((p) => (
-            <li>
-              <span class="dash__label">{p.label}</span>
-              <span class="dash__bar" style={`--share: ${p.views / peak}`} aria-hidden="true" />
-              <span class="dash__count">{nf.format(p.views)}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <div class="dash__lists">
-        {lists.map((l) => {
-          const top = Math.max(1, ...l.rows.map(([, n]) => n));
-          return (
-            <section class="dash__block" aria-label={l.title}>
-              <h3>{l.title}</h3>
-              {l.rows.length === 0 ? (
-                <p class="dash__none">None yet.</p>
-              ) : (
-                <ol class="dash__series">
-                  {l.rows.map(([key, n]) => (
-                    <li>
-                      <span class="dash__label">{key}</span>
-                      <span class="dash__bar" style={`--share: ${n / top}`} aria-hidden="true" />
-                      <span class="dash__count">{nf.format(n)}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
-          );
-        })}
-      </div>
-
-      <section class="dash__block" aria-labelledby="dash-speed">
-        <h3 id="dash-speed">Load speed by continent</h3>
-        {d.speed.length === 0 ? (
-          <p class="dash__none">None yet.</p>
-        ) : (
-          <table class="dash__table">
-            <thead>
-              <tr>
-                <th scope="col">Continent</th>
-                <th scope="col">Typical load</th>
-                <th scope="col">Slower than 2.5 s</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.speed.map((s) => (
-                <tr>
-                  <th scope="row">{s.continent === '??' ? 'Unknown' : s.continent}</th>
-                  <td>{s.medianBucketLabel}</td>
-                  <td>{pct(s.slowShare)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
-    </>
+<div class="an">
+  {d.totalsFrom && (
+    <p class="an-note" data-totals-from>
+      {weekNote} are kept by whole week, so they count from{' '}
+      {dayMonth(d.totalsFrom, range === 'all')}.
+    </p>
   )}
-
-  {d.dropped > 0 && (
-    <p class="dash__dropped">{nf.format(d.dropped)} events dropped by the daily cap.</p>
-  )}
+  <Figures dashboard={d} range={range} />
+  <Views dashboard={d} range={range} />
+  <div class="an-two">
+    <div id="pages" class="an-anchor">
+      <Pages pages={d.pages} range={range} order={order} since={d.since} />
+    </div>
+    <Retention weeks={d.retention.weeks} />
+  </div>
+  <div class="an-pair">
+    <Ranked
+      title="Countries"
+      rows={d.top.countries}
+      name={countryName}
+      unit="page views"
+      empty="No countries yet in this range."
+    />
+    <Ranked
+      title="Continents"
+      rows={d.top.continents}
+      name={regionName}
+      unit="page views"
+      empty="No continents yet in this range."
+    />
+    <Ranked
+      title="Devices"
+      rows={d.top.devices}
+      name={device}
+      unit="page views"
+      empty="No devices yet in this range."
+    />
+    <Ranked
+      title="Came from"
+      rows={d.top.refs}
+      unit="page views"
+      empty="No referring sites yet in this range."
+    />
+    <Ranked
+      title="Projects"
+      rows={d.top.projects}
+      unit="views"
+      empty="No project views yet in this range."
+    />
+  </div>
+  <LabCard title="Where clicks land">
+    <Heatmap pages={d.heatmapPages} clicks={d.clicks} />
+  </LabCard>
+  <Speed vitals={d.vitals} noLcp={d.noLcp} since={d.since} withYear={range === 'all'} />
+  {d.dropped > 0 && <p class="an-note">{nf.format(d.dropped)} events dropped by the daily cap.</p>}
 </div>
 
 <style>
-  .dash {
+  .an {
     display: grid;
-    gap: var(--space-6);
-  }
-  .dash__ranges {
-    display: flex;
-    flex-wrap: wrap;
     gap: var(--space-4);
-  }
-  .dash__ranges a {
-    color: var(--color-text-muted);
-    text-underline-offset: 0.25em;
-  }
-  .dash__ranges a[aria-current='page'] {
-    color: var(--color-text);
-    text-decoration-thickness: 2px;
-  }
-  .dash__ranges a:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-  .dash__figures {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-    gap: var(--space-4);
-    margin: 0;
-  }
-  .dash__figure {
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-1);
-  }
-  .dash__figure dt {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-  }
-  .dash__figure dd {
-    margin: var(--space-1) 0 0;
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-  }
-  .dash__lists {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-6);
-  }
-  .dash__block h3 {
-    margin: 0 0 var(--space-3);
-    font-size: var(--text-lg);
-  }
-  .dash__series {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .dash__series li {
-    display: grid;
-    grid-template-columns: minmax(0, 9rem) 1fr auto;
-    align-items: center;
-    gap: var(--space-3);
-    font-size: var(--text-sm);
-  }
-  .dash__label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .dash__bar {
-    block-size: var(--space-2);
-    inline-size: calc(var(--share) * 100%);
-    min-inline-size: 2px;
-    border-radius: var(--radius-sm);
-    background: var(--color-accent);
-  }
-  .dash__count {
-    color: var(--color-text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .dash__table {
-    inline-size: 100%;
-    border-collapse: collapse;
-    font-size: var(--text-sm);
-  }
-  .dash__table :is(th, td) {
-    padding: var(--space-2) var(--space-3);
-    border-block-end: 1px solid var(--color-border);
-    text-align: start;
-  }
-  .dash__empty,
-  .dash__none,
-  .dash__dropped {
-    margin: 0;
-    color: var(--color-text-muted);
   }
 </style>

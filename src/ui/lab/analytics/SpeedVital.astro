@@ -1,0 +1,178 @@
+---
+/**
+ * SpeedVital: one Core Web Vital as Google's good / needs work / poor split, by region (each band
+ * a DotBar with its percent) and by page (percents only). Both are real tables, so the numbers
+ * are the text and the dots are decorative.
+ * Props: vital: Vital; rows: Dashboard['vitals'][Vital]; note?: string (under the heading).
+ */
+import DotBar from '@ui/lab/kit/DotBar.astro';
+import { regionName, splitPercents } from '@core/analytics/display';
+import { VITAL_LIMITS, type Split, type Vital } from '@core/analytics/vitals';
+import type { Dashboard } from '@core/analytics/dashboard';
+
+interface Props {
+  vital: Vital;
+  rows: Dashboard['vitals'][Vital];
+  note?: string | undefined;
+}
+
+const { vital, rows, note } = Astro.props;
+const NAME: Record<Vital, string> = {
+  lcp: 'Load speed (LCP)',
+  inp: 'Response (INP)',
+  cls: 'Layout shift (CLS)',
+};
+const SHORT: Record<Vital, string> = { lcp: 'LCP', inp: 'INP', cls: 'CLS' };
+const [good, poor] = VITAL_LIMITS[vital];
+const unit = (n: number) =>
+  vital === 'cls' ? String(n) : vital === 'lcp' ? `${n / 1000} s` : `${n} ms`;
+const limits = `Good up to ${unit(good)}, poor over ${unit(poor)}.`;
+const BANDS = ['Good', 'Needs work', 'Poor'] as const;
+const nf = new Intl.NumberFormat('en-GB');
+const count = (s: Split) => nf.format(s[0] + s[1] + s[2]);
+const PAGE_ROWS = 8;
+// Whole percents that sum to 100 per row (largest remainder); rows here always have readings.
+const bands = (s: Split): (number | null)[] => splitPercents(s) ?? [null, null, null];
+const say = (pct: number | null) => (pct === null ? '–' : `${pct}%`);
+const id = `an-speed-${vital}`;
+---
+
+<section class="an-vital" aria-labelledby={id}>
+  <h3 id={id} class="an-vital__title">
+    {NAME[vital]}
+  </h3>
+  <p class="an-note">
+    {limits}
+    {note && ` ${note}`}
+  </p>
+  {rows.regions.length === 0 ? (
+    <p class="an-empty">No {SHORT[vital]} readings yet in this range.</p>
+  ) : (
+    <>
+      <div class="an-scroll" tabindex="0" role="region" aria-label={`${SHORT[vital]} by region`}>
+        <table class="an-table">
+          <caption class="visually-hidden">{SHORT[vital]} by region</caption>
+          <thead>
+            <tr>
+              <th scope="col">Region</th>
+              {BANDS.map((b) => (
+                <th scope="col">{b}</th>
+              ))}
+              <th scope="col">Readings</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.regions.map((r) => (
+              <tr>
+                <th scope="row">{regionName(r.region)}</th>
+                {bands(r.split).map((pct) => (
+                  <td>
+                    <span class="an-band">
+                      <DotBar value={pct ?? 0} max={100} dots={10} />
+                      <span class="lab-num">{say(pct)}</span>
+                    </span>
+                  </td>
+                ))}
+                <td class="lab-num">{count(r.split)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="an-scroll" tabindex="0" role="region" aria-label={`${SHORT[vital]} by page`}>
+        <table class="an-table">
+          <caption class="visually-hidden">{SHORT[vital]} by page</caption>
+          <thead>
+            <tr>
+              <th scope="col">Page</th>
+              {BANDS.map((b) => (
+                <th scope="col">{b}</th>
+              ))}
+              <th scope="col">Readings</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.pages.slice(0, PAGE_ROWS).map((p) => (
+              <tr>
+                <th scope="row" class="an-table__path">
+                  {p.path}
+                </th>
+                {bands(p.split).map((pct) => (
+                  <td class="lab-num">{say(pct)}</td>
+                ))}
+                <td class="lab-num">{count(p.split)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+</section>
+
+<style>
+  .an-vital {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .an-vital__title {
+    margin: 0;
+    font: var(--weight-semibold) var(--text-sm) / var(--leading-snug) var(--font-display);
+  }
+  .an-scroll {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+  }
+  .an-scroll:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  /* Hug the columns (up to the card), so the percents sit near their names. */
+  .an-table {
+    width: auto;
+    min-width: min(100%, 40rem);
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  .an-table :is(th, td) {
+    padding: var(--space-2);
+    border-block-end: 1px solid var(--color-border);
+    text-align: end;
+    white-space: nowrap;
+  }
+  .an-table :is(th:first-child, thead th:first-child) {
+    text-align: start;
+  }
+  .an-table thead th {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-medium);
+  }
+  .an-table tbody th {
+    font-weight: var(--weight-regular);
+  }
+  .an-table__path {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .an-band {
+    display: grid;
+    grid-template-columns: 5rem 2.75rem;
+    align-items: center;
+    justify-content: end;
+    gap: var(--space-2);
+  }
+  /* On a phone the percents carry the split alone, so the tables fit without scrolling. */
+  @media (max-width: 30em) {
+    .an-table :is(th, td) {
+      padding-inline: var(--space-1);
+    }
+    .an-band {
+      display: block;
+    }
+    .an-band :global(.lab-dotbar) {
+      display: none;
+    }
+  }
+</style>

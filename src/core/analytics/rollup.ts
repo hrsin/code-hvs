@@ -32,7 +32,12 @@ export async function runRollup(
       if (events.length === 0 && emails === 0 && dropped === 0) continue;
       const ids = events.flatMap((e) => (e.t === 'view' && e.visitor ? [e.visitor] : []));
       const returningVisitors = await store.returningVisitors(start, ids);
-      const summary = summarize(events, { emails, dropped, returningVisitors });
+      const summary = summarize(events, {
+        emails,
+        emailDays: await store.emailDays(start, end),
+        dropped,
+        returningVisitors,
+      });
       if (await store.closeWeek(start, summary)) weeks.push(weekKey(start));
     }
   }

@@ -1,0 +1,75 @@
+---
+/**
+ * Figures: the four headline figure cards (visits, come back, average visit, emails). A figure
+ * that was not recorded reads "–" and its note says why; the visits comparison shows only when
+ * daily totals cover both windows (change.visits is not null). When the totals are week-based
+ * and reach back before the window (totalsSince), visits and emails say "since <date>".
+ * Props: dashboard: Dashboard; range: Range.
+ */
+import FigureCard from '@ui/lab/kit/FigureCard.astro';
+import { dayMonth, duration, percent, signedPercent } from '@core/analytics/display';
+import { isDaily, totalsSince } from './query';
+import type { Dashboard, Range } from '@core/analytics/dashboard';
+
+interface Props {
+  dashboard: Dashboard;
+  range: Range;
+}
+
+const { dashboard: d, range } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+const BEFORE: Record<Range, string> = {
+  '7d': 'the 7 days before',
+  '30d': 'the 30 days before',
+  '90d': 'the 90 days before',
+  all: 'the 52 weeks before',
+};
+const change = d.change.visits;
+const WHO = 'Visitors who accepted the notice, seen again after their first week.';
+const rate = d.retention.rate;
+const from = totalsSince(d, range);
+const since = from && `Since ${dayMonth(from, range === 'all')}`;
+const recent = isDaily(d.series) ? d.series.slice(-14).map((p) => p.visits) : undefined;
+---
+
+<div class="an-figures">
+  <FigureCard
+    label="Visits"
+    value={nf.format(d.totals.visits)}
+    note={change === null ? (since ?? undefined) : `${signedPercent(change)} on ${BEFORE[range]}`}
+    dots={recent}
+  />
+  <FigureCard
+    label="Come back"
+    value={percent(rate)}
+    note={rate === null ? `Not enough data yet. ${WHO}` : WHO}
+  />
+  <FigureCard
+    label="Average visit"
+    value={duration(d.totals.avgVisitMs)}
+    note={`Per page: ${duration(d.totals.avgPageMs)}`}
+  />
+  <FigureCard
+    label="Emails sent"
+    value={nf.format(d.totals.emails)}
+    note={since ? `From the contact form. ${since}` : 'From the contact form'}
+  />
+</div>
+
+<style>
+  .an-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  @media (max-width: 68.75em) {
+    .an-figures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 26em) {
+    .an-figures {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

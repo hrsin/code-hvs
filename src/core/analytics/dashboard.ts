@@ -1,34 +1,58 @@
 /**
- * What the lab's analytics page shows (ADR-075), worked out from summaries alone: the raw
- * events of the current week arrive already summarized as `current`.
+ * What the lab's analytics page shows (ADR-075, spec 2026-12-18), worked out from summaries
+ * alone: the raw events of the current week arrive already summarized as `current`. A figure
+ * that was not recorded is null, never 0.
  */
+import {
+  allDays,
+  dailyView,
+  dayKey,
+  rangeParts,
+  weekLabel,
+  windowStart,
+  type Range,
+  type SeriesPoint,
+} from './dashboardRange';
 import { isPublicPath } from './events';
-import { weekKey } from './periods';
-import { emptySummary, mergeSummaries, SPEED_BUCKETS_MS, type Summary } from './summary';
+import { weekStart } from './periods';
+import { retention, type Cohort } from './retention';
+import { emptySummary, mergeSummaries, type Summary } from './summary';
+import type { Split, Vital } from './vitals';
 
-export type Range = '7d' | '30d' | 'all';
-export const RANGES: readonly Range[] = ['7d', '30d', 'all'];
+export { RANGE_DAYS, RANGES, type Range } from './dashboardRange';
 
 type Ranked = [key: string, count: number][];
+type VitalRows = {
+  regions: { region: string; split: Split }[];
+  pages: { path: string; split: Split }[];
+};
 
 export interface Dashboard {
   totals: {
     views: number;
     visits: number;
-    returningVisits: number;
-    avgTimeMs: number;
     emails: number;
+    avgVisitMs: number | null;
+    avgPageMs: number | null;
   };
-  top: {
-    pages: Ranked;
-    projects: Ranked;
-    refs: Ranked;
-    countries: Ranked;
-    continents: Ranked;
-    devices: Ranked;
-  };
-  speed: { continent: string; medianBucketLabel: string; slowShare: number }[];
-  series: { label: string; views: number }[];
+  /** Fraction against the window before; null unless daily totals cover both windows. */
+  change: { views: number | null; visits: number | null; emails: number | null };
+  /** Earliest day with daily totals (`YYYY-MM-DD`), when the range starts before it. */
+  since: string | null;
+  /**
+   * First day (`YYYY-MM-DD`) the week-based figures (pages, countries, time, vitals…) cover,
+   * when whole weeks or months reach back before the window's first day; else null.
+   */
+  totalsFrom: string | null;
+  /** Days where the window has daily totals, else months and weeks; oldest first. */
+  series: SeriesPoint[];
+  /** Every public page plus any other viewed page, most viewed first. */
+  pages: { path: string; views: number; avgMs: number | null }[];
+  retention: { rate: number | null; weeks: { label: string; rate: number; total: number }[] };
+  top: { projects: Ranked; refs: Ranked; countries: Ranked; continents: Ranked; devices: Ranked };
+  vitals: Record<Vital, VitalRows>;
+  /** Speed readings with no LCP ("no reading"). */
+  noLcp: number;
   heatmapPages: string[];
   /** Click cells by `path|device`, for the heat map. */
   clicks: Summary['clicks'];
@@ -36,25 +60,36 @@ export interface Dashboard {
   empty: boolean;
 }
 
-/** One label per speed bucket: `≤ 0.2 s` … `> 4 s`. */
-export const SPEED_LABELS = [
-  ...SPEED_BUCKETS_MS.map((ms) => `≤ ${ms / 1000} s`),
-  `> ${SPEED_BUCKETS_MS.at(-1)! / 1000} s`,
-];
-/** Buckets above this are "slow" (Google's LCP threshold). */
-const SLOW_FROM = SPEED_BUCKETS_MS.indexOf(2500) + 1;
+const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+const avg = (ms: number, n: number): number | null => (n > 0 ? Math.round(ms / n) : null);
+const readings = (s: Split): number => s[0] + s[1] + s[2];
 
 const rank = (counts: Record<string, number>, max = 10): Ranked =>
   Object.entries(counts)
-    .sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0))
+    .sort(([a, x], [b, y]) => y - x || byName(a, b))
     .slice(0, max);
 
-function speedRow(continent: string, buckets: number[]) {
-  const total = buckets.reduce((a, b) => a + b, 0);
-  let seen = 0;
-  const median = buckets.findIndex((n) => (seen += n) >= total / 2);
-  const slow = buckets.slice(SLOW_FROM).reduce((a, b) => a + b, 0);
-  return { continent, medianBucketLabel: SPEED_LABELS[median]!, slowShare: slow / total };
+function vitalRows(v: Summary['vitals'][Vital]): VitalRows {
+  return {
+    regions: Object.entries(v.regions)
+      .filter(([, s]) => readings(s) > 0)
+      .sort(([a], [b]) => byName(a, b))
+      .map(([region, split]) => ({ region, split })),
+    pages: Object.entries(v.pages)
+      .filter(([, s]) => readings(s) > 0)
+      .sort(([a, x], [b, y]) => readings(y) - readings(x) || byName(a, b))
+      .map(([path, split]) => ({ path, split })),
+  };
+}
+
+function pageRows(s: Summary, listed: string[]): Dashboard['pages'] {
+  const paths = new Set([...listed, ...Object.keys(s.pages).filter(isPublicPath)]);
+  return [...paths]
+    .map((path) => {
+      const [ms, leaves] = s.pageTime[path] ?? [0, 0];
+      return { path, views: s.pages[path] ?? 0, avgMs: avg(ms, leaves) };
+    })
+    .sort((a, b) => b.views - a.views || byName(a.path, b.path));
 }
 
 export function buildDashboard(input: {
@@ -63,52 +98,72 @@ export function buildDashboard(input: {
   current: Summary;
   weeks: { weekStart: number; summary: Summary }[];
   months: { monthKey: string; summary: Summary }[];
+  cohorts: Cohort[];
+  lastClosedWeek: number | null;
+  pages: string[];
 }): Dashboard {
-  const weeks = [...input.weeks].sort((a, b) => a.weekStart - b.weekStart);
-  const keep = input.range === '7d' ? 1 : input.range === '30d' ? 4 : weeks.length;
-  const parts = [
-    ...(input.range === 'all'
-      ? [...input.months]
-          .sort((a, b) => (a.monthKey < b.monthKey ? -1 : 1))
-          .map((m) => ({ label: m.monthKey, summary: m.summary }))
-      : []),
-    ...weeks
-      .slice(weeks.length - keep)
-      .map((w) => ({ label: weekKey(w.weekStart), summary: w.summary })),
-    { label: 'This week', summary: input.current },
-  ];
+  const parts = rangeParts(input);
   const s = parts.reduce((acc, p) => mergeSummaries(acc, p.summary), emptySummary());
+  const empty = s.views === 0 && s.emails === 0;
+  const days = allDays([
+    input.current,
+    ...input.weeks.map((w) => w.summary),
+    ...input.months.map((m) => m.summary),
+  ]);
+  const daily = dailyView(days, input.now, input.range, parts);
+  const kept = retention(input.cohorts, {
+    fromMs: weekStart(windowStart(input.now, input.range)),
+    lastClosedWeek: input.lastClosedWeek,
+    currentWeek: weekStart(input.now),
+  });
+
+  // Once days cover the window, the figures count its exact days, so a figure equals the sum
+  // of its daily series. Not under "all": even with 364 covered days its totals include the
+  // older months, by design ("all" means everything), so they can exceed the series' sum.
+  const counts = (input.range === 'all' ? null : daily.dayTotals) ?? s;
+  const firstPart = dayKey(Math.min(...parts.map((p) => p.start)));
 
   return {
     totals: {
-      views: s.views,
-      visits: s.visits,
-      returningVisits: s.returningVisits,
-      avgTimeMs: s.leaves > 0 ? Math.round(s.timeMs / s.leaves) : 0,
-      emails: s.emails,
+      views: counts.views,
+      visits: counts.visits,
+      emails: counts.emails,
+      // Time is only stored per week, so it is averaged over the same weeks' visits.
+      avgVisitMs: avg(s.timeMs, s.visits),
+      avgPageMs: avg(s.timeMs, s.leaves),
+    },
+    change: daily.change,
+    since: daily.since,
+    totalsFrom: firstPart < daily.firstKey ? firstPart : null,
+    series: empty ? [] : daily.series,
+    pages: pageRows(s, input.pages),
+    retention: {
+      rate: kept.rate,
+      weeks: kept.weeks.map((w) => ({
+        label: weekLabel(w.weekStart),
+        rate: w.rate,
+        total: w.total,
+      })),
     },
     top: {
-      pages: rank(s.pages),
       projects: rank(s.projects),
       refs: rank(s.refs),
       countries: rank(s.countries),
       continents: rank(s.continents),
       devices: rank(s.devices),
     },
-    speed: Object.keys(s.speed)
-      .sort()
-      .filter((k) => s.speed[k]!.some((n) => n > 0))
-      .map((k) => speedRow(k, s.speed[k]!)),
-    series:
-      s.views + s.emails === 0
-        ? []
-        : parts.map((p) => ({ label: p.label, views: p.summary.views })),
+    vitals: {
+      lcp: vitalRows(s.vitals.lcp),
+      inp: vitalRows(s.vitals.inp),
+      cls: vitalRows(s.vitals.cls),
+    },
+    noLcp: s.noLcp,
     heatmapPages: [...new Set(Object.keys(s.clicks).map((k) => k.split('|')[0]!))]
       .filter(isPublicPath)
       .sort(),
     clicks: s.clicks,
     dropped: s.dropped,
-    empty: s.views === 0 && s.emails === 0,
+    empty,
   };
 }
 

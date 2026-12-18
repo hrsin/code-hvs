@@ -16,6 +16,7 @@ import {
   summarize,
 } from '@core/analytics/summary';
 import type { StoredEvent } from '@core/analytics/events';
+import { readSummary } from '@core/analytics/readSummary';
 
 const DAY = 86_400_000;
 
@@ -66,7 +67,12 @@ const events: StoredEvent[] = [
 ];
 
 describe('summaries', () => {
-  const s = summarize(events, { emails: 2, dropped: 0, returningVisitors: new Set(['vis-1']) });
+  const s = summarize(events, {
+    emails: 2,
+    emailDays: {},
+    dropped: 0,
+    returningVisitors: new Set(['vis-1']),
+  });
 
   it('counts views, visits, returning visits, pages, projects and time', () => {
     expect(s).toMatchObject({
@@ -115,9 +121,155 @@ describe('summaries', () => {
   });
 
   it('summarizes nothing to an empty summary', () => {
-    expect(summarize([], { emails: 0, dropped: 0, returningVisitors: new Set() })).toEqual(
-      emptySummary(),
-    );
+    expect(
+      summarize([], {
+        emails: 0,
+        emailDays: {},
+        dropped: 0,
+        returningVisitors: new Set(),
+      }),
+    ).toEqual(emptySummary());
     expect(DAY).toBe(86_400_000);
+  });
+});
+
+const extras = (emailDays: Record<string, number> = {}) => ({
+  emails: Object.values(emailDays).reduce((a, b) => a + b, 0),
+  emailDays,
+  dropped: 0,
+  returningVisitors: new Set<string>(),
+});
+const D18 = Date.UTC(2026, 11, 18, 10);
+const D19 = Date.UTC(2026, 11, 19, 10);
+const b = { country: 'DE', continent: 'EU', device: 'desktop' as const };
+
+describe('summary v2', () => {
+  it('counts views, first visits and emails per UTC day', () => {
+    const s = summarize(
+      [
+        { ...b, at: D18, t: 'view', view: 'a', path: '/', w: 1, h: 1, first: true },
+        { ...b, at: D18 + 5, t: 'view', view: 'b', path: '/', w: 1, h: 1 },
+        { ...b, at: D19, t: 'view', view: 'c', path: '/', w: 1, h: 1 },
+      ],
+      extras({ '2026-12-19': 2 }),
+    );
+    expect(s.days).toEqual({
+      '2026-12-18': { views: 2, visits: 1, emails: 0 },
+      '2026-12-19': { views: 1, visits: 0, emails: 2 },
+    });
+  });
+
+  it("adds leave time to the leave's page, and skips the page when its view is in an earlier week", () => {
+    const s = summarize(
+      [
+        { ...b, at: D18, t: 'view', view: 'v1', path: '/about', w: 1, h: 1 },
+        { ...b, at: D18, t: 'leave', view: 'v1', ms: 3000 },
+        { ...b, at: D18, t: 'leave', view: 'v9', ms: 500 },
+      ],
+      extras(),
+    );
+    expect(s.pageTime).toEqual({ '/about': [3000, 1] });
+    expect([s.timeMs, s.leaves]).toEqual([3500, 2]);
+  });
+
+  it('counts INP/CLS of a leave whose view is in an earlier week by region, with no page entry', () => {
+    const s = summarize(
+      [{ ...b, at: D18, t: 'leave', view: 'v9', ms: 5, inp: 600, cls: 0.5 }] as StoredEvent[],
+      extras(),
+    );
+    expect(s.vitals.inp.regions.EU).toEqual([0, 0, 1]);
+    expect(s.vitals.cls.regions.EU).toEqual([0, 0, 1]);
+    expect(s.vitals.inp.pages).toEqual({});
+    expect(s.pageTime).toEqual({});
+  });
+
+  it("buckets LCP by the view's continent, falling back to the speed event's", () => {
+    const s = summarize(
+      [
+        { ...b, continent: 'AS', at: D18, t: 'view', view: 'v1', path: '/', w: 1, h: 1 },
+        { ...b, continent: 'EU', at: D18, t: 'speed', view: 'v1', ttfb: 1, lcp: 1000 },
+        { ...b, continent: 'EU', at: D18, t: 'speed', view: 'v9', ttfb: 1, lcp: 1000 },
+      ] as StoredEvent[],
+      extras(),
+    );
+    expect(s.vitals.lcp.regions).toEqual({ AS: [1, 0, 0], EU: [1, 0, 0] });
+  });
+
+  it('skips a vital that is not a finite number', () => {
+    const s = summarize(
+      [
+        { ...b, at: D18, t: 'leave', view: 'v1', ms: 5, inp: Number.NaN, cls: Infinity },
+      ] as StoredEvent[],
+      extras(),
+    );
+    expect(s.vitals.inp.regions).toEqual({});
+    expect(s.vitals.cls.regions).toEqual({});
+  });
+
+  it('splits LCP by region and page, INP/CLS from leaves, and counts speed events without LCP', () => {
+    const s = summarize(
+      [
+        { ...b, continent: 'AS', at: D18, t: 'view', view: 'v1', path: '/', w: 1, h: 1 },
+        { ...b, at: D18, t: 'view', view: 'v2', path: '/x', w: 1, h: 1 },
+        { ...b, continent: 'AS', at: D18, t: 'speed', view: 'v1', ttfb: 100, lcp: 1800 },
+        { ...b, at: D18, t: 'speed', view: 'v2', ttfb: 100 },
+        { ...b, at: D18, t: 'leave', view: 'v1', ms: 10, inp: 600, cls: 0.05 },
+      ] as StoredEvent[],
+      extras(),
+    );
+    expect(s.vitals.lcp.regions.AS).toEqual([1, 0, 0]);
+    expect(s.vitals.lcp.pages['/']).toEqual([1, 0, 0]);
+    expect(s.vitals.inp.pages['/']).toEqual([0, 0, 1]);
+    expect(s.vitals.cls.pages['/']).toEqual([1, 0, 0]);
+    expect(s.noLcp).toBe(1);
+  });
+
+  it('merges days, pageTime, vitals and noLcp', () => {
+    const one = summarize(
+      [
+        { ...b, at: D18, t: 'view', view: 'v1', path: '/', w: 1, h: 1 },
+        { ...b, at: D18, t: 'leave', view: 'v1', ms: 100, inp: 100, cls: 0.5 },
+        { ...b, at: D18, t: 'speed', view: 'v1', ttfb: 1 },
+      ] as StoredEvent[],
+      extras({ '2026-12-18': 1 }),
+    );
+    const two = mergeSummaries(one, one);
+    expect(two.days['2026-12-18']).toEqual({ views: 2, visits: 0, emails: 2 });
+    expect(two.pageTime['/']).toEqual([200, 2]);
+    expect(two.vitals.inp.regions.EU).toEqual([2, 0, 0]);
+    expect(two.vitals.cls.pages['/']).toEqual([0, 0, 2]);
+    expect(two.noLcp).toBe(2);
+  });
+
+  it('readSummary fills missing fields of a summary saved before v2', () => {
+    const old = {
+      views: 3,
+      visits: 1,
+      returningVisits: 0,
+      timeMs: 0,
+      leaves: 0,
+      pages: {},
+      projects: {},
+      countries: {},
+      continents: {},
+      devices: {},
+      refs: {},
+      emails: 0,
+      speed: {},
+      clicks: {},
+      dropped: 0,
+    };
+    const s = readSummary(old);
+    expect(s.days).toEqual({});
+    expect(s.pageTime).toEqual({});
+    expect(s.noLcp).toBe(0);
+    expect(s.vitals.inp).toEqual({ regions: {}, pages: {} });
+    expect(mergeSummaries(s, emptySummary()).views).toBe(3);
+  });
+
+  it('readSummary returns an empty summary for null or junk', () => {
+    expect(readSummary(null)).toEqual(emptySummary());
+    expect(readSummary('x')).toEqual(emptySummary());
+    expect(readSummary({ views: 'many', days: 4 })).toEqual(emptySummary());
   });
 });

@@ -26,7 +26,12 @@ export interface SessionClaims {
   exp: number;
   /** Path prefixes this session may open; the owner's is `['/lab']`. */
   scope: Scope;
+  /** How the owner signed in; absent on invite sessions and on sessions from before this field. */
+  via?: SignInMethod;
 }
+
+export type SignInMethod = 'password' | 'google';
+const isSignInMethod = (v: unknown): v is SignInMethod => v === 'password' || v === 'google';
 
 export interface InviteClaims {
   exp: number;
@@ -46,6 +51,7 @@ interface WireClaims {
   iat: number;
   exp: number;
   scope: string[];
+  via?: SignInMethod;
 }
 
 const enc = new TextEncoder();
@@ -153,6 +159,8 @@ async function verify(
   ) {
     return { ok: false, reason: 'malformed' };
   }
+  // Absent is fine (older tokens, invites); a present value must be one we issue.
+  if ('via' in c && !isSignInMethod(c.via)) return { ok: false, reason: 'malformed' };
   if (c.t !== type) return { ok: false, reason: 'type' };
   const { iat, exp } = c as WireClaims;
   if (exp <= now) return { ok: false, reason: 'expired' };
@@ -175,7 +183,13 @@ function checkClaims(iat: number, exp: number, scope: Scope, maxMs: number): str
 
 export async function signSession(claims: SessionClaims, secret: string): Promise<string> {
   const scope = checkClaims(claims.iat, claims.exp, claims.scope, SESSION_MAX_MS);
-  return sign({ t: 's', iat: claims.iat, exp: claims.exp, scope }, secret);
+  const wire: WireClaims = { t: 's', iat: claims.iat, exp: claims.exp, scope };
+  if (claims.via !== undefined) {
+    if (!isSignInMethod(claims.via))
+      throw new Error(`unknown sign-in method: ${String(claims.via)}`);
+    wire.via = claims.via;
+  }
+  return sign(wire, secret);
 }
 
 export async function verifySession(
@@ -184,9 +198,9 @@ export async function verifySession(
   now = Date.now(),
 ): Promise<Verified<SessionClaims>> {
   const r = await verify(token, 's', SESSION_MAX_MS, secret, now);
-  return r.ok
-    ? { ok: true, claims: { iat: r.claims.iat, exp: r.claims.exp, scope: r.claims.scope } }
-    : r;
+  if (!r.ok) return r;
+  const { iat, exp, scope, via } = r.claims;
+  return { ok: true, claims: via ? { iat, exp, scope, via } : { iat, exp, scope } };
 }
 
 export async function signInvite(

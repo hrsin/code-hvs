@@ -1,0 +1,24 @@
+---
+/**
+ * Ranked: a titled card of DotRows (countries, devices, sources, projects), or its empty line.
+ * Props: title: string; rows: [key, count][]; name?: (key) => string (how a key reads);
+ *        unit: string (after each count); empty: string (the empty line).
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import DotRows from './DotRows.astro';
+
+interface Props {
+  title: string;
+  rows: [key: string, count: number][];
+  name?: ((key: string) => string) | undefined;
+  unit: string;
+  empty: string;
+}
+
+const { title, rows, name = (k: string) => k, unit, empty } = Astro.props;
+const list = rows.map(([key, n]) => ({ key, label: name(key), n }));
+---
+
+<LabCard title={title}>
+  {list.length === 0 ? <p class="an-empty">{empty}</p> : <DotRows rows={list} unit={unit} />}
+</LabCard>

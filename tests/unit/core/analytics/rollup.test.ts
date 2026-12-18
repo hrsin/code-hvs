@@ -47,6 +47,13 @@ describe('runRollup', () => {
     expect(weeks.map((w) => w.summary.returningVisits)).toEqual([0, 1]);
   });
 
+  it('puts the per-day email counts into a closed week', async () => {
+    const store = await seeded();
+    await runRollup(store, NOW);
+    const [w1] = await store.weeks();
+    expect(w1!.summary.days[new Date(W1 + 2 * DAY).toISOString().slice(0, 10)]?.emails).toBe(1);
+  });
+
   it('does nothing the second time', async () => {
     const store = await seeded();
     await runRollup(store, NOW);

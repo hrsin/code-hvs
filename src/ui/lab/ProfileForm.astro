@@ -1,6 +1,6 @@
 ---
 // The add / edit form for a lab profile (ADR-076). Plain HTML, no script: the server checks it.
-import Button from '@ui/components/Button.astro';
+// Lab kit styling (pill inputs, a pill button); fields, names and action are unchanged.
 import type { Profile } from '@core/profiles/types';
 
 interface Props {
@@ -13,6 +13,9 @@ const uid = profile ? `p${profile.id}` : 'new';
 const kinds = [
   { value: 'github', label: 'GitHub (automatic)' },
   { value: 'leetcode', label: 'LeetCode (automatic, may break)' },
+  { value: 'stackoverflow', label: 'Stack Overflow (automatic, user id)' },
+  { value: 'codeforces', label: 'Codeforces (automatic)' },
+  { value: 'devto', label: 'dev.to (automatic)' },
   { value: 'manual', label: 'By hand' },
 ];
 ---
@@ -40,7 +43,7 @@ const kinds = [
   </label>
   <label>
     <span>
-      Username <small>(GitHub and LeetCode)</small>
+      Username <small>(automatic kinds; Stack Overflow takes the numeric user id)</small>
     </span>
     <input name="username" maxlength="39" value={profile?.username ?? ''} id={`${uid}-username`} />
   </label>
@@ -54,9 +57,9 @@ const kinds = [
       value={profile?.kind === 'manual' ? profile.metrics.join(', ') : ''}
     />
   </label>
-  <Button type="submit" variant="primary" size="sm">
+  <button class="lab-pill lab-pill--accent profile-form__submit" type="submit">
     {profile ? 'Save changes' : 'Add profile'}
-  </Button>
+  </button>
 </form>
 
 <style>
@@ -76,12 +79,20 @@ const kinds = [
   .profile-form input,
   .profile-form select {
     min-block-size: 2.75rem;
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-4);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-1);
+    border-radius: var(--radius-pill);
+    background: var(--lab-stage);
     color: var(--color-text);
     font: inherit;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .profile-form input:hover,
+  .profile-form select:hover {
+    border-color: var(--color-text-muted);
+  }
+  .profile-form__submit {
+    justify-self: start;
   }
   .profile-form input:focus-visible,
   .profile-form select:focus-visible {

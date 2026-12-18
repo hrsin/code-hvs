@@ -1,7 +1,7 @@
 /**
  * Browser side of the lab heat map (ADR-075): frames the chosen page at a phone or desktop
  * width, scales it to fit, and lays the click cells over it. The frame is same-origin, so its
- * full height can be read once it loads.
+ * full height can be read once it loads. The page and device are radio pills (lab redesign task 8).
  */
 import { heatmapCells } from '@core/analytics/dashboard';
 import type { Summary } from '@core/analytics/summary';
@@ -11,13 +11,13 @@ const MAX_HEIGHT = 8000;
 
 /** Wires one heat map; returns its cleanup (observer and listeners), run before a page swap. */
 export function setUpHeatmap(root: HTMLElement): () => void {
-  const select = root.querySelector<HTMLSelectElement>('[data-heat-page]');
+  const firstPage = root.querySelector<HTMLInputElement>('input[name="heat-page"]');
   const frame = root.querySelector<HTMLIFrameElement>('[data-heat-frame]');
   const stage = root.querySelector<HTMLElement>('[data-heat-stage]');
   const viewport = root.querySelector<HTMLElement>('[data-heat-viewport]');
   const cells = root.querySelector<HTMLElement>('[data-heat-cells]');
   const data = root.querySelector('[data-heat-data]')?.textContent;
-  if (!select || !frame || !stage || !viewport || !cells || !data) return () => undefined;
+  if (!firstPage || !frame || !stage || !viewport || !cells || !data) return () => undefined;
   const stop = new AbortController();
   const { signal } = stop;
   const clicks = JSON.parse(data) as Summary['clicks'];
@@ -26,6 +26,9 @@ export function setUpHeatmap(root: HTMLElement): () => void {
   cells.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   cells.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
 
+  const page = () =>
+    root.querySelector<HTMLInputElement>('input[name="heat-page"]:checked')?.value ??
+    firstPage.value;
   const device = () =>
     root.querySelector<HTMLInputElement>('input[name="heat-device"]:checked')?.value === 'phone'
       ? 'phone'
@@ -40,7 +43,7 @@ export function setUpHeatmap(root: HTMLElement): () => void {
   };
 
   const drawCells = () => {
-    const list = heatmapCells({ clicks } as Summary, select.value, device());
+    const list = heatmapCells({ clicks } as Summary, page(), device());
     const peak = Math.max(1, ...list.map((c) => c.n));
     cells.replaceChildren(
       ...list.map(({ c, r, n }) => {
@@ -57,7 +60,7 @@ export function setUpHeatmap(root: HTMLElement): () => void {
     const width = WIDTH[device()];
     frame.style.inlineSize = `${width}px`;
     frame.style.blockSize = `${Math.round(width * 1.6)}px`;
-    frame.src = `${select.value}?heatmap=1`;
+    frame.src = `${page()}?heatmap=1`;
     drawCells();
     fit();
   };
@@ -75,11 +78,11 @@ export function setUpHeatmap(root: HTMLElement): () => void {
     },
     { signal },
   );
-  select.addEventListener('change', load, { signal });
   root.addEventListener(
     'change',
     (e) => {
-      if ((e.target as HTMLElement).matches('input[name="heat-device"]')) load();
+      if ((e.target as HTMLElement).matches('input[name="heat-page"], input[name="heat-device"]'))
+        load();
     },
     { signal },
   );

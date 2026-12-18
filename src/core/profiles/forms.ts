@@ -3,6 +3,8 @@ import { z } from '@core/zod';
 import { KIND_METRICS, KINDS, type ProfileInput, type Values } from './types';
 
 export const USERNAME = /^[A-Za-z0-9_-]{1,39}$/;
+/** A Stack Overflow user is its numeric id. */
+export const SO_ID = /^\d{1,10}$/;
 const MAX_METRICS = 8;
 
 const link = z
@@ -37,7 +39,7 @@ export function parseProfileForm(form: Record<string, string>): ProfileInput | n
     return { name, link: url.data, kind, username: null, metrics };
   }
   const username = (form.username ?? '').trim();
-  if (!USERNAME.test(username)) return null;
+  if (!(kind === 'stackoverflow' ? SO_ID : USERNAME).test(username)) return null;
   return { name, link: url.data, kind, username, metrics: [...KIND_METRICS[kind]] };
 }
 

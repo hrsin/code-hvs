@@ -19,7 +19,7 @@ describe('setUpHeatmap', () => {
   it('returns a cleanup that stops watching the frame and its controls', () => {
     vi.stubGlobal('ResizeObserver', FakeObserver);
     document.body.innerHTML = `<div data-heatmap data-cols="20" data-rows="50">
-      <select data-heat-page><option value="/">/</option></select>
+      <input type="radio" name="heat-page" value="/" checked />
       <input type="radio" name="heat-device" value="desktop" checked />
       <div data-heat-viewport><div data-heat-stage><iframe data-heat-frame></iframe>
       <div data-heat-cells></div></div></div>

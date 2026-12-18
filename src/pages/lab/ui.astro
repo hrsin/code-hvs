@@ -1,13 +1,11 @@
 ---
-// /lab/ui: design-system playground and visual regression surface (Brief §6).
-// Behind the lab gate (phase 09); robots.txt and the sitemap skip /lab too.
-import Text from '@ui/components/Text.astro';
-import Heading from '@ui/components/Heading.astro';
-import Link from '@ui/components/Link.astro';
-import BaseLayout from '@ui/layout/BaseLayout.astro';
+// /lab/ui: design-system playground and visual regression surface (Brief §6), on LabLayout.
+// Behind the lab gate (phase 09); robots.txt and the sitemap skip /lab too. The demos below are
+// the site's own components, shown as the public pages draw them (page content, not lab chrome).
 import LabBehaviors from '@ui/lab/LabBehaviors.astro';
 import LabButtons from '@ui/lab/LabButtons.astro';
 import LabComponents from '@ui/lab/LabComponents.astro';
+import LabLayout from '@ui/lab/LabLayout.astro';
 import LabOverlays from '@ui/lab/LabOverlays.astro';
 
 const toc = [
@@ -25,36 +23,28 @@ const toc = [
 export const prerender = false;
 ---
 
-<BaseLayout title="UI lab" description="Design-system playground." noindex>
-  <div class="lab-head container">
-    <Text variant="label" tone="primary">
-      /lab/ui · phase 02
-    </Text>
-    <Heading level={1} variant="h2">
-      UI lab
-    </Heading>
-    <p class="lab-note">
-      Edit <code>button.css</code> → all change. Add props → one changes.
-    </p>
-    <nav aria-label="Lab sections">
-      <ul class="cluster" role="list">
-        {toc.map(([id, label]) => (
-          <li>
-            <Link href={`#${id}`} variant="nav">
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </div>
+<LabLayout title="UI lab" intro="Every component, variant and state." wide>
+  <p class="ui-note">
+    Edit <code>button.css</code> → all change. Add props → one changes.
+  </p>
+  <nav class="ui-toc" aria-label="Lab sections">
+    <ul class="ui-toc__list" role="list">
+      {toc.map(([id, label]) => (
+        <li>
+          <a class="lab-pill" href={`#${id}`}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
   <div>
     <LabButtons />
     <LabBehaviors />
     <LabComponents />
     <LabOverlays />
   </div>
-</BaseLayout>
+</LabLayout>
 
 <script>
   import { initLabDemo } from '@ui/lab/labDemo';
@@ -62,14 +52,23 @@ export const prerender = false;
 </script>
 
 <style>
-  .lab-head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding-block: var(--space-12) var(--space-4);
-  }
-  .lab-note {
-    font-family: var(--font-mono);
+  .ui-note {
+    margin: 0 0 var(--space-4);
     color: var(--color-amber);
+    font-family: var(--font-mono);
+  }
+  .ui-toc__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--lab-card);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+  .ui-toc__list .lab-pill {
+    border-color: transparent;
   }
 </style>

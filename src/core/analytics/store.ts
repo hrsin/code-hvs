@@ -3,6 +3,7 @@
  * production, the memory store in tests and when no database is set up.
  */
 import type { StoredEvent } from './events';
+import type { Cohort } from './retention';
 import { weekEnd, weekMonth } from './periods';
 import { emptySummary, mergeSummaries, type Summary } from './summary';
 
@@ -16,10 +17,13 @@ export interface Store {
   addDropped(now: number, n: number): Promise<void>;
   rawEvents(from: number, to: number): Promise<StoredEvent[]>;
   emails(from: number, to: number): Promise<number>;
+  /** Emails per UTC day (`YYYY-MM-DD`) in [from, to). */
+  emailDays(from: number, to: number): Promise<Record<string, number>>;
   dropped(from: number, to: number): Promise<number>;
-  /** IDs among `visitorIds` first seen before this week; records the new ones. */
   /** Visitor hashes seen before this week; records them all as seen this week. */
   returningVisitors(weekStartMs: number, visitorIds: string[]): Promise<Set<string>>;
+  /** One row per first week: visitors first seen then, and how many were seen a week or more later. */
+  cohorts(): Promise<Cohort[]>;
   /** Forgets visitor hashes last seen before this time. */
   pruneVisitors(beforeMs: number): Promise<void>;
   /**
@@ -72,6 +76,15 @@ export function createMemoryStore(): Store {
     async emails(from, to) {
       return emails.filter((at) => inRange(at, from, to)).length;
     },
+    async emailDays(from, to) {
+      const out: Record<string, number> = {};
+      for (const at of emails) {
+        if (!inRange(at, from, to)) continue;
+        const day = new Date(at).toISOString().slice(0, 10);
+        out[day] = (out[day] ?? 0) + 1;
+      }
+      return out;
+    },
     async dropped(from, to) {
       return dropped.filter((d) => inRange(d.at, from, to)).reduce((n, d) => n + d.n, 0);
     },
@@ -86,6 +99,16 @@ export function createMemoryStore(): Store {
         }
       }
       return back;
+    },
+    async cohorts() {
+      const by = new Map<number, Cohort>();
+      for (const { first, last } of visitors.values()) {
+        const c = by.get(first) ?? { weekStart: first, total: 0, back: 0 };
+        c.total += 1;
+        if (last >= first + 7 * DAY_MS) c.back += 1;
+        by.set(first, c);
+      }
+      return [...by.values()].sort((a, b) => a.weekStart - b.weekStart);
     },
     async pruneVisitors(beforeMs) {
       for (const [id, seen] of visitors) if (seen.last < beforeMs) visitors.delete(id);

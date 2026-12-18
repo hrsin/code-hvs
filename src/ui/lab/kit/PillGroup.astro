@@ -1,0 +1,35 @@
+---
+/**
+ * PillGroup: a row of pill links (time range, order, page). Links, not buttons, so every choice
+ * works without JS and can be bookmarked; the current one carries aria-current="true".
+ * Props: items: { label: string; href: string; current: boolean }[]; label: string (group name).
+ */
+interface Props {
+  items: { label: string; href: string; current: boolean }[];
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<div class="lab-pills" role="group" aria-label={label}>
+  {items.map((item) => (
+    <a class="lab-pill" href={item.href} aria-current={item.current ? 'true' : undefined}>
+      {item.label}
+    </a>
+  ))}
+</div>
+
+<style>
+  .lab-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--lab-card);
+  }
+  .lab-pills :global(.lab-pill:not([aria-current='true'])) {
+    border-color: transparent;
+  }
+</style>

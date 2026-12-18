@@ -5,11 +5,12 @@
  * works without JS. Lab overrides apply to pages rendered per request (the lab), not to the
  * static public pages.
  *
+ * Restyled with the lab kit (a LabCard, pill buttons); the forms are unchanged.
+ *
  * Props
  * - flags: { name, on, source }[]   (source: 'flags.json' | 'env' | 'lab')
  */
-import Button from '@ui/components/Button.astro';
-import HudFrame from '@ui/components/HudFrame.astro';
+import LabCard from './kit/LabCard.astro';
 
 interface Props {
   flags: readonly { name: string; on: boolean; source: string }[];
@@ -18,7 +19,7 @@ interface Props {
 const { flags } = Astro.props;
 ---
 
-<HudFrame label="SYS.FLAGS" pad="md">
+<LabCard>
   <table class="lab-flags">
     <caption class="visually-hidden">Feature flags</caption>
     <thead>
@@ -44,27 +45,25 @@ const { flags } = Astro.props;
           <td>
             <form method="post" action="/lab/flags" class="lab-flags__form">
               <input type="hidden" name="name" value={f.name} />
-              <Button
+              <button
+                class="lab-pill lab-flags__pill"
                 type="submit"
-                variant="ghost"
-                size="sm"
                 name="action"
                 value={f.on ? 'off' : 'on'}
                 aria-label={`Turn ${f.name} ${f.on ? 'off' : 'on'} for this session`}
               >
                 {f.on ? 'Off' : 'On'}
-              </Button>
+              </button>
               {f.source === 'lab' && (
-                <Button
+                <button
+                  class="lab-pill lab-flags__pill lab-flags__reset"
                   type="submit"
-                  variant="link"
-                  size="sm"
                   name="action"
                   value="reset"
                   aria-label={`Reset ${f.name}`}
                 >
                   Reset
-                </Button>
+                </button>
               )}
             </form>
           </td>
@@ -75,7 +74,7 @@ const { flags } = Astro.props;
   <p class="lab-flags__note">
     Toggles preview a flag on lab pages for this session only; they end at logout.
   </p>
-</HudFrame>
+</LabCard>
 
 <style>
   .lab-flags {
@@ -95,13 +94,21 @@ const { flags } = Astro.props;
   }
   .lab-flags thead th {
     color: var(--color-text-muted);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
   }
   .lab-flags td {
     color: var(--color-text-muted);
   }
   .lab-flags td[data-on] {
-    color: var(--color-success);
+    color: var(--lab-accent);
+  }
+  .lab-flags__pill {
+    min-height: var(--space-8);
+    padding-inline: var(--space-3);
+    font-size: var(--text-xs);
+  }
+  .lab-flags__reset {
+    border-color: transparent;
   }
   .lab-flags__form {
     display: flex;

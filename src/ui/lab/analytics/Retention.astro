@@ -1,0 +1,68 @@
+---
+/**
+ * Retention: for each weekly group of first-time visitors, a column of dots lit to the share
+ * seen again after that week, with the percent and the week under it. The text is the data; the
+ * dots are decorative. A week with no new visitors reads "–", not 0%.
+ * Props: weeks: Dashboard['retention']['weeks'] (oldest first).
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import DotField from '@ui/lab/kit/DotField.astro';
+import { percent } from '@core/analytics/display';
+import type { Dashboard } from '@core/analytics/dashboard';
+
+interface Props {
+  weeks: Dashboard['retention']['weeks'];
+}
+
+const { weeks } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+const short = (label: string) => label.replace(/^Week of /, '');
+---
+
+<LabCard title="Come back, week by week">
+  {weeks.length === 0 ? (
+    <p class="an-empty">No weekly groups yet in this range.</p>
+  ) : (
+    <ol class="an-weeks">
+      {weeks.map((w) => (
+        <li>
+          <DotField values={[w.total === 0 ? 0 : w.rate]} max={1} rows={6} />
+          <span class="an-weeks__rate lab-num">{w.total === 0 ? '–' : percent(w.rate)}</span>
+          <span class="an-weeks__week" aria-hidden="true">
+            {short(w.label)}
+          </span>
+          <span class="visually-hidden">
+            {`${w.label}, ${nf.format(w.total)} new ${w.total === 1 ? 'visitor' : 'visitors'}`}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )}
+  <p class="an-note">Visitors who accepted the notice, grouped by the week they first came.</p>
+</LabCard>
+
+<style>
+  .an-weeks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+    gap: var(--space-3) var(--space-2);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+  .an-weeks li {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+  }
+  .an-weeks :global(.lab-dotfield) {
+    width: var(--space-4);
+  }
+  .an-weeks__rate {
+    font-size: var(--text-sm);
+  }
+  .an-weeks__week {
+    color: var(--color-text-muted);
+    font: var(--text-xs) var(--font-mono);
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+/**
+ * HoursKinds: the kinds on /lab/hours (ADR-077, lab redesign Task 7) as pills, each a remove
+ * button in its own plain form, then the "add a kind" form. Plain HTML, no script: the server
+ * checks every post.
+ * Each pill deletes a kind and all its hours, so it carries the danger colour and a title.
+ * Props: kinds: Kind[]; notice?: { text: string } | null (a refused kind form, shown as an alert).
+ */
+import { MAX_KINDS, type Kind } from '@core/hours/types';
+
+interface Props {
+  kinds: Kind[];
+  notice?: { text: string } | null | undefined;
+}
+
+const { kinds, notice } = Astro.props;
+---
+
+<p class="hours-kinds__note">
+  Up to {MAX_KINDS}. Removing a kind removes all of its hours, and it leaves the About page chart.
+</p>
+{notice && (
+  <p class="hours-kinds__notice" role="alert">
+    {notice.text}
+  </p>
+)}
+<ul class="hours-kinds" role="list">
+  {kinds.map((k) => (
+    <li>
+      <form method="post" action="/lab/hours/action">
+        <input type="hidden" name="op" value="removeKind" />
+        <input type="hidden" name="id" value={k.id} />
+        <button
+          class="lab-pill hours-kinds__remove"
+          type="submit"
+          aria-label={`Remove ${k.name} and its hours`}
+          title={`Remove ${k.name} and its hours`}
+        >
+          {k.name}
+          <span class="hours-kinds__x" aria-hidden="true">
+            ×
+          </span>
+        </button>
+      </form>
+    </li>
+  ))}
+</ul>
+{kinds.length < MAX_KINDS && (
+  <form method="post" action="/lab/hours/action" class="hours-kinds__add">
+    <input type="hidden" name="op" value="addKind" />
+    <label>
+      <span>New kind</span>
+      <input name="name" required maxlength="24" placeholder="Reading" />
+    </label>
+    <button class="lab-pill lab-pill--accent" type="submit">
+      + Add kind
+    </button>
+  </form>
+)}
+
+<style>
+  .hours-kinds__note {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .hours-kinds__notice {
+    margin: 0 0 var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 3px solid var(--color-danger);
+    border-radius: var(--radius-sm);
+    background: var(--lab-card-raised);
+  }
+  .hours-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+  }
+  /* Removing a kind deletes all of its hours: the × is in the danger colour, and so is the edge
+     on hover and focus. */
+  .hours-kinds__x {
+    color: var(--color-danger);
+    font-size: var(--text-lg);
+    line-height: 1;
+  }
+  .hours-kinds__remove:hover,
+  .hours-kinds__remove:focus-visible {
+    border-color: var(--color-danger);
+  }
+  .hours-kinds__add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3);
+  }
+  .hours-kinds__add label {
+    display: grid;
+    flex: 0 1 16rem;
+    gap: var(--space-2);
+  }
+  .hours-kinds__add label > span {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .hours-kinds__add input {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--lab-stage);
+    color: var(--color-text);
+    font: inherit;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .hours-kinds__add input:hover {
+    border-color: var(--color-text-muted);
+  }
+  .hours-kinds__add input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>

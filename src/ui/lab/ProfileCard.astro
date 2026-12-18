@@ -1,6 +1,6 @@
 ---
 // One lab profile (ADR-076): its numbers, the change over a week, a 90-day line, and its forms.
-import Button from '@ui/components/Button.astro';
+// A lab kit card (lab redesign Task 7): pill buttons and inputs; the forms are unchanged.
 import ProfileForm from './ProfileForm.astro';
 import { formatChange, formatValue, metricLabel, sparkline, type Card } from '@core/profiles/cards';
 
@@ -13,6 +13,9 @@ const auto = profile.kind !== 'manual';
 const how = {
   github: 'Updates daily from GitHub',
   leetcode: 'Updates daily from LeetCode (unofficial, may break)',
+  stackoverflow: 'Updates daily from Stack Overflow',
+  codeforces: 'Updates daily from Codeforces',
+  devto: 'Updates daily from dev.to',
   manual: 'Entered by hand',
 }[profile.kind];
 ---
@@ -23,11 +26,11 @@ const how = {
   aria-labelledby={`profile-${profile.id}-name`}
 >
   <header class="profile__head">
-    <h3 id={`profile-${profile.id}-name`}>
+    <h2 id={`profile-${profile.id}-name`}>
       <a href={profile.link} rel="noopener noreferrer" target="_blank">
         {profile.name}
       </a>
-    </h3>
+    </h2>
     <p class="profile__meta">
       {how}. {lastDay ? `Updated ${lastDay}` : 'Not updated yet'}.
     </p>
@@ -64,13 +67,13 @@ const how = {
       <form method="post" action="/lab/profiles/action">
         <input type="hidden" name="op" value="refresh" />
         <input type="hidden" name="id" value={String(profile.id)} />
-        <Button type="submit" variant="ghost" size="sm">
+        <button class="lab-pill" type="submit">
           Update now
-        </Button>
+        </button>
       </form>
     )}
     <details>
-      <summary>Enter numbers</summary>
+      <summary class="lab-pill">Enter numbers</summary>
       <form method="post" action="/lab/profiles/action" class="profile__enter">
         <input type="hidden" name="op" value="enter" />
         <input type="hidden" name="id" value={String(profile.id)} />
@@ -88,24 +91,24 @@ const how = {
         <p class="profile__hint">
           Saved as today's numbers. Leave a box empty if you don't know it.
         </p>
-        <Button type="submit" variant="primary" size="sm">
+        <button class="lab-pill lab-pill--accent" type="submit">
           Save numbers
-        </Button>
+        </button>
       </form>
     </details>
     <details>
-      <summary>Edit</summary>
+      <summary class="lab-pill">Edit</summary>
       <ProfileForm profile={profile} />
     </details>
     <details>
-      <summary>Remove</summary>
+      <summary class="lab-pill">Remove</summary>
       <form method="post" action="/lab/profiles/action">
         <input type="hidden" name="op" value="remove" />
         <input type="hidden" name="id" value={String(profile.id)} />
         <p class="profile__hint">This deletes {profile.name} and all of its history.</p>
-        <Button type="submit" variant="danger" size="sm">
+        <button class="lab-pill profile__danger" type="submit">
           Remove {profile.name}
-        </Button>
+        </button>
       </form>
     </details>
   </div>
@@ -116,20 +119,18 @@ const how = {
     display: grid;
     gap: var(--space-4);
     padding: var(--space-5);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-1);
+    border-radius: var(--radius-lg);
+    background: var(--lab-card);
   }
-  .profile__head h3 {
+  .profile__head h2 {
     margin: 0;
-    font-size: var(--text-xl);
+    font: var(--weight-semibold) var(--text-xl) / var(--leading-snug) var(--font-display);
   }
   .profile__head a {
     color: var(--color-text);
     text-underline-offset: 0.2em;
   }
-  .profile__head a:focus-visible,
-  .profile summary:focus-visible {
+  .profile__head a:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
@@ -181,7 +182,7 @@ const how = {
   }
   .profile__line polyline {
     fill: none;
-    stroke: var(--color-accent);
+    stroke: var(--lab-accent);
     stroke-width: 1.5;
     vector-effect: non-scaling-stroke;
   }
@@ -191,15 +192,23 @@ const how = {
     align-items: flex-start;
     gap: var(--space-3);
   }
+  /* A summary is a pill; the marker goes, the pill's pressed look shows it is open. */
   .profile summary {
-    min-block-size: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--color-text-muted);
+    list-style: none;
   }
-  .profile summary:hover {
-    color: var(--color-text);
+  .profile summary::-webkit-details-marker {
+    display: none;
+  }
+  .profile details[open] > summary {
+    border-color: var(--color-text);
+    margin-block-end: var(--space-3);
+  }
+  .profile__danger {
+    border-color: var(--color-danger);
+  }
+  .profile__danger:hover {
+    border-color: var(--color-danger);
+    background: var(--lab-card-raised);
   }
   .profile details[open] {
     flex-basis: 100%;
@@ -219,8 +228,8 @@ const how = {
     min-block-size: 2.75rem;
     padding-inline: var(--space-3);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg);
+    border-radius: var(--radius-pill);
+    background: var(--lab-stage);
     color: var(--color-text);
     font: inherit;
   }

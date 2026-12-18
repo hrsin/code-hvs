@@ -22,7 +22,12 @@
  * - noindex?: boolean              (robots noindex,nofollow)
  * - jsonLd?: JsonLd[]              (structured data blocks)
  * - preloadDisplayFont?: boolean   (default true; the hero headline uses Chakra Petch 700)
- * Slots: default (page content, inside <main>), `head` (extra head tags).
+ * - chrome?: boolean               (default true. false = the lab's bare shell (ADR-078): no site
+ *                                    Nav or Footer; the `aside` slot and <main> sit side by side
+ *                                    in `.site-frame`, the aside outside <main> so the skip link
+ *                                    lands on the page. Everything else is unchanged.)
+ * Slots: default (page content, inside <main>), `head` (extra head tags), `aside` (chrome=false
+ * only: a menu or bar before <main>).
  */
 import '@design/styles/index.css';
 import './shell.css';
@@ -54,6 +59,7 @@ interface Props {
   noindex?: boolean;
   jsonLd?: JsonLd[];
   preloadDisplayFont?: boolean;
+  chrome?: boolean;
 }
 
 const {
@@ -64,6 +70,7 @@ const {
   noindex = false,
   jsonLd,
   preloadDisplayFont = true,
+  chrome = true,
 } = Astro.props;
 // Flags that are on, for CSS and scripts: build flags, or the owner's lab preview (ADR-038).
 const flags = flagsFor(Astro.locals);
@@ -119,11 +126,22 @@ const inLab = Astro.url.pathname === '/lab' || Astro.url.pathname.startsWith('/l
       Skip to content
     </a>
     <IconSprite />
-    <Nav transition:persist="site-header" />
-    <main id="main" class="site-main" tabindex="-1">
-      <slot />
-    </main>
-    <Footer />
+    {chrome ? (
+      <>
+        <Nav transition:persist="site-header" />
+        <main id="main" class="site-main" tabindex="-1">
+          <slot />
+        </main>
+        <Footer />
+      </>
+    ) : (
+      <div class="site-frame">
+        <slot name="aside" />
+        <main id="main" class="site-main site-main--bare" tabindex="-1">
+          <slot />
+        </main>
+      </div>
+    )}
     {/* Flag aiChat (ADR-038/039): off → no terminal HTML and no JS on the page. */}
     {flags.isEnabled('aiChat') && <AiTerminal />}
     <Loader />

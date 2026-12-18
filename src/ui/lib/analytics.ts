@@ -10,6 +10,7 @@ import {
   shouldTrack,
   type Sender,
 } from '@core/analytics/client';
+import { createVitalsTracker } from '@core/analytics/vitalsTracker';
 
 const ENDPOINT = '/api/collect';
 let booted = false;
@@ -59,6 +60,55 @@ export function bootConsentBar(): void {
   addEventListener('popstate', refreshBar);
 }
 
+/** Wires the browser's observers to the tracker (ADR-078). Unsupported types report nothing. */
+function watchVitals() {
+  const supported = (type: string) => {
+    try {
+      return PerformanceObserver.supportedEntryTypes?.includes(type) === true;
+    } catch {
+      return false;
+    }
+  };
+  const tracker = createVitalsTracker({
+    clsSupported: supported('layout-shift'),
+    inpSupported: supported('event'),
+  });
+  const observers: { take(): void }[] = [];
+  const watch = (
+    type: string,
+    init: PerformanceObserverInit & { durationThreshold?: number },
+    feed: (entries: PerformanceEntryList) => void,
+  ) => {
+    if (!supported(type)) return;
+    try {
+      const o = new PerformanceObserver((list) => feed(list.getEntries()));
+      o.observe({ type, ...init });
+      observers.push({ take: () => feed(o.takeRecords()) });
+    } catch {
+      // Observing failed: this vital is simply not sent.
+    }
+  };
+  watch('event', { durationThreshold: 40, buffered: false }, (l) =>
+    tracker.addEvents(l as unknown as PerformanceEventTiming[]),
+  );
+  // Quick interactions fall under the event threshold; the first input is always reported, so a
+  // page load with any interaction sends an INP (ADR-078).
+  watch('first-input', { buffered: true }, (l) =>
+    tracker.addFirstInput(l as unknown as PerformanceEventTiming[]),
+  );
+  watch('layout-shift', { buffered: true }, (l) =>
+    tracker.addShifts(l as unknown as Parameters<typeof tracker.addShifts>[0]),
+  );
+  return {
+    reset: (now: number) => tracker.reset(now),
+    read() {
+      // Entries still queued would be lost when the page goes.
+      for (const o of observers) o.take();
+      return tracker.read();
+    },
+  };
+}
+
 export function bootAnalytics(): void {
   if (booted) return;
   booted = true;
@@ -67,6 +117,7 @@ export function bootAnalytics(): void {
   let path: string | null = null;
   let visibleMs = 0;
   let visibleSince: number | null = null;
+  const vitals = watchVitals();
 
   const startClock = () => {
     visibleMs = 0;
@@ -76,7 +127,7 @@ export function bootAnalytics(): void {
 
   const leave = () => {
     if (!sender || path === null) return;
-    sender.leave(elapsed());
+    sender.leave(elapsed(), vitals.read());
     visibleMs = 0;
     visibleSince = null;
   };
@@ -85,6 +136,8 @@ export function bootAnalytics(): void {
     if (location.pathname === path) return;
     leave();
     path = location.pathname;
+    // The first view keeps shifts buffered from before boot; later ones start now.
+    vitals.reset(firstLoad ? 0 : performance.now());
     if (!allowed()) {
       sender = null;
       return;
