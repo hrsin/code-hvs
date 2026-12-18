@@ -14,9 +14,9 @@ import {
 } from '@core/city/about/content';
 import { groups } from '@core/city/about/helix/content';
 import { homeLabel, pins, steps } from '@core/city/about/map/content';
-import { HOURS } from '@core/city/about/pulse/content';
 import data from '@content/site/activity.json';
 import { Roles } from './Roles';
+import { useActivity } from './pulse/useActivity';
 import { CityPage } from './shared/CityPage';
 import { Gather, Rise, Soft, Statement } from '../type/PageWords';
 
@@ -29,16 +29,17 @@ const Pulse = lazy(() => import('./pulse/Pulse').then((m) => ({ default: m.Pulse
 const contributions = data.days.reduce((sum, d) => sum + d.github, 0).toLocaleString('en-US');
 const date = (iso: string, o: Intl.DateTimeFormatOptions) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { ...o, timeZone: 'UTC' });
-const words = HOURS.length
-  ? activity.hours
-  : {
-      title: activity.github.title,
-      text: activity.github.text(
-        contributions,
-        date(data.from, { month: 'long', year: 'numeric' }),
-      ),
-    };
-const updated = date(data.to, { day: 'numeric', month: 'long', year: 'numeric' });
+/** The words over the chart follow what it shows: hours once any are recorded, else GitHub. */
+const wordsFor = (hasHours: boolean) =>
+  hasHours
+    ? activity.hours
+    : {
+        title: activity.github.title,
+        text: activity.github.text(
+          contributions,
+          date(data.from, { month: 'long', year: 'numeric' }),
+        ),
+      };
 
 /** If a live part fails to load or start, the words around it stay. */
 class Contained extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -110,6 +111,11 @@ export function AboutPage({
 }) {
   const day = useDay();
   const theme = day ? 'day' : 'night'; // a key for what reads its colours once, when it is built
+  const live = useActivity();
+  const words = wordsFor(live.hours.length > 0);
+  const updated = date(live.to, { day: 'numeric', month: 'long', year: 'numeric' });
+  // the chart and the moving heading are rebuilt when recorded hours arrive
+  const liveKey = `${live.to}|${live.categories.map((c) => c.id).join(',')}`;
 
   return (
     <CityPage
@@ -189,14 +195,14 @@ export function AboutPage({
 
       <section className="about__section about__split about__split--wide">
         <div>
-          <Rise text={words.title} />
-          <Soft text={words.text} />
+          <Rise key={`t${liveKey}`} text={words.title} />
+          <Soft key={`s${liveKey}`} text={words.text} />
           <p className="about__hint">
             {activity.hint} Updated {updated}.
           </p>
         </div>
         <Near className="about__plate about__pulse">
-          <Pulse key={theme} />
+          <Pulse key={`${theme}|${liveKey}`} activity={live} />
         </Near>
       </section>
 
