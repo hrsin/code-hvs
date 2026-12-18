@@ -3,6 +3,9 @@ import {
   CONSENT_KEY,
   consentOf,
   createSender,
+  markOwner,
+  ownerCounted,
+  setOwnerCounted,
   OWNER_KEY,
   SESSION_KEY,
   setConsent,
@@ -40,6 +43,20 @@ describe('shouldTrack', () => {
     expect(shouldTrack(env())).toBe(false);
     localStorage.setItem(OWNER_KEY, 'off');
     expect(shouldTrack(env())).toBe(true);
+  });
+});
+
+describe('the owner flag', () => {
+  it("marks this browser as the owner's, unless the owner chose to be counted", () => {
+    markOwner(localStorage);
+    expect(localStorage.getItem(OWNER_KEY)).toBe('1');
+    expect(ownerCounted(localStorage)).toBe(false);
+    setOwnerCounted(localStorage, true);
+    markOwner(localStorage);
+    expect(localStorage.getItem(OWNER_KEY)).toBe('off');
+    expect(ownerCounted(localStorage)).toBe(true);
+    setOwnerCounted(localStorage, false);
+    expect(localStorage.getItem(OWNER_KEY)).toBe('1');
   });
 });
 

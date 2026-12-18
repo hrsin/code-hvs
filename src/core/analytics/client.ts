@@ -116,3 +116,15 @@ export function createSender(deps: {
     flush,
   };
 }
+
+/** Lab pages call this: the owner's browser is left out, unless they chose to be counted. */
+export function markOwner(storage: Storage): void {
+  if (read(storage, OWNER_KEY) !== 'off') write(storage, OWNER_KEY, '1');
+}
+export function ownerCounted(storage: Storage): boolean {
+  return read(storage, OWNER_KEY) === 'off';
+}
+/** The lab switch "Count my visits from this browser". */
+export function setOwnerCounted(storage: Storage, yes: boolean): void {
+  write(storage, OWNER_KEY, yes ? 'off' : '1');
+}

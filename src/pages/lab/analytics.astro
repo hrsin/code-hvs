@@ -1,0 +1,96 @@
+---
+// /lab/analytics (ADR-075): the site's visits, behind the lab gate. Opening it first closes any
+// finished week or month (the same catch-up the daily job runs), so the figures are current.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Section from '@ui/components/Section.astro';
+import AnalyticsDashboard from '@ui/lab/AnalyticsDashboard.astro';
+import Heatmap from '@ui/lab/Heatmap.astro';
+import { buildDashboard, RANGES, type Range } from '@core/analytics/dashboard';
+import { weekStart } from '@core/analytics/periods';
+import { runRollup } from '@core/analytics/rollup';
+import { summarize } from '@core/analytics/summary';
+import { analyticsStore } from '@ui/lib/analyticsStore';
+
+export const prerender = false;
+
+const asked = Astro.url.searchParams.get('range');
+const range: Range = RANGES.includes(asked as Range) ? (asked as Range) : '30d';
+const store = analyticsStore();
+let failed = false;
+let dashboard = null;
+if (store) {
+  try {
+    const now = Date.now();
+    await runRollup(store, now);
+    const from = weekStart(now);
+    const events = await store.rawEvents(from, now + 1);
+    const ids = events.flatMap((e) => (e.t === 'view' && e.visitor ? [e.visitor] : []));
+    const current = summarize(events, {
+      emails: await store.emails(from, now + 1),
+      dropped: await store.dropped(from, now + 1),
+      returningVisitors: await store.returningVisitors(from, ids),
+    });
+    const [weeks, months] = await Promise.all([store.weeks(), store.months()]);
+    dashboard = buildDashboard({ now, range, current, weeks, months });
+  } catch (error) {
+    failed = true;
+    console.warn(`[analytics] dashboard failed: ${(error as Error).name}`);
+  }
+}
+---
+
+<BaseLayout title="Analytics" description="Site visits." noindex>
+  <Section scrim={85}>
+    <PageIntro title="Analytics" eyebrow="// lab" lede="Who reads the site, and what they open." />
+  </Section>
+
+  <Section scrim={85} id="analytics-data">
+    {!store && (
+      <p class="analytics__note">
+        Analytics isn't set up yet. Add the database as described in docs/DEPLOY.md, section 9.
+      </p>
+    )}
+    {failed && <p class="analytics__note">The database didn't answer. Try again in a minute.</p>}
+    {dashboard && <AnalyticsDashboard dashboard={dashboard} range={range} />}
+  </Section>
+
+  {dashboard && (
+    <Section scrim={85} id="analytics-heatmap" title="Where clicks land">
+      <Heatmap pages={dashboard.heatmapPages} clicks={dashboard.clicks} />
+    </Section>
+  )}
+
+  <Section scrim={85} id="analytics-me" title="Your own visits">
+    <label class="analytics__switch">
+      <input type="checkbox" data-owner-switch />
+      Count my visits from this browser
+    </label>
+    <p class="analytics__note">
+      Off by default: opening the lab marks this browser as yours, and its visits are left out.
+    </p>
+  </Section>
+</BaseLayout>
+
+<style>
+  .analytics__note {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+  .analytics__switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 2.75rem;
+    margin-block-end: var(--space-3);
+  }
+  .analytics__switch input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--color-accent);
+  }
+  .analytics__switch input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+</style>

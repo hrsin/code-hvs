@@ -33,6 +33,7 @@ import Nav from './Nav.astro';
 import Footer from './Footer.astro';
 import AiTerminal from '@ui/components/AiTerminal.astro';
 import ConsentBar from './ConsentBar.astro';
+import OwnerMark from '@ui/lab/OwnerMark.astro';
 import Cursor from './Cursor.astro';
 import TransitionOverlay from './TransitionOverlay.astro';
 import Loader from './Loader.astro';
@@ -131,6 +132,7 @@ const inLab = Astro.url.pathname === '/lab' || Astro.url.pathname.startsWith('/l
     <Toast transition:persist="toasts" />
     {/* Analytics (ADR-075): never inside the lab. */}
     {!inLab && <ConsentBar transition:persist="consent" />}
+    {inLab && <OwnerMark />}
     <script>
       import { bootShell } from '@ui/lib/shell';
       bootShell();

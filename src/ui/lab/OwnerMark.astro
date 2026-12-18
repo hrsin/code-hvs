@@ -1,0 +1,11 @@
+---
+/**
+ * OwnerMark (ADR-075): marks this browser as the owner's on signed-in lab pages, so the
+ * owner's own visits are left out of the counts. No markup.
+ */
+---
+
+<script>
+  import { bootOwner } from '@ui/lib/owner';
+  bootOwner();
+</script>
