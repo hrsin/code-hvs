@@ -63,21 +63,39 @@ describe('buildDashboard', () => {
     ]);
   });
 
-  it('keeps a viewed page that is not in the public list', () => {
-    const d = buildDashboard({ ...base, pages: ['/'], current: withViews({ '/old': 2 }) });
+  it('adds a viewed real page that is not listed, such as an unlisted project', () => {
+    const d = buildDashboard({
+      ...base,
+      pages: ['/'],
+      known: ['/', '/projects/unlisted'],
+      current: withViews({ '/projects/unlisted': 2 }),
+    });
     expect(d.pages.map((p) => [p.path, p.views])).toEqual([
-      ['/old', 2],
+      ['/projects/unlisted', 2],
       ['/', 0],
     ]);
   });
 
-  it('leaves out a viewed page key that is not a public path', () => {
+  it('leaves out stored paths the site has no page for (ADR-079)', () => {
     const d = buildDashboard({
       ...base,
       pages: ['/'],
-      current: withViews({ '/lab/x': 3, '/': 1 }),
+      current: withViews({ '/lab/x': 3, '/tmp-analytics-preview': 4, '/old': 2, '/': 1 }),
     });
     expect(d.pages.map((p) => p.path)).toEqual(['/']);
+  });
+
+  it('counts /about/ as /about, with its time', () => {
+    const d = buildDashboard({
+      ...base,
+      pages: ['/about'],
+      current: sum({
+        views: 3,
+        pages: { '/about': 2, '/about/': 1 },
+        pageTime: { '/about': [4000, 1], '/about/': [2000, 1] },
+      }),
+    });
+    expect(d.pages).toEqual([{ path: '/about', views: 3, avgMs: 3000 }]);
   });
 
   it('takes figure totals from the days in the window once days cover it', () => {
@@ -302,13 +320,15 @@ describe('buildDashboard', () => {
         cls: { regions: {}, pages: {} },
       },
     });
-    const d = buildDashboard({ ...base, current });
+    const d = buildDashboard({ ...base, pages: ['/a', '/b'], known: ['/c'], current });
     expect(d.vitals.lcp.regions).toEqual([
       { region: 'AS', split: [0, 1, 1] },
       { region: 'EU', split: [1, 0, 0] },
     ]);
     expect(d.vitals.lcp.pages.map((p) => p.path)).toEqual(['/b', '/a', '/c']);
     expect(d.vitals.inp).toEqual({ regions: [], pages: [] });
+    const unknown = buildDashboard({ ...base, pages: ['/a'], current });
+    expect(unknown.vitals.lcp.pages.map((p) => p.path)).toEqual(['/a']);
     expect(d.noLcp).toBe(2);
   });
 
@@ -326,9 +346,10 @@ describe('buildDashboard', () => {
     ]);
   });
 
-  it('lists the pages that have clicks, with the dropped count', () => {
+  it('lists the real pages that have clicks, with the dropped count', () => {
     const d = buildDashboard({
       ...base,
+      pages: ['/', '/about'],
       current: sum({
         views: 1,
         dropped: 7,
@@ -338,9 +359,14 @@ describe('buildDashboard', () => {
     expect(d.heatmapPages).toEqual(['/', '/about']);
     const forged = buildDashboard({
       ...base,
+      pages: ['/', '/about'],
       current: sum({
         views: 1,
-        clicks: { '/lab/logout|desktop': { '0,0': 1 }, '/|phone': { '0,0': 1 } },
+        clicks: {
+          '/lab/logout|desktop': { '0,0': 1 },
+          '/tmp-analytics-preview|desktop': { '0,0': 4 },
+          '/|phone': { '0,0': 1 },
+        },
       }),
     });
     expect(forged.heatmapPages).toEqual(['/']);

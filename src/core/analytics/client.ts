@@ -35,7 +35,10 @@ export function shouldTrack(env: {
   dnt: boolean;
   gpc: boolean;
   storage: Storage;
+  /** The page says it isn't one of the site's pages: the 404 (ADR-079). */
+  notAPage?: boolean;
 }): boolean {
+  if (env.notAPage) return false;
   if (env.path === '/lab' || env.path.startsWith('/lab/')) return false;
   if (new URLSearchParams(env.search).get('heatmap') === '1') return false;
   if (env.dnt || env.gpc) return false;

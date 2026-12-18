@@ -6,6 +6,8 @@ import Button from '@ui/components/Button.astro';
 ---
 
 <BaseLayout title="Signal lost" description="This page does not exist." noindex>
+  {/* Not one of the site's pages, so analytics leaves it out (ADR-079). */}
+  <meta slot="head" name="analytics" content="off" />
   <div class="container">
     <PageIntro
       title="Signal lost"

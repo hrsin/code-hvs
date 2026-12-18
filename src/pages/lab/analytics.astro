@@ -12,7 +12,7 @@ import { weekStart } from '@core/analytics/periods';
 import { runRollup } from '@core/analytics/rollup';
 import { summarize } from '@core/analytics/summary';
 import { publicPages } from '@core/content/publicPages';
-import { getPublicProjects } from '@core/content/selectors';
+import { getDetailProjects, getPublicProjects } from '@core/content/selectors';
 import { analyticsStore } from '@ui/lib/analyticsStore';
 import { loadContent } from '@ui/lib/content';
 
@@ -45,6 +45,8 @@ if (store) {
       loadContent(),
     ]);
     const pages = publicPages(getPublicProjects(content.projects).map((p) => p.slug));
+    // Unlisted projects have pages too: shown once viewed (ADR-079).
+    const known = publicPages(getDetailProjects(content.projects).map((p) => p.slug));
     dashboard = buildDashboard({
       now,
       range,
@@ -54,6 +56,7 @@ if (store) {
       cohorts,
       lastClosedWeek,
       pages,
+      known,
     });
   } catch (error) {
     failed = true;

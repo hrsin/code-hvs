@@ -27,6 +27,8 @@ function allowed(): boolean {
     dnt: nav.doNotTrack === '1' || (window as { doNotTrack?: string }).doNotTrack === '1',
     gpc: nav.globalPrivacyControl === true,
     storage: localStorage,
+    // Set by the 404 page; the collector would drop its views anyway (ADR-079).
+    notAPage: document.querySelector('meta[name="analytics"][content="off"]') !== null,
   });
 }
 

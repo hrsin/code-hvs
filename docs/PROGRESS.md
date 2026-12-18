@@ -654,6 +654,7 @@ Notes:
 
 ## Questions for owner
 - Neon-deck: `public/resume.pdf` is now neon-deck's copy, without the phone number. Keep it?
+- Analytics (ADR-079): the live database still holds the dev server's 4 views of `/tmp-analytics-preview` and 1 of `/` (same hour, 2026-12-18). They are hidden from the lab's lists now but still in that week's totals. Delete them, or leave them?
 One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
 
 **Deploy (blocks T3)**
@@ -683,3 +684,4 @@ One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answere
 - ~~Social icons: generic glyphs or official marks?~~ **Generic glyphs (2026-12-02)**, ADR-009.
 - ~~GitHub remote: name/visibility?~~ **`code-hvs`, created 2026-12-07; made public 2026-12-08 for CI minutes and runner size.**
 - ~~Resend key ready?~~ **Yes (2026-12-07).** DNS provider: not chosen yet (see above).
+2026-12-18 | fix list | analytics hygiene | DONE | `astro dev` no longer writes analytics to the live database unless ANALYTICS_IN_DEV=1; only real pages are counted (collector) and listed (lab Pages, click map, speed by page); the 404 page sends nothing (ADR-079); rows already written by the dev server left for the owner to decide | see git log

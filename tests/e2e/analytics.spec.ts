@@ -117,7 +117,8 @@ test('the contact links on / and the classic footer lead to /privacy', async ({ 
 test('/privacy shows the choice and switches it, also after a page swap', async ({ page }) => {
   await collect(page);
   await page.goto('/no-such-page');
-  await bar(page).getByRole('button', { name: 'Decline' }).click();
+  // The 404 page has no notice (ADR-079), so make the choice Decline would.
+  await page.evaluate(() => localStorage.setItem('hvs-analytics-consent', 'no'));
   await page.evaluate(() => ((window as { stay?: boolean }).stay = true));
   await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
   await expect(page).toHaveURL(/\/privacy$/);
@@ -133,4 +134,16 @@ test('/privacy shows the choice and switches it, also after a page swap', async 
   await page.reload();
   await expect(state).toHaveText('Not counting return visits');
   await expect(bar(page)).toBeHidden();
+});
+
+test('the 404 page sends nothing (ADR-079)', async ({ page }) => {
+  const events = await collect(page);
+  await page.goto('/no-such-page');
+  await expect(page.getByRole('heading', { name: 'Signal lost' })).toBeVisible();
+  await expect(bar(page)).toBeHidden();
+  await flush(page);
+  await page.goto('/');
+  await flush(page);
+  await expect.poll(() => events.some((e) => e.t === 'view' && e.path === '/')).toBe(true);
+  expect(events.some((e) => e.t === 'view' && e.path === '/no-such-page')).toBe(false);
 });

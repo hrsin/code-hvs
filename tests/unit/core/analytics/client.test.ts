@@ -39,6 +39,8 @@ describe('shouldTrack', () => {
     expect(shouldTrack(env({ search: '?heatmap=1' }))).toBe(false);
     expect(shouldTrack(env({ dnt: true }))).toBe(false);
     expect(shouldTrack(env({ gpc: true }))).toBe(false);
+    expect(shouldTrack(env({ notAPage: true }))).toBe(false);
+    expect(shouldTrack(env({ notAPage: false }))).toBe(true);
     localStorage.setItem(OWNER_KEY, '1');
     expect(shouldTrack(env())).toBe(false);
     localStorage.setItem(OWNER_KEY, 'off');

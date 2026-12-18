@@ -13,7 +13,7 @@ import {
   type Range,
   type SeriesPoint,
 } from './dashboardRange';
-import { isPublicPath } from './events';
+import { knownPage } from '@core/content/publicPages';
 import { weekStart } from './periods';
 import { retention, type Cohort } from './retention';
 import { emptySummary, mergeSummaries, type Summary } from './summary';
@@ -46,7 +46,7 @@ export interface Dashboard {
   totalsFrom: string | null;
   /** Days where the window has daily totals, else months and weeks; oldest first. */
   series: SeriesPoint[];
-  /** Every public page plus any other viewed page, most viewed first. */
+  /** Every listed page, plus any other real page that was viewed, most viewed first. */
   pages: { path: string; views: number; avgMs: number | null }[];
   retention: { rate: number | null; weeks: { label: string; rate: number; total: number }[] };
   top: { projects: Ranked; refs: Ranked; countries: Ranked; continents: Ranked; devices: Ranked };
@@ -69,26 +69,42 @@ const rank = (counts: Record<string, number>, max = 10): Ranked =>
     .sort(([a, x], [b, y]) => y - x || byName(a, b))
     .slice(0, max);
 
-function vitalRows(v: Summary['vitals'][Vital]): VitalRows {
+function vitalRows(v: Summary['vitals'][Vital], known: ReadonlySet<string>): VitalRows {
   return {
     regions: Object.entries(v.regions)
       .filter(([, s]) => readings(s) > 0)
       .sort(([a], [b]) => byName(a, b))
       .map(([region, split]) => ({ region, split })),
     pages: Object.entries(v.pages)
-      .filter(([, s]) => readings(s) > 0)
+      .filter(([path, s]) => readings(s) > 0 && knownPage(path, known) !== null)
       .sort(([a, x], [b, y]) => readings(y) - readings(x) || byName(a, b))
       .map(([path, split]) => ({ path, split })),
   };
 }
 
-function pageRows(s: Summary, listed: string[]): Dashboard['pages'] {
-  const paths = new Set([...listed, ...Object.keys(s.pages).filter(isPublicPath)]);
-  return [...paths]
-    .map((path) => {
-      const [ms, leaves] = s.pageTime[path] ?? [0, 0];
-      return { path, views: s.pages[path] ?? 0, avgMs: avg(ms, leaves) };
-    })
+/**
+ * Listed pages always show; another stored path shows only when it is a real page (ADR-079), so
+ * a 404 or a dev-only page already in the database never reaches the list or the heat map.
+ * `/about/` is counted as `/about`.
+ */
+function pageRows(s: Summary, listed: string[], known: ReadonlySet<string>): Dashboard['pages'] {
+  const rows = new Map(listed.map((path) => [path, { views: 0, ms: 0, leaves: 0 }]));
+  const row = (path: string) => {
+    const page = knownPage(path, known);
+    if (page === null) return null;
+    if (!rows.has(page)) rows.set(page, { views: 0, ms: 0, leaves: 0 });
+    return rows.get(page)!;
+  };
+  for (const [path, views] of Object.entries(s.pages)) {
+    const r = row(path);
+    if (r) r.views += views;
+  }
+  for (const [path, [ms, leaves]] of Object.entries(s.pageTime)) {
+    const r = row(path);
+    if (r) [r.ms, r.leaves] = [r.ms + ms, r.leaves + leaves];
+  }
+  return [...rows]
+    .map(([path, r]) => ({ path, views: r.views, avgMs: avg(r.ms, r.leaves) }))
     .sort((a, b) => b.views - a.views || byName(a.path, b.path));
 }
 
@@ -100,8 +116,12 @@ export function buildDashboard(input: {
   months: { monthKey: string; summary: Summary }[];
   cohorts: Cohort[];
   lastClosedWeek: number | null;
+  /** Pages listed even with no views. */
   pages: string[];
+  /** Every real page (ADR-079); defaults to `pages`. Nothing else is shown. */
+  known?: readonly string[];
 }): Dashboard {
+  const known = new Set([...input.pages, ...(input.known ?? [])]);
   const parts = rangeParts(input);
   const s = parts.reduce((acc, p) => mergeSummaries(acc, p.summary), emptySummary());
   const empty = s.views === 0 && s.emails === 0;
@@ -136,7 +156,7 @@ export function buildDashboard(input: {
     since: daily.since,
     totalsFrom: firstPart < daily.firstKey ? firstPart : null,
     series: empty ? [] : daily.series,
-    pages: pageRows(s, input.pages),
+    pages: pageRows(s, input.pages, known),
     retention: {
       rate: kept.rate,
       weeks: kept.weeks.map((w) => ({
@@ -153,13 +173,13 @@ export function buildDashboard(input: {
       devices: rank(s.devices),
     },
     vitals: {
-      lcp: vitalRows(s.vitals.lcp),
-      inp: vitalRows(s.vitals.inp),
-      cls: vitalRows(s.vitals.cls),
+      lcp: vitalRows(s.vitals.lcp, known),
+      inp: vitalRows(s.vitals.inp, known),
+      cls: vitalRows(s.vitals.cls, known),
     },
     noLcp: s.noLcp,
     heatmapPages: [...new Set(Object.keys(s.clicks).map((k) => k.split('|')[0]!))]
-      .filter(isPublicPath)
+      .filter((path) => known.has(path))
       .sort(),
     clicks: s.clicks,
     dropped: s.dropped,
