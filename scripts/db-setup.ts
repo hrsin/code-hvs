@@ -1,9 +1,10 @@
 /**
- * `npm run db:setup`: creates the analytics and profile tables in the Neon database named by DATABASE_URL in
- * `.env.local` (ADR-075, ADR-076). Safe to run again. Never prints the address.
+ * `npm run db:setup`: creates the analytics, profile and hours tables in the Neon database named by DATABASE_URL in
+ * `.env.local` (ADR-075, ADR-076, ADR-077). Safe to run again. Never prints the address.
  */
 import { neon } from '@neondatabase/serverless';
 import { SCHEMA_SQL } from '../src/core/analytics/schema.ts';
+import { HOURS_SCHEMA_SQL } from '../src/core/hours/schema.ts';
 import { PROFILE_SCHEMA_SQL } from '../src/core/profiles/schema.ts';
 import { readPrivateFile } from './envFile.ts';
 
@@ -13,5 +14,8 @@ if (!url) {
   process.exit(1);
 }
 const sql = neon(url);
-for (const statement of [...SCHEMA_SQL, ...PROFILE_SCHEMA_SQL]) await sql.query(statement);
-console.log('analytics and profile tables ready (the lab adds your three profiles on first visit)');
+for (const statement of [...SCHEMA_SQL, ...PROFILE_SCHEMA_SQL, ...HOURS_SCHEMA_SQL])
+  await sql.query(statement);
+console.log(
+  'analytics, profile and hours tables ready (the lab adds your three profiles on first visit)',
+);

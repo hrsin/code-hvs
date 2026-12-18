@@ -33,6 +33,7 @@
     "private": "node scripts/check-private.ts",
     "lab-password": "node scripts/lab-password.ts",
     "db:setup": "node scripts/db-setup.ts",
+    "db:sql": "node scripts/db-sql.ts",
     "invite": "node scripts/make-invite.ts",
     "lhci": "npm run build && npm run lhci:mobile && npm run lhci:desktop",
     "lhci:mobile": "lhci autorun --config=lighthouserc.cjs",
