@@ -9,4 +9,4 @@ export const CITY_ROUTES = [
   '/contact',
 ] as const;
 /** Pages with the classic shell (BaseLayout) anyone can open. */
-export const SHELL_ROUTES = ['/lab/login', '/no-such-page'] as const;
+export const SHELL_ROUTES = ['/lab/login', '/no-such-page', '/privacy'] as const;

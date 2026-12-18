@@ -1,0 +1,143 @@
+---
+/**
+ * Heatmap (ADR-075): where clicks land on a page. The real page is framed with `?heatmap=1`
+ * (which sends nothing and hides the notice) at a phone or desktop width, scaled to fit, with
+ * the click cells laid over it. Cells cover the page's whole height, so moving pages smear.
+ *
+ * Props
+ * - pages: string[]                                  (pages with clicks)
+ * - clicks: Record<'path|device', Record<'c,r', n>>  (Dashboard.clicks)
+ */
+import { GRID } from '@core/analytics/summary';
+import type { Summary } from '@core/analytics/summary';
+
+interface Props {
+  pages: string[];
+  clicks: Summary['clicks'];
+}
+
+const { pages, clicks } = Astro.props;
+---
+
+<div class="heat" data-heatmap data-cols={GRID.cols} data-rows={GRID.rows}>
+  {pages.length === 0 ? (
+    <p class="heat__none">No clicks counted yet.</p>
+  ) : (
+    <>
+      <div class="heat__controls">
+        <label>
+          Page
+          <select data-heat-page>
+            {pages.map((p) => (
+              <option value={p}>{p}</option>
+            ))}
+          </select>
+        </label>
+        <fieldset class="heat__devices">
+          <legend>Device</legend>
+          <label>
+            <input type="radio" name="heat-device" value="phone" />
+            Phone
+          </label>
+          <label>
+            <input type="radio" name="heat-device" value="desktop" checked />
+            Desktop
+          </label>
+        </fieldset>
+      </div>
+      <p class="heat__note">Dots are approximate on animated pages.</p>
+      <div class="heat__viewport" data-heat-viewport>
+        <div class="heat__stage" data-heat-stage>
+          <iframe title="Page under the heat map" tabindex="-1" data-heat-frame></iframe>
+          <div class="heat__cells" data-heat-cells aria-hidden="true"></div>
+        </div>
+      </div>
+      <script
+        is:inline
+        type="application/json"
+        data-heat-data
+        set:html={JSON.stringify(clicks).replace(/</g, '\\u003c')}
+      />
+    </>
+  )}
+</div>
+
+<script>
+  import { bootHeatmap } from '@ui/lib/heatmap';
+  bootHeatmap();
+</script>
+
+<style>
+  .heat {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .heat__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-5);
+  }
+  .heat__controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .heat__controls select {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-1);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .heat__devices {
+    display: flex;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .heat__devices legend {
+    float: left;
+    margin-inline-end: var(--space-3);
+  }
+  .heat :is(select, input):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .heat__note,
+  .heat__none {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .heat__viewport {
+    position: relative;
+    overflow: hidden;
+    max-inline-size: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-1);
+  }
+  .heat__stage {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    transform-origin: 0 0;
+  }
+  .heat__stage iframe {
+    display: block;
+    border: 0;
+    pointer-events: none;
+  }
+  .heat__cells {
+    position: absolute;
+    inset: 0;
+    display: grid;
+  }
+  .heat__cells span {
+    background: var(--color-accent);
+  }
+</style>

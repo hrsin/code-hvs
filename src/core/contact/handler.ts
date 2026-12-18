@@ -32,6 +32,8 @@ export interface ContactDeps {
   email: string;
   /** Optional sink for server-side diagnostics (no message content, no secrets). */
   log?: (line: string) => void;
+  /** Called once a message really went out (the analytics email count, ADR-075). Never fails the reply. */
+  onSent?: () => void | Promise<void>;
 }
 
 export async function handleContact(
@@ -66,7 +68,14 @@ export async function handleContact(
   if (!deps.provider) return { status: 503, body: { ok: false, error: 'unavailable', mailto } };
 
   const sent = await deps.provider.send(parsed.message);
-  if (sent.ok) return { status: 200, body: { ok: true } };
+  if (sent.ok) {
+    try {
+      await deps.onSent?.();
+    } catch {
+      deps.log?.('[contact] could not count the sent message');
+    }
+    return { status: 200, body: { ok: true } };
+  }
   deps.log?.(`[contact] ${deps.provider.name} failed: ${sent.reason}`);
   return sent.reason === 'rejected'
     ? { status: 500, body: { ok: false, error: 'send_failed', mailto } }

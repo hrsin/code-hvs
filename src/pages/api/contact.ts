@@ -8,6 +8,7 @@ import { CONTACT_RATE_LIMIT, createRateLimiter } from '@core/contact/rateLimit';
 import { createResendProvider } from '@core/contact/resend';
 import { site } from '@ui/lib/content';
 import { privateSettings } from '@ui/lib/private';
+import { analyticsStore } from '@ui/lib/analyticsStore';
 
 export const prerender = false;
 
@@ -27,6 +28,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     provider: provider(),
     email: site.profile.email,
     log: (line) => console.warn(line),
+    onSent: () => analyticsStore()?.addEmail(Date.now()),
   });
   return new Response(JSON.stringify(result.body), {
     status: result.status,

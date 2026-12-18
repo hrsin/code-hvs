@@ -1,0 +1,103 @@
+---
+// /privacy (ADR-075): what the site counts, what it never keeps, and the visitor's choice.
+// Every promise here is enforced in core/analytics; change both together.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Prose from '@ui/components/Prose.astro';
+import Button from '@ui/components/Button.astro';
+---
+
+<BaseLayout
+  title="Privacy"
+  description="What this site counts, what it never keeps, and your choice."
+>
+  <div class="container">
+    <PageIntro
+      title="Privacy"
+      eyebrow="// analytics"
+      lede="This site counts visits so its owner can see what people read. It runs its own counter: no ad networks, no third-party trackers."
+    />
+
+    <section class="choice" aria-labelledby="choice-title" data-privacy-choice>
+      <h2 id="choice-title" class="choice__title">
+        Your choice
+      </h2>
+      <p class="choice__state" aria-live="polite" data-privacy-state>
+        Not counting return visits
+      </p>
+      <Button variant="ghost" data-privacy-toggle>
+        Count my return visits
+      </Button>
+    </section>
+
+    <Prose>
+      <h2>What is counted</h2>
+      <ul>
+        <li>Which pages are opened, and how long each stays on screen.</li>
+        <li>Where on a page clicks land, as positions only (to draw a heat map).</li>
+        <li>Which projects are viewed, and how fast pages load.</li>
+        <li>
+          The kind of device (phone, tablet or desktop), the window size, the country and continent.
+        </li>
+        <li>The name of the site a visitor came from, such as linkedin.com.</li>
+        <li>How many messages the contact form sends (a count, nothing from the message).</li>
+      </ul>
+
+      <h2>What is never kept</h2>
+      <ul>
+        <li>IP addresses, names or email addresses.</li>
+        <li>Anything typed into a form.</li>
+        <li>Full links: only the name of the site a visitor came from.</li>
+      </ul>
+
+      <h2>Return visits</h2>
+      <p>
+        Only if you choose Accept, your browser keeps a random ID so a second visit counts as a
+        return. The server scrambles it the moment it arrives and stores only the scrambled form,
+        which can't be turned back into the ID or linked to you. Choosing Decline, here or on the
+        notice, deletes the ID from your browser; the scrambled form is forgotten a year after its
+        last visit.
+      </p>
+
+      <h2>When nothing is sent</h2>
+      <p>
+        If your browser sends Do Not Track or Global Privacy Control, the site sends nothing at all
+        and doesn't ask. The owner's own browsers are not counted either.
+      </p>
+
+      <h2>How long it is kept</h2>
+      <p>
+        Each week the raw counts are added up into a weekly summary and deleted straight away. When
+        a month ends, its weekly summaries are combined into one monthly summary and the weeklies
+        are deleted. Only those summaries remain, plus the scrambled return-visit IDs, each
+        forgotten a year after its last visit.
+      </p>
+    </Prose>
+  </div>
+</BaseLayout>
+
+<script>
+  import { bootPrivacyChoice } from '@ui/lib/analytics';
+  bootPrivacyChoice();
+</script>
+
+<style>
+  .choice {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    margin-block: var(--space-6) var(--space-8);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-1);
+  }
+  .choice__title {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+  .choice__state {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+</style>
