@@ -68,11 +68,13 @@ Tick an item only when it is verified in the running site and `npm run verify` p
       interactivity, for a new separate projects page. The pictures are the drawings the project cards already have.
 
 ### Content-led
-- [ ] **10. Daily hours.** The chart already supports GitHub, Coding, Gaming, YouTube, Socials, Relaxing and All hours; each shows once
+- [x] **10. Daily hours.** The chart already supports GitHub, Coding, Gaming, YouTube, Socials, Relaxing and All hours; each shows once
       `activity.json` has data for it. The hours in `D:\ui-components\pulse` come from `make-sample.mjs`: they are invented, so they
       cannot be published as the owner's (CLAUDE.md §2).
       **Owner:** hours are not recorded yet. The chart adapts to whatever data points exist (kinds, days, gaps), and the lab gets a
       form to enter them. Until then the page shows only GitHub's.
+      **Done (2026-12-18, ADR-077):** `/lab/hours` records hours per kind per day; the About chart reads them live from
+      `/api/activity` and falls back to GitHub alone.
 - [x] **15. Wording.** **Owner:** do not name sectors or say "open to any domain"; just stop narrowing the skills to one sector or
       application. Edit `profile.json`, `city.json` and `seo/pages.ts`. Résumé facts stay; the race-car work is where they happened.
 

@@ -144,8 +144,8 @@ free, with no review by Google, because only you use it.
 A preview deployment has its own address, which isn't in the list in step 3, so Google refuses
 sign-in there. Use the user ID and password on previews.
 
-## 9. Analytics and profiles database (Neon)
-Optional: the site works without it; nothing is counted and the lab's Profiles page says it isn't set up. Neon's free plan is enough.
+## 9. Analytics, profiles and hours database (Neon)
+Optional: the site works without it; nothing is counted, the lab's Profiles and Hours pages say they aren't set up, and the About chart shows GitHub only. Neon's free plan is enough.
 
 1. **Create it.** In the Vercel dashboard open the project → **Storage** → **Create database** →
    **Neon** → the **Free** plan. Name it, e.g. `code-hvs-analytics`, and pick the region nearest
@@ -157,8 +157,10 @@ Optional: the site works without it; nothing is counted and the lab's Profiles p
    `CRON_SECRET` (section 2), for Production and Preview.
 4. **Your computer.** Copy `DATABASE_URL` (Vercel → Storage → the database → **.env.local** tab)
    and the same `CRON_SECRET` into `.env.local`. `npm run private` should now show both as set.
-5. **The tables.** Run `npm run db:setup` once. It prints `analytics and profile tables ready` and
-   is safe to run again.
+5. **The tables.** Run `npm run db:setup` once. It prints `analytics, profile and hours tables
+   ready` and is safe to run again. If it fails with `ENOTFOUND` (your computer's DNS can't find
+   Neon's address), run `npm run db:sql` instead, copy what it prints, and run it in Neon's
+   **SQL Editor** (Vercel → Storage → the database → **Open in Neon**). It is also safe to run again.
 6. **Redeploy** (Deployments → ⋯ → Redeploy), so the site and the daily 03:00 UTC summary job
    (in `vercel.json`) pick up the new names.
 7. **Check.** Open `/lab/analytics`: it shows zeros, or your first visits, instead of "Analytics
@@ -172,6 +174,11 @@ Optional: the site works without it; nothing is counted and the lab's Profiles p
    Vercel's servers ran out: create a fine-grained token on GitHub (Settings → Developer settings,
    public repositories, no permissions) and add it as `GITHUB_TOKEN` (section 2), then redeploy.
    Already set up the database before profiles existed? Run `npm run db:setup` again.
+9. **Hours.** Open `/lab/hours`. The first visit adds the kinds Coding, Gaming, YouTube, Socials
+   and Relaxing. Pick a day, fill in the boxes (quarter hours; leave a box empty if you didn't
+   record it) and press **Save day**. The About page chart shows saved days within ten minutes.
+   Already set up the database before hours existed? Run step 5 again (`db:setup`, or `db:sql` in
+   the SQL Editor).
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:
