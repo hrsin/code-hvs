@@ -96,6 +96,18 @@ export function createSqlStore(q: Query): Store {
       );
       return new Set(rows.map((r) => r.id_hash as string));
     },
+    async cohorts() {
+      const rows = await q(
+        `select first_week, count(*)::int total,
+           count(*) filter (where last_seen >= first_week + interval '7 days')::int back
+         from analytics_visitors group by first_week order by first_week`,
+      );
+      return rows.map((r) => ({
+        weekStart: ms(r.first_week),
+        total: Number(r.total),
+        back: Number(r.back),
+      }));
+    },
     async pruneVisitors(beforeMs) {
       await q(`delete from analytics_visitors where last_seen < $1`, [ts(beforeMs)]);
     },

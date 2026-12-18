@@ -3,6 +3,7 @@
  * production, the memory store in tests and when no database is set up.
  */
 import type { StoredEvent } from './events';
+import type { Cohort } from './retention';
 import { weekEnd, weekMonth } from './periods';
 import { emptySummary, mergeSummaries, type Summary } from './summary';
 
@@ -21,6 +22,8 @@ export interface Store {
   dropped(from: number, to: number): Promise<number>;
   /** Visitor hashes seen before this week; records them all as seen this week. */
   returningVisitors(weekStartMs: number, visitorIds: string[]): Promise<Set<string>>;
+  /** One row per first week: visitors first seen then, and how many were seen a week or more later. */
+  cohorts(): Promise<Cohort[]>;
   /** Forgets visitor hashes last seen before this time. */
   pruneVisitors(beforeMs: number): Promise<void>;
   /**
@@ -96,6 +99,16 @@ export function createMemoryStore(): Store {
         }
       }
       return back;
+    },
+    async cohorts() {
+      const by = new Map<number, Cohort>();
+      for (const { first, last } of visitors.values()) {
+        const c = by.get(first) ?? { weekStart: first, total: 0, back: 0 };
+        c.total += 1;
+        if (last >= first + 7 * DAY_MS) c.back += 1;
+        by.set(first, c);
+      }
+      return [...by.values()].sort((a, b) => a.weekStart - b.weekStart);
     },
     async pruneVisitors(beforeMs) {
       for (const [id, seen] of visitors) if (seen.last < beforeMs) visitors.delete(id);

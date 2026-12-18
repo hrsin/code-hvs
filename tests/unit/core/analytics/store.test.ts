@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createMemoryStore } from '@core/analytics/store';
+import { createSqlStore } from '@core/analytics/neonStore';
 import { emptySummary, summarize } from '@core/analytics/summary';
 import { weekEnd, weekStart } from '@core/analytics/periods';
 import type { StoredEvent } from '@core/analytics/events';
@@ -74,6 +75,14 @@ describe('memory store', () => {
     expect(await store.returningVisitors(W2, ['x', 'z'])).toEqual(new Set(['x']));
   });
 
+  it('counts each first-week cohort and who came back', async () => {
+    const store = createMemoryStore();
+    const W3 = W2 + 7 * 86_400_000;
+    await store.returningVisitors(W1, ['a', 'b']);
+    await store.returningVisitors(W3, ['a']);
+    expect(await store.cohorts()).toEqual([{ weekStart: W1, total: 2, back: 1 }]);
+  });
+
   it('counts today and finds views', async () => {
     const store = createMemoryStore();
     const now = W1 + 10 * 3_600_000;
@@ -82,5 +91,18 @@ describe('memory store', () => {
     expect(await store.hasView('a')).toBe(true);
     expect(await store.hasView('nope')).toBe(false);
     expect(weekStart(now)).toBe(W1);
+  });
+});
+
+describe('sql store cohorts', () => {
+  it('reads dates and string counts from the database', async () => {
+    const store = createSqlStore(async () => [
+      { first_week: new Date(W1), total: '4', back: '1' },
+      { first_week: new Date(W2).toISOString(), total: 2, back: 0 },
+    ]);
+    expect(await store.cohorts()).toEqual([
+      { weekStart: W1, total: 4, back: 1 },
+      { weekStart: W2, total: 2, back: 0 },
+    ]);
   });
 });
