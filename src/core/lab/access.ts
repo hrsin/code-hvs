@@ -3,7 +3,14 @@
  * redemption. Each returns what the route should do (status, redirect, cookie to set); the Astro
  * routes in `src/pages/lab/` only read the request and apply the result.
  */
-import { checkPassword, LAB_ROOT, SESSION_MAX_MS, signSession, verifyInvite } from './auth';
+import {
+  checkPassword,
+  LAB_ROOT,
+  SESSION_MAX_MS,
+  signSession,
+  verifyInvite,
+  type SignInMethod,
+} from './auth';
 import type { RateLimiter } from '../contact/rateLimit';
 import { isPasswordHash, verifyPasswordHash } from './passwordHash';
 import { LOGIN_PATH, safeNext, sessionCookieOptions, type CookieOptions } from './gate';
@@ -63,8 +70,9 @@ export async function newSession(
   exp: number,
   secret: string,
   now: number,
+  via?: SignInMethod,
 ) {
-  const token = await signSession({ iat: now, exp, scope }, secret);
+  const token = await signSession({ iat: now, exp, scope, ...(via ? { via } : {}) }, secret);
   return { token, options: sessionCookieOptions(exp, now) };
 }
 
@@ -102,7 +110,7 @@ export async function login(input: LoginInput, deps: LoginDeps): Promise<LoginRe
   const allowed = deps.secret ? await checkCredentials(input, deps) : null;
   if (allowed === null || !deps.secret) return { ok: false, status: 503, error: LOGIN_UNAVAILABLE };
   if (!allowed) return { ok: false, status: 401, error: LOGIN_ERROR };
-  const session = await newSession([LAB_ROOT], now + SESSION_MAX_MS, deps.secret, now);
+  const session = await newSession([LAB_ROOT], now + SESSION_MAX_MS, deps.secret, now, 'password');
   const next = typeof input.next === 'string' ? input.next : null;
   return { ok: true, location: safeNext(next), session };
 }
