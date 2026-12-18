@@ -6,6 +6,7 @@ import { neon } from '@neondatabase/serverless';
 import type { StoredEvent } from './events';
 import { weekEnd, weekMonth } from './periods';
 import { dayStart, type Store } from './store';
+import { readSummary } from './readSummary';
 import { emptySummary, mergeSummaries, type Summary } from './summary';
 
 export type Query = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
@@ -111,7 +112,7 @@ export function createSqlStore(q: Query): Store {
       );
       if (weeks.length === 0) return false;
       const summary = weeks.reduce<Summary>(
-        (acc, w) => mergeSummaries(acc, w.summary as Summary),
+        (acc, w) => mergeSummaries(acc, readSummary(w.summary)),
         emptySummary(),
       );
       const rows = await q(
@@ -127,11 +128,14 @@ export function createSqlStore(q: Query): Store {
     },
     async weeks() {
       const rows = await q(`select week_start, summary from analytics_weeks order by week_start`);
-      return rows.map((r) => ({ weekStart: ms(r.week_start), summary: r.summary as Summary }));
+      return rows.map((r) => ({ weekStart: ms(r.week_start), summary: readSummary(r.summary) }));
     },
     async months() {
       const rows = await q(`select month_key, summary from analytics_months order by month_key`);
-      return rows.map((r) => ({ monthKey: r.month_key as string, summary: r.summary as Summary }));
+      return rows.map((r) => ({
+        monthKey: r.month_key as string,
+        summary: readSummary(r.summary),
+      }));
     },
     async oldestRaw() {
       const rows = await q(

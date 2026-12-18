@@ -26,6 +26,7 @@ describe('memory store', () => {
     await store.addDropped(W1 + 5, 3);
     const s = summarize(await store.rawEvents(W1, weekEnd(W1)), {
       emails: await store.emails(W1, weekEnd(W1)),
+      emailDays: {},
       dropped: await store.dropped(W1, weekEnd(W1)),
       returningVisitors: new Set(),
     });

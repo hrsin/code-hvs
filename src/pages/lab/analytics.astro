@@ -28,6 +28,7 @@ if (store) {
     const ids = events.flatMap((e) => (e.t === 'view' && e.visitor ? [e.visitor] : []));
     const current = summarize(events, {
       emails: await store.emails(from, now + 1),
+      emailDays: {}, // task 2 supplies per-day counts
       dropped: await store.dropped(from, now + 1),
       returningVisitors: await store.returningVisitors(from, ids),
     });
