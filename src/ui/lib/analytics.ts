@@ -10,6 +10,7 @@ import {
   shouldTrack,
   type Sender,
 } from '@core/analytics/client';
+import { createVitalsTracker } from '@core/analytics/vitalsTracker';
 
 const ENDPOINT = '/api/collect';
 let booted = false;
@@ -59,39 +60,47 @@ export function bootConsentBar(): void {
   addEventListener('popstate', refreshBar);
 }
 
-/**
- * Simplified per-view vitals (ADR-078): INP is the slowest interaction since the view began, CLS
- * the sum of layout shifts without recent input (not the session-window CLS). Browsers without
- * the observers report nothing.
- */
-function watchVitals(): { reset(): void; read(): { inp?: number; cls?: number } } {
-  let inp: number | undefined;
-  let cls: number | undefined;
+/** Wires the browser's observers to the tracker (ADR-078). Unsupported types report nothing. */
+function watchVitals() {
+  const supported = (type: string) => {
+    try {
+      return PerformanceObserver.supportedEntryTypes?.includes(type) === true;
+    } catch {
+      return false;
+    }
+  };
+  const tracker = createVitalsTracker({
+    clsSupported: supported('layout-shift'),
+    inpSupported: supported('event'),
+  });
+  const observers: { take(): void }[] = [];
   const watch = (
     type: string,
     init: PerformanceObserverInit & { durationThreshold?: number },
-    on: (e: PerformanceEntry) => void,
+    feed: (entries: PerformanceEntryList) => void,
   ) => {
+    if (!supported(type)) return;
     try {
-      new PerformanceObserver((list) => list.getEntries().forEach(on)).observe({ type, ...init });
+      const o = new PerformanceObserver((list) => feed(list.getEntries()));
+      o.observe({ type, ...init });
+      observers.push({ take: () => feed(o.takeRecords()) });
     } catch {
-      // Not supported here: this vital is simply not sent.
+      // Observing failed: this vital is simply not sent.
     }
   };
-  watch('event', { durationThreshold: 40, buffered: false }, (e) => {
-    const t = e as PerformanceEventTiming;
-    if (t.interactionId) inp = Math.max(inp ?? 0, t.duration);
-  });
-  watch('layout-shift', { buffered: false }, (e) => {
-    const s = e as PerformanceEntry & { value: number; hadRecentInput: boolean };
-    if (!s.hadRecentInput) cls = (cls ?? 0) + s.value;
-  });
+  watch('event', { durationThreshold: 40, buffered: false }, (l) =>
+    tracker.addEvents(l as unknown as PerformanceEventTiming[]),
+  );
+  watch('layout-shift', { buffered: true }, (l) =>
+    tracker.addShifts(l as unknown as Parameters<typeof tracker.addShifts>[0]),
+  );
   return {
-    reset() {
-      inp = undefined;
-      cls = undefined;
+    reset: (now: number) => tracker.reset(now),
+    read() {
+      // Entries still queued would be lost when the page goes.
+      for (const o of observers) o.take();
+      return tracker.read();
     },
-    read: () => ({ ...(inp !== undefined ? { inp } : {}), ...(cls !== undefined ? { cls } : {}) }),
   };
 }
 
@@ -122,7 +131,8 @@ export function bootAnalytics(): void {
     if (location.pathname === path) return;
     leave();
     path = location.pathname;
-    vitals.reset();
+    // The first view keeps shifts buffered from before boot; later ones start now.
+    vitals.reset(firstLoad ? 0 : performance.now());
     if (!allowed()) {
       sender = null;
       return;

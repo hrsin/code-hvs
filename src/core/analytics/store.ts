@@ -19,7 +19,6 @@ export interface Store {
   /** Emails per UTC day (`YYYY-MM-DD`) in [from, to). */
   emailDays(from: number, to: number): Promise<Record<string, number>>;
   dropped(from: number, to: number): Promise<number>;
-  /** IDs among `visitorIds` first seen before this week; records the new ones. */
   /** Visitor hashes seen before this week; records them all as seen this week. */
   returningVisitors(weekStartMs: number, visitorIds: string[]): Promise<Set<string>>;
   /** Forgets visitor hashes last seen before this time. */
