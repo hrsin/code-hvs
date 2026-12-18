@@ -1,0 +1,146 @@
+/**
+ * Browser adapter for analytics (ADR-075). Boots once per full load and counts a page view on
+ * every change of address: the city app moves with the History API (it fires `popstate`), the
+ * older shell with Astro's page swaps (`astro:page-load`). The rules live in core/analytics/client.
+ */
+import {
+  consentOf,
+  createSender,
+  setConsent,
+  shouldTrack,
+  type Sender,
+} from '@core/analytics/client';
+
+const ENDPOINT = '/api/collect';
+let booted = false;
+let barBooted = false;
+
+const makeId = () => crypto.randomUUID();
+
+function allowed(): boolean {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return shouldTrack({
+    path: location.pathname,
+    search: location.search,
+    dnt: nav.doNotTrack === '1' || (window as { doNotTrack?: string }).doNotTrack === '1',
+    gpc: nav.globalPrivacyControl === true,
+    storage: localStorage,
+  });
+}
+
+function send(body: string): void {
+  try {
+    const blob = new Blob([body], { type: 'text/plain' });
+    if (navigator.sendBeacon?.(ENDPOINT, blob)) return;
+  } catch {
+    // fall through to fetch
+  }
+  void fetch(ENDPOINT, { method: 'POST', body, keepalive: true }).catch(() => undefined);
+}
+
+/** Hide or show the notice for the current page. */
+function refreshBar(): void {
+  const bar = document.querySelector<HTMLElement>('[data-consent-bar]');
+  if (bar) bar.hidden = !allowed() || consentOf(localStorage) !== null;
+}
+
+export function bootConsentBar(): void {
+  if (barBooted) return refreshBar();
+  barBooted = true;
+  document.addEventListener('click', (e) => {
+    const button = (e.target as Element | null)?.closest<HTMLElement>('[data-consent]');
+    if (!button) return;
+    setConsent(localStorage, button.dataset.consent === 'yes', makeId);
+    refreshBar();
+  });
+  refreshBar();
+  document.addEventListener('astro:page-load', refreshBar);
+  addEventListener('popstate', refreshBar);
+}
+
+export function bootAnalytics(): void {
+  if (booted) return;
+  booted = true;
+
+  let sender: Sender | null = null;
+  let path: string | null = null;
+  let visibleMs = 0;
+  let visibleSince: number | null = null;
+
+  const startClock = () => {
+    visibleMs = 0;
+    visibleSince = document.visibilityState === 'visible' ? performance.now() : null;
+  };
+  const elapsed = () => visibleMs + (visibleSince === null ? 0 : performance.now() - visibleSince);
+
+  const leave = () => {
+    if (!sender || path === null) return;
+    sender.leave(elapsed());
+    visibleMs = 0;
+    visibleSince = null;
+  };
+
+  const onAddress = (firstLoad: boolean) => {
+    if (location.pathname === path) return;
+    leave();
+    path = location.pathname;
+    if (!allowed()) {
+      sender = null;
+      return;
+    }
+    sender ??= createSender({ send, storage: localStorage, session: sessionStorage, makeId });
+    sender.pageView(path, firstLoad ? document.referrer : '', innerWidth, innerHeight);
+    // Sent now, not with the leave: a closing tab can lose its last beacon, and the view matters most.
+    sender.flush();
+    startClock();
+    if (firstLoad) reportSpeed(sender);
+  };
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (!sender) return;
+      const height = Math.max(document.documentElement.scrollHeight, innerHeight);
+      sender.click(e.clientX / innerWidth, (scrollY + e.clientY) / height);
+    },
+    { capture: true, passive: true },
+  );
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (visibleSince !== null) visibleMs += performance.now() - visibleSince;
+      visibleSince = null;
+      sender?.flush();
+    } else if (path !== null) {
+      visibleSince = performance.now();
+    }
+  });
+  addEventListener('pagehide', leave);
+  document.addEventListener('astro:before-preparation', leave);
+  document.addEventListener('astro:page-load', () => onAddress(false));
+  addEventListener('popstate', () => onAddress(false));
+  onAddress(true);
+}
+
+/** Time to first byte now; the largest paint once the page settles (full loads only). */
+function reportSpeed(sender: Sender): void {
+  const nav = performance.getEntriesByType('navigation')[0] as
+    PerformanceNavigationTiming | undefined;
+  const ttfb = nav?.responseStart ?? 0;
+  let lcp = 0;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    sender.speed(ttfb, lcp || undefined);
+  };
+  try {
+    new PerformanceObserver((list) => {
+      const last = list.getEntries().at(-1);
+      if (last) lcp = last.startTime;
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  } catch {
+    // No LCP support: time to first byte only.
+  }
+  addEventListener('pagehide', finish, { once: true });
+  setTimeout(finish, 10_000);
+}

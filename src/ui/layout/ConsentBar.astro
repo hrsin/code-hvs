@@ -1,0 +1,114 @@
+---
+/**
+ * ConsentBar (ADR-075): the first-visit question about counting return visits. Hidden until the
+ * script decides it is needed (no choice yet, and tracking allowed), so it never flashes for
+ * people who already chose. Fixed over the page: no layout shift. Accept and Decline look the
+ * same, on purpose. Used by both layouts; the city pages don't load the design system, so this
+ * brings the tokens it needs. Its script also starts the sender, so a page without the bar (the
+ * lab) sends nothing.
+ */
+import '@design/generated/tokens.css';
+---
+
+<div class="consent" role="region" aria-label="Analytics choice" data-consent-bar hidden>
+  <p class="consent__text">Count my return visits?</p>
+  <div class="consent__actions">
+    <button type="button" class="consent__btn" data-consent="yes">
+      Accept
+    </button>
+    <button type="button" class="consent__btn" data-consent="no">
+      Decline
+    </button>
+    <a class="consent__link" href="/privacy">
+      Privacy
+    </a>
+  </div>
+</div>
+
+<script>
+  import { bootAnalytics, bootConsentBar } from '@ui/lib/analytics';
+  bootConsentBar();
+  bootAnalytics();
+</script>
+
+<style>
+  .consent {
+    position: fixed;
+    inset-inline: var(--space-4);
+    inset-block-end: var(--space-4);
+    z-index: var(--z-toast);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    max-inline-size: 36rem;
+    margin-inline: auto;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    box-shadow: var(--shadow-md);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    animation: consent-in var(--dur-base) var(--ease-out) both;
+  }
+  .consent[hidden] {
+    display: none;
+  }
+  .consent__text {
+    margin: 0;
+  }
+  .consent__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .consent__btn {
+    min-block-size: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+  .consent__btn:hover {
+    border-color: var(--color-accent);
+    background: var(--color-surface-1);
+  }
+  .consent__btn:focus-visible,
+  .consent__link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .consent__btn:active {
+    transform: translateY(1px);
+  }
+  .consent__link {
+    color: var(--color-text-muted);
+    text-underline-offset: 0.2em;
+  }
+  .consent__link:hover {
+    color: var(--color-text);
+  }
+  @keyframes consent-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-2));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .consent,
+    .consent__btn {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>

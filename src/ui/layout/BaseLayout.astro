@@ -32,6 +32,7 @@ import Toast from '@ui/components/Toast.astro';
 import Nav from './Nav.astro';
 import Footer from './Footer.astro';
 import AiTerminal from '@ui/components/AiTerminal.astro';
+import ConsentBar from './ConsentBar.astro';
 import Cursor from './Cursor.astro';
 import TransitionOverlay from './TransitionOverlay.astro';
 import Loader from './Loader.astro';
@@ -65,6 +66,7 @@ const {
 } = Astro.props;
 // Flags that are on, for CSS and scripts: build flags, or the owner's lab preview (ADR-038).
 const flags = flagsFor(Astro.locals);
+const inLab = Astro.url.pathname === '/lab' || Astro.url.pathname.startsWith('/lab/');
 ---
 
 <html lang="en" class="no-js" data-flags={flags.enabled().join(' ')} transition:animate="none">
@@ -127,6 +129,8 @@ const flags = flagsFor(Astro.locals);
     <TransitionOverlay transition:persist="transition-overlay" />
     <Cursor transition:persist="cursor" />
     <Toast transition:persist="toasts" />
+    {/* Analytics (ADR-075): never inside the lab. */}
+    {!inLab && <ConsentBar transition:persist="consent" />}
     <script>
       import { bootShell } from '@ui/lib/shell';
       bootShell();

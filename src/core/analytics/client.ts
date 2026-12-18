@@ -1,0 +1,118 @@
+/**
+ * The browser side of analytics (ADR-075), framework-free. Decides whether to send at all, keeps
+ * the visitor's choice, and batches events for `/api/collect`. Storage may throw (privacy modes):
+ * that counts as "nothing stored", never as an error on the page.
+ */
+import type { ClientEvent } from './events';
+
+export const CONSENT_KEY = 'hvs-analytics-consent';
+export const VISITOR_KEY = 'hvs-visitor';
+/** `'1'`: the owner's browser, never counted. `'off'`: the owner chose to be counted. */
+export const OWNER_KEY = 'hvs-owner';
+/** In sessionStorage: set once a visit has started in this tab. */
+export const SESSION_KEY = 'hvs-session';
+export const FLUSH_AT = 20;
+
+function read(storage: Storage, key: string): string | null {
+  try {
+    return storage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function write(storage: Storage, key: string, value: string | null): void {
+  try {
+    if (value === null) storage.removeItem(key);
+    else storage.setItem(key, value);
+  } catch {
+    // Storage refused: the choice lasts for this page only.
+  }
+}
+
+export function shouldTrack(env: {
+  path: string;
+  search: string;
+  dnt: boolean;
+  gpc: boolean;
+  storage: Storage;
+}): boolean {
+  if (env.path === '/lab' || env.path.startsWith('/lab/')) return false;
+  if (new URLSearchParams(env.search).get('heatmap') === '1') return false;
+  if (env.dnt || env.gpc) return false;
+  return read(env.storage, OWNER_KEY) !== '1';
+}
+
+export function consentOf(storage: Storage): 'yes' | 'no' | null {
+  const v = read(storage, CONSENT_KEY);
+  return v === 'yes' || v === 'no' ? v : null;
+}
+
+/** Accept keeps (or makes) the visitor ID; Decline deletes it. */
+export function setConsent(storage: Storage, yes: boolean, makeId: () => string): void {
+  write(storage, CONSENT_KEY, yes ? 'yes' : 'no');
+  if (!yes) return write(storage, VISITOR_KEY, null);
+  if (!read(storage, VISITOR_KEY)) write(storage, VISITOR_KEY, makeId());
+}
+
+const round4 = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 10_000) / 10_000;
+const whole = (v: number) => Math.max(0, Math.round(v));
+
+export interface Sender {
+  pageView(path: string, ref: string, w: number, h: number): void;
+  click(x: number, y: number): void;
+  speed(ttfb: number, lcp?: number): void;
+  leave(visibleMs: number): void;
+  flush(): void;
+}
+
+export function createSender(deps: {
+  send: (body: string) => void;
+  storage: Storage;
+  session: Storage;
+  makeId: () => string;
+}): Sender {
+  let queue: ClientEvent[] = [];
+  let view: string | null = null;
+
+  const flush = () => {
+    if (queue.length === 0) return;
+    const events = queue;
+    queue = [];
+    deps.send(JSON.stringify({ events }));
+  };
+  const push = (e: ClientEvent) => {
+    queue.push(e);
+    if (queue.length >= FLUSH_AT) flush();
+  };
+
+  return {
+    pageView(path, ref, w, h) {
+      view = deps.makeId();
+      const first = read(deps.session, SESSION_KEY) !== '1';
+      if (first) write(deps.session, SESSION_KEY, '1');
+      const visitor = consentOf(deps.storage) === 'yes' ? read(deps.storage, VISITOR_KEY) : null;
+      push({
+        t: 'view',
+        view,
+        path,
+        w: whole(w),
+        h: whole(h),
+        ...(ref ? { ref: ref.slice(0, 500) } : {}),
+        ...(first ? { first: true as const } : {}),
+        ...(visitor ? { visitor } : {}),
+      });
+    },
+    click(x, y) {
+      if (view) push({ t: 'click', view, x: round4(x), y: round4(y) });
+    },
+    speed(ttfb, lcp) {
+      if (view) push({ t: 'speed', view, ttfb: whole(ttfb), ...(lcp ? { lcp: whole(lcp) } : {}) });
+    },
+    leave(visibleMs) {
+      if (!view) return;
+      push({ t: 'leave', view, ms: whole(visibleMs) });
+      flush();
+    },
+    flush,
+  };
+}

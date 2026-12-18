@@ -1,0 +1,143 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  CONSENT_KEY,
+  consentOf,
+  createSender,
+  OWNER_KEY,
+  SESSION_KEY,
+  setConsent,
+  shouldTrack,
+  VISITOR_KEY,
+} from '@core/analytics/client';
+
+let n = 0;
+const makeId = () => `id-${++n}`;
+const env = (over: Partial<Parameters<typeof shouldTrack>[0]> = {}) => ({
+  path: '/',
+  search: '',
+  dnt: false,
+  gpc: false,
+  storage: localStorage,
+  ...over,
+});
+
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  n = 0;
+});
+
+describe('shouldTrack', () => {
+  it('stays quiet in the lab, in the heatmap frame, for DNT and GPC, and for the owner', () => {
+    expect(shouldTrack(env())).toBe(true);
+    expect(shouldTrack(env({ path: '/lab/analytics' }))).toBe(false);
+    expect(shouldTrack(env({ path: '/lab' }))).toBe(false);
+    expect(shouldTrack(env({ path: '/laboratory' }))).toBe(true);
+    expect(shouldTrack(env({ search: '?heatmap=1' }))).toBe(false);
+    expect(shouldTrack(env({ dnt: true }))).toBe(false);
+    expect(shouldTrack(env({ gpc: true }))).toBe(false);
+    localStorage.setItem(OWNER_KEY, '1');
+    expect(shouldTrack(env())).toBe(false);
+    localStorage.setItem(OWNER_KEY, 'off');
+    expect(shouldTrack(env())).toBe(true);
+  });
+});
+
+describe('consent', () => {
+  it('creates the ID on Accept, keeps it, and deletes it on Decline', () => {
+    expect(consentOf(localStorage)).toBeNull();
+    setConsent(localStorage, true, makeId);
+    const id = localStorage.getItem(VISITOR_KEY);
+    expect(id).toBe('id-1');
+    setConsent(localStorage, true, makeId);
+    expect(localStorage.getItem(VISITOR_KEY)).toBe(id);
+    expect(consentOf(localStorage)).toBe('yes');
+    setConsent(localStorage, false, makeId);
+    expect(localStorage.getItem(VISITOR_KEY)).toBeNull();
+    expect(localStorage.getItem(CONSENT_KEY)).toBe('no');
+  });
+});
+
+describe('createSender', () => {
+  const sent: unknown[][] = [];
+  const sender = () => {
+    sent.length = 0;
+    return createSender({
+      send: (body) => sent.push(JSON.parse(body).events),
+      storage: localStorage,
+      session: sessionStorage,
+      makeId,
+    });
+  };
+
+  it('sends no visitor ID without consent, and the ID with it', () => {
+    const s = sender();
+    s.pageView('/', '', 1000, 800);
+    s.flush();
+    expect(sent[0]![0]).not.toHaveProperty('visitor');
+    setConsent(localStorage, true, makeId);
+    s.pageView('/projects', '', 1000, 800);
+    s.flush();
+    expect(sent[1]![0]).toMatchObject({
+      t: 'view',
+      path: '/projects',
+      visitor: localStorage.getItem(VISITOR_KEY),
+    });
+  });
+
+  it('marks only the first view of a session as the start of a visit', () => {
+    const s = sender();
+    s.pageView('/', 'https://linkedin.com/', 1000, 800);
+    s.pageView('/projects', '', 1000, 800);
+    s.flush();
+    const [a, b] = sent[0] as Record<string, unknown>[];
+    expect(a).toMatchObject({ first: true, ref: 'https://linkedin.com/' });
+    expect(b).not.toHaveProperty('first');
+    expect(sessionStorage.getItem(SESSION_KEY)).toBe('1');
+  });
+
+  it('flushes at 20 events, and on leave with the visible time', () => {
+    const s = sender();
+    s.pageView('/', '', 1000, 800);
+    for (let i = 0; i < 19; i += 1) s.click(0.5, 0.5);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toHaveLength(20);
+    s.click(0.1, 0.1);
+    s.leave(4200);
+    expect(sent[1]).toEqual([
+      { t: 'click', view: 'id-1', x: 0.1, y: 0.1 },
+      { t: 'leave', view: 'id-1', ms: 4200 },
+    ]);
+  });
+
+  it('ignores clicks, timings and leaves before any page view, and rounds positions', () => {
+    const s = sender();
+    s.click(0.5, 0.5);
+    s.leave(10);
+    s.flush();
+    expect(sent).toHaveLength(0);
+    s.pageView('/', '', 1000, 800);
+    s.click(0.123456, 1.4);
+    s.speed(120.7, 900.2);
+    s.flush();
+    expect(sent[0]!.slice(1)).toEqual([
+      { t: 'click', view: 'id-1', x: 0.1235, y: 1 },
+      { t: 'speed', view: 'id-1', ttfb: 121, lcp: 900 },
+    ]);
+  });
+
+  it('survives storage that throws', () => {
+    const broken = {
+      getItem: vi.fn(() => {
+        throw new Error('denied');
+      }),
+      setItem: vi.fn(() => {
+        throw new Error('denied');
+      }),
+      removeItem: vi.fn(),
+    } as unknown as Storage;
+    expect(shouldTrack(env({ storage: broken }))).toBe(true);
+    const s = createSender({ send: () => undefined, storage: broken, session: broken, makeId });
+    expect(() => s.pageView('/', '', 1, 1)).not.toThrow();
+  });
+});

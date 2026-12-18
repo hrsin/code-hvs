@@ -34,6 +34,7 @@ import type { Project } from '@core/content/types';
 import { THEME_COLOR } from '@core/seo/brandIcon';
 import { jsonLdScript, type JsonLd } from '@core/seo/jsonLd';
 import { loadContent } from '@ui/lib/content';
+import ConsentBar from './ConsentBar.astro';
 import PlainPage from './PlainPage.astro';
 import SEO from './SEO.astro';
 
@@ -89,6 +90,7 @@ const content = toCityContent({ ...(await loadContent()), own: project });
       </div>
     </div>
     <PlainPage route={route} content={content} />
+    <ConsentBar />
     <script
       is:inline
       type="application/json"
