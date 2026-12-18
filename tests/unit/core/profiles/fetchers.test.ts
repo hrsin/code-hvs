@@ -41,6 +41,16 @@ describe('fetchGithub', () => {
     });
   });
 
+  it('sends a token to the API when one is set, never to the calendar page', async () => {
+    const f = githubFetch();
+    await fetchGithub('hrsin', f, 'tok123');
+    const calls = vi.mocked(f).mock.calls as unknown as [string, RequestInit][];
+    for (const [url, init] of calls) {
+      const auth = (init.headers as Record<string, string>).Authorization;
+      expect(auth).toBe(url.startsWith('https://api.github.com/') ? 'Bearer tok123' : undefined);
+    }
+  });
+
   it('leaves contributions missing when the calendar has no total', async () => {
     const v = await fetchGithub('hrsin', githubFetch({ cal: html('<p>changed page</p>') }));
     expect(v.contributions).toBeNull();

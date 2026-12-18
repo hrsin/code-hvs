@@ -25,9 +25,6 @@ const toProfile = (r: Record<string, unknown>): Profile => ({
   updatedAt: r.updated_at ? new Date(r.updated_at as string).getTime() : null,
 });
 
-const dayText = (v: unknown): string =>
-  v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10);
-
 export function createSqlProfileStore(q: Query): ProfileStore {
   return {
     async list() {
@@ -72,15 +69,21 @@ export function createSqlProfileStore(q: Query): ProfileStore {
     },
     async snapshots(id) {
       return (
-        await q(`select day, vals from profile_snapshots where profile_id = $1 order by day`, [id])
-      ).map((r) => ({ day: dayText(r.day), values: r.vals as Values }));
+        await q(
+          `select to_char(day, 'YYYY-MM-DD') as day, vals from profile_snapshots where profile_id = $1 order by day`,
+          [id],
+        )
+      ).map((r) => ({ day: String(r.day), values: r.vals as Values }));
     },
     async seedIfEmpty(seeds) {
       await q(
-        `insert into profiles (name, link, kind, username, metrics)
+        // once ever: the marker row's key makes a second, simultaneous first visit add nothing,
+        // and an owner who removes every profile doesn't get the seeds back
+        `with m as (insert into profile_meta (k) values ('seeded') on conflict do nothing returning 1)
+         insert into profiles (name, link, kind, username, metrics)
          select s->>'name', s->>'link', s->>'kind', s->>'username', s->'metrics'
          from jsonb_array_elements($1::jsonb) with ordinality as t(s, n)
-         where not exists (select 1 from profiles)
+         where exists (select 1 from m)
          order by n`,
         [JSON.stringify(seeds)],
       );

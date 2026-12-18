@@ -26,6 +26,8 @@ export const PRIVATE_SETTINGS = {
   DATABASE_URL: null,
   /** Protects the daily analytics rollup route. */
   CRON_SECRET: null,
+  /** Optional, for lab profiles (ADR-076): GitHub's own limit instead of the shared one. */
+  GITHUB_TOKEN: null,
 } as const satisfies Record<string, string | null>;
 
 export type PrivateName = keyof typeof PRIVATE_SETTINGS;
@@ -40,6 +42,7 @@ export interface PrivateSettings {
   lab: { password: Value; secret: Value; user: Value; passwordHash: Value };
   google: { email: Value; clientId: Value; clientSecret: Value };
   analytics: { databaseUrl: Value; cronSecret: Value };
+  profiles: { githubToken: Value };
 }
 
 /** Read them all, typed. A blank line in the file counts as not set. */
@@ -67,5 +70,6 @@ export function readPrivate(lookUp: (name: PrivateName) => Value): PrivateSettin
       clientSecret: get('GOOGLE_CLIENT_SECRET'),
     },
     analytics: { databaseUrl: get('DATABASE_URL'), cronSecret: get('CRON_SECRET') },
+    profiles: { githubToken: get('GITHUB_TOKEN') },
   };
 }

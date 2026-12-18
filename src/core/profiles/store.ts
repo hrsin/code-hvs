@@ -15,6 +15,7 @@ export interface ProfileStore {
   setError(id: number, message: string | null, now: number): Promise<void>;
   /** By day, oldest first. */
   snapshots(id: number): Promise<Snapshot[]>;
+  /** Adds the seeds once ever, if there are no profiles then. */
   seedIfEmpty(seeds: ProfileInput[]): Promise<void>;
 }
 
@@ -22,6 +23,7 @@ export function createMemoryProfileStore(): ProfileStore {
   const profiles = new Map<number, Profile>();
   const snaps = new Map<number, Map<string, Values>>();
   let next = 1;
+  let seeded = false;
   const copy = (p: Profile): Profile => ({ ...p, metrics: [...p.metrics] });
 
   const store: ProfileStore = {
@@ -62,6 +64,8 @@ export function createMemoryProfileStore(): ProfileStore {
         .map(([day, values]) => ({ day, values: { ...values } }));
     },
     async seedIfEmpty(seeds) {
+      if (seeded) return;
+      seeded = true;
       if (profiles.size === 0) for (const s of seeds) await store.create(s);
     },
   };

@@ -9,4 +9,6 @@ export const PROFILE_SCHEMA_SQL = [
   `create table if not exists profile_snapshots (
      profile_id integer not null references profiles (id) on delete cascade,
      day date not null, vals jsonb not null, primary key (profile_id, day))`,
+  /** One row, 'seeded', once the starting profiles were added (ADR-076). */
+  `create table if not exists profile_meta (k text primary key)`,
 ];

@@ -1,4 +1,4 @@
-/** GitHub numbers from the official API and the public contribution calendar (no token). */
+/** GitHub numbers from the official API and the public contribution calendar. */
 import { getJson, getResponse, num, ProfileFetchError, type Fetch } from './fetch';
 import type { Values } from './types';
 
@@ -7,8 +7,10 @@ interface Repo {
   fork?: unknown;
 }
 
-export async function fetchGithub(username: string, f: Fetch): Promise<Values> {
-  const user = (await getJson(f, `https://api.github.com/users/${username}`)) as Record<
+/** `token` (optional): its own 5,000 requests an hour instead of the 60 shared by Vercel's address. */
+export async function fetchGithub(username: string, f: Fetch, token?: string): Promise<Values> {
+  const api = token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
+  const user = (await getJson(f, `https://api.github.com/users/${username}`, api)) as Record<
     string,
     unknown
   >;
@@ -16,7 +18,8 @@ export async function fetchGithub(username: string, f: Fetch): Promise<Values> {
     throw new ProfileFetchError('GitHub sent an unexpected answer');
   const repos = await getJson(
     f,
-    `https://api.github.com/users/${username}/repos?per_page=100&type=owner`,
+    `https://api.github.com/users/${username}/repos?per_page=100&type=owner`, // first 100: enough here
+    api,
   );
   const stars = Array.isArray(repos)
     ? (repos as Repo[])

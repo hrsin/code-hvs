@@ -4,10 +4,9 @@
 import type { APIRoute } from 'astro';
 import { runRollup } from '@core/analytics/rollup';
 import { timingSafeEqual } from '@core/lab/auth';
-import { fetchGithub } from '@core/profiles/github';
-import { fetchLeetcode } from '@core/profiles/leetcode';
 import { refreshProfiles } from '@core/profiles/refresh';
 import { analyticsStore, profileStore } from '@ui/lib/analyticsStore';
+import { profileFetchers } from '@ui/lib/profileFetchers';
 import { privateSettings } from '@ui/lib/private';
 
 export const prerender = false;
@@ -24,12 +23,9 @@ export const GET: APIRoute = async ({ request }) => {
   if (!store) return new Response(null, { status: 204 });
   const now = Date.now();
   // profiles first and caught: a profile problem must not stop the analytics summary
-  const profiles = await refreshProfiles(
-    profileStore()!,
-    now,
-    { github: fetchGithub, leetcode: fetchLeetcode },
-    fetch,
-  ).catch(() => 'failed' as const);
+  const profiles = await refreshProfiles(profileStore()!, now, profileFetchers(), fetch).catch(
+    () => 'failed' as const,
+  );
   const rollup = await runRollup(store, now);
   return new Response(JSON.stringify({ ...rollup, profiles }), {
     status: 200,

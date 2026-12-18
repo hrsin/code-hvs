@@ -2,11 +2,10 @@
 // checkOrigin refuses cross-site posts (as /lab/flags). No database: 503.
 import type { APIRoute } from 'astro';
 import { handleProfileAction } from '@core/profiles/action';
-import { fetchGithub } from '@core/profiles/github';
-import { fetchLeetcode } from '@core/profiles/leetcode';
 import { refreshProfiles } from '@core/profiles/refresh';
 import { LAB_ROOT } from '@core/lab/auth';
 import { profileStore } from '@ui/lib/analyticsStore';
+import { profileFetchers } from '@ui/lib/profileFetchers';
 
 export const prerender = false;
 
@@ -19,7 +18,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const form: Record<string, string> = {};
   for (const [k, v] of data) if (typeof v === 'string') form[k] = v;
   const now = Date.now();
-  const fetchers = { github: fetchGithub, leetcode: fetchLeetcode };
+  const fetchers = profileFetchers();
   const result = await handleProfileAction(store, form, now, (id) =>
     refreshProfiles(store, now, fetchers, fetch, id),
   );

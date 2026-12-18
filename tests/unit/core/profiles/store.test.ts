@@ -53,16 +53,51 @@ describe('memory profile store', () => {
     await s.seedIfEmpty(SEED_PROFILES);
     expect((await s.list()).map((p) => p.name)).toEqual(['GitHub', 'LeetCode', 'LinkedIn']);
   });
+
+  it('does not bring the starting profiles back after the owner removes them all', async () => {
+    const s = createMemoryProfileStore();
+    await s.seedIfEmpty(SEED_PROFILES);
+    for (const p of await s.list()) await s.remove(p.id);
+    await s.seedIfEmpty(SEED_PROFILES);
+    expect(await s.list()).toEqual([]);
+  });
+
+  it('seeds in one statement guarded by a marker row (two first visits add one set)', async () => {
+    const { createSqlProfileStore } = await import('@core/profiles/neonStore');
+    const texts: string[] = [];
+    await createSqlProfileStore(async (t) => (texts.push(t), [])).seedIfEmpty(SEED_PROFILES);
+    expect(texts).toHaveLength(1);
+    expect(texts[0]).toMatch(/insert into profile_meta[\s\S]*on conflict do nothing/);
+    expect(texts[0]).not.toMatch(/not exists \(select 1 from profiles\)/);
+  });
 });
 
 describe('SQL profile store', () => {
+  it('reads snapshot days as text, never through a local-time Date', async () => {
+    const { createSqlProfileStore } = await import('@core/profiles/neonStore');
+    // what the driver gives for a date column in India (+05:30): local midnight as a Date
+    const s = createSqlProfileStore(async (text) =>
+      text.includes('from profile_snapshots')
+        ? [
+            {
+              day: /day::text|to_char\(day/.test(text)
+                ? '2026-12-18'
+                : new Date('2026-12-17T18:30:00Z'),
+              vals: {},
+            },
+          ]
+        : [],
+    );
+    expect((await s.snapshots(7))[0]!.day).toBe('2026-12-18');
+  });
+
   it('maps rows, days and timestamps', async () => {
     const { createSqlProfileStore } = await import('@core/profiles/neonStore');
     const calls: [string, unknown[] | undefined][] = [];
     const s = createSqlProfileStore(async (text, params) => {
       calls.push([text, params]);
       if (text.includes('from profile_snapshots'))
-        return [{ day: new Date('2026-12-18T00:00:00Z'), vals: { followers: 3 } }];
+        return [{ day: '2026-12-18', vals: { followers: 3 } }]; // the query casts the day to text
       return [
         {
           id: '7',

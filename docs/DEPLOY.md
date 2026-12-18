@@ -44,6 +44,7 @@ to be entered in both places. `OWNER_PHONE` is your own record: don't add it to 
 | `LAB_SECRET` | yes, for the lab | 32+ random characters. They sign the lab session cookie and invite links. Changing it logs everyone out and revokes every invite. Generate it with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Use different values for Production and Preview if you like. |
 | `DATABASE_URL` | optional | The analytics database (section 9). Set by Vercel when you connect Neon. Without it the site sends visits nowhere and `/lab/analytics` says it isn't set up. |
 | `CRON_SECRET` | with analytics | 16+ random characters. Vercel's daily schedule sends it to `/api/analytics/rollup`, which refuses anything else (section 9). |
+| `GITHUB_TOKEN` | optional | A GitHub fine-grained token with no permissions, for the lab's GitHub profile: its own rate limit instead of the one Vercel's servers share (section 9). |
 | `PUBLIC_FLAG_<NAME>` | optional | Build-time feature-flag overrides, e.g. `PUBLIC_FLAG_AI_CHAT=true` (the camel-case name `aiChat` becomes `AI_CHAT`). These **are** bundled into the browser. The defaults live in `src/content/site/flags.json`. |
 
 Never set `CONTACT_PROVIDER` on Vercel. It only exists so the e2e tests log messages instead of
@@ -167,6 +168,10 @@ Optional: the site works without it; nothing is counted and the lab's Profiles p
    and LinkedIn (by hand). GitHub and LeetCode fill in at the next 03:00 UTC job, or press
    **Update now** on their cards. LinkedIn has no API: open **Enter numbers** on its card. LeetCode
    has no official API either, so if its card says "Couldn't update", enter its numbers by hand.
+   If the GitHub card often says `api.github.com answered 403`, the limit GitHub shares among
+   Vercel's servers ran out: create a fine-grained token on GitHub (Settings → Developer settings,
+   public repositories, no permissions) and add it as `GITHUB_TOKEN` (section 2), then redeploy.
+   Already set up the database before profiles existed? Run `npm run db:setup` again.
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:
