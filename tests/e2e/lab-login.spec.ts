@@ -171,6 +171,40 @@ test.describe('invites', () => {
   });
 });
 
+test.describe('Google sign-in', () => {
+  test('the button starts a sign-in at Google for this client', async ({ page, request }) => {
+    await page.goto('/lab/login?next=%2Flab%2Fui');
+    const button = page.getByRole('link', { name: 'Sign in with Google' });
+    await expect(button).toHaveAttribute('href', '/lab/google?next=%2Flab%2Fui');
+    const res = await request.get('/lab/google?next=/lab/ui', { maxRedirects: 0 });
+    expect(res.status()).toBe(303);
+    const to = new URL(res.headers()['location']!);
+    expect(to.origin + to.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
+    expect(to.searchParams.get('client_id')).toBe(TEST_LAB_ENV.GOOGLE_CLIENT_ID);
+    expect(to.searchParams.get('redirect_uri')).toMatch(/\/lab\/google\/callback$/);
+    const cookie = res.headers()['set-cookie'] ?? '';
+    for (const part of [
+      /^lab_google=[\w-]+\.[\w-]+;/,
+      /HttpOnly/i,
+      /Secure/i,
+      /SameSite=Lax/i,
+      /Path=\/lab/,
+      /Max-Age=600/,
+    ]) {
+      expect(cookie).toMatch(part);
+    }
+  });
+
+  test('a cancel or a stray callback ends on the login page with one message', async ({ page }) => {
+    for (const query of ['error=access_denied', 'code=x&state=y']) {
+      await page.setExtraHTTPHeaders({ 'x-forwarded-for': ip() });
+      await page.goto(`/lab/google/callback?${query}`);
+      await expect(page).toHaveURL(/\/lab\/login\?google=failed$/);
+      await expect(page.getByRole('alert')).toHaveText('Access denied.');
+    }
+  });
+});
+
 test('logout clears the session', async ({ page, baseURL }) => {
   await addLabSession(page.context(), baseURL!);
   await page.goto('/lab/ui');

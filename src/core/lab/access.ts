@@ -26,7 +26,14 @@ export interface NewSession {
 
 export type LoginResult =
   | { ok: true; location: string; session: NewSession }
-  | { ok: false; status: 401 | 429 | 503; error: string; retryAfterSec?: number };
+  | {
+      ok: false;
+      status: 401 | 429 | 503;
+      error: string;
+      retryAfterSec?: number;
+      /** Where to send the browser instead of showing the form (Google sign-in). */
+      location?: string;
+    };
 
 export interface LoginInput {
   /** The user ID box; ignored until `user` and `passwordHash` are set. */
@@ -48,7 +55,13 @@ export interface LoginDeps {
   now?: number;
 }
 
-async function newSession(scope: readonly string[], exp: number, secret: string, now: number) {
+/** A signed session and its cookie; also used by the Google sign-in. */
+export async function newSession(
+  scope: readonly string[],
+  exp: number,
+  secret: string,
+  now: number,
+) {
   const token = await signSession({ iat: now, exp, scope }, secret);
   return { token, options: sessionCookieOptions(exp, now) };
 }

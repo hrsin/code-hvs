@@ -9,6 +9,10 @@ export const TEST_LAB_ENV = {
   LAB_SECRET: 'e2e-only-lab-secret-not-for-production-0001',
   LAB_PASSWORD: 'e2e-only-password',
   LAB_USER: 'e2e-owner',
+  /** Made-up Google sign-in settings: the button shows; Google is never actually reached. */
+  LAB_GOOGLE_EMAIL: 'owner@example.com',
+  GOOGLE_CLIENT_ID: 'e2e.apps.googleusercontent.com',
+  GOOGLE_CLIENT_SECRET: 'e2e-only',
   /** `hashPassword(LAB_PASSWORD, { iterations: 1000 })`: quick, for tests only. */
   LAB_PASSWORD_HASH:
     'pbkdf2-sha256$1000$fgsr7lwhOkvSzUealiYNuA$b2jqvoeRW63TnjcYzWI10nCEhIZZpkP5waLCQlq76zw',

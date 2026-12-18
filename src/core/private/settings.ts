@@ -18,6 +18,10 @@ export const PRIVATE_SETTINGS = {
   LAB_USER: 'the lab',
   /** From `npm run lab-password` (ADR-074). */
   LAB_PASSWORD_HASH: 'the lab',
+  /** Google sign-in (ADR-074): all three, or the button stays hidden. */
+  LAB_GOOGLE_EMAIL: null,
+  GOOGLE_CLIENT_ID: null,
+  GOOGLE_CLIENT_SECRET: null,
 } as const satisfies Record<string, string | null>;
 
 export type PrivateName = keyof typeof PRIVATE_SETTINGS;
@@ -30,6 +34,7 @@ type Value = string | undefined;
 export interface PrivateSettings {
   contact: { apiKey: Value; to: Value; from: Value; force: Value };
   lab: { password: Value; secret: Value; user: Value; passwordHash: Value };
+  google: { email: Value; clientId: Value; clientSecret: Value };
 }
 
 /** Read them all, typed. A blank line in the file counts as not set. */
@@ -50,6 +55,11 @@ export function readPrivate(lookUp: (name: PrivateName) => Value): PrivateSettin
       secret: get('LAB_SECRET'),
       user: get('LAB_USER'),
       passwordHash: get('LAB_PASSWORD_HASH'),
+    },
+    google: {
+      email: get('LAB_GOOGLE_EMAIL'),
+      clientId: get('GOOGLE_CLIENT_ID'),
+      clientSecret: get('GOOGLE_CLIENT_SECRET'),
     },
   };
 }
