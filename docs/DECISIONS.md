@@ -801,3 +801,31 @@ Values the brief does not pin, chosen here:
 - **`npm run private`** says which names are set, missing or too short, without printing a value.
 - **Content change:** `profile.json` loses `phone` and `showPhone`; nothing showed them. The number is in the owner's `.env.local` as `OWNER_PHONE`, which the site never reads. The copy of the resume in `docs/source/` had it too and is now the public one, the same text without the number. A unit test refuses a `+91` number or a `.env` file in tracked text files.
 - **Not done:** the number is still in the git history and the older branches. Taking it out means rewriting published history, which needs the owner's explicit yes, and copies made by others would stay.
+
+
+### ADR-073: A short first visit: few shader programs, built side by side (2026-12-17, perf/first-visit-speed)
+- **Context:** with an empty browser cache the city took 30 to 36 s to start on the owner's laptop (RTX 5060, D3D11, headed Edge and headless Chromium). The step shown was "Catching reflections", but the captures are cheap. The time went to building shader programs: 249 of them, mostly one after another as they were first drawn.
+- **Causes:**
+  - **The moon:** one program held all six moon looks, chosen by a uniform, and only two are used. It took about 6 s alone.
+  - **Three to four programs for each material:** the sun-shadow bake, the captures and the view each had another number of lights, or no reflection map.
+  - **63 programs that were never drawn with:** `compileAsync` ran for drawing to the screen, but the lens draws to textures. Their cost came back on later visits too.
+- **Decision:**
+  - **Moon:** its look is fixed when compiled (`MOON_STYLE` in `sky.ts`): 0.6 s for each of the two.
+  - **One program for each way of drawing:** in the bake and the captures the lights stay, dark if their object is hidden (`takeOut` in `engine/warmup.ts`), and a black reflection map of the real size stands in (`world/env.ts`, which replaces a neon room that no picture ever used).
+  - **All asked for at once:** `compileFor` builds them in parallel before the first drawing, for the target they will really draw to.
+  - **Low tier:** it draws straight to the screen, so it needs a second set. When the frame rate steps the city down to low, that set is built in the background first.
+  - **Rays:** finding the walls for signs took 1.3 s of processor time on every visit. `world/rayMesh.ts` skips triangles the ray cannot touch; a test holds its distances equal to three's, to the last digit.
+- **Measured** (three alternating runs, production build served locally, so no download time; a fresh profile for each cold run, the browser restarted for each warm one):
+
+  | | before | after |
+  |---|---|---|
+  | Cold, headed Edge | 30.7 to 35.7 s | 3.7 s |
+  | Cold, headless Chromium (`--use-angle=d3d11`) | 30.3 to 34.0 s | 3.3 to 3.5 s |
+  | Warm, headed Edge | 12.5 to 17.8 s | 2.5 to 2.7 s |
+  | Warm, headless Chromium | 10.2 to 11.6 s | 2.7 to 2.8 s |
+  | Programs built | 249 | 95 |
+
+- **The picture is the same:** with a fixed clock and fixed random numbers, the five sections by day and night on high, medium and low differ by at most 1 level of 255, and only in some views of the projects section; the rest are equal to the last pixel.
+- **When adding to the scene:** do not change the number of lights or hide them (set the intensity to 0), and do not choose between looks with a uniform in a large shader. Either brings the wait back.
+- **Measuring:** plain headless Chromium draws in software and shows the still picture; `--use-angle=d3d11` gives it the real card.
+- **Not chosen:** fewer or smaller captures, or showing the city before the day captures. Both change the picture or add a stutter, to save about half a second.

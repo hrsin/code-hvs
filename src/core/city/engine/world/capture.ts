@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { takeOut } from '../warmup';
 
 // Real reflections without a downloaded HDRI: render the finished scene itself into a cube map
 // from a chosen point and prefilter it (PMREM) for image-based lighting. Glossy surfaces then
@@ -8,6 +9,8 @@ export function captureEnvironment(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
   at: THREE.Vector3,
+  /** the map in use meanwhile (createDarkEnvironment): the old one must not be reflected into the new one */
+  dark: THREE.Texture,
   opts: {
     size?: number;
     near?: number;
@@ -25,13 +28,12 @@ export function captureEnvironment(
   const cam = new THREE.CubeCamera(opts.near ?? 0.1, opts.far ?? 6000, rt);
   cam.position.copy(at);
   scene.add(cam);
-  const hidden = (opts.hide ?? []).filter((o) => o.visible);
-  hidden.forEach((o) => (o.visible = false));
+  const putBack = takeOut(opts.hide ?? []);
   const env = scene.environment;
-  scene.environment = null; // don't reflect the old map into the new one
+  scene.environment = dark;
   cam.update(renderer, scene);
   scene.environment = env;
-  hidden.forEach((o) => (o.visible = true));
+  putBack();
   scene.remove(cam);
 
   const pm = new THREE.PMREMGenerator(renderer);

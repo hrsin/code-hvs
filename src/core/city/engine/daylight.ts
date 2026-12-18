@@ -40,7 +40,10 @@ const SHADOW_LAYER = 7;
 const HALF = 560;
 const CENTRE = new THREE.Vector3(0, 60, -420);
 
-/** Renders the casters' depth from the sun, once. Returns the target, to dispose with the engine. */
+/**
+ * Renders the casters' depth from the sun, once. Returns the target, to dispose with the engine. The lights are on and
+ * `scene.environment` stays, though only depth is kept: without them every material would need another program.
+ */
 export function bakeSunShadow(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
@@ -67,13 +70,19 @@ export function bakeSunShadow(
       o.layers.enable(SHADOW_LAYER);
       marked.push(o);
     });
-  const env = scene.environment;
-  scene.environment = null;
+  scene.traverse((o) => {
+    if (!(o as THREE.Light).isLight) return;
+    o.layers.enable(SHADOW_LAYER);
+    marked.push(o);
+  });
+  // the studio's own shadows are drawn once, with the first full picture: this camera sees only the casters
+  const due = renderer.shadowMap.needsUpdate;
+  renderer.shadowMap.needsUpdate = false;
   renderer.setRenderTarget(rt);
   renderer.clear();
   renderer.render(scene, cam);
   renderer.setRenderTarget(null);
-  scene.environment = env;
+  renderer.shadowMap.needsUpdate = due;
   for (const o of marked) o.layers.disable(SHADOW_LAYER);
   const bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
   shared.uSunMat.value.copy(bias).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);

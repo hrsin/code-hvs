@@ -36,7 +36,8 @@ import { createLandmarks } from './world/landmarks';
 import { createStage } from './world/stage';
 import { createOrbit, type OrbitApi } from '../showcase/orbit';
 import { derivePalette, sampleScene, paletteOverrides } from '../showcase/palette';
-import { createNeonEnvironment } from './world/env';
+import { createDarkEnvironment } from './world/env';
+import { compileFor } from './warmup';
 import {
   captureEnvironment,
   swapEnvironment,
@@ -139,7 +140,8 @@ export async function createEngine(
   // Photo textures load in the background while the city is generated.
   // The low tier (weak devices, data saver) keeps the procedural surfaces and skips the 2.6 MB.
   const texturesP = tier === 'low' ? Promise.resolve(null) : loadTextures(renderer);
-  scene.environment = createNeonEnvironment(renderer);
+  const darkEnv = createDarkEnvironment(renderer);
+  scene.environment = darkEnv;
   scene.environmentIntensity = 0.55;
   const hemi = new THREE.HemisphereLight('#3a2f6e', '#1a0b18', 0.55);
   scene.add(hemi);
@@ -232,12 +234,23 @@ export async function createEngine(
 
   // Reflections of the real scene: one capture above the avenue for the city, one inside the
   // studio (its glass, floor and desk reflect the room and the skyline through the window).
-  await step(0.76, 'Catching reflections');
-  const placeholderEnv = scene.environment;
   const buildingMat = (city.object.children[0] as THREE.Mesh).material as THREE.ShaderMaterial;
 
   // Day mode: the sun's shadows are baked once, the standard materials learn to read them, and everything that
   // reflects gets a second capture taken by day.
+  for (const p of [city, metro, street, train, traffic, tower, marks]) sunlit(p.object);
+  for (const p of [car, deck, orbit, stage]) sunlit(p.object, false);
+
+  // Every material is complete now: build the programs, all at once, before anything is drawn with them. The captures
+  // and the lens draw to textures; the low tier has no lens, so its view goes straight to the screen.
+  await step(0.76, 'Compiling shaders');
+  const offscreen = new THREE.WebGLRenderTarget(1, 1);
+  const compile = (to: THREE.WebGLRenderTarget | null) =>
+    compileFor(renderer, scene, camera, to, signal).catch(() => {
+      /* only a head start: drawing compiles anything missed */
+    });
+  await Promise.all([compile(offscreen), tier === 'low' && compile(null)]);
+  await step(0.86, 'Catching reflections');
   const sunShadow = bakeSunShadow(renderer, scene, [
     city.object,
     metro.object,
@@ -246,8 +259,6 @@ export async function createEngine(
     deck.object,
     car.object,
   ]);
-  for (const p of [city, metro, street, train, traffic, tower, marks]) sunlit(p.object);
-  for (const p of [car, deck, orbit, stage]) sunlit(p.object, false);
   const NIGHT = {
     hemi: new THREE.Color('#3a2f6e'),
     ground: new THREE.Color('#1a0b18'),
@@ -276,18 +287,18 @@ export async function createEngine(
   };
 
   const captureAll = (night: boolean) => {
-    const city = captureEnvironment(renderer, scene, new THREE.Vector3(0, 55, -330), {
+    const city = captureEnvironment(renderer, scene, new THREE.Vector3(0, 55, -330), darkEnv, {
       hide: [rain.object],
       keepCube: (cube) =>
         ((night ? buildingMat.uniforms.uEnvCube : buildingMat.uniforms.uEnvDay).value = cube), // glass towers reflect the city
     });
     scene.environment = city;
-    const studio = captureEnvironment(renderer, scene, deck.probe, {
+    const studio = captureEnvironment(renderer, scene, deck.probe, darkEnv, {
       near: 0.05,
       hide: [rain.object],
     });
     // The hero car is mostly reflection: give it the plaza around it, captured at bumper height.
-    const plaza = captureEnvironment(renderer, scene, car.anchor.clone().setY(1.2), {
+    const plaza = captureEnvironment(renderer, scene, car.anchor.clone().setY(1.2), darkEnv, {
       near: 0.2,
       hide: [rain.object, car.object, orbit.object],
       keepCube: (cube) => orbit.setEnvironment(cube, night), // the cards' glass reflects the plaza
@@ -309,12 +320,12 @@ export async function createEngine(
   const envNight = captureAll(true);
   deck.setEnvironment(envNight.studio);
   applyEnvironment(car.object, envNight.plaza, 0.6);
-  await step(0.78, 'Waiting for sunrise');
+  await step(0.9, 'Waiting for sunrise');
   lightWorld(1);
   const envDay = captureAll(false);
   lightWorld(0);
   scene.environment = envNight.city;
-  placeholderEnv?.dispose();
+  darkEnv.dispose();
   orbit.setPalette(envNight.palette, envDay.palette);
 
   let day = 0;
@@ -430,14 +441,8 @@ export async function createEngine(
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
 
-  // ---------- precompile ----------
-  await step(0.8, 'Compiling shaders');
+  // ---------- first picture ----------
   rig.apply(camera, 0, 0, W, H, 0);
-  try {
-    await renderer.compileAsync(scene, camera);
-  } catch {
-    /* compileAsync is an optimisation; rendering compiles anything missed */
-  }
   await step(0.94, 'Warming the lens');
   if (tier !== 'low' && matchMedia('(any-hover: hover) and (any-pointer: fine)').matches) {
     // the brush's first frame too, so that the first stroke doesn't stutter
@@ -519,6 +524,7 @@ export async function createEngine(
   let elapsed = 0;
   let paused = false;
   let covered = false;
+  let disposed = false;
   const prevPos = new THREE.Vector3().copy(camera.position);
   let rush = 0;
   const opacities = SECTION_IDS.map(() => 0);
@@ -548,8 +554,11 @@ export async function createEngine(
     // a gap this long is a stall or a page that covered the city, not a frame
     if (probe && real < 0.5 && probe.feed(real) !== 'pending') {
       const slow = probe.feed(real) === 'downgrade';
-      if (slow) setTier(downgrade(tier));
-      probe = slow && tier !== 'low' ? newProbe() : null;
+      const next = downgrade(tier);
+      probe = slow && next !== 'low' ? newProbe() : null;
+      // the low tier draws straight to the screen, which takes other programs: go over once they are built
+      if (slow && next === 'low') void compile(null).then(() => disposed || setTier(next));
+      else if (slow) setTier(next);
     }
 
     fpsAcc += dt;
@@ -650,6 +659,7 @@ export async function createEngine(
       tier,
     }),
     dispose() {
+      disposed = true;
       renderer.setAnimationLoop(null);
       canvas.removeEventListener('webglcontextlost', onLost);
       ro.disconnect();
@@ -674,6 +684,7 @@ export async function createEngine(
       for (const s of [envNight, envDay]) for (const t of [s.city, s.studio, s.plaza]) t.dispose();
       sunShadow.depthTexture?.dispose();
       sunShadow.dispose();
+      offscreen.dispose();
       post.dispose();
       renderer.dispose();
     },

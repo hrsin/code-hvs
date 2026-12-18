@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadModel } from '../assets';
 import { type Rng } from '../util';
+import { rayDistance } from './rayMesh';
 
 // The city's models (public/models, made by scripts/build-models.mjs): building designs, the studio tower, the
 // studio's sofa and the flying car. If they can't be loaded the scene falls back to its own generated shapes.
@@ -141,7 +142,7 @@ export interface Placed {
 
 const proxyMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const FEATURE_MAX = 4;
-const ray = new THREE.Raycaster();
+const ray = new THREE.Ray();
 const O = new THREE.Vector3();
 
 export class Placer {
@@ -255,16 +256,15 @@ export class Placer {
   /** Distance from `from` along `dir` to the first building, or null within `far` metres. */
   cast(from: THREE.Vector3, dir: THREE.Vector3, far: number): number | null {
     ray.set(from, dir);
-    ray.far = far;
     let d: number | null = null;
     for (const p of this.placed) {
       if (Math.abs(p.x - from.x) > 120 || Math.abs(p.z - from.z) > 120) continue;
       if (!p.box.containsPoint(from)) {
-        const hit = ray.ray.intersectBox(p.box, O);
+        const hit = ray.intersectBox(p.box, O);
         if (!hit || hit.distanceTo(from) > far) continue;
       }
-      const h = ray.intersectObject(p.mesh, false)[0];
-      if (h && (d === null || h.distance < d)) d = h.distance;
+      const h = rayDistance(p.mesh, ray, far);
+      if (h !== null && (d === null || h < d)) d = h;
     }
     return d;
   }
