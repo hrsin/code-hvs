@@ -36,6 +36,26 @@ describe('handleContact', () => {
     });
   });
 
+  it('tells the analytics count about real sends only, never bots or failures', async () => {
+    const onSent = vi.fn();
+    await handleContact(body(VALID), 'ip', deps({ onSent }));
+    expect(onSent).toHaveBeenCalledTimes(1);
+    await handleContact(body({ ...VALID, website: 'x' }), 'ip2', deps({ onSent }));
+    await handleContact(
+      body(VALID),
+      'ip3',
+      deps({ onSent, provider: provider({ ok: false, reason: 'rejected' }) }),
+    );
+    expect(onSent).toHaveBeenCalledTimes(1);
+    const failing = vi.fn(async () => {
+      throw new Error('db down');
+    });
+    expect(await handleContact(body(VALID), 'ip4', deps({ onSent: failing }))).toEqual({
+      status: 200,
+      body: { ok: true },
+    });
+  });
+
   it('invalid input: 422 with field messages and the mailto, nothing sent', async () => {
     const d = deps();
     const r = await handleContact(body({ ...VALID, email: 'nope' }), 'ip', d);

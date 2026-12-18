@@ -836,3 +836,6 @@ Values the brief does not pin, chosen here:
 - **Changeover:** `LAB_PASSWORD` works only until `LAB_USER` and `LAB_PASSWORD_HASH` are both set, so the owner can't be locked out. A hash that doesn't parse closes the login (503) rather than falling back to it.
 - **Unchanged:** one message for every failure, 5 tries per 15 minutes per client (the Google callback counts too), invites, scopes, the gate and sign-out.
 - **Alternatives considered:** accounts in a database (only needed for several users); Auth.js or Lucia (new dependencies, and sessions of their own beside the existing ones); Argon2 (not in Web Crypto).
+
+### ADR-075: Lab analytics: own collector, Neon Postgres, weekly and monthly summaries (2026-12-18, fix list 5b)
+- **Dependency:** `@neondatabase/serverless` (Neon's HTTP driver), for the analytics store. Why: Neon's free Postgres through the Vercel Marketplace, and an HTTP driver suits short-lived functions. Alternatives: `pg` with a pooler (needs connection management on serverless); Upstash Redis (no tables for 5c and 10). No ORM.

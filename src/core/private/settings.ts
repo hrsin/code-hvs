@@ -22,6 +22,10 @@ export const PRIVATE_SETTINGS = {
   LAB_GOOGLE_EMAIL: null,
   GOOGLE_CLIENT_ID: null,
   GOOGLE_CLIENT_SECRET: null,
+  /** Neon Postgres for analytics (ADR-075). Without it, events are dropped quietly. */
+  DATABASE_URL: null,
+  /** Protects the daily analytics rollup route. */
+  CRON_SECRET: null,
 } as const satisfies Record<string, string | null>;
 
 export type PrivateName = keyof typeof PRIVATE_SETTINGS;
@@ -35,6 +39,7 @@ export interface PrivateSettings {
   contact: { apiKey: Value; to: Value; from: Value; force: Value };
   lab: { password: Value; secret: Value; user: Value; passwordHash: Value };
   google: { email: Value; clientId: Value; clientSecret: Value };
+  analytics: { databaseUrl: Value; cronSecret: Value };
 }
 
 /** Read them all, typed. A blank line in the file counts as not set. */
@@ -61,5 +66,6 @@ export function readPrivate(lookUp: (name: PrivateName) => Value): PrivateSettin
       clientId: get('GOOGLE_CLIENT_ID'),
       clientSecret: get('GOOGLE_CLIENT_SECRET'),
     },
+    analytics: { databaseUrl: get('DATABASE_URL'), cronSecret: get('CRON_SECRET') },
   };
 }

@@ -35,6 +35,7 @@ describe('private settings', () => {
       clientId: 'v:GOOGLE_CLIENT_ID',
       clientSecret: 'v:GOOGLE_CLIENT_SECRET',
     });
+    expect(s.analytics).toEqual({ databaseUrl: 'v:DATABASE_URL', cronSecret: 'v:CRON_SECRET' });
   });
 
   it('counts a blank value as not set, and leaves others untouched', () => {
@@ -55,6 +56,8 @@ describe('private settings', () => {
     expect(out).toMatch(/LAB_PASSWORD +set/);
     expect(out).toMatch(/LAB_SECRET +TOO SHORT/);
     expect(out).toMatch(/RESEND_API_KEY +MISSING/);
+    expect(out).toMatch(/DATABASE_URL +not set \(optional\)/);
+    expect(out).toMatch(/CRON_SECRET +not set \(optional\)/);
     expect(out).not.toMatch(/hunter2|\bshort\b/);
     expect(report({ LAB_PASSWORD_HASH: 'hunter2' }).join('\n')).toMatch(
       /LAB_PASSWORD_HASH +NOT A HASH: make one with npm run lab-password/,
