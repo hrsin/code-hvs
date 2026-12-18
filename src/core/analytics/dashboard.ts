@@ -6,6 +6,7 @@
 import {
   allDays,
   dailyView,
+  dayKey,
   rangeParts,
   weekLabel,
   windowStart,
@@ -38,6 +39,11 @@ export interface Dashboard {
   change: { views: number | null; visits: number | null; emails: number | null };
   /** Earliest day with daily totals (`YYYY-MM-DD`), when the range starts before it. */
   since: string | null;
+  /**
+   * First day (`YYYY-MM-DD`) the week-based figures (pages, countries, time, vitals…) cover,
+   * when whole weeks or months reach back before the window's first day; else null.
+   */
+  totalsFrom: string | null;
   /** Days where the window has daily totals, else months and weeks; oldest first. */
   series: SeriesPoint[];
   /** Every public page plus any other viewed page, most viewed first. */
@@ -95,7 +101,7 @@ function vitalRows(v: Summary['vitals'][Vital]): VitalRows {
 }
 
 function pageRows(s: Summary, listed: string[]): Dashboard['pages'] {
-  const paths = new Set([...listed, ...Object.keys(s.pages)]);
+  const paths = new Set([...listed, ...Object.keys(s.pages).filter(isPublicPath)]);
   return [...paths]
     .map((path) => {
       const [ms, leaves] = s.pageTime[path] ?? [0, 0];
@@ -128,16 +134,24 @@ export function buildDashboard(input: {
     lastClosedWeek: input.lastClosedWeek,
   });
 
+  // Once days cover the window, the figures count its exact days, so a figure equals the sum
+  // of its daily series. Not under "all": even with 364 covered days its totals include the
+  // older months, by design ("all" means everything), so they can exceed the series' sum.
+  const counts = (input.range === 'all' ? null : daily.dayTotals) ?? s;
+  const firstPart = dayKey(Math.min(...parts.map((p) => p.start)));
+
   return {
     totals: {
-      views: s.views,
-      visits: s.visits,
-      emails: s.emails,
+      views: counts.views,
+      visits: counts.visits,
+      emails: counts.emails,
+      // Time is only stored per week, so it is averaged over the same weeks' visits.
       avgVisitMs: avg(s.timeMs, s.visits),
       avgPageMs: avg(s.timeMs, s.leaves),
     },
     change: daily.change,
     since: daily.since,
+    totalsFrom: firstPart < daily.firstKey ? firstPart : null,
     series: empty ? [] : daily.series,
     pages: pageRows(s, input.pages),
     retention: {

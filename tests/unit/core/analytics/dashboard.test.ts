@@ -41,6 +41,7 @@ describe('buildDashboard', () => {
     expect(d.empty).toBe(true);
     expect(d.totals).toEqual({ views: 0, visits: 0, emails: 0, avgVisitMs: null, avgPageMs: null });
     expect(d.since).toBeNull();
+    expect(d.totalsFrom).toBeNull();
     expect(d.series).toEqual([]);
     expect(d.pages).toEqual([]);
     expect(d.heatmapPages).toEqual([]);
@@ -68,6 +69,54 @@ describe('buildDashboard', () => {
       ['/old', 2],
       ['/', 0],
     ]);
+  });
+
+  it('leaves out a viewed page key that is not a public path', () => {
+    const d = buildDashboard({
+      ...base,
+      pages: ['/'],
+      current: withViews({ '/lab/x': 3, '/': 1 }),
+    });
+    expect(d.pages.map((p) => p.path)).toEqual(['/']);
+  });
+
+  it('takes figure totals from the days in the window once days cover it', () => {
+    const weeks = [
+      {
+        weekStart: Date.UTC(2026, 10, 30),
+        summary: sum({ views: 3, visits: 1, days: { '2026-12-01': day(3, 1) } }),
+      },
+      {
+        weekStart: Date.UTC(2026, 11, 7),
+        summary: sum({
+          views: 6,
+          visits: 3,
+          emails: 2,
+          days: { '2026-12-08': day(4, 2, 1), '2026-12-11': day(2, 1, 1) },
+        }),
+      },
+    ];
+    const current = sum({ views: 5, visits: 2, days: { '2026-12-14': day(5, 2) } });
+    const d = buildDashboard({ ...base, range: '7d', weeks, current });
+    expect(d.totals.views).toBe(d.series.reduce((n, p) => n + p.views, 0));
+    expect(d.totals).toMatchObject({ views: 7, visits: 3, emails: 1 });
+    // Pages, countries and time still come from whole weeks: the week of 7 Dec.
+    expect(d.totalsFrom).toBe('2026-12-07');
+
+    const month = buildDashboard({ ...base, weeks, current });
+    expect(month.totals).toMatchObject({ views: 14, visits: 6, emails: 2 });
+    expect(month.totalsFrom).toBeNull();
+  });
+
+  it('all keeps the older months in its totals even when days cover 52 weeks', () => {
+    const months = [
+      { monthKey: '2025-01', summary: sum({ views: 50, days: { '2025-01-05': day(50) } }) },
+    ];
+    const current = sum({ views: 5, days: { '2026-12-14': day(5) } });
+    const d = buildDashboard({ ...base, range: 'all', months, current });
+    expect(d.series).toHaveLength(364);
+    expect(d.totals.views).toBe(55);
+    expect(d.totalsFrom).toBe('2025-01-01');
   });
 
   it('gives each page its average time, null when no leave was recorded', () => {

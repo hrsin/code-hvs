@@ -14,7 +14,8 @@ export const RANGE_DAYS: Record<Range, number> = { '7d': 7, '30d': 30, '90d': 90
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
 type Day = Summary['days'][string];
-export type Part = { key: string; label: string; summary: Summary };
+/** `start`: the first moment the summary covers (month or week start). */
+export type Part = { key: string; label: string; start: number; summary: Summary };
 export type SeriesPoint = { key: string; label: string; views: number; visits: number };
 type Change = { views: number | null; visits: number | null; emails: number | null };
 
@@ -60,16 +61,26 @@ export function rangeParts(input: {
   const months = input.months
     .filter((m) => all || monthEnd(monthStartOfKey(m.monthKey)) - DAY >= firstDay)
     .sort((a, b) => (a.monthKey < b.monthKey ? -1 : a.monthKey > b.monthKey ? 1 : 0))
-    .map((m) => ({ key: m.monthKey, label: monthLabel(m.monthKey), summary: m.summary }));
+    .map((m) => ({
+      key: m.monthKey,
+      label: monthLabel(m.monthKey),
+      start: monthStartOfKey(m.monthKey),
+      summary: m.summary,
+    }));
   const weeks = input.weeks
     .filter((w) => all || w.weekStart + WEEK > start)
     .sort((a, b) => a.weekStart - b.weekStart)
-    .map((w) => ({ key: weekKey(w.weekStart), label: weekLabel(w.weekStart), summary: w.summary }));
+    .map((w) => ({
+      key: weekKey(w.weekStart),
+      label: weekLabel(w.weekStart),
+      start: w.weekStart,
+      summary: w.summary,
+    }));
   const thisWeek = weekStart(input.now);
   return [
     ...months,
     ...weeks,
-    { key: weekKey(thisWeek), label: weekLabel(thisWeek), summary: input.current },
+    { key: weekKey(thisWeek), label: weekLabel(thisWeek), start: thisWeek, summary: input.current },
   ];
 }
 
@@ -105,15 +116,24 @@ function total(days: Record<string, Day>, keys: string[]): Day {
 const NO_CHANGE: Change = { views: null, visits: null, emails: null };
 
 /**
- * Chart points, the "from <date>" note and the comparison. Daily data counts as covering a
- * window when the earliest stored day is on or before the window's first day.
+ * Chart points, the "from <date>" note, the comparison and the window's daily totals. Daily
+ * data counts as covering a window when the earliest stored day is on or before the window's
+ * first day. The series is all days or all weeks, never mixed (ADR-078, dashboard shape).
  */
 export function dailyView(
   days: Record<string, Day>,
   now: number,
   range: Range,
   parts: Part[],
-): { since: string | null; series: SeriesPoint[]; change: Change } {
+): {
+  since: string | null;
+  series: SeriesPoint[];
+  change: Change;
+  /** Views, visits and emails over the window's days; null unless days cover the window. */
+  dayTotals: Day | null;
+  /** The window's first day (`YYYY-MM-DD`). */
+  firstKey: string;
+} {
   const n = RANGE_DAYS[range];
   const first = Object.keys(days).sort()[0] ?? null;
   const cur = dayKeys(now, n);
@@ -135,6 +155,8 @@ export function dailyView(
       }));
 
   let change = NO_CHANGE;
+  // Today is a partial day, set against a full day N days back: early in the day the
+  // comparison leans low. Accepted, as the window is N whole days counting today.
   if (covers(prev)) {
     const a = total(days, cur);
     const b = total(days, prev);
@@ -145,5 +167,11 @@ export function dailyView(
       emails: frac(a.emails, b.emails),
     };
   }
-  return { since: first !== null && first > cur[0]! ? first : null, series, change };
+  return {
+    since: first !== null && first > cur[0]! ? first : null,
+    series,
+    change,
+    dayTotals: covers(cur) ? total(days, cur) : null,
+    firstKey: cur[0]!,
+  };
 }
