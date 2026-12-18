@@ -114,6 +114,7 @@ export function buildDashboard(input: {
   const kept = retention(input.cohorts, {
     fromMs: weekStart(windowStart(input.now, input.range)),
     lastClosedWeek: input.lastClosedWeek,
+    currentWeek: weekStart(input.now),
   });
 
   // Once days cover the window, the figures count its exact days, so a figure equals the sum

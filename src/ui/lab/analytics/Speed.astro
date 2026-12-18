@@ -1,19 +1,24 @@
 ---
 /**
  * Speed: the three Core Web Vitals (load speed, response, layout shift), each by region and by
- * page. Page loads that gave no LCP are counted under load speed, never guessed.
- * Props: vitals: Dashboard['vitals']; noLcp: number.
+ * page. Page loads that gave no LCP are counted under load speed, never guessed. Per-view vitals
+ * began with the daily totals, so a range reaching back before them says "Counted from <since>".
+ * Props: vitals: Dashboard['vitals']; noLcp: number; since?: string | null (`YYYY-MM-DD`);
+ * withYear?: boolean (the date carries its year, under "all").
  */
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import SpeedVital from './SpeedVital.astro';
+import { dayMonth } from '@core/analytics/display';
 import type { Dashboard } from '@core/analytics/dashboard';
 
 interface Props {
   vitals: Dashboard['vitals'];
   noLcp: number;
+  since?: string | null | undefined;
+  withYear?: boolean;
 }
 
-const { vitals, noLcp } = Astro.props;
+const { vitals, noLcp, since = null, withYear = false } = Astro.props;
 const nf = new Intl.NumberFormat('en-GB');
 const noReading =
   noLcp > 0
@@ -22,6 +27,7 @@ const noReading =
 ---
 
 <LabCard title="Speed">
+  {since && <p class="an-note">Counted from {dayMonth(since, withYear)}.</p>}
   <div class="an-speed">
     <SpeedVital vital="lcp" rows={vitals.lcp} note={noReading} />
     <SpeedVital vital="inp" rows={vitals.inp} />

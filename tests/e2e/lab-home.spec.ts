@@ -181,4 +181,23 @@ test.describe('signed in', () => {
       expect((await get(request, path, token)).status(), path).toBe(302);
     }
   });
+
+  // The bare lab shell has no site header; the router then swaps in a page that has one. The
+  // brand link goes to the home page, which has no router (a full load), so logging out is the
+  // way from a lab page to a page with the site header.
+  test('leaving the lab for a page with the site header leaves its menu working on a phone', async ({
+    page,
+    baseURL,
+  }) => {
+    await addLabSession(page.context(), baseURL!);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/lab');
+    await page.locator('[data-lab-menu-button]').click();
+    await page.getByRole('button', { name: /log out/i }).click();
+    await expect(page).toHaveURL(/\/lab\/login/);
+    const toggle = page.locator('#site-header [data-nav-toggle]');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.nav__menu-link').first()).toBeVisible();
+  });
 });

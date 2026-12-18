@@ -50,4 +50,18 @@ describe('createVitalsTracker', () => {
     t.addShifts([shift(0.1, false, 100)]);
     expect(t.read()).toEqual({ inp: 60, cls: 0.1 });
   });
+
+  it('counts the first input whatever its duration or id, so a quick view still reports an INP', () => {
+    const t = createVitalsTracker(both);
+    t.addFirstInput([{ duration: 16, startTime: 10 }]);
+    expect(t.read()).toEqual({ inp: 16, cls: 0 });
+    t.addEvents([ev(120)]);
+    expect(t.read().inp).toBe(120);
+    t.reset(100);
+    t.addFirstInput([{ duration: 24, startTime: 50 }]);
+    expect(t.read()).toEqual({ cls: 0 });
+    const off = createVitalsTracker({ clsSupported: true, inpSupported: false });
+    off.addFirstInput([{ duration: 16, startTime: 10 }]);
+    expect(off.read()).toEqual({ cls: 0 });
+  });
 });

@@ -91,6 +91,11 @@ function watchVitals() {
   watch('event', { durationThreshold: 40, buffered: false }, (l) =>
     tracker.addEvents(l as unknown as PerformanceEventTiming[]),
   );
+  // Quick interactions fall under the event threshold; the first input is always reported, so a
+  // page load with any interaction sends an INP (ADR-078).
+  watch('first-input', { buffered: true }, (l) =>
+    tracker.addFirstInput(l as unknown as PerformanceEventTiming[]),
+  );
   watch('layout-shift', { buffered: true }, (l) =>
     tracker.addShifts(l as unknown as Parameters<typeof tracker.addShifts>[0]),
   );

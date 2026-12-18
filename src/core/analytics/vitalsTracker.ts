@@ -1,7 +1,9 @@
 /**
  * Per-view INP and CLS accumulation (ADR-078), framework-free. The browser adapter feeds it
  * performance entries. A vital the browser can't measure is left out of `read()`; a supported CLS
- * with no shift reads 0, so good pages count as good.
+ * with no shift reads 0, so good pages count as good. Event entries arrive only over a duration
+ * threshold, so the first input (reported whatever its duration) is counted too: a view whose
+ * interactions were all quick still reports a (good) INP. No interaction, no INP.
  */
 interface EventEntry {
   duration: number;
@@ -25,6 +27,14 @@ export function createVitalsTracker(opts: { clsSupported: boolean; inpSupported:
       for (const e of entries) {
         // The click that navigated here belongs to the previous view.
         if (e.startTime < since || !e.interactionId) continue;
+        inp = Math.max(inp ?? 0, e.duration);
+      }
+    },
+    /** `first-input` entries: counted whatever their duration, with or without an interactionId. */
+    addFirstInput(entries: readonly Omit<EventEntry, 'interactionId'>[]): void {
+      if (!opts.inpSupported) return;
+      for (const e of entries) {
+        if (e.startTime < since) continue;
         inp = Math.max(inp ?? 0, e.duration);
       }
     },

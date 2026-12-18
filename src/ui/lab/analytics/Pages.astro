@@ -3,12 +3,15 @@
  * Pages: every public page with its views and average time, most or least visited first
  * (`?pages=least`). Pages nobody opened stay listed, drawn faint. The order links end in `#pages`
  * (the wrapper's id in AnalyticsDashboard), so switching keeps the card in view.
- * Props: pages: Dashboard['pages'] (most viewed first); range: Range; order: PageOrder.
+ * Time per page began with the daily totals, so a range reaching back before them says where
+ * the average time is counted from.
+ * Props: pages: Dashboard['pages'] (most viewed first); range: Range; order: PageOrder;
+ * since?: string | null (`YYYY-MM-DD`).
  */
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import PillGroup from '@ui/lab/kit/PillGroup.astro';
 import DotRows from './DotRows.astro';
-import { duration } from '@core/analytics/display';
+import { dayMonth, duration } from '@core/analytics/display';
 import type { Dashboard, Range } from '@core/analytics/dashboard';
 import { pageQuery, type PageOrder } from './query';
 
@@ -16,9 +19,10 @@ interface Props {
   pages: Dashboard['pages'];
   range: Range;
   order: PageOrder;
+  since?: string | null | undefined;
 }
 
-const { pages, range, order } = Astro.props;
+const { pages, range, order, since = null } = Astro.props;
 const listed = order === 'least' ? [...pages].reverse() : pages;
 const rows = listed.map((p) => ({
   key: p.path,
@@ -42,5 +46,8 @@ const orders = [
     <p class="an-empty">No pages yet in this range.</p>
   ) : (
     <DotRows rows={rows} unit="views" extraUnit="average time" />
+  )}
+  {since && rows.length > 0 && (
+    <p class="an-note">Average time counted from {dayMonth(since, range === 'all')}.</p>
   )}
 </LabCard>

@@ -53,7 +53,7 @@ const device = (k: string) => k.charAt(0).toUpperCase() + k.slice(1);
   <Views dashboard={d} range={range} />
   <div class="an-two">
     <div id="pages" class="an-anchor">
-      <Pages pages={d.pages} range={range} order={order} />
+      <Pages pages={d.pages} range={range} order={order} since={d.since} />
     </div>
     <Retention weeks={d.retention.weeks} />
   </div>
@@ -95,7 +95,7 @@ const device = (k: string) => k.charAt(0).toUpperCase() + k.slice(1);
   <LabCard title="Where clicks land">
     <Heatmap pages={d.heatmapPages} clicks={d.clicks} />
   </LabCard>
-  <Speed vitals={d.vitals} noLcp={d.noLcp} />
+  <Speed vitals={d.vitals} noLcp={d.noLcp} since={d.since} withYear={range === 'all'} />
   {d.dropped > 0 && <p class="an-note">{nf.format(d.dropped)} events dropped by the daily cap.</p>}
 </div>
 

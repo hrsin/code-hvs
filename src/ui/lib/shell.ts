@@ -14,16 +14,27 @@ import { bootBehaviors } from './bootBehaviors';
 
 let booted = false;
 let nav: NavController | null = null;
+let navRoot: HTMLElement | null = null;
+
+/**
+ * Binds the nav controller to the page's site header. The header is persisted across swaps, but
+ * the bare lab shell (chrome=false, ADR-078) has none: going from it to a page with a header
+ * brings a new element, so the old controller (if any) is torn down and a new one wired.
+ */
+function bindNav(): void {
+  const header = document.getElementById('site-header');
+  if (header === navRoot) return;
+  nav?.destroy();
+  navRoot = header;
+  nav = header ? createNav(header) : null;
+}
 
 export function bootShell(): void {
   if (booted) return;
   booted = true;
 
-  const header = document.getElementById('site-header');
-  if (header) {
-    nav = createNav(header);
-    nav.setActive(location.pathname);
-  }
+  bindNav();
+  nav?.setActive(location.pathname);
 
   // The swap copies <html> attributes from the incoming document (class="no-js"), which would
   // drop runtime classes (`js`, Lenis state). Carry them over before the swap.
@@ -49,6 +60,7 @@ export function bootShell(): void {
     }
     // The router reset or restored scroll natively; Lenis must adopt it, not ease back.
     getSmoothScroll()?.jumpTo(window.scrollY);
+    bindNav();
     nav?.refresh();
   });
   const transitions = createTransitionController({

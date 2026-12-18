@@ -163,6 +163,26 @@ describe('buildDashboard', () => {
     expect(month.retention).toEqual({ rate: null, weeks: [] });
   });
 
+  it("leaves this week out of retention: 7 days with only this week's visitors reads null", () => {
+    const lastClosed = Date.UTC(2026, 11, 7);
+    const thisWeek = Date.UTC(2026, 11, 14);
+    const cohorts = [
+      { weekStart: lastClosed, total: 3, back: 1 },
+      { weekStart: thisWeek, total: 4, back: 0 },
+    ];
+    const d = buildDashboard({ ...base, range: '7d', cohorts, lastClosedWeek: lastClosed });
+    expect(d.retention).toEqual({ rate: null, weeks: [] });
+  });
+
+  it('has no column for this week in longer ranges', () => {
+    const cohorts = [23, 30].map((n) => ({ weekStart: Date.UTC(2026, 10, n), total: 4, back: 1 }));
+    cohorts.push({ weekStart: Date.UTC(2026, 11, 7), total: 5, back: 2 });
+    cohorts.push({ weekStart: Date.UTC(2026, 11, 14), total: 6, back: 0 });
+    const d = buildDashboard({ ...base, cohorts, lastClosedWeek: Date.UTC(2026, 11, 7) });
+    expect(d.retention.weeks.map((w) => w.label)).toEqual(['Week of 23 Nov', 'Week of 30 Nov']);
+    expect(d.retention.rate).toBeCloseTo(0.25);
+  });
+
   it('takes the weeks that reach into the window, plus this week', () => {
     const weeks = [1, 2, 3, 4, 5, 6].map((v, i) => week(i, v));
     const d = buildDashboard({ ...base, current: sum({ views: 100 }), weeks });

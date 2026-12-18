@@ -79,6 +79,16 @@ describe('AnalyticsDashboard', () => {
     expect(html).toContain('Daily from 19 Dec');
   });
 
+  it('says where speed scores and time per page start counting', async () => {
+    const html = await render(dashboardFixture({ since: '2026-12-19' }));
+    const speed = html.match(/<h2[^>]*>Speed<\/h2>[\s\S]*$/)?.[0] ?? '';
+    expect(speed).toContain('Counted from 19 Dec.');
+    const pages = html.match(/id="pages"[\s\S]*?<\/article>/)?.[0] ?? '';
+    expect(pages).toContain('Average time counted from 19 Dec.');
+    const none = await render(dashboardFixture());
+    expect(none).not.toContain('ounted from');
+  });
+
   it('notes where the week-based cards start, once', async () => {
     const html = await render(dashboardFixture({ totalsFrom: '2026-12-07' }));
     expect(html.match(/from 7 Dec/g)).toHaveLength(1);
