@@ -54,3 +54,31 @@ export function profileCards(
     return { profile, rows, lastDay: latest?.day ?? null };
   });
 }
+
+/** `contestRating` → `contest rating`; owner-named numbers stay as typed. */
+export const metricLabel = (m: string): string =>
+  m.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+
+const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+export const formatValue = (v: number | null): string => (v === null ? '–' : fmt.format(v));
+export const formatChange = (c: number | null): string => {
+  if (c === null) return '';
+  const r = Math.round(c * 100) / 100;
+  return r === 0 ? '±0' : `${r > 0 ? '+' : '−'}${fmt.format(Math.abs(r))}`;
+};
+
+/** An SVG polyline for a series in a `width` × `height` box; empty with fewer than 2 points. */
+export function sparkline(series: (number | null)[], width: number, height: number): string {
+  const pts = series.flatMap((v, i) => (v === null ? [] : [[i, v] as const]));
+  if (pts.length < 2) return '';
+  const vals = pts.map(([, v]) => v);
+  const lo = Math.min(...vals);
+  const span = Math.max(...vals) - lo || 1;
+  const step = width / Math.max(1, series.length - 1);
+  return pts
+    .map(
+      ([i, v]) =>
+        `${(i * step).toFixed(1)},${(height - 1 - ((v - lo) / span) * (height - 2)).toFixed(1)}`,
+    )
+    .join(' ');
+}
