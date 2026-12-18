@@ -42,7 +42,14 @@ const schema = z.discriminatedUnion('t', [
     first: z.literal(true).optional(),
     visitor: id.optional(),
   }),
-  z.strictObject({ t: z.literal('leave'), view: id, ms }),
+  z.strictObject({
+    t: z.literal('leave'),
+    view: id,
+    ms,
+    /** Slowest interaction (ms) and layout shift of this page view, when the browser measured them. */
+    inp: ms.optional(),
+    cls: z.number().min(0).max(10).optional(),
+  }),
   z.strictObject({ t: z.literal('click'), view: id, x: frac, y: frac }),
   z.strictObject({ t: z.literal('speed'), view: id, ttfb: ms, lcp: ms.optional() }),
 ]);

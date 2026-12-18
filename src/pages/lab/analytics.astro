@@ -10,7 +10,10 @@ import { buildDashboard, RANGES, type Range } from '@core/analytics/dashboard';
 import { weekStart } from '@core/analytics/periods';
 import { runRollup } from '@core/analytics/rollup';
 import { summarize } from '@core/analytics/summary';
+import { publicPages } from '@core/content/publicPages';
+import { getPublicProjects } from '@core/content/selectors';
 import { analyticsStore } from '@ui/lib/analyticsStore';
+import { loadContent } from '@ui/lib/content';
 
 export const prerender = false;
 
@@ -28,11 +31,28 @@ if (store) {
     const ids = events.flatMap((e) => (e.t === 'view' && e.visitor ? [e.visitor] : []));
     const current = summarize(events, {
       emails: await store.emails(from, now + 1),
+      emailDays: await store.emailDays(from, now + 1),
       dropped: await store.dropped(from, now + 1),
       returningVisitors: await store.returningVisitors(from, ids),
     });
-    const [weeks, months] = await Promise.all([store.weeks(), store.months()]);
-    dashboard = buildDashboard({ now, range, current, weeks, months });
+    const [weeks, months, cohorts, lastClosedWeek, content] = await Promise.all([
+      store.weeks(),
+      store.months(),
+      store.cohorts(),
+      store.lastClosedWeek(),
+      loadContent(),
+    ]);
+    const pages = publicPages(getPublicProjects(content.projects).map((p) => p.slug));
+    dashboard = buildDashboard({
+      now,
+      range,
+      current,
+      weeks,
+      months,
+      cohorts,
+      lastClosedWeek,
+      pages,
+    });
   } catch (error) {
     failed = true;
     console.warn(`[analytics] dashboard failed: ${(error as Error).name}`);
