@@ -39,8 +39,9 @@ describe('AnalyticsDashboard', () => {
     const least = await render(dashboardFixture(), { order: 'least', range: '7d' });
     expect(most[0]).toBe('/');
     expect(pageOrder(least)).toEqual([...most].reverse());
-    expect(least).toMatch(/href="\?range=7d&amp;pages=least"[^>]*aria-current="true"/);
-    expect(least).toContain('href="?range=7d"');
+    expect(least).toMatch(/href="\?range=7d&amp;pages=least#pages"[^>]*aria-current="true"/);
+    expect(least).toContain('href="?range=7d#pages"');
+    expect(least).toContain('id="pages"');
   });
 
   it('shows each page with its views and average time', async () => {
@@ -81,6 +82,58 @@ describe('AnalyticsDashboard', () => {
   it('notes where the week-based cards start, once', async () => {
     const html = await render(dashboardFixture({ totalsFrom: '2026-12-07' }));
     expect(html.match(/from 7 Dec/g)).toHaveLength(1);
+  });
+
+  it('with a weekly series, labels the headline totals "since" the first week they cover', async () => {
+    const weekly = dashboardFixture({
+      since: '2026-12-19',
+      totalsFrom: '2026-12-07',
+      change: { views: null, visits: null, emails: null },
+      series: [
+        { key: '2026-W50', label: 'Week of 7 Dec', views: 40, visits: 12 },
+        { key: '2026-W51', label: 'Week of 14 Dec', views: 52, visits: 15 },
+      ],
+    });
+    const html = await render(weekly);
+    expect(html).toContain('since 7 Dec');
+    expect(html).not.toContain('in 30 days');
+    const note = html.match(/data-totals-from[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+    expect(note).toMatch(/Page views, visits, emails/);
+  });
+
+  it('with a daily series covering the window, keeps "in 30 days" and leaves visits out of the note', async () => {
+    const html = await render(dashboardFixture({ totalsFrom: '2026-12-07' }));
+    expect(html).toContain('in 30 days');
+    expect(html).not.toContain('since 7 Dec');
+    const note = html.match(/data-totals-from[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+    expect(note).toContain('pages');
+    expect(note).not.toMatch(/visits/);
+  });
+
+  it('shows continents by name', async () => {
+    const html = await render(dashboardFixture());
+    expect(html).toContain('Continents');
+    expect(html).toMatch(/data-row="AS"[\s\S]*?Asia/);
+    const none = await render(
+      dashboardFixture({
+        top: { projects: [], refs: [], countries: [], continents: [], devices: [] },
+      }),
+    );
+    expect(none).toContain('No continents yet in this range.');
+  });
+
+  it('speed band percents add up to 100', async () => {
+    const html = await render(
+      dashboardFixture({
+        vitals: {
+          lcp: { regions: [{ region: 'EU', split: [1, 1, 1] }], pages: [] },
+          inp: { regions: [], pages: [] },
+          cls: { regions: [], pages: [] },
+        },
+      }),
+    );
+    expect(html).toContain('34%');
+    expect(html.match(/>33%</g)).toHaveLength(2);
   });
 
   it('shows the average visit and per-page time in human units', async () => {
@@ -139,6 +192,7 @@ describe('RangePills', () => {
       props: { range: '30d', order: 'least' },
     });
     expect(html).toMatch(/href="\?range=30d&amp;pages=least"[^>]*aria-current="true"/);
+    expect(html).not.toContain('#pages');
     for (const label of ['7 days', '30 days', '90 days', 'All']) expect(html).toContain(label);
   });
 });

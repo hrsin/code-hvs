@@ -36,3 +36,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The Pages card's anchor (`#pages`): land with a little room above it. */
+.an-anchor {
+  scroll-margin-block-start: var(--space-6);
+}

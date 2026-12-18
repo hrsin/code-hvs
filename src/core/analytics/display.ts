@@ -71,3 +71,24 @@ export function countryName(code: string): string {
   }
   return countries?.of(code) ?? code;
 }
+
+/**
+ * Each band as a whole percent, summing to exactly 100 (largest remainder: floor each, then give
+ * the leftover points to the largest fractions, earlier bands first on ties); null with no readings.
+ */
+export function splitPercents(split: Split): [number, number, number] | null {
+  const shares = splitShares(split);
+  if (shares[0] === null) return null;
+  const raw = shares.map((s) => (s ?? 0) * 100);
+  const out = raw.map(Math.floor) as [number, number, number];
+  let left = 100 - out.reduce((a, b) => a + b, 0);
+  const order = raw
+    .map((r, i) => ({ i, rem: r - Math.floor(r) }))
+    .sort((a, b) => b.rem - a.rem || a.i - b.i);
+  for (const { i } of order) {
+    if (left <= 0) break;
+    out[i as 0 | 1 | 2] += 1;
+    left -= 1;
+  }
+  return out;
+}

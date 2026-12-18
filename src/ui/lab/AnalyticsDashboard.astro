@@ -20,7 +20,8 @@ import Retention from './analytics/Retention.astro';
 import Speed from './analytics/Speed.astro';
 import Views from './analytics/Views.astro';
 import './analytics/analytics.css';
-import { countryName, dayMonth } from '@core/analytics/display';
+import { countryName, dayMonth, regionName } from '@core/analytics/display';
+import { totalsSince } from './analytics/query';
 import type { Dashboard, Range } from '@core/analytics/dashboard';
 import type { PageOrder } from './analytics/query';
 
@@ -32,20 +33,28 @@ interface Props {
 
 const { dashboard: d, range, order = 'most' } = Astro.props;
 const nf = new Intl.NumberFormat('en-GB');
+// Week-only cards always; the headline totals too when they are week-based (Important 1, review).
+const weekCards =
+  'average visit, pages, countries, continents, devices, sources, projects and speed';
+const weekNote = totalsSince(d, range)
+  ? `Page views, visits, emails, ${weekCards}`
+  : weekCards.charAt(0).toUpperCase() + weekCards.slice(1);
 const device = (k: string) => k.charAt(0).toUpperCase() + k.slice(1);
 ---
 
 <div class="an">
   {d.totalsFrom && (
-    <p class="an-note">
-      Average visit, pages, countries, devices, sources, projects and speed are kept by whole week,
-      so they count from {dayMonth(d.totalsFrom, range === 'all')}.
+    <p class="an-note" data-totals-from>
+      {weekNote} are kept by whole week, so they count from{' '}
+      {dayMonth(d.totalsFrom, range === 'all')}.
     </p>
   )}
   <Figures dashboard={d} range={range} />
   <Views dashboard={d} range={range} />
   <div class="an-two">
-    <Pages pages={d.pages} range={range} order={order} />
+    <div id="pages" class="an-anchor">
+      <Pages pages={d.pages} range={range} order={order} />
+    </div>
     <Retention weeks={d.retention.weeks} />
   </div>
   <div class="an-pair">
@@ -55,6 +64,13 @@ const device = (k: string) => k.charAt(0).toUpperCase() + k.slice(1);
       name={countryName}
       unit="page views"
       empty="No countries yet in this range."
+    />
+    <Ranked
+      title="Continents"
+      rows={d.top.continents}
+      name={regionName}
+      unit="page views"
+      empty="No continents yet in this range."
     />
     <Ranked
       title="Devices"

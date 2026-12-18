@@ -2,11 +2,13 @@
 /**
  * Figures: the four headline figure cards (visits, come back, average visit, emails). A figure
  * that was not recorded reads "–" and its note says why; the visits comparison shows only when
- * daily totals cover both windows (change.visits is not null).
+ * daily totals cover both windows (change.visits is not null). When the totals are week-based
+ * and reach back before the window (totalsSince), visits and emails say "since <date>".
  * Props: dashboard: Dashboard; range: Range.
  */
 import FigureCard from '@ui/lab/kit/FigureCard.astro';
-import { duration, percent, signedPercent } from '@core/analytics/display';
+import { dayMonth, duration, percent, signedPercent } from '@core/analytics/display';
+import { isDaily, totalsSince } from './query';
 import type { Dashboard, Range } from '@core/analytics/dashboard';
 
 interface Props {
@@ -25,15 +27,16 @@ const BEFORE: Record<Range, string> = {
 const change = d.change.visits;
 const WHO = 'Visitors who accepted the notice, seen again after their first week.';
 const rate = d.retention.rate;
-const daily = d.series.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d.series[0]!.key);
-const recent = daily ? d.series.slice(-14).map((p) => p.visits) : undefined;
+const from = totalsSince(d, range);
+const since = from && `Since ${dayMonth(from, range === 'all')}`;
+const recent = isDaily(d.series) ? d.series.slice(-14).map((p) => p.visits) : undefined;
 ---
 
 <div class="an-figures">
   <FigureCard
     label="Visits"
     value={nf.format(d.totals.visits)}
-    note={change === null ? undefined : `${signedPercent(change)} on ${BEFORE[range]}`}
+    note={change === null ? (since ?? undefined) : `${signedPercent(change)} on ${BEFORE[range]}`}
     dots={recent}
   />
   <FigureCard
@@ -46,7 +49,11 @@ const recent = daily ? d.series.slice(-14).map((p) => p.visits) : undefined;
     value={duration(d.totals.avgVisitMs)}
     note={`Per page: ${duration(d.totals.avgPageMs)}`}
   />
-  <FigureCard label="Emails sent" value={nf.format(d.totals.emails)} note="From the contact form" />
+  <FigureCard
+    label="Emails sent"
+    value={nf.format(d.totals.emails)}
+    note={since ? `From the contact form. ${since}` : 'From the contact form'}
+  />
 </div>
 
 <style>

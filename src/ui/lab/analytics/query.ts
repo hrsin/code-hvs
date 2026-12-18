@@ -1,8 +1,8 @@
 /**
- * The analytics page's query string: `range` and `pages` travel together, so switching one
- * keeps the other. Most visited is the default and leaves `pages` out.
+ * The analytics page's query string and range wording. `range` and `pages` travel together, so
+ * switching one keeps the other; most visited is the default and leaves `pages` out.
  */
-import type { Range } from '@core/analytics/dashboard';
+import type { Dashboard, Range } from '@core/analytics/dashboard';
 
 export type PageOrder = 'most' | 'least';
 
@@ -12,3 +12,17 @@ export const parseOrder = (asked: string | null): PageOrder =>
 
 export const pageQuery = (range: Range, order: PageOrder): string =>
   order === 'least' ? `?range=${range}&pages=least` : `?range=${range}`;
+
+/** True when the chart's points are days (`YYYY-MM-DD`), not weeks or months. */
+export const isDaily = (series: Dashboard['series']): boolean =>
+  series.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(series[0]!.key);
+
+/**
+ * The first day the headline totals (views, visits, emails) cover, when they are week-based and
+ * reach back before the window; else null. buildDashboard counts the window's exact days only
+ * when daily totals cover it, and never under "all".
+ */
+export function totalsSince(d: Dashboard, range: Range): string | null {
+  const weekBased = range === 'all' || !isDaily(d.series);
+  return weekBased ? d.totalsFrom : null;
+}

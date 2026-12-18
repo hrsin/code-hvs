@@ -1,12 +1,14 @@
 ---
 /**
  * Views: page views over the range as a DotLine (its hidden table is the text equivalent), with
- * the total and, when daily totals start inside the range, where they start.
+ * the total and, when daily totals start inside the range, where they start. A week-based total
+ * that reaches back before the window says "since <date>", not "in 30 days".
  * Props: dashboard: Dashboard; range: Range.
  */
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import DotLine from '@ui/lab/kit/DotLine.astro';
 import { dayMonth } from '@core/analytics/display';
+import { isDaily, totalsSince } from './query';
 import type { Dashboard, Range } from '@core/analytics/dashboard';
 
 interface Props {
@@ -22,7 +24,9 @@ const IN: Record<Range, string> = {
   '90d': 'in 90 days',
   all: 'since records began',
 };
-const daily = d.series.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d.series[0]!.key);
+const daily = isDaily(d.series);
+const from = totalsSince(d, range);
+const span = from ? `since ${dayMonth(from, range === 'all')}` : IN[range];
 const points = d.series.map((p) => ({ label: p.label, value: p.views }));
 ---
 
@@ -33,7 +37,7 @@ const points = d.series.map((p) => ({ label: p.label, value: p.views }));
     <>
       <p class="an-views__total">
         <span class="lab-num">{nf.format(d.totals.views)}</span>
-        <small>{IN[range]}</small>
+        <small>{span}</small>
       </p>
       {d.since && (
         <p class="an-note">Daily from {dayMonth(d.since)}, so this range is drawn by week.</p>

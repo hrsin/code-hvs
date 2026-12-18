@@ -6,6 +6,7 @@ import {
   percent,
   regionName,
   signedPercent,
+  splitPercents,
   splitShares,
 } from '@core/analytics/display';
 
@@ -41,6 +42,13 @@ describe('analytics display', () => {
   it('splitShares: shares of good / needs work / poor, nulls with no readings', () => {
     expect(splitShares([3, 1, 0])).toEqual([0.75, 0.25, 0]);
     expect(splitShares([0, 0, 0])).toEqual([null, null, null]);
+  });
+
+  it('splitPercents: whole percents that sum to 100 (largest remainder)', () => {
+    expect(splitPercents([1, 1, 1])).toEqual([34, 33, 33]);
+    expect(splitPercents([2, 1, 0])).toEqual([67, 33, 0]);
+    expect(splitPercents([18, 2, 1])).toEqual([86, 9, 5]); // plain rounding gives 86 + 10 + 5
+    expect(splitPercents([0, 0, 0])).toBeNull();
   });
 });
 
