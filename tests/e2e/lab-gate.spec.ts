@@ -4,8 +4,15 @@
  * is refused and cleared, and every lab response is noindex / private no-store / no-referrer.
  * Login itself arrives in T3; here the session cookie is signed with the test secret.
  */
+import { readdirSync, readFileSync } from 'node:fs';
 import { test as plain, expect, type APIRequestContext } from '@playwright/test';
-import { addLabSession, sessionToken, dropsSecureCookies, NO_SECURE_COOKIES_ON_HTTP } from './lab';
+import {
+  addLabSession,
+  inviteToken,
+  sessionToken,
+  dropsSecureCookies,
+  NO_SECURE_COOKIES_ON_HTTP,
+} from './lab';
 
 const LAB_HEADERS = {
   'x-robots-tag': 'noindex, nofollow',
@@ -160,5 +167,42 @@ plain.describe('security review (T9)', () => {
       }
       expect(await res.text(), path).not.toMatch(/Lab Sample|UI lab/);
     }
+  });
+});
+
+plain.describe('invited guests (lab redesign)', () => {
+  /** The first project file marked `visibility: lab`, found the way the site's content does. */
+  const firstLabSlug = (): string => {
+    const dir = 'src/content/projects';
+    const file = readdirSync(dir)
+      .filter((f) => f.endsWith('.md') && f !== 'README.md')
+      .sort()
+      .find((f) => /^visibility:\s*lab\s*$/m.test(readFileSync(`${dir}/${f}`, 'utf8')));
+    if (!file) throw new Error('no lab project in src/content/projects');
+    return file.replace(/\.md$/, '');
+  };
+
+  plain('the project page HTML has no menu and no sign-in details', async ({ request }) => {
+    const slug = firstLabSlug();
+    // Arrive the way a guest does: redeem an invite scoped to this one project.
+    const invite = await request.get(
+      `/lab/invite?token=${await inviteToken([`/lab/projects/${slug}`])}`,
+      {
+        maxRedirects: 0,
+      },
+    );
+    expect(invite.status()).toBe(303);
+    const token = /lab_session=([^;]+)/.exec(invite.headers()['set-cookie'] ?? '')?.[1];
+    expect(token).toBeTruthy();
+    const res = await get(request, `/lab/projects/${slug}`, token!);
+    expect(res.status()).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('<h1');
+    expect(html).not.toMatch(/aria-label="Lab"/);
+    expect(html).not.toMatch(/Signed in with|Google sign-in/);
+    // Owner-only pages stay closed to the same session.
+    const analytics = await get(request, '/lab/analytics', token!);
+    expect(analytics.status()).toBe(302);
+    expect(analytics.headers()['location']).toMatch(/^\/lab\/login/);
   });
 });
