@@ -829,3 +829,10 @@ Values the brief does not pin, chosen here:
 - **When adding to the scene:** do not change the number of lights or hide them (set the intensity to 0), and do not choose between looks with a uniform in a large shader. Either brings the wait back.
 - **Measuring:** plain headless Chromium draws in software and shows the still picture; `--use-angle=d3d11` gives it the real card.
 - **Not chosen:** fewer or smaller captures, or showing the city before the day captures. Both change the picture or add a stutter, to save about half a second.
+
+### ADR-074: The lab login takes a user ID and a password hash, and Google (2026-12-18, fix list 5a)
+- **Decision:** `/lab/login` asks for a user ID and a password, checked against `LAB_PASSWORD_HASH`, a PBKDF2-SHA-256 hash (600 000 rounds, 16-byte salt) that `npm run lab-password` makes. "Sign in with Google" lets in only `LAB_GOOGLE_EMAIL`, when Google marks it verified. Both give the same 7-day session as before. The owner is the only account (spec `docs/superpowers/specs/2026-12-18-lab-login-design.md`, approved by the owner).
+- **No database, no library:** five settings hold it all (ADR-072). Hashing is Web Crypto, and Google's OAuth is plain `fetch`: authorization code with PKCE and a nonce. The state travels in a 10-minute cookie signed with `LAB_SECRET`, cleared on first use. The ID token comes straight from Google's token endpoint over TLS, so its claims (issuer, audience, expiry, nonce, verified email) are checked but its signature isn't (OpenID Connect Core 3.1.3.7).
+- **Changeover:** `LAB_PASSWORD` works only until `LAB_USER` and `LAB_PASSWORD_HASH` are both set, so the owner can't be locked out. A hash that doesn't parse closes the login (503) rather than falling back to it.
+- **Unchanged:** one message for every failure, 5 tries per 15 minutes per client (the Google callback counts too), invites, scopes, the gate and sign-out.
+- **Alternatives considered:** accounts in a database (only needed for several users); Auth.js or Lucia (new dependencies, and sessions of their own beside the existing ones); Argon2 (not in Web Crypto).

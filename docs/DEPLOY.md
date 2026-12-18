@@ -36,7 +36,11 @@ to be entered in both places. `OWNER_PHONE` is your own record: don't add it to 
 | `RESEND_API_KEY` | yes | Lets `/api/contact` send email through Resend. Without it, production answers 503 and the form shows a prefilled `mailto:` link instead. |
 | `CONTACT_TO_EMAIL` | yes | The inbox that receives contact-form messages. It is never shown to visitors. |
 | `CONTACT_FROM_EMAIL` | optional | The sender, e.g. `code-hvs <contact@code-hvs.com>`, once the domain is verified in Resend (section 4). If unset, Resend's test sender is used, and it **only delivers to the Resend account owner's own inbox**. |
-| `LAB_PASSWORD` | yes, for the lab | The password for `/lab/login`. If it isn't set, the lab stays closed. |
+| `LAB_USER` | yes, for the lab | Your user ID for `/lab/login`. Any case works when you type it. |
+| `LAB_PASSWORD_HASH` | yes, for the lab | Your lab password, scrambled. Make it on your computer with `npm run lab-password`: it asks for the password twice, without showing it, and prints one line starting `pbkdf2-sha256$`. Paste that line here. The password itself is stored nowhere. |
+| `LAB_PASSWORD` | no longer needed | The old single password. It works only until `LAB_USER` and `LAB_PASSWORD_HASH` are both set; delete it once you've signed in with them. |
+| `LAB_GOOGLE_EMAIL` | optional | The one Google address allowed into the lab (section 8). |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | Google sign-in keys (section 8). The button shows only when these two and `LAB_GOOGLE_EMAIL` are all set. |
 | `LAB_SECRET` | yes, for the lab | 32+ random characters. They sign the lab session cookie and invite links. Changing it logs everyone out and revokes every invite. Generate it with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Use different values for Production and Preview if you like. |
 | `PUBLIC_FLAG_<NAME>` | optional | Build-time feature-flag overrides, e.g. `PUBLIC_FLAG_AI_CHAT=true` (the camel-case name `aiChat` becomes `AI_CHAT`). These **are** bundled into the browser. The defaults live in `src/content/site/flags.json`. |
 
@@ -105,6 +109,37 @@ through `/contact`, and sign in at `/lab/login`.
 - **From git:** `git revert <bad-commit>` and push `main`. Or redeploy a known-good tag: every
   phase is tagged (`phase-NN-complete`, `v1.0.0`). Run `git checkout -b hotfix v1.0.0`, push it,
   then promote that preview in Vercel (**⋯ → Promote to Production**).
+
+## 8. Google sign-in for the lab
+Optional: the user ID and password work without it. It takes about ten minutes in Google Cloud,
+free, with no review by Google, because only you use it.
+
+1. **A project.** Go to **console.cloud.google.com**, sign in with the Google account you'll use
+   for the lab, and create a project (top bar → project list → **New project**), e.g. `code-hvs`.
+2. **The consent screen.** Go to **APIs & Services → OAuth consent screen** (it may be called
+   **Google Auth Platform → Branding**).
+   - **User type:** External.
+   - **Details:** app name `code-hvs lab`, and your email as both the support and the developer
+     contact.
+   - **Scopes:** add `openid` and `.../auth/userinfo.email` only.
+   - **Test users (or Audience):** add your own address.
+   - **Publishing status:** leave the app in **Testing**. Then only test users can sign in, and
+     Google doesn't review it.
+3. **The keys.** Go to **APIs & Services → Credentials → Create credentials → OAuth client ID**.
+   - **Application type:** Web application. **Name:** `code-hvs lab`.
+   - **Authorised redirect URIs:** add all of these:
+     - `https://code-hvs.vercel.app/lab/google/callback`
+     - `http://localhost:4321/lab/google/callback`, for `npm run dev`
+     - `https://code-hvs.com/lab/google/callback`, once that domain works
+   - **Create:** Google shows a **Client ID** and a **Client secret**. Copy both.
+4. **Vercel.** Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `LAB_GOOGLE_EMAIL` (your
+   address) as in section 2, for Production and Preview. Then redeploy. Add the same three lines
+   to `.env.local` to use it on your computer.
+5. **Check.** `/lab/login` now shows **Sign in with Google**. Pick your account, and you land in
+   the lab. Any other account gets "Access denied."
+
+A preview deployment has its own address, which isn't in the list in step 3, so Google refuses
+sign-in there. Use the user ID and password on previews.
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:
