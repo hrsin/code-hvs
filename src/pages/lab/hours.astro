@@ -6,6 +6,7 @@ import PageIntro from '@ui/layout/PageIntro.astro';
 import Button from '@ui/components/Button.astro';
 import Section from '@ui/components/Section.astro';
 import HoursForm from '@ui/lab/HoursForm.astro';
+import { hoursNotice } from '@core/hours/action';
 import { isDay, ownerToday, SEED_KINDS } from '@core/hours/forms';
 import { recentDays, recentFrom, type RecentDay } from '@core/hours/recent';
 import { MAX_KINDS, type DayHours, type Kind } from '@core/hours/types';
@@ -40,6 +41,10 @@ const say = (iso: string) =>
     timeZone: 'UTC',
   });
 const ready = store && !failed;
+const error = Astro.url.searchParams.get('error');
+const notice = hoursNotice(error, Astro.url.searchParams.get('saved'));
+const dayNotice = error === 'kind' ? null : notice;
+const kindNotice = error === 'kind' ? notice : null;
 ---
 
 <BaseLayout title="Hours" description="Daily hours by kind." noindex>
@@ -58,6 +63,14 @@ const ready = store && !failed;
       </p>
     )}
     {failed && <p class="hours__note">The database didn't answer. Try again in a minute.</p>}
+    {ready && dayNotice && (
+      <p
+        class={`hours__notice hours__notice--${dayNotice.tone}`}
+        role={dayNotice.tone === 'error' ? 'alert' : 'status'}
+      >
+        {dayNotice.text}
+      </p>
+    )}
     {ready && kinds.length === 0 && <p class="hours__note">Add a kind below to start recording.</p>}
     {ready && kinds.length > 0 && (
       <HoursForm day={day} today={today} kinds={kinds} values={values} />
@@ -85,6 +98,11 @@ const ready = store && !failed;
         Up to {MAX_KINDS}. Removing a kind removes all of its hours, and it leaves the About page
         chart.
       </p>
+      {kindNotice && (
+        <p class="hours__notice hours__notice--error" role="alert">
+          {kindNotice.text}
+        </p>
+      )}
       <ul class="hours__kinds">
         {kinds.map((k) => (
           <li>
@@ -124,6 +142,20 @@ const ready = store && !failed;
   .hours__note {
     margin: 0 0 var(--space-4);
     color: var(--color-text-muted);
+  }
+  .hours__notice {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 3px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-1);
+    color: var(--color-text);
+  }
+  .hours__notice--error {
+    border-inline-start-color: var(--color-danger);
+  }
+  .hours__notice--ok {
+    border-inline-start-color: var(--color-success);
   }
   .hours__recent,
   .hours__kinds {

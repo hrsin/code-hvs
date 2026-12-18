@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { handleHoursAction, HOURS_PATH } from '@core/hours/action';
+import { handleHoursAction, hoursNotice, HOURS_PATH } from '@core/hours/action';
 import { createMemoryHoursStore, type HoursStore } from '@core/hours/store';
 import { SEED_KINDS } from '@core/hours/forms';
 
@@ -18,7 +18,7 @@ describe('save', () => {
       { op: 'save', day: '2026-12-17', 'h:coding': '2.5', 'h:gaming': '' },
       NOW,
     );
-    expect(r).toEqual({ status: 303, location: `${HOURS_PATH}?day=2026-12-17` });
+    expect(r).toEqual({ status: 303, location: `${HOURS_PATH}?day=2026-12-17&saved=1` });
     expect((await store.day('2026-12-17')).coding).toBe(2.5);
   });
 
@@ -33,9 +33,20 @@ describe('save', () => {
     ['a future day', { 'h:coding': '1', day: '2026-12-19' }],
     ['a malformed day', { 'h:coding': '1', day: '17/12/2026' }],
     ['a 0.1 step', { 'h:coding': '0.1', day: '2026-12-17' }],
-  ])('refuses %s and stores nothing', async (_, form) => {
-    expect(await handleHoursAction(store, { op: 'save', ...form }, NOW)).toEqual({ status: 400 });
+  ])('refuses %s, stores nothing and says why', async (_, form) => {
+    const r = await handleHoursAction(store, { op: 'save', ...form }, NOW);
+    expect(r.status).toBe(303);
+    expect(r.status === 303 && r.location).toMatch(/[?&]error=(hours|day)/);
     expect(await store.entries('2020-01-01')).toEqual([]);
+  });
+
+  it('a refused day keeps the day it was for, and a good save says so', async () => {
+    expect(
+      await handleHoursAction(store, { op: 'save', day: '2026-12-17', 'h:coding': '25' }, NOW),
+    ).toEqual({ status: 303, location: `${HOURS_PATH}?day=2026-12-17&error=hours` });
+    expect(
+      await handleHoursAction(store, { op: 'save', day: '2026-12-19', 'h:coding': '1' }, NOW),
+    ).toEqual({ status: 303, location: `${HOURS_PATH}?error=day` });
   });
 });
 
@@ -46,10 +57,12 @@ describe('kinds', () => {
     expect((await store.kinds()).at(-1)).toEqual({ id: 'reading', name: 'Reading' });
   });
 
-  it('refuses a kind named GitHub', async () => {
+  it('refuses a kind named GitHub and says why', async () => {
     expect(await handleHoursAction(store, { op: 'addKind', name: 'GitHub' }, NOW)).toEqual({
-      status: 400,
+      status: 303,
+      location: `${HOURS_PATH}?error=kind#hours-kinds`,
     });
+    expect(await store.kinds()).toHaveLength(5);
   });
 
   it('removes a kind with its hours', async () => {
@@ -69,4 +82,18 @@ describe('kinds', () => {
 
 it('refuses an unknown op', async () => {
   expect(await handleHoursAction(store, { op: 'drop' }, NOW)).toEqual({ status: 400 });
+});
+
+describe('hoursNotice', () => {
+  it('says why a form was refused, or that the day was saved', () => {
+    expect(hoursNotice('hours', null)).toEqual({
+      tone: 'error',
+      text: "Not saved: each box takes quarter hours from 0 to 24, and the day can't add up to more than 24.",
+    });
+    expect(hoursNotice('day', null)?.tone).toBe('error');
+    expect(hoursNotice('kind', null)?.text).toMatch(/GitHub|All|Date/);
+    expect(hoursNotice(null, '1')).toEqual({ tone: 'ok', text: 'Saved.' });
+    expect(hoursNotice('nonsense', null)).toBeNull();
+    expect(hoursNotice(null, null)).toBeNull();
+  });
 });

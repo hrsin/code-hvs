@@ -30,7 +30,9 @@ export function parseHoursForm(form: Record<string, string>, kinds: Kind[]): Day
   const out: DayHours = {};
   let total = 0;
   for (const k of kinds) {
-    const raw = (form[`h:${k.id}`] ?? '').trim();
+    const field = form[`h:${k.id}`];
+    if (field === undefined) continue; // a form opened before this kind existed: leave it alone
+    const raw = field.trim();
     if (raw === '') {
       out[k.id] = null;
       continue;

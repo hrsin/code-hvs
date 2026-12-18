@@ -17,5 +17,5 @@ export interface Entry {
 export const HOURS_TIME_ZONE = 'Asia/Kolkata';
 export const FIRST_DAY = '2020-01-01';
 export const MAX_KINDS = 12;
-/** Ids the chart already uses for its own columns. */
-export const RESERVED_IDS = ['github', 'all'];
+/** Ids the chart's rows already use for their own columns: never a kind's id. */
+export const RESERVED_IDS = ['github', 'all', 'date'];

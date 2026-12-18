@@ -4,6 +4,7 @@
  * a value; "All hours" needs two hour kinds.
  */
 import type { HoursPayload } from '@core/hours/payload';
+import { RESERVED_IDS } from '@core/hours/types';
 
 export interface Category {
   id: string;
@@ -30,7 +31,7 @@ const KNOWN: Category[] = [
   { id: 'relaxing', name: 'Relaxing', unit: 'h' },
 ];
 /** Columns that recorded hours may never write. */
-const OWN = new Set(['github', 'all', 'date']);
+const OWN = new Set(RESERVED_IDS);
 
 const DAY = 86400000;
 const utc = (iso: string) => Date.parse(`${iso}T00:00:00Z`);

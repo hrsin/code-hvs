@@ -35,9 +35,10 @@ describe('parseHoursForm', () => {
       coding: 2.5,
       gaming: null,
       youtube: 0.75,
-      socials: null,
-      relaxing: null,
     });
+  });
+  it('leaves out a kind the form did not send (a form opened before that kind was added)', () => {
+    expect(parseHoursForm({ 'h:coding': '1' }, kinds)).toEqual({ coding: 1 });
   });
   it.each([['0.1'], ['-1'], ['25'], ['abc'], ['1e1']])('refuses %s', (v) =>
     expect(parseHoursForm({ 'h:coding': v }, kinds)).toBeNull(),
@@ -53,8 +54,9 @@ describe('kinds', () => {
     expect(kindId('Deep Work!')).toBe('deep-work');
     expect(parseKindForm({ name: ' Reading ' }, kinds)).toEqual({ id: 'reading', name: 'Reading' });
   });
-  it.each(['GitHub', 'all', 'Coding', '!!!', '', 'x'.repeat(25)])('refuses %j', (name) =>
-    expect(parseKindForm({ name }, kinds)).toBeNull(),
+  it.each(['GitHub', 'all', 'Date', 'date!', 'Coding', '!!!', '', 'x'.repeat(25)])(
+    'refuses %j',
+    (name) => expect(parseKindForm({ name }, kinds)).toBeNull(),
   );
   it('refuses a 13th kind', () => {
     const many = Array.from({ length: 12 }, (_, i) => ({ id: `k${i}`, name: `K${i}` }));

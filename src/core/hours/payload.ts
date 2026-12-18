@@ -5,7 +5,7 @@
 import { z } from '@core/zod';
 import type { HoursStore } from './store';
 import { ownerToday } from './forms';
-import type { Kind } from './types';
+import { RESERVED_IDS, type Kind } from './types';
 
 export interface HoursPayload {
   kinds: Kind[];
@@ -18,7 +18,7 @@ export const PAYLOAD_DAYS = 366;
 const id = z
   .string()
   .regex(/^[a-z0-9-]{1,24}$/)
-  .refine((v) => v !== 'all' && v !== 'github' && v !== 'date');
+  .refine((v) => !RESERVED_IDS.includes(v));
 const schema = z.object({
   kinds: z.array(z.object({ id, name: z.string().min(1).max(24) })).max(50),
   days: z
