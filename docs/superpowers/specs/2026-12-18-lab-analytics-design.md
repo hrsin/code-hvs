@@ -1,6 +1,6 @@
 # Lab analytics: design (fix list 5b)
 
-Date: 2026-12-18. Status: approved in conversation, pending the owner's read of this document.
+Date: 2026-12-18. Status: approved in conversation, pending the owner's read of this document. Builder check done.
 
 ## Intent
 
@@ -123,6 +123,42 @@ page and width class, so the heatmap survives the raw clicks (proposal accepted 
 - **Heatmap view:** the lab shows the chosen page in a frame at the chosen width, with the grid
   drawn over it.
 - **Notice copy:** "Count my return visits?", with Accept and Decline; a link to `/privacy`.
+
+## Owner's own visits (owner's answer)
+
+Any browser where the owner has signed into the lab is marked as the owner's (a flag in that
+browser's storage, set by the lab), and from then on sends nothing on any page. The lab has a
+switch to undo it, and `/privacy` mentions it. Browsers never signed in from are counted as usual.
+
+## Calls made after the builder check (Claude's, for the owner to check)
+
+1. **Trigger:** the scheduled job runs **daily**, which works on the free plan. Each run works
+   only if a week or a month has closed since the last run, so missed runs catch up and running
+   twice changes nothing. If Vercel's schedule can't be used, opening `/lab/analytics` runs the
+   same catch-up.
+2. **Deleting raw events:** "right away", as the owner chose. The weekly summary is written and
+   that week's raw events are deleted in **one database transaction**, so a failure leaves both
+   untouched. Events are dated by the server's clock when they arrive, so nothing can land in a
+   week that is already closed.
+3. **Summable counts:** every figure in a summary must add up across weeks. "Returning visitors"
+   is stored as **visits by returning visitors** (it sums). Distinct people per month are not
+   kept, because that would mean keeping IDs past a week. Load speed is stored as **counts per
+   speed bucket**, and the lab shows the median and slow share from those buckets, not exact
+   percentiles.
+4. **Heatmap frame:** the lab frames the real page at the chosen width, with a marker in the URL
+   that stops it sending events. Positions line up approximately on animated pages, and the lab
+   says so. Clicks on the 3D canvas count like any other click.
+5. **Project opens:** a view of `/projects/<slug>`, whether reached from the 3D scene, the
+   projects page or a link.
+6. **Region:** "load speed by region" means **continent**, with country beside it. No
+   state-level or city-level location is stored, so low traffic can't single anyone out.
+7. **Abuse limits:** as well as the contact form's per-client limit, each request has a size cap,
+   events need a page view first, and a **daily cap on stored events** is checked in the database.
+   Past the cap, events are dropped for the rest of the day, and the lab shows that it happened.
+   This keeps the free Neon plan safe. A slow first write (a database wake-up) is fine, because
+   the browser doesn't wait for the answer.
+8. **Navigation:** the notice, the "change my choice" control on `/privacy`, and page-view
+   counting all work across the site's page swaps, not only on a full load.
 
 ## Left to the builder
 
