@@ -16,6 +16,8 @@ export interface Store {
   addDropped(now: number, n: number): Promise<void>;
   rawEvents(from: number, to: number): Promise<StoredEvent[]>;
   emails(from: number, to: number): Promise<number>;
+  /** Emails per UTC day (`YYYY-MM-DD`) in [from, to). */
+  emailDays(from: number, to: number): Promise<Record<string, number>>;
   dropped(from: number, to: number): Promise<number>;
   /** IDs among `visitorIds` first seen before this week; records the new ones. */
   /** Visitor hashes seen before this week; records them all as seen this week. */
@@ -71,6 +73,15 @@ export function createMemoryStore(): Store {
     },
     async emails(from, to) {
       return emails.filter((at) => inRange(at, from, to)).length;
+    },
+    async emailDays(from, to) {
+      const out: Record<string, number> = {};
+      for (const at of emails) {
+        if (!inRange(at, from, to)) continue;
+        const day = new Date(at).toISOString().slice(0, 10);
+        out[day] = (out[day] ?? 0) + 1;
+      }
+      return out;
     },
     async dropped(from, to) {
       return dropped.filter((d) => inRange(d.at, from, to)).reduce((n, d) => n + d.n, 0);

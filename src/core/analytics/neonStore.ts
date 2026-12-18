@@ -65,6 +65,14 @@ export function createSqlStore(q: Query): Store {
         ts(to),
       ]);
     },
+    async emailDays(from, to) {
+      const rows = await q(
+        `select to_char(at at time zone 'UTC', 'YYYY-MM-DD') d, count(*)::int n
+         from analytics_emails where at >= $1 and at < $2 group by 1`,
+        [ts(from), ts(to)],
+      );
+      return Object.fromEntries(rows.map((r) => [r.d as string, Number(r.n)]));
+    },
     async dropped(from, to) {
       return count(
         `select coalesce(sum(n), 0) n from analytics_dropped where at >= $1 and at < $2`,

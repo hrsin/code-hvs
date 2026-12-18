@@ -172,6 +172,40 @@ describe('summary v2', () => {
     expect([s.timeMs, s.leaves]).toEqual([3500, 2]);
   });
 
+  it('counts INP/CLS of a leave whose view is in an earlier week by region, with no page entry', () => {
+    const s = summarize(
+      [{ ...b, at: D18, t: 'leave', view: 'v9', ms: 5, inp: 600, cls: 0.5 }] as StoredEvent[],
+      extras(),
+    );
+    expect(s.vitals.inp.regions.EU).toEqual([0, 0, 1]);
+    expect(s.vitals.cls.regions.EU).toEqual([0, 0, 1]);
+    expect(s.vitals.inp.pages).toEqual({});
+    expect(s.pageTime).toEqual({});
+  });
+
+  it("buckets LCP by the view's continent, falling back to the speed event's", () => {
+    const s = summarize(
+      [
+        { ...b, continent: 'AS', at: D18, t: 'view', view: 'v1', path: '/', w: 1, h: 1 },
+        { ...b, continent: 'EU', at: D18, t: 'speed', view: 'v1', ttfb: 1, lcp: 1000 },
+        { ...b, continent: 'EU', at: D18, t: 'speed', view: 'v9', ttfb: 1, lcp: 1000 },
+      ] as StoredEvent[],
+      extras(),
+    );
+    expect(s.vitals.lcp.regions).toEqual({ AS: [1, 0, 0], EU: [1, 0, 0] });
+  });
+
+  it('skips a vital that is not a finite number', () => {
+    const s = summarize(
+      [
+        { ...b, at: D18, t: 'leave', view: 'v1', ms: 5, inp: Number.NaN, cls: Infinity },
+      ] as StoredEvent[],
+      extras(),
+    );
+    expect(s.vitals.inp.regions).toEqual({});
+    expect(s.vitals.cls.regions).toEqual({});
+  });
+
   it('splits LCP by region and page, INP/CLS from leaves, and counts speed events without LCP', () => {
     const s = summarize(
       [

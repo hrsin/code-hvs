@@ -42,6 +42,18 @@ describe('memory store', () => {
     expect(await store.lastClosedWeek()).toBe(W1);
   });
 
+  it('counts emails per UTC day', async () => {
+    const store = createMemoryStore();
+    await store.addEmail(Date.UTC(2026, 11, 18, 10));
+    await store.addEmail(Date.UTC(2026, 11, 19, 1));
+    await store.addEmail(Date.UTC(2026, 11, 19, 1));
+    await store.addEmail(Date.UTC(2026, 11, 25));
+    expect(await store.emailDays(Date.UTC(2026, 11, 18), Date.UTC(2026, 11, 21))).toEqual({
+      '2026-12-18': 1,
+      '2026-12-19': 2,
+    });
+  });
+
   it('merges a month of weeks into one row and removes them', async () => {
     const store = createMemoryStore();
     const one = { ...emptySummary(), views: 2 };

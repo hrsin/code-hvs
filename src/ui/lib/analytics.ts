@@ -59,6 +59,42 @@ export function bootConsentBar(): void {
   addEventListener('popstate', refreshBar);
 }
 
+/**
+ * Simplified per-view vitals (ADR-078): INP is the slowest interaction since the view began, CLS
+ * the sum of layout shifts without recent input (not the session-window CLS). Browsers without
+ * the observers report nothing.
+ */
+function watchVitals(): { reset(): void; read(): { inp?: number; cls?: number } } {
+  let inp: number | undefined;
+  let cls: number | undefined;
+  const watch = (
+    type: string,
+    init: PerformanceObserverInit & { durationThreshold?: number },
+    on: (e: PerformanceEntry) => void,
+  ) => {
+    try {
+      new PerformanceObserver((list) => list.getEntries().forEach(on)).observe({ type, ...init });
+    } catch {
+      // Not supported here: this vital is simply not sent.
+    }
+  };
+  watch('event', { durationThreshold: 40, buffered: false }, (e) => {
+    const t = e as PerformanceEventTiming;
+    if (t.interactionId) inp = Math.max(inp ?? 0, t.duration);
+  });
+  watch('layout-shift', { buffered: false }, (e) => {
+    const s = e as PerformanceEntry & { value: number; hadRecentInput: boolean };
+    if (!s.hadRecentInput) cls = (cls ?? 0) + s.value;
+  });
+  return {
+    reset() {
+      inp = undefined;
+      cls = undefined;
+    },
+    read: () => ({ ...(inp !== undefined ? { inp } : {}), ...(cls !== undefined ? { cls } : {}) }),
+  };
+}
+
 export function bootAnalytics(): void {
   if (booted) return;
   booted = true;
@@ -67,6 +103,7 @@ export function bootAnalytics(): void {
   let path: string | null = null;
   let visibleMs = 0;
   let visibleSince: number | null = null;
+  const vitals = watchVitals();
 
   const startClock = () => {
     visibleMs = 0;
@@ -76,7 +113,7 @@ export function bootAnalytics(): void {
 
   const leave = () => {
     if (!sender || path === null) return;
-    sender.leave(elapsed());
+    sender.leave(elapsed(), vitals.read());
     visibleMs = 0;
     visibleSince = null;
   };
@@ -85,6 +122,7 @@ export function bootAnalytics(): void {
     if (location.pathname === path) return;
     leave();
     path = location.pathname;
+    vitals.reset();
     if (!allowed()) {
       sender = null;
       return;

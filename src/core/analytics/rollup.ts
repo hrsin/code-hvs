@@ -34,7 +34,7 @@ export async function runRollup(
       const returningVisitors = await store.returningVisitors(start, ids);
       const summary = summarize(events, {
         emails,
-        emailDays: {}, // task 2 supplies per-day counts
+        emailDays: await store.emailDays(start, end),
         dropped,
         returningVisitors,
       });

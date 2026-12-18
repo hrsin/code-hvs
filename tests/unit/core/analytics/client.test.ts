@@ -127,6 +127,22 @@ describe('createSender', () => {
     ]);
   });
 
+  it('sends INP rounded to whole ms and CLS to 4 decimals, only when measured', () => {
+    const s = sender();
+    const leaves = () => sent.flat().filter((e) => (e as { t: string }).t === 'leave');
+    s.pageView('/', '', 1000, 800);
+    s.leave(5000, { inp: 180.6, cls: 0.123456 });
+    s.pageView('/a', '', 1000, 800);
+    s.leave(5000);
+    s.pageView('/b', '', 1000, 800);
+    s.leave(5000, { inp: Number.NaN, cls: 0 });
+    expect(leaves()).toEqual([
+      { t: 'leave', view: 'id-1', ms: 5000, inp: 181, cls: 0.1235 },
+      { t: 'leave', view: 'id-2', ms: 5000 },
+      { t: 'leave', view: 'id-3', ms: 5000, cls: 0 },
+    ]);
+  });
+
   it('ignores clicks, timings and leaves before any page view, and rounds positions', () => {
     const s = sender();
     s.click(0.5, 0.5);
