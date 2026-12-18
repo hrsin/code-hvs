@@ -27,6 +27,8 @@ pnpm-debug.log*
 .claude/settings.local.json
 # Copies of the repo that side sessions work in
 .claude/worktrees/
+# Plan notes from the build workflow
+.superpowers/
 
 # test output
 playwright-report/

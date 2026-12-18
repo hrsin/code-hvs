@@ -24,6 +24,9 @@ const ip = () =>
     .map((h) => parseInt(h.slice(0, 2), 16))
     .join('.')}`;
 
+/** The owner's user ID and password, as the login form sends them. */
+const OWNER = { user: TEST_LAB_ENV.LAB_USER, password: TEST_LAB_ENV.LAB_PASSWORD };
+
 const postLogin = (request: APIRequestContext, form: Record<string, string>, client: string) =>
   request.post('/lab/login', {
     form,
@@ -32,20 +35,30 @@ const postLogin = (request: APIRequestContext, form: Record<string, string>, cli
   });
 
 test.describe('login', () => {
-  test('wrong password: generic error; right password: lands on next', async ({ page }) => {
+  test('wrong password or user: generic error; both right: lands on next', async ({ page }) => {
     await page.setExtraHTTPHeaders({ 'x-forwarded-for': ip() });
     await page.goto('/lab/ui');
     await expect(page.getByRole('heading', { level: 1, name: 'Lab access' })).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 
-    await page.getByLabel('Password').fill('not-the-password');
-    const [wrong] = await Promise.all([
-      page.waitForResponse((r) => r.request().method() === 'POST'),
-      page.getByRole('button', { name: 'Enter' }).click(),
-    ]);
-    expect(wrong.status()).toBe(401);
-    await expect(page.getByRole('alert')).toHaveText('Access denied.');
+    for (const [user, password] of [
+      [TEST_LAB_ENV.LAB_USER, 'not-the-password'],
+      ['someone-else', TEST_LAB_ENV.LAB_PASSWORD],
+    ]) {
+      await page.getByLabel('User ID').fill(user);
+      await page.getByLabel('Password').fill(password);
+      const [wrong] = await Promise.all([
+        page.waitForResponse((r) => r.request().method() === 'POST'),
+        page.getByRole('button', { name: 'Enter' }).click(),
+      ]);
+      expect(wrong.status()).toBe(401);
+      // The answer is a new page: wait for it, or the next fill lands in the old one.
+      await page.waitForLoadState('load');
+      await expect(page.getByLabel('Password')).toHaveValue('');
+      await expect(page.getByRole('alert')).toHaveText('Access denied.');
+    }
 
+    await page.getByLabel('User ID').fill(` ${TEST_LAB_ENV.LAB_USER.toUpperCase()} `);
     await page.getByLabel('Password').fill(TEST_LAB_ENV.LAB_PASSWORD);
     await page.getByRole('button', { name: 'Enter' }).click();
     await page.waitForURL('**/lab/ui');
@@ -55,11 +68,7 @@ test.describe('login', () => {
   });
 
   test('the session cookie and redirect come with the POST', async ({ request }) => {
-    const res = await postLogin(
-      request,
-      { password: TEST_LAB_ENV.LAB_PASSWORD, next: 'https://evil.example/lab' },
-      ip(),
-    );
+    const res = await postLogin(request, { ...OWNER, next: 'https://evil.example/lab' }, ip());
     expect(res.status()).toBe(303);
     expect(res.headers()['location']).toBe('/lab');
     const setCookie = res.headers()['set-cookie'] ?? '';
@@ -76,23 +85,27 @@ test.describe('login', () => {
   }) => {
     const client = ip();
     for (let i = 0; i < 5; i++) {
-      const res = await postLogin(request, { password: `wrong-${i}` }, client);
+      const res = await postLogin(request, { ...OWNER, password: `wrong-${i}` }, client);
       expect(res.status()).toBe(401);
       expect(await res.text()).toContain('Access denied.');
     }
-    const blocked = await postLogin(request, { password: TEST_LAB_ENV.LAB_PASSWORD }, client);
+    const blocked = await postLogin(request, OWNER, client);
     expect(blocked.status()).toBe(429);
     expect(Number(blocked.headers()['retry-after'])).toBeGreaterThan(0);
     expect(blocked.headers()['set-cookie']).toBeUndefined();
     // A different client still gets in.
-    expect((await postLogin(request, { password: TEST_LAB_ENV.LAB_PASSWORD }, ip())).status()).toBe(
-      303,
-    );
+    expect((await postLogin(request, OWNER, ip())).status()).toBe(303);
+  });
+
+  test('once a user ID is set, the password alone is refused', async ({ request }) => {
+    const res = await postLogin(request, { password: TEST_LAB_ENV.LAB_PASSWORD }, ip());
+    expect(res.status()).toBe(401);
+    expect(res.headers()['set-cookie']).toBeUndefined();
   });
 
   test('a cross-site form post is refused', async ({ request }) => {
     const res = await request.post('/lab/login', {
-      form: { password: TEST_LAB_ENV.LAB_PASSWORD },
+      form: OWNER,
       headers: { origin: 'https://evil.example', 'x-forwarded-for': ip() },
       maxRedirects: 0,
     });
@@ -154,6 +167,40 @@ test.describe('invites', () => {
       const res = await request.post(path, { maxRedirects: 0, data: {} });
       expect([302, 403, 404, 405], path).toContain(res.status());
       expect(await res.text(), path).not.toContain('/lab/invite?token=');
+    }
+  });
+});
+
+test.describe('Google sign-in', () => {
+  test('the button starts a sign-in at Google for this client', async ({ page, request }) => {
+    await page.goto('/lab/login?next=%2Flab%2Fui');
+    const button = page.getByRole('link', { name: 'Sign in with Google' });
+    await expect(button).toHaveAttribute('href', '/lab/google?next=%2Flab%2Fui');
+    const res = await request.get('/lab/google?next=/lab/ui', { maxRedirects: 0 });
+    expect(res.status()).toBe(303);
+    const to = new URL(res.headers()['location']!);
+    expect(to.origin + to.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
+    expect(to.searchParams.get('client_id')).toBe(TEST_LAB_ENV.GOOGLE_CLIENT_ID);
+    expect(to.searchParams.get('redirect_uri')).toMatch(/\/lab\/google\/callback$/);
+    const cookie = res.headers()['set-cookie'] ?? '';
+    for (const part of [
+      /^lab_google=[\w-]+\.[\w-]+;/,
+      /HttpOnly/i,
+      /Secure/i,
+      /SameSite=Lax/i,
+      /Path=\/lab/,
+      /Max-Age=600/,
+    ]) {
+      expect(cookie).toMatch(part);
+    }
+  });
+
+  test('a cancel or a stray callback ends on the login page with one message', async ({ page }) => {
+    for (const query of ['error=access_denied', 'code=x&state=y']) {
+      await page.setExtraHTTPHeaders({ 'x-forwarded-for': ip() });
+      await page.goto(`/lab/google/callback?${query}`);
+      await expect(page).toHaveURL(/\/lab\/login\?google=failed$/);
+      await expect(page.getByRole('alert')).toHaveText('Access denied.');
     }
   });
 });
