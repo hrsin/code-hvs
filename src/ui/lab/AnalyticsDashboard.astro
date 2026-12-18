@@ -18,20 +18,21 @@ const { dashboard: d, range } = Astro.props;
 const RANGE_LABEL: Record<Range, string> = {
   '7d': 'Last 7 days',
   '30d': 'Last 30 days',
+  '90d': 'Last 90 days',
   all: 'All time',
 };
 const nf = new Intl.NumberFormat('en');
-const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+const seconds = (ms: number | null) =>
+  ms === null ? 'Not recorded' : `${(ms / 1000).toFixed(1)} s`;
 const pct = (share: number) => `${Math.round(share * 100)}%`;
 const figures = [
   { label: 'Page views', value: nf.format(d.totals.views) },
   { label: 'Visits', value: nf.format(d.totals.visits) },
-  { label: 'Return visits', value: nf.format(d.totals.returningVisits) },
-  { label: 'Average time on a page', value: seconds(d.totals.avgTimeMs) },
+  { label: 'Average time on a page', value: seconds(d.totals.avgPageMs) },
   { label: 'Emails sent', value: nf.format(d.totals.emails) },
 ];
 const lists = [
-  { title: 'Pages', rows: d.top.pages },
+  { title: 'Pages', rows: d.pages.map((p): [string, number] => [p.path, p.views]) },
   { title: 'Projects', rows: d.top.projects },
   { title: 'Came from', rows: d.top.refs },
   { title: 'Countries', rows: d.top.countries },

@@ -27,6 +27,9 @@ const filled = buildDashboard({
   },
   weeks: [],
   months: [],
+  cohorts: [],
+  lastClosedWeek: null,
+  pages: ['/', '/projects'],
 });
 
 describe('AnalyticsDashboard', () => {
@@ -50,6 +53,9 @@ describe('AnalyticsDashboard', () => {
       current: emptySummary(),
       weeks: [],
       months: [],
+      cohorts: [],
+      lastClosedWeek: null,
+      pages: [],
     });
     const container = await AstroContainer.create();
     const html = await container.renderToString(AnalyticsDashboard, {
