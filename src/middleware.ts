@@ -10,11 +10,11 @@
  *   HTML stops the build.
  */
 import { defineMiddleware } from 'astro:middleware';
-import { getSecret } from 'astro:env/server';
 import { MIN_SECRET_LENGTH, verifySession } from '@core/lab/auth';
 import { decide, isLabPath, isLabPathVariant, LAB_HEADERS, SESSION_COOKIE } from '@core/lab/gate';
 import { createFlagReader, LAB_FLAGS_COOKIE, parseLabFlags, withLabOverrides } from '@core/flags';
 import { buildFlags } from '@ui/lib/flags';
+import { privateSettings } from '@ui/lib/private';
 
 /**
  * Set the lab headers in place: Astro attaches `context.cookies` to the response object it
@@ -45,7 +45,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     );
   }
 
-  const secret = getSecret('LAB_SECRET');
+  const { secret } = privateSettings().lab;
   if (!secret || secret.length < MIN_SECRET_LENGTH) {
     console.error('[lab] LAB_SECRET is missing or too short: the lab is closed.');
     return withLabHeaders(new Response('Lab unavailable', { status: 503 }));

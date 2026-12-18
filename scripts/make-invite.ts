@@ -8,10 +8,9 @@
  * The invite opens only the given scope paths (and below), for at most 30 days; the session
  * it becomes lasts at most 7 days and never outlives the invite.
  */
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { INVITE_MAX_MS, isScopePath, MIN_SECRET_LENGTH, signInvite } from '../src/core/lab/auth.ts';
+import { readPrivateFile } from './envFile.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_BASE = 'https://code-hvs.com';
@@ -47,17 +46,9 @@ export function parseArgs(argv: readonly string[]): InviteArgs {
   return args;
 }
 
-/** LAB_SECRET from the environment, else from `.env.local` (simple KEY=value lines). */
-export function readSecret(cwd = process.cwd()): string | undefined {
-  if (process.env.LAB_SECRET) return process.env.LAB_SECRET;
-  const file = join(cwd, '.env.local');
-  if (!existsSync(file)) return undefined;
-  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const m = /^\s*LAB_SECRET\s*=\s*(.*?)\s*$/.exec(line);
-    if (m) return m[1]!.replace(/^(['"])(.*)\1$/, '$2');
-  }
-  return undefined;
-}
+/** LAB_SECRET from the environment, else from `.env.local`. */
+export const readSecret = (cwd = process.cwd()): string | undefined =>
+  process.env.LAB_SECRET || readPrivateFile(cwd)?.LAB_SECRET;
 
 export async function makeInviteUrl(args: InviteArgs, secret: string, now = Date.now()) {
   const token = await signInvite({ exp: now + args.days * DAY_MS, scope: args.scope }, secret, now);

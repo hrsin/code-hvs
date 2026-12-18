@@ -7,7 +7,7 @@
 - **Current phase:** 11-deploy-and-porting-docs
 - **Current task:** the owner's fix list (`docs/FIX-LIST.md`). Step 0, the neon-deck sync, is merged (PR #2). Quick fixes 4, 12, 14, 9 and 7a are merged (PR #3). Item 15 (wording, PR #4) and look and feel (1, 3, 8, 2, 11, 7b, PR #5) are merged. Item 13 (projects page, ADR-071) is DONE on branch `feat/projects-page`, not pushed. Next: 6, then 5a, 5b, 5c, then 10. On main: T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
 - **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** (0) Fix list: the owner looks at `/projects` and says yes to a pull request; then item 6. (1) CI is green on all five projects (run 48022726554, a03bfa2); phase 10 is tagged. (2) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (3) T7 wrap-up.
+- **Next step (precise):** (0) Fix list: items 5a, 5b, 5c, then 10 (5a needs the owner's Google keys; 5b a database account). On 2026-12-17 the Vercel project had no environment variables at all, and code-hvs.com did not resolve. (1) CI is green on all five projects (run 48022726554, a03bfa2); phase 10 is tagged. (2) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (3) T7 wrap-up.
 - **Last verify result:** PASS (2026-12-17, projects page: 496 unit tests; e2e on chromium and pixel-7 all pass, 3 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
 - **Last commit:** (squash commit)
 
@@ -388,6 +388,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-17 | fix-list | 15 | DONE | wording no longer narrows to one field (ADR-063) | on `feat/wording`
 2026-12-17 | fix-list | 1, 3, 8, 2, 11, 7b | DONE | buttons, home card, dragging, menu spine, tower, mast; map restored | 33bdee4 90773e0 daeaa61 21aadb9 fb4dc3a fb23398 c8fa698
 2026-12-17 14:10 | fix list | 13 | DONE | Projects page: curved wall of screens, fields, grid; open project with pinned facts (ADR-071). Mockup approved by the owner first | see git log
+2026-12-17 | fix list | 6 | DONE | one private file, one module that reads it; phone number out of the current files (ADR-072) | see git log
+2026-12-17 18:00 | perf | first visit | DONE | Cold start 30 to 36 s → under 4 s, warm 10 to 18 s → under 3 s: shader programs built side by side, 249 → 95, same picture (ADR-073). Branch `perf/first-visit-speed`, not pushed | see git log
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -657,7 +659,7 @@ One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answere
 - [ ] After the first preview: sign in to `/lab` and check that `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`; verified locally only, ADR-037).
 
 **Privacy (new since the repo went public)**
-- [ ] Your **phone number** is in `src/content/site/profile.json`, which is now public on GitHub. It isn't shown on the site (`showPhone: false`), but it is in `public/resume.pdf`, which the site serves anyway. Keep it, or remove it from `profile.json` (and/or the PDF)? Removing it from git history would need a history rewrite: ask first.
+- [ ] Your **phone number** is out of the current files (ADR-072), but still in the public git history and older branches. Rewriting the history removes it there, but not from copies others may have: say yes or leave it.
 
 **Content (24 `TODO(owner)` lines; each shows "Details coming soon" in production until answered)**
 - [ ] `six-layer-ecu` (5): what limited the old setup; layer stack-up, ground separation, EDA tool, RTOS; block diagram + CAN FD bitrate + what each radio is for; how 20x/8x were measured + photos; lessons.

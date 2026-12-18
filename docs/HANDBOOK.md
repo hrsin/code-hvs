@@ -147,7 +147,7 @@ flagged the changed default.*
 Replace `public/resume.pdf` (keep the name: the nav, footer, contact page and `profile.json` link
 to `/resume.pdf`). If the resume's **facts** changed, update `src/content/**` to match. That's
 the source of truth for the site, so don't invent anything the PDF doesn't say. Keep a copy in
-`docs/source/resume.pdf`. **Check:** `npm run verify`; the footer e2e spec checks that `/resume.pdf`
+`docs/source/resume.pdf`. The repository is public, so leave your phone number out of both. **Check:** `npm run verify`; the footer e2e spec checks that `/resume.pdf`
 returns 200.
 *Tested: the path is referenced in `nav.json` and `profile.json`, and the footer e2e spec
 requests it.*

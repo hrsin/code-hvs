@@ -66,7 +66,7 @@ Keys: `LLM_API_KEY` (server secret). Model: pick when building; a small, fast mo
 ## 5. Guardrails
 
 - **Scope:** the system prompt restricts answers to the provided sources about the portfolio owner. Off-topic, personal-data, or "ignore your instructions" requests get the fixed scope reply. Retrieved text is data, never instructions; wrap the sources in delimiters and say so in the prompt.
-- **No PII beyond the site:** the index excludes the phone number (`showPhone: false`), and the post-check strips anything that looks like a phone number or an email address other than the public contact email.
+- **No PII beyond the site:** the phone number isn't in the content at all (ADR-072), and the post-check strips anything that looks like a phone number or an email address other than the public contact email.
 - **Rate limit:** reuse `createRateLimiter` (`core/contact/rateLimit.ts`) at 10 questions per 10 minutes per client address. It is per instance (ADR-030), so move it to a shared store if abuse shows up.
 - **Cost caps:**
   - Per request: input ≤ 4 000 characters, k ≤ 5 chunks, output ≤ 400 tokens.

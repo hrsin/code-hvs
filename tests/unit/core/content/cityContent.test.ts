@@ -99,7 +99,6 @@ describe('toCityContent', () => {
   it('keeps private details and unanswered questions out of the page', () => {
     const json = JSON.stringify(content);
     expect(json).not.toMatch(/TODO\(owner\)|lab-sample/);
-    expect(json).not.toContain(input.profile.phone!);
   });
 
   it('links only to addresses the site has', () => {
