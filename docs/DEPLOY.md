@@ -179,6 +179,11 @@ Optional: the site works without it; nothing is counted, the lab's Profiles and 
    record it) and press **Save day**. The About page chart shows saved days within ten minutes.
    Already set up the database before hours existed? Run step 5 again (`db:setup`, or `db:sql` in
    the SQL Editor).
+10. **Lab redesign additions.** No new tables or settings. Daily figures, time per page, retention and the
+   response and layout-shift speed scores count from the deploy date; earlier ranges show weeks and say so.
+   New profile sites: in `/lab/profiles`, add Stack Overflow with your numeric user id (the number in
+   your profile address, `stackoverflow.com/users/<id>/…`), Codeforces with your handle, and dev.to
+   with your username.
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:
