@@ -61,6 +61,36 @@ describe('lab kit', () => {
     expect(html).not.toContain('NaN');
   });
 
+  it('DotLine breaks the line at a missing value and never draws it as 0', async () => {
+    const container = await AstroContainer.create();
+    const points = [
+      { label: 'Mon', value: 4 },
+      { label: 'Tue', value: null },
+      { label: 'Wed', value: 6 },
+      { label: 'Thu', value: 2 },
+    ];
+    const html = await container.renderToString(DotLine, {
+      props: { points, title: 'Visits', column: 'Week' },
+    });
+    expect(count(html, /<path/g)).toBe(1);
+    const d = html.match(/<path[^>]*\sd="([^"]*)"/)?.[1] ?? '';
+    // Two runs: Mon alone, then Wed–Thu; nothing at Tue's x.
+    expect(count(d, /M/g)).toBe(2);
+    expect(d).not.toContain('303.3');
+    expect(html).toMatch(/<th[^>]*>\s*Tue\s*<\/th>\s*<td[^>]*>\s*–\s*<\/td>/);
+    expect(html).toMatch(/<th[^>]*scope="col"[^>]*>\s*Week\s*</);
+    expect(html).toContain('aria-live="polite"');
+    expect(html).not.toContain('NaN');
+  });
+
+  it('DotLine names its first column "Period" unless told', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(DotLine, {
+      props: { points: [{ label: 'a', value: 1 }], title: 'T' },
+    });
+    expect(html).toMatch(/<th[^>]*scope="col"[^>]*>\s*Period\s*</);
+  });
+
   it('FigureCard shows a missing value and the note that explains it', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(FigureCard, {
@@ -69,6 +99,8 @@ describe('lab kit', () => {
     expect(html).toContain('Visits');
     expect(html).toContain('–');
     expect(html).toContain('No visits yet');
+    // Its label is not a heading, so a FigureCard inside a titled LabCard nests no h2.
+    expect(html).not.toMatch(/<h\d/);
   });
 
   it('LabCard renders its title, actions and body', async () => {

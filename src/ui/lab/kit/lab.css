@@ -14,6 +14,33 @@
   --lab-glow: color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
+/*
+ * BaseLayout chrome={false} (ADR-078): the menu (or a guest's bar) beside <main>, no site header,
+ * so none of the fixed-header offsets apply. Here, not in shell.css, so every other page's CSS
+ * and markup stay exactly as they were.
+ */
+.site-frame {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.site-main--bare {
+  --nav-h: 0px;
+  /* A real basis, so a full-width guest bar pushes <main> onto its own line. */
+  flex: 1 1 20rem;
+  align-self: stretch;
+  min-width: 0;
+  padding-block-start: 0;
+}
+
+@media (max-width: 47.5em) {
+  .site-main--bare {
+    flex-basis: 100%;
+  }
+}
+
 /* Figures and headings: the display face with even-width digits, so columns of numbers line up. */
 .lab-num {
   font-family: var(--font-display);

@@ -3,6 +3,7 @@
  * FigureCard: one headline figure. `value` is already formatted by the caller ('–' when it was
  * not recorded); `note` says what it means or what is missing. `dots` draws a small DotField of
  * the figure's recent days beside it (decorative: the value is the text).
+ * The label is a <p>, not a heading, so figures inside a titled LabCard nest no headings.
  * Props: label: string; value: string; note?: string; dots?: number[].
  */
 import DotField from './DotField.astro';
@@ -19,7 +20,7 @@ const showDots = dots !== undefined && dots.length > 0;
 ---
 
 <article class="lab-figure">
-  <h2 class="lab-figure__label">{label}</h2>
+  <p class="lab-figure__label">{label}</p>
   <p class="lab-figure__value lab-num">{value}</p>
   {note && <p class="lab-figure__note">{note}</p>}
   {showDots && <DotField values={dots} class="lab-figure__dots" />}

@@ -1,13 +1,14 @@
 /**
  * The DotLine tooltip: follows the pointer, and the arrow keys (Home/End too) when the chart has
  * focus. Escape, blur and pointer-leave hide it. Built with textContent, never innerHTML. Wired
- * per page with Astro's swap events, like the heatmap.
+ * per page with Astro's swap events, like the heatmap. The tip stays inside the plot at both ends,
+ * and a value that was not recorded (y null) shows "–" with no marker.
  */
 interface Point {
   l: string;
   v: string;
   x: number;
-  y: number;
+  y: number | null;
 }
 
 function setUp(root: HTMLElement): () => void {
@@ -23,14 +24,18 @@ function setUp(root: HTMLElement): () => void {
     index = Math.max(0, Math.min(points.length - 1, i));
     const p = points[index]!;
     mark.setAttribute('cx', String(p.x * box.width));
-    mark.setAttribute('cy', String(p.y * box.height));
-    mark.setAttribute('visibility', 'visible');
+    mark.setAttribute('cy', String((p.y ?? 0) * box.height));
+    mark.setAttribute('visibility', p.y === null ? 'hidden' : 'visible');
     const value = document.createElement('b');
     value.textContent = p.v;
     tip.replaceChildren(value, document.createElement('br'), p.l);
-    tip.style.left = `${p.x * 100}%`;
-    tip.style.top = `${p.y * 100}%`;
+    tip.style.top = `${(p.y ?? 0.5) * 100}%`;
     tip.hidden = false;
+    // Centred on the point, but held inside the plot so the first and last tips aren't cut off.
+    const plot = svg.getBoundingClientRect().width;
+    const half = tip.offsetWidth / 2;
+    const left = plot > 2 * half ? Math.min(plot - half, Math.max(half, p.x * plot)) : plot / 2;
+    tip.style.left = `${left}px`;
   };
   const hide = () => {
     tip.hidden = true;

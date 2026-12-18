@@ -1,0 +1,62 @@
+---
+/**
+ * LabBrand: the lab's mark and name. It links to the public site, because the bare lab shell
+ * (ADR-078) has no site header; used at the top of the owner's menu and in a guest's top bar.
+ */
+---
+
+<a class="lab-brand" href="/" aria-label="Lab — back to the site">
+  <svg class="lab-brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    {Array.from({ length: 9 }, (_, i) => (
+      <circle
+        cx={4 + (i % 3) * 8}
+        cy={4 + Math.floor(i / 3) * 8}
+        r="2.5"
+        class:list={{ on: i % 2 === 0 }}
+      />
+    ))}
+  </svg>
+  <span class="lab-brand__name">Lab</span>
+  <small class="lab-brand__tag" aria-hidden="true">
+    private
+  </small>
+</a>
+
+<style>
+  .lab-brand {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .lab-brand:hover {
+    background: var(--lab-card-raised);
+  }
+  .lab-brand:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .lab-brand__mark {
+    width: var(--space-6);
+    height: var(--space-6);
+  }
+  .lab-brand__mark circle {
+    fill: var(--lab-dot-off);
+  }
+  .lab-brand__mark circle.on {
+    fill: var(--lab-accent);
+  }
+  .lab-brand__name {
+    font: var(--weight-semibold) var(--text-lg) var(--font-display);
+  }
+  .lab-brand__tag {
+    margin-inline-start: auto;
+    color: var(--color-text-faint);
+    font: var(--text-xs) var(--font-mono);
+  }
+</style>

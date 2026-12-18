@@ -3,12 +3,14 @@
  * LabNav: the owner's left menu (Tools and Build groups) with its foot: the Google sign-in
  * status, how this session signed in, and the logout form. Rendered by LabLayout for the owner
  * only; an invited guest's HTML never contains it.
+ * The brand at the top links back to the public site (the lab shell has no site header).
  * Under 760px it collapses behind a "Menu" button (aria-expanded / aria-controls). Without JS
  * the button is hidden and the menu stays open, stacked above the page.
  * Props: groups (from labNav), googleOn, signIn (signInLine or null), name (owner's full name).
  */
 import type { NavItem } from '@core/lab/nav';
 import { initialsOf } from '@core/lab/kit';
+import LabBrand from './kit/LabBrand.astro';
 import NavIcon from './kit/NavIcon.astro';
 import './kit/lab-nav.css';
 
@@ -23,22 +25,9 @@ const { groups, googleOn, signIn, name } = Astro.props;
 const firstName = name.trim().split(/\s+/)[0] ?? name;
 ---
 
-<div class="lab-side">
+<div class="lab-side" data-lab-side>
   <div class="lab-side__top">
-    <a class="lab-brand" href="/lab">
-      <svg class="lab-brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        {Array.from({ length: 9 }, (_, i) => (
-          <circle
-            cx={4 + (i % 3) * 8}
-            cy={4 + Math.floor(i / 3) * 8}
-            r="2.5"
-            class:list={{ on: i % 2 === 0 }}
-          />
-        ))}
-      </svg>
-      <span class="lab-brand__name">Lab</span>
-      <small class="lab-brand__tag">private</small>
-    </a>
+    <LabBrand />
     <button
       class="lab-pill lab-side__menu"
       type="button"
@@ -107,13 +96,15 @@ const firstName = name.trim().split(/\s+/)[0] ?? name;
   function wireLabMenu(): void {
     const button = document.querySelector<HTMLButtonElement>('[data-lab-menu-button]');
     const menu = document.querySelector<HTMLElement>('[data-lab-menu]');
-    if (!button || !menu) return;
+    const side = document.querySelector<HTMLElement>('[data-lab-side]');
+    if (!button || !menu || !side) return;
     const set = (open: boolean) => {
       button.setAttribute('aria-expanded', String(open));
       menu.toggleAttribute('data-open', open);
     };
     button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
-    menu.addEventListener('keydown', (e) => {
+    // On the whole menu, so Escape works with focus on the Menu button as well as inside.
+    side.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') return;
       set(false);
       button.focus();

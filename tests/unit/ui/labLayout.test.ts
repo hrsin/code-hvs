@@ -45,6 +45,11 @@ describe('LabLayout', () => {
     expect(html).toContain('Analytics');
     expect(html).toContain('Your own visits are left out.');
     expect(html).toContain('Page body');
+    // The bare shell: no site header or footer, the menu outside <main>, a way back to the site.
+    expect(html).not.toContain('id="site-header"');
+    expect(html).not.toContain('class="site-footer"');
+    expect(html).toMatch(/<a[^>]*href="\/"[^>]*aria-label="Lab — back to the site"/);
+    expect(html).toMatch(/aria-label="Lab"[\s\S]*<main id="main"[\s\S]*Page body/);
   });
 
   it('says nothing about how the owner signed in when the session does not know', async () => {
@@ -59,5 +64,6 @@ describe('LabLayout', () => {
     expect(html).not.toContain('Google sign-in');
     expect(html).not.toContain('Signed in with');
     expect(html).toContain('Page body');
+    expect(html).toMatch(/<a[^>]*href="\/"[^>]*aria-label="Lab — back to the site"/);
   });
 });
