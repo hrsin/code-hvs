@@ -143,8 +143,8 @@ free, with no review by Google, because only you use it.
 A preview deployment has its own address, which isn't in the list in step 3, so Google refuses
 sign-in there. Use the user ID and password on previews.
 
-## 9. Analytics database (Neon)
-Optional: the site works without it, and nothing is counted. Neon's free plan is enough.
+## 9. Analytics and profiles database (Neon)
+Optional: the site works without it; nothing is counted and the lab's Profiles page says it isn't set up. Neon's free plan is enough.
 
 1. **Create it.** In the Vercel dashboard open the project → **Storage** → **Create database** →
    **Neon** → the **Free** plan. Name it, e.g. `code-hvs-analytics`, and pick the region nearest
@@ -156,13 +156,17 @@ Optional: the site works without it, and nothing is counted. Neon's free plan is
    `CRON_SECRET` (section 2), for Production and Preview.
 4. **Your computer.** Copy `DATABASE_URL` (Vercel → Storage → the database → **.env.local** tab)
    and the same `CRON_SECRET` into `.env.local`. `npm run private` should now show both as set.
-5. **The tables.** Run `npm run db:setup` once. It prints `analytics tables ready` and is safe to
-   run again.
+5. **The tables.** Run `npm run db:setup` once. It prints `analytics and profile tables ready` and
+   is safe to run again.
 6. **Redeploy** (Deployments → ⋯ → Redeploy), so the site and the daily 03:00 UTC summary job
    (in `vercel.json`) pick up the new names.
 7. **Check.** Open `/lab/analytics`: it shows zeros, or your first visits, instead of "Analytics
    isn't set up yet." Your own browser is left out once you've opened the lab; the switch at the
    bottom of that page counts it again.
+8. **Profiles.** Open `/lab/profiles`. The first visit adds GitHub (`hrsin`), LeetCode (`hrsin`)
+   and LinkedIn (by hand). GitHub and LeetCode fill in at the next 03:00 UTC job, or press
+   **Update now** on their cards. LinkedIn has no API: open **Enter numbers** on its card. LeetCode
+   has no official API either, so if its card says "Couldn't update", enter its numbers by hand.
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:

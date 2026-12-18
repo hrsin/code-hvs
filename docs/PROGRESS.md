@@ -392,6 +392,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-17 18:00 | perf | first visit | DONE | Cold start 30 to 36 s → under 4 s, warm 10 to 18 s → under 3 s: shader programs built side by side, 249 → 95, same picture (ADR-073). Branch `perf/first-visit-speed`, not pushed | see git log
 2026-12-18 | fix list | 5a | DONE | lab login: user ID and password hash, Google for the owner's address only (ADR-074) | see git log
 2026-12-18 | fix list | 5b | DONE | lab analytics: own collector, Neon store, weekly/monthly rollup, return-visit notice, /privacy, /lab/analytics with heat map (ADR-075); owner adds Neon + CRON_SECRET (DEPLOY.md §9) | see git log
+2026-12-18 | fix list | 5c | DONE | lab profiles: GitHub + LeetCode readers, by-hand profiles, daily snapshots in the Neon database, /lab/profiles with add/edit/remove/enter/update now (ADR-076); appears once the database from 5b is set up | see git log
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
