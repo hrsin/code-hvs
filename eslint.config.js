@@ -44,6 +44,7 @@ export default defineConfig(
       'coverage/',
       '.lighthouseci/',
       '.claude/worktrees/',
+      '.worktrees/',
     ],
   },
   js.configs.recommended,
