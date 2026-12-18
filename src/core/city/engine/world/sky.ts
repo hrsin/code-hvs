@@ -107,7 +107,8 @@ uniform vec3 uHazeColor;
 uniform float uHaze;
 uniform float uGain;
 uniform float uSeed;
-uniform float uStyle; // 0 ice (Europa), 1 volcanic (Io), 2 hazy (Titan), 3 dark cratered (Callisto), 4 grooved (Ganymede), 5 frosted (Triton)
+// Its look, fixed when compiled: as a uniform, all six looks stay in the program and it takes 6 s to build, not 0.6.
+const float uStyle = MOON_STYLE; // 0 ice (Europa), 1 volcanic (Io), 2 hazy (Titan), 3 dark cratered (Callisto), 4 grooved (Ganymede), 5 frosted (Triton)
 uniform vec3 uAtmo;   // thin atmosphere at the limb
 varying vec3 vN;
 varying vec3 vWN;
@@ -362,6 +363,7 @@ export function createSky(): SkyPart {
         name: 'moon',
         vertexShader: moonVert,
         fragmentShader: moonFrag,
+        defines: { MOON_STYLE: o.style.toFixed(1) },
         uniforms: {
           ...shared,
           uMoonSun: { value: sunDir },
@@ -371,7 +373,6 @@ export function createSky(): SkyPart {
           uHaze: { value: o.hazeK },
           uGain: { value: o.gain },
           uSeed: { value: o.seed },
-          uStyle: { value: o.style },
           uAtmo: { value: new THREE.Color(o.atmo) },
         },
         transparent: true,
