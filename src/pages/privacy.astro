@@ -36,7 +36,9 @@ import Button from '@ui/components/Button.astro';
         <li>Which pages are opened, and how long each stays on screen.</li>
         <li>Where on a page clicks land, as positions only (to draw a heat map).</li>
         <li>Which projects are viewed, and how fast pages load.</li>
-        <li>The kind of device (phone, tablet or desktop), the country and continent.</li>
+        <li>
+          The kind of device (phone, tablet or desktop), the window size, the country and continent.
+        </li>
         <li>The name of the site a visitor came from, such as linkedin.com.</li>
         <li>How many messages the contact form sends (a count, nothing from the message).</li>
       </ul>
@@ -51,8 +53,10 @@ import Button from '@ui/components/Button.astro';
       <h2>Return visits</h2>
       <p>
         Only if you choose Accept, your browser keeps a random ID so a second visit counts as a
-        return. It is stored in your browser, and the server keeps only a scrambled form of it.
-        Choosing Decline, here or on the notice, deletes the ID.
+        return. The server scrambles it the moment it arrives and stores only the scrambled form,
+        which can't be turned back into the ID or linked to you. Choosing Decline, here or on the
+        notice, deletes the ID from your browser; the scrambled form is forgotten a year after its
+        last visit.
       </p>
 
       <h2>When nothing is sent</h2>
@@ -65,7 +69,8 @@ import Button from '@ui/components/Button.astro';
       <p>
         Each week the raw counts are added up into a weekly summary and deleted straight away. When
         a month ends, its weekly summaries are combined into one monthly summary and the weeklies
-        are deleted. Only those summaries remain.
+        are deleted. Only those summaries remain, plus the scrambled return-visit IDs, each
+        forgotten a year after its last visit.
       </p>
     </Prose>
   </div>

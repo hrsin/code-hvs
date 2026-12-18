@@ -3,7 +3,7 @@
  * must not care whether analytics work. Nothing about the client (IP, user agent) is stored.
  */
 import type { RateLimiter } from '@core/contact/rateLimit';
-import { cleanEvent, isBot, parseBatch } from './events';
+import { cleanEvent, hashVisitor, isBot, parseBatch, type StoredEvent } from './events';
 import type { Store } from './store';
 
 export const MAX_BATCH_BYTES = 16_384;
@@ -58,6 +58,13 @@ export async function handleCollect(
     userAgent: input.userAgent,
     host: input.host,
   };
-  await deps.store.insertEvents(events.map((e) => cleanEvent(e, ctx)));
+  // The raw ID never reaches the database: only its hash (ADR-075, /privacy).
+  const cleaned = await Promise.all(
+    events.map(async (e): Promise<StoredEvent> => {
+      const c = cleanEvent(e, ctx);
+      return c.t === 'view' && c.visitor ? { ...c, visitor: await hashVisitor(c.visitor) } : c;
+    }),
+  );
+  await deps.store.insertEvents(cleaned);
   return { status: 204 };
 }

@@ -30,6 +30,30 @@ function setup(cap?: number) {
 }
 
 describe('handleCollect', () => {
+  it('stores only a scrambled visitor ID, never the one the browser sent', async () => {
+    const { send, stored } = setup();
+    const id = '2f1c7a0e-9a43-4b1e-8d3a-5c0e7b9f1a22';
+    expect(await send({ events: [{ ...view, visitor: id }] })).toEqual({ status: 204 });
+    const [row] = await stored();
+    expect(JSON.stringify(row)).not.toContain(id);
+    expect((row as { visitor?: string }).visitor).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('refuses page addresses outside the public site', async () => {
+    const { send, stored } = setup();
+    for (const path of [
+      '/lab/logout',
+      '/api/collect',
+      '//evil.example',
+      '/\\evil',
+      '/./lab/logout',
+      '/projects/../lab',
+    ]) {
+      expect(await send({ events: [{ ...view, path }] }), path).toEqual({ status: 400 });
+    }
+    expect(await stored()).toEqual([]);
+  });
+
   it('stores a valid batch with country and continent, and nothing about the client', async () => {
     const { send, stored } = setup();
     expect(await send({ events: [view, click] })).toEqual({ status: 204 });

@@ -15,11 +15,6 @@ export { SCHEMA_SQL } from './schema';
 const ts = (ms: number) => new Date(ms).toISOString();
 const ms = (v: unknown) => new Date(v as string).getTime();
 
-async function sha256(text: string): Promise<string> {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 export function createNeonStore(url: string): Store {
   const sql = neon(url);
   return createSqlStore(
@@ -76,20 +71,24 @@ export function createSqlStore(q: Query): Store {
       );
     },
     async returningVisitors(weekStartMs, ids) {
+      // The IDs are already hashes (collect.ts): the raw ID is never stored.
       const unique = [...new Set(ids)];
       if (unique.length === 0) return new Set();
-      const hashes = await Promise.all(unique.map(sha256));
-      const byHash = new Map(hashes.map((h, i) => [h, unique[i]!]));
       const rows = await q(
         `with seen as (
            select id_hash from analytics_visitors where id_hash = any($1::text[]) and first_week < $2),
-         ins as (
-           insert into analytics_visitors (id_hash, first_week)
-           select unnest($1::text[]), $2 on conflict do nothing)
+         up as (
+           insert into analytics_visitors (id_hash, first_week, last_seen)
+           select unnest($1::text[]), $2, $2
+           on conflict (id_hash) do update
+           set last_seen = greatest(analytics_visitors.last_seen, excluded.last_seen))
          select id_hash from seen`,
-        [hashes, ts(weekStartMs)],
+        [unique, ts(weekStartMs)],
       );
-      return new Set(rows.map((r) => byHash.get(r.id_hash as string)!).filter(Boolean));
+      return new Set(rows.map((r) => r.id_hash as string));
+    },
+    async pruneVisitors(beforeMs) {
+      await q(`delete from analytics_visitors where last_seen < $1`, [ts(beforeMs)]);
     },
     async closeWeek(weekStartMs, summary) {
       const range = [ts(weekStartMs), ts(weekEnd(weekStartMs))];

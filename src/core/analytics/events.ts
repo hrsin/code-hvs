@@ -15,11 +15,21 @@ const ms = z
   .int()
   .min(0)
   .max(24 * 60 * 60_000);
-/** A site path: leading slash, no query or hash, bounded. */
-const path = z
-  .string()
-  .max(200)
-  .regex(/^\/[^?#\s]*$/);
+/**
+ * A public page of the site: one leading slash, no query or hash, no dot segments or
+ * backslashes, and never the lab or the API. The heat map frames these paths in the lab, so a
+ * forged one must never reach it (ADR-075).
+ */
+export function isPublicPath(p: string): boolean {
+  return (
+    p.length <= 200 &&
+    /^\/[^?#\s\\]*$/.test(p) &&
+    !p.startsWith('//') &&
+    !/(^|\/)\.\.?(\/|$)/.test(p) &&
+    !/^\/(lab|api|og)(\/|$)/.test(p)
+  );
+}
+const path = z.string().max(200).refine(isPublicPath);
 
 const schema = z.discriminatedUnion('t', [
   z.strictObject({
@@ -98,6 +108,12 @@ export function cleanEvent(
 }
 
 /** `/projects/<slug>` → slug; anything else → null. */
+/** The browser's visitor ID, scrambled before it is stored (SHA-256, hex). */
+export async function hashVisitor(id: string): Promise<string> {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export function projectSlug(p: string): string | null {
   const m = /^\/projects\/([^/]+)\/?$/.exec(p);
   return m ? m[1]! : null;

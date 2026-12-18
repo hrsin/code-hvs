@@ -18,7 +18,10 @@ export interface Store {
   emails(from: number, to: number): Promise<number>;
   dropped(from: number, to: number): Promise<number>;
   /** IDs among `visitorIds` first seen before this week; records the new ones. */
+  /** Visitor hashes seen before this week; records them all as seen this week. */
   returningVisitors(weekStartMs: number, visitorIds: string[]): Promise<Set<string>>;
+  /** Forgets visitor hashes last seen before this time. */
+  pruneVisitors(beforeMs: number): Promise<void>;
   /**
    * In one transaction: store the week's summary and delete its raw events, emails and drops.
    * False, with no change, if the week is already closed.
@@ -41,7 +44,7 @@ export function createMemoryStore(): Store {
   let events: StoredEvent[] = [];
   let emails: number[] = [];
   let dropped: { at: number; n: number }[] = [];
-  const visitors = new Map<string, number>();
+  const visitors = new Map<string, { first: number; last: number }>();
   let weeks: { weekStart: number; summary: Summary }[] = [];
   const months: { monthKey: string; summary: Summary }[] = [];
   const inRange = (at: number, from: number, to: number) => at >= from && at < to;
@@ -75,11 +78,17 @@ export function createMemoryStore(): Store {
     async returningVisitors(weekStartMs, ids) {
       const back = new Set<string>();
       for (const id of new Set(ids)) {
-        const first = visitors.get(id);
-        if (first === undefined) visitors.set(id, weekStartMs);
-        else if (first < weekStartMs) back.add(id);
+        const seen = visitors.get(id);
+        if (!seen) visitors.set(id, { first: weekStartMs, last: weekStartMs });
+        else {
+          if (seen.first < weekStartMs) back.add(id);
+          seen.last = Math.max(seen.last, weekStartMs);
+        }
       }
       return back;
+    },
+    async pruneVisitors(beforeMs) {
+      for (const [id, seen] of visitors) if (seen.last < beforeMs) visitors.delete(id);
     },
     async closeWeek(weekStartMs, summary) {
       if (weeks.some((w) => w.weekStart === weekStartMs)) return false;

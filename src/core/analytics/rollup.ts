@@ -8,15 +8,23 @@ import type { Store } from './store';
 import { summarize } from './summary';
 
 const WEEK = 7 * 86_400_000;
+/**
+ * A week closes this long after it ends, so a request that started inside it (dated by the
+ * server when it arrived) has committed first. Well above the function time limit.
+ */
+export const ROLLUP_GRACE_MS = 15 * 60_000;
+/** Visitor hashes are forgotten a year after they were last seen (/privacy). */
+export const VISITOR_KEEP_MS = 365 * 86_400_000;
 
 export async function runRollup(
   store: Store,
   now: number,
 ): Promise<{ weeks: string[]; months: string[] }> {
+  await store.pruneVisitors(now - VISITOR_KEEP_MS);
   const weeks: string[] = [];
   const oldest = await store.oldestRaw();
   if (oldest !== null) {
-    for (let start = weekStart(oldest); weekEnd(start) <= now; start += WEEK) {
+    for (let start = weekStart(oldest); weekEnd(start) + ROLLUP_GRACE_MS <= now; start += WEEK) {
       const end = weekEnd(start);
       const events = await store.rawEvents(start, end);
       const emails = await store.emails(start, end);
@@ -34,7 +42,7 @@ export async function runRollup(
   for (const key of open) {
     // A month is over once the ISO week holding its last day has ended.
     const lastDay = monthEnd(monthStartOfKey(key)) - 1;
-    if (weekEnd(lastDay) > now) continue;
+    if (weekEnd(lastDay) + ROLLUP_GRACE_MS > now) continue;
     if (await store.closeMonth(key)) months.push(key);
   }
   return { weeks, months };

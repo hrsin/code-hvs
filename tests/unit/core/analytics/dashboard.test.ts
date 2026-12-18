@@ -132,6 +132,17 @@ describe('buildDashboard', () => {
       months: [],
     });
     expect(d.heatmapPages).toEqual(['/', '/about']);
+    const forged = buildDashboard({
+      now: NOW,
+      range: 'all',
+      current: sum({
+        views: 1,
+        clicks: { '/lab/logout|desktop': { '0,0': 1 }, '/|phone': { '0,0': 1 } },
+      }),
+      weeks: [],
+      months: [],
+    });
+    expect(forged.heatmapPages).toEqual(['/']);
     expect(d.dropped).toBe(7);
   });
 });

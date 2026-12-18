@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runRollup } from '@core/analytics/rollup';
+import { ROLLUP_GRACE_MS, runRollup } from '@core/analytics/rollup';
 import { createMemoryStore, type Store } from '@core/analytics/store';
 import { weekEnd, weekKey } from '@core/analytics/periods';
 import type { StoredEvent } from '@core/analytics/events';
@@ -84,6 +84,23 @@ describe('runRollup', () => {
     };
     await expect(runRollup(broken, NOW)).rejects.toThrow('database down');
     expect(await store.rawEvents(W1, weekEnd(W1))).toHaveLength(1);
+  });
+
+  it('waits a grace period after a week ends, so a request still in flight lands first', async () => {
+    const store = await seeded();
+    const justAfter = weekEnd(W1) + 60_000;
+    expect((await runRollup(store, justAfter)).weeks).toEqual([]);
+    expect((await runRollup(store, weekEnd(W1) + ROLLUP_GRACE_MS)).weeks).toEqual(['2026-W50']);
+  });
+
+  it('forgets visitor IDs not seen for a year', async () => {
+    const store = await seeded();
+    await runRollup(store, NOW);
+    const later = NOW + 400 * DAY;
+    await store.insertEvents([view(later - DAY, 'z', 'vis')]);
+    await runRollup(store, later + 7 * DAY);
+    const weeks = await store.weeks();
+    expect(weeks.at(-1)!.summary.returningVisits).toBe(0);
   });
 
   it('does nothing on an empty store', async () => {

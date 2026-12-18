@@ -11,7 +11,8 @@ export const SCHEMA_SQL = [
   `create table if not exists analytics_emails (at timestamptz not null)`,
   `create table if not exists analytics_dropped (at timestamptz not null, n integer not null)`,
   `create table if not exists analytics_visitors (
-     id_hash text primary key, first_week timestamptz not null)`,
+     id_hash text primary key, first_week timestamptz not null, last_seen timestamptz not null)`,
+  `create index if not exists analytics_visitors_last_seen on analytics_visitors (last_seen)`,
   `create table if not exists analytics_weeks (
      week_start timestamptz primary key, month_key text not null, summary jsonb not null)`,
   `create table if not exists analytics_months (

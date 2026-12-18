@@ -2,6 +2,7 @@
  * What the lab's analytics page shows (ADR-075), worked out from summaries alone: the raw
  * events of the current week arrive already summarized as `current`.
  */
+import { isPublicPath } from './events';
 import { weekKey } from './periods';
 import { emptySummary, mergeSummaries, SPEED_BUCKETS_MS, type Summary } from './summary';
 
@@ -102,7 +103,9 @@ export function buildDashboard(input: {
       s.views + s.emails === 0
         ? []
         : parts.map((p) => ({ label: p.label, views: p.summary.views })),
-    heatmapPages: [...new Set(Object.keys(s.clicks).map((k) => k.split('|')[0]!))].sort(),
+    heatmapPages: [...new Set(Object.keys(s.clicks).map((k) => k.split('|')[0]!))]
+      .filter(isPublicPath)
+      .sort(),
     clicks: s.clicks,
     dropped: s.dropped,
     empty: s.views === 0 && s.emails === 0,

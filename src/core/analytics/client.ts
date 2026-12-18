@@ -111,6 +111,7 @@ export function createSender(deps: {
     leave(visibleMs) {
       if (!view) return;
       push({ t: 'leave', view, ms: whole(visibleMs) });
+      view = null; // one leave per view, however often leaving is reported
       flush();
     },
     flush,

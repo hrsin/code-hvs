@@ -143,6 +143,15 @@ describe('createSender', () => {
     ]);
   });
 
+  it('sends one leave per page view, however often leaving is reported', () => {
+    const s = sender();
+    s.pageView('/', '', 1000, 800);
+    s.leave(3000);
+    s.leave(0);
+    s.flush();
+    expect(sent.flat().filter((e) => (e as { t: string }).t === 'leave')).toHaveLength(1);
+  });
+
   it('survives storage that throws', () => {
     const broken = {
       getItem: vi.fn(() => {
