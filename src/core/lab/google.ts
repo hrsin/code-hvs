@@ -84,7 +84,7 @@ export async function startGoogle(
   const url = new URL(AUTH_URL);
   url.search = new URLSearchParams({
     response_type: 'code',
-    client_id: deps.clientId,
+    client_id: deps.clientId.trim(),
     redirect_uri: callbackUrl(input.origin),
     scope: 'openid email',
     state: state.s,
@@ -113,8 +113,15 @@ interface FinishDeps {
   now?: number;
 }
 
-/** The ID token's claims, or null if Google refused or the answer isn't one. */
-async function exchange(code: string, verifier: string, origin: string, deps: FinishDeps) {
+type Exchanged = { claims: Record<string, unknown> } | { reason: string };
+
+/** The ID token's claims, or why there are none (for the log). */
+async function exchange(
+  code: string,
+  verifier: string,
+  origin: string,
+  deps: FinishDeps,
+): Promise<Exchanged> {
   try {
     const res = await (deps.fetch ?? fetch)(TOKEN_URL, {
       method: 'POST',
@@ -128,53 +135,62 @@ async function exchange(code: string, verifier: string, origin: string, deps: Fi
         redirect_uri: callbackUrl(origin),
       }).toString(),
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { reason: `token endpoint answered ${res.status}` };
     const { id_token } = (await res.json()) as { id_token?: unknown };
     const payload = typeof id_token === 'string' ? id_token.split('.')[1] : undefined;
     const bytes = payload ? fromBase64Url(payload) : null;
-    return bytes ? (JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>) : null;
+    if (!bytes) return { reason: 'no ID token in the answer' };
+    return { claims: JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown> };
   } catch {
-    return null;
+    return { reason: 'token endpoint unreachable or answer unreadable' };
   }
 }
 
-function claimsAllow(c: Record<string, unknown>, nonce: string, deps: FinishDeps, now: number) {
+/** The first claim that fails, by name only, or null when all pass. */
+function failedClaim(c: Record<string, unknown>, nonce: string, deps: FinishDeps, now: number) {
   const email = typeof c.email === 'string' ? c.email.trim().toLowerCase() : '';
-  return (
-    ISSUERS.includes(String(c.iss)) &&
-    c.aud === deps.clientId &&
-    typeof c.exp === 'number' &&
-    c.exp * 1000 > now &&
-    c.nonce === nonce &&
-    c.email_verified === true &&
-    email !== '' &&
-    email === deps.email.trim().toLowerCase()
-  );
+  if (!ISSUERS.includes(String(c.iss))) return 'issuer';
+  if (c.aud !== deps.clientId) return 'audience';
+  if (typeof c.exp !== 'number' || c.exp * 1000 <= now) return 'expiry';
+  if (c.nonce !== nonce) return 'nonce';
+  if (c.email_verified !== true) return 'email not verified';
+  if (!email || email !== deps.email.toLowerCase()) return 'email';
+  return null;
 }
 
 export async function finishGoogle(
   input: { query: URLSearchParams; cookie: string | undefined; origin: string; ip: string },
-  deps: FinishDeps,
+  given: FinishDeps,
 ): Promise<LoginResult> {
+  // Settings pasted into a dashboard often bring a space or a newline with them.
+  const deps = {
+    ...given,
+    clientId: given.clientId.trim(),
+    clientSecret: given.clientSecret.trim(),
+    email: given.email.trim(),
+  };
   const now = deps.now ?? Date.now();
   const rate = deps.limiter.check(input.ip || 'unknown');
   if (!rate.allowed) {
     const retryAfterSec = Math.ceil(rate.retryAfterMs / 1000);
     return { ok: false, status: 429, error: LOGIN_RATE_ERROR, retryAfterSec };
   }
-  const refused: LoginResult = {
+  const refused = (reason: string): LoginResult => ({
     ok: false,
     status: 401,
     error: LOGIN_ERROR,
     location: GOOGLE_FAILED_PATH,
-  };
-  const code = input.query.get('code');
+    reason,
+  });
+  if (input.query.has('error')) return refused('cancelled at Google');
   const state = await openState(input.cookie, deps.secret, now);
-  if (input.query.has('error') || !code || !state || input.query.get('state') !== state.s) {
-    return refused;
-  }
-  const claims = await exchange(code, state.v, input.origin, deps);
-  if (!claims || !claimsAllow(claims, state.n, deps, now)) return refused;
+  if (!state) return refused('state cookie missing, expired or tampered');
+  const code = input.query.get('code');
+  if (!code || input.query.get('state') !== state.s) return refused('state mismatch');
+  const got = await exchange(code, state.v, input.origin, deps);
+  if ('reason' in got) return refused(got.reason);
+  const failed = failedClaim(got.claims, state.n, deps, now);
+  if (failed) return refused(`claims: ${failed}`);
   const session = await newSession([LAB_ROOT], now + SESSION_MAX_MS, deps.secret, now);
   return { ok: true, location: safeNext(state.x), session };
 }

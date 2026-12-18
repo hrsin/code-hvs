@@ -51,7 +51,13 @@ async function round(
   return { start, auth, calls, query, deps, cookie: start.cookie.value };
 }
 
-const refused = { ok: false, status: 401, error: LOGIN_ERROR, location: GOOGLE_FAILED_PATH };
+/** Every refusal looks the same to the visitor; `reason` (for the log) varies. */
+const refused = expect.objectContaining({
+  ok: false,
+  status: 401,
+  error: LOGIN_ERROR,
+  location: GOOGLE_FAILED_PATH,
+});
 
 describe('Google sign-in', () => {
   it('sends the owner to Google with state, nonce and PKCE, and remembers them for 10 minutes', async () => {
@@ -169,6 +175,52 @@ describe('Google sign-in', () => {
       ok: false,
       status: 429,
     });
+  });
+
+  it('says why it refused, for the logs only, with no values', async () => {
+    const { query, deps, cookie } = await round();
+    const why = async (q: URLSearchParams, c: string | undefined, over = {}) => {
+      const r = await finishGoogle(
+        { query: q, cookie: c, origin: ORIGIN, ip: `w${Math.random()}` },
+        deps(over),
+      );
+      return r.ok ? null : r.reason;
+    };
+    expect(await why(new URLSearchParams({ error: 'access_denied' }), cookie)).toBe(
+      'cancelled at Google',
+    );
+    expect(await why(query, undefined)).toBe('state cookie missing, expired or tampered');
+    expect(await why(new URLSearchParams({ code: 'c', state: 'other' }), cookie)).toBe(
+      'state mismatch',
+    );
+    expect(await why(query, cookie, { email: 'someone@gmail.com' })).toBe('claims: email');
+    const bad = await round(undefined, 401);
+    const r = await finishGoogle(
+      { query: bad.query, cookie: bad.cookie, origin: ORIGIN, ip: 'z' },
+      bad.deps(),
+    );
+    expect(!r.ok && r.reason).toBe('token endpoint answered 401');
+    expect(JSON.stringify(r)).not.toMatch(/csecret|the-code|gmail/);
+  });
+
+  it('ignores spaces and newlines pasted around the Google settings', async () => {
+    const start = await startGoogle(
+      { next: null, origin: ORIGIN },
+      { clientId: ` ${CLIENT.clientId}\n`, secret: SECRET, now: NOW },
+    );
+    expect(new URL(start.location).searchParams.get('client_id')).toBe(CLIENT.clientId);
+    const { query, deps, cookie, calls } = await round();
+    const r = await finishGoogle(
+      { query, cookie, origin: ORIGIN, ip: 's' },
+      deps({
+        clientId: `${CLIENT.clientId}\n`,
+        clientSecret: ` ${CLIENT.clientSecret} `,
+        email: ` ${EMAIL}\n`,
+      }),
+    );
+    expect(r.ok).toBe(true);
+    expect(calls[0]!.body.get('client_secret')).toBe(CLIENT.clientSecret);
+    expect(calls[0]!.body.get('client_id')).toBe(CLIENT.clientId);
   });
 
   it('is ready only with all three settings', () => {

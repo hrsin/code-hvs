@@ -33,6 +33,8 @@ export type LoginResult =
       retryAfterSec?: number;
       /** Where to send the browser instead of showing the form (Google sign-in). */
       location?: string;
+      /** Why, for the server log only: never shown, and never a value (Google sign-in). */
+      reason?: string;
     };
 
 export interface LoginInput {
