@@ -80,9 +80,8 @@ Tick an item only when it is verified in the running site and `npm run verify` p
 - [x] **6. One private file.** `.env.local`, from the template `.env.example`, read through one typed module (ADR-072). `npm run private`
       lists what is set. Vercel needs the same names; on 2026-12-17 it had none set. The phone number is out of the current files. It
       stays in the git history unless the history is rewritten, which needs the owner's explicit yes.
-- [ ] **5a. Login.** Today: one shared password, rate limited. Add a user ID, store a password hash, and offer Google sign-in limited to
-      the owner's address. The owner creates the Google credentials. On 2026-12-17 the live lab answers 503: its Vercel variables are
-      still missing (PROGRESS, T3).
+- [x] **5a. Login.** A user ID and a password hash (`npm run lab-password`), plus Google sign-in for the owner's address only (ADR-074).
+      The owner is the only account. The owner creates the Google keys (DEPLOY.md, section 8) and sets the new names in Vercel.
 - [ ] **5b. Analytics.** Needs a database and a small event collector (the site has neither): visits, pages, time, retention, clicks for
       the heatmap, device, country, projects viewed, emails sent, load time by region. No raw IP addresses; a privacy note on the site.
       Real numbers only start once it is live. The earlier plan listed analytics as a non-goal; record the change in DECISIONS.md.
