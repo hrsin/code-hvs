@@ -1,0 +1,189 @@
+---
+// /lab/hours (ADR-077): the owner's daily hours per kind, behind the lab gate. What is saved here
+// shows on the About page chart within about ten minutes (/api/activity is cached that long).
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Button from '@ui/components/Button.astro';
+import Section from '@ui/components/Section.astro';
+import HoursForm from '@ui/lab/HoursForm.astro';
+import { isDay, ownerToday, SEED_KINDS } from '@core/hours/forms';
+import { recentDays, recentFrom, type RecentDay } from '@core/hours/recent';
+import { MAX_KINDS, type DayHours, type Kind } from '@core/hours/types';
+import { hoursStore } from '@ui/lib/analyticsStore';
+
+export const prerender = false;
+
+const store = hoursStore();
+const today = ownerToday(Date.now());
+const asked = Astro.url.searchParams.get('day') ?? '';
+const day = isDay(asked, today) ? asked : today;
+let failed = false;
+let kinds: Kind[] = [];
+let values: DayHours = {};
+let recent: RecentDay[] = [];
+if (store) {
+  try {
+    await store.seedKindsOnce(SEED_KINDS);
+    kinds = await store.kinds();
+    values = await store.day(day);
+    recent = recentDays(await store.entries(recentFrom(today)), today);
+  } catch (error) {
+    failed = true;
+    console.warn(`[hours] page failed: ${(error as Error).name}`);
+  }
+}
+const say = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+const ready = store && !failed;
+---
+
+<BaseLayout title="Hours" description="Daily hours by kind." noindex>
+  <Section scrim={85}>
+    <PageIntro
+      title="Hours"
+      eyebrow="// lab"
+      lede="How many hours went where, day by day. Saved days show on the About page within ten minutes."
+    />
+  </Section>
+
+  <Section scrim={85} id="hours-day" title={ready ? say(day) : undefined}>
+    {!store && (
+      <p class="hours__note">
+        Hours aren't set up yet. Add the database as described in docs/DEPLOY.md, section 9.
+      </p>
+    )}
+    {failed && <p class="hours__note">The database didn't answer. Try again in a minute.</p>}
+    {ready && kinds.length === 0 && <p class="hours__note">Add a kind below to start recording.</p>}
+    {ready && kinds.length > 0 && (
+      <HoursForm day={day} today={today} kinds={kinds} values={values} />
+    )}
+  </Section>
+
+  {ready && (
+    <Section scrim={85} id="hours-recent" title="Last 14 days">
+      <ul class="hours__recent">
+        {recent.map((r) => (
+          <li>
+            <a href={`/lab/hours?day=${r.day}`} aria-current={r.day === day ? 'date' : undefined}>
+              <span>{say(r.day)}</span>
+              <span>{r.recorded ? `${r.total} h` : 'not recorded'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  {ready && (
+    <Section scrim={85} id="hours-kinds" title="Kinds">
+      <p class="hours__note">
+        Up to {MAX_KINDS}. Removing a kind removes all of its hours, and it leaves the About page
+        chart.
+      </p>
+      <ul class="hours__kinds">
+        {kinds.map((k) => (
+          <li>
+            <span>{k.name}</span>
+            <form method="post" action="/lab/hours/action">
+              <input type="hidden" name="op" value="removeKind" />
+              <input type="hidden" name="id" value={k.id} />
+              <Button
+                type="submit"
+                variant="danger"
+                size="sm"
+                aria-label={`Remove ${k.name} and its hours`}
+              >
+                Remove
+              </Button>
+            </form>
+          </li>
+        ))}
+      </ul>
+      {kinds.length < MAX_KINDS && (
+        <form method="post" action="/lab/hours/action" class="hours__add">
+          <input type="hidden" name="op" value="addKind" />
+          <label>
+            <span>New kind</span>
+            <input name="name" required maxlength="24" placeholder="Reading" />
+          </label>
+          <Button type="submit" variant="primary" size="sm">
+            Add kind
+          </Button>
+        </form>
+      )}
+    </Section>
+  )}
+</BaseLayout>
+
+<style>
+  .hours__note {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+  }
+  .hours__recent,
+  .hours__kinds {
+    display: grid;
+    gap: var(--space-1);
+    max-inline-size: 32rem;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+  .hours__recent a,
+  .hours__kinds li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-sm);
+  }
+  .hours__recent a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .hours__recent a:hover,
+  .hours__recent a[aria-current] {
+    background: var(--color-surface-1);
+  }
+  .hours__recent a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .hours__recent a span:last-child {
+    color: var(--color-text-muted);
+  }
+  .hours__add {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) auto;
+    align-items: end;
+    gap: var(--space-3);
+  }
+  .hours__add label {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .hours__add label > span {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .hours__add input {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-1);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .hours__add input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>

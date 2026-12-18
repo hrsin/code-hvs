@@ -1,0 +1,94 @@
+---
+// The lab's form for one day's hours (ADR-077). Plain HTML, no script: the server checks it.
+// A blank box means "not recorded"; saving it blank removes what was there.
+import Button from '@ui/components/Button.astro';
+import type { DayHours, Kind } from '@core/hours/types';
+
+interface Props {
+  day: string;
+  /** The owner's today: the latest day that can be picked. */
+  today: string;
+  kinds: Kind[];
+  values: DayHours;
+}
+const { day, today, kinds, values } = Astro.props;
+---
+
+<form method="get" action="/lab/hours" class="hours-form hours-form--pick">
+  <label>
+    <span>Day</span>
+    <input type="date" name="day" value={day} min="2020-01-01" max={today} required />
+  </label>
+  <Button type="submit" variant="ghost" size="sm">
+    Show day
+  </Button>
+</form>
+
+<form method="post" action="/lab/hours/action" class="hours-form">
+  <input type="hidden" name="op" value="save" />
+  <input type="hidden" name="day" value={day} />
+  <div class="hours-form__boxes">
+    {kinds.map((k) => (
+      <label>
+        <span>{k.name}</span>
+        <input
+          name={`h:${k.id}`}
+          type="number"
+          inputmode="decimal"
+          step="0.25"
+          min="0"
+          max="24"
+          placeholder="not recorded"
+          value={values[k.id] == null ? '' : String(values[k.id])}
+        />
+      </label>
+    ))}
+  </div>
+  <p class="hours-form__note">
+    Hours in quarters (1.25 is an hour and a quarter). Up to 24 in a day.
+  </p>
+  <Button type="submit" variant="primary" size="sm">
+    Save day
+  </Button>
+</form>
+
+<style>
+  .hours-form {
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: 40rem;
+    margin-block-end: var(--space-5);
+  }
+  .hours-form--pick {
+    grid-template-columns: minmax(0, 14rem) auto;
+    align-items: end;
+  }
+  .hours-form__boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: var(--space-3);
+  }
+  .hours-form label {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .hours-form label > span,
+  .hours-form__note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .hours-form input {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-1);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .hours-form input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>
