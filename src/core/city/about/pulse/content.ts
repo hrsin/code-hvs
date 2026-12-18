@@ -1,31 +1,16 @@
-// The kinds of activity. One shows only once the data has a value for it.
+// The kinds of activity in the build-time data (activity.json). One shows only once the data has a
+// value for it. Live hours come through buildActivity (ADR-077).
 import activity from '@content/site/activity.json';
+import { buildActivity, type Category, type Row } from './activity';
 
-export interface Category {
-  id: string;
-  name: string;
-  /** Unit of the numbers in activity.json: hours, or GitHub contributions. */
-  unit: 'h' | 'contributions';
-}
+export type { Category, Row };
 
-const KNOWN: Category[] = [
-  { id: 'github', name: 'GitHub', unit: 'contributions' },
-  { id: 'coding', name: 'Coding', unit: 'h' },
-  { id: 'gaming', name: 'Gaming', unit: 'h' },
-  { id: 'youtube', name: 'YouTube', unit: 'h' },
-  { id: 'socials', name: 'Socials', unit: 'h' },
-  { id: 'relaxing', name: 'Relaxing', unit: 'h' },
-];
-
-export type Row = { date: string } & Record<string, number | string | undefined>;
-export const rows: Row[] = activity.days;
-const present = KNOWN.filter((c) => rows.some((r) => Number(r[c.id]) > 0));
+/** The chart's data from activity.json alone. */
+export const staticActivity = buildActivity(activity.days as Row[]);
+export const rows: Row[] = staticActivity.rows;
 
 /** The categories whose hours add up in "All hours" (GitHub counts contributions, not hours). */
-export const HOURS = present.filter((c) => c.unit === 'h');
+export const HOURS = staticActivity.hours;
 
 /** "All hours" needs at least two kinds to add up. */
-export const CATEGORIES: Category[] = [
-  ...(HOURS.length > 1 ? [{ id: 'all', name: 'All hours', unit: 'h' } as const] : []),
-  ...present,
-];
+export const CATEGORIES: Category[] = staticActivity.categories;
