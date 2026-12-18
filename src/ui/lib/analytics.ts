@@ -14,6 +14,7 @@ import {
 const ENDPOINT = '/api/collect';
 let booted = false;
 let barBooted = false;
+let privacyBooted = false;
 
 const makeId = () => crypto.randomUUID();
 
@@ -143,4 +144,28 @@ function reportSpeed(sender: Sender): void {
   }
   addEventListener('pagehide', finish, { once: true });
   setTimeout(finish, 10_000);
+}
+
+/** The control on /privacy: shows the current choice and switches it. Survives page swaps. */
+export function bootPrivacyChoice(): void {
+  const render = () => {
+    const state = document.querySelector<HTMLElement>('[data-privacy-state]');
+    const toggle = document.querySelector<HTMLElement>('[data-privacy-toggle]');
+    if (!state || !toggle) return;
+    const yes = consentOf(localStorage) === 'yes';
+    state.textContent = yes ? 'Counting return visits' : 'Not counting return visits';
+    const label = toggle.querySelector('.btn__label') ?? toggle;
+    label.textContent = yes ? 'Stop counting return visits' : 'Count my return visits';
+  };
+  if (!privacyBooted) {
+    privacyBooted = true;
+    document.addEventListener('click', (e) => {
+      if (!(e.target as Element | null)?.closest('[data-privacy-toggle]')) return;
+      setConsent(localStorage, consentOf(localStorage) !== 'yes', makeId);
+      render();
+      refreshBar();
+    });
+    document.addEventListener('astro:page-load', render);
+  }
+  render();
 }

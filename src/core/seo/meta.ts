@@ -43,7 +43,8 @@ export const DEFAULT_OG_KEY = 'home';
  */
 export function sitemapAllows(pageUrl: string, hidden: ReadonlySet<string>): boolean {
   const path = new URL(pageUrl, 'https://x').pathname.replace(/\/+$/, '') || '/';
-  if (/^\/(lab|api|og)(\/|$)/.test(path) || path === '/404') return false;
+  // The privacy page is linked from the site but is no search result (ADR-075).
+  if (/^\/(lab|api|og)(\/|$)/.test(path) || path === '/404' || path === '/privacy') return false;
   const project = /^\/projects\/([^/]+)$/.exec(path)?.[1];
   return !(project && hidden.has(project));
 }

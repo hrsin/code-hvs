@@ -104,3 +104,33 @@ test('the lab sends nothing and never asks', async ({ page }) => {
   await page.waitForTimeout(300);
   expect(events).toEqual([]);
 });
+
+test('the contact links on / and the classic footer lead to /privacy', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#contact a[href="/privacy"]', { hasText: 'Privacy' })).toHaveCount(1);
+  await page.goto('/no-such-page');
+  await expect(
+    page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }),
+  ).toHaveAttribute('href', '/privacy');
+});
+
+test('/privacy shows the choice and switches it, also after a page swap', async ({ page }) => {
+  await collect(page);
+  await page.goto('/no-such-page');
+  await bar(page).getByRole('button', { name: 'Decline' }).click();
+  await page.evaluate(() => ((window as { stay?: boolean }).stay = true));
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  expect(await page.evaluate(() => (window as { stay?: boolean }).stay)).toBe(true); // swapped
+  const state = page.locator('[data-privacy-state]');
+  await expect(state).toHaveText('Not counting return visits');
+  await page.getByRole('button', { name: 'Count my return visits' }).click();
+  await expect(state).toHaveText('Counting return visits');
+  expect(await page.evaluate(() => localStorage.getItem('hvs-visitor'))).toBeTruthy();
+  await page.getByRole('button', { name: 'Stop counting return visits' }).click();
+  await expect(state).toHaveText('Not counting return visits');
+  expect(await page.evaluate(() => localStorage.getItem('hvs-visitor'))).toBeNull();
+  await page.reload();
+  await expect(state).toHaveText('Not counting return visits');
+  await expect(bar(page)).toBeHidden();
+});

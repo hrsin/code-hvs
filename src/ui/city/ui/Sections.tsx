@@ -329,6 +329,9 @@ function ContactBody() {
             {l.label}
           </a>
         ))}
+        <a href="/privacy" className="link">
+          Privacy
+        </a>
       </div>
     </>
   );

@@ -54,6 +54,7 @@ describe('sitemapAllows', () => {
     ['https://code-hvs.com/404/', false],
     ['https://code-hvs.com/api/contact', false],
     ['https://code-hvs.com/og/home.png', false],
+    ['https://code-hvs.com/privacy/', false],
   ])('%s → %s', (url, allowed) => {
     expect(sitemapAllows(url, hidden)).toBe(allowed);
   });
