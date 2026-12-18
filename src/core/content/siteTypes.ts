@@ -17,9 +17,6 @@ export const profileSchema = z.object({
   email: z.email(),
   /** `true` until the owner confirms the address is the one to publish. */
   _verify: z.boolean().optional(),
-  phone: z.string().min(1).optional(),
-  /** Phone is stored but hidden unless the owner opts in. */
-  showPhone: z.boolean().default(false),
   domain: z.string().min(1),
   /** Path under `public/`. */
   resume: z.string().startsWith('/'),

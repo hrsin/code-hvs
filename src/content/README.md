@@ -16,19 +16,19 @@ It fails with a message naming the file and the field if something is wrong (a t
 
 ## Folder map
 
-| Path                     | What it holds                                                               |
-| ------------------------ | --------------------------------------------------------------------------- |
-| `projects/*.md`          | One file per project: settings at the top (front matter), write-up below.   |
-| `experience/*.json`      | One file per role.                                                          |
-| `skills/skills.json`     | Skill groups and which projects/roles show each skill.                      |
-| `site/profile.json`      | Name, title, tagline, summary, location, email, phone, domain, resume path. |
-| `site/socials.json`      | GitHub, LinkedIn and email links.                                           |
-| `site/achievements.json` | Awards and results.                                                         |
-| `site/education.json`    | Degrees.                                                                    |
-| `site/nav.json`          | Top navigation links.                                                       |
-| `site/flags.json`        | Feature switches (on/off).                                                  |
-| `site/city.json`         | The city's headings and other copy, the headline numbers, the tool belt.    |
-| `site/activity.json`     | The About page's activity grid (`npm run github` refreshes it).             |
+| Path                     | What it holds                                                             |
+| ------------------------ | ------------------------------------------------------------------------- |
+| `projects/*.md`          | One file per project: settings at the top (front matter), write-up below. |
+| `experience/*.json`      | One file per role.                                                        |
+| `skills/skills.json`     | Skill groups and which projects/roles show each skill.                    |
+| `site/profile.json`      | Name, title, tagline, summary, location, email, domain, resume path.      |
+| `site/socials.json`      | GitHub, LinkedIn and email links.                                         |
+| `site/achievements.json` | Awards and results.                                                       |
+| `site/education.json`    | Degrees.                                                                  |
+| `site/nav.json`          | Top navigation links.                                                     |
+| `site/flags.json`        | Feature switches (on/off).                                                |
+| `site/city.json`         | The city's headings and other copy, the headline numbers, the tool belt.  |
+| `site/activity.json`     | The About page's activity grid (`npm run github` refreshes it).           |
 
 The rules for every field (the "schemas") are in `src/core/content/types.ts` and `siteTypes.ts`. You don't need to read them; `npm run verify` enforces them.
 
@@ -86,7 +86,7 @@ In `skills/skills.json`, add `{ "name": "…", "usedIn": ["project-slug", "role-
 
 ## Site data notes
 
-- `profile.json`: `email` is stored only here; the email social link and contact page use it. `_verify: true` marks it as still to be confirmed; delete that line once it is. `phone` is stored but shown only if `showPhone` is `true`. `tagline` is the one-line hero statement.
+- `profile.json`: `email` is stored only here; the email social link and contact page use it. `_verify: true` marks it as still to be confirmed; delete that line once it is. The phone number is private and stays out of this repository (ADR-072). `tagline` is the one-line hero statement.
 - `socials.json`: `"type": "link"` entries need `url` and `handle`; the `"type": "email"` entry has no address (it comes from the profile). `icon` is one of the site's icon names (`github`, `linkedin`, `mail`, …).
 - `flags.json`: every flag must be present and `true` or `false`: `aiChat`, `sceneThemeSwitcher`, `soundFx`, `labTeaser`, `webgpu`, `gyro` (phones: tilt the device to look around the 3D scene).
 - `nav.json`: `variant: "primary"` draws a link as a button.

@@ -48,7 +48,7 @@ Open items, grouped by where they get fixed:
 |---|---|---|---|---|
 | B2.1 | Profile fields (name, title, location, summary) | `src/content/site/profile.json` | unit `content/site.test.ts` | ✅ |
 | B2.2 | Email stored once, verified by owner | `profile.json` (answered 2026-12-04) | unit `content/site.test.ts` | ✅ |
-| B2.3 | Phone stored, `showPhone: false` default | `profile.json:8-9` | e2e `contact.spec` "no phone unless opted in" | ✅ |
+| B2.3 | Phone kept private | not in the repository since ADR-072 | unit `core/private/settings.test.ts`, e2e `contact.spec` "no phone number" | ✅ |
 | B2.4 | Three roles, verbatim bullets 4/4/3 | `src/content/experience/{lead,daq,bms}.json` | unit `content/experience.test.ts`; e2e `experience.spec` every bullet | ✅ |
 | B2.5 | Five projects with slugs + categories | `src/content/projects/*.md` | unit `content/projects.test.ts` | ✅ |
 | B2.6 | Extra GitHub repos only with owner OK | not added; question open in PROGRESS | manual | ✅ (awaiting owner) |

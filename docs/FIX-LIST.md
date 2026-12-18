@@ -77,10 +77,9 @@ Tick an item only when it is verified in the running site and `npm run verify` p
       application. Edit `profile.json`, `city.json` and `seo/pages.ts`. Résumé facts stay; the race-car work is where they happened.
 
 ### Private side
-- [ ] **6. One private file.** `.env.local` already is that file: git-ignored, with `.env.example` as its template. Put every secret
-      and private value there, read through one typed module. Production cannot read a local file, so the same names must be set in
-      Vercel. `profile.json` has a phone number in this public repo: move it out. It stays in git history unless the history is
-      rewritten, which needs the owner's explicit yes.
+- [x] **6. One private file.** `.env.local`, from the template `.env.example`, read through one typed module (ADR-072). `npm run private`
+      lists what is set. Vercel needs the same names; on 2026-12-17 it had none set. The phone number is out of the current files. It
+      stays in the git history unless the history is rewritten, which needs the owner's explicit yes.
 - [ ] **5a. Login.** Today: one shared password, rate limited. Add a user ID, store a password hash, and offer Google sign-in limited to
       the owner's address. The owner creates the Google credentials. On 2026-12-17 the live lab answers 503: its Vercel variables are
       still missing (PROGRESS, T3).
@@ -114,5 +113,6 @@ Tick an item only when it is verified in the running site and `npm run verify` p
 
 ## Still open
 
-- **First start is slow:** 26 s before the sync and 32 to 36 s after it, with an empty browser cache, on the owner's laptop (headless
-  Chromium). Later visits take about 4 s. Most of it is one step, capturing reflections. Not on the owner's list.
+- [x] **First start is slow:** fixed on 2026-12-17 (ADR-073). With an empty browser cache it took 30 to 36 s on the owner's laptop and
+  now takes under 4 s; later visits went from 10 to 18 s to under 3 s (both without download time). The wait was shader programs, not
+  the reflections themselves. The scene looks the same.

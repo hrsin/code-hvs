@@ -30,7 +30,7 @@
 - Title: Software Engineer, Systems, Data Processing & Performance Optimization
 - Location: Mumbai, India
 - Email: **VERIFY** (`code.hvs@gmail.com`). Store it once in `profile.json`.
-- Phone: +91 7977331832 (store it, but `showPhone: false` by default)
+- Phone: private. Not in this repository or on the site (ADR-072).
 - Summary: Software engineer with hands-on experience building reliable, performance-oriented systems across embedded software, data acquisition and intelligent applications. Strong foundation in systems programming, data processing and hardware–software integration, with an interest in scalable infrastructure, machine learning and data-intensive applications.
 
 ### Experience (all at Orion Racing India, a Formula Student EV team)

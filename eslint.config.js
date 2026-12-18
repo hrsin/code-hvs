@@ -43,6 +43,7 @@ export default defineConfig(
       'test-results/',
       'coverage/',
       '.lighthouseci/',
+      '.claude/worktrees/',
     ],
   },
   js.configs.recommended,
@@ -83,6 +84,17 @@ export default defineConfig(
     // Site code reports through the UI (toasts, states) or console.warn/error; scripts are CLIs.
     files: ['src/**/*.{ts,tsx,astro}'],
     rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
+  },
+  {
+    // Secrets are read in one place (ADR-072). (src/core may not import astro:* at all, below.)
+    files: ['src/**/*.{ts,tsx,astro}'],
+    ignores: ['src/core/**', 'src/ui/lib/private.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { name: 'astro:env/server', message: 'Read secrets through src/ui/lib/private.ts.' },
+      ],
+    },
   },
   {
     files: ['src/core/**/*.{ts,js,mts}'],
