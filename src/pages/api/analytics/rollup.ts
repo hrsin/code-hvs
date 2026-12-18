@@ -1,9 +1,12 @@
-// GET /api/analytics/rollup (ADR-075): the daily summary job. Vercel's schedule sends
+// GET /api/analytics/rollup (ADR-075): the daily summary job; it also takes the day's profile
+// snapshots (ADR-076). Vercel's schedule sends
 // `Authorization: Bearer <CRON_SECRET>`; anything else gets 401 before any work.
 import type { APIRoute } from 'astro';
 import { runRollup } from '@core/analytics/rollup';
 import { timingSafeEqual } from '@core/lab/auth';
-import { analyticsStore } from '@ui/lib/analyticsStore';
+import { refreshProfiles } from '@core/profiles/refresh';
+import { analyticsStore, profileStore } from '@ui/lib/analyticsStore';
+import { profileFetchers } from '@ui/lib/profileFetchers';
 import { privateSettings } from '@ui/lib/private';
 
 export const prerender = false;
@@ -18,8 +21,13 @@ export const GET: APIRoute = async ({ request }) => {
   }
   const store = analyticsStore();
   if (!store) return new Response(null, { status: 204 });
-  const result = await runRollup(store, Date.now());
-  return new Response(JSON.stringify(result), {
+  const now = Date.now();
+  // profiles first and caught: a profile problem must not stop the analytics summary
+  const profiles = await refreshProfiles(profileStore()!, now, profileFetchers(), fetch).catch(
+    () => 'failed' as const,
+  );
+  const rollup = await runRollup(store, now);
+  return new Response(JSON.stringify({ ...rollup, profiles }), {
     status: 200,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });

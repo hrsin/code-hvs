@@ -1,0 +1,91 @@
+---
+// The add / edit form for a lab profile (ADR-076). Plain HTML, no script: the server checks it.
+import Button from '@ui/components/Button.astro';
+import type { Profile } from '@core/profiles/types';
+
+interface Props {
+  /** Absent: an empty "Add profile" form. */
+  profile?: Profile;
+}
+const { profile } = Astro.props;
+const op = profile ? 'edit' : 'add';
+const uid = profile ? `p${profile.id}` : 'new';
+const kinds = [
+  { value: 'github', label: 'GitHub (automatic)' },
+  { value: 'leetcode', label: 'LeetCode (automatic, may break)' },
+  { value: 'manual', label: 'By hand' },
+];
+---
+
+<form method="post" action="/lab/profiles/action" class="profile-form">
+  <input type="hidden" name="op" value={op} />
+  {profile && <input type="hidden" name="id" value={String(profile.id)} />}
+  <label>
+    <span>Name</span>
+    <input name="name" required maxlength="60" value={profile?.name ?? ''} />
+  </label>
+  <label>
+    <span>Link</span>
+    <input name="link" type="url" required placeholder="https://" value={profile?.link ?? ''} />
+  </label>
+  <label>
+    <span>How it updates</span>
+    <select name="kind">
+      {kinds.map((k) => (
+        <option value={k.value} selected={(profile?.kind ?? 'manual') === k.value}>
+          {k.label}
+        </option>
+      ))}
+    </select>
+  </label>
+  <label>
+    <span>
+      Username <small>(GitHub and LeetCode)</small>
+    </span>
+    <input name="username" maxlength="39" value={profile?.username ?? ''} id={`${uid}-username`} />
+  </label>
+  <label>
+    <span>
+      Numbers to track <small>(by hand: names separated by commas, up to 8)</small>
+    </span>
+    <input
+      name="metrics"
+      placeholder="followers, profile views"
+      value={profile?.kind === 'manual' ? profile.metrics.join(', ') : ''}
+    />
+  </label>
+  <Button type="submit" variant="primary" size="sm">
+    {profile ? 'Save changes' : 'Add profile'}
+  </Button>
+</form>
+
+<style>
+  .profile-form {
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: 32rem;
+  }
+  .profile-form label {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .profile-form label > span {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .profile-form input,
+  .profile-form select {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-1);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .profile-form input:focus-visible,
+  .profile-form select:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>

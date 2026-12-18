@@ -36,6 +36,7 @@ describe('private settings', () => {
       clientSecret: 'v:GOOGLE_CLIENT_SECRET',
     });
     expect(s.analytics).toEqual({ databaseUrl: 'v:DATABASE_URL', cronSecret: 'v:CRON_SECRET' });
+    expect(s.profiles).toEqual({ githubToken: 'v:GITHUB_TOKEN' });
   });
 
   it('counts a blank value as not set, and leaves others untouched', () => {

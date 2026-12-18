@@ -1,0 +1,239 @@
+---
+// One lab profile (ADR-076): its numbers, the change over a week, a 90-day line, and its forms.
+import Button from '@ui/components/Button.astro';
+import ProfileForm from './ProfileForm.astro';
+import { formatChange, formatValue, metricLabel, sparkline, type Card } from '@core/profiles/cards';
+
+interface Props {
+  card: Card;
+}
+const { card } = Astro.props;
+const { profile, rows, lastDay } = card;
+const auto = profile.kind !== 'manual';
+const how = {
+  github: 'Updates daily from GitHub',
+  leetcode: 'Updates daily from LeetCode (unofficial, may break)',
+  manual: 'Entered by hand',
+}[profile.kind];
+---
+
+<article
+  class="profile"
+  id={`profile-${profile.id}`}
+  aria-labelledby={`profile-${profile.id}-name`}
+>
+  <header class="profile__head">
+    <h3 id={`profile-${profile.id}-name`}>
+      <a href={profile.link} rel="noopener noreferrer" target="_blank">
+        {profile.name}
+      </a>
+    </h3>
+    <p class="profile__meta">
+      {how}. {lastDay ? `Updated ${lastDay}` : 'Not updated yet'}.
+    </p>
+    {profile.lastError && (
+      <p class="profile__error" role="status">
+        Couldn't update: {profile.lastError}. You can enter the numbers by hand below.
+      </p>
+    )}
+  </header>
+
+  <dl class="profile__rows">
+    {rows.map((r) => (
+      <div class="profile__row">
+        <dt>{metricLabel(r.metric)}</dt>
+        <dd class="profile__value">{formatValue(r.value)}</dd>
+        <dd class="profile__change" data-sign={r.change === null ? undefined : Math.sign(r.change)}>
+          {r.change === null ? (
+            ''
+          ) : (
+            <span title="Change since a week before">{formatChange(r.change)}</span>
+          )}
+        </dd>
+        <dd class="profile__line" aria-hidden="true">
+          <svg viewBox="0 0 90 24" preserveAspectRatio="none" focusable="false">
+            <polyline points={sparkline(r.series, 90, 24)} />
+          </svg>
+        </dd>
+      </div>
+    ))}
+  </dl>
+
+  <div class="profile__actions">
+    {auto && (
+      <form method="post" action="/lab/profiles/action">
+        <input type="hidden" name="op" value="refresh" />
+        <input type="hidden" name="id" value={String(profile.id)} />
+        <Button type="submit" variant="ghost" size="sm">
+          Update now
+        </Button>
+      </form>
+    )}
+    <details>
+      <summary>Enter numbers</summary>
+      <form method="post" action="/lab/profiles/action" class="profile__enter">
+        <input type="hidden" name="op" value="enter" />
+        <input type="hidden" name="id" value={String(profile.id)} />
+        {rows.map((r) => (
+          <label>
+            <span>{metricLabel(r.metric)}</span>
+            <input
+              name={`m:${r.metric}`}
+              inputmode="decimal"
+              pattern="\d{1,13}(\.\d{1,2})?"
+              value={r.value === null ? '' : String(r.value)}
+            />
+          </label>
+        ))}
+        <p class="profile__hint">
+          Saved as today's numbers. Leave a box empty if you don't know it.
+        </p>
+        <Button type="submit" variant="primary" size="sm">
+          Save numbers
+        </Button>
+      </form>
+    </details>
+    <details>
+      <summary>Edit</summary>
+      <ProfileForm profile={profile} />
+    </details>
+    <details>
+      <summary>Remove</summary>
+      <form method="post" action="/lab/profiles/action">
+        <input type="hidden" name="op" value="remove" />
+        <input type="hidden" name="id" value={String(profile.id)} />
+        <p class="profile__hint">This deletes {profile.name} and all of its history.</p>
+        <Button type="submit" variant="danger" size="sm">
+          Remove {profile.name}
+        </Button>
+      </form>
+    </details>
+  </div>
+</article>
+
+<style>
+  .profile {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-1);
+  }
+  .profile__head h3 {
+    margin: 0;
+    font-size: var(--text-xl);
+  }
+  .profile__head a {
+    color: var(--color-text);
+    text-underline-offset: 0.2em;
+  }
+  .profile__head a:focus-visible,
+  .profile summary:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .profile__meta,
+  .profile__hint {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .profile__error {
+    margin: var(--space-2) 0 0;
+    color: var(--color-amber);
+    font-size: var(--text-sm);
+  }
+  .profile__rows {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .profile__row {
+    display: grid;
+    grid-template-columns: minmax(7rem, 1fr) auto 3.5rem minmax(4rem, 6rem);
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .profile__row dt {
+    color: var(--color-text-muted);
+  }
+  .profile__row dd {
+    margin: 0;
+  }
+  .profile__value {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .profile__change {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .profile__change[data-sign='1'] {
+    color: var(--color-success);
+  }
+  .profile__line svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 1.5rem;
+  }
+  .profile__line polyline {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .profile__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .profile summary {
+    min-block-size: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    color: var(--color-text-muted);
+  }
+  .profile summary:hover {
+    color: var(--color-text);
+  }
+  .profile details[open] {
+    flex-basis: 100%;
+  }
+  .profile__enter {
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: 24rem;
+  }
+  .profile__enter label {
+    display: grid;
+    grid-template-columns: 1fr 10rem;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .profile__enter input {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .profile__enter input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  @media (max-width: 30rem) {
+    .profile__row {
+      grid-template-columns: 1fr auto 3rem;
+    }
+    .profile__line {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

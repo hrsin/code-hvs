@@ -86,7 +86,7 @@ Tick an item only when it is verified in the running site and `npm run verify` p
       the heatmap, device, country, projects viewed, emails sent, load time by region. No raw IP addresses; a privacy note on the site.
       Real numbers only start once it is live. The earlier plan listed analytics as a non-goal; record the change in DECISIONS.md.
       Built (ADR-075): own collector, Neon, `/privacy`, `/lab/analytics`. The owner adds Neon and `CRON_SECRET` (DEPLOY.md, section 9).
-- [ ] **5c. Profiles.** GitHub has an official API. LeetCode has no official public one, so its feed can break. LinkedIn gives no
+- [x] **5c. Profiles.** GitHub has an official API. LeetCode has no official public one, so its feed can break. LinkedIn gives no
       API for personal profile statistics: manual entry or its data export. A daily job stores a snapshot of each.
       **Owner:** these three for now, with a way to add more. So a profile is a row in the database (name, link, how it updates,
       which numbers it has), not code. Suggested next, for a job seeker: Stack Overflow (official API) if answers are posted there;

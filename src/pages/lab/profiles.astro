@@ -1,0 +1,79 @@
+---
+// /lab/profiles (ADR-076): the owner's GitHub, LeetCode and by-hand numbers over time, behind the
+// lab gate. The three starting profiles are added on the first visit to an empty table.
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import PageIntro from '@ui/layout/PageIntro.astro';
+import Section from '@ui/components/Section.astro';
+import ProfileCard from '@ui/lab/ProfileCard.astro';
+import ProfileForm from '@ui/lab/ProfileForm.astro';
+import { profileCards, type Card } from '@core/profiles/cards';
+import { SEED_PROFILES } from '@core/profiles/forms';
+import { profileStore } from '@ui/lib/analyticsStore';
+
+export const prerender = false;
+
+const store = profileStore();
+let failed = false;
+let cards: Card[] = [];
+if (store) {
+  try {
+    await store.seedIfEmpty(SEED_PROFILES);
+    const profiles = await store.list();
+    const snaps = new Map(
+      await Promise.all(profiles.map(async (p) => [p.id, await store.snapshots(p.id)] as const)),
+    );
+    cards = profileCards(profiles, snaps, Date.now());
+  } catch (error) {
+    failed = true;
+    console.warn(`[profiles] page failed: ${(error as Error).name}`);
+  }
+}
+---
+
+<BaseLayout title="Profiles" description="Coding and social profile numbers." noindex>
+  <Section scrim={85}>
+    <PageIntro
+      title="Profiles"
+      eyebrow="// lab"
+      lede="GitHub, LeetCode and anything you add, day by day. Automatic profiles update every night."
+    />
+  </Section>
+
+  <Section scrim={85} id="profiles-list">
+    {!store && (
+      <p class="profiles__note">
+        Profiles aren't set up yet. Add the database as described in docs/DEPLOY.md, section 9.
+      </p>
+    )}
+    {failed && <p class="profiles__note">The database didn't answer. Try again in a minute.</p>}
+    {cards.length > 0 && (
+      <div class="profiles__grid">
+        {cards.map((card) => (
+          <ProfileCard card={card} />
+        ))}
+      </div>
+    )}
+  </Section>
+
+  {store && !failed && (
+    <Section scrim={85} id="profiles-add" title="Add profile">
+      <p class="profiles__note">
+        GitHub and LeetCode update by themselves. Any other site is by hand: name its numbers once,
+        then enter them whenever you like.
+      </p>
+      <ProfileForm />
+    </Section>
+  )}
+</BaseLayout>
+
+<style>
+  .profiles__note {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+  }
+  .profiles__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    gap: var(--space-5);
+  }
+</style>
