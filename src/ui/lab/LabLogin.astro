@@ -7,6 +7,7 @@
  * - next: string        (validated post-login path, sent back as a hidden field)
  * - error?: string      (generic message from the route)
  * - disabled?: boolean  (lab not configured: the form stays visible but cannot submit)
+ * - askUser?: boolean   (a user ID is set: ask for it before the password)
  */
 import Button from '@ui/components/Button.astro';
 import Heading from '@ui/components/Heading.astro';
@@ -18,9 +19,10 @@ interface Props {
   next: string;
   error?: string | undefined;
   disabled?: boolean;
+  askUser?: boolean;
 }
 
-const { next, error, disabled = false } = Astro.props;
+const { next, error, disabled = false, askUser = false } = Astro.props;
 ---
 
 <div class="lab-login container">
@@ -39,6 +41,18 @@ const { next, error, disabled = false } = Astro.props;
     </Heading>
     <form class="lab-login__form stack" method="post" action="/lab/login">
       <input type="hidden" name="next" value={next} />
+      {askUser && (
+        <Input
+          label="User ID"
+          name="user"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+          disabled={disabled}
+          autofocus
+        />
+      )}
       <Input
         label="Password"
         name="password"
@@ -46,7 +60,7 @@ const { next, error, disabled = false } = Astro.props;
         autocomplete="current-password"
         required
         disabled={disabled}
-        autofocus
+        autofocus={!askUser}
       />
       <Button type="submit" variant="hud" disabled={disabled}>
         Enter

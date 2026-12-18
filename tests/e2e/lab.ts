@@ -8,6 +8,10 @@ import { signInvite, signSession } from '../../src/core/lab/auth';
 export const TEST_LAB_ENV = {
   LAB_SECRET: 'e2e-only-lab-secret-not-for-production-0001',
   LAB_PASSWORD: 'e2e-only-password',
+  LAB_USER: 'e2e-owner',
+  /** `hashPassword(LAB_PASSWORD, { iterations: 1000 })`: quick, for tests only. */
+  LAB_PASSWORD_HASH:
+    'pbkdf2-sha256$1000$fgsr7lwhOkvSzUealiYNuA$b2jqvoeRW63TnjcYzWI10nCEhIZZpkP5waLCQlq76zw',
 } as const;
 
 const HOUR = 60 * 60 * 1000;

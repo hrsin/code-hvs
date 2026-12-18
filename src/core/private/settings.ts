@@ -12,8 +12,12 @@ export const PRIVATE_SETTINGS = {
   CONTACT_FROM_EMAIL: null,
   /** `console` for test runs only; never on the live site. */
   CONTACT_PROVIDER: null,
-  LAB_PASSWORD: 'the lab',
+  /** The old shared password: only until LAB_USER and LAB_PASSWORD_HASH are set. */
+  LAB_PASSWORD: null,
   LAB_SECRET: 'the lab',
+  LAB_USER: 'the lab',
+  /** From `npm run lab-password` (ADR-074). */
+  LAB_PASSWORD_HASH: 'the lab',
 } as const satisfies Record<string, string | null>;
 
 export type PrivateName = keyof typeof PRIVATE_SETTINGS;
@@ -25,7 +29,7 @@ export const PERSONAL_NAMES = ['OWNER_PHONE'] as const;
 type Value = string | undefined;
 export interface PrivateSettings {
   contact: { apiKey: Value; to: Value; from: Value; force: Value };
-  lab: { password: Value; secret: Value };
+  lab: { password: Value; secret: Value; user: Value; passwordHash: Value };
 }
 
 /** Read them all, typed. A blank line in the file counts as not set. */
@@ -41,6 +45,11 @@ export function readPrivate(lookUp: (name: PrivateName) => Value): PrivateSettin
       from: get('CONTACT_FROM_EMAIL'),
       force: get('CONTACT_PROVIDER'),
     },
-    lab: { password: get('LAB_PASSWORD'), secret: get('LAB_SECRET') },
+    lab: {
+      password: get('LAB_PASSWORD'),
+      secret: get('LAB_SECRET'),
+      user: get('LAB_USER'),
+      passwordHash: get('LAB_PASSWORD_HASH'),
+    },
   };
 }
