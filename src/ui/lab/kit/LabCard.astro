@@ -1,0 +1,53 @@
+---
+/**
+ * LabCard: a borderless card on the lab stage. The title is an h2 (the page title is the h1);
+ * the `actions` slot sits on the same bar, to the right (a PillGroup, a link).
+ * Props: title?: string; class?: string. Slots: default (body), actions.
+ */
+interface Props {
+  title?: string | undefined;
+  class?: string | undefined;
+}
+
+const { title, class: extra } = Astro.props;
+const hasActions = Astro.slots.has('actions');
+---
+
+<article class:list={['lab-card', extra]}>
+  {(title || hasActions) && (
+    <header class="lab-card__bar">
+      {title && <h2 class="lab-card__title">{title}</h2>}
+      {hasActions && (
+        <div class="lab-card__actions">
+          <slot name="actions" />
+        </div>
+      )}
+    </header>
+  )}
+  <slot />
+</article>
+
+<style>
+  .lab-card {
+    position: relative;
+    min-width: 0;
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--lab-card);
+  }
+  .lab-card__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+  .lab-card__title {
+    margin: 0;
+    color: var(--color-text-muted);
+    font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-body);
+  }
+  .lab-card__actions {
+    margin-inline-start: auto;
+  }
+</style>

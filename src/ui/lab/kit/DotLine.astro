@@ -1,0 +1,133 @@
+---
+/**
+ * DotLine: a line chart drawn over a field of dots (dots under the line are lit). A fixed
+ * viewBox that keeps its aspect ratio, so the dots stay round at any width. The tooltip
+ * (pointer and arrow keys) is `dotline.ts`; the visually hidden table is the text equivalent.
+ * Props: points: { label: string; value: number }[]; title: string (caption and SVG name).
+ */
+import { lineGeometry } from '@core/lab/kit';
+
+interface Props {
+  points: { label: string; value: number }[];
+  title: string;
+}
+
+const { points, title } = Astro.props;
+const BOX = { width: 900, height: 220, pad: 10, cols: 60, rows: 14 };
+const geo = lineGeometry(
+  points.map((p) => p.value),
+  BOX,
+);
+const fmt = (n: number) => (Number.isFinite(n) ? n.toLocaleString('en-GB') : '–');
+const data = points.map((p, i) => ({
+  l: p.label,
+  v: fmt(p.value),
+  x: geo.points[i]![0] / BOX.width,
+  y: geo.points[i]![1] / BOX.height,
+}));
+---
+
+<figure class="lab-dotline" data-dotline data-points={JSON.stringify(data)}>
+  {points.length === 0 ? (
+    <p class="lab-dotline__empty">No data in this range yet.</p>
+  ) : (
+    <div class="lab-dotline__plot">
+      <svg
+        viewBox={`0 0 ${BOX.width} ${BOX.height}`}
+        role="img"
+        aria-label={`${title}. Use the arrow keys for each value; all values are in the table.`}
+        tabindex="0"
+        data-dotline-svg
+      >
+        {geo.dots.map((d) => (
+          <circle cx={d.x} cy={d.y} r={d.under ? 2.1 : 1.5} class:list={['dot', { on: d.under }]} />
+        ))}
+        <path class="line" d={geo.path} />
+        <circle class="mark" r="5" cx="0" cy="0" visibility="hidden" data-dotline-mark />
+      </svg>
+      <div class="lab-dotline__tip" hidden data-dotline-tip />
+    </div>
+  )}
+  <table class="visually-hidden">
+    <caption>{title}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Day</th>
+        <th scope="col">Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      {points.map((p) => (
+        <tr>
+          <th scope="row">{p.label}</th>
+          <td>{fmt(p.value)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</figure>
+
+<script>
+  import { bootDotLines } from './dotline';
+  bootDotLines();
+</script>
+
+<style>
+  .lab-dotline {
+    margin: 0;
+  }
+  .lab-dotline__plot {
+    position: relative;
+    isolation: isolate;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+  svg:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .dot {
+    fill: var(--lab-dot-off);
+  }
+  .dot.on {
+    fill: var(--lab-dot-dim);
+  }
+  .line {
+    fill: none;
+    stroke: var(--lab-accent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    filter: drop-shadow(var(--glow-primary-tight));
+  }
+  .mark {
+    fill: var(--lab-stage);
+    stroke: var(--lab-accent);
+    stroke-width: 2.5;
+  }
+  .lab-dotline__tip {
+    position: absolute;
+    z-index: var(--z-local-above);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-text);
+    color: var(--lab-stage);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - var(--space-3)));
+  }
+  .lab-dotline__tip :global(b) {
+    font: var(--weight-semibold) var(--text-sm) var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .lab-dotline__empty {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+</style>

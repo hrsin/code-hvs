@@ -1,0 +1,120 @@
+---
+/**
+ * LabLayout: the lab's shell (lab redesign, Task 6). Wraps BaseLayout, so the head, the
+ * ClientRouter, the behavior boot and the owner mark stay as they were.
+ * - The owner (session scope exactly ['/lab']) gets the left menu, LabNav.
+ * - An invited guest gets the same stage and page header with no menu, no Google status and no
+ *   sign-in method: none of it is rendered, so none of it reaches their HTML.
+ * Props: title: string (h1 and document title); intro?: string (one line under it);
+ *        wide?: boolean (no max width: charts and tables).
+ * Slots: default (the page), `actions` (beside the title: a PillGroup, a button).
+ */
+import BaseLayout from '@ui/layout/BaseLayout.astro';
+import LabNav from './LabNav.astro';
+import './kit/lab.css';
+import { googleReady } from '@core/lab/google';
+import { isOwnerScope, labNav, signInLine } from '@core/lab/nav';
+import { site } from '@ui/lib/content';
+import { privateSettings } from '@ui/lib/private';
+
+interface Props {
+  title: string;
+  intro?: string | undefined;
+  wide?: boolean;
+}
+
+const { title, intro, wide = false } = Astro.props;
+const session = Astro.locals.labSession;
+const owner = session != null && isOwnerScope(session.scope);
+const menu = owner
+  ? {
+      groups: labNav(Astro.url.pathname),
+      googleOn: googleReady(privateSettings().google),
+      signIn: signInLine(session.via),
+    }
+  : null;
+const hasActions = Astro.slots.has('actions');
+---
+
+<BaseLayout title={title} description="Private sandbox." noindex>
+  <div class:list={['lab-shell', { 'lab-shell--guest': !menu }]}>
+    {menu && <LabNav {...menu} name={site.profile.name} />}
+    <div class:list={['lab-page', { 'lab-page--wide': wide }]}>
+      <header class="lab-head">
+        <div class="lab-head__text">
+          <h1 class="lab-head__title">{title}</h1>
+          {intro && <p class="lab-head__intro">{intro}</p>}
+        </div>
+        {hasActions && (
+          <div class="lab-head__actions">
+            <slot name="actions" />
+          </div>
+        )}
+      </header>
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .lab-shell {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    min-height: calc(100dvh - var(--nav-h));
+    background: var(--lab-stage);
+  }
+  .lab-shell--guest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* One soft light on the stage, behind everything in the shell. */
+  .lab-shell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-local-below);
+    pointer-events: none;
+    background: radial-gradient(60rem 40rem at 70% -10%, var(--lab-glow), transparent 60%);
+  }
+  .lab-page {
+    width: 100%;
+    max-width: var(--size-container);
+    min-width: 0;
+    padding: var(--space-6) var(--space-8) var(--space-16);
+  }
+  .lab-shell--guest .lab-page {
+    margin-inline: auto;
+  }
+  .lab-page--wide {
+    max-width: none;
+  }
+  .lab-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-4);
+    margin-block-end: var(--space-6);
+  }
+  .lab-head__title {
+    margin: 0;
+    font: var(--weight-semibold) var(--text-3xl) / var(--leading-display) var(--font-display);
+    letter-spacing: var(--tracking-normal);
+  }
+  .lab-head__intro {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .lab-head__actions {
+    margin-inline-start: auto;
+  }
+  @media (max-width: 47.5em) {
+    .lab-shell {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lab-page {
+      padding: var(--space-5) var(--space-4) var(--space-12);
+    }
+  }
+</style>

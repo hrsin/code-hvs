@@ -1,0 +1,86 @@
+/*
+ * The lab's roles, defined once from the tokens (lab redesign, Task 6). Every kit part and lab
+ * page reads these, never the palette directly, so the look can be retuned here alone.
+ * Loaded by LabLayout only, so the public pages never carry it.
+ */
+:root {
+  --lab-stage: var(--color-bg);
+  --lab-card: var(--color-surface-1);
+  --lab-card-raised: var(--color-surface-2);
+  --lab-accent: var(--color-primary);
+  --lab-dot-off: color-mix(in srgb, var(--color-text) 9%, transparent);
+  --lab-dot-dim: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  --lab-dot-lit: var(--color-primary);
+  --lab-glow: color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+/* Figures and headings: the display face with even-width digits, so columns of numbers line up. */
+.lab-num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one button and link shape in the lab. */
+.lab-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--space-10);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font: var(--weight-medium) var(--text-sm) / 1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    scale var(--dur-instant) var(--ease-out);
+}
+
+.lab-pill:hover {
+  border-color: var(--color-text-muted);
+  background: var(--lab-card-raised);
+}
+
+.lab-pill:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lab-pill:active {
+  scale: 0.97;
+}
+
+.lab-pill[aria-current='true'],
+.lab-pill[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--lab-stage);
+}
+
+.lab-pill--accent {
+  border-color: var(--lab-accent);
+  background: var(--lab-accent);
+  color: var(--color-on-primary);
+}
+
+.lab-pill--accent:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+}
+
+.lab-pill:disabled,
+.lab-pill[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  scale: 1;
+}
+
+.lab-pill[aria-busy='true'] {
+  cursor: progress;
+}

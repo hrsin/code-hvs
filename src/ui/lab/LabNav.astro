@@ -1,0 +1,123 @@
+---
+/**
+ * LabNav: the owner's left menu (Tools and Build groups) with its foot: the Google sign-in
+ * status, how this session signed in, and the logout form. Rendered by LabLayout for the owner
+ * only; an invited guest's HTML never contains it.
+ * Under 760px it collapses behind a "Menu" button (aria-expanded / aria-controls). Without JS
+ * the button is hidden and the menu stays open, stacked above the page.
+ * Props: groups (from labNav), googleOn, signIn (signInLine or null), name (owner's full name).
+ */
+import type { NavItem } from '@core/lab/nav';
+import { initialsOf } from '@core/lab/kit';
+import NavIcon from './kit/NavIcon.astro';
+import './kit/lab-nav.css';
+
+interface Props {
+  groups: { group: string; items: NavItem[] }[];
+  googleOn: boolean;
+  signIn: string | null;
+  name: string;
+}
+
+const { groups, googleOn, signIn, name } = Astro.props;
+const firstName = name.trim().split(/\s+/)[0] ?? name;
+---
+
+<div class="lab-side">
+  <div class="lab-side__top">
+    <a class="lab-brand" href="/lab">
+      <svg class="lab-brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        {Array.from({ length: 9 }, (_, i) => (
+          <circle
+            cx={4 + (i % 3) * 8}
+            cy={4 + Math.floor(i / 3) * 8}
+            r="2.5"
+            class:list={{ on: i % 2 === 0 }}
+          />
+        ))}
+      </svg>
+      <span class="lab-brand__name">Lab</span>
+      <small class="lab-brand__tag">private</small>
+    </a>
+    <button
+      class="lab-pill lab-side__menu"
+      type="button"
+      aria-expanded="false"
+      aria-controls="lab-menu"
+      data-lab-menu-button
+    >
+      Menu
+    </button>
+  </div>
+
+  <div class="lab-side__body" id="lab-menu" data-lab-menu>
+    <nav class="lab-side__nav" aria-label="Lab">
+      {groups.map(({ group, items }) => (
+        <div class="lab-group">
+          <p class="lab-group__title" id={`lab-group-${group.toLowerCase()}`}>
+            {group}
+          </p>
+          <ul
+            class="lab-group__list"
+            role="list"
+            aria-labelledby={`lab-group-${group.toLowerCase()}`}
+          >
+            {items.map((item) => (
+              <li>
+                <a
+                  class="lab-link"
+                  href={item.href}
+                  aria-current={item.current ? 'page' : undefined}
+                >
+                  <NavIcon name={item.icon} />
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+
+    <div class="lab-side__foot">
+      <p class="lab-status" data-on={googleOn ? 'true' : 'false'}>
+        <span class="lab-status__dot" aria-hidden="true"></span>
+        {googleOn ? 'Google sign-in is on' : 'Google sign-in is off · keys not set'}
+      </p>
+      <div class="lab-who">
+        <span class="lab-who__tile" aria-hidden="true">
+          {initialsOf(name)}
+        </span>
+        <span class="lab-who__text">
+          <span class="lab-who__name">{firstName}</span>
+          {signIn && <small class="lab-who__via">{signIn}</small>}
+        </span>
+      </div>
+      <form method="post" action="/lab/logout">
+        <button class="lab-pill lab-side__logout" type="submit">
+          Log out
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // A fresh DOM arrives with every page, so the listeners go with the old one.
+  function wireLabMenu(): void {
+    const button = document.querySelector<HTMLButtonElement>('[data-lab-menu-button]');
+    const menu = document.querySelector<HTMLElement>('[data-lab-menu]');
+    if (!button || !menu) return;
+    const set = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      menu.toggleAttribute('data-open', open);
+    };
+    button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') return;
+      set(false);
+      button.focus();
+    });
+  }
+  document.addEventListener('astro:page-load', wireLabMenu);
+</script>

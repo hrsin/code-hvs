@@ -1,0 +1,67 @@
+---
+/**
+ * DotField: one column of dots per value, lit from the bottom up to the value's share of the max.
+ * The top lit dot of each column is brightest. Decorative unless `label` is given: the figure
+ * next to it carries the number.
+ * Props: values: number[]; rows?: number (default 7); label?: string; class?: string.
+ */
+import { litCount, maxOf } from '@core/lab/kit';
+
+interface Props {
+  values: number[];
+  rows?: number;
+  label?: string | undefined;
+  class?: string | undefined;
+}
+
+const { values, rows = 7, label, class: extra } = Astro.props;
+const STEP = 8; // viewBox units per dot; the SVG keeps its aspect ratio
+const max = maxOf(values);
+const width = Math.max(1, values.length) * STEP;
+const height = rows * STEP;
+const dots = values.flatMap((v, col) => {
+  const lit = litCount(v, max, rows);
+  return Array.from({ length: rows }, (_, row) => {
+    const fromBottom = rows - 1 - row;
+    const on = fromBottom < lit;
+    return { col, row, on, peak: on && fromBottom === lit - 1 };
+  });
+});
+---
+
+<svg
+  class:list={['lab-dotfield', extra]}
+  viewBox={`0 0 ${width} ${height}`}
+  width={width}
+  height={height}
+  {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' })}
+  focusable="false"
+>
+  {dots.map((d) => (
+    <circle
+      cx={d.col * STEP + STEP / 2}
+      cy={d.row * STEP + STEP / 2}
+      r={d.on ? 2.4 : 1.6}
+      class:list={['dot', { on: d.on, peak: d.peak }]}
+      data-col={d.col}
+      data-dot={d.on ? 'lit' : 'off'}
+    />
+  ))}
+</svg>
+
+<style>
+  .lab-dotfield {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .dot {
+    fill: var(--lab-dot-off);
+  }
+  .dot.on {
+    fill: var(--lab-dot-dim);
+  }
+  .dot.peak {
+    fill: var(--lab-dot-lit);
+  }
+</style>
