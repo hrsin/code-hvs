@@ -13,6 +13,9 @@ const uid = profile ? `p${profile.id}` : 'new';
 const kinds = [
   { value: 'github', label: 'GitHub (automatic)' },
   { value: 'leetcode', label: 'LeetCode (automatic, may break)' },
+  { value: 'stackoverflow', label: 'Stack Overflow (automatic, user id)' },
+  { value: 'codeforces', label: 'Codeforces (automatic)' },
+  { value: 'devto', label: 'dev.to (automatic)' },
   { value: 'manual', label: 'By hand' },
 ];
 ---
@@ -40,7 +43,7 @@ const kinds = [
   </label>
   <label>
     <span>
-      Username <small>(GitHub and LeetCode)</small>
+      Username <small>(automatic kinds; Stack Overflow takes the numeric user id)</small>
     </span>
     <input name="username" maxlength="39" value={profile?.username ?? ''} id={`${uid}-username`} />
   </label>
