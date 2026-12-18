@@ -57,6 +57,31 @@ describe('parseProfileForm', () => {
   });
 });
 
+describe('parseProfileForm, new kinds', () => {
+  it('takes only digits for a Stack Overflow id', () => {
+    const so = { ...github, kind: 'stackoverflow', link: 'https://stackoverflow.com/users/12345' };
+    expect(parseProfileForm({ ...so, username: 'abc' })).toBeNull();
+    expect(parseProfileForm({ ...so, username: '12345678901' })).toBeNull();
+    expect(parseProfileForm({ ...so, username: '12345' })!.metrics).toEqual(
+      KIND_METRICS.stackoverflow,
+    );
+  });
+
+  it('gives Codeforces and dev.to their own numbers', () => {
+    expect(parseProfileForm({ ...github, kind: 'codeforces' })!.metrics).toEqual([
+      'rating',
+      'maxRating',
+      'contests',
+      'solved',
+    ]);
+    expect(parseProfileForm({ ...github, kind: 'devto' })!.metrics).toEqual([
+      'articles',
+      'reactions',
+      'comments',
+    ]);
+  });
+});
+
 describe('parseValuesForm', () => {
   const metrics = ['followers', 'profile views'];
 
