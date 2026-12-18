@@ -134,6 +134,15 @@ export function createSqlStore(q: Query): Store {
       const rows = await q(`select month_key, summary from analytics_months order by month_key`);
       return rows.map((r) => ({ monthKey: r.month_key as string, summary: r.summary as Summary }));
     },
+    async oldestRaw() {
+      const rows = await q(
+        `select least(
+           (select min(at) from analytics_events),
+           (select min(at) from analytics_emails),
+           (select min(at) from analytics_dropped)) w`,
+      );
+      return rows[0]?.w ? ms(rows[0].w) : null;
+    },
     async lastClosedWeek() {
       const rows = await q(`select max(week_start) w from analytics_weeks`);
       return rows[0]?.w ? ms(rows[0].w) : null;

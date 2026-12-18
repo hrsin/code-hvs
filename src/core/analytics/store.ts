@@ -29,6 +29,8 @@ export interface Store {
   weeks(): Promise<{ weekStart: number; summary: Summary }[]>;
   months(): Promise<{ monthKey: string; summary: Summary }[]>;
   lastClosedWeek(): Promise<number | null>;
+  /** The earliest raw event, email or drop still waiting to be summarized. */
+  oldestRaw(): Promise<number | null>;
 }
 
 export const DAY_MS = 86_400_000;
@@ -104,6 +106,10 @@ export function createMemoryStore(): Store {
     },
     async months() {
       return months;
+    },
+    async oldestRaw() {
+      const all = [...events.map((e) => e.at), ...emails, ...dropped.map((d) => d.at)];
+      return all.length ? Math.min(...all) : null;
     },
     async lastClosedWeek() {
       return weeks.length ? weeks[weeks.length - 1]!.weekStart : null;
