@@ -148,6 +148,11 @@ describe('fetchStackOverflow', () => {
     await expect(fetchStackOverflow('123', f)).rejects.toThrow('Stack Overflow: user not found');
   });
 
+  it('uses error_message when Stack Exchange answers 400', async () => {
+    const f = route({ '/users/9': () => json({ error_message: 'ids: bad' }, 400) });
+    await expect(fetchStackOverflow('9', f)).rejects.toThrow('Stack Overflow: ids: bad');
+  });
+
   it('rejects an HTML body with a ProfileFetchError', async () => {
     const f = route({ '/users/123': () => html('<html>x</html>') });
     await expect(fetchStackOverflow('123', f)).rejects.toThrow(ProfileFetchError);
@@ -197,6 +202,13 @@ describe('fetchCodeforces', () => {
     await expect(fetchCodeforces('zzz', f)).rejects.toThrow('Codeforces: handles: not found');
   });
 
+  it('uses the comment when Codeforces answers 400', async () => {
+    const f = route({
+      'user.info': () => json({ status: 'FAILED', comment: 'handles: User not found' }, 400),
+    });
+    await expect(fetchCodeforces('zzz', f)).rejects.toThrow('Codeforces: handles: User not found');
+  });
+
   it('rejects an HTML body with a ProfileFetchError', async () => {
     const f = route({ 'user.info': () => html('<html>x</html>') });
     await expect(fetchCodeforces('zzz', f)).rejects.toThrow(ProfileFetchError);
@@ -213,6 +225,13 @@ describe('fetchDevto', () => {
         ]),
     });
     expect(await fetchDevto('hrsin', f)).toEqual({ articles: 2, reactions: 10, comments: 1 });
+  });
+
+  it('leaves a total missing when any article lacks the count', async () => {
+    const f = route({
+      '/api/articles': () => json([{ public_reactions_count: 4 }, { comments_count: 2 }]),
+    });
+    expect(await fetchDevto('hrsin', f)).toEqual({ articles: 2, reactions: null, comments: null });
   });
 
   it('says the user was not found on a 404', async () => {

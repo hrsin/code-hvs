@@ -20,8 +20,16 @@ export async function fetchDevto(username: string, f: Fetch): Promise<Values> {
     throw new ProfileFetchError('dev.to sent something other than JSON');
   }
   if (!Array.isArray(list)) throw new ProfileFetchError('dev.to sent something other than JSON');
-  const sum = (key: string) =>
-    list.reduce((n: number, a: Record<string, unknown>) => n + (num(a?.[key]) ?? 0), 0);
+  // A count that is missing on any article makes the total unknown, never 0.
+  const sum = (key: string): number | null => {
+    let n = 0;
+    for (const a of list as Record<string, unknown>[]) {
+      const v = num(a?.[key]);
+      if (v === null) return null;
+      n += v;
+    }
+    return n;
+  };
   return {
     articles: list.length,
     reactions: sum('public_reactions_count'),
