@@ -116,8 +116,11 @@
 }
 
 .gcell {
+  position: relative;
   grid-column: 1 / -1;
   min-width: 0;
+  /* Widgets size their insides to their cell (Conversions' rings, Sources' rows). */
+  container: gcell / inline-size;
   transition:
     opacity var(--dur-base) var(--ease-out) var(--d, 0ms),
     filter var(--dur-base) var(--ease-out) var(--d, 0ms),
@@ -129,6 +132,110 @@
   opacity: 0;
   filter: blur(10px);
   translate: 0 var(--space-2);
+}
+
+/* Reordering (ADR-080): a grip on top of each cell; the lifted card floats over the rest. */
+.gpanel {
+  grid-auto-flow: row dense;
+}
+
+.gcell__grip {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-start: 50%;
+  z-index: var(--z-local-above);
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-12);
+  block-size: var(--space-5);
+  translate: -50% 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-faint);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.gcell__grip svg {
+  fill: currentColor;
+}
+
+.gcell:hover > .gcell__grip,
+.gcell__grip:focus-visible,
+.gcell.is-dragging > .gcell__grip {
+  opacity: 1;
+}
+
+.gcell__grip:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-text);
+}
+
+.gcell__grip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.gcell__grip:active,
+.gpanel.is-sorting .gcell__grip {
+  cursor: grabbing;
+}
+
+@media (hover: none) {
+  .gcell__grip {
+    opacity: 0.6;
+  }
+}
+
+.gcell.is-dragging {
+  z-index: var(--z-local-above);
+  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--color-bg) 80%, transparent));
+}
+
+.gcell.is-dragging .lab-card {
+  scale: 1.02;
+  border-color: color-mix(in srgb, var(--lab-accent) 55%, transparent);
+}
+
+.gpanel.is-sorting {
+  user-select: none;
+}
+
+.gbar__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.gbar__reset {
+  min-block-size: var(--space-10);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: var(--weight-medium) var(--text-xs) / 1 var(--font-body);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.gbar__reset:hover {
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  color: var(--color-text);
+}
+
+.gbar__reset:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* Glass: every card on the stage, kit cards included. */

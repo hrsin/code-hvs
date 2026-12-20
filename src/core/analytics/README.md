@@ -19,5 +19,6 @@ The site's own visit counter (ADR-075), framework-free. The rules here are the p
 | `dashboard.ts`     | `buildDashboard` and `heatmapCells` for the lab page.                                                             |
 | `dashboardMore.ts` | Conversions, sources, landings, engagement, scroll and errors for the dashboard (ADR-079).                        |
 | `insights.ts`      | The dashboard's plain-language notes: fixed rules over the figures (ADR-079).                                     |
+| `csv.ts`           | The analytics as CSV rows for the lab export, with formula-safe cells (ADR-080).                                  |
 | `sample.ts`        | Seeded made-up visits for `?sample=1` in `astro dev` only (ADR-079).                                              |
 | `client.ts`        | Browser rules: when to send, the visitor's choice, the owner flag, the batching sender.                           |

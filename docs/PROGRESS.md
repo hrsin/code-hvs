@@ -30,7 +30,8 @@
 ### Lab analytics, round two (branch `feat/lab-analytics-widgets`, ADR-079)
 - [x] A1 — Collect conversions (link kinds), UTM channels, landings, engagement, scroll depth, 404s and script errors; summaries, dashboard figures, rule-based notes, privacy page — DONE 1e7f1f1
 - [x] A2 — Glass dashboard: Audience / Site health sides, pointer light and tilt, in-place swap, container-query columns, dev-only `?sample=1` — DONE a107fe2
-- [ ] A3 — Owner reviews the branch (try `npm run dev` → `/lab/analytics?sample=1`), then PR and merge — TODO
+- [x] A3 — Owner review round 1: Conversions beside Sources, movable cards (`reorder`), hideable sidebar, refresh and CSV export (ADR-080) — DONE (see log)
+- [ ] A4 — Owner reviews the branch (try `npm run dev` → `/lab/analytics?sample=1`), then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
 - [x] N1 — Replace the public site's UI with neon-deck; keep addresses, content files, contact sender and lab — DONE (squash commit)

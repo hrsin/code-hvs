@@ -13,28 +13,14 @@
  * - range: Range         (the range shown; links keep it)
  * - order?: PageOrder    (the Pages card's order; default 'most')
  * - view?: View          (the side shown first; default 'audience')
+ * - layout?: { audience: string[]; health: string[] } (saved cell orders, ADR-080)
  */
-import LabCard from './kit/LabCard.astro';
-import Heatmap from './Heatmap.astro';
-import Pages from './analytics/Pages.astro';
-import Ranked from './analytics/Ranked.astro';
-import Retention from './analytics/Retention.astro';
-import Speed from './analytics/Speed.astro';
-import Conversions from './analytics/glass/Conversions.astro';
-import Devices from './analytics/glass/Devices.astro';
-import Engagement from './analytics/glass/Engagement.astro';
-import Insight from './analytics/glass/Insight.astro';
-import Landings from './analytics/glass/Landings.astro';
 import ModeSwitch from './analytics/glass/ModeSwitch.astro';
-import Problems from './analytics/glass/Problems.astro';
-import ScrollDepth from './analytics/glass/ScrollDepth.astro';
-import Sources from './analytics/glass/Sources.astro';
-import Traffic from './analytics/glass/Traffic.astro';
-import VitalsGauge from './analytics/glass/VitalsGauge.astro';
+import Panel from './analytics/glass/Panel.astro';
+import { dashboardCells } from './analytics/glass/cells';
 import './analytics/analytics.css';
 import './analytics/glass/glass.css';
-import { countryName, dayMonth } from '@core/analytics/display';
-import { insights } from '@core/analytics/insights';
+import { dayMonth } from '@core/analytics/display';
 import { totalsSince, type PageOrder, type View } from './analytics/query';
 import type { Dashboard, Range } from '@core/analytics/dashboard';
 
@@ -43,9 +29,16 @@ interface Props {
   range: Range;
   order?: PageOrder;
   view?: View;
+  layout?: { audience: string[]; health: string[] };
 }
 
-const { dashboard: d, range, order = 'most', view = 'audience' } = Astro.props;
+const {
+  dashboard: d,
+  range,
+  order = 'most',
+  view = 'audience',
+  layout = { audience: [], health: [] },
+} = Astro.props;
 const nf = new Intl.NumberFormat('en-GB');
 const SPAN: Record<Range, string> = {
   '7d': 'in the last 7 days',
@@ -58,7 +51,7 @@ const weekCards = 'conversions, sources, engagement, pages, countries, devices a
 const weekNote = totalsSince(d, range)
   ? `Page views, visits, ${weekCards}`
   : weekCards.charAt(0).toUpperCase() + weekCards.slice(1);
-const cell = (span: number, md: number) => `--span:${span};--span-md:${md}`;
+const { audience, health } = dashboardCells(d, range, order, view);
 const lightOpts = JSON.stringify({ glassLight: { max: 3 } });
 ---
 
@@ -81,8 +74,14 @@ const lightOpts = JSON.stringify({ glassLight: { max: 3 } });
       <strong class="lab-num">{nf.format(d.conversions.contacts)}</strong> contact signals{' '}
       {SPAN[range]}.
     </p>
-    <ModeSwitch view={view} range={range} order={order} />
+    <div class="gbar__tools">
+      <button class="gbar__reset" type="button" data-reorder-reset>
+        Reset layout
+      </button>
+      <ModeSwitch view={view} range={range} order={order} />
+    </div>
     <p class="visually-hidden" aria-live="polite" data-mode-status></p>
+    <p class="visually-hidden" aria-live="polite" data-reorder-status></p>
   </div>
 
   {d.totalsFrom && (
@@ -92,90 +91,20 @@ const lightOpts = JSON.stringify({ glassLight: { max: 3 } });
     </p>
   )}
 
-  <section
-    class="gpanel"
-    data-mode-panel="audience"
-    aria-label="Audience"
+  <Panel
+    side="audience"
+    label="Audience"
     hidden={view !== 'audience'}
-  >
-    <div class="gcell" style={cell(7, 6)}>
-      <Traffic dashboard={d} range={range} />
-    </div>
-    <div class="gcell" style={cell(5, 6)}>
-      <Conversions conversions={d.conversions} visits={d.totals.visits} />
-    </div>
-    <div class="gcell" style={cell(5, 6)}>
-      <Sources sources={d.sources} />
-    </div>
-    <div class="gcell" style={cell(3, 3)}>
-      <Engagement rate={d.engagement.rate} avgPageMs={d.totals.avgPageMs} />
-    </div>
-    <div class="gcell" style={cell(4, 3)}>
-      <Devices devices={d.top.devices} />
-    </div>
-    <div class="gcell" style={cell(4, 3)}>
-      <Landings landings={d.landings} visits={d.totals.visits} />
-    </div>
-    <div class="gcell" style={cell(4, 3)}>
-      <Ranked
-        title="Countries"
-        rows={d.top.countries.slice(0, 6)}
-        name={countryName}
-        unit="page views"
-        empty="No countries yet in this range."
-      />
-    </div>
-    <div class="gcell" style={cell(4, 6)}>
-      <Insight notes={insights(d)} />
-    </div>
-  </section>
-
-  <section
-    class="gpanel"
-    data-mode-panel="health"
-    aria-label="Site health"
+    cells={audience}
+    saved={layout.audience}
+  />
+  <Panel
+    side="health"
+    label="Site health"
     hidden={view !== 'health'}
-  >
-    <div class="gcell" style={cell(5, 6)}>
-      <VitalsGauge vitals={d.vitals} />
-    </div>
-    <div class="gcell" style={cell(4, 3)}>
-      <Problems errors={d.errors} />
-    </div>
-    <div class="gcell" style={cell(3, 3)}>
-      <Retention weeks={d.retention.weeks} />
-    </div>
-    <div class="gcell" style={cell(6, 6)}>
-      <ScrollDepth rows={d.scroll} />
-    </div>
-    <div class="gcell" style={cell(6, 6)}>
-      <Ranked
-        title="Projects"
-        rows={d.top.projects}
-        unit="views"
-        empty="No project views yet in this range."
-      />
-    </div>
-    <div class="gcell an-anchor" id="pages" style={cell(7, 6)}>
-      <Pages pages={d.pages} range={range} order={order} since={d.since} view={view} />
-    </div>
-    <div class="gcell" style={cell(5, 6)}>
-      <Ranked
-        title="Came from"
-        rows={d.top.refs}
-        unit="page views"
-        empty="No referring sites yet in this range."
-      />
-    </div>
-    <div class="gcell" style={cell(12, 6)}>
-      <Speed vitals={d.vitals} noLcp={d.noLcp} since={d.since} withYear={range === 'all'} />
-    </div>
-    <div class="gcell" style={cell(12, 6)}>
-      <LabCard title="Where clicks land">
-        <Heatmap pages={d.heatmapPages} clicks={d.clicks} />
-      </LabCard>
-    </div>
-  </section>
+    cells={health}
+    saved={layout.health}
+  />
 
   {d.dropped > 0 && <p class="an-note">{nf.format(d.dropped)} events dropped by the daily cap.</p>}
 </div>

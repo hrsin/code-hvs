@@ -30,6 +30,7 @@ describe('registry defaults', () => {
       'filterGrid',
       'glassLight',
       'modeSwap',
+      'reorder',
     ];
     expect(names).toEqual(expected);
   });

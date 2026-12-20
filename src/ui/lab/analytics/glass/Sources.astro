@@ -53,8 +53,7 @@ const top = s.channels[0]?.[1] ?? 0;
     </>
   )}
   <p class="an-note">
-    One channel per visit. Add <code>?utm_source=resume</code> (or linkedin, email…) to the links
-    you share to tell them apart.
+    One channel per visit. Tag shared links: <code>?utm_source=resume</code>
   </p>
 </LabCard>
 
@@ -68,7 +67,7 @@ const top = s.channels[0]?.[1] ?? 0;
   }
   .src-row {
     display: grid;
-    grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-3);
     font-size: var(--text-sm);
@@ -101,8 +100,17 @@ const top = s.channels[0]?.[1] ?? 0;
     }
   }
   .src-row__n {
-    min-inline-size: 5.5rem;
+    min-inline-size: 4.5rem;
     text-align: end;
+  }
+  @container gcell (max-width: 22rem) {
+    .src-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .src-row__bar {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
   }
   .src-row__n small {
     margin-inline-start: var(--space-2);

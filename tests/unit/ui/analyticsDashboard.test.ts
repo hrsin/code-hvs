@@ -209,6 +209,37 @@ describe('AnalyticsDashboard', () => {
     expect(health).toMatch(/href="\?range=7d&amp;view=health"[^>]*aria-current="true"/);
   });
 
+  it('puts conversions beside sources and renders a saved card order with grips', async () => {
+    const ids = (html: string, side: string) => {
+      const panel = html.split(`data-mode-panel="${side}"`)[1]!.split('</section>')[0]!;
+      return [...panel.matchAll(/data-id="([a-z-]+)"/g)].map((m) => m[1]);
+    };
+    const plain = await render(dashboardFixture());
+    expect(ids(plain, 'audience').slice(0, 4)).toEqual([
+      'traffic',
+      'insight',
+      'conversions',
+      'sources',
+    ]);
+    expect(plain).toMatch(/data-id="conversions"[^>]*style="--span:6;--span-md:3"/);
+    expect(plain).toMatch(/data-id="sources"[^>]*style="--span:6;--span-md:3"/);
+    expect(plain).toContain('aria-label="Move Conversions: drag, or use the arrow keys"');
+    expect(plain).toContain('data-default-order="traffic,insight,conversions,sources,');
+    const container = await AstroContainer.create();
+    const saved = await container.renderToString(AnalyticsDashboard, {
+      props: {
+        dashboard: dashboardFixture(),
+        range: '30d',
+        layout: {
+          audience: ['sources', 'traffic', 'gone', 'insight', 'conversions', 'engagement'],
+          health: [],
+        },
+      },
+    });
+    expect(ids(saved, 'audience').slice(0, 3)).toEqual(['sources', 'traffic', 'insight']);
+    expect(ids(saved, 'health')[0]).toBe('vitals');
+  });
+
   it('shows conversions, sources, landings, scroll depth, problems and notes', async () => {
     const html = await render(dashboardFixture());
     expect(html).toContain('16</span>'); // contact signals, before the counter takes over

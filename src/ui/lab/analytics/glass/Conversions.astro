@@ -93,7 +93,7 @@ const outbound = [
       </span>
     ))}
   </p>
-  <p class="an-note">A ring is full at 5 per 100 visits; a brighter second lap means more.</p>
+  <p class="an-note">Ring full at 5 per 100 visits; a second lap means more.</p>
 </LabCard>
 
 <style>
@@ -124,7 +124,7 @@ const outbound = [
     --ring: var(--color-amber);
   }
   .cv-ring svg {
-    inline-size: min(100%, 5.5rem);
+    inline-size: min(100%, 4.5rem);
     rotate: -90deg;
     overflow: visible;
   }
@@ -169,7 +169,7 @@ const outbound = [
     color: var(--color-text);
     font-weight: var(--weight-medium);
   }
-  @media (max-width: 26em) {
+  @container gcell (max-width: 22rem) {
     .cv-rings {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
