@@ -30,7 +30,7 @@
 ### Lab analytics, round two (branch `feat/lab-analytics-widgets`, ADR-079)
 - [x] A1 — Collect conversions (link kinds), UTM channels, landings, engagement, scroll depth, 404s and script errors; summaries, dashboard figures, rule-based notes, privacy page — DONE 1e7f1f1
 - [x] A2 — Glass dashboard: Audience / Site health sides, pointer light and tilt, in-place swap, container-query columns, dev-only `?sample=1` — DONE a107fe2
-- [x] A3 — Owner review round 1: Conversions beside Sources, movable cards (`reorder`), hideable sidebar, refresh and CSV export (ADR-080) — DONE (see log)
+- [x] A3 — Owner review round 1: Conversions beside Sources, movable cards (`reorder`), hideable sidebar, refresh and CSV export (ADR-080) — DONE 698bd11
 - [ ] A4 — Owner reviews the branch (try `npm run dev` → `/lab/analytics?sample=1`), then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
@@ -403,6 +403,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-18 | fix list | 5a/5b/5c + lab redesign | DONE | lab on a left-menu shell with a dot-chart kit; analytics rebuilt (ranges, daily figures, least visited, retention, time per page, LCP/INP/CLS by region and page from the own collector); sign-in method in the menu, guests see none; Stack Overflow, Codeforces and dev.to readers (ADR-078); merged as PR #12 (0bdeebb)
 2026-12-19 | fix list | all | DONE | every fix-list item ticked and merged to main; PROGRESS current state refreshed; remaining: owner setup (Vercel, Neon), T3, T7
 2026-12-20 | lab analytics | A1, A2 | DONE | owner asked for a clearer analytics page from a priority list; added conversions, channels (UTM), landings, engagement, scroll depth, errors and a two-sided glass dashboard (ADR-079); verify PASS (860 unit); e2e analytics, lab-analytics, a11y on chromium pass | 1e7f1f1, a107fe2
+2026-12-20 | lab analytics | A3 | DONE | owner review: Conversions beside Sources, movable cards (reorder, cookie, server-rendered), hideable sidebar, refresh + CSV export (ADR-080); verify PASS (869 unit); e2e lab-home, lab-analytics, analytics, a11y on chromium pass | 698bd11
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
