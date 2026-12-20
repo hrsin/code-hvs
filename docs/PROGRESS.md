@@ -8,7 +8,7 @@
 - **Current task:** the owner's fix list (`docs/FIX-LIST.md`) is fully built and merged: every item is ticked; the last branch, the lab redesign (ADR-078), is merged as PR #12 (0bdeebb). What remains is the owner's setup in Vercel and Neon, then T3 and T7. T3 is BLOCKED on the owner's Vercel env vars; T7 waits for T3.
 - **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** (0) Owner setup, so the built lab parts work live: 5a: set LAB_USER and LAB_PASSWORD_HASH in Vercel and, for Google, create the keys and set the three Google names (DEPLOY.md §8). 5b: add Neon and CRON_SECRET in Vercel and run `npm run db:setup` (DEPLOY.md §9). 10: run `npm run db:sql` in Neon's SQL Editor, then enter hours at `/lab/hours`. 5c: add the profiles in the lab once the database is up. (1) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (2) T7 wrap-up. (3) Open: the phone number is still in git history; removing it needs a history rewrite and the owner's explicit yes.
-- **Last verify result:** PASS (2026-12-17, projects page: 496 unit tests; e2e on chromium and pixel-7 all pass, 3 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
+- **Last verify result:** PASS (2026-12-20, branch `feat/lab-analytics-widgets`: 860 unit tests; e2e analytics, lab-analytics and a11y on chromium pass; other projects and Lighthouse not run). Before: PASS (2026-12-17, projects page: 496 unit tests; e2e on chromium and pixel-7 all pass, 3 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
 - **Last commit:** 0bdeebb (Merge PR #12, feat/lab-redesign)
 
 ## Phase overview
@@ -27,6 +27,11 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Lab analytics, round two (branch `feat/lab-analytics-widgets`, ADR-079)
+- [x] A1 — Collect conversions (link kinds), UTM channels, landings, engagement, scroll depth, 404s and script errors; summaries, dashboard figures, rule-based notes, privacy page — DONE 1e7f1f1
+- [x] A2 — Glass dashboard: Audience / Site health sides, pointer light and tilt, in-place swap, container-query columns, dev-only `?sample=1` — DONE a107fe2
+- [ ] A3 — Owner reviews the branch (try `npm run dev` → `/lab/analytics?sample=1`), then PR and merge — TODO
+
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
 - [x] N1 — Replace the public site's UI with neon-deck; keep addresses, content files, contact sender and lab — DONE (squash commit)
 - [x] N2 — Owner reviews the branch, then merge, which deploys — DONE 9c9f819
@@ -396,6 +401,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-18 | fix list | 10 | DONE | daily hours: /lab/hours (day form, last 14 days, kinds), hour tables in the Neon database, public cached /api/activity, About chart merges it live and falls back to GitHub (ADR-077); owner runs `npm run db:sql` in Neon's SQL Editor | see git log
 2026-12-18 | fix list | 5a/5b/5c + lab redesign | DONE | lab on a left-menu shell with a dot-chart kit; analytics rebuilt (ranges, daily figures, least visited, retention, time per page, LCP/INP/CLS by region and page from the own collector); sign-in method in the menu, guests see none; Stack Overflow, Codeforces and dev.to readers (ADR-078); merged as PR #12 (0bdeebb)
 2026-12-19 | fix list | all | DONE | every fix-list item ticked and merged to main; PROGRESS current state refreshed; remaining: owner setup (Vercel, Neon), T3, T7
+2026-12-20 | lab analytics | A1, A2 | DONE | owner asked for a clearer analytics page from a priority list; added conversions, channels (UTM), landings, engagement, scroll depth, errors and a two-sided glass dashboard (ADR-079); verify PASS (860 unit); e2e analytics, lab-analytics, a11y on chromium pass | 1e7f1f1, a107fe2
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
