@@ -6,6 +6,7 @@
  * is rendered by the server and nothing jumps on load.
  * Props: side: View; label: string; hidden: boolean; cells: Cell[]; saved: string[].
  */
+import Grip from '@ui/lab/kit/Grip.astro';
 import { applyOrder } from '@core/behaviors/reorderOrder';
 import type { View } from '../query';
 
@@ -56,21 +57,7 @@ const opts = JSON.stringify({ reorder: { panel: side } });
       data-label={name}
       style={`--span:${span};--span-md:${md}`}
     >
-      <button
-        class="gcell__grip"
-        type="button"
-        data-reorder-handle
-        aria-label={`Move ${name}: drag, or use the arrow keys`}
-      >
-        <svg viewBox="0 0 24 8" width="24" height="8" aria-hidden="true" focusable="false">
-          {[3, 9, 15, 21].map((x) => (
-            <>
-              <circle cx={x} cy="2" r="1.4" />
-              <circle cx={x} cy="6" r="1.4" />
-            </>
-          ))}
-        </svg>
-      </button>
+      <Grip name={name} />
       <Comp {...props} />
     </div>
   ))}

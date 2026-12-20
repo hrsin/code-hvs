@@ -31,7 +31,11 @@
 - [x] A1 — Collect conversions (link kinds), UTM channels, landings, engagement, scroll depth, 404s and script errors; summaries, dashboard figures, rule-based notes, privacy page — DONE 1e7f1f1
 - [x] A2 — Glass dashboard: Audience / Site health sides, pointer light and tilt, in-place swap, container-query columns, dev-only `?sample=1` — DONE a107fe2
 - [x] A3 — Owner review round 1: Conversions beside Sources, movable cards (`reorder`), hideable sidebar, refresh and CSV export (ADR-080) — DONE 698bd11
-- [ ] A4 — Owner reviews the branch (try `npm run dev` → `/lab/analytics?sample=1`), then PR and merge — TODO
+- [x] A4 — Owner reviews the branch, then PR and merge — DONE (PR #13, ced3a63; contrast probe fixed in 65d178e)
+
+### Lab glass, lab-wide (branch `feat/lab-glass`, ADR-081)
+- [x] G1 — Remove the mock Agents and ML pages; the whole lab on the glass stage; icons, Hours columns, movable profile cards — DONE (see log)
+- [ ] G2 — Owner reviews the branch, then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
 - [x] N1 — Replace the public site's UI with neon-deck; keep addresses, content files, contact sender and lab — DONE (squash commit)

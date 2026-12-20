@@ -8,6 +8,8 @@ Status: **plan only** (phase 09 T8). Today every AI surface is a mock behind the
 | Agent timeline (`/lab/agents`)      | `agentRunSchema` (`core/ai/agentRun.ts`)                                      | `src/lab/agents/sample-run.json`              | Recorded real runs, same schema (§6)                             |
 | In-browser ML (`/lab/ml`)           | `load(url) → { predict, dispose, mock }` (`core/ai/inference.ts`)             | `mock:lap-time` formula                       | ONNX model via ONNX Runtime Web (§7)                             |
 
+> **2026-12-20 (ADR-081):** the mock agent timeline (`/lab/agents`) and lap-time predictor (`/lab/ml`) were removed from the lab, with `core/ai/agentRun.ts` and `core/ai/inference.ts`. Their rows and §6–§7 stay as the plan if they come back; the code is in git history (before ADR-081).
+
 Non-negotiables carried from the project rules:
 - **Never invent facts.** The assistant answers only from `src/content/**`, cites the page each fact came from, and says "I don't know" otherwise.
 - **No secrets in the repo or the client.** Model and vector-store keys are server-side `astro:env` secrets, in `.env.local` and on Vercel. They are documented in `.env.example` when they are added.

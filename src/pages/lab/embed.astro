@@ -4,6 +4,7 @@
 // lab-builds/<name>/ in a sandboxed LabFrame. Copy this page when adding a sub-project.
 import LabFrame from '@ui/lab/LabFrame.astro';
 import LabLayout from '@ui/lab/LabLayout.astro';
+import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import Demo from '@lab/_template/Demo.astro';
 
@@ -18,11 +19,13 @@ export const prerender = false;
   <div class="embed">
     <section id="embed-astro">
       <LabCard title="1 · Astro component">
+        <GlassIcon slot="icon" name="pages" />
         <Demo />
       </LabCard>
     </section>
     <section id="embed-build">
       <LabCard title="2 · Static build in a sandboxed frame">
+        <GlassIcon slot="icon" name="door" />
         <LabFrame name="hello" title="Hello: sample static build" height="12rem" />
       </LabCard>
     </section>

@@ -17,6 +17,7 @@
  */
 import ModeSwitch from './analytics/glass/ModeSwitch.astro';
 import Panel from './analytics/glass/Panel.astro';
+import ResetLayout from './kit/ResetLayout.astro';
 import { dashboardCells } from './analytics/glass/cells';
 import './analytics/analytics.css';
 import './analytics/glass/glass.css';
@@ -52,21 +53,9 @@ const weekNote = totalsSince(d, range)
   ? `Page views, visits, ${weekCards}`
   : weekCards.charAt(0).toUpperCase() + weekCards.slice(1);
 const { audience, health } = dashboardCells(d, range, order, view);
-const lightOpts = JSON.stringify({ glassLight: { max: 3 } });
 ---
 
-<div
-  class="gstage"
-  data-mode={view}
-  data-mode-root
-  data-behavior="glassLight modeSwap"
-  data-behavior-opts={lightOpts}
->
-  <div class="gstage__bg" aria-hidden="true">
-    <span class="gstage__orb gstage__orb--a"></span>
-    <span class="gstage__orb gstage__orb--b"></span>
-  </div>
-
+<div class="gstage" data-mode={view} data-mode-root data-behavior="modeSwap">
   <div class="gbar">
     <p class="gbar__lede">
       <strong class="lab-num">{nf.format(d.totals.views)}</strong> page views,{' '}
@@ -75,13 +64,10 @@ const lightOpts = JSON.stringify({ glassLight: { max: 3 } });
       {SPAN[range]}.
     </p>
     <div class="gbar__tools">
-      <button class="gbar__reset" type="button" data-reorder-reset>
-        Reset layout
-      </button>
+      <ResetLayout />
       <ModeSwitch view={view} range={range} order={order} />
     </div>
     <p class="visually-hidden" aria-live="polite" data-mode-status></p>
-    <p class="visually-hidden" aria-live="polite" data-reorder-status></p>
   </div>
 
   {d.totalsFrom && (

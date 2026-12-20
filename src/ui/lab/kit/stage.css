@@ -1,0 +1,132 @@
+/*
+ * The lab's glass stage (ADR-079, made lab-wide in ADR-081): every lab page sits on a dot grid
+ * with two slow orbs behind it, and its cards are frosted glass with a rim of accent light under
+ * the pointer. The glassLight behavior on `.lab-page` sets --mx/--my and --lit (the grid's lit
+ * patch) and --rx/--ry plus the tilt on each card. The analytics Site health side turns the lab's
+ * accent roles amber for the whole page, orbs included. Imported by LabLayout. Tokens only.
+ */
+.lab-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.lab-page:has(.gstage[data-mode='health']) {
+  --lab-accent: var(--color-amber);
+  --lab-dot-lit: var(--color-amber);
+  --lab-dot-dim: color-mix(in srgb, var(--color-amber) 35%, transparent);
+  --lab-glow: color-mix(in srgb, var(--color-amber) 18%, transparent);
+}
+
+/* The grid, its lit patch under the pointer, and the orbs: one layer behind the page. */
+.lab-stage {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-local-below);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lab-stage::before,
+.lab-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.6px) 0 0 / 22px 22px;
+}
+
+.lab-stage::before {
+  --dot: var(--lab-dot-off);
+}
+
+.lab-stage::after {
+  --dot: var(--lab-dot-lit);
+  opacity: var(--lit, 0);
+  mask: radial-gradient(
+    240px circle at var(--mx, -999px) var(--my, -999px),
+    var(--color-bg),
+    transparent 75%
+  );
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.lab-stage__orb {
+  position: absolute;
+  inline-size: 34rem;
+  block-size: 34rem;
+  border-radius: var(--radius-pill);
+  background: radial-gradient(circle, var(--orb) 0%, transparent 65%);
+  opacity: 0.55;
+  animation: lab-stage-drift 26s var(--ease-in-out) infinite alternate;
+  transition: background var(--dur-cinematic) var(--ease-out);
+}
+
+.lab-stage__orb--a {
+  --orb: color-mix(in srgb, var(--lab-accent) 26%, transparent);
+  inset: -12rem auto auto -8rem;
+}
+
+.lab-stage__orb--b {
+  --orb: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  inset: auto -10rem -14rem auto;
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes lab-stage-drift {
+  to {
+    translate: 6rem 4rem;
+    scale: 1.15;
+  }
+}
+
+/* Glass: every card on a lab page (kit cards, profile cards, figures). */
+.lab-page :is(.lab-card, .profile, .lab-figure) {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  background: color-mix(in srgb, var(--lab-card) 60%, transparent);
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 0 color-mix(in srgb, var(--color-text) 7%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-slow) var(--ease-out);
+}
+
+/* The rim light: a ring of accent under the pointer, drawn on the card's border only. */
+.lab-page :is(.lab-card, .profile, .lab-figure)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--rx, -999px) var(--ry, -999px),
+    var(--lab-accent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(var(--color-bg) 0 0) content-box,
+    linear-gradient(var(--color-bg) 0 0);
+  mask-composite: exclude;
+  opacity: var(--lit, 0);
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+@media (max-width: 47.5em) {
+  .lab-page :is(.lab-card, .profile, .lab-figure) {
+    backdrop-filter: blur(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-stage__orb {
+    animation: none;
+  }
+  .lab-page :is(.lab-card, .profile, .lab-figure) {
+    transition: none;
+  }
+}
