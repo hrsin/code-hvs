@@ -2,6 +2,7 @@
  * Weekly and monthly summaries (ADR-075): counts only, and every figure adds up across periods,
  * so months are the sum of their weeks. No visitor or view ID survives into a summary.
  */
+import { campaignKey, channelOf } from './channels';
 import { projectSlug, type StoredEvent } from './events';
 import { mergeSummaries } from './mergeSummary';
 import { addSplit, vitalBucket, type Split, type Vital } from './vitals';
@@ -9,6 +10,10 @@ import { addSplit, vitalBucket, type Split, type Vital } from './vitals';
 /** Upper bounds (ms) of the speed buckets; a sixth bucket holds everything slower. */
 export const SPEED_BUCKETS_MS = [200, 500, 1000, 2500, 4000] as const;
 export const GRID = { cols: 20, rows: 50 } as const;
+/** A page view on screen this long or longer counts as engaged (GA4's threshold). */
+export const ENGAGED_MS = 10_000;
+/** Scroll marks (shares of the page); `scroll[path]` is [readings, …readings past each mark]. */
+export const SCROLL_MARKS = [0.25, 0.5, 0.75, 0.9] as const;
 
 type Counts = Record<string, number>;
 export type VitalSplits = { regions: Record<string, Split>; pages: Record<string, Split> };
@@ -39,6 +44,19 @@ export interface Summary {
   vitals: Record<Vital, VitalSplits>;
   /** Speed events that carried no `lcp`. */
   noLcp: number;
+  /** Conversion and outbound clicks by kind (ADR-079). */
+  acts: Counts;
+  /** Visits by channel, and tagged visits by `source` or `source / campaign`. */
+  channels: Counts;
+  campaigns: Counts;
+  /** Visits by the page they started on. */
+  landings: Counts;
+  /** Leaves after at least ENGAGED_MS on screen. */
+  engaged: number;
+  /** Path → [readings, past 25%, past 50%, past 75%, past 90%]. */
+  scroll: Record<string, number[]>;
+  /** `kind|path` → page views that met it (one per view per kind). */
+  errors: Counts;
 }
 
 export function emptySummary(): Summary {
@@ -66,6 +84,13 @@ export function emptySummary(): Summary {
       cls: { regions: {}, pages: {} },
     },
     noLcp: 0,
+    acts: {},
+    channels: {},
+    campaigns: {},
+    landings: {},
+    engaged: 0,
+    scroll: {},
+    errors: {},
   };
 }
 
@@ -131,6 +156,9 @@ export function summarize(
           s.visits += 1;
           day.visits += 1;
           if (e.visitor && extras.returningVisitors.has(e.visitor)) s.returningVisits += 1;
+          bump(s.channels, channelOf(e.utm, e.refHost));
+          if (e.utm) bump(s.campaigns, campaignKey(e.utm));
+          bump(s.landings, e.path);
         }
         bump(s.pages, e.path);
         bump(s.projects, projectSlug(e.path));
@@ -149,6 +177,14 @@ export function summarize(
           row[0] += e.ms;
           row[1] += 1;
         }
+        if (e.ms >= ENGAGED_MS) s.engaged += 1;
+        if (v && e.scroll !== undefined) {
+          const row = (s.scroll[v.path] ??= [0, 0, 0, 0, 0]);
+          row[0]! += 1;
+          SCROLL_MARKS.forEach((mark, i) => {
+            if (e.scroll! >= mark) row[i + 1]! += 1;
+          });
+        }
         const region = v?.continent ?? e.continent;
         if (e.inp !== undefined) sample('inp', e.inp, region, v?.path);
         if (e.cls !== undefined) sample('cls', e.cls, region, v?.path);
@@ -158,6 +194,14 @@ export function summarize(
         const v = views.get(e.view);
         if (!v) break; // its page view fell in an earlier week
         bump((s.clicks[`${v.path}|${v.device}`] ??= {}), gridCell(e.x, e.y));
+        break;
+      }
+      case 'act':
+        bump(s.acts, e.kind);
+        break;
+      case 'error': {
+        const v = views.get(e.view);
+        if (v) bump(s.errors, `${e.kind}|${v.path}`);
         break;
       }
       case 'speed': {

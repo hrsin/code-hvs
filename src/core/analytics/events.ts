@@ -30,6 +30,19 @@ export function isPublicPath(p: string): boolean {
   );
 }
 const path = z.string().max(200).refine(isPublicPath);
+/** A UTM value: short, printable, no markup (ADR-079). Lowercased by `cleanEvent`. */
+const tag = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[\w .+-]+$/);
+
+/** Conversions and outbound clicks (ADR-079): which kind of link, never its address. */
+export const ACT_KINDS = ['resume', 'email', 'linkedin', 'github', 'demo', 'repo', 'out'] as const;
+export type ActKind = (typeof ACT_KINDS)[number];
+/** Problems a page view met (ADR-079): a missing page, or a script error (no message kept). */
+export const ERROR_KINDS = ['notfound', 'js'] as const;
+export type ErrorKind = (typeof ERROR_KINDS)[number];
 
 const schema = z.discriminatedUnion('t', [
   z.strictObject({
@@ -41,6 +54,9 @@ const schema = z.discriminatedUnion('t', [
     h: z.number().int().min(0).max(10_000),
     first: z.literal(true).optional(),
     visitor: id.optional(),
+    utm: z
+      .strictObject({ source: tag, medium: tag.optional(), campaign: tag.optional() })
+      .optional(),
   }),
   z.strictObject({
     t: z.literal('leave'),
@@ -49,9 +65,13 @@ const schema = z.discriminatedUnion('t', [
     /** Slowest interaction (ms) and layout shift of this page view, when the browser measured them. */
     inp: ms.optional(),
     cls: z.number().min(0).max(10).optional(),
+    /** How far down the page the reader got: 0 (top) to 1 (the bottom was on screen). */
+    scroll: frac.optional(),
   }),
   z.strictObject({ t: z.literal('click'), view: id, x: frac, y: frac }),
   z.strictObject({ t: z.literal('speed'), view: id, ttfb: ms, lcp: ms.optional() }),
+  z.strictObject({ t: z.literal('act'), view: id, kind: z.enum(ACT_KINDS) }),
+  z.strictObject({ t: z.literal('error'), view: id, kind: z.enum(ERROR_KINDS) }),
 ]);
 
 export type ClientEvent = z.infer<typeof schema>;
@@ -109,9 +129,19 @@ export function cleanEvent(
     device: deviceClass(e.t === 'view' ? e.w : 0, ctx.userAgent),
   };
   if (e.t !== 'view') return { ...e, ...base } as StoredEvent;
-  const { ref, ...rest } = e;
+  const { ref, utm, ...rest } = e;
   const refHost = refHostOf(ref, ctx.host);
-  return { ...rest, ...base, ...(refHost ? { refHost } : {}) } as StoredEvent;
+  const low = utm && {
+    source: utm.source.toLowerCase(),
+    ...(utm.medium ? { medium: utm.medium.toLowerCase() } : {}),
+    ...(utm.campaign ? { campaign: utm.campaign.toLowerCase() } : {}),
+  };
+  return {
+    ...rest,
+    ...base,
+    ...(refHost ? { refHost } : {}),
+    ...(low ? { utm: low } : {}),
+  } as StoredEvent;
 }
 
 /** `/projects/<slug>` → slug; anything else → null. */

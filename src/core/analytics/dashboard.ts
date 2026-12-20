@@ -13,6 +13,7 @@ import {
   type Range,
   type SeriesPoint,
 } from './dashboardRange';
+import { moreFigures, type MoreFigures } from './dashboardMore';
 import { isPublicPath } from './events';
 import { weekStart } from './periods';
 import { retention, type Cohort } from './retention';
@@ -27,7 +28,8 @@ type VitalRows = {
   pages: { path: string; split: Split }[];
 };
 
-export interface Dashboard {
+/** Conversions, sources, engagement, scroll and errors (ADR-079) are in MoreFigures. */
+export interface Dashboard extends MoreFigures {
   totals: {
     views: number;
     visits: number;
@@ -164,6 +166,8 @@ export function buildDashboard(input: {
     clicks: s.clicks,
     dropped: s.dropped,
     empty,
+    // Week-based, like the figures above, so a conversion rate never mixes day and week counts.
+    ...moreFigures(s, s.emails),
   };
 }
 
