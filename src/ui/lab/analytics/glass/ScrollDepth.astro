@@ -1,0 +1,82 @@
+---
+/**
+ * ScrollDepth (ADR-079): how far down each page readers get, as four steps per page (past a
+ * quarter, half, three quarters, the end), brighter the more readers got there. The steps are
+ * decorative; the visually hidden text and the end share give the figures.
+ * Props: rows: MoreFigures['scroll'].
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from './GlassIcon.astro';
+import { percent } from '@core/analytics/display';
+import type { MoreFigures } from '@core/analytics/dashboardMore';
+
+interface Props {
+  rows: MoreFigures['scroll'];
+}
+
+const { rows } = Astro.props;
+const MARKS = ['25%', '50%', '75%', 'end'];
+---
+
+<LabCard title="How far people read">
+  <GlassIcon slot="icon" name="scroll" />
+  {rows.length === 0 ? (
+    <p class="an-empty">No scroll readings yet in this range.</p>
+  ) : (
+    <>
+      <ol class="sd-list">
+        {rows.map((r) => (
+          <li>
+            <span class="sd-list__path">{r.path}</span>
+            <span class="sd-steps" aria-hidden="true">
+              {r.reached.map((f) => (
+                <span style={`--f:${f.toFixed(3)}`} />
+              ))}
+            </span>
+            <span class="lab-num sd-list__end">{percent(r.reached[3] ?? null)}</span>
+            <span class="visually-hidden">
+              {r.reached.map((f, i) => `${MARKS[i]}: ${percent(f)}`).join(', ')}, of {r.readings}{' '}
+              readings
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class="an-note">Share of page views that reached each quarter; the figure is the end.</p>
+    </>
+  )}
+</LabCard>
+
+<style>
+  .sd-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+  .sd-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(6rem, 10rem) 3rem;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .sd-list__path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sd-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-1);
+  }
+  .sd-steps span {
+    block-size: 0.6rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--lab-accent) calc(var(--f) * 100%), var(--lab-dot-off));
+  }
+  .sd-list__end {
+    text-align: end;
+  }
+</style>

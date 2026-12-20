@@ -1,17 +1,23 @@
 /**
- * The analytics page's query string and range wording. `range` and `pages` travel together, so
- * switching one keeps the other; most visited is the default and leaves `pages` out.
+ * The analytics page's query string and range wording. `range`, `pages` and `view` travel
+ * together, so switching one keeps the others; each default is left out of the address.
  */
 import type { Dashboard, Range } from '@core/analytics/dashboard';
 
 export type PageOrder = 'most' | 'least';
+/** The dashboard's two sides (ADR-079): who visits and what they do, or how the site holds up. */
+export type View = 'audience' | 'health';
 
 /** Only `least` is a choice; anything else is the default order. */
 export const parseOrder = (asked: string | null): PageOrder =>
   asked === 'least' ? 'least' : 'most';
 
-export const pageQuery = (range: Range, order: PageOrder): string =>
-  order === 'least' ? `?range=${range}&pages=least` : `?range=${range}`;
+/** Only `health` is a choice; the audience side is the default and leaves `view` out. */
+export const parseView = (asked: string | null): View =>
+  asked === 'health' ? 'health' : 'audience';
+
+export const pageQuery = (range: Range, order: PageOrder, view: View = 'audience'): string =>
+  `?range=${range}${order === 'least' ? '&pages=least' : ''}${view === 'health' ? '&view=health' : ''}`;
 
 /** True when the chart's points are days (`YYYY-MM-DD`), not weeks or months. */
 export const isDaily = (series: Dashboard['series']): boolean =>

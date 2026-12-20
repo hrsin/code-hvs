@@ -8,8 +8,10 @@ import {
   createSender,
   setConsent,
   shouldTrack,
+  utmOf,
   type Sender,
 } from '@core/analytics/client';
+import { classifyLink, isActKind, scrollFraction, TRACK_ATTR } from '@core/analytics/links';
 import { createVitalsTracker } from '@core/analytics/vitalsTracker';
 
 const ENDPOINT = '/api/collect';
@@ -117,7 +119,14 @@ export function bootAnalytics(): void {
   let path: string | null = null;
   let visibleMs = 0;
   let visibleSince: number | null = null;
+  let scrolled = 0;
+  let scrollFrame = 0;
   const vitals = watchVitals();
+  const readScroll = () => {
+    scrollFrame = 0;
+    const height = document.documentElement.scrollHeight;
+    scrolled = Math.max(scrolled, scrollFraction(scrollY, innerHeight, height));
+  };
 
   const startClock = () => {
     visibleMs = 0;
@@ -127,7 +136,8 @@ export function bootAnalytics(): void {
 
   const leave = () => {
     if (!sender || path === null) return;
-    sender.leave(elapsed(), vitals.read());
+    readScroll();
+    sender.leave(elapsed(), vitals.read(), scrolled);
     visibleMs = 0;
     visibleSince = null;
   };
@@ -143,10 +153,20 @@ export function bootAnalytics(): void {
       return;
     }
     sender ??= createSender({ send, storage: localStorage, session: sessionStorage, makeId });
-    sender.pageView(path, firstLoad ? document.referrer : '', innerWidth, innerHeight);
+    sender.pageView(
+      path,
+      firstLoad ? document.referrer : '',
+      innerWidth,
+      innerHeight,
+      firstLoad ? utmOf(location.search) : null,
+    );
+    // 404.astro marks itself, so a missing page is counted against the address asked for.
+    if (document.querySelector('[data-not-found]')) sender.error('notfound');
     // Sent now, not with the leave: a closing tab can lose its last beacon, and the view matters most.
     sender.flush();
     startClock();
+    scrolled = 0;
+    requestAnimationFrame(readScroll);
     if (firstLoad) reportSpeed(sender);
   };
 
@@ -156,9 +176,28 @@ export function bootAnalytics(): void {
       if (!sender) return;
       const height = Math.max(document.documentElement.scrollHeight, innerHeight);
       sender.click(e.clientX / innerWidth, (scrollY + e.clientY) / height);
+      const link = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+      if (!link) return;
+      const named = link.closest(`[${TRACK_ATTR}]`)?.getAttribute(TRACK_ATTR);
+      const kind = isActKind(named)
+        ? named
+        : classifyLink(link.getAttribute('href') ?? '', location.origin, location.pathname);
+      if (kind) sender.act(kind);
     },
     { capture: true, passive: true },
   );
+  addEventListener(
+    'scroll',
+    () => {
+      if (sender && !scrollFrame) scrollFrame = requestAnimationFrame(readScroll);
+    },
+    { passive: true },
+  );
+  // Only that something failed, and on which page: never the message, which may hold data.
+  addEventListener('error', (e) => {
+    if (e instanceof ErrorEvent) sender?.error('js');
+  });
+  addEventListener('unhandledrejection', () => sender?.error('js'));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
       if (visibleSince !== null) visibleMs += performance.now() - visibleSince;

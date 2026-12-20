@@ -1,0 +1,77 @@
+---
+/**
+ * Panel (ADR-079, ADR-080): one side of the dashboard, its cells in the owner's saved order. Each
+ * cell carries a grip; the `reorder` behavior drags cells onto each other's places (arrow keys
+ * on a grip move it one place). The saved order comes from the `lab_layout_<side>` cookie, so it
+ * is rendered by the server and nothing jumps on load.
+ * Props: side: View; label: string; hidden: boolean; cells: Cell[]; saved: string[].
+ */
+import { applyOrder } from '@core/behaviors/reorderOrder';
+import type { View } from '../query';
+
+export interface Cell {
+  id: string;
+  label: string;
+  /** Columns of 12 on a wide stage, of 6 on a medium one. */
+  span: number;
+  md: number;
+  // reason: an Astro component with its own props; each cell pairs one with its props.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Comp: (props: any) => unknown;
+  props: Record<string, unknown>;
+  anchor?: string;
+}
+
+interface Props {
+  side: View;
+  label: string;
+  hidden: boolean;
+  cells: Cell[];
+  saved: string[];
+}
+
+const { side, label, hidden, cells, saved } = Astro.props;
+const byId = new Map(cells.map((c) => [c.id, c]));
+const ordered = applyOrder(
+  cells.map((c) => c.id),
+  saved,
+).map((id) => byId.get(id)!);
+const opts = JSON.stringify({ reorder: { panel: side } });
+---
+
+<section
+  class="gpanel"
+  data-mode-panel={side}
+  aria-label={label}
+  hidden={hidden}
+  data-behavior="reorder"
+  data-behavior-opts={opts}
+  data-default-order={cells.map((c) => c.id).join(',')}
+>
+  {ordered.map(({ id, label: name, span, md, Comp, props, anchor }) => (
+    <div
+      class:list={['gcell', { 'an-anchor': anchor }]}
+      id={anchor}
+      data-id={id}
+      data-label={name}
+      style={`--span:${span};--span-md:${md}`}
+    >
+      <button
+        class="gcell__grip"
+        type="button"
+        data-reorder-handle
+        aria-label={`Move ${name}: drag, or use the arrow keys`}
+      >
+        <svg viewBox="0 0 24 8" width="24" height="8" aria-hidden="true" focusable="false">
+          {[3, 9, 15, 21].map((x) => (
+            <>
+              <circle cx={x} cy="2" r="1.4" />
+              <circle cx={x} cy="6" r="1.4" />
+            </>
+          ))}
+        </svg>
+      </button>
+      <Comp {...props} />
+    </div>
+  ))}
+</section>

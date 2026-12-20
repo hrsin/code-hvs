@@ -1,107 +1,110 @@
 ---
 /**
- * AnalyticsDashboard (ADR-075, lab redesign task 8): the lab's view of the site's visits, on the
- * lab kit. Figure cards, page views as a line over dots, pages most or least visited, come-back
- * weeks, ranked lists, the click heat map and the speed scores. Every card has its own empty
- * line, so a range with no data says what is missing rather than showing zeros as facts.
- * The range pills sit in the page header (analytics/RangePills).
+ * AnalyticsDashboard (ADR-075, redesigned in ADR-079): the site's visits as glass widgets on a
+ * dot grid, in two sides. Audience: page views, conversions, sources, engagement, devices,
+ * landing pages, countries and plain-language notes. Site health: Core Web Vitals, problems
+ * (404s, script errors), scroll depth, projects, pages, come-back weeks, referrers, speed detail
+ * and the click heat map. Both sides are rendered; the one not asked for is hidden, and the
+ * modeSwap behavior swaps them in place (without JS the side links load the other side).
+ * Every widget has its own empty line, so a quiet range says what is missing, not zeros.
  *
  * Props
  * - dashboard: Dashboard (core/analytics/dashboard)
  * - range: Range         (the range shown; links keep it)
  * - order?: PageOrder    (the Pages card's order; default 'most')
+ * - view?: View          (the side shown first; default 'audience')
+ * - layout?: { audience: string[]; health: string[] } (saved cell orders, ADR-080)
  */
-import LabCard from './kit/LabCard.astro';
-import Heatmap from './Heatmap.astro';
-import Figures from './analytics/Figures.astro';
-import Pages from './analytics/Pages.astro';
-import Ranked from './analytics/Ranked.astro';
-import Retention from './analytics/Retention.astro';
-import Speed from './analytics/Speed.astro';
-import Views from './analytics/Views.astro';
+import ModeSwitch from './analytics/glass/ModeSwitch.astro';
+import Panel from './analytics/glass/Panel.astro';
+import { dashboardCells } from './analytics/glass/cells';
 import './analytics/analytics.css';
-import { countryName, dayMonth, regionName } from '@core/analytics/display';
-import { totalsSince } from './analytics/query';
+import './analytics/glass/glass.css';
+import { dayMonth } from '@core/analytics/display';
+import { totalsSince, type PageOrder, type View } from './analytics/query';
 import type { Dashboard, Range } from '@core/analytics/dashboard';
-import type { PageOrder } from './analytics/query';
 
 interface Props {
   dashboard: Dashboard;
   range: Range;
   order?: PageOrder;
+  view?: View;
+  layout?: { audience: string[]; health: string[] };
 }
 
-const { dashboard: d, range, order = 'most' } = Astro.props;
+const {
+  dashboard: d,
+  range,
+  order = 'most',
+  view = 'audience',
+  layout = { audience: [], health: [] },
+} = Astro.props;
 const nf = new Intl.NumberFormat('en-GB');
-// Week-only cards always; the headline totals too when they are week-based (Important 1, review).
-const weekCards =
-  'average visit, pages, countries, continents, devices, sources, projects and speed';
+const SPAN: Record<Range, string> = {
+  '7d': 'in the last 7 days',
+  '30d': 'in the last 30 days',
+  '90d': 'in the last 90 days',
+  all: 'since records began',
+};
+// Week-based cards always; the headline totals too when they are week-based (ADR-078 review).
+const weekCards = 'conversions, sources, engagement, pages, countries, devices and speed';
 const weekNote = totalsSince(d, range)
-  ? `Page views, visits, emails, ${weekCards}`
+  ? `Page views, visits, ${weekCards}`
   : weekCards.charAt(0).toUpperCase() + weekCards.slice(1);
-const device = (k: string) => k.charAt(0).toUpperCase() + k.slice(1);
+const { audience, health } = dashboardCells(d, range, order, view);
+const lightOpts = JSON.stringify({ glassLight: { max: 3 } });
 ---
 
-<div class="an">
+<div
+  class="gstage"
+  data-mode={view}
+  data-mode-root
+  data-behavior="glassLight modeSwap"
+  data-behavior-opts={lightOpts}
+>
+  <div class="gstage__bg" aria-hidden="true">
+    <span class="gstage__orb gstage__orb--a"></span>
+    <span class="gstage__orb gstage__orb--b"></span>
+  </div>
+
+  <div class="gbar">
+    <p class="gbar__lede">
+      <strong class="lab-num">{nf.format(d.totals.views)}</strong> page views,{' '}
+      <strong class="lab-num">{nf.format(d.totals.visits)}</strong> visits and{' '}
+      <strong class="lab-num">{nf.format(d.conversions.contacts)}</strong> contact signals{' '}
+      {SPAN[range]}.
+    </p>
+    <div class="gbar__tools">
+      <button class="gbar__reset" type="button" data-reorder-reset>
+        Reset layout
+      </button>
+      <ModeSwitch view={view} range={range} order={order} />
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-mode-status></p>
+    <p class="visually-hidden" aria-live="polite" data-reorder-status></p>
+  </div>
+
   {d.totalsFrom && (
     <p class="an-note" data-totals-from>
       {weekNote} are kept by whole week, so they count from{' '}
       {dayMonth(d.totalsFrom, range === 'all')}.
     </p>
   )}
-  <Figures dashboard={d} range={range} />
-  <Views dashboard={d} range={range} />
-  <div class="an-two">
-    <div id="pages" class="an-anchor">
-      <Pages pages={d.pages} range={range} order={order} since={d.since} />
-    </div>
-    <Retention weeks={d.retention.weeks} />
-  </div>
-  <div class="an-pair">
-    <Ranked
-      title="Countries"
-      rows={d.top.countries}
-      name={countryName}
-      unit="page views"
-      empty="No countries yet in this range."
-    />
-    <Ranked
-      title="Continents"
-      rows={d.top.continents}
-      name={regionName}
-      unit="page views"
-      empty="No continents yet in this range."
-    />
-    <Ranked
-      title="Devices"
-      rows={d.top.devices}
-      name={device}
-      unit="page views"
-      empty="No devices yet in this range."
-    />
-    <Ranked
-      title="Came from"
-      rows={d.top.refs}
-      unit="page views"
-      empty="No referring sites yet in this range."
-    />
-    <Ranked
-      title="Projects"
-      rows={d.top.projects}
-      unit="views"
-      empty="No project views yet in this range."
-    />
-  </div>
-  <LabCard title="Where clicks land">
-    <Heatmap pages={d.heatmapPages} clicks={d.clicks} />
-  </LabCard>
-  <Speed vitals={d.vitals} noLcp={d.noLcp} since={d.since} withYear={range === 'all'} />
+
+  <Panel
+    side="audience"
+    label="Audience"
+    hidden={view !== 'audience'}
+    cells={audience}
+    saved={layout.audience}
+  />
+  <Panel
+    side="health"
+    label="Site health"
+    hidden={view !== 'health'}
+    cells={health}
+    saved={layout.health}
+  />
+
   {d.dropped > 0 && <p class="an-note">{nf.format(d.dropped)} events dropped by the daily cap.</p>}
 </div>
-
-<style>
-  .an {
-    display: grid;
-    gap: var(--space-4);
-  }
-</style>

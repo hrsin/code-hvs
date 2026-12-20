@@ -53,9 +53,9 @@ describe('AnalyticsDashboard', () => {
 
   it('says "Not enough data yet" when no come-back rate is known', async () => {
     const html = await render(dashboardFixture({ retention: { rate: null, weeks: [] } }));
-    expect(html).toContain('Not enough data yet');
+    expect(html).toContain('Not enough data yet to say who comes back.');
     expect(html).not.toContain('NaN');
-    expect(html).toContain('Visitors who accepted the notice, seen again after their first week.');
+    expect(html).toContain('visitors who accepted the notice, seen again after their first week.');
   });
 
   it('shows the come-back rate as a whole percent and its weeks', async () => {
@@ -65,13 +65,15 @@ describe('AnalyticsDashboard', () => {
     expect(html).toContain('Come back, week by week');
   });
 
-  it('shows no comparison when change.visits is null', async () => {
+  it('shows no comparison when the window before is not covered', async () => {
     const off = await render(
       dashboardFixture({ change: { views: null, visits: null, emails: null } }),
     );
     expect(off).not.toContain('days before');
+    expect(off).not.toContain('+14%');
     const on = await render(dashboardFixture());
-    expect(on).toContain('+14% on the 30 days before');
+    expect(on).toContain('+8% on the 30 days before');
+    expect(on).toMatch(/<small[^>]*>\+14%<\/small>/);
   });
 
   it('notes where the daily chart starts', async () => {
@@ -108,7 +110,7 @@ describe('AnalyticsDashboard', () => {
     expect(html).toContain('since 7 Dec');
     expect(html).not.toContain('in 30 days');
     const note = html.match(/data-totals-from[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
-    expect(note).toMatch(/Page views, visits, emails/);
+    expect(note).toMatch(/Page views, visits, conversions/);
   });
 
   it('with a daily series covering the window, keeps "in 30 days" and leaves visits out of the note', async () => {
@@ -120,16 +122,15 @@ describe('AnalyticsDashboard', () => {
     expect(note).not.toMatch(/visits/);
   });
 
-  it('shows continents by name', async () => {
+  it('shows countries by name', async () => {
     const html = await render(dashboardFixture());
-    expect(html).toContain('Continents');
-    expect(html).toMatch(/data-row="AS"[\s\S]*?Asia/);
+    expect(html).toMatch(/data-row="IN"[\s\S]*?India/);
     const none = await render(
       dashboardFixture({
         top: { projects: [], refs: [], countries: [], continents: [], devices: [] },
       }),
     );
-    expect(none).toContain('No continents yet in this range.');
+    expect(none).toContain('No countries yet in this range.');
   });
 
   it('speed band percents add up to 100', async () => {
@@ -142,20 +143,21 @@ describe('AnalyticsDashboard', () => {
         },
       }),
     );
-    expect(html).toContain('34%');
-    expect(html.match(/>33%</g)).toHaveLength(2);
+    const speed = html.match(/<h2[^>]*>Speed<\/h2>[\s\S]*$/)?.[0] ?? '';
+    expect(speed).toContain('34%');
+    expect(speed.match(/>33%</g)).toHaveLength(2);
   });
 
   it('shows the average visit and per-page time in human units', async () => {
     const html = await render(dashboardFixture());
     expect(html).toContain('1 m 42 s');
-    expect(html).toContain('Per page: 38 s');
+    expect(html).toMatch(/Per page: <strong[^>]*>38 s</);
     const none = await render(
       dashboardFixture({
         totals: { views: 0, visits: 0, emails: 0, avgVisitMs: null, avgPageMs: null },
       }),
     );
-    expect(none).toContain('Per page: –');
+    expect(none).toMatch(/Per page: <strong[^>]*>–</);
     expect(none).not.toContain('NaN');
   });
 
@@ -184,9 +186,72 @@ describe('AnalyticsDashboard', () => {
     expect(html).toContain('No countries yet in this range.');
     expect(html).toContain('No devices yet in this range.');
     expect(html).toContain('Not enough data yet');
+    expect(html).toContain('No visits yet in this range.');
+    expect(html).toContain('No scroll readings yet in this range.');
+    expect(html).toContain('No missing pages or script errors in this range.');
+    expect(html).toContain('Nothing stands out yet');
     expect(html).not.toContain('days before');
     expect(html).not.toMatch(/NaN|undefined/);
     expect(html).not.toContain('dropped by the daily cap');
+  });
+
+  it('renders both sides, hiding the one not asked for, with links that keep the side', async () => {
+    const audience = await render(dashboardFixture());
+    expect(audience).toMatch(/data-mode-panel="audience"(?![^>]*hidden)/);
+    expect(audience).toMatch(/data-mode-panel="health"[^>]*hidden/);
+    const container = await AstroContainer.create();
+    const health = await container.renderToString(AnalyticsDashboard, {
+      props: { dashboard: dashboardFixture(), range: '7d', order: 'most', view: 'health' },
+    });
+    expect(health).toContain('data-mode="health"');
+    expect(health).toMatch(/data-mode-panel="audience"[^>]*hidden/);
+    expect(health).toContain('href="?range=7d&amp;pages=least&amp;view=health#pages"');
+    expect(health).toMatch(/href="\?range=7d&amp;view=health"[^>]*aria-current="true"/);
+  });
+
+  it('puts conversions beside sources and renders a saved card order with grips', async () => {
+    const ids = (html: string, side: string) => {
+      const panel = html.split(`data-mode-panel="${side}"`)[1]!.split('</section>')[0]!;
+      return [...panel.matchAll(/data-id="([a-z-]+)"/g)].map((m) => m[1]);
+    };
+    const plain = await render(dashboardFixture());
+    expect(ids(plain, 'audience').slice(0, 4)).toEqual([
+      'traffic',
+      'insight',
+      'conversions',
+      'sources',
+    ]);
+    expect(plain).toMatch(/data-id="conversions"[^>]*style="--span:6;--span-md:3"/);
+    expect(plain).toMatch(/data-id="sources"[^>]*style="--span:6;--span-md:3"/);
+    expect(plain).toContain('aria-label="Move Conversions: drag, or use the arrow keys"');
+    expect(plain).toContain('data-default-order="traffic,insight,conversions,sources,');
+    const container = await AstroContainer.create();
+    const saved = await container.renderToString(AnalyticsDashboard, {
+      props: {
+        dashboard: dashboardFixture(),
+        range: '30d',
+        layout: {
+          audience: ['sources', 'traffic', 'gone', 'insight', 'conversions', 'engagement'],
+          health: [],
+        },
+      },
+    });
+    expect(ids(saved, 'audience').slice(0, 3)).toEqual(['sources', 'traffic', 'insight']);
+    expect(ids(saved, 'health')[0]).toBe('vitals');
+  });
+
+  it('shows conversions, sources, landings, scroll depth, problems and notes', async () => {
+    const html = await render(dashboardFixture());
+    expect(html).toContain('16</span>'); // contact signals, before the counter takes over
+    expect(html).toContain('Resume opens');
+    expect(html).toContain('13% of visits');
+    expect(html).toMatch(/data-channel="linkedin"[\s\S]*?LinkedIn[\s\S]*?52/);
+    expect(html).toMatch(/<code[^>]*>resume<\/code>/);
+    expect(html).toContain('/projects/six-layer-ecu');
+    expect(html).toContain('/old-link');
+    expect(html).toMatch(/<mark[^>]*>16 contact signals<\/mark>/);
+    expect(html).toContain('62%'); // engaged page views
+    expect(html).not.toMatch(/NaN|undefined/);
   });
 
   it('counts dropped events', async () => {

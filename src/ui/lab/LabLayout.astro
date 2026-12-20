@@ -38,11 +38,13 @@ const menu = owner
     }
   : null;
 const hasActions = Astro.slots.has('actions');
+// The menu's hidden state (ADR-080), from the cookie LabNav's hide button sets.
+const collapsed = menu !== null && Astro.cookies.get('lab_nav')?.value === 'collapsed';
 ---
 
 <BaseLayout title={title} description="Private sandbox." noindex chrome={false}>
   {menu ? (
-    <LabNav slot="aside" {...menu} name={site.profile.name} />
+    <LabNav slot="aside" {...menu} name={site.profile.name} collapsed={collapsed} />
   ) : (
     <div slot="aside" class="lab-topbar">
       <LabBrand />
@@ -51,6 +53,33 @@ const hasActions = Astro.slots.has('actions');
   <div class="lab-light" aria-hidden="true"></div>
   <div class:list={['lab-page', { 'lab-page--guest': !menu, 'lab-page--wide': wide }]}>
     <header class="lab-head">
+      {menu && (
+        <button
+          class="lab-head__open"
+          type="button"
+          aria-label="Show sidebar"
+          aria-controls="lab-side"
+          aria-expanded={collapsed ? 'false' : 'true'}
+          data-lab-nav-toggle
+          data-lab-nav-open
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+            <path d="M9 4v16M13.5 10l2 2-2 2" />
+          </svg>
+        </button>
+      )}
       <div class="lab-head__text">
         <h1 class="lab-head__title">{title}</h1>
         {intro && <p class="lab-head__intro">{intro}</p>}

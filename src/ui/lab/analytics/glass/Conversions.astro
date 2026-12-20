@@ -1,0 +1,182 @@
+---
+/**
+ * Conversions (ADR-079): the four signals that someone wants to reach the owner, as rings.
+ * A ring is full at RING_FULL per visit; past that a brighter second lap starts, so a strong
+ * signal still reads at a glance. The counts under each ring are the text equivalent; the rings
+ * are decorative. Outbound project clicks (demo, code, other sites) sit on one line below.
+ * Props: conversions: Conversions; visits: number.
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from './GlassIcon.astro';
+import { percent } from '@core/analytics/display';
+import type { Conversions } from '@core/analytics/dashboardMore';
+
+interface Props {
+  conversions: Conversions;
+  visits: number;
+}
+
+const { conversions: c, visits } = Astro.props;
+/** 5 per 100 visits fills a ring: a strong rate for a portfolio. */
+const RING_FULL = 0.05;
+const nf = new Intl.NumberFormat('en-GB');
+const R = 30;
+const LAP = 2 * Math.PI * R;
+const rings = [
+  { key: 'messages', label: 'Messages', n: c.messages, tone: 'primary' },
+  { key: 'resume', label: 'Resume opens', n: c.resume, tone: 'accent' },
+  { key: 'email', label: 'Email clicks', n: c.email, tone: 'success' },
+  { key: 'profiles', label: 'Profile clicks', n: c.linkedin + c.github, tone: 'amber' },
+].map((r) => {
+  const laps = visits > 0 ? r.n / visits / RING_FULL : 0;
+  return {
+    ...r,
+    first: Math.min(1, laps),
+    second: Math.min(1, Math.max(0, laps - 1)),
+    rate: visits > 0 ? r.n / visits : null,
+  };
+});
+const outbound = [
+  ['LinkedIn', c.linkedin],
+  ['GitHub', c.github],
+  ['Demos', c.demo],
+  ['Code', c.repo],
+  ['Other sites', c.out],
+] as const;
+---
+
+<LabCard title="Conversions">
+  <GlassIcon slot="icon" name="target" />
+  <span slot="actions" class="gw-badge">
+    {percent(c.rate)} of visits
+  </span>
+  <p class="gw-big">
+    <span class="lab-num" data-behavior="counter">
+      {nf.format(c.contacts)}
+    </span>
+    <small>contact signals</small>
+  </p>
+  <ul class="cv-rings">
+    {rings.map((r) => (
+      <li class="cv-ring" data-tone={r.tone} data-ring={r.key}>
+        <svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+          <circle class="cv-ring__track" cx="40" cy="40" r={R} />
+          <circle
+            class="cv-ring__arc"
+            cx="40"
+            cy="40"
+            r={R}
+            style={`--lap:${LAP.toFixed(2)};--to:${(LAP * (1 - r.first)).toFixed(2)}`}
+          />
+          {r.second > 0 && (
+            <circle
+              class="cv-ring__arc cv-ring__arc--over"
+              cx="40"
+              cy="40"
+              r={R}
+              style={`--lap:${LAP.toFixed(2)};--to:${(LAP * (1 - r.second)).toFixed(2)}`}
+            />
+          )}
+        </svg>
+        <span class="cv-ring__n lab-num">{nf.format(r.n)}</span>
+        <span class="cv-ring__label">{r.label}</span>
+        <span class="cv-ring__rate">{percent(r.rate)}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="an-note cv-out">
+    Clicks out:{' '}
+    {outbound.map(([label, n], i) => (
+      <span>
+        {label} <strong class="lab-num">{nf.format(n)}</strong>
+        {i < outbound.length - 1 ? ' · ' : ''}
+      </span>
+    ))}
+  </p>
+  <p class="an-note">Ring full at 5 per 100 visits; a second lap means more.</p>
+</LabCard>
+
+<style>
+  .cv-rings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cv-ring {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    text-align: center;
+  }
+  .cv-ring[data-tone='primary'] {
+    --ring: var(--color-primary);
+  }
+  .cv-ring[data-tone='accent'] {
+    --ring: var(--color-accent);
+  }
+  .cv-ring[data-tone='success'] {
+    --ring: var(--color-success);
+  }
+  .cv-ring[data-tone='amber'] {
+    --ring: var(--color-amber);
+  }
+  .cv-ring svg {
+    inline-size: min(100%, 4.5rem);
+    rotate: -90deg;
+    overflow: visible;
+  }
+  .cv-ring circle {
+    fill: none;
+    stroke-width: 8;
+  }
+  .cv-ring__track {
+    stroke: color-mix(in srgb, var(--ring) 16%, transparent);
+  }
+  .cv-ring__arc {
+    stroke: var(--ring);
+    stroke-linecap: round;
+    stroke-dasharray: var(--lap);
+    stroke-dashoffset: var(--to);
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ring) 60%, transparent));
+    animation: cv-fill var(--dur-cinematic) var(--ease-out) both;
+  }
+  .cv-ring__arc--over {
+    stroke: color-mix(in srgb, var(--ring) 55%, var(--color-text));
+    animation-delay: var(--dur-slow);
+  }
+  @keyframes cv-fill {
+    from {
+      stroke-dashoffset: var(--lap);
+    }
+  }
+  .cv-ring__n {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+  }
+  .cv-ring__label,
+  .cv-ring__rate {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+  }
+  .cv-out {
+    margin-block-end: var(--space-1);
+  }
+  .cv-out strong {
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
+  }
+  @container gcell (max-width: 22rem) {
+    .cv-rings {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cv-ring__arc {
+      animation: none;
+    }
+  }
+</style>

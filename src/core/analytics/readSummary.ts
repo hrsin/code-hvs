@@ -1,6 +1,7 @@
 /**
  * Reads a stored summary of any age. Weeks saved before v2 lack `days`, `pageTime`, `vitals`
- * and `noLcp`; every missing or malformed field falls back to the empty value, never throws.
+ * and `noLcp`; before v3 (ADR-079) `acts`, `channels`, `campaigns`, `landings`, `engaged`,
+ * `scroll` and `errors`. Every missing or malformed field falls back to the empty value.
  */
 import type { Summary } from './summary';
 import { addSplit, type Split, type Vital } from './vitals';
@@ -57,5 +58,14 @@ export function readSummary(raw: unknown): Summary {
       cls: vital(vitals.cls),
     } satisfies Record<Vital, unknown>,
     noLcp: num(r.noLcp),
+    acts: counts(r.acts),
+    channels: counts(r.channels),
+    campaigns: counts(r.campaigns),
+    landings: counts(r.landings),
+    engaged: num(r.engaged),
+    scroll: mapOf(r.scroll, (x) =>
+      Array.from({ length: 5 }, (_, i) => num(Array.isArray(x) ? x[i] : 0)),
+    ),
+    errors: counts(r.errors),
   };
 }

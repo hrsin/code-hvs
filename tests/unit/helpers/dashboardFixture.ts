@@ -80,6 +80,35 @@ export function dashboardFixture(over: Partial<Dashboard> = {}): Dashboard {
     clicks: { '/|desktop': { '3,4': 2 }, '/about|phone': { '1,1': 1 } },
     dropped: 0,
     empty: false,
+    conversions: {
+      messages: 3,
+      resume: 9,
+      email: 4,
+      linkedin: 7,
+      github: 5,
+      demo: 2,
+      repo: 6,
+      out: 1,
+      contacts: 16,
+      rate: 0.125,
+    },
+    sources: {
+      channels: [
+        ['linkedin', 52],
+        ['direct', 40],
+        ['github', 21],
+        ['search', 15],
+      ],
+      campaigns: [['resume', 9]],
+      visits: 128,
+    },
+    landings: [
+      ['/', 70],
+      ['/projects/six-layer-ecu', 30],
+    ],
+    engagement: { rate: 0.62, pagesPerVisit: 3.2 },
+    scroll: [{ path: '/projects/six-layer-ecu', readings: 20, reached: [0.9, 0.7, 0.4, 0.25] }],
+    errors: { notFound: [['/old-link', 4]], js: [], total: 4 },
     ...over,
   };
 }

@@ -1,0 +1,22 @@
+---
+/**
+ * Clicks: the click heat map in a card, so it can be a cell of the dashboard like any other.
+ * Props: pages: string[]; clicks: Dashboard['clicks'].
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import Heatmap from '@ui/lab/Heatmap.astro';
+import GlassIcon from './GlassIcon.astro';
+import type { Dashboard } from '@core/analytics/dashboard';
+
+interface Props {
+  pages: string[];
+  clicks: Dashboard['clicks'];
+}
+
+const { pages, clicks } = Astro.props;
+---
+
+<LabCard title="Where clicks land">
+  <GlassIcon slot="icon" name="cursor" />
+  <Heatmap pages={pages} clicks={clicks} />
+</LabCard>

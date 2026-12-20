@@ -18,6 +18,68 @@
   align-items: center;
   gap: var(--space-3);
 }
+
+/* Hiding the menu (ADR-080): it slides out to the left; hidden from focus once it has gone. */
+.lab-side {
+  transition:
+    margin-inline-start var(--dur-base) var(--ease-out),
+    visibility 0s linear 0s;
+}
+.lab-side[data-collapsed] {
+  margin-inline-start: -15.5rem;
+  visibility: hidden;
+  transition:
+    margin-inline-start var(--dur-base) var(--ease-out),
+    visibility 0s linear var(--dur-base);
+}
+.lab-side__hide,
+.lab-head__open {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-10);
+  height: var(--space-10);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    scale var(--dur-instant) var(--ease-out);
+}
+.lab-side__hide {
+  margin-inline-start: auto;
+}
+.lab-side__hide:hover,
+.lab-head__open:hover {
+  background: var(--lab-card-raised);
+  color: var(--color-text);
+}
+.lab-side__hide:focus-visible,
+.lab-head__open:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.lab-side__hide:active,
+.lab-head__open:active {
+  scale: 0.94;
+}
+/* The way back: only while the menu is hidden. */
+.lab-head__open {
+  display: none;
+  align-self: center;
+}
+.site-frame:has(.lab-side[data-collapsed]) .lab-head__open {
+  display: inline-grid;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-side,
+  .lab-side[data-collapsed] {
+    transition: none;
+  }
+}
 .lab-link:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -137,6 +199,15 @@
 
 /* Phones: a top bar; the menu folds behind the button once JS can open it again. */
 @media (max-width: 47.5em) {
+  /* Phones have the Menu button instead: hiding doesn't apply. */
+  .lab-side[data-collapsed] {
+    margin-inline-start: 0;
+    visibility: visible;
+  }
+  .lab-side .lab-side__hide,
+  .site-frame:has(.lab-side[data-collapsed]) .lab-head__open {
+    display: none;
+  }
   .lab-side {
     position: static;
     width: 100%;
