@@ -1,0 +1,67 @@
+---
+/**
+ * Insight (ADR-079): up to three plain-language notes from fixed rules over this range's
+ * figures (core/analytics/insights), highlighted figures marked. The notes appear one after
+ * another; under reduced motion they are simply there. With nothing to say, it says so.
+ * Props: notes: Insight[].
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from './GlassIcon.astro';
+import type { Insight } from '@core/analytics/insights';
+
+interface Props {
+  notes: Insight[];
+}
+
+const { notes } = Astro.props;
+---
+
+<LabCard title="What stands out">
+  <GlassIcon slot="icon" name="spark" />
+  <span slot="actions" class="gw-badge">
+    From the figures
+  </span>
+  {notes.length === 0 ? (
+    <p class="an-empty">Nothing stands out yet: notes appear once there are enough visits.</p>
+  ) : (
+    <ul class="in-notes">
+      {notes.map((parts, i) => (
+        <li style={`--i:${i}`}>{parts.map((p) => (p.mark ? <mark>{p.text}</mark> : p.text))}</li>
+      ))}
+    </ul>
+  )}
+</LabCard>
+
+<style>
+  .in-notes {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+  }
+  .in-notes li {
+    animation: in-type var(--dur-slow) var(--ease-out) both;
+    animation-delay: calc(var(--i) * var(--dur-slow));
+  }
+  @keyframes in-type {
+    from {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+  mark {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--lab-accent) 18%, transparent);
+    color: var(--color-text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lab-accent) 35%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .in-notes li {
+      animation: none;
+    }
+  }
+</style>

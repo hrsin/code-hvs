@@ -1,15 +1,17 @@
 ---
 // /lab/analytics (ADR-075): the site's visits, behind the lab gate. Opening it first closes any
 // finished week or month (the same catch-up the daily job runs), so the figures are current.
-// On LabLayout (lab redesign task 8): `?range=` picks the window, `?pages=least` the Pages order.
+// On LabLayout (lab redesign task 8): `?range=` picks the window, `?pages=least` the Pages order,
+// `?view=health` the Site health side (ADR-079).
 import LabLayout from '@ui/lab/LabLayout.astro';
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import AnalyticsDashboard from '@ui/lab/AnalyticsDashboard.astro';
 import RangePills from '@ui/lab/analytics/RangePills.astro';
-import { parseOrder } from '@ui/lab/analytics/query';
+import { parseOrder, parseView } from '@ui/lab/analytics/query';
 import { buildDashboard, RANGES, type Range } from '@core/analytics/dashboard';
 import { weekStart } from '@core/analytics/periods';
 import { runRollup } from '@core/analytics/rollup';
+import { sampleSummary } from '@core/analytics/sample';
 import { summarize } from '@core/analytics/summary';
 import { publicPages } from '@core/content/publicPages';
 import { getPublicProjects } from '@core/content/selectors';
@@ -21,9 +23,27 @@ export const prerender = false;
 const asked = Astro.url.searchParams.get('range');
 const range: Range = RANGES.includes(asked as Range) ? (asked as Range) : '30d';
 const order = parseOrder(Astro.url.searchParams.get('pages'));
-const store = analyticsStore();
+const view = parseView(Astro.url.searchParams.get('view'));
+// `astro dev` only: made-up visits, so the dashboard can be seen before real ones exist (ADR-079).
+const sample = import.meta.env.DEV && Astro.url.searchParams.get('sample') === '1';
+const store = sample ? null : analyticsStore();
 let failed = false;
 let dashboard = null;
+if (sample) {
+  const now = Date.now();
+  const content = await loadContent();
+  const slugs = getPublicProjects(content.projects).map((p) => p.slug);
+  dashboard = buildDashboard({
+    now,
+    range,
+    current: sampleSummary(now, slugs, range === '7d' ? 7 : 30),
+    weeks: [],
+    months: [],
+    cohorts: [],
+    lastClosedWeek: null,
+    pages: publicPages(slugs),
+  });
+}
 if (store) {
   try {
     const now = Date.now();
@@ -63,9 +83,18 @@ if (store) {
 ---
 
 <LabLayout title="Analytics" intro="Your own visits are left out." wide>
-  {store && <RangePills slot="actions" range={range} order={order} />}
+  {(store || sample) && (
+    <div slot="actions" data-keep-view>
+      <RangePills range={range} order={order} view={view} />
+    </div>
+  )}
 
-  {!store && (
+  {sample && (
+    <p class="analytics__note analytics__sample">
+      Sample data: made up in development to show the layout, not real visits.
+    </p>
+  )}
+  {!store && !sample && (
     <LabCard>
       <p class="analytics__note">
         Analytics isn't set up yet. Add the database as described in docs/DEPLOY.md, section 9.
@@ -77,7 +106,9 @@ if (store) {
       <p class="analytics__note">The database didn't answer. Try again in a minute.</p>
     </LabCard>
   )}
-  {dashboard && <AnalyticsDashboard dashboard={dashboard} range={range} order={order} />}
+  {dashboard && (
+    <AnalyticsDashboard dashboard={dashboard} range={range} order={order} view={view} />
+  )}
 
   <section id="analytics-me" class="analytics__me">
     <LabCard title="Your own visits">
@@ -99,6 +130,11 @@ if (store) {
   .analytics__note {
     margin: 0;
     color: var(--color-text-muted);
+  }
+  .analytics__sample {
+    margin-block-end: var(--space-4);
+    color: var(--color-amber);
+    font-size: var(--text-sm);
   }
   .analytics__switch {
     display: inline-flex;

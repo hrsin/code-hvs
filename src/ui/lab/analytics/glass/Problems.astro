@@ -1,0 +1,81 @@
+---
+/**
+ * Problems (ADR-079): missing pages (404) and script errors, by page, so a broken link or a
+ * failing script shows up before a recruiter meets it. No error message is ever stored.
+ * Props: errors: MoreFigures['errors'].
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from './GlassIcon.astro';
+import type { MoreFigures } from '@core/analytics/dashboardMore';
+
+interface Props {
+  errors: MoreFigures['errors'];
+}
+
+const { errors: e } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+const rows = [
+  ...e.notFound.map(([path, n]) => ({ path, n, kind: 'Missing page' })),
+  ...e.js.map(([path, n]) => ({ path, n, kind: 'Script error' })),
+].sort((a, b) => b.n - a.n);
+---
+
+<LabCard title="Problems">
+  <GlassIcon slot="icon" name="alert" />
+  <span slot="actions" class="gw-badge" data-calm={e.total === 0 ? 'true' : 'false'}>
+    {e.total === 0 ? 'All clear' : `${nf.format(e.total)} page views`}
+  </span>
+  {rows.length === 0 ? (
+    <p class="an-empty">No missing pages or script errors in this range.</p>
+  ) : (
+    <ol class="pb-list">
+      {rows.map((r) => (
+        <li>
+          <span class="pb-list__kind" data-kind={r.kind === 'Missing page' ? '404' : 'js'}>
+            {r.kind === 'Missing page' ? '404' : 'JS'}
+          </span>
+          <span class="pb-list__path">
+            {r.path}
+            <span class="visually-hidden">: {r.kind}</span>
+          </span>
+          <span class="lab-num">{nf.format(r.n)}</span>
+        </li>
+      ))}
+    </ol>
+  )}
+  <p class="an-note">Counted once per page view; the error's message is never kept.</p>
+</LabCard>
+
+<style>
+  .pb-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+  .pb-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .pb-list__kind {
+    min-inline-size: 2.5rem;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-danger) 16%, transparent);
+    color: var(--color-text);
+    font: var(--weight-medium) var(--text-xs) / 1 var(--font-mono);
+    text-align: center;
+  }
+  .pb-list__kind[data-kind='404'] {
+    background: color-mix(in srgb, var(--lab-accent) 16%, transparent);
+  }
+  .pb-list__path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

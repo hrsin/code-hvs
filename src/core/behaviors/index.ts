@@ -2,9 +2,11 @@
 import * as counter from './counter';
 import * as cursorLabel from './cursorLabel';
 import * as filterGrid from './filterGrid';
+import * as glassLight from './glassLight';
 import * as glitch from './glitch';
 import * as magnetic from './magnetic';
 import * as modal from './modal';
+import * as modeSwap from './modeSwap';
 import * as parallax from './parallax';
 import { registerBehavior } from './registry';
 import * as reveal from './reveal';
@@ -33,6 +35,8 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   modal,
   scrollTo,
   filterGrid,
+  glassLight,
+  modeSwap,
 ];
 
 export type BehaviorName =
@@ -50,7 +54,9 @@ export type BehaviorName =
   | 'tooltip'
   | 'modal'
   | 'scrollTo'
-  | 'filterGrid';
+  | 'filterGrid'
+  | 'glassLight'
+  | 'modeSwap';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));

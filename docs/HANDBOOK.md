@@ -152,6 +152,19 @@ returns 200.
 *Tested: the path is referenced in `nav.json` and `profile.json`, and the footer e2e spec
 requests it.*
 
+## Tell apart where visitors come from (UTM tags)
+
+The lab's analytics (`/lab/analytics`, "Where visits come from") gives each visit one channel. PDF
+readers, mail apps and messengers usually send no referrer, so those visits look "Direct" unless the
+link carries a tag. Add `?utm_source=` to the links you share:
+
+- On the resume PDF: `https://code-hvs.com/?utm_source=resume`
+- In a cold email: `https://code-hvs.com/?utm_source=email&utm_campaign=<company>`
+- On LinkedIn or GitHub profiles: `?utm_source=linkedin`, `?utm_source=github`
+
+Tags are lowercased; `utm_campaign` shows under "Tagged links" as `source / campaign`. To count a
+link as a project demo that the page can't guess, give it `data-track="demo"` (ADR-079).
+
 ## What to do if CI fails
 1. Open the run: GitHub → **Actions**, or `gh run list` then `gh run view <id> --log-failed`.
 2. **`verify` failed:** run `npm run verify` locally. It's the same command.

@@ -1,0 +1,107 @@
+---
+/**
+ * Devices (ADR-079): the phone share as the headline (recruiters often open links on phones),
+ * and the full split as one segmented bar with a legend. The bar is decorative.
+ * Props: devices: [key, count][].
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from './GlassIcon.astro';
+import { percent } from '@core/analytics/display';
+
+interface Props {
+  devices: [key: string, count: number][];
+}
+
+const { devices } = Astro.props;
+const total = devices.reduce((n, [, x]) => n + x, 0);
+const share = (k: string) =>
+  total > 0 ? (devices.find(([d]) => d === k)?.[1] ?? 0) / total : null;
+const parts = (['phone', 'desktop', 'tablet'] as const).map((k) => ({
+  key: k,
+  label: k.charAt(0).toUpperCase() + k.slice(1),
+  share: share(k),
+}));
+---
+
+<LabCard title="Devices">
+  <GlassIcon slot="icon" name="devices" />
+  {total === 0 ? (
+    <p class="an-empty">No devices yet in this range.</p>
+  ) : (
+    <>
+      <p class="gw-big">
+        <span class="lab-num" data-behavior="counter">
+          {percent(share('phone'))}
+        </span>
+        <small>on phones</small>
+      </p>
+      <div class="dv-bar" aria-hidden="true">
+        {parts
+          .filter((p) => (p.share ?? 0) > 0)
+          .map((p) => (
+            <span data-device={p.key} style={`--s:${p.share}`} />
+          ))}
+      </div>
+      <ul class="dv-legend">
+        {parts.map((p) => (
+          <li data-device={p.key}>
+            {p.label} <span class="lab-num">{percent(p.share)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</LabCard>
+
+<style>
+  .dv-bar {
+    display: flex;
+    gap: var(--space-1);
+    block-size: 0.6rem;
+    margin-block: var(--space-4) var(--space-3);
+  }
+  .dv-bar span {
+    flex: var(--s) 1 0;
+    border-radius: var(--radius-pill);
+  }
+  [data-device='phone'] {
+    --tone: var(--lab-accent);
+  }
+  [data-device='desktop'] {
+    --tone: var(--lab-dot-dim);
+  }
+  [data-device='tablet'] {
+    --tone: var(--color-text-faint);
+  }
+  .dv-bar span {
+    background: var(--tone);
+  }
+  .dv-bar span[data-device='phone'] {
+    box-shadow: 0 0 10px var(--lab-glow);
+  }
+  .dv-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .dv-legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .dv-legend li::before {
+    content: '';
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
+    border-radius: var(--radius-pill);
+    background: var(--tone);
+  }
+  .dv-legend .lab-num {
+    color: var(--color-text);
+  }
+</style>
