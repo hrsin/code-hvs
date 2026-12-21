@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SITES } from '../layout';
-import { createHologram, holoFrame, holoText, type Hologram } from './hologram';
-import { experience, identity, stats, skills } from '../../content';
+import { createHologram, holoFrame, holoText, HOLO_FONT, type Hologram } from './hologram';
+import { experience, identity, skills } from '../../content';
 import { COLORS } from '../shared';
 import { DESK } from './deck';
 import type { Part } from '../types';
@@ -10,6 +10,20 @@ import type { Part } from '../types';
 
 export interface Landmarks extends Part {
   holos: Record<'about' | 'projects' | 'skills' | 'contact' | 'hero', Hologram[]>;
+}
+
+/** A title's words on lines no wider than `width`, in the font it will be drawn in: two lines at most. */
+function wrap(g: CanvasRenderingContext2D, text: string, font: string, width: number): string[] {
+  g.font = font;
+  const lines: string[] = [];
+  for (const word of text.split(' ')) {
+    const last = lines.at(-1);
+    if (last !== undefined && g.measureText(`${last} ${word}`).width <= width)
+      lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  // a third line joins the second: holoText squeezes it to fit
+  return lines.length > 2 ? [lines[0]!, lines.slice(1).join(' ')] : lines;
 }
 
 export function createLandmarks(): Landmarks {
@@ -29,17 +43,25 @@ export function createLandmarks(): Landmarks {
     draw(g, w, h) {
       holoText(g, 'EXPERIENCE', 48, 120, 78, { weight: 700 });
       holoText(g, '経歴 · LOG', 52, 168, 30, { mono: true, alpha: 0.7 });
-      stats.forEach((s, i) => {
-        const y = 300 + i * 190;
-        holoText(g, s.value, 48, y, 150, { weight: 700 });
-        holoText(g, s.label.toUpperCase(), 52, y + 50, 26, { mono: true, alpha: 0.75 });
-      });
+      // the roles alone, newest first, on a rail: as the Experience card beside it
+      const top = 270;
+      const slot = (h - 150 - top) / experience.length;
+      g.fillStyle = 'rgba(255,255,255,0.35)';
+      g.fillRect(57, top - 20, 3, slot * (experience.length - 1) + 20);
       experience.forEach((r, i) => {
-        const y = 900 + i * 120;
-        g.fillStyle = 'rgba(255,255,255,0.8)';
-        g.fillRect(48, y - 30, 8, 8);
-        holoText(g, r.when, 72, y - 18, 24, { mono: true, alpha: 0.7 });
-        holoText(g, r.title, 72, y + 18, 34, { weight: 600, max: w - 120 });
+        const y = top + i * slot;
+        g.fillStyle = 'rgba(255,255,255,0.9)';
+        g.fillRect(50, y - 20, 17, 17);
+        holoText(g, r.when.toUpperCase(), 92, y, 26, { mono: true, alpha: 0.7 });
+        const lines = wrap(g, r.title, `700 46px ${HOLO_FONT}`, w - 140);
+        lines.forEach((l, j) => holoText(g, l, 92, y + 60 + j * 52, 46, { weight: 700 }));
+        const below = y + 60 + (lines.length - 1) * 52;
+        holoText(g, r.org.toUpperCase(), 92, below + 46, 24, { mono: true, alpha: 0.75 });
+        holoText(g, r.tags.join(' · '), 92, below + 86, 22, {
+          mono: true,
+          alpha: 0.55,
+          max: w - 140,
+        });
       });
       holoText(g, identity.name.toUpperCase(), 48, h - 50, 30, { mono: true, alpha: 0.6 });
     },
