@@ -36,6 +36,7 @@
 - [x] M1f — Owner: dot labels in capitals — DONE (this commit)
 - [x] M1g — Owner: smaller key (0.6 scale) and one- or two-word labels — DONE (this commit)
 - [x] M1h — Owner: matrix key on the home page only, flap board restored elsewhere; hover rain at reference size — DONE (this commit)
+- [x] M1i — Owner: Ferrofluid button back on About and Projects; matrix key stays on the home page — DONE (this commit)
 - [ ] M2 — Owner reviews the branch, then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
@@ -414,6 +415,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-21 13:15 | city | M1f | DONE | dot labels in capitals; verify PASS | (this commit)
 2026-12-21 13:25 | city | M1g | DONE | key scaled 0.6, short labels; verify PASS, city-nav + contact e2e chromium 19/19 | (this commit)
 2026-12-21 13:45 | city | M1h | DONE | matrix key home-only, flaps restored elsewhere, rain at reference size | (this commit)
+2026-12-21 14:05 | city | M1i | DONE | Ferrofluid restored off the home page; verify PASS; city-nav+contact e2e pass; contrast e2e fails 9-10/20 with or without this change (text over the scene, dev server reused) | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
