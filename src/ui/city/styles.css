@@ -626,51 +626,72 @@ html[data-theme='day'] .ui .panel__head :is(h2, p, span) {
   }
 }
 
-/* ---------- about ---------- */
+/* ---------- about: the roles, on one lit rail ---------- */
 .timeline {
+  position: relative;
   list-style: none;
   margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
+  padding: 0 0 0 24px;
+}
+/* the rail: cyan at the newest role, magenta at the first; it draws down as the section arrives */
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+  background: linear-gradient(var(--cyan), var(--magenta));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--cyan) 45%, transparent);
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 0.9s var(--ease) 0.15s;
 }
 .timeline__item {
+  --node: color-mix(in srgb, var(--magenta) calc(var(--i) * 50%), var(--cyan));
   position: relative;
-  padding-left: 18px;
-}
-.timeline__item::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 12px;
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--cyan);
-  transform: rotate(45deg);
-}
-.timeline__item + .timeline__item::after {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: -8px;
-  height: 16px;
-  width: 1px;
-  background: var(--line);
-}
-.timeline__item::before {
+  padding: 14px 0 16px;
+  opacity: 0;
+  translate: 0 10px;
   transition:
-    background 0.3s,
-    box-shadow 0.3s;
+    opacity 0.5s var(--ease),
+    translate 0.6s var(--ease);
+  transition-delay: calc(0.2s + var(--i) * 0.12s);
 }
-.timeline__item[data-open='true']::before {
-  background: var(--cyan);
-  box-shadow: 0 0 10px var(--cyan);
+.timeline__item + .timeline__item {
+  border-top: 1px dashed var(--line);
+}
+/* its node on the rail */
+.timeline__item::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 18px;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--node);
+  background: var(--ink);
+  box-shadow: 0 0 10px var(--node);
+  transition: background 0.3s;
+}
+.timeline__item:hover::before {
+  background: var(--node);
+}
+.panel[data-on='true'] .timeline::before,
+html[data-city='flat'] .timeline::before {
+  transform: none;
+}
+.panel[data-on='true'] .timeline__item,
+html[data-city='flat'] .timeline__item {
+  opacity: 1;
+  translate: none;
 }
 .timeline__when {
+  margin: 0 0 4px;
   font-family: var(--mono);
   font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--paper-70);
 }
 .timeline__title {
@@ -679,109 +700,41 @@ html[data-theme='day'] .ui .panel__head :is(h2, p, span) {
   font-weight: 600;
   font-size: 17px;
   line-height: 1.3;
+  transition: color 0.3s;
 }
-.timeline__title button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 32px;
-  padding: 4px 0;
-  text-align: left;
-  transition: color 0.2s;
-}
-.timeline__title button:is(:hover, :active) {
-  color: var(--cyan);
-}
-.timeline__title svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: var(--cyan);
-  stroke-width: 1.8;
-  transition: transform 0.35s var(--ease);
-}
-.timeline__item[data-open='true'] .timeline__title svg {
-  transform: rotate(180deg);
-}
-.timeline__title button:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 4px;
+.timeline__item:hover .timeline__title {
+  color: var(--node);
 }
 .timeline__org {
-  color: var(--paper);
+  margin: 2px 0 8px;
+  font-family: var(--mono);
+  font-size: 12px;
   font-weight: 500;
-}
-.timeline__more {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 0.45s var(--ease),
-    opacity 0.3s;
-}
-.timeline__item[data-open='true'] .timeline__more {
-  grid-template-rows: 1fr;
-  opacity: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
 }
 .timeline__text {
-  min-height: 0;
   margin: 0;
-  overflow: hidden;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.55;
   color: var(--paper-70);
 }
-.timeline__text::before {
-  content: '';
-  display: block;
-  height: 6px;
-}
-.timeline__text p {
-  margin: 0;
-}
-.timeline__text .timeline__when {
-  margin-bottom: 6px;
-}
-
-.credits {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.credits__title {
-  margin: 0 0 8px;
-  font-family: var(--mono);
-  font-weight: 500;
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--cyan);
-}
-.credits__list {
+.timeline__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   list-style: none;
-  margin: 0;
+  margin: 10px 0 0;
   padding: 0;
-  display: grid;
-  gap: 8px;
 }
-.credits__name {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 15px;
-}
-.credits__name .timeline__when {
-  font-weight: 400;
-  white-space: nowrap;
-}
-.credits__text {
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--paper-70);
+.timeline__tags li {
+  padding: 3px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
 }
 
 /* ---------- projects ---------- */

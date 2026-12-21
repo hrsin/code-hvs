@@ -1,0 +1,68 @@
+/* ---------- the light over a card ---------- */
+.beam {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 330px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.45;
+}
+/* the lamp */
+.beam::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 80px);
+  width: 160px;
+  height: 2.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent) 35%, #fff) 35% 65%,
+    transparent
+  );
+}
+html[data-theme='day'] .beam::before {
+  background: linear-gradient(90deg, transparent, var(--accent) 35% 65%, transparent);
+}
+/* its beam: three cones, one in another */
+.beam::after {
+  --c: color-mix(in srgb, var(--accent) calc(var(--k, 1) * 26%), transparent);
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    conic-gradient(from 168deg at 50% -24px, transparent, var(--c) 4deg 20deg, transparent 24deg),
+    conic-gradient(from 157deg at 50% -24px, transparent, var(--c) 7deg 39deg, transparent 46deg),
+    conic-gradient(from 142deg at 50% -24px, transparent, var(--c) 12deg 64deg, transparent 76deg);
+  mask: linear-gradient(#000, rgb(0 0 0 / 0.36) 45%, transparent);
+}
+html[data-theme='day'] .beam::after {
+  --k: 0.6;
+}
+.beam i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0;
+}
+/* only while the card is on screen */
+.panel[data-on='true'] .beam i {
+  animation: dust var(--t) linear var(--d) infinite;
+}
+@keyframes dust {
+  15% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 300px), 300px);
+  }
+}

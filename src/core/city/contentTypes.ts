@@ -57,6 +57,8 @@ export interface Role {
   title: string;
   org: string;
   text: string;
+  /** The role's skills, each without its bracketed detail: short enough for a tag. */
+  tags: string[];
 }
 export interface Credit {
   when: string;

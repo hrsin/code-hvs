@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toCityContent } from '@core/content/cityContent';
+import { tag, toCityContent } from '@core/content/cityContent';
 import { markdownSections } from '@core/content/markdownSections';
 import { citySchema } from '@core/content/cityTypes';
 import {
@@ -80,6 +80,13 @@ describe('toCityContent', () => {
     expect(content.experience[1]!.when).toBe('Apr 2024 — Jan 2025');
     expect(content.experience[0]!.when).toBe('Mar 2025 — Sep 2026');
     expect(content.stats.map((s) => s.value)).toEqual(['20x', '190+', '40%']);
+  });
+
+  it("tags each role with its skills, without the brackets' detail", () => {
+    expect(tag('Python (Tkinter, data pipelines)')).toBe('Python');
+    expect(tag('CAN Bus / DBC (Vector CANalyzer, CANdb++)')).toBe('CAN Bus / DBC');
+    expect(tag('Arduino')).toBe('Arduino');
+    for (const r of content.experience) expect(r.tags.length).toBeGreaterThan(0);
   });
 
   it('refuses a figure that is not in the role it cites', () => {

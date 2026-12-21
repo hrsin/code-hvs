@@ -76,17 +76,16 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('the roles show their titles, and one at a time opens on a click', async ({ page }) => {
+test('the experience card lists every role, with its dates, team and skills', async ({ page }) => {
   await page.goto('/#about');
-  const roles = page.locator('#about .timeline__title button');
-  await expect(page.locator('#about [aria-expanded="true"]')).toHaveCount(0);
-  await roles.nth(0).click();
-  await expect(roles.nth(0)).toHaveAttribute('aria-expanded', 'true');
-  await roles.nth(1).click();
-  await expect(page.locator('#about [aria-expanded="true"]')).toHaveCount(1);
-  await expect(page.locator('#role-1 .timeline__when')).toBeVisible();
-  await roles.nth(1).click();
-  await expect(page.locator('#about [aria-expanded="true"]')).toHaveCount(0);
+  const roles = page.locator('#about .timeline__item');
+  await expect(roles).toHaveCount(3);
+  await expect(roles.first().locator('.timeline__title')).toHaveText(
+    'Lead, Embedded Systems & Driverless Team',
+  );
+  await expect(roles.first().locator('.timeline__when')).toHaveText('Mar 2025 — Sep 2026');
+  await expect(roles.first().locator('.timeline__tags li').first()).toBeAttached();
+  await expect(page.locator('#about .figures')).toHaveCount(0);
 });
 
 test('the menu is on every page, and Escape closes only the menu', async ({ page }) => {
@@ -167,14 +166,6 @@ test.describe('without JavaScript', () => {
     }
     await context.close();
   });
-});
-
-test('the key figures change with the capsule', async ({ page }) => {
-  await page.goto('/');
-  const figures = page.locator('#about .figures');
-  await expect(figures.locator('.figures__label')).toHaveText('faster ECU processing');
-  await figures.getByRole('radio', { name: /^190\+/ }).check({ force: true });
-  await expect(figures.locator('.figures__label')).toHaveText('sensor channels at 100% uptime');
 });
 
 test('the contact form says what is wrong, field by field', async ({ page }) => {

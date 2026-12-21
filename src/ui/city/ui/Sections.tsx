@@ -1,14 +1,11 @@
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
-  awards,
   copy,
-  education,
   experience,
   identity,
   projects,
   skills,
   toolbelt,
-  type Credit,
   type Project,
 } from '@core/city/content';
 import { HeroName } from '../type/HeroName';
@@ -17,7 +14,7 @@ import { draggable } from '@core/city/card/drag';
 import { Arrived, still, useArrived } from '../type/effects';
 import { MatrixAction } from './MatrixAction';
 import { ContactForm } from './ContactForm';
-import { Beam, Figures } from './Figures';
+import { Beam } from './Beam';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
 import { useEngine, useFlat, useSceneFrame } from './scene';
 
@@ -132,54 +129,24 @@ export const HeroPanel = forwardRef<HTMLElement, { ready: boolean }>(function He
   );
 });
 
-/** The roles by title alone. A click opens one, with its team, dates and what I did; a second click shuts it. */
+/** Every role at once, newest first, on one lit rail: when, what, where, in a line, and with what. */
 function Timeline() {
-  const [open, setOpen] = useState<number | null>(null);
   return (
     <ol className="timeline">
       {experience.map((r, i) => (
-        <li key={r.when} className="timeline__item" data-open={open === i}>
-          <h3 className="timeline__title">
-            <button
-              type="button"
-              aria-expanded={open === i}
-              aria-controls={`role-${i}`}
-              onClick={() => setOpen(open === i ? null : i)}
-            >
-              {r.title}
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
-          </h3>
-          <div id={`role-${i}`} className="timeline__more" inert={open !== i}>
-            <div className="timeline__text">
-              <p className="timeline__org">{r.org}</p>
-              <p className="timeline__when">{r.when}</p>
-              <p>{r.text}</p>
-            </div>
-          </div>
+        <li key={r.anchor} className="timeline__item" style={{ '--i': i } as CSSProperties}>
+          <p className="timeline__when">{r.when}</p>
+          <h3 className="timeline__title">{r.title}</h3>
+          <p className="timeline__org">{r.org}</p>
+          <p className="timeline__text">{r.text}</p>
+          <ul className="timeline__tags" aria-label="Skills">
+            {r.tags.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
         </li>
       ))}
     </ol>
-  );
-}
-
-function Credits({ title, rows }: { title: string; rows: Credit[] }) {
-  return (
-    <div className="credits">
-      <h3 className="credits__title">{title}</h3>
-      <ul className="credits__list">
-        {rows.map((r) => (
-          <li key={r.title}>
-            <p className="credits__name">
-              {r.title} <span className="timeline__when">{r.when}</span>
-            </p>
-            <p className="credits__text">{r.text}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 
@@ -188,10 +155,7 @@ export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
     <Panel ref={ref} at={1} id="about" label="Experience">
       <Head index="01" label="Experience" title={copy.panels.experience} />
       <Glass>
-        <Figures />
         <Timeline />
-        <Credits title="Awards" rows={awards} />
-        <Credits title="Education" rows={education} />
         <div className="panel__action">
           <MatrixAction href={'/experience'} label="Experience" />
         </div>
