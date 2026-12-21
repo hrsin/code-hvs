@@ -129,9 +129,19 @@ a {
   z-index: 0;
 }
 .scroll-space {
+  --screen: 100vh; /* the scrolling one timeline unit takes */
   position: relative;
   z-index: -1;
+  height: calc(var(--total) * var(--screen) + 100vh);
   pointer-events: none;
+}
+/* The page scrolls (T / TOTAL) of its scrollable length to reach timeline time T; that length is TOTAL × --screen. */
+.scroll-space__stop {
+  position: absolute;
+  top: calc(var(--at) * var(--screen));
+  left: 0;
+  width: 1px;
+  height: 1px;
 }
 
 /* ---------- overlay root ---------- */
@@ -1223,8 +1233,16 @@ html[data-theme='day'] .field select {
     right: var(--pad);
     max-height: none;
   }
+  /* narrower: the name goes on two short lines beside the mark */
+  .brand {
+    gap: 10px;
+  }
   .brand__name {
-    display: none;
+    max-width: 13ch;
+    font-size: 11px;
+    line-height: 1.3;
+    letter-spacing: 0.16em;
+    text-align: left;
   }
   .hero__name {
     font-size: min(52px, 11.4vw); /* the longest word has to fit the screen's width */
@@ -1302,5 +1320,35 @@ html[data-theme='day'] .hud {
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   :root {
     --tab: 40px;
+  }
+}
+
+/* Phones: a swipe is a section. The page is shorter and every section's resting point is a
+   snap stop that a fling cannot pass, so one swipe flies the camera to the next section. */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  html:not([data-city='flat']) {
+    scroll-snap-type: y mandatory;
+  }
+  .scroll-space {
+    --screen: 55vh;
+  }
+  .scroll-space__stop {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* the last section has nothing below it: its card takes the height the form needs, under the header */
+  html:not([data-city='flat']) #contact {
+    max-height: calc(100svh - 84px);
+  }
+  /* a swipe inside a card scrolls the card, and stops at its ends instead of moving the city */
+  .panel__glass {
+    overscroll-behavior: contain;
+  }
+  /* 16px: phones zoom into smaller fields when they take the focus */
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
   }
 }
