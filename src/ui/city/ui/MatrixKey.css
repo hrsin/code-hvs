@@ -27,7 +27,7 @@
   pointer-events: none;
 }
 
-/* a short strand of light that runs round the rim, over the drawing: a sharp line and a softer halo under it */
+/* a short dark strand (the key is white, ADR-082) that runs round the rim, over the drawing: a sharp line and a softer halo under it */
 @property --keyed-a {
   syntax: '<angle>';
   inherits: false;
@@ -42,8 +42,8 @@
   background: conic-gradient(
     from var(--keyed-a),
     transparent 0 72%,
-    color-mix(in srgb, var(--face-ink) 40%, transparent) 88%,
-    var(--face-ink) 97%,
+    color-mix(in srgb, var(--well) 40%, transparent) 88%,
+    var(--well) 97%,
     transparent 100%
   );
   /* only the ring between the box and its padding shows */

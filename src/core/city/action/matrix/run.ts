@@ -3,7 +3,7 @@
 // (button and drawing) is scaled down uniformly, as the reference scales its stage, never re-proportioned.
 // It draws only while something moves: the hover easing in or out, or a press playing; at rest it is one still.
 import { buildKey, KEY_H, keyWidth, LABEL_PX, labelWidth } from './build';
-import { drawKey, FERRO, sdKey, type Key, type Palette } from './key';
+import { drawKey, INK, sdKey, type Key, type Palette } from './key';
 import { cl } from './math';
 import { PRESS_LOCK, settled } from './timeline';
 
@@ -40,7 +40,7 @@ interface Options {
 
 export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Options): MatrixKey {
   const ctx = cv.getContext('2d');
-  const P = opts.palette ?? FERRO;
+  const P = opts.palette ?? INK;
   const still = opts.still ?? (() => false);
   let label = opts.label;
   let key: Key | null = null;
