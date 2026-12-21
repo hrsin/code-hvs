@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { FLAP_WAIT, still } from '@core/city/action/flap';
+import { still } from '@core/city/action/matrix/run';
+import { settled } from '@core/city/action/matrix/timeline';
 import { parseRoute } from '@core/city/routes';
-import { Flaps } from './Flaps';
+import { MatrixKey, type MatrixKeyRef } from './MatrixKey';
 import { follow, plainClick } from './pages';
 import { useEngine } from './scene';
 import './Action.css';
@@ -13,53 +14,52 @@ const PLACES = {
   project: 'To the project',
   contact: 'To Contact',
 };
+/** s the decoded word is held, locked, before the page changes */
+const HOLD = 0.2;
 
 interface Props {
   /** one of the site's own addresses: /about, /skills, /projects, /contact */
   href: string;
   label: string;
-  /** what the board turns to on a click, as the link opens; without it, the place it goes to */
+  /** the word a click decodes, as the link opens; without it, the place it goes to */
   done?: string;
 }
 
-/** The site's button for going somewhere: a real link on a departure board, which names the place when pointed at. */
+/** The site's button for going somewhere: a real link on a matrix key, which decodes where it goes on a click. */
 export function Action({ href, label, done }: Props) {
   const engine = useEngine();
-  const place = PLACES[parseRoute(href)?.page ?? 'home'];
-  const last = done ?? place;
-  const [over, setOver] = useState(false);
+  const last = done ?? PLACES[parseRoute(href)?.page ?? 'home'];
+  const key = useRef<MatrixKeyRef>(null);
   const [busy, setBusy] = useState(false);
   const leaving = useRef(0);
   useEffect(() => () => clearTimeout(leaving.current), []);
 
   return (
     <a
-      className="flapped action"
+      className="keyed action"
       href={href}
       aria-label={label}
       data-busy={busy}
-      onPointerEnter={() => setOver(true)}
-      onPointerLeave={() => setOver(false)}
-      onFocus={(e) => setOver(e.currentTarget.matches(':focus-visible'))}
-      onBlur={() => setOver(false)}
+      onFocus={(e) => key.current?.setFocus(e.currentTarget.matches(':focus-visible'))}
+      onBlur={() => key.current?.setFocus(false)}
       onClick={(e) => {
         if (!plainClick(e)) return;
         e.preventDefault();
         e.stopPropagation();
-        clearTimeout(leaving.current);
+        if (busy) return;
+        key.current?.press(last);
         setBusy(true);
-        // the click plays first, briefly
+        // the word decodes first, then the link is followed
         leaving.current = window.setTimeout(
           () => {
             setBusy(false);
-            setOver(false);
             follow(href, engine);
           },
-          still.matches ? 0 : FLAP_WAIT,
+          still.matches ? 0 : (settled(last) + HOLD) * 1000,
         );
       }}
     >
-      <Flaps texts={[label, place, last]} show={busy ? last : over ? place : label} />
+      <MatrixKey ref={key} label={label} />
     </a>
   );
 }

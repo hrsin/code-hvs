@@ -1,4 +1,4 @@
-/* Where the site's buttons stand. Their look is in Flaps.css. */
+/* Where the site's buttons stand. Their look is in MatrixKey.css. */
 
 /* under the landing page's paragraph */
 .hero__action {
@@ -20,9 +20,6 @@
     bottom: -20px;
     margin: 8px -18px -20px;
     padding: 20px 18px 18px;
-  }
-  .panel__action .flaps {
-    --flap: 1.85em; /* two lines of them, on a card that is short of room */
   }
   .hero__action {
     margin-top: 20px;

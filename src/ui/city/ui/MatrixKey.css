@@ -1,0 +1,63 @@
+/*
+ * Every button of the site that goes somewhere or sends something: a matrix key (ADR-082). The canvas draws the
+ * key itself and overhangs the button by 24 px (core MARGIN) for its glow; the hidden text only gives the key its
+ * width, about as wide as the dot label needs.
+ */
+.keyed {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  max-width: 100%;
+  height: 64px;
+  padding: 0 34px;
+  border: 0;
+  border-radius: 32px;
+  background: none;
+  color: var(--face-ink);
+  font-family: var(--display);
+  font-size: 25px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.12s var(--ease);
+}
+.keyed__text {
+  visibility: hidden;
+  overflow: hidden;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.keyed__cv {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  font-family: var(--display);
+  pointer-events: none;
+}
+.keyed:focus-visible {
+  outline: 2px solid var(--face-ink);
+  outline-offset: 4px;
+}
+.keyed:active {
+  scale: 0.985;
+}
+.keyed:is(:disabled, [aria-disabled='true']) {
+  cursor: progress;
+}
+@media (prefers-reduced-motion: reduce) {
+  .keyed {
+    transition: none;
+  }
+  .keyed:active {
+    scale: none;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .keyed {
+    height: 56px;
+    padding: 0 28px;
+    font-size: 19px;
+  }
+}
