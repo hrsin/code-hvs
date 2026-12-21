@@ -16,7 +16,7 @@ test('the city, a page and a project open and close without a reload', async ({ 
   const errors = trackErrors(page);
   await page.goto('/');
   await mark(page);
-  await page.getByRole('link', { name: 'See all my projects' }).click();
+  await page.locator('a.action[href="/projects"]').first().click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page).toHaveTitle(/^Projects · /);
   await expect(h1(page)).toHaveAccessibleName(/Things I’ve built/);

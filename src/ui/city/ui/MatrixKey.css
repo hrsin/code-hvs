@@ -1,0 +1,94 @@
+/*
+ * Every button of the site that goes somewhere or sends something: a matrix key (ADR-082), drawn exactly as the
+ * reference's manner: 72 px tall, 240 px wide or wider for a long label, its label in a 5 × 7 dot font. The runner
+ * (core/city/action/matrix/run.ts) sets the button's size and the canvas's box, scaling the whole key down
+ * uniformly where its container is narrower. The canvas overhangs the button for the glow.
+ */
+.keyed {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  width: 132px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.12s var(--ease);
+}
+.keyed__cv {
+  position: absolute;
+  left: -24px;
+  top: -24px;
+  font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  pointer-events: none;
+}
+
+/* a short dark strand (the key is white, ADR-082) that runs round the rim, over the drawing: a sharp line and a softer halo under it */
+@property --keyed-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.keyed::before,
+.keyed::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--keyed-a),
+    transparent 0 72%,
+    color-mix(in srgb, var(--well) 40%, transparent) 88%,
+    var(--well) 97%,
+    transparent 100%
+  );
+  /* only the ring between the box and its padding shows */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: keyed-run calc(var(--dur-cinematic) * 4) linear infinite;
+}
+.keyed::after {
+  inset: 0;
+  padding: 1.25px;
+}
+.keyed::before {
+  inset: -3px;
+  padding: 5px;
+  opacity: 0.35;
+  filter: blur(2px);
+}
+@keyframes keyed-run {
+  to {
+    --keyed-a: 360deg;
+  }
+}
+.keyed:focus-visible {
+  outline: 2px solid var(--face-ink);
+  outline-offset: 4px;
+}
+.keyed:active {
+  scale: 0.985;
+}
+.keyed:is(:disabled, [aria-disabled='true']) {
+  cursor: progress;
+}
+@media (prefers-reduced-motion: reduce) {
+  .keyed {
+    transition: none;
+  }
+  /* the strand stands still, at the top right */
+  .keyed::before,
+  .keyed::after {
+    animation: none;
+    --keyed-a: 60deg;
+  }
+  .keyed:active {
+    scale: none;
+  }
+}

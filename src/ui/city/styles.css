@@ -1017,7 +1017,6 @@ html[data-theme='day'] .field select {
   box-shadow: 0 0 0 1px rgba(255, 43, 214, 0.3);
 }
 .form__send {
-  --acc: var(--magenta);
   justify-self: start;
   margin-top: 4px;
 }

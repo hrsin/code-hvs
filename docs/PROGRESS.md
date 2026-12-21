@@ -35,7 +35,24 @@
 
 ### Lab glass, lab-wide (branch `feat/lab-glass`, ADR-081)
 - [x] G1 — Remove the mock Agents and ML pages; the whole lab on the glass stage; icons, Hours columns, movable profile cards — DONE 998729a
-- [ ] G2 — Owner reviews the branch, then PR and merge — TODO
+- [x] G2 — Owner reviews the branch, then PR and merge — DONE (PR #14, 5f12ee1)
+
+### Matrix button (branch `feat/matrix-button`, ADR-082)
+- [x] M1 — Replace the flap-board buttons (Action, contact send) with the matrix key in the Ferro look — DONE (this commit)
+- [x] M1b — Owner review: faster click; a link's press plays 2.5×, page changes after ~0.6–0.8 s — DONE (this commit)
+- [x] M1c — Owner review: label unreadable; capitals, five-dot capitals, two-line fit, fuller dots — DONE (this commit)
+- [x] M1d — Owner review: bigger, bolder label; cell-coverage dots, letter spacing, glow — DONE (this commit)
+- [x] M1e — Owner: copy the reference exactly; Inter 600, 96 px pill, 6 px pitch, original sampling, uniform scaling — DONE (this commit)
+- [x] M1f — Owner: dot labels in capitals — DONE (this commit)
+- [x] M1g — Owner: smaller key (0.6 scale) and one- or two-word labels — DONE (this commit)
+- [x] M1h — Owner: matrix key on the home page only, flap board restored elsewhere; hover rain at reference size — DONE (this commit)
+- [x] M1i — Owner: Ferrofluid button back on About and Projects; matrix key stays on the home page — DONE (this commit)
+- [x] M1j — Owner: contact form Send is Ferrofluid too; flap board removed — DONE (this commit)
+- [x] M1k — Owner: matrix labels in a 5 × 7 dot font, uniform letters — DONE (this commit)
+- [x] M1l — Owner: matrix key smaller, label centred, glow strand round the rim — DONE (this commit)
+- [x] M1m — Owner: finer dot grid, smaller letters; small letters in the dot font, labels as written — DONE (this commit)
+- [x] M1n — Owner: matrix key inverted, white pill and black dots — DONE (this commit)
+- [ ] M2 — Owner reviews the branch, then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
 - [x] N1 — Replace the public site's UI with neon-deck; keep addresses, content files, contact sender and lab — DONE (squash commit)
@@ -409,6 +426,21 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-20 | lab analytics | A1, A2 | DONE | owner asked for a clearer analytics page from a priority list; added conversions, channels (UTM), landings, engagement, scroll depth, errors and a two-sided glass dashboard (ADR-079); verify PASS (860 unit); e2e analytics, lab-analytics, a11y on chromium pass | 1e7f1f1, a107fe2
 2026-12-20 | lab analytics | A3 | DONE | owner review: Conversions beside Sources, movable cards (reorder, cookie, server-rendered), hideable sidebar, refresh + CSV export (ADR-080); verify PASS (869 unit); e2e lab-home, lab-analytics, analytics, a11y on chromium pass | 698bd11
 2026-12-20 | lab glass | G1 | DONE | owner asked for the rest of the lab to match analytics and for Agents/ML to go; glass stage lab-wide, mock Agents and ML removed, icons, Hours columns, movable profile cards (ADR-081); verify PASS (861 unit); e2e lab, a11y, routes on chromium pass | 998729a
+2026-12-18 | fix list | 5a/5b/5c + lab redesign | DONE | lab on a left-menu shell with a dot-chart kit; analytics rebuilt (ranges, daily figures, least visited, retention, time per page, LCP/INP/CLS by region and page from the own collector); sign-in method in the menu, guests see none; Stack Overflow, Codeforces and dev.to readers (ADR-078); branch feat/lab-redesign
+2026-12-21 12:20 | city | M1 | DONE | matrix key replaces flap boards; verify PASS (836 unit), city-nav e2e chromium 11/11 | (this commit)
+2026-12-21 12:40 | city | M1b | DONE | faster link press (RATE 2.5, HOLD 0.12); verify PASS (836 unit) | (this commit)
+2026-12-21 12:35 | city | M1c | DONE | legible dot label (capitals, two lines, 72px key); verify PASS (837 unit) | (this commit)
+2026-12-21 12:50 | city | M1d | DONE | bigger, bolder dot label; verify PASS (837 unit) | (this commit)
+2026-12-21 13:05 | city | M1e | DONE | key copied exactly from the reference (Inter added, ADR-082); verify PASS | (this commit)
+2026-12-21 13:15 | city | M1f | DONE | dot labels in capitals; verify PASS | (this commit)
+2026-12-21 13:25 | city | M1g | DONE | key scaled 0.6, short labels; verify PASS, city-nav + contact e2e chromium 19/19 | (this commit)
+2026-12-21 13:45 | city | M1h | DONE | matrix key home-only, flaps restored elsewhere, rain at reference size | (this commit)
+2026-12-21 14:05 | city | M1i | DONE | Ferrofluid restored off the home page; verify PASS; city-nav+contact e2e pass; contrast e2e fails 9-10/20 with or without this change (text over the scene, dev server reused) | (this commit)
+2026-12-21 14:20 | city | M1j | DONE | Ferrofluid Send on the contact form; verify PASS (837 unit); city-nav + contact e2e chromium 19/19 | (this commit)
+2026-12-21 14:40 | city | M1k | DONE | matrix key labels in a 5x7 dot font; verify PASS; city-nav e2e chromium | (this commit)
+2026-12-21 15:00 | city | M1l | DONE | key 72px drawn at 0.55, label centred, rim strand; verify PASS; city-nav e2e | (this commit)
+2026-12-21 15:20 | city | M1m | DONE | 4px dot grid, lowercase dot letters; verify PASS; city-nav e2e | (this commit)
+2026-12-21 15:40 | city | M1n | DONE | INK palette (white key, black dots); verify PASS; city-nav e2e | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -667,6 +699,7 @@ Notes:
 - **Project gallery** (Brief §3/§10): build when the owner supplies photos/plots/screenshots (owner OK 2026-12-05; AUDIT B3.3/B10.2).
 
 ## Questions for owner
+- ~~Matrix key labels in capitals?~~ **Yes (2026-12-21).**
 - Neon-deck: `public/resume.pdf` is now neon-deck's copy, without the phone number. Keep it?
 One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
 

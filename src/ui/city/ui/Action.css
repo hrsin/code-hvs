@@ -1,4 +1,59 @@
-/* Where the site's buttons stand. Their look is in Flaps.css. */
+/*
+ * The pages' Ferrofluid button (Action, core/city/action/liquid.ts) and where the site's buttons stand. The home
+ * page's matrix key is in MatrixKey.css; the contact form's Send is a Ferrofluid button too.
+ * Until the liquid is drawn, or without WebGL, the button has a plain look.
+ */
+.action--liquid,
+.action--liquid:hover {
+  position: relative;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 66px;
+  padding: 8px 40px;
+  border-radius: 33px;
+  background: #08070c;
+  color: #f7f7f7;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  outline: none;
+}
+.action--liquid canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  max-width: none;
+  pointer-events: none;
+}
+.action--liquid span {
+  position: relative;
+}
+.action--liquid[data-drawn] {
+  background: none;
+  box-shadow: none;
+}
+.action--liquid[aria-disabled='true'] {
+  cursor: progress;
+}
+/* its words are drawn in the liquid, so they can bend */
+.action--liquid[data-drawn] span {
+  opacity: 0;
+}
+.action--liquid:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 2px solid #fff;
+  border-radius: 30px;
+}
 
 /* under the landing page's paragraph */
 .hero__action {
@@ -20,9 +75,6 @@
     bottom: -20px;
     margin: 8px -18px -20px;
     padding: 20px 18px 18px;
-  }
-  .panel__action .flaps {
-    --flap: 1.85em; /* two lines of them, on a card that is short of room */
   }
   .hero__action {
     margin-top: 20px;

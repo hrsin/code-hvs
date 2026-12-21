@@ -15,7 +15,7 @@ import { HeroName } from '../type/HeroName';
 import { Print, Roll, Scramble, Typed, type PrintHandle } from '../type/Words';
 import { draggable } from '@core/city/card/drag';
 import { Arrived, still, useArrived } from '../type/effects';
-import { Action } from './Action';
+import { MatrixAction } from './MatrixAction';
 import { ContactForm } from './ContactForm';
 import { Beam, Figures } from './Figures';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
@@ -110,7 +110,7 @@ function HeroWords() {
         </p>
         <p className="hero__tagline">{identity.tagline}</p>
         <div className="hero__action" data-ui>
-          <Action href={ABOUT} label="Get to know me" />
+          <MatrixAction href={ABOUT} label="About me" />
         </div>
         <div className="hero__scroll">
           <span className="hero__scroll-line" />
@@ -193,7 +193,7 @@ export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
         <Credits title="Awards" rows={awards} />
         <Credits title="Education" rows={education} />
         <div className="panel__action">
-          <Action href={'/experience'} label="More about my experience" />
+          <MatrixAction href={'/experience'} label="Experience" />
         </div>
       </Glass>
     </Panel>
@@ -259,7 +259,7 @@ export const ProjectsPanel = forwardRef<HTMLElement>(function ProjectsPanel(_, r
           ))}
         </ul>
         <div className="panel__action">
-          <Action href={PROJECTS_PAGE} label="See all my projects" />
+          <MatrixAction href={PROJECTS_PAGE} label="Projects" />
         </div>
       </Glass>
     </Panel>
@@ -300,7 +300,7 @@ export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) 
           ))}
         </div>
         <div className="panel__action">
-          <Action href={'/skills'} label="See what I’m good at" />
+          <MatrixAction href={'/skills'} label="Skills" />
         </div>
       </Glass>
     </Panel>
