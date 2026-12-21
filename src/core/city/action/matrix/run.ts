@@ -9,8 +9,8 @@ import { PRESS_LOCK, settled } from './timeline';
 
 /** px the canvas reaches past its button on each side */
 export const MARGIN = 24;
-/** the key is drawn at 72 px tall and shown scaled down whole, at about 40 */
-export const KEY_SCALE = 0.55;
+/** the key is drawn at 60 px tall and shown scaled down whole, at about 40 */
+export const KEY_SCALE = 0.66;
 /** prefers-reduced-motion, read live */
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -66,8 +66,8 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
 
   const build = () => {
     if (!ctx) return;
-    // in capitals, as the reference's DEPLOY: small letters break up on the 6 px grid (owner, 2026-12-21)
-    const text = label.toUpperCase();
+    // as written: the dot font has its own small letters (owner, 2026-12-21)
+    const text = label;
     const w = keyWidth(labelWidth(text));
     const room = contentWidth(host.parentElement) || w;
     scale = Math.min(KEY_SCALE, room / w);

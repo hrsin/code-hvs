@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dotText, GAP, GLYPH_H, GLYPH_W, SPACE_W } from '@core/city/action/matrix/dotfont';
+import { DESCENT, dotText, GAP, GLYPH_H, GLYPH_W, SPACE_W } from '@core/city/action/matrix/dotfont';
 
 const shape = (ch: string) =>
   dotText(ch)
@@ -38,8 +38,16 @@ describe('dot font', () => {
     }
     expect(shape('O')).not.toBe(shape('D'));
   });
-  it('reads lower case as capitals and spaces as a gap', () => {
-    expect(shape('a')).toBe(shape('A'));
+  it('has its own small letters, tails below the line and the rest above it', () => {
+    for (const ch of 'abcdefghijklmnopqrstuvwxyz') {
+      const { dots, cols } = dotText(ch);
+      expect(cols).toBe(GLYPH_W);
+      expect(shape(ch)).not.toBe(shape(ch.toUpperCase()));
+      const deepest = Math.max(...dots.map(([, r]) => r));
+      expect(deepest).toBe('gjpqy'.includes(ch) ? GLYPH_H + DESCENT - 1 : GLYPH_H - 1);
+    }
+  });
+  it('reads a space as a gap', () => {
     expect(dotText('A B').cols).toBe(2 * GLYPH_W + SPACE_W);
   });
 });

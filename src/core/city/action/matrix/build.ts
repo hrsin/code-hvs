@@ -1,18 +1,19 @@
-// Builds a matrix key in the reference's manner: a pill on a 6 px dot grid, 72 px tall (the reference's 96 left
-// too much room round the 7-dot label), 240 px wide or wider for a long label. One change: the label is set in a 5 × 7 dot font, one grid dot per font
+// Builds a matrix key in the reference's manner: a pill on a dot grid, 60 px tall, 200 px wide or wider for a long
+// label. The grid is finer than the reference's (4 px, not 6), so the 5 × 7 letters are smaller; the dots shrink
+// with it, and the rain and the decode are sized on their own (owner, 2026-12-21). One change: the label is set in a 5 × 7 dot font, one grid dot per font
 // dot, instead of sampling Inter, which drew the same letter differently by where it fell on the grid (owner).
 import { dotText, GLYPH_H } from './dotfont';
 import { seeded } from './math';
 import { sdKey, type Key } from './key';
 
 /** the reference's pill */
-export const KEY_H = 72;
-export const KEY_MIN_W = 240;
+export const KEY_H = 60;
+export const KEY_MIN_W = 200;
 /** the rain's face is loaded at the reference label's size; the dot pitch is the reference's */
 export const LABEL_PX = 46;
-const PITCH = 6;
+const PITCH = 4;
 /** clear room at each end of the label: the round end and a few dots */
-const END = 36;
+const END = 30;
 /** the reference pill's top on its 1080 stage; rain rows are hashed by that y, so glyphs match it */
 const REF_TOP = 422;
 

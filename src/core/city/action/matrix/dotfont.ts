@@ -1,13 +1,15 @@
-// The matrix key's label font: every character a fixed 5 × 7 dot pattern, placed dot for dot on the key's grid.
-// Sampling a smooth font at a 6 px pitch made the same letter come out differently by where it fell (doubled
+// The matrix key's label font: every character a fixed 5 × 7 dot pattern (small letters' tails 2 rows lower),
+// placed dot for dot on the key's grid. Sampling a smooth font at a 6 px pitch made the same letter come out differently by where it fell (doubled
 // strokes, stray or missing dots); a dot font draws each letter the same way everywhere, one dot thick, with one
 // empty column between letters. Original patterns, drawn for this site.
 
 export const GLYPH_W = 5;
 export const GLYPH_H = 7;
+/** rows below the line, for the tails of g, j, p, q and y; the label is centred on the 7 rows above it */
+export const DESCENT = 2;
 /** empty columns between letters, and the width of a space */
 export const GAP = 1;
-export const SPACE_W = 3;
+export const SPACE_W = 4;
 
 // prettier-ignore
 const FONT: Record<string, string> = {
@@ -37,6 +39,32 @@ const FONT: Record<string, string> = {
   X: '#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#',
   Y: '#...#|#...#|.#.#.|..#..|..#..|..#..|..#..',
   Z: '#####|....#|...#.|..#..|.#...|#....|#####',
+  a: '.....|.....|.###.|....#|.####|#...#|.####',
+  b: '#....|#....|#.##.|##..#|#...#|#...#|####.',
+  c: '.....|.....|.###.|#....|#....|#...#|.###.',
+  d: '....#|....#|.##.#|#..##|#...#|#...#|.####',
+  e: '.....|.....|.###.|#...#|#####|#....|.###.',
+  f: '..##.|.#..#|.#...|###..|.#...|.#...|.#...',
+  g: '.....|.....|.####|#...#|#...#|.####|....#|#...#|.###.',
+  h: '#....|#....|#.##.|##..#|#...#|#...#|#...#',
+  i: '..#..|.....|.##..|..#..|..#..|..#..|.###.',
+  j: '...#.|.....|..##.|...#.|...#.|...#.|...#.|#..#.|.##..',
+  k: '#....|#....|#..#.|#.#..|##...|#.#..|#..#.',
+  l: '.##..|..#..|..#..|..#..|..#..|..#..|.###.',
+  m: '.....|.....|##.#.|#.#.#|#.#.#|#...#|#...#',
+  n: '.....|.....|#.##.|##..#|#...#|#...#|#...#',
+  o: '.....|.....|.###.|#...#|#...#|#...#|.###.',
+  p: '.....|.....|####.|#...#|#...#|####.|#....|#....|#....',
+  q: '.....|.....|.####|#...#|#...#|.####|....#|....#|....#',
+  r: '.....|.....|#.##.|##..#|#....|#....|#....',
+  s: '.....|.....|.####|#....|.###.|....#|####.',
+  t: '.#...|.#...|###..|.#...|.#...|.#..#|..##.',
+  u: '.....|.....|#...#|#...#|#...#|#..##|.##.#',
+  v: '.....|.....|#...#|#...#|#...#|.#.#.|..#..',
+  w: '.....|.....|#...#|#...#|#.#.#|#.#.#|.#.#.',
+  x: '.....|.....|#...#|.#.#.|..#..|.#.#.|#...#',
+  y: '.....|.....|#...#|#...#|#...#|.####|....#|#...#|.###.',
+  z: '.....|.....|#####|...#.|..#..|.#...|#####',
   0: '.###.|#...#|#..##|#.#.#|##..#|#...#|.###.',
   1: '..#..|.##..|..#..|..#..|..#..|..#..|.###.',
   2: '.###.|#...#|....#|...#.|..#..|.#...|#####',
@@ -59,17 +87,17 @@ const FONT: Record<string, string> = {
 /** typographic quotes and dashes are drawn as their plain forms */
 const ALIAS: Record<string, string> = { '’': "'", '‘': "'", '–': '-', '—': '-', '…': '.' };
 
-/** A label's lit dots, as [column, row] from its top left, and its width in columns. Letters are capitals. */
+/** A label's lit dots, as [column, row] from its top left (tails reach rows 7 and 8), and its width in columns. */
 export function dotText(label: string): { dots: [number, number][]; cols: number } {
   const dots: [number, number][] = [];
   let col = 0;
-  [...label.toUpperCase()].forEach((raw, i, all) => {
+  [...label].forEach((raw, i, all) => {
     const ch = ALIAS[raw] ?? raw;
     if (ch === ' ') {
       col += SPACE_W;
       return;
     }
-    const rows = (FONT[ch] ?? FONT['?']!).split('|');
+    const rows = (FONT[ch] ?? FONT[ch.toUpperCase()] ?? FONT['?']!).split('|');
     rows.forEach((row, r) => [...row].forEach((d, c) => d === '#' && dots.push([col + c, r])));
     col += GLYPH_W + (i < all.length - 1 && all[i + 1] !== ' ' ? GAP : 0);
   });

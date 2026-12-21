@@ -40,6 +40,7 @@
 - [x] M1j — Owner: contact form Send is Ferrofluid too; flap board removed — DONE (this commit)
 - [x] M1k — Owner: matrix labels in a 5 × 7 dot font, uniform letters — DONE (this commit)
 - [x] M1l — Owner: matrix key smaller, label centred, glow strand round the rim — DONE (this commit)
+- [x] M1m — Owner: finer dot grid, smaller letters; small letters in the dot font, labels as written — DONE (this commit)
 - [ ] M2 — Owner reviews the branch, then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
@@ -422,6 +423,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-21 14:20 | city | M1j | DONE | Ferrofluid Send on the contact form; verify PASS (837 unit); city-nav + contact e2e chromium 19/19 | (this commit)
 2026-12-21 14:40 | city | M1k | DONE | matrix key labels in a 5x7 dot font; verify PASS; city-nav e2e chromium | (this commit)
 2026-12-21 15:00 | city | M1l | DONE | key 72px drawn at 0.55, label centred, rim strand; verify PASS; city-nav e2e | (this commit)
+2026-12-21 15:20 | city | M1m | DONE | 4px dot grid, lowercase dot letters; verify PASS; city-nav e2e | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
