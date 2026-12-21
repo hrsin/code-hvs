@@ -1,13 +1,14 @@
-// Builds a matrix key exactly as the reference does: a 96 px tall pill, its label rendered once in Inter 600 at
-// 46 px as an alpha mask, and a 6 px dot grid from 5 px in that lights wherever the mask covers the dot's centre.
-// The only change is width: 360 px, the reference's, or wider for a label that would not fit.
+// Builds a matrix key as the reference does: a 96 px tall pill on a 6 px dot grid from 5 px in, 360 px wide or
+// wider for a label that would not fit. One change: the label is set in a 5 × 7 dot font, one grid dot per font
+// dot, instead of sampling Inter, which drew the same letter differently by where it fell on the grid (owner).
+import { dotText, GLYPH_H } from './dotfont';
 import { seeded } from './math';
 import { sdKey, type Key } from './key';
 
 /** the reference's pill */
 export const KEY_H = 96;
 export const KEY_MIN_W = 360;
-/** the label's size and the dot pitch, as the reference */
+/** the rain's face is loaded at the reference label's size; the dot pitch is the reference's */
 export const LABEL_PX = 46;
 const PITCH = 6;
 /** clear room at each end for a label wider than the reference's DEPLOY: the round end and a few dots */
@@ -18,28 +19,8 @@ const REF_TOP = 422;
 /** The pill's width for a label this wide at 46 px. */
 export const keyWidth = (labelW: number) => Math.max(KEY_MIN_W, Math.ceil(labelW + 2 * END));
 
-/** Measures the label at 46 px. */
-export function labelWidth(label: string, family: string): number {
-  const c = document.createElement('canvas').getContext('2d');
-  if (!c) return 0;
-  c.font = `600 ${LABEL_PX}px ${family}`;
-  return c.measureText(label).width;
-}
-
-/** the label as an alpha mask, rendered once in the face (the reference's `mask`) */
-function mask(label: string, family: string, w: number, h: number) {
-  const o = document.createElement('canvas');
-  o.width = w;
-  o.height = h;
-  const x = o.getContext('2d', { willReadFrequently: true });
-  if (!x) return null;
-  x.fillStyle = '#fff';
-  x.font = `600 ${LABEL_PX}px ${family}`;
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  x.fillText(label, w / 2, h / 2 + 2);
-  return x.getImageData(0, 0, w, h).data;
-}
+/** The label's width on the grid, in px. */
+export const labelWidth = (label: string) => dotText(label).cols * PITCH;
 
 /**
  * Builds the dot grid and the rain cells for a pill of w × 96 whose top left is (x, y). `g` is the rain's unit:
@@ -55,14 +36,24 @@ export function buildKey(
 ): Key {
   const h = KEY_H;
   const K: Key = { x, y, w, h, k: 1, g, font: family, pitch: PITCH, dots: [], cells: [] };
-  const MA = mask(label, family, w, h);
+  // the label's dots, centred on the grid's columns and rows
+  const text = dotText(label);
+  const cols = Math.floor((w - 5) / PITCH) + 1;
+  const rows = Math.floor((h - 5) / PITCH) + 1;
+  const c0 = Math.round((cols - text.cols) / 2);
+  const r0 = Math.round((rows - GLYPH_H) / 2);
+  const lit = new Set(text.dots.map(([c, rr]) => `${c + c0},${rr + r0}`));
   const r = seeded(3);
   for (let dy = 5; dy < h; dy += PITCH)
     for (let dx = 5; dx < w; dx += PITCH) {
       if (sdKey(K, x + dx, y + dy) > -4) continue;
       r();
       r(); // two draws per dot keep the columns' seeds where the reference has them
-      K.dots.push({ x: x + dx, y: y + dy, lit: !!MA && MA[(dy * w + dx) * 4 + 3]! > 100 });
+      K.dots.push({
+        x: x + dx,
+        y: y + dy,
+        lit: lit.has(`${(dx - 5) / PITCH},${(dy - 5) / PITCH}`),
+      });
     }
   let ci = 0;
   for (let cx = x - 60 * g; cx <= x + w + 60 * g; cx += 12 * g, ci++) {

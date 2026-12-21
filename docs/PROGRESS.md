@@ -38,6 +38,7 @@
 - [x] M1h — Owner: matrix key on the home page only, flap board restored elsewhere; hover rain at reference size — DONE (this commit)
 - [x] M1i — Owner: Ferrofluid button back on About and Projects; matrix key stays on the home page — DONE (this commit)
 - [x] M1j — Owner: contact form Send is Ferrofluid too; flap board removed — DONE (this commit)
+- [x] M1k — Owner: matrix labels in a 5 × 7 dot font, uniform letters — DONE (this commit)
 - [ ] M2 — Owner reviews the branch, then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
@@ -418,6 +419,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-21 13:45 | city | M1h | DONE | matrix key home-only, flaps restored elsewhere, rain at reference size | (this commit)
 2026-12-21 14:05 | city | M1i | DONE | Ferrofluid restored off the home page; verify PASS; city-nav+contact e2e pass; contrast e2e fails 9-10/20 with or without this change (text over the scene, dev server reused) | (this commit)
 2026-12-21 14:20 | city | M1j | DONE | Ferrofluid Send on the contact form; verify PASS (837 unit); city-nav + contact e2e chromium 19/19 | (this commit)
+2026-12-21 14:40 | city | M1k | DONE | matrix key labels in a 5x7 dot font; verify PASS; city-nav e2e chromium | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

@@ -68,7 +68,7 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
     if (!ctx) return;
     // in capitals, as the reference's DEPLOY: small letters break up on the 6 px grid (owner, 2026-12-21)
     const text = label.toUpperCase();
-    const w = keyWidth(labelWidth(text, family()));
+    const w = keyWidth(labelWidth(text));
     const room = contentWidth(host.parentElement) || w;
     scale = Math.min(KEY_SCALE, room / w);
     host.style.width = `${w * scale}px`;
