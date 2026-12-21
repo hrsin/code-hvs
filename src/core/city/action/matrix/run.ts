@@ -84,7 +84,8 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
     dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(cw * dpr);
     cv.height = Math.round(ch * dpr);
-    key = buildKey(text, family(), MARGIN, MARGIN, w);
+    // the rain and the decode keep the reference's on-screen size however small the key is shown
+    key = buildKey(text, family(), MARGIN, MARGIN, w, 1 / scale);
     paint();
   };
 

@@ -41,10 +41,20 @@ function mask(label: string, family: string, w: number, h: number) {
   return x.getImageData(0, 0, w, h).data;
 }
 
-/** Builds the dot grid and the rain cells for a pill of w × 96 whose top left is (x, y). */
-export function buildKey(label: string, family: string, x: number, y: number, w: number): Key {
+/**
+ * Builds the dot grid and the rain cells for a pill of w × 96 whose top left is (x, y). `g` is the rain's unit:
+ * a key shown at 0.6 passes 1 / 0.6, so its glyphs (and their columns, rows and fall) show at the reference's size.
+ */
+export function buildKey(
+  label: string,
+  family: string,
+  x: number,
+  y: number,
+  w: number,
+  g = 1,
+): Key {
   const h = KEY_H;
-  const K: Key = { x, y, w, h, k: 1, font: family, pitch: PITCH, dots: [], cells: [] };
+  const K: Key = { x, y, w, h, k: 1, g, font: family, pitch: PITCH, dots: [], cells: [] };
   const MA = mask(label, family, w, h);
   const r = seeded(3);
   for (let dy = 5; dy < h; dy += PITCH)
@@ -55,13 +65,13 @@ export function buildKey(label: string, family: string, x: number, y: number, w:
       K.dots.push({ x: x + dx, y: y + dy, lit: !!MA && MA[(dy * w + dx) * 4 + 3]! > 100 });
     }
   let ci = 0;
-  for (let cx = x - 60; cx <= x + w + 60; cx += 12, ci++) {
-    const sp = 260 + r() * 420;
-    const ph = r() * 600;
+  for (let cx = x - 60 * g; cx <= x + w + 60 * g; cx += 12 * g, ci++) {
+    const sp = (260 + r() * 420) * g;
+    const ph = r() * 600 * g;
     // the reference's rows start 48 px above the pill; only those that can show are kept
-    for (let cy = y - 48; cy <= y + h + 8; cy += 13)
-      if (cy >= y - 8)
-        K.cells.push({ x: cx, y: cy, ci, row: Math.round(cy - y + REF_TOP), sp, ph });
+    for (let cy = y - 48 * g; cy <= y + h + 8 * g; cy += 13 * g)
+      if (cy >= y - 8 * g)
+        K.cells.push({ x: cx, y: cy, ci, row: Math.round((cy - y) / g + REF_TOP), sp, ph });
   }
   return K;
 }

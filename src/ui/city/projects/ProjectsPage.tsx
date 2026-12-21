@@ -75,7 +75,7 @@ export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; r
       </div>
       <section className="about__section about__contact works__more">
         <Rise text="Want to know who built them?" />
-        <Action href={ABOUT} label="About me" done="Come on in" />
+        <Action href={ABOUT} label="Get to know me" done="Come on in" />
       </section>
     </CityPage>
   );

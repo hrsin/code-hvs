@@ -1,0 +1,73 @@
+/* Every button of the site that goes somewhere or sends something: a departure board set in a dark well. */
+.flapped {
+  --acc: var(--cyan);
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 8px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--face-ink);
+  text-decoration: none;
+  transition: box-shadow 0.2s;
+}
+.flaps {
+  --flap: 2.35em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-family: var(--display);
+  font-weight: 600;
+  /* as large as fits on one line (100cqw: the room it has), down to a readable size; then it takes two */
+  font-size: max(14px, min(17px, (100cqw - 18px - var(--n) * 2px) / var(--n) / 0.86));
+  line-height: 1;
+  letter-spacing: 0;
+  /* blank flaps, where a board of two lines has no letters */
+  background:
+    linear-gradient(90deg, transparent 0.86em, var(--well) 0) 0 0 / calc(0.86em + 2px) 100%,
+    linear-gradient(
+        var(--face1) calc(var(--flap) * 0.49),
+        var(--well) 0 calc(var(--flap) * 0.52),
+        var(--face2) 0 var(--flap),
+        var(--well) 0
+      )
+      0 0 / 100% calc(var(--flap) + 4px);
+}
+.flaps > span {
+  display: flex;
+}
+.flaps i {
+  display: grid;
+  place-items: center;
+  width: 0.86em;
+  height: var(--flap);
+  margin-right: 2px;
+  font-style: normal;
+  white-space: pre;
+  text-shadow: none;
+  background: linear-gradient(var(--face1) 49%, var(--well) 49% 52%, var(--face2) 52%);
+  transition: color 0.2s;
+}
+.flaps > span:last-child i:last-child {
+  margin-right: 0;
+}
+.panel__action .flaps {
+  max-width: round(down, 100cqw - 16px, 0.86em + 2px); /* whole flaps only */
+}
+.flapped:is(:hover, :focus-visible, [data-busy='true']) {
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+.flapped:is(:hover, :focus-visible, [data-busy='true']) i {
+  color: var(--acc);
+}
+.flapped:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+.flapped:active i {
+  filter: brightness(1.35);
+}
+.flapped:is(:disabled, [aria-disabled='true']) {
+  cursor: progress;
+  filter: saturate(0.3);
+}

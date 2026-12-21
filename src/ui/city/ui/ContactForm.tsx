@@ -10,7 +10,7 @@ import {
   validateField,
   type ContactField,
 } from '@core/contact/schema';
-import { MatrixKey, type MatrixKeyRef } from './MatrixKey';
+import { Flaps } from './Flaps';
 
 type Values = Record<ContactField, string>;
 type Errors = Partial<Record<ContactField, string>>;
@@ -26,13 +26,13 @@ type Phase = 'idle' | 'sending' | 'sent' | 'failed';
 
 const EMPTY: Values = { name: '', email: '', subject: '', message: '' };
 const BUTTON: Record<Phase, string> = {
-  idle: 'Send',
-  sending: 'Sending',
-  sent: 'Sent',
-  failed: 'Retry',
+  idle: 'Transmit',
+  sending: 'Sending…',
+  sent: 'Message sent',
+  failed: 'Try again',
 };
-/** the word the key decodes as the message goes */
-const DECODE = 'Sending';
+/** the board's word while the button is pointed at */
+const AIM = 'To my inbox';
 
 /**
  * The contact form, in the city's last section and on the contact page. It posts to /api/contact; whatever goes
@@ -47,7 +47,7 @@ export function ContactForm({ signals }: { signals?: FormSignals }) {
   const [errors, setErrors] = useState<Errors>({});
   const [phase, setPhase] = useState<Phase>('idle');
   const [status, setStatus] = useState('');
-  const key = useRef<MatrixKeyRef>(null);
+  const [aimed, setAimed] = useState(false);
 
   useEffect(() => void (shown.current = performance.now()), []);
 
@@ -84,7 +84,6 @@ export function ContactForm({ signals }: { signals?: FormSignals }) {
       return refuse(found);
     }
     setPhase('sending');
-    key.current?.press(DECODE);
     setStatus('Sending your message…');
     // The server takes anything faster than a person for a bot and drops it silently: an autofilled form waits.
     const early = LIMITS.minElapsedMs + 100 - (performance.now() - shown.current);
@@ -186,14 +185,19 @@ export function ContactForm({ signals }: { signals?: FormSignals }) {
         <input ref={trap} id={`${id}-website`} name={HONEYPOT} tabIndex={-1} autoComplete="off" />
       </div>
       <button
-        className="keyed form__send"
+        className="flapped form__send"
         type="submit"
         aria-label={BUTTON[phase]}
         aria-disabled={phase === 'sending'}
-        onFocus={(e) => key.current?.setFocus(e.currentTarget.matches(':focus-visible'))}
-        onBlur={() => key.current?.setFocus(false)}
+        onPointerEnter={() => setAimed(true)}
+        onPointerLeave={() => setAimed(false)}
+        onFocus={(e) => setAimed(e.currentTarget.matches(':focus-visible'))}
+        onBlur={() => setAimed(false)}
       >
-        <MatrixKey ref={key} label={BUTTON[phase]} />
+        <Flaps
+          texts={[...Object.values(BUTTON), AIM]}
+          show={aimed && phase === 'idle' ? AIM : BUTTON[phase]}
+        />
       </button>
       <p className="form__status" role="status" data-phase={phase}>
         {status}

@@ -30,6 +30,8 @@ export interface Key {
   w: number;
   h: number;
   k: number;
+  /** the rain's and the decode's unit: 1 / the key's on-screen scale, so their glyphs show at the reference's size */
+  g: number;
   font: string;
   pitch: number;
   dots: Dot[];
@@ -88,7 +90,7 @@ export function drawKey(
   second?: string,
 ) {
   const { h, t, e } = s;
-  const { k } = K;
+  const { k, g } = K;
   const L = P.light;
   const R = 96 * k; // hover radius
   const cx = K.x + K.w / 2;
@@ -159,13 +161,13 @@ export function drawKey(
   c.clip();
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.font = `600 ${12 * k}px ${K.font}`;
+  c.font = `600 ${12 * g}px ${K.font}`;
   // digital rain: columns of glyphs with a bright head and a fading trail
-  const top = K.y - 60 * k;
+  const top = K.y - 60 * g;
   for (const ce of K.cells) {
-    const dy = ((t * ce.sp * env.speed + ce.ph) % (300 * k)) + top - ce.y;
-    const trail = dy >= 0 && dy < 220 * k ? Math.exp(-dy / (70 * k)) : 0;
-    const head = dy >= 0 && dy < 13 * k;
+    const dy = ((t * ce.sp * env.speed + ce.ph) % (300 * g)) + top - ce.y;
+    const trail = dy >= 0 && dy < 220 * g ? Math.exp(-dy / (70 * g)) : 0;
+    const head = dy >= 0 && dy < 13 * g;
     const hov = h * cl(1 - (Math.hypot(ce.x - s.cx, ce.y - s.cy) - R * 0.6) / (R * 0.4));
     const a = Math.max(
       hov * (0.18 + 0.82 * trail) * (e < 0 ? 1 : env.out),
@@ -176,7 +178,7 @@ export function drawKey(
     const ch = GLYPHS[Math.floor(hsh(ce.ci, ce.row, tick) * GLYPHS.length)]!;
     if (head) {
       c.shadowColor = 'rgba(255,255,255,.9)';
-      c.shadowBlur = 8 * k;
+      c.shadowBlur = 8 * g;
     }
     glyph(c, ch, ce.x, ce.y, head ? P.head : `rgb(${L})`, a);
     c.shadowBlur = 0;
@@ -190,16 +192,16 @@ export function drawKey(
   // the decode: a dark band, then the letters
   if (e > 0.3 && env.out < 1 && first) {
     c.fillStyle = `rgba(${P.band},${0.82 * env.band})`;
-    c.fillRect(K.x, cy - 24 * k, K.w, 48 * k);
+    c.fillRect(K.x, cy - 24 * g, K.w, 48 * g);
     const n = Math.max([...first].length, [...(second ?? '')].length);
-    const pitch = Math.min(30 * k, (K.w - K.h * 0.6) / n);
+    const pitch = Math.min(30 * g, (K.w - K.h * 0.6) / n);
     c.font = `600 ${(pitch * 28) / 30}px ${K.font}`;
     for (const sl of slots(e, t, first, second)) {
       c.shadowColor = 'rgba(255,255,255,.95)';
-      c.shadowBlur = (sl.done ? 14 : 6) * k;
+      c.shadowBlur = (sl.done ? 14 : 6) * g;
       const pulse = sl.done ? 0.8 + 0.2 * Math.sin(e * 5 + sl.i) : 0.75;
       const col = sl.done ? `rgba(255,255,255,${pulse})` : `rgb(${L})`;
-      glyph(c, sl.ch, cx + sl.x * pitch, cy + k, col, sl.a);
+      glyph(c, sl.ch, cx + sl.x * pitch, cy + g, col, sl.a);
       c.shadowBlur = 0;
     }
     c.globalAlpha = 1;
