@@ -9,6 +9,8 @@ import { PRESS_LOCK, settled } from './timeline';
 
 /** px the canvas reaches past its button on each side */
 export const MARGIN = 24;
+/** the key on the site is the reference's, scaled down whole: 96 px tall becomes about 58 */
+export const KEY_SCALE = 0.6;
 /** prefers-reduced-motion, read live */
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -68,7 +70,7 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
     const text = label.toUpperCase();
     const w = keyWidth(labelWidth(text, family()));
     const room = contentWidth(host.parentElement) || w;
-    scale = Math.min(1, room / w);
+    scale = Math.min(KEY_SCALE, room / w);
     host.style.width = `${w * scale}px`;
     host.style.height = `${KEY_H * scale}px`;
     const cw = (w + 2 * MARGIN) * scale;

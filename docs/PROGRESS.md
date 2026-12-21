@@ -34,6 +34,7 @@
 - [x] M1d — Owner review: bigger, bolder label; cell-coverage dots, letter spacing, glow — DONE (this commit)
 - [x] M1e — Owner: copy the reference exactly; Inter 600, 96 px pill, 6 px pitch, original sampling, uniform scaling — DONE (this commit)
 - [x] M1f — Owner: dot labels in capitals — DONE (this commit)
+- [x] M1g — Owner: smaller key (0.6 scale) and one- or two-word labels — DONE (this commit)
 - [ ] M2 — Owner reviews the branch, then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
@@ -410,6 +411,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-21 12:50 | city | M1d | DONE | bigger, bolder dot label; verify PASS (837 unit) | (this commit)
 2026-12-21 13:05 | city | M1e | DONE | key copied exactly from the reference (Inter added, ADR-082); verify PASS | (this commit)
 2026-12-21 13:15 | city | M1f | DONE | dot labels in capitals; verify PASS | (this commit)
+2026-12-21 13:25 | city | M1g | DONE | key scaled 0.6, short labels; verify PASS, city-nav + contact e2e chromium 19/19 | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

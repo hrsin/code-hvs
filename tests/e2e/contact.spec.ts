@@ -35,7 +35,7 @@ test('an invalid submit shows inline errors and focuses the first one', async ({
   await page.goto('/contact');
   const status = form(page).getByRole('status').filter({ hasText: /./ });
   await form(page)
-    .getByRole('button', { name: /transmit/i })
+    .getByRole('button', { name: /^send$/i })
     .click();
   for (const label of ['Name', 'About', 'Message']) {
     await expect(form(page).getByLabel(label, { exact: true })).toHaveAttribute(
@@ -75,7 +75,7 @@ test('a valid message is sent (console provider) and the form resets', async ({ 
   await fill(page);
   await pastBotWindow(page);
   await form(page)
-    .getByRole('button', { name: /transmit/i })
+    .getByRole('button', { name: /^send$/i })
     .click();
   const res = await sent;
   expect(res.status()).toBe(200);
@@ -95,7 +95,7 @@ test('a filled honeypot is answered with a quiet success', async ({ page }) => {
   await pastBotWindow(page);
   const sent = page.waitForResponse('**/api/contact');
   await form(page)
-    .getByRole('button', { name: /transmit/i })
+    .getByRole('button', { name: /^send$/i })
     .click();
   const res = await sent;
   expect(res.status()).toBe(200);
@@ -114,10 +114,10 @@ test('a failure shows the error and a mailto carrying the message', async ({ pag
   await page.goto('/contact');
   await fill(page, { subject: 'job', message: 'Would you like to talk about a role?' });
   await form(page)
-    .getByRole('button', { name: /transmit/i })
+    .getByRole('button', { name: /^send$/i })
     .click();
   await expect(form(page).getByRole('status').filter({ hasText: /./ })).toHaveText(/offline/);
-  await expect(form(page).getByRole('button', { name: /try again/i })).toBeEnabled();
+  await expect(form(page).getByRole('button', { name: /^retry$/i })).toBeEnabled();
   const link = form(page).getByRole('link', { name: 'Email it instead' });
   await expect(link).toBeVisible();
   const href = (await link.getAttribute('href'))!;
@@ -157,7 +157,7 @@ test('the form in the city works too', async ({ page }) => {
   await page.goto('/#contact');
   await page
     .locator('#contact')
-    .getByRole('button', { name: /transmit/i })
+    .getByRole('button', { name: /^send$/i })
     .click();
   await expect(page.locator('#contact').getByLabel('Name')).toBeFocused();
   await expect(page.locator('#contact').getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');

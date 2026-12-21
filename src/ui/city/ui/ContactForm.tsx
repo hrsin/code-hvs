@@ -26,10 +26,10 @@ type Phase = 'idle' | 'sending' | 'sent' | 'failed';
 
 const EMPTY: Values = { name: '', email: '', subject: '', message: '' };
 const BUTTON: Record<Phase, string> = {
-  idle: 'Transmit',
-  sending: 'Sending…',
-  sent: 'Message sent',
-  failed: 'Try again',
+  idle: 'Send',
+  sending: 'Sending',
+  sent: 'Sent',
+  failed: 'Retry',
 };
 /** the word the key decodes as the message goes */
 const DECODE = 'Sending';
