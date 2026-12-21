@@ -9,8 +9,8 @@ import { PRESS_LOCK, settled } from './timeline';
 
 /** px the canvas reaches past its button on each side */
 export const MARGIN = 24;
-/** the key on the site is the reference's, scaled down whole: 96 px tall becomes about 58 */
-export const KEY_SCALE = 0.6;
+/** the key is drawn at 72 px tall and shown scaled down whole, at about 40 */
+export const KEY_SCALE = 0.55;
 /** prefers-reduced-motion, read live */
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
 

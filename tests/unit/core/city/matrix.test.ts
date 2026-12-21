@@ -63,7 +63,7 @@ describe('the matrix key', () => {
   });
 
   it("is the reference's 360 px pill, wider only for a label that would not fit", () => {
-    expect(keyWidth(170)).toBe(KEY_MIN_W);
-    expect(keyWidth(400)).toBe(528);
+    expect(keyWidth(150)).toBe(KEY_MIN_W);
+    expect(keyWidth(400)).toBe(472);
   });
 });
