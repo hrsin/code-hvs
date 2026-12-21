@@ -1,7 +1,7 @@
 /*
- * The analytics stage (ADR-079): liquid-glass cards on a dot grid with two slow orbs behind
- * them. The pointer lights the grid and each card's rim (glassLight sets --mx/--my, --rx/--ry and
- * --lit); the Site health side turns the lab's accent roles amber, so every kit part follows.
+ * The analytics dashboard's layout (ADR-079, ADR-080): its bar, its two sides on a 12 / 6 / 1
+ * column grid, the swap and the reorder states, and shared widget parts. The glass itself (dot
+ * grid, orbs, frosted cards, rim light) is the whole lab's, in kit/stage.css (ADR-081).
  * Imported by AnalyticsDashboard only.
  */
 .gstage {
@@ -11,76 +11,6 @@
   container: gstage / inline-size;
   display: grid;
   gap: var(--space-4);
-}
-
-.gstage[data-mode='health'] {
-  --lab-accent: var(--color-amber);
-  --lab-dot-lit: var(--color-amber);
-  --lab-dot-dim: color-mix(in srgb, var(--color-amber) 35%, transparent);
-  --lab-glow: color-mix(in srgb, var(--color-amber) 18%, transparent);
-}
-
-/* The grid, its lit patch under the pointer, and the orbs: one layer behind the cards. */
-.gstage__bg {
-  position: absolute;
-  inset: calc(-1 * var(--space-4));
-  z-index: var(--z-local-below);
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  pointer-events: none;
-}
-
-.gstage__bg::before,
-.gstage__bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, var(--dot) 1px, transparent 1.6px) 0 0 / 22px 22px;
-}
-
-.gstage__bg::before {
-  --dot: var(--lab-dot-off);
-}
-
-.gstage__bg::after {
-  --dot: var(--lab-dot-lit);
-  opacity: var(--lit, 0);
-  mask: radial-gradient(
-    240px circle at var(--mx, -999px) var(--my, -999px),
-    var(--color-bg),
-    transparent 75%
-  );
-  transition: opacity var(--dur-slow) var(--ease-out);
-}
-
-.gstage__orb {
-  position: absolute;
-  inline-size: 34rem;
-  block-size: 34rem;
-  border-radius: var(--radius-pill);
-  background: radial-gradient(circle, var(--orb) 0%, transparent 65%);
-  opacity: 0.55;
-  animation: gstage-drift 26s var(--ease-in-out) infinite alternate;
-  transition: background var(--dur-cinematic) var(--ease-out);
-}
-
-.gstage__orb--a {
-  --orb: color-mix(in srgb, var(--lab-accent) 26%, transparent);
-  inset: -12rem auto auto -8rem;
-}
-
-.gstage__orb--b {
-  --orb: color-mix(in srgb, var(--color-accent) 16%, transparent);
-  inset: auto -10rem -14rem auto;
-  animation-duration: 34s;
-  animation-direction: alternate-reverse;
-}
-
-@keyframes gstage-drift {
-  to {
-    translate: 6rem 4rem;
-    scale: 1.15;
-  }
 }
 
 /* The top bar: what the range adds up to, and the side switch. */
@@ -134,77 +64,9 @@
   translate: 0 var(--space-2);
 }
 
-/* Reordering (ADR-080): a grip on top of each cell; the lifted card floats over the rest. */
+/* Mixed widths leave no holes when cards move (ADR-080; the grip is kit/sortable.css). */
 .gpanel {
   grid-auto-flow: row dense;
-}
-
-.gcell__grip {
-  position: absolute;
-  inset-block-start: var(--space-1);
-  inset-inline-start: 50%;
-  z-index: var(--z-local-above);
-  display: grid;
-  place-items: center;
-  inline-size: var(--space-12);
-  block-size: var(--space-5);
-  translate: -50% 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-faint);
-  cursor: grab;
-  opacity: 0;
-  touch-action: none;
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
-}
-
-.gcell__grip svg {
-  fill: currentColor;
-}
-
-.gcell:hover > .gcell__grip,
-.gcell__grip:focus-visible,
-.gcell.is-dragging > .gcell__grip {
-  opacity: 1;
-}
-
-.gcell__grip:hover {
-  background: color-mix(in srgb, var(--color-text) 8%, transparent);
-  color: var(--color-text);
-}
-
-.gcell__grip:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.gcell__grip:active,
-.gpanel.is-sorting .gcell__grip {
-  cursor: grabbing;
-}
-
-@media (hover: none) {
-  .gcell__grip {
-    opacity: 0.6;
-  }
-}
-
-.gcell.is-dragging {
-  z-index: var(--z-local-above);
-  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--color-bg) 80%, transparent));
-}
-
-.gcell.is-dragging .lab-card {
-  scale: 1.02;
-  border-color: color-mix(in srgb, var(--lab-accent) 55%, transparent);
-}
-
-.gpanel.is-sorting {
-  user-select: none;
 }
 
 .gbar__tools {
@@ -214,65 +76,8 @@
   gap: var(--space-3);
 }
 
-.gbar__reset {
-  min-block-size: var(--space-10);
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-muted);
-  font: var(--weight-medium) var(--text-xs) / 1 var(--font-body);
-  cursor: pointer;
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
-}
-
-.gbar__reset:hover {
-  background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  color: var(--color-text);
-}
-
-.gbar__reset:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-/* Glass: every card on the stage, kit cards included. */
 .gstage .lab-card {
   block-size: 100%;
-  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
-  background: color-mix(in srgb, var(--lab-card) 60%, transparent);
-  box-shadow:
-    var(--shadow-md),
-    inset 0 1px 0 color-mix(in srgb, var(--color-text) 7%, transparent);
-  backdrop-filter: blur(18px) saturate(140%);
-  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition:
-    transform var(--dur-base) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-slow) var(--ease-out);
-}
-
-/* The rim light: a ring of accent under the pointer, drawn on the card's border only. */
-.gstage .lab-card::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  padding: 1px;
-  border-radius: inherit;
-  background: radial-gradient(
-    280px circle at var(--rx, -999px) var(--ry, -999px),
-    var(--lab-accent),
-    transparent 70%
-  );
-  mask:
-    linear-gradient(var(--color-bg) 0 0) content-box,
-    linear-gradient(var(--color-bg) 0 0);
-  mask-composite: exclude;
-  opacity: var(--lit, 0);
-  pointer-events: none;
-  transition: opacity var(--dur-slow) var(--ease-out);
 }
 
 /* Shared widget parts. */
@@ -331,18 +136,8 @@
   }
 }
 
-@media (max-width: 47.5em) {
-  .gstage .lab-card {
-    backdrop-filter: blur(10px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .gstage__orb {
-    animation: none;
-  }
-  .gcell,
-  .gstage .lab-card {
+  .gcell {
     transition: none;
   }
 }

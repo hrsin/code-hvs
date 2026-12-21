@@ -31,7 +31,11 @@
 - [x] A1 — Collect conversions (link kinds), UTM channels, landings, engagement, scroll depth, 404s and script errors; summaries, dashboard figures, rule-based notes, privacy page — DONE 1e7f1f1
 - [x] A2 — Glass dashboard: Audience / Site health sides, pointer light and tilt, in-place swap, container-query columns, dev-only `?sample=1` — DONE a107fe2
 - [x] A3 — Owner review round 1: Conversions beside Sources, movable cards (`reorder`), hideable sidebar, refresh and CSV export (ADR-080) — DONE 698bd11
-- [ ] A4 — Owner reviews the branch (try `npm run dev` → `/lab/analytics?sample=1`), then PR and merge — TODO
+- [x] A4 — Owner reviews the branch, then PR and merge — DONE (PR #13, ced3a63; contrast probe fixed in 65d178e)
+
+### Lab glass, lab-wide (branch `feat/lab-glass`, ADR-081)
+- [x] G1 — Remove the mock Agents and ML pages; the whole lab on the glass stage; icons, Hours columns, movable profile cards — DONE 998729a
+- [ ] G2 — Owner reviews the branch, then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
 - [x] N1 — Replace the public site's UI with neon-deck; keep addresses, content files, contact sender and lab — DONE (squash commit)
@@ -404,6 +408,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-19 | fix list | all | DONE | every fix-list item ticked and merged to main; PROGRESS current state refreshed; remaining: owner setup (Vercel, Neon), T3, T7
 2026-12-20 | lab analytics | A1, A2 | DONE | owner asked for a clearer analytics page from a priority list; added conversions, channels (UTM), landings, engagement, scroll depth, errors and a two-sided glass dashboard (ADR-079); verify PASS (860 unit); e2e analytics, lab-analytics, a11y on chromium pass | 1e7f1f1, a107fe2
 2026-12-20 | lab analytics | A3 | DONE | owner review: Conversions beside Sources, movable cards (reorder, cookie, server-rendered), hideable sidebar, refresh + CSV export (ADR-080); verify PASS (869 unit); e2e lab-home, lab-analytics, analytics, a11y on chromium pass | 698bd11
+2026-12-20 | lab glass | G1 | DONE | owner asked for the rest of the lab to match analytics and for Agents/ML to go; glass stage lab-wide, mock Agents and ML removed, icons, Hours columns, movable profile cards (ADR-081); verify PASS (861 unit); e2e lab, a11y, routes on chromium pass | 998729a
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

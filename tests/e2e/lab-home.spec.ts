@@ -37,10 +37,7 @@ test.describe('signed out', () => {
 });
 
 test.describe('signed in', () => {
-  test('home lists lab projects, tools, AI slots and flags; logout works', async ({
-    page,
-    baseURL,
-  }) => {
+  test('home lists lab projects, tools and flags; logout works', async ({ page, baseURL }) => {
     await addLabSession(page.context(), baseURL!);
     await page.goto('/lab');
     await expect(page.locator('h1')).toHaveText('Lab');
@@ -56,7 +53,7 @@ test.describe('signed in', () => {
     ]) {
       await expect(tools.getByRole('link', { name })).toHaveAttribute('href', href);
     }
-    await expect(page.locator('#lab-ai')).toContainText('Agents');
+    await expect(page.locator('#lab-ai')).toHaveCount(0); // mock AI slots removed (ADR-081)
     await expect(page.locator('#lab-flags tbody tr')).not.toHaveCount(0);
     await expect(page.locator('#lab-flags')).toContainText('aiChat');
 
