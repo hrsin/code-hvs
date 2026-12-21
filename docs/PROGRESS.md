@@ -33,6 +33,7 @@
 - [x] M1c — Owner review: label unreadable; capitals, five-dot capitals, two-line fit, fuller dots — DONE (this commit)
 - [x] M1d — Owner review: bigger, bolder label; cell-coverage dots, letter spacing, glow — DONE (this commit)
 - [x] M1e — Owner: copy the reference exactly; Inter 600, 96 px pill, 6 px pitch, original sampling, uniform scaling — DONE (this commit)
+- [x] M1f — Owner: dot labels in capitals — DONE (this commit)
 - [ ] M2 — Owner reviews the branch, then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
@@ -408,6 +409,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-21 12:35 | city | M1c | DONE | legible dot label (capitals, two lines, 72px key); verify PASS (837 unit) | (this commit)
 2026-12-21 12:50 | city | M1d | DONE | bigger, bolder dot label; verify PASS (837 unit) | (this commit)
 2026-12-21 13:05 | city | M1e | DONE | key copied exactly from the reference (Inter added, ADR-082); verify PASS | (this commit)
+2026-12-21 13:15 | city | M1f | DONE | dot labels in capitals; verify PASS | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -666,7 +668,7 @@ Notes:
 - **Project gallery** (Brief §3/§10): build when the owner supplies photos/plots/screenshots (owner OK 2026-12-05; AUDIT B3.3/B10.2).
 
 ## Questions for owner
-- Matrix key labels: the exact reference sampling reads cleanly in capitals (like DEPLOY) but not on sentence-case labels. Set labels in capitals? (asked 2026-12-21)
+- ~~Matrix key labels in capitals?~~ **Yes (2026-12-21).**
 - Neon-deck: `public/resume.pdf` is now neon-deck's copy, without the phone number. Keep it?
 One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
 
