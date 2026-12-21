@@ -65,10 +65,10 @@ describe('the matrix key', () => {
   it('sets the label in capitals, on two even lines when one would be too small', () => {
     // each letter or space 0.6 em wide
     const c = { font: '', measureText: (t: string) => ({ width: t.length * 60 }) as TextMetrics };
-    expect(fitLabel(c, 'Go on', 'x', 300, 72)).toEqual({ lines: ['GO ON'], size: 34.5 });
+    expect(fitLabel(c, 'Go on', 'x', 300, 72)).toEqual({ lines: ['GO ON'], size: 39 });
     const two = fitLabel(c, 'More about my experience', 'x', 320, 72);
     expect(two.lines).toEqual(['MORE ABOUT', 'MY EXPERIENCE']);
-    expect(two.size).toBeGreaterThan(23);
+    expect(two.size).toBeGreaterThan(24);
     expect(fitLabel(c, 'Unbreakablewordhere', 'x', 200, 72).lines).toHaveLength(1);
   });
 });

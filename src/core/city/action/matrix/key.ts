@@ -46,10 +46,10 @@ export interface KeyState {
 }
 
 // the label's dots: radius (in sixths of the pitch, as the original's 1.8 / 1.4 px on 6 px) and alpha. Letters a
-// little fuller and the field a little fainter than the original, so a small key still reads.
-const LIT_R = 2.1;
+// good deal fuller, glowing, and the field fainter than the original, so a small key still reads.
+const LIT_R = 2.4;
 const DIM_R = 1.2;
-const LIT_A = 0.95;
+const LIT_A = 1;
 const DIM_A = 0.08;
 
 const pill = (c: CanvasRenderingContext2D, K: Key, inset = 0) => {
@@ -149,8 +149,13 @@ export function drawKey(
       c.arc(d.x, d.y, rad, 0, 7);
       c.fill();
     }
+    // the letters glow faintly, so they stand off the field
+    c.save();
+    c.shadowColor = `rgba(${L},${0.55 * env.dots})`;
+    c.shadowBlur = 4 * k;
     c.fillStyle = `rgba(${L},${LIT_A * env.dots})`;
     c.fill(lit);
+    c.restore();
     c.fillStyle = `rgba(${L},${DIM_A * env.dots})`;
     c.fill(dim);
   }

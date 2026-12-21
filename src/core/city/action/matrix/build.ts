@@ -3,8 +3,15 @@
 import { seeded } from './math';
 import { sdKey, type Key } from './key';
 
+/** letter spacing, in em: half a dot's pitch, so neighbouring letters never run into one another */
+const TRACK = 0.065;
+/** sets the spacing where the browser can (letterSpacing on canvas); elsewhere letters are just a little closer */
+const track = (c: object, size: number) => {
+  if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${size * TRACK}px`;
+};
+
 /** below this a one-line label has too few dots per letter to read, so a label with a space takes two lines */
-const MIN_ONE_LINE = 23;
+const MIN_ONE_LINE = 24;
 
 /**
  * How the label is set: in capitals (as the original's DEPLOY; small letters are too few dots tall to read), as
@@ -19,10 +26,11 @@ export function fitLabel(
   h: number,
 ): { lines: string[]; size: number } {
   c.font = `700 100px ${family}`;
+  track(c, 100);
   const per = (s: string) => c.measureText(s).width / 100 || 1;
-  const room = w - h * 0.9;
+  const room = w - h * 0.7; // 0.35 × height clear at each end
   const text = label.toUpperCase();
-  const one = { lines: [text], size: Math.min((46 * h) / 96, room / per(text)) };
+  const one = { lines: [text], size: Math.min((52 * h) / 96, room / per(text)) };
   const words = text.split(' ');
   if (one.size >= MIN_ONE_LINE || words.length < 2) return one;
   // the most even split: its longer line is the shortest
@@ -33,32 +41,33 @@ export function fitLabel(
     const wide = Math.max(...split.map(per));
     if (wide < widest) [lines, widest] = [split, wide];
   }
-  const size = Math.min(h * 0.34, room / widest);
+  const size = Math.min(h * 0.38, room / widest);
   return size > one.size ? { lines, size } : one;
 }
 
-/** lit when the label covers the dot's middle or most of a small cross round it: strokes stay unbroken */
-function covered(
+/** a dot lights when the label covers this much of its cell */
+const COVER = 0.4;
+
+/**
+ * How much of the dot's own cell (one pitch square round it) the label covers, 0–1. Measuring the whole cell, not
+ * its middle, keeps a thin bar that falls between two rows from vanishing, without fattening the letters.
+ */
+function coverage(
   alpha: Uint8ClampedArray,
   ow: number,
   oh: number,
   x: number,
   y: number,
-  r: number,
+  p: number,
 ) {
-  let hits = 0;
-  for (const [dx, dy] of [
-    [0, 0],
-    [r, 0],
-    [-r, 0],
-    [0, r],
-    [0, -r],
-  ] as const) {
-    const px = Math.min(ow - 1, Math.max(0, Math.floor(x + dx)));
-    const py = Math.min(oh - 1, Math.max(0, Math.floor(y + dy)));
-    if (alpha[(py * ow + px) * 4 + 3]! > 90) hits += dx === 0 && dy === 0 ? 3 : 1;
-  }
-  return hits >= 3;
+  const x1 = Math.max(0, Math.round(x - p / 2));
+  const x2 = Math.min(ow, Math.round(x + p / 2));
+  const y1 = Math.max(0, Math.round(y - p / 2));
+  const y2 = Math.min(oh, Math.round(y + p / 2));
+  let sum = 0;
+  for (let py = y1; py < y2; py++)
+    for (let px = x1; px < x2; px++) sum += alpha[(py * ow + px) * 4 + 3]!;
+  return sum / 255 / Math.max(1, (x2 - x1) * (y2 - y1));
 }
 
 /** Builds the dot grid (lit where the label is) and the rain cells for a pill of w × h at (x, y). */
@@ -84,6 +93,7 @@ export function buildKey(
   if (m) {
     m.fillStyle = '#fff';
     m.font = `700 ${size}px ${family}`;
+    track(m, size);
     m.textAlign = 'center';
     m.textBaseline = 'middle';
     const lead = size * 1.15;
@@ -99,7 +109,7 @@ export function buildKey(
   for (let dy = y0; dy < h; dy += pitch) {
     for (let dx = x0; dx < w; dx += pitch) {
       if (sdKey(K, x + dx, y + dy) > -edge) continue;
-      const lit = !!alpha && covered(alpha, o.width, o.height, dx, dy, pitch * 0.3);
+      const lit = !!alpha && coverage(alpha, o.width, o.height, dx, dy, pitch) >= COVER;
       K.dots.push({ x: x + dx, y: y + dy, lit });
     }
   }

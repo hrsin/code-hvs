@@ -1,7 +1,7 @@
 /*
  * Every button of the site that goes somewhere or sends something: a matrix key (ADR-082). The canvas draws the
  * key itself and overhangs the button by 24 px (core MARGIN) for its glow; the hidden text only gives the key its
- * width, about as wide as the dot label needs: set like it (capitals, 700), with padding of 0.45 × height a side,
+ * width, about as wide as the dot label needs: set like it (capitals, 700), with padding of 0.35 × height a side,
  * the room core/city/action/matrix/key.ts fits the label into. A key too narrow for that sets it on two lines.
  */
 .keyed {
@@ -10,15 +10,16 @@
   place-items: center;
   max-width: 100%;
   height: 72px;
-  padding: 0 32px;
+  padding: 0 25px;
   border: 0;
   border-radius: 36px;
   background: none;
   color: var(--face-ink);
   font-family: var(--display);
-  font-size: 30px;
+  font-size: 36px;
   font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.065em; /* TRACK in build.ts */
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -61,7 +62,7 @@
   .keyed {
     border-radius: 32px;
     height: 64px;
-    padding: 0 29px;
-    font-size: 26px;
+    padding: 0 22px;
+    font-size: 30px;
   }
 }
