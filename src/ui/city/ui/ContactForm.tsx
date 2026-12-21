@@ -10,7 +10,9 @@ import {
   validateField,
   type ContactField,
 } from '@core/contact/schema';
-import { Flaps } from './Flaps';
+import { liquid } from '@core/city/action/liquid';
+import { useDay } from './theme';
+import './Action.css';
 
 type Values = Record<ContactField, string>;
 type Errors = Partial<Record<ContactField, string>>;
@@ -31,8 +33,8 @@ const BUTTON: Record<Phase, string> = {
   sent: 'Message sent',
   failed: 'Try again',
 };
-/** the board's word while the button is pointed at */
-const AIM = 'To my inbox';
+/** the words the liquid surges into on a press */
+const SURGE = 'To my inbox';
 
 /**
  * The contact form, in the city's last section and on the contact page. It posts to /api/contact; whatever goes
@@ -47,7 +49,12 @@ export function ContactForm({ signals }: { signals?: FormSignals }) {
   const [errors, setErrors] = useState<Errors>({});
   const [phase, setPhase] = useState<Phase>('idle');
   const [status, setStatus] = useState('');
-  const [aimed, setAimed] = useState(false);
+  const send = useRef<HTMLButtonElement>(null);
+  const drawing = useRef<HTMLCanvasElement>(null);
+  const day = useDay();
+  const word = BUTTON[phase];
+  // the Ferrofluid button (ADR-082), drawn afresh when its words change
+  useEffect(() => liquid(send.current!, drawing.current!, word, SURGE, day), [word, day]);
 
   useEffect(() => void (shown.current = performance.now()), []);
 
@@ -185,19 +192,13 @@ export function ContactForm({ signals }: { signals?: FormSignals }) {
         <input ref={trap} id={`${id}-website`} name={HONEYPOT} tabIndex={-1} autoComplete="off" />
       </div>
       <button
-        className="flapped form__send"
+        ref={send}
+        className="action action--liquid form__send"
         type="submit"
-        aria-label={BUTTON[phase]}
         aria-disabled={phase === 'sending'}
-        onPointerEnter={() => setAimed(true)}
-        onPointerLeave={() => setAimed(false)}
-        onFocus={(e) => setAimed(e.currentTarget.matches(':focus-visible'))}
-        onBlur={() => setAimed(false)}
       >
-        <Flaps
-          texts={[...Object.values(BUTTON), AIM]}
-          show={aimed && phase === 'idle' ? AIM : BUTTON[phase]}
-        />
+        <canvas ref={drawing} aria-hidden="true" />
+        <span>{word}</span>
       </button>
       <p className="form__status" role="status" data-phase={phase}>
         {status}
