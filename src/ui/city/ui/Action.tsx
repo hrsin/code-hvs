@@ -14,8 +14,10 @@ const PLACES = {
   project: 'To the project',
   contact: 'To Contact',
 };
+/** a link's press plays this many times as fast as the key's own, so the page changes soon after the click */
+const RATE = 2.5;
 /** s the decoded word is held, locked, before the page changes */
-const HOLD = 0.2;
+const HOLD = 0.12;
 
 interface Props {
   /** one of the site's own addresses: /about, /skills, /projects, /contact */
@@ -47,7 +49,7 @@ export function Action({ href, label, done }: Props) {
         e.preventDefault();
         e.stopPropagation();
         if (busy) return;
-        key.current?.press(last);
+        key.current?.press(last, undefined, RATE);
         setBusy(true);
         // the word decodes first, then the link is followed
         leaving.current = window.setTimeout(
@@ -55,7 +57,7 @@ export function Action({ href, label, done }: Props) {
             setBusy(false);
             follow(href, engine);
           },
-          still.matches ? 0 : (settled(last) + HOLD) * 1000,
+          still.matches ? 0 : (settled(last) / RATE + HOLD) * 1000,
         );
       }}
     >

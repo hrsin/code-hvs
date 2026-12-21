@@ -14,8 +14,8 @@ export interface MatrixKey {
   setLabel(label: string): void;
   /** keyboard focus aims the rain at the middle */
   setFocus(on: boolean): void;
-  /** plays a press that decodes `first` (then `second`); false while the last one still plays */
-  press(first: string, second?: string): boolean;
+  /** plays a press that decodes `first` (then `second`), `rate` times as fast; false while the last one still plays */
+  press(first: string, second?: string, rate?: number): boolean;
   dispose(): void;
 }
 
@@ -43,6 +43,7 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
     h: 0,
     aim: 0,
     pressT: -99,
+    rate: 1,
     first: '',
     second: undefined as string | undefined,
   };
@@ -62,7 +63,9 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
     paint();
   };
 
-  const elapsed = (t: number) => (t - S.pressT < PRESS_LOCK ? t - S.pressT : -1);
+  // seconds into the press, on its own (sped-up) clock
+  const since = (t: number) => (t - S.pressT) * S.rate;
+  const elapsed = (t: number) => (since(t) < PRESS_LOCK ? since(t) : -1);
   const frame = (t: number) => {
     if (!ctx || !key) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -89,7 +92,7 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
     S.h += (target - S.h) * (1 - Math.exp(-dt * 9));
     if (Math.abs(target - S.h) < 0.002) S.h = target;
     frame(t);
-    const pressing = t - S.pressT < (still() ? 1.7 : PRESS_LOCK);
+    const pressing = still() ? t - S.pressT < 1.7 : since(t) < PRESS_LOCK;
     if (pressing || S.h !== target || (S.h > 0 && !still())) paint();
   };
   // one frame now, and more while anything moves
@@ -138,10 +141,11 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
       }
       paint();
     },
-    press(first, second) {
+    press(first, second, rate = 1) {
       const t = now();
-      if (t - S.pressT < PRESS_LOCK) return false;
+      if (since(t) < PRESS_LOCK) return false;
       S.pressT = t;
+      S.rate = rate;
       S.first = first;
       S.second = second && second !== first ? second : undefined;
       calm = t;

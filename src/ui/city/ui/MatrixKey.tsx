@@ -3,7 +3,7 @@ import { runMatrixKey, still, type MatrixKey as Handle } from '@core/city/action
 import './MatrixKey.css';
 
 export interface MatrixKeyRef {
-  press(first: string, second?: string): boolean;
+  press(first: string, second?: string, rate?: number): boolean;
   setFocus(on: boolean): void;
 }
 
@@ -30,7 +30,7 @@ export const MatrixKey = forwardRef<MatrixKeyRef, { label: string }>(function Ma
   }, []);
   useEffect(() => run.current?.setLabel(label), [label]);
   useImperativeHandle(ref, () => ({
-    press: (first, second) => run.current?.press(first, second) ?? false,
+    press: (first, second, rate) => run.current?.press(first, second, rate) ?? false,
     setFocus: (on) => run.current?.setFocus(on),
   }));
 
