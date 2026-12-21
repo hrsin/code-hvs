@@ -1,6 +1,8 @@
 // Runs one matrix key live on a canvas that overhangs its button by MARGIN on every side (room for the glow).
+// The key is drawn at the reference's own size (96 px tall); where its container is narrower, the whole key
+// (button and drawing) is scaled down uniformly, as the reference scales its stage, never re-proportioned.
 // It draws only while something moves: the hover easing in or out, or a press playing; at rest it is one still.
-import { buildKey } from './build';
+import { buildKey, KEY_H, keyWidth, LABEL_PX, labelWidth } from './build';
 import { drawKey, FERRO, sdKey, type Key, type Palette } from './key';
 import { cl } from './math';
 import { PRESS_LOCK, settled } from './timeline';
@@ -9,6 +11,13 @@ import { PRESS_LOCK, settled } from './timeline';
 export const MARGIN = 24;
 /** prefers-reduced-motion, read live */
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** the width inside an element's padding: the room a child has */
+const contentWidth = (el: HTMLElement | null) => {
+  if (!el) return 0;
+  const st = getComputedStyle(el);
+  return el.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+};
 
 export interface MatrixKey {
   /** the dot label */
@@ -34,6 +43,7 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
   let label = opts.label;
   let key: Key | null = null;
   let dpr = 1;
+  let scale = 1;
   let alive = true;
   let raf = 0;
   let last = 0;
@@ -54,13 +64,23 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
 
   const build = () => {
     if (!ctx) return;
-    const w = cv.clientWidth;
-    const h = cv.clientHeight;
-    if (w < 2 * MARGIN + 8 || h < 2 * MARGIN + 8) return;
+    const w = keyWidth(labelWidth(label, family()));
+    const room = contentWidth(host.parentElement) || w;
+    scale = Math.min(1, room / w);
+    host.style.width = `${w * scale}px`;
+    host.style.height = `${KEY_H * scale}px`;
+    const cw = (w + 2 * MARGIN) * scale;
+    const ch = (KEY_H + 2 * MARGIN) * scale;
+    Object.assign(cv.style, {
+      left: `${-MARGIN * scale}px`,
+      top: `${-MARGIN * scale}px`,
+      width: `${cw}px`,
+      height: `${ch}px`,
+    });
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
-    key = buildKey(label, family(), MARGIN, MARGIN, w - 2 * MARGIN, h - 2 * MARGIN);
+    cv.width = Math.round(cw * dpr);
+    cv.height = Math.round(ch * dpr);
+    key = buildKey(label, family(), MARGIN, MARGIN, w);
     paint();
   };
 
@@ -71,7 +91,7 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
     if (!ctx || !key) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
     const calmNow = still();
     const e = calmNow ? (t - S.pressT < 1.6 ? settled(S.first, S.second) + 0.1 : -1) : elapsed(t);
     drawKey(
@@ -105,7 +125,7 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
 
   const local = (ev: PointerEvent) => {
     const r = cv.getBoundingClientRect();
-    return [ev.clientX - r.left, ev.clientY - r.top] as const;
+    return [(ev.clientX - r.left) / scale, (ev.clientY - r.top) / scale] as const;
   };
   const move = (ev: PointerEvent) => {
     [S.cx, S.cy] = local(ev);
@@ -119,11 +139,12 @@ export function runMatrixKey(host: HTMLElement, cv: HTMLCanvasElement, opts: Opt
   host.addEventListener('pointermove', move);
   host.addEventListener('pointerleave', leave);
 
+  // the room the key has decides its scale
   const ro = new ResizeObserver(build);
-  ro.observe(cv);
+  if (host.parentElement) ro.observe(host.parentElement);
   // the label is cut from the font, so build again once it has loaded
   void document.fonts
-    ?.load(`700 46px ${family()}`)
+    ?.load(`600 ${LABEL_PX}px ${family()}`)
     .catch(() => undefined)
     .then(() => alive && build());
   build();

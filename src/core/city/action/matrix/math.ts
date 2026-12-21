@@ -8,7 +8,7 @@ export const eq = (x: number) => (x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 
 /** fixed hash of up to three integers → [0, 1] */
 export const hsh = (a: number, b: number, c = 0) => {
   let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h = ((h ^ (h >>> 13)) * 1274126177) | 0;
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 };
 /** Park–Miller generator from a fixed seed, for the rain columns' speeds */

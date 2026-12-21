@@ -24,6 +24,8 @@ export function envelope(e: number) {
 }
 
 export interface Slot {
+  /** its place in the word */
+  i: number;
   /** centre, in letter pitches from the key's middle */
   x: number;
   ch: string;
@@ -70,7 +72,7 @@ export function slots(e: number, t: number, first: string, second?: string): Slo
     if (done && ch === ' ') continue; // a locked space is a gap
     if (a <= 0.01) continue;
     if (!done || !ch) ch = GLYPHS[Math.floor(hsh(i, 9, Math.floor(t * 22)) * GLYPHS.length)]!;
-    out.push({ x, ch, a, done });
+    out.push({ i, x, ch, a, done });
   }
   return out;
 }

@@ -45,12 +45,11 @@ export interface KeyState {
   e: number;
 }
 
-// the label's dots: radius (in sixths of the pitch, as the original's 1.8 / 1.4 px on 6 px) and alpha. Letters a
-// good deal fuller, glowing, and the field fainter than the original, so a small key still reads.
-const LIT_R = 2.4;
-const DIM_R = 1.2;
-const LIT_A = 1;
-const DIM_A = 0.08;
+// the label's dots, as the reference: radius (px on its 6 px pitch) and alpha
+const LIT_R = 1.8;
+const DIM_R = 1.4;
+const LIT_A = 0.9;
+const DIM_A = 0.12;
 
 const pill = (c: CanvasRenderingContext2D, K: Key, inset = 0) => {
   c.beginPath();
@@ -149,13 +148,8 @@ export function drawKey(
       c.arc(d.x, d.y, rad, 0, 7);
       c.fill();
     }
-    // the letters glow faintly, so they stand off the field
-    c.save();
-    c.shadowColor = `rgba(${L},${0.55 * env.dots})`;
-    c.shadowBlur = 4 * k;
     c.fillStyle = `rgba(${L},${LIT_A * env.dots})`;
     c.fill(lit);
-    c.restore();
     c.fillStyle = `rgba(${L},${DIM_A * env.dots})`;
     c.fill(dim);
   }
@@ -203,7 +197,7 @@ export function drawKey(
     for (const sl of slots(e, t, first, second)) {
       c.shadowColor = 'rgba(255,255,255,.95)';
       c.shadowBlur = (sl.done ? 14 : 6) * k;
-      const pulse = sl.done ? 0.8 + 0.2 * Math.sin(e * 5 + sl.x) : 0.75;
+      const pulse = sl.done ? 0.8 + 0.2 * Math.sin(e * 5 + sl.i) : 0.75;
       const col = sl.done ? `rgba(255,255,255,${pulse})` : `rgb(${L})`;
       glyph(c, sl.ch, cx + sl.x * pitch, cy + k, col, sl.a);
       c.shadowBlur = 0;

@@ -34,12 +34,5 @@ export const MatrixKey = forwardRef<MatrixKeyRef, { label: string }>(function Ma
     setFocus: (on) => run.current?.setFocus(on),
   }));
 
-  return (
-    <>
-      <span className="keyed__text" aria-hidden="true">
-        {label}
-      </span>
-      <canvas ref={cv} className="keyed__cv" aria-hidden="true" />
-    </>
-  );
+  return <canvas ref={cv} className="keyed__cv" aria-hidden="true" />;
 });
