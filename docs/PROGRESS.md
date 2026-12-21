@@ -442,6 +442,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-21 15:20 | city | M1m | DONE | 4px dot grid, lowercase dot letters; verify PASS; city-nav e2e | (this commit)
 2026-12-21 15:40 | city | M1n | DONE | INK palette (white key, black dots); verify PASS; city-nav e2e | (this commit)
 2026-12-21 16:30 | city | MOB1 | DONE | mobile home: 55vh scroll unit + snap stops at section anchors, two-line brand name, contact card fits 390x780 (inner scroll at 360x640); verify PASS (870 tests) | aa9dc06
+2026-12-21 21:45 | city | EXP1 | DONE | home Experience card: roles only on a lit rail, figures board + awards/education removed, Role.tags; ADR-083; verify PASS (871); city-nav e2e chromium + pixel-7 | 9586a42
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
