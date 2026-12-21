@@ -30,6 +30,7 @@
 ### Matrix button (branch `feat/matrix-button`, ADR-082)
 - [x] M1 — Replace the flap-board buttons (Action, contact send) with the matrix key in the Ferro look — DONE (this commit)
 - [x] M1b — Owner review: faster click; a link's press plays 2.5×, page changes after ~0.6–0.8 s — DONE (this commit)
+- [x] M1c — Owner review: label unreadable; capitals, five-dot capitals, two-line fit, fuller dots — DONE (this commit)
 - [ ] M2 — Owner reviews the branch, then PR and merge — TODO
 
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
@@ -402,6 +403,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-18 | fix list | 5a/5b/5c + lab redesign | DONE | lab on a left-menu shell with a dot-chart kit; analytics rebuilt (ranges, daily figures, least visited, retention, time per page, LCP/INP/CLS by region and page from the own collector); sign-in method in the menu, guests see none; Stack Overflow, Codeforces and dev.to readers (ADR-078); branch feat/lab-redesign
 2026-12-21 12:20 | city | M1 | DONE | matrix key replaces flap boards; verify PASS (836 unit), city-nav e2e chromium 11/11 | (this commit)
 2026-12-21 12:40 | city | M1b | DONE | faster link press (RATE 2.5, HOLD 0.12); verify PASS (836 unit) | (this commit)
+2026-12-21 12:35 | city | M1c | DONE | legible dot label (capitals, two lines, 72px key); verify PASS (837 unit) | (this commit)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

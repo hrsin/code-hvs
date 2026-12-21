@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { fitLabel } from '@core/city/action/matrix/build';
 import { hsh, seeded } from '@core/city/action/matrix/math';
 import { sdKey, type Key } from '@core/city/action/matrix/key';
 import { envelope, GLYPHS, PRESS_LOCK, settled, slots } from '@core/city/action/matrix/timeline';
@@ -59,5 +60,15 @@ describe('the matrix key', () => {
     expect(sdKey(K, 100, 0)).toBe(0);
     expect(sdKey(K, 0, 30)).toBeCloseTo(0);
     expect(sdKey(K, -10, 30)).toBeCloseTo(10);
+  });
+
+  it('sets the label in capitals, on two even lines when one would be too small', () => {
+    // each letter or space 0.6 em wide
+    const c = { font: '', measureText: (t: string) => ({ width: t.length * 60 }) as TextMetrics };
+    expect(fitLabel(c, 'Go on', 'x', 300, 72)).toEqual({ lines: ['GO ON'], size: 34.5 });
+    const two = fitLabel(c, 'More about my experience', 'x', 320, 72);
+    expect(two.lines).toEqual(['MORE ABOUT', 'MY EXPERIENCE']);
+    expect(two.size).toBeGreaterThan(23);
+    expect(fitLabel(c, 'Unbreakablewordhere', 'x', 200, 72).lines).toHaveLength(1);
   });
 });

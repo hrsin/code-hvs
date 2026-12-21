@@ -1,6 +1,7 @@
 // Runs one matrix key live on a canvas that overhangs its button by MARGIN on every side (room for the glow).
 // It draws only while something moves: the hover easing in or out, or a press playing; at rest it is one still.
-import { buildKey, drawKey, FERRO, sdKey, type Key, type Palette } from './key';
+import { buildKey } from './build';
+import { drawKey, FERRO, sdKey, type Key, type Palette } from './key';
 import { cl } from './math';
 import { PRESS_LOCK, settled } from './timeline';
 

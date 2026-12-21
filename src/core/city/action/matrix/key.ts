@@ -1,7 +1,7 @@
 // The matrix key, drawn on a 2D canvas at any size: a raised dark pill whose label is a dot grid, digital rain in
 // a circle round the pointer, and on a press the rain floods the pill and decodes a word (timeline.ts).
 // Every size is scaled from the 96 px tall original by k = height / 96.
-import { cl, hsh, seeded } from './math';
+import { cl, hsh } from './math';
 import { GLYPHS, envelope, slots } from './timeline';
 
 /** The Ferro look: black and white only. `light` is an "r,g,b" triple. */
@@ -20,8 +20,8 @@ export const FERRO: Palette = {
   band: '12,12,14',
 };
 
-type Dot = { x: number; y: number; lit: boolean };
-type Cell = { x: number; y: number; ci: number; row: number; sp: number; ph: number };
+export type Dot = { x: number; y: number; lit: boolean };
+export type Cell = { x: number; y: number; ci: number; row: number; sp: number; ph: number };
 
 export interface Key {
   /** the pill's box inside the canvas (the canvas has room round it for the glow) */
@@ -45,6 +45,13 @@ export interface KeyState {
   e: number;
 }
 
+// the label's dots: radius (in sixths of the pitch, as the original's 1.8 / 1.4 px on 6 px) and alpha. Letters a
+// little fuller and the field a little fainter than the original, so a small key still reads.
+const LIT_R = 2.1;
+const DIM_R = 1.2;
+const LIT_A = 0.95;
+const DIM_A = 0.08;
+
 const pill = (c: CanvasRenderingContext2D, K: Key, inset = 0) => {
   c.beginPath();
   c.roundRect(K.x + inset, K.y + inset, K.w - 2 * inset, K.h - 2 * inset, K.h / 2 - inset);
@@ -57,65 +64,6 @@ export function sdKey(K: Key, px: number, py: number): number {
   const qy = Math.abs(py - K.y - r);
   // a capsule: the distance to its middle segment, less the radius
   return Math.hypot(Math.max(qx, 0), qy) - r;
-}
-
-/** The label's size: as large as the original's 46 px allows, smaller until it fits the pill's straight part. */
-function fitLabel(
-  c: CanvasRenderingContext2D,
-  label: string,
-  family: string,
-  w: number,
-  h: number,
-  k: number,
-) {
-  c.font = `700 100px ${family}`;
-  const per = c.measureText(label).width / 100 || 1;
-  return Math.max(10, Math.min(46 * k, (w - h * 0.9) / per));
-}
-
-/** Builds the dot grid (lit where the label is) and the rain cells for a pill of w × h at (x, y). */
-export function buildKey(
-  label: string,
-  family: string,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-): Key {
-  const k = h / 96;
-  const o = document.createElement('canvas');
-  o.width = Math.max(1, Math.ceil(w));
-  o.height = Math.max(1, Math.ceil(h));
-  const m = o.getContext('2d', { willReadFrequently: true });
-  const size = m ? fitLabel(m, label, family, w, h, k) : 46 * k;
-  const pitch = Math.max(2.5, (size * 6) / 46);
-  const K: Key = { x, y, w, h, k, font: family, pitch, dots: [], cells: [] };
-  let alpha: Uint8ClampedArray | null = null;
-  if (m) {
-    m.fillStyle = '#fff';
-    m.font = `700 ${size}px ${family}`;
-    m.textAlign = 'center';
-    m.textBaseline = 'middle';
-    m.fillText(label, w / 2, h / 2 + 2 * k);
-    alpha = m.getImageData(0, 0, o.width, o.height).data;
-  }
-  const edge = (pitch * 4) / 6;
-  for (let dy = (pitch * 5) / 6; dy < h; dy += pitch) {
-    for (let dx = (pitch * 5) / 6; dx < w; dx += pitch) {
-      if (sdKey(K, x + dx, y + dy) > -edge) continue;
-      const lit = !!alpha && alpha[(Math.floor(dy) * o.width + Math.floor(dx)) * 4 + 3]! > 70;
-      K.dots.push({ x: x + dx, y: y + dy, lit });
-    }
-  }
-  const r = seeded(3);
-  let ci = 0;
-  for (let cx = x - 60 * k; cx <= x + w + 60 * k; cx += 12 * k, ci++) {
-    const sp = (260 + r() * 420) * k;
-    const ph = r() * 600 * k;
-    for (let cy = y - 8 * k, row = 0; cy <= y + h + 8 * k; cy += 13 * k, row++)
-      K.cells.push({ x: cx, y: cy, ci, row, sp, ph });
-  }
-  return K;
 }
 
 const glyph = (
@@ -187,23 +135,23 @@ export function drawKey(
     const dim = new Path2D();
     for (const d of K.dots) {
       const under = h * cl(1 - (Math.hypot(d.x - s.cx, d.y - s.cy) - R * 0.55) / (R * 0.45));
-      const rad = (d.lit ? 1.8 : 1.4) * u;
+      const rad = (d.lit ? LIT_R : DIM_R) * u;
       if (under <= 0) {
         const p = d.lit ? lit : dim;
         p.moveTo(d.x + rad, d.y);
         p.arc(d.x, d.y, rad, 0, 7);
         continue;
       }
-      const a = (d.lit ? 0.9 : 0.12) * (1 - under * 0.85) * env.dots;
+      const a = (d.lit ? LIT_A : DIM_A) * (1 - under * 0.85) * env.dots;
       if (a < 0.01) continue;
       c.fillStyle = `rgba(${L},${a})`;
       c.beginPath();
       c.arc(d.x, d.y, rad, 0, 7);
       c.fill();
     }
-    c.fillStyle = `rgba(${L},${0.9 * env.dots})`;
+    c.fillStyle = `rgba(${L},${LIT_A * env.dots})`;
     c.fill(lit);
-    c.fillStyle = `rgba(${L},${0.12 * env.dots})`;
+    c.fillStyle = `rgba(${L},${DIM_A * env.dots})`;
     c.fill(dim);
   }
 
