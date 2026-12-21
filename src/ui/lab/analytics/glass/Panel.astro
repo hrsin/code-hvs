@@ -1,0 +1,64 @@
+---
+/**
+ * Panel (ADR-079, ADR-080): one side of the dashboard, its cells in the owner's saved order. Each
+ * cell carries a grip; the `reorder` behavior drags cells onto each other's places (arrow keys
+ * on a grip move it one place). The saved order comes from the `lab_layout_<side>` cookie, so it
+ * is rendered by the server and nothing jumps on load.
+ * Props: side: View; label: string; hidden: boolean; cells: Cell[]; saved: string[].
+ */
+import Grip from '@ui/lab/kit/Grip.astro';
+import { applyOrder } from '@core/behaviors/reorderOrder';
+import type { View } from '../query';
+
+export interface Cell {
+  id: string;
+  label: string;
+  /** Columns of 12 on a wide stage, of 6 on a medium one. */
+  span: number;
+  md: number;
+  // reason: an Astro component with its own props; each cell pairs one with its props.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Comp: (props: any) => unknown;
+  props: Record<string, unknown>;
+  anchor?: string;
+}
+
+interface Props {
+  side: View;
+  label: string;
+  hidden: boolean;
+  cells: Cell[];
+  saved: string[];
+}
+
+const { side, label, hidden, cells, saved } = Astro.props;
+const byId = new Map(cells.map((c) => [c.id, c]));
+const ordered = applyOrder(
+  cells.map((c) => c.id),
+  saved,
+).map((id) => byId.get(id)!);
+const opts = JSON.stringify({ reorder: { panel: side } });
+---
+
+<section
+  class="gpanel"
+  data-mode-panel={side}
+  aria-label={label}
+  hidden={hidden}
+  data-behavior="reorder"
+  data-behavior-opts={opts}
+  data-default-order={cells.map((c) => c.id).join(',')}
+>
+  {ordered.map(({ id, label: name, span, md, Comp, props, anchor }) => (
+    <div
+      class:list={['gcell', { 'an-anchor': anchor }]}
+      id={anchor}
+      data-id={id}
+      data-label={name}
+      style={`--span:${span};--span-md:${md}`}
+    >
+      <Grip name={name} />
+      <Comp {...props} />
+    </div>
+  ))}
+</section>

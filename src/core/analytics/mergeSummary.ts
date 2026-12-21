@@ -42,6 +42,16 @@ function mergeVital(a: VitalSplits, b: VitalSplits): VitalSplits {
   return { regions: mergeSplits(a.regions, b.regions), pages: mergeSplits(a.pages, b.pages) };
 }
 
+function mergeRows(a: Summary['scroll'], b: Summary['scroll']): Summary['scroll'] {
+  const out: Summary['scroll'] = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = a[k] ?? [];
+    const y = b[k] ?? [];
+    out[k] = Array.from({ length: 5 }, (_, i) => (x[i] ?? 0) + (y[i] ?? 0));
+  }
+  return out;
+}
+
 export function mergeSummaries(a: Summary, b: Summary): Summary {
   const speed: Record<string, number[]> = {};
   for (const k of new Set([...Object.keys(a.speed), ...Object.keys(b.speed)])) {
@@ -77,5 +87,12 @@ export function mergeSummaries(a: Summary, b: Summary): Summary {
       cls: mergeVital(a.vitals.cls, b.vitals.cls),
     },
     noLcp: a.noLcp + b.noLcp,
+    acts: addCounts(a.acts, b.acts),
+    channels: addCounts(a.channels, b.channels),
+    campaigns: addCounts(a.campaigns, b.campaigns),
+    landings: addCounts(a.landings, b.landings),
+    engaged: a.engaged + b.engaged,
+    scroll: mergeRows(a.scroll, b.scroll),
+    errors: addCounts(a.errors, b.errors),
   };
 }

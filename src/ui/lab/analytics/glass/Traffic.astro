@@ -1,0 +1,141 @@
+---
+/**
+ * Traffic (ADR-079): page views over the range on the dot line, with the headline figures
+ * beside it (visits, pages per visit, average visit) and the comparison with the window before.
+ * Replaces the old Figures row and Views card; the wording rules (since, daily from) are theirs.
+ * Props: dashboard: Dashboard; range: Range.
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import DotLine from '@ui/lab/kit/DotLine.astro';
+import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
+import { dayMonth, duration, percent, signedPercent } from '@core/analytics/display';
+import { isDaily, totalsSince } from '../query';
+import type { Dashboard, Range } from '@core/analytics/dashboard';
+
+interface Props {
+  dashboard: Dashboard;
+  range: Range;
+}
+
+const { dashboard: d, range } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+const IN: Record<Range, string> = {
+  '7d': 'in 7 days',
+  '30d': 'in 30 days',
+  '90d': 'in 90 days',
+  all: 'since records began',
+};
+const BEFORE: Record<Range, string> = {
+  '7d': 'the 7 days before',
+  '30d': 'the 30 days before',
+  '90d': 'the 90 days before',
+  all: 'the 52 weeks before',
+};
+const daily = isDaily(d.series);
+const from = totalsSince(d, range);
+const span = from ? `since ${dayMonth(from, range === 'all')}` : IN[range];
+const points = d.series.map((p) => ({ label: p.label, value: p.views }));
+const change = d.change.views;
+const visitsChange = d.change.visits;
+const ppv = d.engagement.pagesPerVisit;
+const rate = d.retention.rate;
+const WHO = 'Come back: visitors who accepted the notice, seen again after their first week.';
+const legend = [
+  {
+    label: 'Visits',
+    value: nf.format(d.totals.visits),
+    change: visitsChange === null ? null : signedPercent(visitsChange),
+  },
+  { label: 'Come back', value: percent(rate) },
+  { label: 'Pages per visit', value: ppv === null ? '–' : ppv.toFixed(1) },
+  { label: 'Average visit', value: duration(d.totals.avgVisitMs) },
+];
+---
+
+<LabCard title="Page views">
+  <GlassIcon slot="icon" name="chart" />
+  {change !== null && (
+    <span slot="actions" class="gw-badge" data-up={change >= 0 ? 'true' : 'false'}>
+      {signedPercent(change)} on {BEFORE[range]}
+    </span>
+  )}
+  {points.length === 0 ? (
+    <p class="an-empty">No page views yet in this range.</p>
+  ) : (
+    <>
+      <div class="tr-head">
+        <p class="gw-big">
+          <span class="lab-num" data-behavior="counter">
+            {nf.format(d.totals.views)}
+          </span>
+          <small>{span}</small>
+        </p>
+        <dl class="tr-legend">
+          {legend.map((l) => (
+            <div>
+              <dt>{l.label}</dt>
+              <dd class="lab-num">
+                {l.value}
+                {'change' in l && l.change && <small>{l.change}</small>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {d.since && (
+        <p class="an-note">Daily from {dayMonth(d.since)}, so this range is drawn by week.</p>
+      )}
+      <DotLine
+        points={points}
+        title={daily ? 'Page views per day' : 'Page views per period'}
+        column={daily ? 'Day' : 'Period'}
+      />
+    </>
+  )}
+  <p class="an-note">{rate === null ? `Not enough data yet to say who comes back. ${WHO}` : WHO}</p>
+</LabCard>
+
+<style>
+  .tr-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .tr-legend {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+  }
+  .tr-legend div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-6);
+    font-size: var(--text-xs);
+  }
+  .tr-legend dt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+  }
+  .tr-legend dt::before {
+    content: '';
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
+    border-radius: var(--radius-pill);
+    background: var(--lab-accent);
+    box-shadow: 0 0 6px var(--lab-accent);
+  }
+  .tr-legend dd {
+    margin: 0;
+    color: var(--color-text);
+  }
+  .tr-legend dd small {
+    margin-inline-start: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+</style>

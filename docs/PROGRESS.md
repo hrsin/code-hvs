@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 11-deploy-and-porting-docs
-- **Current task:** the owner's fix list (`docs/FIX-LIST.md`). Step 0, the neon-deck sync, is merged (PR #2). Quick fixes 4, 12, 14, 9 and 7a are merged (PR #3). Item 15 (wording, PR #4) and look and feel (1, 3, 8, 2, 11, 7b, PR #5) are merged. Item 13 (projects page, ADR-071) is DONE on branch `feat/projects-page`, not pushed. Next: 6, then 5a, 5b, 5c, then 10. On main: T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
+- **Current task:** the owner's fix list (`docs/FIX-LIST.md`) is fully built and merged: every item is ticked; the last branch, the lab redesign (ADR-078), is merged as PR #12 (0bdeebb). What remains is the owner's setup in Vercel and Neon, then T3 and T7. T3 is BLOCKED on the owner's Vercel env vars; T7 waits for T3.
 - **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** (0) Fix list: items 5c, then 10. 5b is built (branch `feat/lab-analytics`); the owner adds Neon and CRON_SECRET in Vercel and runs `npm run db:setup` (DEPLOY.md §9). 5a is built; the owner sets LAB_USER, LAB_PASSWORD_HASH and, for Google, the three Google names in Vercel. On 2026-12-17 the Vercel project had no environment variables at all, and code-hvs.com did not resolve. (1) CI is green on all five projects (run 48022726554, a03bfa2); phase 10 is tagged. (2) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (3) T7 wrap-up.
-- **Last verify result:** PASS (2026-12-17, projects page: 496 unit tests; e2e on chromium and pixel-7 all pass, 3 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
-- **Last commit:** (squash commit)
+- **Next step (precise):** (0) Owner setup, so the built lab parts work live: 5a: set LAB_USER and LAB_PASSWORD_HASH in Vercel and, for Google, create the keys and set the three Google names (DEPLOY.md §8). 5b: add Neon and CRON_SECRET in Vercel and run `npm run db:setup` (DEPLOY.md §9). 10: run `npm run db:sql` in Neon's SQL Editor, then enter hours at `/lab/hours`. 5c: add the profiles in the lab once the database is up. (1) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (2) T7 wrap-up. (3) Open: the phone number is still in git history; removing it needs a history rewrite and the owner's explicit yes.
+- **Last verify result:** PASS (2026-12-20, branch `feat/lab-analytics-widgets`: 860 unit tests; e2e analytics, lab-analytics and a11y on chromium pass; other projects and Lighthouse not run). Before: PASS (2026-12-17, projects page: 496 unit tests; e2e on chromium and pixel-7 all pass, 3 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
+- **Last commit:** 0bdeebb (Merge PR #12, feat/lab-redesign)
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -27,6 +27,16 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Lab analytics, round two (branch `feat/lab-analytics-widgets`, ADR-079)
+- [x] A1 — Collect conversions (link kinds), UTM channels, landings, engagement, scroll depth, 404s and script errors; summaries, dashboard figures, rule-based notes, privacy page — DONE 1e7f1f1
+- [x] A2 — Glass dashboard: Audience / Site health sides, pointer light and tilt, in-place swap, container-query columns, dev-only `?sample=1` — DONE a107fe2
+- [x] A3 — Owner review round 1: Conversions beside Sources, movable cards (`reorder`), hideable sidebar, refresh and CSV export (ADR-080) — DONE 698bd11
+- [x] A4 — Owner reviews the branch, then PR and merge — DONE (PR #13, ced3a63; contrast probe fixed in 65d178e)
+
+### Lab glass, lab-wide (branch `feat/lab-glass`, ADR-081)
+- [x] G1 — Remove the mock Agents and ML pages; the whole lab on the glass stage; icons, Hours columns, movable profile cards — DONE 998729a
+- [x] G2 — Owner reviews the branch, then PR and merge — DONE (PR #14, 5f12ee1)
+
 ### Matrix button (branch `feat/matrix-button`, ADR-082)
 - [x] M1 — Replace the flap-board buttons (Action, contact send) with the matrix key in the Ferro look — DONE (this commit)
 - [x] M1b — Owner review: faster click; a link's press plays 2.5×, page changes after ~0.6–0.8 s — DONE (this commit)
@@ -411,6 +421,11 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-18 | fix list | 5b | DONE | lab analytics: own collector, Neon store, weekly/monthly rollup, return-visit notice, /privacy, /lab/analytics with heat map (ADR-075); owner adds Neon + CRON_SECRET (DEPLOY.md §9) | see git log
 2026-12-18 | fix list | 5c | DONE | lab profiles: GitHub + LeetCode readers, by-hand profiles, daily snapshots in the Neon database, /lab/profiles with add/edit/remove/enter/update now (ADR-076); appears once the database from 5b is set up | see git log
 2026-12-18 | fix list | 10 | DONE | daily hours: /lab/hours (day form, last 14 days, kinds), hour tables in the Neon database, public cached /api/activity, About chart merges it live and falls back to GitHub (ADR-077); owner runs `npm run db:sql` in Neon's SQL Editor | see git log
+2026-12-18 | fix list | 5a/5b/5c + lab redesign | DONE | lab on a left-menu shell with a dot-chart kit; analytics rebuilt (ranges, daily figures, least visited, retention, time per page, LCP/INP/CLS by region and page from the own collector); sign-in method in the menu, guests see none; Stack Overflow, Codeforces and dev.to readers (ADR-078); merged as PR #12 (0bdeebb)
+2026-12-19 | fix list | all | DONE | every fix-list item ticked and merged to main; PROGRESS current state refreshed; remaining: owner setup (Vercel, Neon), T3, T7
+2026-12-20 | lab analytics | A1, A2 | DONE | owner asked for a clearer analytics page from a priority list; added conversions, channels (UTM), landings, engagement, scroll depth, errors and a two-sided glass dashboard (ADR-079); verify PASS (860 unit); e2e analytics, lab-analytics, a11y on chromium pass | 1e7f1f1, a107fe2
+2026-12-20 | lab analytics | A3 | DONE | owner review: Conversions beside Sources, movable cards (reorder, cookie, server-rendered), hideable sidebar, refresh + CSV export (ADR-080); verify PASS (869 unit); e2e lab-home, lab-analytics, analytics, a11y on chromium pass | 698bd11
+2026-12-20 | lab glass | G1 | DONE | owner asked for the rest of the lab to match analytics and for Agents/ML to go; glass stage lab-wide, mock Agents and ML removed, icons, Hours columns, movable profile cards (ADR-081); verify PASS (861 unit); e2e lab, a11y, routes on chromium pass | 998729a
 2026-12-18 | fix list | 5a/5b/5c + lab redesign | DONE | lab on a left-menu shell with a dot-chart kit; analytics rebuilt (ranges, daily figures, least visited, retention, time per page, LCP/INP/CLS by region and page from the own collector); sign-in method in the menu, guests see none; Stack Overflow, Codeforces and dev.to readers (ADR-078); branch feat/lab-redesign
 2026-12-21 12:20 | city | M1 | DONE | matrix key replaces flap boards; verify PASS (836 unit), city-nav e2e chromium 11/11 | (this commit)
 2026-12-21 12:40 | city | M1b | DONE | faster link press (RATE 2.5, HOLD 0.12); verify PASS (836 unit) | (this commit)

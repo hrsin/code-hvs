@@ -33,13 +33,21 @@ import Button from '@ui/components/Button.astro';
     <Prose>
       <h2>What is counted</h2>
       <ul>
-        <li>Which pages are opened, and how long each stays on screen.</li>
+        <li>Which pages are opened, how long each stays on screen, and how far down it is read.</li>
         <li>Where on a page clicks land, as positions only (to draw a heat map).</li>
         <li>Which projects are viewed, how fast pages load, and how quickly they respond.</li>
         <li>
           The kind of device (phone, tablet or desktop), the window size, the country and continent.
         </li>
-        <li>The name of the site a visitor came from, such as linkedin.com.</li>
+        <li>
+          The name of the site a visitor came from, such as linkedin.com, and the campaign tags in
+          the link that brought them (utm_source, utm_medium, utm_campaign).
+        </li>
+        <li>
+          Which kind of link is clicked: the resume, email, LinkedIn, GitHub, a project's demo or
+          code, or another site. The kind only, never the address.
+        </li>
+        <li>Whether a page was missing or met a script error (never the error's message).</li>
         <li>How many messages the contact form sends (a count, nothing from the message).</li>
       </ul>
 
@@ -47,7 +55,7 @@ import Button from '@ui/components/Button.astro';
       <ul>
         <li>IP addresses, names or email addresses.</li>
         <li>Anything typed into a form.</li>
-        <li>Full links: only the name of the site a visitor came from.</li>
+        <li>Full links: only the name of the site a visitor came from, and its campaign tags.</li>
       </ul>
 
       <h2>Return visits</h2>

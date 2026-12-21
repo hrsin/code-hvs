@@ -1,0 +1,162 @@
+---
+/**
+ * VitalsGauge (ADR-079): every Core Web Vitals reading in the range on one 24-segment gauge,
+ * lit for the share rated good, with each vital's own good share below. The gauge is decorative;
+ * the figures are the text. The full breakdown by region and page is the Speed card.
+ * Props: vitals: Dashboard['vitals'].
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
+import { percent } from '@core/analytics/display';
+import type { Dashboard } from '@core/analytics/dashboard';
+import type { Split } from '@core/analytics/vitals';
+
+interface Props {
+  vitals: Dashboard['vitals'];
+}
+
+const { vitals } = Astro.props;
+const SEGMENTS = 24;
+const sum = (rows: { split: Split }[]): Split =>
+  rows.reduce<Split>(
+    (a, r) => [a[0] + r.split[0], a[1] + r.split[1], a[2] + r.split[2]],
+    [0, 0, 0],
+  );
+const each = (
+  [
+    ['lcp', 'Load'],
+    ['inp', 'Response'],
+    ['cls', 'Stability'],
+  ] as const
+).map(([key, label]) => {
+  const s = sum(vitals[key].regions);
+  const total = s[0] + s[1] + s[2];
+  return { key, label, s, total, good: total > 0 ? s[0] / total : null };
+});
+const all = each.reduce((n, v) => n + v.total, 0);
+const good = all > 0 ? each.reduce((n, v) => n + v.s[0], 0) / all : null;
+const lit = good === null ? 0 : Math.round(good * SEGMENTS);
+const C = 60;
+const segs = Array.from({ length: SEGMENTS }, (_, i) => {
+  const deg = 150 + (i + 0.5) * (240 / SEGMENTS);
+  const rad = (deg * Math.PI) / 180;
+  const at = (r: number) => [C + r * Math.cos(rad), C + r * Math.sin(rad)].map((n) => n.toFixed(2));
+  const [x1, y1] = at(40);
+  const [x2, y2] = at(52);
+  return { x1, y1, x2, y2, on: i < lit, i };
+});
+---
+
+<LabCard title="Site health">
+  <GlassIcon slot="icon" name="gauge" />
+  <span slot="actions" class="gw-badge">
+    {all.toLocaleString('en-GB')} readings
+  </span>
+  <div class="vg">
+    <div class="vg__dial">
+      <svg viewBox="0 0 120 104" aria-hidden="true" focusable="false">
+        {segs.map((g) => (
+          <line
+            class:list={['vg__seg', { 'vg__seg--on': g.on }]}
+            x1={g.x1}
+            y1={g.y1}
+            x2={g.x2}
+            y2={g.y2}
+            style={`--i:${g.i}`}
+          />
+        ))}
+      </svg>
+      <p class="vg__value">
+        <span class="lab-num" data-behavior="counter">
+          {percent(good)}
+        </span>
+        <small>rated good</small>
+      </p>
+    </div>
+    <dl class="vg__list">
+      {each.map((v) => (
+        <div data-vital={v.key}>
+          <dt>{v.label}</dt>
+          <dd class="lab-num">{percent(v.good)}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+  {all === 0 && <p class="an-empty">No speed readings yet in this range.</p>}
+</LabCard>
+
+<style>
+  .vg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .vg__dial {
+    position: relative;
+    flex: 1 1 11rem;
+    max-inline-size: 15rem;
+  }
+  .vg__dial svg {
+    display: block;
+    inline-size: 100%;
+  }
+  .vg__seg {
+    stroke: var(--lab-dot-off);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .vg__seg--on {
+    stroke: var(--lab-accent);
+    filter: drop-shadow(0 0 3px var(--lab-accent));
+    animation: vg-on var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(var(--i) * 30ms);
+  }
+  @keyframes vg-on {
+    from {
+      stroke: var(--lab-dot-off);
+      filter: none;
+    }
+  }
+  .vg__value {
+    position: absolute;
+    inset: 38% 0 auto;
+    display: grid;
+    justify-items: center;
+    margin: 0;
+  }
+  .vg__value .lab-num {
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+  }
+  .vg__value small {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .vg__list {
+    display: grid;
+    flex: 1 1 8rem;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .vg__list div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block-end: var(--space-2);
+    border-block-end: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+  }
+  .vg__list dt {
+    color: var(--color-text-muted);
+  }
+  .vg__list dd {
+    margin: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vg__seg--on {
+      animation: none;
+    }
+  }
+</style>

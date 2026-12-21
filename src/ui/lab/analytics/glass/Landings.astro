@@ -1,0 +1,103 @@
+---
+/**
+ * Landings (ADR-079): the pages visits started on, as a feed of rows with a mark per kind of
+ * page (home, project, other) and each page's share of visits. The first impression, ranked.
+ * Props: landings: [path, visits][]; visits: number.
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
+import { percent } from '@core/analytics/display';
+
+interface Props {
+  landings: [path: string, visits: number][];
+  visits: number;
+}
+
+const { landings, visits } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+const kind = (p: string) =>
+  p === '/'
+    ? 'Home'
+    : p.startsWith('/projects/')
+      ? 'Project'
+      : p === '/projects'
+        ? 'Projects'
+        : 'Page';
+---
+
+<LabCard title="Where visits start">
+  <GlassIcon slot="icon" name="door" />
+  {landings.length === 0 ? (
+    <p class="an-empty">No visits yet in this range.</p>
+  ) : (
+    <ol class="ld-feed">
+      {landings.map(([path, n]) => (
+        <li class="ld-item">
+          <span class="ld-item__mark" aria-hidden="true">
+            <GlassIcon
+              name={path === '/' ? 'spark' : path.startsWith('/projects') ? 'pages' : 'door'}
+            />
+          </span>
+          <span class="ld-item__text">
+            <span class="ld-item__path">{path}</span>
+            <span class="ld-item__kind">{kind(path)}</span>
+          </span>
+          <span class="ld-item__n">
+            <span class="lab-num">{nf.format(n)}</span>
+            <small>{percent(visits > 0 ? n / visits : null)}</small>
+          </span>
+        </li>
+      ))}
+    </ol>
+  )}
+</LabCard>
+
+<style>
+  .ld-feed {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ld-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .ld-item:hover {
+    background: color-mix(in srgb, var(--color-text) 5%, transparent);
+  }
+  .ld-item__mark {
+    display: grid;
+    place-items: center;
+    inline-size: var(--space-8);
+    block-size: var(--space-8);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--lab-accent);
+  }
+  .ld-item__text {
+    display: grid;
+    min-width: 0;
+  }
+  .ld-item__path {
+    overflow: hidden;
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ld-item__kind,
+  .ld-item__n small {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .ld-item__n {
+    display: grid;
+    justify-items: end;
+  }
+</style>

@@ -1,11 +1,13 @@
 ---
 // /lab/hours (ADR-077): the owner's daily hours per kind, behind the lab gate. What is saved here
 // shows on the About page chart within about ten minutes (/api/activity is cached that long).
-// On LabLayout (lab redesign Task 7): the last 14 days as dot columns, the day's boxes, the kinds.
+// On LabLayout (lab redesign Task 7): the last 14 days as dot columns, the day's boxes, the kinds;
+// glass cards with icons, day and kinds side by side when wide (ADR-081).
 import HoursForm from '@ui/lab/HoursForm.astro';
 import HoursKinds from '@ui/lab/HoursKinds.astro';
 import HoursRecent from '@ui/lab/HoursRecent.astro';
 import LabLayout from '@ui/lab/LabLayout.astro';
+import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import { hoursNotice } from '@core/hours/action';
 import { isDay, ownerToday, SEED_KINDS } from '@core/hours/forms';
@@ -66,41 +68,66 @@ const kindNotice = error === 'kind' ? notice : null;
   )}
 
   {ready && (
-    <div class="hours">
-      <section id="hours-recent">
-        <LabCard title="Last 14 days">
-          <HoursRecent recent={recent} day={day} />
-        </LabCard>
-      </section>
+    <div class="hours-stage">
+      <div class="hours">
+        <section id="hours-recent">
+          <LabCard title="Last 14 days">
+            <GlassIcon slot="icon" name="chart" />
+            <HoursRecent recent={recent} day={day} />
+          </LabCard>
+        </section>
 
-      <section id="hours-day">
-        <LabCard title={say(day)}>
-          {dayNotice && (
-            <p
-              class={`hours__notice hours__notice--${dayNotice.tone}`}
-              role={dayNotice.tone === 'error' ? 'alert' : 'status'}
-            >
-              {dayNotice.text}
-            </p>
-          )}
-          {kinds.length === 0 && <p class="hours__note">Add a kind below to start recording.</p>}
-          {kinds.length > 0 && <HoursForm day={day} today={today} kinds={kinds} values={values} />}
-        </LabCard>
-      </section>
+        <section id="hours-day">
+          <LabCard title={say(day)}>
+            <GlassIcon slot="icon" name="pulse" />
+            {dayNotice && (
+              <p
+                class={`hours__notice hours__notice--${dayNotice.tone}`}
+                role={dayNotice.tone === 'error' ? 'alert' : 'status'}
+              >
+                {dayNotice.text}
+              </p>
+            )}
+            {kinds.length === 0 && <p class="hours__note">Add a kind below to start recording.</p>}
+            {kinds.length > 0 && (
+              <HoursForm day={day} today={today} kinds={kinds} values={values} />
+            )}
+          </LabCard>
+        </section>
 
-      <section id="hours-kinds">
-        <LabCard title="Kinds">
-          <HoursKinds kinds={kinds} notice={kindNotice} />
-        </LabCard>
-      </section>
+        <section id="hours-kinds">
+          <LabCard title="Kinds">
+            <GlassIcon slot="icon" name="pages" />
+            <HoursKinds kinds={kinds} notice={kindNotice} />
+          </LabCard>
+        </section>
+      </div>
     </div>
   )}
 </LabLayout>
 
 <style>
+  /* Like the analytics stage (ADR-081): the 14 days across the top, the day and the kinds side
+     by side once there is room for both. */
+  .hours-stage {
+    container: hours / inline-size;
+  }
   .hours {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
+  }
+  .hours > section {
+    display: grid;
+    min-width: 0;
+  }
+  @container hours (min-width: 52rem) {
+    .hours {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+    #hours-recent {
+      grid-column: 1 / -1;
+    }
   }
   .hours__note {
     margin: 0;

@@ -4,8 +4,7 @@
  */
 import { LAB_ROOT, type SignInMethod } from './auth';
 
-export type NavIcon =
-  'overview' | 'analytics' | 'profiles' | 'hours' | 'ui' | 'embed' | 'agents' | 'ml';
+export type NavIcon = 'overview' | 'analytics' | 'profiles' | 'hours' | 'ui' | 'embed';
 export interface NavItem {
   href: string;
   label: string;
@@ -31,8 +30,6 @@ export const LAB_NAV: readonly {
     items: [
       { href: '/lab/ui', label: 'UI lab', icon: 'ui' },
       { href: '/lab/embed', label: 'Embed template', icon: 'embed' },
-      { href: '/lab/agents', label: 'Agents', icon: 'agents' },
-      { href: '/lab/ml', label: 'ML', icon: 'ml' },
     ],
   },
 ];
