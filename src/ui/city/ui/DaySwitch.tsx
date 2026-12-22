@@ -10,9 +10,9 @@ import { isDay, saveDay, setDay } from './theme';
 export function DaySwitch({ engine }: { engine: EngineHandle | null }) {
   const [initial] = useState(isDay);
 
-  // a remembered day starts as day, not with a sunrise
+  // the switch may have been turned while the city was being built: no sunrise or sunset for that
   useEffect(() => {
-    if (engine && isDay()) engine.setDay(1, true);
+    engine?.setDay(isDay() ? 1 : 0, true);
   }, [engine]);
 
   return (

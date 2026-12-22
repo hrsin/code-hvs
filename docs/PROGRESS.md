@@ -29,6 +29,7 @@
 ## Task board (current phase)
 ### Day by default and the scroll bar (branch `feat/day-default`, ADR-091)
 - [ ] D2 — A first visit is by day; the scroll bar follows day and night — DONE 6310655
+- [ ] D3 — A start by day loads in two stages, as by night — IN PROGRESS @ 2026-12-22
 
 ### Staged loading (branch `perf/staged-loading`, ADR-090)
 - [ ] L1 — The opening view first, the other sections behind it — DONE 4d4d442, merged as PR #22 (00fbba0)

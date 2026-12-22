@@ -19,7 +19,7 @@ export async function mountCity(root: HTMLElement, plain: HTMLElement | null): P
   window.scrollTo(0, 0);
   const { tier, auto } = resolveTier('auto', readBrowserOverride(), readSignals);
   createRoot(root).render(
-    <App quality={tier === 'off' ? null : { tier, auto, day: isDay() }} early={tier !== 'high'} />,
+    <App quality={tier === 'off' ? null : { tier, auto, day: isDay }} early={tier !== 'high'} />,
   );
   plain?.remove();
 }
