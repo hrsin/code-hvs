@@ -9,6 +9,7 @@ export const {
   identity,
   /** Newest first. The Experience hologram has room for exactly three. */
   experience,
+  experienceCard,
   /** Exactly three, with values of about 4 characters: the hologram draws them very large. */
   stats,
   awards,

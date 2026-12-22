@@ -27,6 +27,7 @@
     "CAN Bus / DBC (Vector CANalyzer, CANdb++)": ["CAN bus / DBC", "Vector CANalyzer", "CANdb++"],
     "Data Analysis & Visualization": ["Data analysis"]
   },
+  "experienceCard": "cards",
   "copy": {
     "panels": {
       "experience": "Real-time systems, data tools and team leadership.",

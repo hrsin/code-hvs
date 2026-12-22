@@ -33,6 +33,9 @@ export interface CityInput {
 }
 
 const OVERVIEW = 'Approach';
+/** "Python (Tkinter, data pipelines)" → "Python": the brackets are for the full page. */
+export const tag = (skill: string): string => skill.replace(/\s*\([^)]*\)\s*$/, '').trim();
+
 /** The city's own style of dates: `Apr 2024 — Sep 2026`. */
 const when = (p: { start: string; end?: string | undefined }): string =>
   formatPeriod(p.end === undefined ? { start: p.start } : { start: p.start, end: p.end })
@@ -135,7 +138,9 @@ export function toCityContent(input: CityInput): CityContent {
       title: r.role,
       org: r.org,
       text: r.summary ?? r.bullets.join(' '),
+      tags: r.skills.map(tag),
     })),
+    experienceCard: city.experienceCard,
     stats: stats(city, input.experience),
     awards: input.achievements.map((a): Credit => ({
       when: a.year ? String(a.year) : '',

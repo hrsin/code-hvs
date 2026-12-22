@@ -1,0 +1,201 @@
+/* The Experience section as a card per role. Its other form, one card with a timeline, is `.timeline` in
+   styles.css; `experienceCard` in src/content/site/city.json chooses. */
+
+/* wider than the other sections' glass, up to the billboard's edge */
+#about:has(.roles) {
+  --rail-gap: 30px;
+  width: min(710px, 49.3vw);
+  max-height: calc(100vh - 110px);
+}
+.roles {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-30) transparent;
+}
+/* where the cards don't all fit, the last one in sight fades, until the end is reached (RoleCards.tsx) */
+.roles[data-more='true'] {
+  mask-image: linear-gradient(#000 calc(100% - 64px), transparent);
+}
+.roles:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+.roles__list {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 0 var(--rail-gap);
+}
+.role {
+  --node: color-mix(in srgb, var(--magenta) var(--at), var(--cyan));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 20px 14px;
+  background: linear-gradient(160deg, var(--glass-top), var(--glass));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 var(--rim);
+  opacity: 0;
+  translate: 0 -10px; /* from above: from below it would lengthen the scroller */
+  transition:
+    opacity 0.5s var(--ease),
+    translate 0.6s var(--ease),
+    border-color 0.3s;
+  transition-delay: calc(0.2s + var(--i) * 0.12s), calc(0.2s + var(--i) * 0.12s), 0s;
+}
+.panel[data-on='true'] .role,
+html[data-city='flat'] .role {
+  opacity: 1;
+  translate: none;
+}
+.role:hover {
+  border-color: color-mix(in srgb, var(--node) 60%, transparent);
+}
+/* its node on the rail, and the rail from there to the next card's */
+.role::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: calc(-1 * var(--rail-gap));
+  top: 19px;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--node);
+  background: var(--ink);
+  transition: background 0.3s;
+}
+.role:hover::before {
+  background: var(--node);
+}
+.role:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(5px - var(--rail-gap));
+  top: 30px;
+  height: calc(100% + 2px);
+  width: 2px;
+  background: linear-gradient(
+    var(--node),
+    color-mix(in srgb, var(--magenta) calc(var(--at) + 50%), var(--cyan))
+  );
+}
+.role p,
+.role__title {
+  margin: 0;
+}
+.role__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--line);
+}
+.role__title {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.role__when,
+.role__org {
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.role__when {
+  letter-spacing: 0.1em;
+  color: var(--paper-70);
+}
+.role__org {
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+}
+.role__text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--paper-70);
+}
+.role__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.role__tags li {
+  padding: 2px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
+}
+.roles__action {
+  flex: none;
+  container-type: inline-size; /* the key sizes itself to it */
+  margin-top: 12px;
+  padding-left: var(--rail-gap);
+}
+.ui .panel:is([data-on='true'], [data-city='flat'] *) .roles__action a {
+  pointer-events: auto;
+}
+
+/* phones: one card at a time, swiped sideways; the next one's edge shows. Up and down still move the page. */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  html:not([data-city='flat']) #about:has(.roles) {
+    --rail-gap: 0px;
+    width: auto;
+    max-height: calc(100svh - 84px);
+  }
+  html:not([data-city='flat']) .roles {
+    margin: 0 -12px;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 12px;
+    overscroll-behavior-x: contain;
+    mask-image: none;
+    scrollbar-width: none;
+  }
+  html:not([data-city='flat']) .roles__list {
+    display: flex;
+    gap: 10px;
+    width: max-content;
+    padding: 0 12px;
+  }
+  html:not([data-city='flat']) .role {
+    width: min(420px, 100vw - 68px);
+    padding: 13px 15px;
+    gap: 6px;
+    scroll-snap-align: start;
+  }
+  html:not([data-city='flat']) .role::before,
+  html:not([data-city='flat']) .role:not(:last-child)::after {
+    display: none;
+  }
+  /* the dates over the title: beside it there is no room */
+  .role__head {
+    flex-flow: column-reverse;
+    align-items: flex-start;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .role__title {
+    font-size: 17px;
+  }
+}
+
+/* without 3D the page itself scrolls: every card is laid out in it */
+html[data-city='flat'] #about:has(.roles) {
+  width: min(760px, 100% - var(--pad) * 2);
+  max-height: none;
+}
+html[data-city='flat'] .roles {
+  overflow: visible;
+}

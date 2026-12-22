@@ -441,6 +441,10 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-21 15:00 | city | M1l | DONE | key 72px drawn at 0.55, label centred, rim strand; verify PASS; city-nav e2e | (this commit)
 2026-12-21 15:20 | city | M1m | DONE | 4px dot grid, lowercase dot letters; verify PASS; city-nav e2e | (this commit)
 2026-12-21 15:40 | city | M1n | DONE | INK palette (white key, black dots); verify PASS; city-nav e2e | (this commit)
+2026-12-21 16:30 | city | MOB1 | DONE | mobile home: 55vh scroll unit + snap stops at section anchors, two-line brand name, contact card fits 390x780 (inner scroll at 360x640); verify PASS (870 tests) | aa9dc06
+2026-12-21 21:45 | city | EXP1 | DONE | home Experience card: roles only on a lit rail, figures board + awards/education removed, Role.tags; ADR-083; verify PASS (871); city-nav e2e chromium + pixel-7 | 9586a42
+2026-12-21 22:10 | city | EXP2 | DONE | Experience billboard: figures removed, roles on a rail; verify PASS (871) | a713f4c
+2026-12-22 12:36 | city | EXP3 | DONE | Experience as horizontal cards on the rail, sideways swipe on phones; `experienceCard` in city.json switches back to the timeline card; ADR-084; verify PASS (871); e2e city-nav, responsive, a11y, contrast, smoke on chromium + pixel-7 (126 passed, 2 skipped) | 8dec7b7
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

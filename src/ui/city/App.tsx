@@ -12,7 +12,7 @@ import { EngineContext, FlatContext, emitFrame } from './ui/scene';
 import { AboutPanel, ContactPanel, HeroPanel, ProjectsPanel, SkillsPanel } from './ui/Sections';
 import { identity, sections, titles } from '@core/city/content';
 
-import { TOTAL, SECTION_IDS } from '@core/city/engine/timeline';
+import { TOTAL, SECTION_IDS, sectionAnchor } from '@core/city/engine/timeline';
 import type {
   EngineCallbacks,
   EngineHandle,
@@ -171,7 +171,17 @@ export function App({ quality }: { quality: EngineOptions | null }) {
         ) : (
           <>
             <Stage options={quality} callbacks={callbacks} onEngine={setEngine} />
-            <div className="scroll-space" style={{ height: `${(TOTAL + 1) * 100}vh` }} />
+            {/* its length is the timeline's, in --screen units (shorter on phones, by the CSS);
+                the stops are where each section rests, for the phone's snap */}
+            <div className="scroll-space" style={{ '--total': TOTAL } as CSSProperties}>
+              {SECTION_IDS.map((id, i) => (
+                <span
+                  key={id}
+                  className="scroll-space__stop"
+                  style={{ '--at': sectionAnchor(i) } as CSSProperties}
+                />
+              ))}
+            </div>
           </>
         )}
 
