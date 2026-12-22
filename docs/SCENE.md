@@ -1,6 +1,6 @@
 # SCENE: the 3D city (`src/core/city/`)
 
-The public site is one scroll through a night (or day) city, ported from the owner's neon-deck
+The public site is one scroll through a city by day (a first visit) or by night, ported from the owner's neon-deck
 project (ADR-056). The engine is vanilla three.js with no framework imports (ESLint-enforced);
 React (`src/ui/city/`) draws the text, menus and pages over it.
 

@@ -1018,8 +1018,17 @@ Values the brief does not pin, chosen here:
 - **Decision:** `createEngine` calls `ready` once the opening view is drawn. The rest follows a piece a frame while the page rests, or at once when the visitor heads for it: programs, street and metal photos, sofa, night reflections, sun shadows, day reflections.
   - Late objects stay in the scene with their lights counted, and the photos start as one-pixel textures, so no material changes its program later (ADR-073).
   - Until the studio, car and cards can be drawn, the camera goes no further than the experience section. Day and the day/night brush wait for the day reflections.
-  - One stage as before when the page opens on a section, is already scrolled, or opens by day.
+  - One stage as before when the page opens on a section, is already scrolled, or opens by day (by day: two since ADR-091).
   - The governor doesn't count frames in which the second stage worked.
 - **Result:** cold visit, 3 times slower processor, 20 Mbps, RTX 5060 laptop, 2 runs each: city shown after 7.2 to 7.5 s instead of 9.5 to 9.7 (`medium`), 6.2 to 6.6 s instead of 8.4 to 9.0 (`high`). The total work and download are the same.
 - **Cost:** on that slowed processor some frames of the first 2 to 3 s take 0.1 to 0.25 s; at full speed the longest was 67 ms.
 - **Alternatives:** shipping the reflections as files (a bigger download, to be re-made with every scene change); unloading sections behind the camera (memory is not the limit).
+
+### ADR-091: The city opens by day, and its scroll bar follows the time of day (2026-12-22)
+- **Decision (owner):** a first visit is by day. Night is one switch away, and a choice made with the switch is still remembered. Only `night` in `neon-deck:theme` means night; nothing stored, or storage blocked, means day. This replaces the "dark theme everywhere" rule in CLAUDE.md for the city; the lab, privacy and 404 pages stay dark.
+- **Shared constants:** the storage key and the browser-bar colours are in `src/core/city/theme.ts`, for the server's first paint and the switch alike. The inline script changed, so its hash in `vercel.json` did too.
+- **Both times of day load in two stages now** (ADR-090 did it for night only). The visit's own time of day is lit and shown first, the other one is made last. By day the first stage also bakes the sun shadows, without the studio and the car, which are specks in the opening view; the second stage bakes them again with both. City shown by day, before and after (RTX 5060 laptop, slowed processor, 2 runs each): `high` 7.2 s, now 5.7; `medium` 7.3 to 8.4 s, now 5.7 to 6.6; `phone` 6.3 to 7.7 s, now 5.6 to 6.8. That is as fast as by night.
+- **API change:** `EngineOptions.day` is a function, asked when the city is lit: a switch turned while the city loads still counts. After that, the other time of day waits for the end of the second stage.
+- **Scroll bar (`scrollbar.css`):** a slim handle in the accent colour, magenta when pointed at, for the city's page and the pages over it. Firefox gets a thin bar in the same colours. Touch screens and forced colours keep the system's bar. The pages' veil stops at the bar; it was drawn over it.
+- **Tests:** the axe checks run by day, with four pages by night. The 3D tests start by day too: drawn in software that takes 3 s here, as by night (16 s before the two stages).
+- **Alternatives:** following the visitor's system setting or clock (the owner asked for day).

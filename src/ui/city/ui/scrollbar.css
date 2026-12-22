@@ -1,0 +1,35 @@
+/* The bar of the city's page and of the pages over it: a lit tube at the window's edge, cyan by night and deep teal
+   by day. Touch screens keep their own, which hides itself; forced colours keep the system's. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html::-webkit-scrollbar,
+  .about::-webkit-scrollbar {
+    width: 12px;
+    background: var(--ink);
+  }
+  html::-webkit-scrollbar-thumb,
+  .about::-webkit-scrollbar-thumb {
+    min-height: 56px;
+    /* the clear border keeps the tube slim and what can be grabbed wide */
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: var(--cyan) padding-box;
+  }
+  html::-webkit-scrollbar-thumb:hover,
+  .about::-webkit-scrollbar-thumb:hover,
+  html::-webkit-scrollbar-thumb:active,
+  .about::-webkit-scrollbar-thumb:active {
+    background-color: var(--magenta);
+  }
+
+  /* Firefox. Not for the others: with scrollbar-color set, Chrome ignores all of the above. */
+  @supports not selector(::-webkit-scrollbar) {
+    html,
+    .about {
+      scrollbar-color: var(--cyan) var(--ink);
+      scrollbar-width: thin;
+    }
+    html.about-open {
+      scrollbar-width: none;
+    }
+  }
+}

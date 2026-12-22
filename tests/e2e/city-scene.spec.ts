@@ -54,7 +54,7 @@ test('with 3D off, neither the engine nor its textures are downloaded', async ({
   await expect(state(page)).toHaveAttribute('data-city', 'flat');
   await page.waitForTimeout(500);
   expect(asked.filter((u) => /\/textures\/|\/Engine\./.test(u))).toEqual([]);
-  expect(asked.some((u) => u.includes('/stills/city-night.webp'))).toBe(true);
+  expect(asked.some((u) => u.includes('/stills/city-day.webp'))).toBe(true);
 });
 
 test.describe('on a touch device', () => {
@@ -98,7 +98,7 @@ test.describe('on a touch device', () => {
     await expect(page.locator('.stage')).toHaveCSS('opacity', '1');
     await expect(page.locator('#projects')).toHaveAttribute('data-on', 'true');
     expect(asked.filter((u) => /\/textures\/|\/models\//.test(u))).toEqual([]);
-    expect(asked.some((u) => u.includes('/stills/city-phone-night.webp'))).toBe(true);
+    expect(asked.some((u) => u.includes('/stills/city-phone-day.webp'))).toBe(true);
     expect(errors).toEqual([]);
   });
 });

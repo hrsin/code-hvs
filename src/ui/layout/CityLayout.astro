@@ -24,15 +24,16 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@ui/city/styles.css';
 import '@ui/city/flat.css';
+import '@ui/city/ui/scrollbar.css';
 // Here, not with the pages that use them: those load later, and their own rules must come last.
 import '@ui/city/about/shared/theme.css';
 import '@ui/city/about/AboutPage.css';
 import displayFont from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
 import { CITY_CONTENT_ID } from '@core/city/contentTypes';
 import type { CityRoute } from '@core/city/routes';
+import { THEME_INK, THEME_KEY } from '@core/city/theme';
 import { toCityContent } from '@core/content/cityContent';
 import type { Project } from '@core/content/types';
-import { THEME_COLOR } from '@core/seo/brandIcon';
 import { jsonLdScript, type JsonLd } from '@core/seo/jsonLd';
 import { loadContent } from '@ui/lib/content';
 import ConsentBar from './ConsentBar.astro';
@@ -54,24 +55,24 @@ const { route, project, ...seo } = Astro.props;
 const content = toCityContent({ ...(await loadContent()), own: project });
 ---
 
-<html lang="en" class="no-js" data-theme="night">
+<html lang="en" class="no-js" data-theme="day">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    {/* Before the first paint: JS is on, and the time of day chosen last time (ui/theme.ts). */}
-    <script is:inline>
+    <meta name="color-scheme" content="light dark" />
+    {/* Before the first paint: JS is on, and night if that was chosen last time (ui/theme.ts). */}
+    <script is:inline define:vars={{ THEME_KEY }}>
       document.documentElement.classList.remove('no-js');
       try {
-        if (localStorage.getItem('neon-deck:theme') === 'day')
-          document.documentElement.dataset.theme = 'day';
+        if (localStorage.getItem(THEME_KEY) === 'night')
+          document.documentElement.dataset.theme = 'night';
       } catch (e) {}
     </script>
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content={THEME_COLOR} />
+    <meta name="theme-color" content={THEME_INK.day} />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <SEO {...seo} />
     <meta name="generator" content={Astro.generator} />

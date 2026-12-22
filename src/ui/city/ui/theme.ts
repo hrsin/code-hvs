@@ -1,16 +1,15 @@
 import { useSyncExternalStore } from 'react';
+import { THEME_INK, THEME_KEY } from '@core/city/theme';
 
-// Day or night: one flag, kept on <html data-theme> (the overlay's CSS reads it) and in localStorage.
+// Day (as a first visit starts) or night: one flag, kept on <html data-theme> (the overlay's CSS reads it) and in localStorage.
 
-const KEY = 'neon-deck:theme';
-const INK = { day: '#eef2f5', night: '#05040a' };
 const listeners = new Set<() => void>();
 
 const read = (): boolean => {
   try {
-    return localStorage.getItem(KEY) === 'day';
+    return localStorage.getItem(THEME_KEY) !== 'night';
   } catch {
-    return false; // storage blocked: night, as designed
+    return true; // storage blocked
   }
 };
 let day = read();
@@ -19,7 +18,7 @@ const show = () => {
   document.documentElement.dataset.theme = day ? 'day' : 'night';
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', day ? INK.day : INK.night);
+    ?.setAttribute('content', day ? THEME_INK.day : THEME_INK.night);
 };
 show();
 
@@ -36,7 +35,7 @@ export function setDay(next: boolean): void {
 /** Remember the choice for the next visit. */
 export function saveDay(next: boolean): void {
   try {
-    localStorage.setItem(KEY, next ? 'day' : 'night');
+    localStorage.setItem(THEME_KEY, next ? 'day' : 'night');
   } catch {
     /* not remembered, still applied */
   }

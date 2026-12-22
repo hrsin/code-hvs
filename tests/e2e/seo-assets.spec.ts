@@ -8,8 +8,16 @@ import { expect, test } from './fixtures';
 const pngSize = (buf: Buffer) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
 const PNG_MAGIC = '89504e470d0a1a0a';
 
-test('every page links the icons, the manifest and theme-color #05040A', async ({ page }) => {
-  for (const path of ['/', '/projects/six-layer-ecu', '/contact', '/no-such-page']) {
+test('every page links the icons and the manifest, and colours the browser bar like itself', async ({
+  page,
+}) => {
+  const [day, dark] = ['#eef2f5', '#05040a']; // the city opens by day (ADR-091)
+  for (const [path, theme] of [
+    ['/', day],
+    ['/projects/six-layer-ecu', day],
+    ['/contact', day],
+    ['/no-such-page', dark],
+  ] as const) {
     await page.goto(path);
     const head = await page.evaluate(() => {
       const attr = (sel: string, a: string) => document.querySelector(sel)?.getAttribute(a);
@@ -22,7 +30,7 @@ test('every page links the icons, the manifest and theme-color #05040A', async (
       };
     });
     expect(head, path).toEqual({
-      theme: '#05040a',
+      theme,
       manifest: '/manifest.webmanifest',
       svg: '/favicon.svg',
       ico: '/favicon.ico',

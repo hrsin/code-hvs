@@ -85,14 +85,14 @@ export interface EngineOptions {
   tier: Tier;
   /** The frame rate may lower the resolution and the tier. */
   auto: boolean;
-  /** It starts by day: that light's reflections are needed from the first picture. */
-  day?: boolean;
+  /** Does it start by day? Asked when the city is lit for its first picture, some seconds into the build. */
+  day?: () => boolean;
 }
 
 /**
  * Builds the city in two stages. First what the opening view shows: `ready` is called as soon as that is on screen.
  * Then, behind it, the rest: the studio, the car, the project cards, the street's photos, the sun's shadows and the
- * reflections. A visitor who starts elsewhere (a link to a section, scrolled on already) or by day waits for both.
+ * reflections. A visitor who starts elsewhere (a link to a section, scrolled on already) waits for both.
  */
 export async function createEngine(
   canvas: HTMLCanvasElement,
@@ -260,12 +260,12 @@ export async function createEngine(
   for (const p of [city, metro, street, train, traffic, tower, marks]) sunlit(p.object);
   for (const p of [car, deck, orbit, stage]) sunlit(p.object, false);
 
-  // Only the opening view first, unless the visitor is elsewhere already or it is day, whose light needs the rest.
+  // Only the opening view first, unless the visitor is elsewhere already.
   const scrolled = () =>
     clamp(
       window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
     ) * TOTAL;
-  const staged = !opts.day && !window.location.hash && scrolled() < HOLD_WINDOWS[0].end;
+  const staged = !window.location.hash && scrolled() < HOLD_WINDOWS[0].end;
   const late = [deck.object, car.object, orbit.object, stage.object]; // more than half of all the materials
   const showLate = staged ? takeOut(late) : () => {};
 
@@ -285,14 +285,13 @@ export async function createEngine(
   await compileAll(staged ? late : []);
   await step(0.86, 'Catching reflections');
   let sunShadow: THREE.WebGLRenderTarget | null = null;
-  const bakeShadow = () => {
-    sunShadow = bakeSunShadow(
-      renderer,
-      scene,
-      [city.object, metro.object, street.object, tower.object, deck.object, car.object],
-      assets ? 4096 : 2048,
-    );
+  const bakeShadow = (casters: THREE.Object3D[]) => {
+    const old = sunShadow;
+    sunShadow = bakeSunShadow(renderer, scene, casters, assets ? 4096 : 2048);
+    old?.depthTexture?.dispose();
+    old?.dispose();
   };
+  const outside = [city.object, metro.object, street.object, tower.object];
   const NIGHT = {
     hemi: new THREE.Color('#3a2f6e'),
     ground: new THREE.Color('#1a0b18'),
@@ -348,8 +347,8 @@ export async function createEngine(
       keepCube: (cube) => orbit.setEnvironment(cube, night), // the cards' glass reflects the plaza
     });
     yield;
-    if (night) scene.environment = city;
     // the showcase's colours, from the scene round the ring (ScenePalette)
+    scene.environment = night ? city : darkEnv; // the same colours whichever time of day is made first
     const ringAt = car.anchor.clone().setY(2.6);
     const palette = derivePalette(
       sampleScene(renderer, scene, ringAt, stage.object, shared.uFogColor.value, [
@@ -364,30 +363,38 @@ export async function createEngine(
   }
   type Reflections = ReturnType<typeof capturing> extends Generator<unknown, infer R> ? R : never;
   type Env = Omit<Reflections, 'palette'>;
-  lightWorld(0);
+  /** The time of day the visit starts in. The other one is made last. */
+  const home = opts.day?.() ? 1 : 0;
+  // Daylight has the city's shadows in it. The studio's and the car's are too small to miss in the opening view.
+  if (staged && home === 1) bakeShadow(outside);
+  lightWorld(home);
   // Until the second stage: the city alone, for whatever is in the opening view.
-  const firstEnv = staged ? captureCity(true) : darkEnv;
+  const firstEnv = staged ? captureCity(home === 0) : darkEnv;
   scene.environment = firstEnv;
   let envNight: Env = { city: firstEnv, studio: darkEnv, plaza: darkEnv };
   let envDay: Env = envNight;
   let palettes: { night: Reflections['palette']; day: Reflections['palette'] } | null = null;
 
   // The second stage. `turn` waits for a moment to do the next piece of work in: each takes a few hundredths of a
-  // second. It is night until the end of it.
+  // second. The time of day stays as it is until the end of it.
   const catchAll = async (night: boolean, turn: () => Promise<void>) => {
     const work = capturing(night);
     for (;;) {
       await turn();
       if (life.signal.aborted) return null;
+      const { environment, environmentIntensity } = scene;
       lightWorld(night ? 0 : 1);
+      scene.environmentIntensity = 0.55;
       const r = work.next();
-      lightWorld(0);
-      scene.environment = envNight.city;
+      lightWorld(home);
+      scene.environment = environment;
+      scene.environmentIntensity = environmentIntensity;
       if (r.done) return r.value;
     }
   };
   let shownAll = !staged;
-  const buildNight = async (turn: () => Promise<void>, needed: () => boolean) => {
+  /** Everything there is, in the light the visit starts in. */
+  const buildHome = async (turn: () => Promise<void>, needed: () => boolean) => {
     if (staged) {
       // ask for the programs a part at a time, so that no frame waits long, and let them be built side by side
       const asked: Promise<unknown>[] = [];
@@ -398,6 +405,7 @@ export async function createEngine(
       await Promise.all(asked);
       if (life.signal.aborted) return;
       showLate();
+      lightWorld(home); // their lamps too
       renderer.shadowMap.needsUpdate = true; // the studio was not there for the first picture
       shownAll = true;
     }
@@ -425,15 +433,20 @@ export async function createEngine(
     const early = arrived;
     if (early) await furnish();
 
-    const night = await catchAll(true, turn);
-    if (!night) return;
-    envNight = night;
-    scene.environment = night.city;
-    deck.setEnvironment(night.studio);
-    applyEnvironment(car.object, night.plaza, 0.6);
+    if (home === 1) {
+      await turn();
+      if (life.signal.aborted) return;
+      bakeShadow([...outside, deck.object, car.object]);
+    }
+    const made = await catchAll(home === 0, turn);
+    if (!made) return;
+    envNight = envDay = made;
+    scene.environment = made.city;
+    deck.setEnvironment(made.studio);
+    applyEnvironment(car.object, made.plaza, 0.6);
     if (firstEnv !== darkEnv) firstEnv.dispose();
-    palettes = { night: night.palette, day: night.palette };
-    orbit.setPalette(night.palette, night.palette);
+    palettes = { night: made.palette, day: made.palette };
+    orbit.setPalette(made.palette, made.palette);
     if (!early)
       void arrival.then(async () => {
         if (life.signal.aborted) return;
@@ -441,31 +454,40 @@ export async function createEngine(
         deck.setEnvironment(envIsDay ? envDay.studio : envNight.studio);
       });
   };
-  const buildDay = async (turn: () => Promise<void>) => {
-    await turn();
-    if (life.signal.aborted) return;
-    bakeShadow();
-    const byDay = await catchAll(false, turn);
-    if (!byDay || !palettes) return;
-    envDay = byDay;
+  /** The other time of day, for the switch and the brush. */
+  const buildOther = async (turn: () => Promise<void>) => {
+    if (home === 0) {
+      await turn();
+      if (life.signal.aborted) return;
+      bakeShadow([...outside, deck.object, car.object]);
+    }
+    const made = await catchAll(home === 1, turn);
+    if (!made || !palettes) return;
+    if (home === 1) {
+      envNight = made;
+      palettes.night = made.palette;
+    } else {
+      envDay = made;
+      palettes.day = made.palette;
+    }
     darkEnv.dispose();
-    palettes.day = byDay.palette;
-    orbit.setPalette(palettes.night, palettes.day);
+    const { night, day } = palettes;
+    orbit.setPalette(...(home === 1 ? ([day, night] as const) : ([night, day] as const)));
   };
-  let complete = false; // day can come
+  let complete = false; // the other time of day can come
   if (!staged) {
     await step(0.9, 'Waiting for sunrise');
     const now = () => Promise.resolve();
-    await buildNight(now, () => false);
-    if (assets || opts.day) {
-      await buildDay(now);
+    await buildHome(now, () => false);
+    if (assets) {
+      await buildOther(now);
       complete = true;
     }
   }
 
-  let day = 0;
-  let dayTarget = 0;
-  let envIsDay = false;
+  let day: number = home;
+  let dayTarget: number = home;
+  let envIsDay = home === 1;
   const showWorld = (d: number) => {
     lightWorld(d);
     // Reflections change over halfway, when the day ones are still as faint as the night ones, then rise.
@@ -479,7 +501,7 @@ export async function createEngine(
     }
     scene.environmentIntensity = 0.55 * (want ? 0.15 + 0.95 * smoothstep(0.5, 1, d) : 1);
   };
-  let paletteIsDay = false;
+  let paletteIsDay = envIsDay;
   const applyDay = () => {
     showWorld(day);
     if (palettes && envIsDay !== paletteIsDay) {
@@ -494,6 +516,7 @@ export async function createEngine(
   rig.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const post = new Post(renderer, scene, camera);
   post.setTier(tier);
+  applyDay();
 
   // ---------- the day/night brush ----------
   const ctx: FrameCtx = { dt: 0, t: 0, camera, street: 0, scroll: 0 };
@@ -598,7 +621,7 @@ export async function createEngine(
       // it needs the lens passes; what is being typed, the open menu and the pages over the city stay as they are
       if (
         !TIERS[tier].bloom ||
-        !complete || // it shows the other time of day, which comes with the second stage
+        !complete || // it shows the other time of day, which comes at the end of the second stage
         document.documentElement.matches('.work-open, .about-open') ||
         (e.target as Element | null)?.closest?.('input, textarea, select, .metro[data-open="true"]')
       )
@@ -775,9 +798,9 @@ export async function createEngine(
   cb.ready?.();
 
   // ---------- the second stage ----------
-  let cut = false; // day was asked for without a sunrise
+  let cut = false; // the other time of day was asked for without a transition
   if (!complete) {
-    const needed = () => dayTarget > 0 || scrolled() > HOLD_WINDOWS[0].end;
+    const needed = () => dayTarget !== home || scrolled() > HOLD_WINDOWS[0].end;
     // A piece a frame while the page rests, or at once if the visitor is on the way to what is missing.
     const turn = async () => {
       do await nextFrame();
@@ -785,8 +808,8 @@ export async function createEngine(
       worked = performance.now();
     };
     const rest = async () => {
-      if (staged) await buildNight(turn, () => dayTarget > 0);
-      await buildDay(turn);
+      if (staged) await buildHome(turn, () => dayTarget !== home);
+      await buildOther(turn);
       if (life.signal.aborted) return;
       complete = true;
       if (cut) day = dayTarget;
