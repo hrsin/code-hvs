@@ -1043,3 +1043,13 @@ Values the brief does not pin, chosen here:
   - The brush cut the last letter of the name in half on wide windows: the word is wider than its column, and a mask ends at its element's box. The box is now at least as wide as its longest word.
   - A landmark's "click to travel" label stayed on screen when the pointer moved onto the overlay: `Picker` dropped the target without reporting it.
 - **The skills tower** can't be hovered or clicked while the experience section shows: it stands right behind the cards.
+
+### ADR-093: Beside the project gallery, what the front project does (2026-12-22)
+- **Problem (owner):** the Projects section listed the same five cards the 3D gallery shows. On a laptop two of them were out of sight, and on a phone the list left the gallery little room.
+- **Decision (owner's pick of three layouts):** the list gives way to one small moving drawing of the project at the front: boards becoming one, a LiDAR sweep fused with the cameras, a noisy recording made clean, a job posting read and tracked, a page fitting each screen. The gallery is unchanged. Turning it changes the drawing, and the card's five numbers turn it.
+- **`src/core/city/demo/`:** `scenes.ts` has a pure function of 0…1 for each `card.visual`; `run.ts` plays it on a canvas only while the section shows. Under reduced motion it shows the result. The drawings illustrate and claim nothing the resume doesn't.
+- **Screen colours:** dark by day too (`--monitor`), like the gallery's own drawings, so the projects' colours and the day/night brush work without a second version.
+- **Phones:** no numbers, as the gallery's buttons are right below; the screen is lower and the heading smaller.
+- **Without 3D** there is no gallery to repeat, so the full list of cards stays.
+- **Content:** `card.demo` is a new optional sentence (up to 80 characters) under the drawing; the tagline stands in for it.
+- **Alternatives:** a large index of names (little that is new); a race track with a stop for each project (says little about them).

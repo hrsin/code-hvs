@@ -14,6 +14,7 @@ card:
   tagline: A secure desktop job tracker that uses Google Gemini to parse postings and resumes.
   tags: [React, Electron, PostgreSQL, Gemini]
   visual: pipeline
+  demo: AI reads a job posting, and the tracker follows it stage by stage.
   accent: '#c3a6ff'
 ---
 

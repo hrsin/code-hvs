@@ -55,6 +55,28 @@ test('the name is inside its own box, so the day/night brush cannot cut it off',
   expect(box!.right).toBeGreaterThanOrEqual(word!.right);
 });
 
+test('the projects card shows one project at work, and its numbers choose which', async ({
+  context,
+  isMobile,
+}) => {
+  test.skip(isMobile, "phones use the gallery's own buttons");
+  const page = await context.newPage(); // the fixture's own waits for the city in goto
+  await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: it has to work before the gallery is there
+  await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+  const card = page.locator('#projects');
+  await expect(card.locator('.demo__title')).toHaveText('6-Layer ECU');
+  await expect(card.locator('.card')).toHaveCount(0);
+  await card
+    .locator('.demo__key')
+    .nth(2)
+    .evaluate((el) => (el as HTMLElement).click()); // the section is still out of sight
+  await expect(card.locator('.demo__title a')).toHaveAttribute(
+    'href',
+    '/projects/lap-analysis-toolchain',
+  );
+  await expect(card.locator('.demo__key').nth(2)).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('without a graphics card, the still picture shows and the engine stays away', async ({
   page,
 }) => {

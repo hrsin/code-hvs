@@ -16,6 +16,7 @@ card:
   tagline: Python pipelines for automated data filtering, decoding and performance evaluation.
   tags: [Python]
   visual: lap
+  demo: A raw recording goes in; a clean, decoded signal comes out.
   accent: '#7fe0c0'
 ---
 

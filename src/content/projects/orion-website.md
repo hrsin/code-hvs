@@ -16,6 +16,7 @@ card:
   tagline: A responsive team website for engineering projects, recruitment and sponsor visibility.
   tags: [React, Node.js, JavaScript, Vercel]
   visual: site
+  demo: One team site that fits every screen, from desktop to phone.
   accent: '#ffb27a'
 ---
 

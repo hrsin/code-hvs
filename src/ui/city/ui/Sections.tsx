@@ -16,6 +16,7 @@ import { Arrived, still, useArrived } from '../type/effects';
 import { MatrixAction } from './MatrixAction';
 import { ContactForm } from './ContactForm';
 import { Beam } from './Beam';
+import { ProjectDemo } from './ProjectDemo';
 import { RoleCards } from './RoleCards';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
 import { useEngine, useFlat, useSceneFrame } from './scene';
@@ -218,16 +219,22 @@ function Card({ project: p, index }: { project: Project; index: number }) {
   );
 }
 
+/** Beside the 3D gallery, which already shows every card: the front one at work. Without 3D: the cards themselves. */
 export const ProjectsPanel = forwardRef<HTMLElement>(function ProjectsPanel(_, ref) {
+  const flat = useFlat();
   return (
     <Panel ref={ref} at={2} id="projects" label="Projects">
       <Head index="02" label="Projects" title={copy.panels.projects} />
       <Glass>
-        <ul className="cards">
-          {projects.map((p, i) => (
-            <Card key={p.id} project={p} index={i} />
-          ))}
-        </ul>
+        {flat ? (
+          <ul className="cards">
+            {projects.map((p, i) => (
+              <Card key={p.id} project={p} index={i} />
+            ))}
+          </ul>
+        ) : (
+          <ProjectDemo />
+        )}
         <div className="panel__action">
           <MatrixAction href={PROJECTS_PAGE} label="Projects" />
         </div>

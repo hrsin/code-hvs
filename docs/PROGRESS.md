@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Owner's list, job 3: the Projects section (branch `feat/project-demo`, on top of `fix/experience-section`, ADR-093)
+- [ ] X2 — A live demo beside the gallery instead of the list — IN PROGRESS @ 2026-12-22
+
 ### Owner's list, job 1: the experience section and the brush (branch `fix/experience-section`, ADR-092)
 - [ ] X1 — Short home cards, full roles on About, four bugs — DONE f89920f
 

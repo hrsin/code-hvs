@@ -43,6 +43,8 @@ export interface CardProject {
       }
     | undefined;
   visual: Visual;
+  /** what the moving drawing of it shows */
+  demo?: string | undefined;
   /** #rrggbb, different for each project (palette.ts looks colours up by it). */
   accent: string;
   tags: string[];
