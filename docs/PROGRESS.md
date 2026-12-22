@@ -28,7 +28,7 @@
 
 ## Task board (current phase)
 ### Owner's list, job 3: the Projects section (branch `feat/project-demo`, on top of `fix/experience-section`, ADR-093)
-- [ ] X2 — A live demo beside the gallery instead of the list — IN PROGRESS @ 2026-12-22
+- [ ] X2 — A live demo beside the gallery instead of the list — DONE c5e525d
 
 ### Owner's list, job 1: the experience section and the brush (branch `fix/experience-section`, ADR-092)
 - [ ] X1 — Short home cards, full roles on About, four bugs — DONE f89920f
@@ -492,6 +492,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-22 | feat/day-default | D2 | DONE | Day by default, scroll bar by day and night (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped (the browser-bar colour test updated and re-run); next: owner decides on push and PR | 6310655
 2026-12-22 | feat/day-default | D3 | DONE | Day starts in two stages (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped; next: owner decides on push and PR | afd6fd6
 2026-12-22 | fix/experience-section | X1 | DONE | Owner's list, job 1 (ADR-092); verify PASS (895); e2e chromium + pixel-7 pass; next: job 2, the About page | f89920f
+2026-12-22 | feat/project-demo | X2 | DONE | Owner's list, job 3 (ADR-093); verify PASS (902); e2e chromium + pixel-7: 365 passed, 5 skipped; next: job 4, scrolling and the matrix button | c5e525d
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
