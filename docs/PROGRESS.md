@@ -28,7 +28,8 @@
 
 ## Task board (current phase)
 ### Input lost as a page opens (branch `fix/contact-input`, ADR-088)
-- [ ] F1 — A page opening must not take the focus from a field already in use — IN PROGRESS (2026-12-22)
+- [x] F1 — A page opening must not take the focus from a field already in use — DONE 3e95356
+- [ ] F2 — Owner reviews, then merge — TODO
 
 ### Site address (branch `fix/site-address`, ADR-086)
 - [ ] D1 — Use code-hvs.vercel.app everywhere, set once in profile.json — DONE fa463ee
@@ -459,6 +460,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-22 12:36 | city | EXP3 | DONE | Experience as horizontal cards on the rail, sideways swipe on phones; `experienceCard` in city.json switches back to the timeline card; ADR-084; verify PASS (871); e2e city-nav, responsive, a11y, contrast, smoke on chromium + pixel-7 (126 passed, 2 skipped) | 8dec7b7
 2026-12-22 13:20 | city | P1, P2 | DONE | phone tier (ADR-085): emulated Pixel 7 at 4x slower CPU, 10 Mbps: usable at 2.0 s (was 14.5 s), city at 8.5 s, 1.85 MB (was 7.3), 2x with MSAA (was 1.25x); verify PASS (879); e2e city-scene (6), and city-nav, responsive, contrast, a11y, smoke, projects, contact on chromium + pixel-7 (151 passed, 3 skipped); no real phone, Firefox or WebKit run; next: P3, the owner tries it on a phone | 54f5842, 7d87916
 2026-12-22 14:20 | seo | D1 | DONE | address is code-hvs.vercel.app everywhere, from `domain` in profile.json (ADR-086); robots.txt is a route; verify PASS (879); e2e seo, seo-assets, security-headers, contact, smoke on chromium pass | fa463ee
+2026-12-22 15:30 | city | F1 | DONE | a page that opens no longer takes the focus from a field in use (ADR-088); verify PASS (879); contact webkit x6 54/54; contact + projects iphone-14 x3, chromium (also city-nav, a11y, smoke), firefox, pixel-7 (also city-nav) pass; projects.spec:7 still fails at times on webkit until ADR-087's wall fix (PR #19) is in | 3e95356
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
