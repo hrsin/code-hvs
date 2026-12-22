@@ -28,7 +28,7 @@
 
 ## Task board (current phase)
 ### Owner's list, job 1: the experience section and the brush (branch `fix/experience-section`, ADR-092)
-- [ ] X1 — Short home cards, full roles on About, four bugs — IN PROGRESS @ 2026-12-22
+- [ ] X1 — Short home cards, full roles on About, four bugs — DONE f89920f
 
 ### Day by default and the scroll bar (branch `feat/day-default`, ADR-091)
 - [ ] D2 — A first visit is by day; the scroll bar follows day and night — DONE 6310655
@@ -488,6 +488,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-22 15:30 | city | F1 | DONE | a page that opens no longer takes the focus from a field in use (ADR-088); verify PASS (879); contact webkit x6 54/54; contact + projects iphone-14 x3, chromium (also city-nav, a11y, smoke), firefox, pixel-7 (also city-nav) pass; projects.spec:7 still fails at times on webkit until ADR-089's wall fix (PR #19) is in | 3e95356
 2026-12-22 | feat/day-default | D2 | DONE | Day by default, scroll bar by day and night (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped (the browser-bar colour test updated and re-run); next: owner decides on push and PR | 6310655
 2026-12-22 | feat/day-default | D3 | DONE | Day starts in two stages (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped; next: owner decides on push and PR | afd6fd6
+2026-12-22 | fix/experience-section | X1 | DONE | Owner's list, job 1 (ADR-092); verify PASS (895); e2e chromium + pixel-7 pass; next: job 2, the About page | f89920f
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
