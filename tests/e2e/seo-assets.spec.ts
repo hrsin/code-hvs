@@ -8,7 +8,9 @@ import { expect, test } from './fixtures';
 const pngSize = (buf: Buffer) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
 const PNG_MAGIC = '89504e470d0a1a0a';
 
-test('every page links the icons and the manifest, and colours the browser bar like itself', async ({ page }) => {
+test('every page links the icons and the manifest, and colours the browser bar like itself', async ({
+  page,
+}) => {
   const [day, dark] = ['#eef2f5', '#05040a']; // the city opens by day (ADR-091)
   for (const [path, theme] of [
     ['/', day],
