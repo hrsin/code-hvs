@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Staged loading (branch `perf/staged-loading`, ADR-088)
+- [ ] L1 — The opening view first, the other sections behind it — IN PROGRESS @ 2026-12-22
+
 ### Experience card chips (branch `fix/role-card-chips`)
 - [ ] EXP4 — The home cards' skill chips stretch after a visit to /experience — DONE ffb9a50
 

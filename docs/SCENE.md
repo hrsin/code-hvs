@@ -33,7 +33,7 @@ src/core/city/content.ts         the content the city reads (see below)
 
 ```ts
 const city = await createEngine(canvas, { tier: 'high', auto: true }, {
-  progress(p, label) {}, ready() {}, frame(f) {}, hover(h) {},
+  progress(p, label) {}, ready() {} /* the opening view; the rest follows, ADR-088 */, frame(f) {}, hover(h) {},
   error(e) {},          // also a lost WebGL context: show the page without 3D
 }, abortSignal);
 city.scrollToSection('projects'); city.jumpTo(T);

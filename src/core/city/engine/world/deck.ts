@@ -124,10 +124,12 @@ function mergeStatic(root: THREE.Object3D): void {
   }
 }
 
-export function createDeck(sofa?: THREE.Group): Part & {
+export function createDeck(): Part & {
   anchor: THREE.Vector3;
   probe: THREE.Vector3;
   setEnvironment(tex: THREE.Texture): void;
+  /** The sofa along the back wall, under the sign, facing the desk and the view. */
+  addSofa(sofa: THREE.Group): void;
   setHover(v: number): void;
 } {
   const root = new THREE.Group();
@@ -420,22 +422,6 @@ export function createDeck(sofa?: THREE.Group): Part & {
       l.scale.set(0.05, 0.32, 0.012);
       l.rotation.set(Math.sin(a) * 0.6, a, Math.cos(a) * 0.6);
     }
-  }
-
-  // The sofa along the back wall, under the sign, facing the desk and the view.
-  if (sofa) {
-    sofa.position.set(cx - 0.25, y + 0.02, z1 - T - 0.12);
-    sofa.traverse((c) => {
-      const m = (c as THREE.Mesh).material;
-      if (!(m instanceof THREE.MeshStandardMaterial)) return;
-      m.envMapIntensity = 0.5;
-      // the cove light over the back wall, which no lamp here stands in for
-      m.emissive.copy(m.color);
-      m.map?.repeat.setScalar(4); // a fine weave; the folds keep their own size
-      m.emissiveMap = m.map;
-      m.emissiveIntensity = 0.13;
-    });
-    root.add(sofa);
   }
 
   // ---------- Workstation (faces the glass, -Z) ----------
@@ -973,6 +959,22 @@ export function createDeck(sofa?: THREE.Group): Part & {
     anchor: deskPos,
     /** Where to capture the room's own reflection map: the middle of the studio. */
     probe: new THREE.Vector3(cx, y + 1.6, cz),
+    addSofa(sofa) {
+      sofa.position.set(cx - 0.25, y + 0.02, z1 - T - 0.12);
+      sofa.traverse((c) => {
+        const m = (c as THREE.Mesh).material;
+        if (!(m instanceof THREE.MeshStandardMaterial)) return;
+        m.envMapIntensity = 0.5;
+        // the cove light over the back wall, which no lamp here stands in for
+        m.emissive.copy(m.color);
+        m.map?.repeat.setScalar(4); // a fine weave; the folds keep their own size
+        m.emissiveMap = m.map;
+        m.emissiveIntensity = 0.13;
+      });
+      sofa.visible = shown;
+      mergeStatic(sofa);
+      root.add(sofa);
+    },
     setEnvironment(tex: THREE.Texture) {
       root.traverse((o) => {
         const mat = (o as THREE.Mesh).material;

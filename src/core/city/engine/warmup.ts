@@ -12,7 +12,8 @@ interface Pending {
 
 /**
  * Builds the scene's programs side by side and waits for them without blocking the page. `target` matters: drawing
- * to the screen (null) and to a texture take different programs.
+ * to the screen (null) and to a texture take different programs. What is under `skip` is left for later; its lights
+ * still count, as every material's program depends on how many there are.
  */
 export async function compileFor(
   renderer: THREE.WebGLRenderer,
@@ -20,13 +21,23 @@ export async function compileFor(
   camera: THREE.Camera,
   target: THREE.WebGLRenderTarget | null,
   signal?: AbortSignal,
+  skip: THREE.Object3D[] = [],
 ): Promise<void> {
+  const left: [THREE.Mesh, THREE.Mesh['material']][] = [];
+  for (const root of skip)
+    root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.material) return;
+      left.push([mesh, mesh.material]);
+      mesh.material = undefined as unknown as THREE.Material; // three passes over what has none
+    });
   const before = renderer.getRenderTarget();
   renderer.setRenderTarget(target);
   try {
     renderer.compile(scene, camera);
   } finally {
     renderer.setRenderTarget(before);
+    for (const [mesh, material] of left) mesh.material = material;
   }
   // all programs, not three's compileAsync: that one watches only the last program of each material
   let waiting = [...((renderer.info.programs ?? []) as unknown as Pending[])];

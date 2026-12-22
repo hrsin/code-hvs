@@ -1001,3 +1001,14 @@ Values the brief does not pin, chosen here:
 - **Stills:** `city-{night,day}.webp` were re-made from `medium`, the tier that fades in over them.
 - **API change:** `createFpsProbe` is gone; `TierSpec.minDpr` is required and `TierSpec.ao` is new.
 - **Alternatives:** KTX2 textures and smaller models (graphics memory and triangles are not what is slow here); upscaling libraries (a dependency); always starting at `medium` (strong cards would lose the look).
+
+### ADR-088: The city is built in two stages, the opening view first (2026-12-22)
+- **Why:** the first picture waited for everything, though more than half of the materials (studio, race car, project cards) and about 2.9 MB of files (street photos, sofa) are not in it.
+- **Decision:** `createEngine` calls `ready` once the opening view is drawn. The rest follows a piece a frame while the page rests, or at once when the visitor heads for it: programs, street and metal photos, sofa, night reflections, sun shadows, day reflections.
+  - Late objects stay in the scene with their lights counted, and the photos start as one-pixel textures, so no material changes its program later (ADR-073).
+  - Until the studio, car and cards can be drawn, the camera goes no further than the experience section. Day and the day/night brush wait for the day reflections.
+  - One stage as before when the page opens on a section, is already scrolled, or opens by day.
+  - The governor doesn't count frames in which the second stage worked.
+- **Result:** cold visit, 3 times slower processor, 20 Mbps, RTX 5060 laptop, 2 runs each: city shown after 7.2 to 7.5 s instead of 9.5 to 9.7 (`medium`), 6.2 to 6.6 s instead of 8.4 to 9.0 (`high`). The total work and download are the same.
+- **Cost:** on that slowed processor some frames of the first 2 to 3 s take 0.1 to 0.25 s; at full speed the longest was 67 ms.
+- **Alternatives:** shipping the reflections as files (a bigger download, to be re-made with every scene change); unloading sections behind the camera (memory is not the limit).
