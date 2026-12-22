@@ -1,6 +1,6 @@
 # code-hvs
 
-A cinematic, 3D-first portfolio for **Harshvardhan Singh** (embedded systems, data acquisition, web, AI/agentic), deployed at [code-hvs.com](https://code-hvs.com).
+A cinematic, 3D-first portfolio for **Harshvardhan Singh** (embedded systems, data acquisition, web, AI/agentic), deployed at [code-hvs.vercel.app](https://code-hvs.vercel.app).
 
 Built with [Astro](https://astro.build), [React](https://react.dev) and TypeScript (strict), on a framework-agnostic vanilla [Three.js](https://threejs.org) engine with GSAP and Lenis. The public site is one city you scroll through (`src/core/city` and `src/ui/city`); the private lab keeps plain Astro pages. Content is plain Markdown/JSON, and design tokens are JSON compiled to CSS custom properties. The whole thing is layered so it can be ported to another framework by rewriting only the UI adapters.
 

@@ -50,7 +50,7 @@ export function mailtoHref(
   draft: { name?: string; subject?: string; message?: string } = {},
 ): string {
   const label = SUBJECT_LABELS[draft.subject as Subject];
-  const subject = label ? `${label} (via code-hvs.com)` : 'Hello (via code-hvs.com)';
+  const subject = label ? `${label} (via your portfolio)` : 'Hello (via your portfolio)';
   const body = [draft.message?.trim(), draft.name?.trim() ? `— ${draft.name.trim()}` : '']
     .filter(Boolean)
     .join('\n\n');

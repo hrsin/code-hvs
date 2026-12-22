@@ -31,7 +31,7 @@ export function formatEmail(m: ContactMessage): OutgoingEmail {
       '',
       m.message,
       '',
-      '— Sent from the contact form on code-hvs.com',
+      '— Sent from the contact form on your portfolio',
     ].join('\n'),
   };
 }

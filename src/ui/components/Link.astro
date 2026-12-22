@@ -41,7 +41,7 @@ const {
   ...rest
 } = Astro.props;
 
-const site = Astro.site?.host ?? 'code-hvs.com';
+const site = Astro.site?.host;
 const isScheme = /^(mailto|tel):/i.test(href);
 const isOtherOrigin = /^https?:\/\//i.test(href) && new URL(href).host !== site;
 const isExternal = external ?? (isScheme || isOtherOrigin);
