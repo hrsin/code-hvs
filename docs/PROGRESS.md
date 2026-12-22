@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Input lost as a page opens (branch `fix/contact-input`, ADR-088)
+- [ ] F1 — A page opening must not take the focus from a field already in use — IN PROGRESS (2026-12-22)
+
 ### Site address (branch `fix/site-address`, ADR-086)
 - [ ] D1 — Use code-hvs.vercel.app everywhere, set once in profile.json — DONE fa463ee
 - [ ] D2 — Owner: the resume PDF still lists code-hvs.com — TODO

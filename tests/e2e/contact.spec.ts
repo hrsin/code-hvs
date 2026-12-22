@@ -68,6 +68,25 @@ test('a field is checked when it loses focus, not while typing the first time', 
   await expect(email).not.toHaveAttribute('aria-invalid');
 });
 
+test('a visitor who is in a field before the page has settled stays there', async ({ page }) => {
+  // The moment the form is in the page: ahead of what the page does once it is drawn.
+  await page.addInitScript(() => {
+    new MutationObserver((_, watch) => {
+      const name = document.querySelector<HTMLInputElement>('.about form [name="name"]');
+      if (!name) return;
+      watch.disconnect();
+      name.focus();
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/contact');
+  const name = form(page).getByLabel('Name');
+  await expect(name).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(name).toBeFocused();
+  await page.keyboard.type('Ada');
+  await expect(name).toHaveValue('Ada');
+});
+
 test('a valid message is sent (console provider) and the form resets', async ({ page }) => {
   test.slow();
   const sent = page.waitForResponse('**/api/contact');

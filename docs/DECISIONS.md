@@ -982,3 +982,8 @@ Values the brief does not pin, chosen here:
 - **One source:** `domain` in `src/content/site/profile.json`. `astro.config.mjs` (`site`), the invite script and the SEO e2e test read it, and robots.txt is now a prerendered route (`src/pages/robots.txt.ts`) instead of a file in `public/`. The contact emails say "your portfolio" instead of an address.
 - **To move later:** set up the domain (DEPLOY.md §3), change that field and its unit test, deploy.
 - **Alternatives:** Vercel's `VERCEL_PROJECT_PRODUCTION_URL` (follows the domain by itself, but ties the build to the host and is missing locally).
+
+### ADR-088: A page that opens leaves the focus with a visitor already in it (2026-12-22)
+- **Problem:** `CityPage` moves the focus to its Back button in an effect, which React runs after the page is on screen: about 60 ms later in WebKit here. Whoever had reached a field by then lost the focus, and what they typed next was dropped. It showed as `contact.spec.ts` failing now and then on WebKit (9 of 48 traced loads), always on the first field used. It is not a Safari bug: the new tests failed in Chromium too.
+- **Decision:** the page takes the focus only if it is not already inside the page. The project wall had the same gap: a project focused by name before the wall existed was ignored, so `WallView` now makes the wall in a layout effect, before the page shows.
+- **Alternatives:** focusing in a layout effect too (it would change the order against the menu, which hands the focus back as it closes); making the tests wait longer (it would hide the bug).

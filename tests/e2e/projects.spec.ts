@@ -84,3 +84,22 @@ test('every project can be reached by name from the keyboard', async ({ page }) 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/lap-analysis-toolchain$/);
 });
+
+test('a project reached by name before the page has settled still comes round', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    new MutationObserver((_, watch) => {
+      const link = document.querySelector<HTMLElement>(
+        '.wall__names a[href$="/lap-analysis-toolchain"]',
+      );
+      if (!link) return;
+      watch.disconnect();
+      link.focus();
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/projects');
+  await expect(now(page)).toHaveText('Lap Analysis');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/lap-analysis-toolchain$/);
+});
