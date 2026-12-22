@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { identity, sections } from '@core/city/content';
 import { sectionAnchor } from '@core/city/engine/timeline';
 import { PROJECTS } from '@core/city/showcase/content';
 import { MetroMenu, type Station } from './MetroMenu';
-import { ABOUT, CONTACT, follow, PROJECTS_PAGE, useCityRoute } from './pages';
+import { ABOUT, CONTACT, follow, PROJECTS_PAGE, scrollToStop, useCityRoute } from './pages';
 import { useEngine, useFlat } from './scene';
 
 // The menu's stations. Home flies the camera back to the start; the others open their pages. About's parts are
@@ -49,14 +49,17 @@ export function SiteMenu({ active }: { active: number }) {
     follow(href === '/' ? '/#hero' : href, engine);
   };
 
+  const placed = useRef(false); // once: the visitor may have moved on by the time the engine is there
   // a link opened in a new tab (or shared), e.g. /#skills, starts at that section
   useEffect(() => {
-    if (location.pathname !== '/') return;
+    if (location.pathname !== '/' || (placed.current && !flat)) return;
     const id = location.hash === '#experience' ? '#about' : location.hash; // the name the section used to have
     const i = sections.findIndex((s) => `#${s.id}` === id);
     if (i < 0) return;
+    placed.current = true;
     if (engine) engine.jumpTo(sectionAnchor(i));
     else if (flat) document.getElementById(sections[i]!.id)?.scrollIntoView();
+    else scrollToStop(sections[i]!.id, 'auto');
   }, [engine, flat]);
 
   return (

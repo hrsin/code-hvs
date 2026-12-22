@@ -121,8 +121,10 @@ export interface Sharpness {
 }
 
 /**
- * Lowers the pixel ratio step by step while frames come slower than `minFps`. If even the floor brings little, the
- * pixels were not what was slow (a 30 Hz power saver, a busy processor): back to the top, and leave it there.
+ * Lowers the pixel ratio step by step while frames come slower than `minFps`, and raises it again once they have been
+ * quick for a while. A level that proved too much is not tried again. If two steps in a row bring little (a third fewer
+ * pixels should bring half as many frames again), the pixels were not what was slow (a 30 Hz power saver, a busy
+ * processor): back to the top, and leave it there.
  */
 export function createSharpness({
   max,
@@ -140,11 +142,19 @@ export function createSharpness({
   minFps?: number;
 }): Sharpness {
   let dpr = max;
+  let ceiling = max;
   let wait = warmup;
   let time = 0;
   let frames = 0;
-  let atTop = 0; // the frame rate when it first was too slow
+  let before = 0; // the frame rate that led to the last step down; 0 when the last window was fine
+  let useless = 0; // steps down in a row that brought little
+  let quick = 0; // windows in a row with room to spare
+  let raised = false; // the last change was a step up, not proven yet
   let done = max <= min;
+  const set = (next: number) => {
+    wait = 0.3; // the resize itself takes a few frames
+    return (dpr = next);
+  };
   return {
     feed(dt) {
       if (done || dt <= 0) return null;
@@ -158,12 +168,28 @@ export function createSharpness({
       const fps = frames / time;
       time = 0;
       frames = 0;
-      if (fps >= minFps) return null;
-      wait = 0.3; // the resize itself takes a few frames
-      if (dpr === max) atTop = fps;
-      if (dpr > min) return (dpr = Math.max(min, dpr * step));
-      done = true;
-      return fps < atTop * 1.15 ? (dpr = max) : null;
+
+      if (fps >= minFps) {
+        before = useless = 0;
+        raised = false;
+        quick = fps >= minFps + 5 ? quick + 1 : 0;
+        if (quick < 3 || dpr >= ceiling) return null;
+        quick = 0;
+        raised = true;
+        return set(Math.min(ceiling, dpr / step));
+      }
+      quick = 0;
+      useless = before > 0 && fps < before * 1.15 ? useless + 1 : 0;
+      if (useless >= 2) {
+        done = true;
+        return set(max);
+      }
+      before = dpr > min ? fps : 0; // each step is judged once
+      if (dpr <= min) return null;
+      const next = Math.max(min, dpr * step);
+      if (raised) ceiling = next;
+      raised = false;
+      return set(next);
     },
   };
 }

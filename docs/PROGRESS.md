@@ -28,8 +28,8 @@
 
 ## Task board (current phase)
 ### Phone tier (branch `feat/phone-tier`, ADR-085)
-- [ ] P1 — A `phone` quality tier: no models, photos or lens passes; 2x with edge smoothing; resolution follows the frame rate — IN PROGRESS @ 2026-12-22
-- [ ] P2 — On touch devices the page is usable at once over a still of the same view; the 3D fades in; day reflections are made later — TODO
+- [ ] P1 — A `phone` quality tier: no models, photos or lens passes; 2x with edge smoothing; resolution follows the frame rate — DONE 54f5842
+- [ ] P2 — On touch devices the page is usable at once over a still of the same view; the 3D fades in; day reflections are made later — IN PROGRESS @ 2026-12-22
 - [ ] P3 — Owner tries it on a real phone, then PR and merge — TODO
 
 ### Lab analytics, round two (branch `feat/lab-analytics-widgets`, ADR-079)

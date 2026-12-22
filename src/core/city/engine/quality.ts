@@ -56,7 +56,7 @@ export const TIERS: Record<Tier, TierSpec> = {
   },
   phone: {
     dpr: 2,
-    minDpr: 1,
+    minDpr: 1.25,
     antialias: true,
     assets: false,
     bloom: false,

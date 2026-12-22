@@ -163,22 +163,39 @@ describe('sharpness', () => {
     expect(run(() => 60)).toEqual([]);
   });
 
-  it('goes down only as far as it has to', () => {
-    const given = run((dpr) => Math.min(60, 100 / (dpr * dpr)));
-    expect(given.length).toBeGreaterThan(0);
-    expect(given.at(-1)).toBeGreaterThan(1);
+  it('goes down only as far as it has to, tries once to come back, and settles', () => {
+    const given = run((dpr) => Math.min(60, 100 / (dpr * dpr)), 120);
     expect(100 / given.at(-1)! ** 2).toBeGreaterThanOrEqual(45);
-    expect(given).toEqual([...given].sort((a, b) => b - a));
+    expect(given.at(-1)).toBeGreaterThan(1);
+    expect(given.length).toBeLessThanOrEqual(4);
   });
 
   it('stops at its floor when fewer pixels help but not enough', () => {
     expect(run((dpr) => 30 / (dpr * dpr)).at(-1)).toBe(1);
   });
 
-  it('goes back up when fewer pixels do not help (a 30 Hz power saver)', () => {
-    const given = run(() => 30);
-    expect(given).toContain(1);
+  it('goes back up, for good, when fewer pixels do not help (a power saver, a busy processor)', () => {
+    const given = run(() => 30, 120);
     expect(given.at(-1)).toBe(2);
+    expect(given.length).toBeLessThanOrEqual(3);
+  });
+
+  it('is not led on by small gains', () => {
+    expect(run((dpr) => 40 - dpr * 2, 120).at(-1)).toBe(2);
+  });
+
+  it('comes back after a heavy stretch', () => {
+    const s = createSharpness({ max: 2, min: 1 });
+    let dpr = 2;
+    let low = 2;
+    for (let t = 0; t < 40;) {
+      const dt = t < 8 ? (dpr * dpr) / 100 : 1 / 60;
+      t += dt;
+      dpr = s.feed(dt) ?? dpr;
+      low = Math.min(low, dpr);
+    }
+    expect(low).toBeLessThan(2);
+    expect(dpr).toBe(2);
   });
 });
 
