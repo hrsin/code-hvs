@@ -1,8 +1,8 @@
 import {
-  createFpsProbe,
   createSharpness,
   detectTier,
   downgrade,
+  isMidGpu,
   isWeakGpu,
   QUALITY_STORAGE_KEY,
   readOverride,
@@ -11,7 +11,7 @@ import {
 import { TIERS } from '@core/city/engine/quality';
 import { describe, expect, it } from 'vitest';
 
-const desktop = { webgl2: true, cores: 12, memory: 8, gpu: 'ANGLE (NVIDIA GeForce RTX 3060)' };
+const desktop = { webgl2: true, cores: 12, memory: 8, gpu: 'ANGLE (NVIDIA GeForce RTX 4070)' };
 
 describe('detectTier', () => {
   it('desktop with a discrete GPU → high', () => {
@@ -75,6 +75,38 @@ describe('detectTier', () => {
     expect(isWeakGpu('Apple M2')).toBe(false);
     expect(isWeakGpu('Intel(R) Iris(R) Xe Graphics')).toBe(false);
     expect(isWeakGpu(undefined)).toBe(false);
+    expect(
+      isWeakGpu('ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)'),
+    ).toBe(true);
+  });
+
+  it('entry-level and integrated graphics start at medium, stronger cards at high', () => {
+    const angle = (maker: string, card: string) =>
+      `ANGLE (${maker}, ${card} (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)`;
+    for (const gpu of [
+      angle('NVIDIA', 'NVIDIA GeForce RTX 3050 Laptop GPU'),
+      angle('NVIDIA', 'NVIDIA GeForce RTX 2050'),
+      angle('NVIDIA', 'NVIDIA GeForce GTX 1650'),
+      angle('NVIDIA', 'NVIDIA GeForce MX450'),
+      angle('AMD', 'AMD Radeon RX 6500 XT'),
+      angle('AMD', 'AMD Radeon RX 580'),
+      angle('AMD', 'AMD Radeon(TM) Graphics'),
+      angle('AMD', 'AMD Radeon 780M Graphics'),
+      angle('Intel', 'Intel(R) Iris(R) Xe Graphics'),
+      angle('Intel', 'Intel(R) Arc(TM) A370M Graphics'),
+    ]) {
+      expect(isMidGpu(gpu), gpu).toBe(true);
+      expect(detectTier({ ...desktop, gpu }), gpu).toBe('medium');
+    }
+    for (const gpu of [
+      angle('NVIDIA', 'NVIDIA GeForce RTX 5060 Laptop GPU'),
+      angle('NVIDIA', 'NVIDIA GeForce RTX 3060'),
+      angle('AMD', 'AMD Radeon RX 6800 XT'),
+      angle('AMD', 'AMD Radeon RX 7900 XTX'),
+      'Apple M2',
+      'NVIDIA GeForce GTX 980, or similar', // Firefox, for any newer card
+    ])
+      expect(detectTier({ ...desktop, gpu }), gpu).toBe('high');
   });
 });
 
@@ -88,6 +120,15 @@ describe('tier config', () => {
       expect(low[key], key).toBeLessThanOrEqual(medium[key]);
     }
     expect([high.bloom, medium.bloom, low.bloom]).toEqual([true, true, false]);
+  });
+
+  it('medium leaves out contact shadows, a third of the frame at street level and in the studio', () => {
+    expect(TIERS.high.ao).toBeGreaterThan(0);
+    expect(TIERS.medium.ao).toBe(0);
+  });
+
+  it('a tier without the lens smooths its edges', () => {
+    for (const t of Object.values(TIERS)) if (!t.bloom) expect(t.antialias).toBe(true);
   });
 
   it('downgrades one step and never automatically to off', () => {
@@ -196,33 +237,5 @@ describe('sharpness', () => {
     }
     expect(low).toBeLessThan(2);
     expect(dpr).toBe(2);
-  });
-});
-
-describe('FPS probe', () => {
-  const run = (fps: number, seconds: number) => {
-    const probe = createFpsProbe();
-    let v: string = 'pending';
-    for (let i = 0; i < fps * seconds; i++) v = probe.feed(1 / fps);
-    return v;
-  };
-
-  it('stays pending until warm-up + 2 s have elapsed', () => {
-    expect(run(60, 2)).toBe('pending');
-  });
-
-  it('60 fps passes; 30 fps downgrades; 45 is the threshold', () => {
-    expect(run(60, 3)).toBe('ok');
-    expect(run(30, 3)).toBe('downgrade');
-    expect(run(46, 3)).toBe('ok');
-    expect(run(44, 3)).toBe('downgrade');
-  });
-
-  it('ignores paused frames (dt = 0) and keeps its verdict', () => {
-    const probe = createFpsProbe();
-    for (let i = 0; i < 1000; i++) probe.feed(0);
-    expect(probe.feed(0)).toBe('pending');
-    for (let i = 0; i < 200; i++) probe.feed(1 / 20);
-    expect(probe.feed(1 / 120)).toBe('downgrade');
   });
 });

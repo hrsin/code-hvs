@@ -1,7 +1,8 @@
 /**
- * Which quality the city starts at, the `?quality=` / localStorage override, and the FPS probe
- * that steps it down. What each tier draws is in engine/quality.ts. Detection is split into
- * `readSignals` (touches the browser) and `detectTier` (pure, tested).
+ * Which quality the city starts at, the `?quality=` / localStorage override, and the resolution that
+ * follows the frame rate (governor.ts also steps the tier down). What each tier draws is in
+ * engine/quality.ts. Detection is split into `readSignals` (touches the browser) and `detectTier`
+ * (pure, tested).
  */
 import type { Tier } from './engine/quality';
 
@@ -26,7 +27,14 @@ const SOFTWARE_GPU = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 /** Integrated graphics that cannot hold 45 fps with bloom. */
 const WEAK_GPU =
-  /intel\(r\) (hd|uhd) graphics (2|3|4|5)\d{2}\b|intel hd graphics|mali-[4t]\d|adreno \(tm\) [1-5]\d{2}\b|powervr|videocore/i;
+  /intel(\(r\))? u?hd graphics|mali-[4t]\d|adreno \(tm\) [1-5]\d{2}\b|powervr|videocore/i;
+
+/**
+ * Cards that run the city well, but not at `high`: entry and older GeForce and Radeon, and the better integrated
+ * ones. Firefox names a stand-in for every newer card ("GeForce GTX 980, or similar"), which says nothing.
+ */
+const MID_GPU =
+  /rtx (20|30|40|50)50\b|gtx \d{3,4}\b|geforce mx ?\d|quadro|(rtx a|t)\d{3,4}\b|radeon rx [4-5]\d{2}\b|radeon rx (5[3-5]|6[3-5]|7[3-5])\d0|radeon(\(tm\))?( \d{3}m| pro| vega \d+)?( graphics)?( \(|,|\)|$)|iris|intel(\(r\))? (arc|graphics)/i;
 
 export function isSoftwareGpu(gpu: string | undefined): boolean {
   return !!gpu && SOFTWARE_GPU.test(gpu);
@@ -34,6 +42,10 @@ export function isSoftwareGpu(gpu: string | undefined): boolean {
 
 export function isWeakGpu(gpu: string | undefined): boolean {
   return !!gpu && WEAK_GPU.test(gpu);
+}
+
+export function isMidGpu(gpu: string | undefined): boolean {
+  return !!gpu && !/or similar/i.test(gpu) && MID_GPU.test(gpu);
 }
 
 export function detectTier(s: DeviceSignals): QualityTier {
@@ -46,7 +58,7 @@ export function detectTier(s: DeviceSignals): QualityTier {
   const memory = s.memory ?? 8;
   if (cores <= 2 || memory <= 2) return 'low';
   // Reduced motion caps at medium: fewer particles and no chromatic aberration.
-  if (cores <= 4 || memory <= 4 || s.reducedMotion) return 'medium';
+  if (cores <= 4 || memory <= 4 || s.reducedMotion || isMidGpu(s.gpu)) return 'medium';
   return 'high';
 }
 
@@ -90,41 +102,18 @@ export function readOverride(
   }
 }
 
-export interface FpsProbe {
-  /** Feed each frame's delta (s). Returns the verdict once the window has elapsed. */
-  feed(dt: number): 'pending' | 'ok' | 'downgrade';
-}
-
-/** Average FPS over `window` seconds after `warmup` seconds (shader compiles, first uploads). */
-export function createFpsProbe({ window = 2, warmup = 0.5, minFps = 45 } = {}): FpsProbe {
-  let time = 0;
-  let frames = 0;
-  let verdict: 'pending' | 'ok' | 'downgrade' = 'pending';
-  return {
-    feed(dt) {
-      if (verdict !== 'pending' || dt <= 0) return verdict;
-      if (warmup > 0) {
-        warmup -= dt;
-        return verdict;
-      }
-      time += dt;
-      frames += 1;
-      if (time >= window) verdict = frames / time < minFps ? 'downgrade' : 'ok';
-      return verdict;
-    },
-  };
-}
-
 export interface Sharpness {
   /** Feed each frame's delta (s). Returns the new pixel ratio when it should change, else null. */
   feed(dt: number): number | null;
+  /** The frame rate, while it is too low and fewer pixels cannot help (any more); else null. */
+  readonly stuck: number | null;
 }
 
 /**
  * Lowers the pixel ratio step by step while frames come slower than `minFps`, and raises it again once they have been
- * quick for a while. A level that proved too much is not tried again. If two steps in a row bring little (a third fewer
- * pixels should bring half as many frames again), the pixels were not what was slow (a 30 Hz power saver, a busy
- * processor): back to the top, and leave it there.
+ * quick for a while. After one try at coming back up, the level that proved too much is not tried again. If two steps in
+ * a row bring little (a third fewer pixels should bring half as many frames again), the pixels were not what was slow (a
+ * 30 Hz power saver, a busy processor): back to the top, and leave it there.
  */
 export function createSharpness({
   max,
@@ -139,7 +128,8 @@ export function createSharpness({
   step?: number;
   window?: number;
   warmup?: number;
-  minFps?: number;
+  /** A function if it may change on the way. */
+  minFps?: number | (() => number);
 }): Sharpness {
   let dpr = max;
   let ceiling = max;
@@ -149,13 +139,17 @@ export function createSharpness({
   let before = 0; // the frame rate that led to the last step down; 0 when the last window was fine
   let useless = 0; // steps down in a row that brought little
   let quick = 0; // windows in a row with room to spare
-  let raised = false; // the last change was a step up, not proven yet
-  let done = max <= min;
+  let raised = false; // it has come back up once
+  let done = false;
+  let stuck: number | null = null;
   const set = (next: number) => {
     wait = 0.3; // the resize itself takes a few frames
     return (dpr = next);
   };
   return {
+    get stuck() {
+      return stuck;
+    },
     feed(dt) {
       if (done || dt <= 0) return null;
       if (wait > 0) {
@@ -169,10 +163,11 @@ export function createSharpness({
       time = 0;
       frames = 0;
 
-      if (fps >= minFps) {
+      const enough = typeof minFps === 'function' ? minFps() : minFps;
+      if (fps >= enough) {
         before = useless = 0;
-        raised = false;
-        quick = fps >= minFps + 5 ? quick + 1 : 0;
+        stuck = null;
+        quick = fps >= Math.min(enough + 5, 57) ? quick + 1 : 0;
         if (quick < 3 || dpr >= ceiling) return null;
         quick = 0;
         raised = true;
@@ -182,13 +177,16 @@ export function createSharpness({
       useless = before > 0 && fps < before * 1.15 ? useless + 1 : 0;
       if (useless >= 2) {
         done = true;
+        stuck = fps;
         return set(max);
       }
       before = dpr > min ? fps : 0; // each step is judged once
-      if (dpr <= min) return null;
+      if (dpr <= min) {
+        stuck = fps;
+        return null;
+      }
       const next = Math.max(min, dpr * step);
       if (raised) ceiling = next;
-      raised = false;
       return set(next);
     },
   };
