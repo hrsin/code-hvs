@@ -25,8 +25,8 @@ export function RoleCards() {
   return (
     <>
       {/* it scrolls where the window is small, so the keyboard has to reach it */}
-      <div ref={list} className="roles" data-ui role="region" aria-label="Roles" tabIndex={0}>
-        <ol className="roles__list">
+      <div ref={list} className="role-cards" data-ui role="region" aria-label="Roles" tabIndex={0}>
+        <ol className="role-cards__list">
           {experience.map((r, i) => (
             <li
               key={r.anchor}
@@ -54,7 +54,7 @@ export function RoleCards() {
           ))}
         </ol>
       </div>
-      <div className="roles__action">
+      <div className="role-cards__action">
         <MatrixAction href="/experience" label="Experience" />
       </div>
     </>

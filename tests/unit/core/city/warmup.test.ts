@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { swapImage } from '@core/city/engine/textures';
 import { compileFor, takeOut } from '@core/city/engine/warmup';
 import { createSky } from '@core/city/engine/world/sky';
 
@@ -58,12 +59,49 @@ describe('compileFor', () => {
     expect(renderer.info.programs![0]).toBeDefined();
   });
 
+  it('leaves out what is skipped, but not its lights, and gives the materials back', async () => {
+    const scene = new THREE.Scene();
+    const late = new THREE.Group();
+    const material = new THREE.MeshBasicMaterial();
+    const body = new THREE.Mesh(new THREE.BufferGeometry(), material);
+    late.add(body, new THREE.SpotLight());
+    scene.add(late);
+    const { renderer } = fake(0);
+    let during: unknown = 'not compiled';
+    let lit = 0;
+    renderer.compile = ((s: THREE.Scene) => {
+      during = body.material;
+      lit = lights(s).length;
+    }) as unknown as THREE.WebGLRenderer['compile'];
+    await compileFor(renderer, scene, new THREE.Camera(), null, undefined, [late]);
+    expect(during).toBeUndefined();
+    expect(lit).toBe(1);
+    expect(body.material).toBe(material);
+  });
+
   it('stops waiting when the build is aborted', async () => {
     const { renderer } = fake(Infinity);
     const ctrl = new AbortController();
     const done = compileFor(renderer, new THREE.Scene(), new THREE.Camera(), null, ctrl.signal);
     ctrl.abort();
     await expect(done).resolves.toBeUndefined();
+  });
+});
+
+describe('swapImage', () => {
+  it('frees every copy of a texture before the first new upload: they share it on the card', () => {
+    const image = {} as HTMLImageElement;
+    const first = new THREE.Texture({} as HTMLImageElement);
+    const copy = first.clone();
+    const log: string[] = [];
+    first.addEventListener('dispose', () => log.push('free'));
+    copy.addEventListener('dispose', () => log.push('free'));
+    const initTexture = (t: THREE.Texture) => {
+      expect(t.source.data).toBe(image);
+      log.push('upload');
+    };
+    swapImage({ initTexture }, [first, copy], image);
+    expect(log).toEqual(['free', 'free', 'upload', 'upload']);
   });
 });
 

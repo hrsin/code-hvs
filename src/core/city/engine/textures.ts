@@ -42,43 +42,129 @@ function meanLuminance(img: CanvasImageSource): number {
   return s / (d.length / 4);
 }
 
-export async function loadTextures(renderer: THREE.WebGLRenderer): Promise<Textures> {
-  const loader = new THREE.TextureLoader();
+/** The towers' walls are in the first view; the street and the metro are far below it. */
+type Wall = 'facadePanels' | 'facadeWall';
+export type WallTextures = Pick<Textures, Wall>;
+export type StreetTextures = Omit<Textures, Wall>;
+
+const fetchSet = async (id: string) => {
+  const loader = new THREE.ImageLoader();
+  const base = `/textures/${id}/${id}`;
+  const [diff, nor, rough] = await Promise.all(
+    ['diff', 'nor_gl', 'rough'].map((map) => loader.loadAsync(`${base}_${map}.webp`)),
+  );
+  return { diff, nor, rough };
+};
+
+const luminanceOf = (img: CanvasImageSource) => Math.max(0.02, meanLuminance(img));
+
+function setOf(
+  renderer: THREE.WebGLRenderer,
+  img: { diff: TexImageSource; nor: TexImageSource; rough: TexImageSource },
+  size: number,
+): TexSet {
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const load = async (url: string, srgb: boolean) => {
-    const t = await loader.loadAsync(url);
+  const make = (image: TexImageSource, srgb = false) => {
+    const t = new THREE.Texture(image);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = aniso;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
     return t;
   };
-  const entries = await Promise.all(
-    Object.entries(SETS).map(async ([key, { id, size }]) => {
-      const base = `/textures/${id}/${id}`;
-      const [diff, nor, rough] = await Promise.all([
-        load(`${base}_diff.webp`, true),
-        load(`${base}_nor_gl.webp`, false),
-        load(`${base}_rough.webp`, false),
-      ]);
-      return [
-        key,
-        {
-          diff,
-          nor,
-          rough,
-          size,
-          lum: Math.max(0.02, meanLuminance(diff.image as CanvasImageSource)),
-        },
-      ] as const;
-    }),
-  );
-  return Object.fromEntries(entries) as Textures;
+  return {
+    diff: make(img.diff, true),
+    nor: make(img.nor),
+    rough: make(img.rough),
+    size,
+    lum: luminanceOf(img.diff as CanvasImageSource),
+  };
 }
+
+export async function loadWalls(renderer: THREE.WebGLRenderer): Promise<WallTextures> {
+  const [a, b] = [SETS.facadePanels, SETS.facadeWall];
+  const [panels, wall] = await Promise.all([fetchSet(a.id), fetchSet(b.id)]);
+  return {
+    facadePanels: setOf(renderer, panels, a.size),
+    facadeWall: setOf(renderer, wall, b.size),
+  };
+}
+
+const plain = (colour: string): HTMLCanvasElement => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1;
+  const g = c.getContext('2d')!;
+  g.fillStyle = colour;
+  g.fillRect(0, 0, 1, 1);
+  return c;
+};
+
+/**
+ * Gives a texture and its copies another image and sends it to the card. They share one texture there, which can't
+ * change its size: every copy lets go of the old one before the first asks for the new.
+ */
+export function swapImage(
+  renderer: Pick<THREE.WebGLRenderer, 'initTexture'>,
+  all: THREE.Texture[],
+  image: TexImageSource,
+): void {
+  for (const t of all) {
+    t.source.data = image;
+    t.dispose();
+  }
+  for (const t of all) {
+    t.needsUpdate = true;
+    renderer.initTexture(t);
+  }
+}
+
+export interface Street {
+  /** Usable at once: plain colours until `load` has put the photos in. A material that has them never recompiles. */
+  textures: StreetTextures;
+  /** Downloads the photos. */
+  load(): Promise<void>;
+  /** Puts the next photo in place and on the graphics card (a few ms each); false when there are no more. */
+  place(): boolean;
+}
+
+/** The street's and the metro's textures, for after the first view. */
+export function createStreetTextures(renderer: THREE.WebGLRenderer): Street {
+  const blank = { diff: plain('#808080'), nor: plain('#8080ff'), rough: plain('#999999') };
+  const textures = {
+    asphalt: setOf(renderer, blank, SETS.asphalt.size),
+    pavement: setOf(renderer, blank, SETS.pavement.size),
+    metal: setOf(renderer, blank, SETS.metal.size),
+  };
+  const due: (() => void)[] = [];
+  return {
+    textures,
+    async load() {
+      const names = Object.keys(textures) as (keyof StreetTextures)[];
+      const images = await Promise.all(names.map((n) => fetchSet(SETS[n].id)));
+      names.forEach((name, i) => {
+        const set = textures[name];
+        for (const map of ['diff', 'nor', 'rough'] as const)
+          due.push(() => {
+            swapImage(renderer, [set[map], ...(copies.get(set[map]) ?? [])], images[i][map]);
+            if (map === 'diff') set.lum = luminanceOf(images[i].diff);
+          });
+      });
+    },
+    place() {
+      due.shift()?.();
+      return due.length > 0;
+    },
+  };
+}
+
+/** The copies `tiled` made of a texture: they share its image. */
+const copies = new WeakMap<THREE.Texture, THREE.Texture[]>();
 
 /** A copy of a set's texture with its own repeat (textures share one image on the GPU). */
 export function tiled(t: THREE.Texture, repeat: number): THREE.Texture {
   const c = t.clone();
   c.repeat.set(repeat, repeat);
   c.needsUpdate = true;
+  copies.set(t, [...(copies.get(t) ?? []), c]);
   return c;
 }

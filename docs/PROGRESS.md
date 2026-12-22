@@ -8,7 +8,7 @@
 - **Current task:** the owner's fix list (`docs/FIX-LIST.md`) is fully built and merged: every item is ticked; the last branch, the lab redesign (ADR-078), is merged as PR #12 (0bdeebb). What remains is the owner's setup in Vercel and Neon, then T3 and T7. T3 is BLOCKED on the owner's Vercel env vars; T7 waits for T3.
 - **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
 - **Next step (precise):** (0) Owner setup, so the built lab parts work live: 5a: set LAB_USER and LAB_PASSWORD_HASH in Vercel and, for Google, create the keys and set the three Google names (DEPLOY.md §8). 5b: add Neon and CRON_SECRET in Vercel and run `npm run db:setup` (DEPLOY.md §9). 10: run `npm run db:sql` in Neon's SQL Editor, then enter hours at `/lab/hours`. 5c: add the profiles in the lab once the database is up. (1) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (2) T7 wrap-up. (3) Open: the phone number is still in git history; removing it needs a history rewrite and the owner's explicit yes.
-- **Last verify result:** PASS (2026-12-22, branch `perf/mid-gpu`: 890 unit tests; e2e on chromium and pixel-7 351 passed, 3 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-20, branch `feat/lab-analytics-widgets`: 860 unit tests; e2e analytics, lab-analytics and a11y on chromium pass; other projects and Lighthouse not run). Before: PASS (2026-12-17, projects page: 496 unit tests; e2e on chromium and pixel-7 all pass, 3 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
+- **Last verify result:** PASS (2026-12-22, branch `perf/staged-loading`: 892 unit tests; e2e on chromium and pixel-7 353 passed, 3 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-22, branch `perf/mid-gpu`: 890 unit tests; e2e on chromium and pixel-7 351 passed, 3 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-20, branch `feat/lab-analytics-widgets`: 860 unit tests; e2e analytics, lab-analytics and a11y on chromium pass; other projects and Lighthouse not run). Before: PASS (2026-12-17, projects page: 496 unit tests; e2e on chromium and pixel-7 all pass, 3 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
 - **Last commit:** 0bdeebb (Merge PR #12, feat/lab-redesign)
 
 ## Phase overview
@@ -27,6 +27,12 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Staged loading (branch `perf/staged-loading`, ADR-090)
+- [ ] L1 — The opening view first, the other sections behind it — DONE 4d4d442
+
+### Experience card chips (branch `fix/role-card-chips`)
+- [ ] EXP4 — The home cards' skill chips stretch after a visit to /experience — DONE ffb9a50
+
 ### Input lost as a page opens (branch `fix/contact-input`, ADR-088)
 - [x] F1 — A page opening must not take the focus from a field already in use — DONE 3e95356
 - [ ] F2 — Owner reviews, then merge — TODO
@@ -37,7 +43,7 @@
 
 ### Mid-range graphics cards (branch `perf/mid-gpu`, ADR-087)
 - [ ] R1 — Smooth, sharp and quick to open on cards like the RTX 3050 — DONE 3816e8f
-- [ ] R2 — Owner: a friend with an RTX 3050 tries it, then PR and merge — TODO
+- [ ] R2 — Merged as PR #21 (5c64e5b); owner: a friend with an RTX 3050 tries it — TODO
 
 ### Site address (branch `fix/site-address`, ADR-086)
 - [ ] D1 — Use code-hvs.vercel.app everywhere, set once in profile.json — DONE fa463ee
@@ -469,6 +475,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-22 13:20 | city | P1, P2 | DONE | phone tier (ADR-085): emulated Pixel 7 at 4x slower CPU, 10 Mbps: usable at 2.0 s (was 14.5 s), city at 8.5 s, 1.85 MB (was 7.3), 2x with MSAA (was 1.25x); verify PASS (879); e2e city-scene (6), and city-nav, responsive, contrast, a11y, smoke, projects, contact on chromium + pixel-7 (151 passed, 3 skipped); no real phone, Firefox or WebKit run; next: P3, the owner tries it on a phone | 54f5842, 7d87916
 2026-12-22 14:20 | seo | D1 | DONE | address is code-hvs.vercel.app everywhere, from `domain` in profile.json (ADR-086); robots.txt is a route; verify PASS (879); e2e seo, seo-assets, security-headers, contact, smoke on chromium pass | fa463ee
 2026-12-22 | perf/mid-gpu | R1 | DONE | Mid-range cards: governor, lighter medium, early page (ADR-087) | 3816e8f
+2026-12-22 | fix/role-card-chips | EXP4 | DONE | Two components shared the class `roles`; the home cards are `role-cards` now | ffb9a50
+2026-12-22 | perf/staged-loading | L1 | DONE | City built in two stages (ADR-090); verify PASS (892); e2e chromium + pixel-7 353 passed, 3 skipped; next: owner decides on push and PR | 4d4d442
 2026-12-22 14:45 | e2e | W1 | DONE | WebKit e2e (ADR-089): string beacon, sized key canvas, wall eases in real time; verify PASS (879); analytics, projects, responsive specs: iphone-14 x3, chromium, firefox, pixel-7 pass; webkit x3 59 passed, 1 keyboard-focus failure that passes 8/8 with one worker; Windows only, unexplained: contact.spec focus/fill failures with parallel WebKit workers, also on untouched main | e7ce0b8
 2026-12-22 15:30 | city | F1 | DONE | a page that opens no longer takes the focus from a field in use (ADR-088); verify PASS (879); contact webkit x6 54/54; contact + projects iphone-14 x3, chromium (also city-nav, a11y, smoke), firefox, pixel-7 (also city-nav) pass; projects.spec:7 still fails at times on webkit until ADR-089's wall fix (PR #19) is in | 3e95356
 

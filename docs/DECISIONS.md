@@ -1012,3 +1012,14 @@ Values the brief does not pin, chosen here:
 - **Cards briefly too short (`responsive.spec.ts`, flaky):** the matrix key's canvas had no size in CSS, so until its script ran it was a bare 300 × 150 canvas sticking out of the Projects and Skills cards. It now starts at the size of its key plus the margin.
 - **The project wall ran slow on slow machines (`projects.spec.ts`):** each frame counted as 50 ms at most. CI's WebKit draws one about every 290 ms, so a slide took some six times as long and a click on the middle screen found it still moving and did not open it. The cap is gone: the easing is exponential and cannot overshoot. A new test runs the wall at 2.5 frames a second.
 - **Windows only:** Playwright's Windows WebKit build crashes at desktop width in the native view transition from the 404 page to /privacy, so that one test skips itself there. It runs on Linux (CI) and on the iPhone profile.
+
+### ADR-090: The city is built in two stages, the opening view first (2026-12-22)
+- **Why:** the first picture waited for everything, though more than half of the materials (studio, race car, project cards) and about 2.9 MB of files (street photos, sofa) are not in it.
+- **Decision:** `createEngine` calls `ready` once the opening view is drawn. The rest follows a piece a frame while the page rests, or at once when the visitor heads for it: programs, street and metal photos, sofa, night reflections, sun shadows, day reflections.
+  - Late objects stay in the scene with their lights counted, and the photos start as one-pixel textures, so no material changes its program later (ADR-073).
+  - Until the studio, car and cards can be drawn, the camera goes no further than the experience section. Day and the day/night brush wait for the day reflections.
+  - One stage as before when the page opens on a section, is already scrolled, or opens by day.
+  - The governor doesn't count frames in which the second stage worked.
+- **Result:** cold visit, 3 times slower processor, 20 Mbps, RTX 5060 laptop, 2 runs each: city shown after 7.2 to 7.5 s instead of 9.5 to 9.7 (`medium`), 6.2 to 6.6 s instead of 8.4 to 9.0 (`high`). The total work and download are the same.
+- **Cost:** on that slowed processor some frames of the first 2 to 3 s take 0.1 to 0.25 s; at full speed the longest was 67 ms.
+- **Alternatives:** shipping the reflections as files (a bigger download, to be re-made with every scene change); unloading sections behind the camera (memory is not the limit).

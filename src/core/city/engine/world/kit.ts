@@ -4,7 +4,7 @@ import { type Rng } from '../util';
 import { rayDistance } from './rayMesh';
 
 // The city's models (public/models, made by scripts/build-models.mjs): building designs, the studio tower, the
-// studio's sofa and the flying car. If they can't be loaded the scene falls back to its own generated shapes.
+// flying car and the studio's sofa. If they can't be loaded the scene falls back to its own generated shapes.
 
 export interface Design {
   name: string;
@@ -25,7 +25,6 @@ export interface Kit {
   designs: Design[];
   studioTower: THREE.BufferGeometry;
   flyer: THREE.BufferGeometry;
-  sofa: THREE.Group;
 }
 
 /** Plain float attributes under the names the shaders use (the files hold packed, interleaved ones). */
@@ -108,9 +107,12 @@ const firstMesh = (o: THREE.Object3D): THREE.Mesh => {
   return m;
 };
 
+/** The studio's sofa, which is only seen from inside: it comes after the first view. */
+export const loadSofa = (): Promise<THREE.Group> => loadModel('/models/sofa.glb');
+
 export async function loadKit(): Promise<Kit> {
-  const [city, tower, flyer, sofa] = await Promise.all(
-    ['city', 'studio-tower', 'flyer', 'sofa'].map((n) => loadModel(`/models/${n}.glb`)),
+  const [city, tower, flyer] = await Promise.all(
+    ['city', 'studio-tower', 'flyer'].map((n) => loadModel(`/models/${n}.glb`)),
   );
   const designs = city.children.map((node) => {
     const geo = unpack(firstMesh(node).geometry);
@@ -123,7 +125,6 @@ export async function loadKit(): Promise<Kit> {
     designs,
     studioTower: unpack(firstMesh(tower).geometry),
     flyer: unpack(firstMesh(flyer).geometry),
-    sofa,
   };
 }
 
