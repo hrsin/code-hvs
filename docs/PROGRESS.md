@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Experience card chips (branch `fix/role-card-chips`)
+- [ ] EXP4 — The home cards' skill chips stretch after a visit to /experience — IN PROGRESS @ 2026-12-22
+
 ### Mid-range graphics cards (branch `perf/mid-gpu`, ADR-087)
 - [ ] R1 — Smooth, sharp and quick to open on cards like the RTX 3050 — DONE 3816e8f
 - [ ] R2 — Owner: a friend with an RTX 3050 tries it, then PR and merge — TODO

@@ -90,6 +90,21 @@ test('the experience section has a card for every role, with its dates, team and
   await expect(page.locator('#about .figures')).toHaveCount(0);
 });
 
+test("the home cards' skills keep their shape after a visit to the experience page", async ({
+  page,
+}) => {
+  // that page's styles stay loaded, and once stretched every skill to the height of one of its roles
+  await page.goto('/experience');
+  await expect(page.locator('.about .roles li').first()).toBeAttached();
+  await page.getByRole('button', { name: 'Back to the city' }).click();
+  await expect(page).toHaveURL(/\/(#.*)?$/);
+  const heights = await page
+    .locator('#about .role__tags li')
+    .evaluateAll((els) => els.map((el) => (el as HTMLElement).offsetHeight));
+  expect(heights.length).toBeGreaterThan(0);
+  expect(Math.max(...heights)).toBeLessThan(60); // a long one may take two lines
+});
+
 test('the menu is on every page, and Escape closes only the menu', async ({ page }) => {
   test.slow();
   for (const [path, station] of [

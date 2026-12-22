@@ -2,22 +2,22 @@
    styles.css; `experienceCard` in src/content/site/city.json chooses. */
 
 /* wider than the other sections' glass, up to the billboard's edge */
-#about:has(.roles) {
+#about:has(.role-cards) {
   --rail-gap: 30px;
   width: min(710px, 49.3vw);
   max-height: calc(100vh - 110px);
 }
-.roles {
+.role-cards {
   min-height: 0;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--paper-30) transparent;
 }
 /* where the cards don't all fit, the last one in sight fades, until the end is reached (RoleCards.tsx) */
-.roles[data-more='true'] {
+.role-cards[data-more='true'] {
   mask-image: linear-gradient(#000 calc(100% - 64px), transparent);
 }
-.roles:focus-visible {
+.role-cards:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 4px;
 }
@@ -150,12 +150,12 @@ html[data-city='flat'] .role {
 
 /* phones: one card at a time, swiped sideways; the next one's edge shows. Up and down still move the page. */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  html:not([data-city='flat']) #about:has(.roles) {
+  html:not([data-city='flat']) #about:has(.role-cards) {
     --rail-gap: 0px;
     width: auto;
     max-height: calc(100svh - 84px);
   }
-  html:not([data-city='flat']) .roles {
+  html:not([data-city='flat']) .role-cards {
     margin: 0 -12px;
     scroll-snap-type: x mandatory;
     scroll-padding: 0 12px;
@@ -192,10 +192,10 @@ html[data-city='flat'] .role {
 }
 
 /* without 3D the page itself scrolls: every card is laid out in it */
-html[data-city='flat'] #about:has(.roles) {
+html[data-city='flat'] #about:has(.role-cards) {
   width: min(760px, 100% - var(--pad) * 2);
   max-height: none;
 }
-html[data-city='flat'] .roles {
+html[data-city='flat'] .role-cards {
   overflow: visible;
 }
