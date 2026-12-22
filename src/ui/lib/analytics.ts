@@ -34,8 +34,8 @@ function allowed(): boolean {
 
 function send(body: string): void {
   try {
-    const blob = new Blob([body], { type: 'text/plain' });
-    if (navigator.sendBeacon?.(ENDPOINT, blob)) return;
+    // A string is sent as text/plain, like a Blob, but Playwright's WebKit can read it (ADR-089).
+    if (navigator.sendBeacon?.(ENDPOINT, body)) return;
   } catch {
     // fall through to fetch
   }
