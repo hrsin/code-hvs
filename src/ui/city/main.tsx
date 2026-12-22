@@ -1,9 +1,11 @@
 import { createRoot } from 'react-dom/client';
 import { readBrowserOverride, readSignals } from '@core/city/deviceSignals';
 import { resolveTier } from '@core/city/quality';
+import { hasFinePointer } from '@core/utils/media';
 import { parseRoute } from '@core/city/routes';
 import { App } from './App';
 import { loadPage } from './ui/lazyPages';
+import { isDay } from './ui/theme';
 
 /**
  * Starts the city in `root`, in place of the loading screen the server sent. `plain` is the same content as
@@ -17,6 +19,11 @@ export async function mountCity(root: HTMLElement, plain: HTMLElement | null): P
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
   const { tier, auto } = resolveTier('auto', readBrowserOverride(), readSignals);
-  createRoot(root).render(<App quality={tier === 'off' ? null : { tier, auto }} />);
+  createRoot(root).render(
+    <App
+      quality={tier === 'off' ? null : { tier, auto, day: isDay() }}
+      early={!hasFinePointer()}
+    />,
+  );
   plain?.remove();
 }

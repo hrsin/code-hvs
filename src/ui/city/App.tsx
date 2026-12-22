@@ -12,7 +12,7 @@ import { EngineContext, FlatContext, emitFrame } from './ui/scene';
 import { AboutPanel, ContactPanel, HeroPanel, ProjectsPanel, SkillsPanel } from './ui/Sections';
 import { identity, sections, titles } from '@core/city/content';
 
-import { TOTAL, SECTION_IDS, sectionAnchor } from '@core/city/engine/timeline';
+import { TOTAL, SECTION_IDS, readSections, sectionAnchor } from '@core/city/engine/timeline';
 import type {
   EngineCallbacks,
   EngineHandle,
@@ -36,13 +36,18 @@ const RAIL_ARC = `M0 0 A${100 / DEPTH} ${50 / SPAN} 0 0 1 0 100`;
 /** how far the curve has fallen back from its apex at height t (0 top … 1 bottom): 0 at the middle, 1 at the ends */
 const railBow = (t: number) => (1 - Math.sqrt(1 - ((2 * t - 1) * SPAN) ** 2)) / DEPTH;
 
-/** `quality`: how the city is drawn, or null for no 3D at all. */
-export function App({ quality }: { quality: EngineOptions | null }) {
+/**
+ * `quality`: how the city is drawn, or null for no 3D at all. `early` (touch devices): the page can be read and
+ * scrolled at once, over a still of the same view, and the city fades in when it is built. Without it a loading screen
+ * covers the page until then.
+ */
+export function App({ quality, early }: { quality: EngineOptions | null; early: boolean }) {
   const [flat, setFlat] = useState(quality === null);
   const [engine, setEngine] = useState<EngineHandle | null>(null);
   const [progress, setProgress] = useState({ p: 0, label: 'Booting' });
   const [built, setBuilt] = useState(false);
   const ready = built || flat;
+  const shown = ready || early;
   const [active, setActive] = useState(0);
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const [fps, setFps] = useState(0);
@@ -108,6 +113,26 @@ export function App({ quality }: { quality: EngineOptions | null }) {
     document.documentElement.dataset.city = flat ? 'flat' : built ? 'ready' : 'loading';
   }, [flat, built]);
 
+  // Until the engine takes over, the page's own scrolling moves the sections.
+  useEffect(() => {
+    if (ready || !early) return;
+    const opacities = SECTION_IDS.map(() => 0);
+    let asked = 0;
+    const read = () => {
+      asked = 0;
+      const way = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const T = Math.min(1, Math.max(0, scrollY / way)) * TOTAL;
+      onFrame({ T, opacities, active: readSections(T, opacities), shift: 0 });
+    };
+    const ask = () => void (asked ||= requestAnimationFrame(read));
+    read();
+    addEventListener('scroll', ask, { passive: true });
+    return () => {
+      removeEventListener('scroll', ask);
+      cancelAnimationFrame(asked);
+    };
+  }, [ready, early, onFrame]);
+
   // Without the engine nothing reports where the reader is: watch the sections themselves.
   useEffect(() => {
     if (!flat) return;
@@ -170,6 +195,7 @@ export function App({ quality }: { quality: EngineOptions | null }) {
           <div className="still" aria-hidden="true" />
         ) : (
           <>
+            {early && <div className="still still--under" aria-hidden="true" />}
             <Stage options={quality} callbacks={callbacks} onEngine={setEngine} />
             {/* its length is the timeline's, in --screen units (shorter on phones, by the CSS);
                 the stops are where each section rests, for the phone's snap */}
@@ -185,7 +211,7 @@ export function App({ quality }: { quality: EngineOptions | null }) {
           </>
         )}
 
-        <div className={`ui ${ready ? 'is-ready' : ''}`} inert={over}>
+        <div className={`ui ${shown ? 'is-ready' : ''}`} inert={over}>
           <div className="ui__scrim" />
           <header className="top" data-ui>
             <button
@@ -237,7 +263,7 @@ export function App({ quality }: { quality: EngineOptions | null }) {
           </nav>
 
           <main>
-            <HeroPanel ready={ready} ref={(el) => void (panels.current[0] = el)} />
+            <HeroPanel ready={shown} ref={(el) => void (panels.current[0] = el)} />
             <AboutPanel ref={(el) => void (panels.current[1] = el)} />
             <ProjectsPanel ref={(el) => void (panels.current[2] = el)} />
             <SkillsPanel ref={(el) => void (panels.current[3] = el)} />
@@ -274,9 +300,9 @@ export function App({ quality }: { quality: EngineOptions | null }) {
         )}
 
         {/* over the pages too: it is the way round the whole site */}
-        {(ready || over) && <SiteMenu active={active} />}
+        {(shown || over) && <SiteMenu active={active} />}
 
-        <div className={`loader ${ready ? 'is-done' : ''}`} role="status" aria-live="polite">
+        <div className={`loader ${shown ? 'is-done' : ''}`} role="status" aria-live="polite">
           <div className="loader__top">{identity.role} · Portfolio</div>
           <div className="loader__frame">
             <span className="loader__title">{identity.name}</span>

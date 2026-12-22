@@ -48,8 +48,10 @@ export function bakeSunShadow(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
   casters: THREE.Object3D[],
+  /** the map's side: 4096 takes 128 MB of the graphics memory, 2048 a quarter of that */
+  side = 4096,
 ): THREE.WebGLRenderTarget {
-  const size = Math.min(4096, renderer.capabilities.maxTextureSize);
+  const size = Math.min(side, renderer.capabilities.maxTextureSize);
   const depth = new THREE.DepthTexture(size, size, THREE.UnsignedIntType);
   depth.minFilter = depth.magFilter = THREE.NearestFilter;
   const rt = new THREE.WebGLRenderTarget(size, size, {

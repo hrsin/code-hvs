@@ -1,5 +1,6 @@
 import {
   createFpsProbe,
+  createSharpness,
   detectTier,
   downgrade,
   isWeakGpu,
@@ -48,8 +49,14 @@ describe('detectTier', () => {
     expect(detectTier({ ...desktop, memory: 4 })).toBe('medium');
   });
 
-  it('touch devices and reduced motion cap at medium', () => {
-    expect(detectTier({ ...desktop, touch: true })).toBe('medium');
+  it('touch devices get the phone tier, however weak or strong', () => {
+    expect(detectTier({ ...desktop, touch: true })).toBe('phone');
+    expect(detectTier({ ...desktop, touch: true, cores: 2, saveData: true })).toBe('phone');
+    expect(detectTier({ ...desktop, touch: true, gpu: 'Adreno (TM) 506' })).toBe('phone');
+    expect(detectTier({ ...desktop, touch: true, webgl2: false })).toBe('off');
+  });
+
+  it('reduced motion caps at medium', () => {
     expect(detectTier({ ...desktop, reducedMotion: true })).toBe('medium');
   });
 
@@ -73,7 +80,9 @@ describe('detectTier', () => {
 
 describe('tier config', () => {
   it('never draws more on a lower tier (world parts allocate for high)', () => {
-    const { high, medium, low } = TIERS;
+    const { high, medium, low, phone } = TIERS;
+    for (const key of ['rain', 'flyers', 'cars', 'people'] as const)
+      expect(phone[key], key).toBeLessThanOrEqual(high[key]);
     for (const key of ['dpr', 'rain', 'flyers', 'cars', 'people'] as const) {
       expect(medium[key], key).toBeLessThanOrEqual(high[key]);
       expect(low[key], key).toBeLessThanOrEqual(medium[key]);
@@ -85,6 +94,7 @@ describe('tier config', () => {
     expect(downgrade('high')).toBe('medium');
     expect(downgrade('medium')).toBe('low');
     expect(downgrade('low')).toBe('low');
+    expect(downgrade('phone')).toBe('phone'); // it lowers its resolution instead
   });
 });
 
@@ -131,6 +141,61 @@ describe('readOverride', () => {
     expect(readOverride('?quality=medium', throwing)).toBe('medium');
     expect(readOverride('', throwing)).toBeNull();
     expect(readOverride('?quality=high', null)).toBe('high');
+  });
+});
+
+describe('sharpness', () => {
+  /** Runs a device whose frame rate depends on the resolution; returns every resolution it was given. */
+  const run = (fpsAt: (dpr: number) => number, seconds = 30) => {
+    const s = createSharpness({ max: 2, min: 1 });
+    let dpr = 2;
+    const given: number[] = [];
+    for (let t = 0; t < seconds;) {
+      const dt = 1 / fpsAt(dpr);
+      t += dt;
+      const next = s.feed(dt);
+      if (next !== null) given.push((dpr = next));
+    }
+    return given;
+  };
+
+  it('stays at the top while the device keeps up', () => {
+    expect(run(() => 60)).toEqual([]);
+  });
+
+  it('goes down only as far as it has to, tries once to come back, and settles', () => {
+    const given = run((dpr) => Math.min(60, 100 / (dpr * dpr)), 120);
+    expect(100 / given.at(-1)! ** 2).toBeGreaterThanOrEqual(45);
+    expect(given.at(-1)).toBeGreaterThan(1);
+    expect(given.length).toBeLessThanOrEqual(4);
+  });
+
+  it('stops at its floor when fewer pixels help but not enough', () => {
+    expect(run((dpr) => 30 / (dpr * dpr)).at(-1)).toBe(1);
+  });
+
+  it('goes back up, for good, when fewer pixels do not help (a power saver, a busy processor)', () => {
+    const given = run(() => 30, 120);
+    expect(given.at(-1)).toBe(2);
+    expect(given.length).toBeLessThanOrEqual(3);
+  });
+
+  it('is not led on by small gains', () => {
+    expect(run((dpr) => 40 - dpr * 2, 120).at(-1)).toBe(2);
+  });
+
+  it('comes back after a heavy stretch', () => {
+    const s = createSharpness({ max: 2, min: 1 });
+    let dpr = 2;
+    let low = 2;
+    for (let t = 0; t < 40;) {
+      const dt = t < 8 ? (dpr * dpr) / 100 : 1 / 60;
+      t += dt;
+      dpr = s.feed(dt) ?? dpr;
+      low = Math.min(low, dpr);
+    }
+    expect(low).toBeLessThan(2);
+    expect(dpr).toBe(2);
   });
 });
 

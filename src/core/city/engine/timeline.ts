@@ -72,6 +72,23 @@ export function sectionAnchor(i: number): number {
   return i === 0 ? 0 : h.start + (h.end - h.start) * 0.35;
 }
 
+/** How visible every section is at T, written into `out`. Returns the one to call the current section. */
+export function readSections(T: number, out: number[]): number {
+  let active = 0;
+  let best = -1;
+  for (let i = 0; i < SECTION_IDS.length; i++) {
+    out[i] = sectionOpacity(i, T);
+    if (out[i] > best) {
+      best = out[i];
+      active = i;
+    }
+  }
+  if (best >= 0.05) return active;
+  // Mid-flight no panel is up: the rail shows the destination once past halfway.
+  const s = sample(T);
+  return s.flight > 0.5 ? s.to : s.from;
+}
+
 /** One frame of the flight, in timeline units: eases after the page, at a limited speed unless it is far behind. */
 export function flyStep(current: number, target: number, dt: number): number {
   const next = current + (target - current) * damp(3.2, dt);

@@ -1,7 +1,28 @@
-import { flyStep, SECTION_IDS, sectionAnchor, sectionOpacity } from '@core/city/engine/timeline';
+import {
+  FLIGHT_WINDOWS,
+  flyStep,
+  readSections,
+  SECTION_IDS,
+  sectionAnchor,
+  sectionOpacity,
+} from '@core/city/engine/timeline';
 import { describe, expect, it } from 'vitest';
 
 const DT = 1 / 20; // the engine's longest step: a slow device flies in these
+
+describe('readSections', () => {
+  it('names the section at rest, and the nearer end of a flight', () => {
+    const out: number[] = [];
+    SECTION_IDS.forEach((id, i) => {
+      expect(readSections(sectionAnchor(i), out), id).toBe(i);
+      expect(out, id).toHaveLength(SECTION_IDS.length);
+      expect(out[i], id).toBeGreaterThan(0.55);
+    });
+    const { start, end } = FLIGHT_WINDOWS[0]!;
+    expect(readSections(start + (end - start) * 0.4, out)).toBe(0);
+    expect(readSections(start + (end - start) * 0.6, out)).toBe(1);
+  });
+});
 
 describe('flyStep', () => {
   it('reaches every section, from either end, without passing it', () => {
