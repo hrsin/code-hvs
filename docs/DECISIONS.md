@@ -1023,3 +1023,11 @@ Values the brief does not pin, chosen here:
 - **Result:** cold visit, 3 times slower processor, 20 Mbps, RTX 5060 laptop, 2 runs each: city shown after 7.2 to 7.5 s instead of 9.5 to 9.7 (`medium`), 6.2 to 6.6 s instead of 8.4 to 9.0 (`high`). The total work and download are the same.
 - **Cost:** on that slowed processor some frames of the first 2 to 3 s take 0.1 to 0.25 s; at full speed the longest was 67 ms.
 - **Alternatives:** shipping the reflections as files (a bigger download, to be re-made with every scene change); unloading sections behind the camera (memory is not the limit).
+
+### ADR-091: The city opens by day, and its scroll bar follows the time of day (2026-12-22)
+- **Decision (owner):** a first visit is by day. Night is one switch away, and a choice made with the switch is still remembered. Only `night` in `neon-deck:theme` means night; nothing stored, or storage blocked, means day. This replaces the "dark theme everywhere" rule in CLAUDE.md for the city; the lab, privacy and 404 pages stay dark.
+- **Shared constants:** the storage key and the browser-bar colours are in `src/core/city/theme.ts`, for the server's first paint and the switch alike. The inline script changed, so its hash in `vercel.json` did too.
+- **Cost, measured** (RTX 5060 laptop with a slowed processor, 2 runs each): the city appears later than by night, as daylight needs its shadows and reflections before the first picture (ADR-090): `high` 7.1 to 7.3 s instead of 5.7, `medium` 7.2 to 7.7 instead of 5.7 to 6.8, `phone` 6.6 to 6.8 instead of 5.5 to 6.7. On `medium` and `phone` the page is usable as early as before, over the still.
+- **Scroll bar (`scrollbar.css`):** a slim handle in the accent colour, magenta when pointed at, for the city's page and the pages over it. Firefox gets a thin bar in the same colours. Touch screens and forced colours keep the system's bar. The pages' veil stops at the bar; it was drawn over it.
+- **Tests:** the axe checks run by day, with four pages by night. Drawn in software a day start takes 16 s instead of 3, so only the touch test of `city-scene.spec.ts` waits for one.
+- **Alternatives:** following the visitor's system setting or clock (the owner asked for day).

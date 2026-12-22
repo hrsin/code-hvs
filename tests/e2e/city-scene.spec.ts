@@ -12,9 +12,14 @@ test.beforeEach(() => test.setTimeout(CITY_TEST));
 
 const state = (page: Page) => page.locator('html');
 
+/** Drawn in software, a start by day takes some five times as long: only the touch test below waits for one. */
+const byNight = (page: Page) =>
+  page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'night'));
+
 test('builds, and goes to a section from its link', async ({ page }) => {
   // Straight there: the flight takes 36 frames, and a CI runner draws one every 5 s (timeline.test.ts flies it).
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await byNight(page);
   const errors = trackErrors(page);
   await page.goto('/?quality=low');
   await expect(state(page)).toHaveAttribute('data-city', 'ready');
@@ -25,6 +30,7 @@ test('builds, and goes to a section from its link', async ({ page }) => {
 });
 
 test('a lost graphics context leaves a readable page', async ({ page }) => {
+  await byNight(page);
   await page.goto('/?quality=low');
   await page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>('canvas.stage, .stage canvas')!;
@@ -54,7 +60,7 @@ test('with 3D off, neither the engine nor its textures are downloaded', async ({
   await expect(state(page)).toHaveAttribute('data-city', 'flat');
   await page.waitForTimeout(500);
   expect(asked.filter((u) => /\/textures\/|\/Engine\./.test(u))).toEqual([]);
-  expect(asked.some((u) => u.includes('/stills/city-night.webp'))).toBe(true);
+  expect(asked.some((u) => u.includes('/stills/city-day.webp'))).toBe(true);
 });
 
 test.describe('on a touch device', () => {
@@ -98,7 +104,7 @@ test.describe('on a touch device', () => {
     await expect(page.locator('.stage')).toHaveCSS('opacity', '1');
     await expect(page.locator('#projects')).toHaveAttribute('data-on', 'true');
     expect(asked.filter((u) => /\/textures\/|\/models\//.test(u))).toEqual([]);
-    expect(asked.some((u) => u.includes('/stills/city-phone-night.webp'))).toBe(true);
+    expect(asked.some((u) => u.includes('/stills/city-phone-day.webp'))).toBe(true);
     expect(errors).toEqual([]);
   });
 });

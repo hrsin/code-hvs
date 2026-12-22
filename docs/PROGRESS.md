@@ -27,8 +27,11 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Day by default and the scroll bar (branch `feat/day-default`, ADR-091)
+- [ ] D2 — A first visit is by day; the scroll bar follows day and night — IN PROGRESS @ 2026-12-22
+
 ### Staged loading (branch `perf/staged-loading`, ADR-090)
-- [ ] L1 — The opening view first, the other sections behind it — DONE 4d4d442
+- [ ] L1 — The opening view first, the other sections behind it — DONE 4d4d442, merged as PR #22 (00fbba0)
 
 ### Experience card chips (branch `fix/role-card-chips`)
 - [ ] EXP4 — The home cards' skill chips stretch after a visit to /experience — DONE ffb9a50

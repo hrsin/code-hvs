@@ -18,7 +18,6 @@
   z-index: 11; /* over the loader too: a shared link doesn't wait for the city */
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-color: var(--paper-30) transparent;
   color: var(--paper);
   font-size: 16px;
   font-weight: 400;
@@ -50,7 +49,7 @@ html.work-open .loader {
 .about__veil {
   position: fixed;
   z-index: -1;
-  inset: 0;
+  inset: 0 var(--scroller, 0px) 0 0; /* beside the page's scrollbar: it would be drawn over it (scroller.ts) */
   backdrop-filter: blur(calc(1px + var(--deep) * 4px));
   background: rgb(var(--veil) / calc(0.42 + var(--deep) * 0.16));
 }

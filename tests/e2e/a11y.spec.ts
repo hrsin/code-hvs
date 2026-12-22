@@ -78,12 +78,12 @@ test('axe: contact form showing errors', async ({ page }) => {
   await audit(page, 'form errors');
 });
 
-test.describe('by day', () => {
+test.describe('by night', () => {
   for (const path of ['/', '/about', '/projects', '/contact'])
     test(`axe: ${path}`, async ({ page }) => {
-      await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'day'));
+      await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'night'));
       await page.goto(path);
-      await audit(page, `${path} by day`);
+      await audit(page, `${path} by night`);
     });
 });
 
