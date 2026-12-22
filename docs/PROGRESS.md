@@ -33,6 +33,10 @@
 ### Experience card chips (branch `fix/role-card-chips`)
 - [ ] EXP4 — The home cards' skill chips stretch after a visit to /experience — DONE ffb9a50
 
+### WebKit e2e on main (branch `fix/webkit-e2e`, ADR-089)
+- [x] W1 — Find and fix what fails in the `webkit` and `iphone-14` jobs — DONE e7ce0b8
+- [ ] W2 — Owner reviews, then merge; the full WebKit jobs run on main — TODO
+
 ### Mid-range graphics cards (branch `perf/mid-gpu`, ADR-087)
 - [ ] R1 — Smooth, sharp and quick to open on cards like the RTX 3050 — DONE 3816e8f
 - [ ] R2 — Merged as PR #21 (5c64e5b); owner: a friend with an RTX 3050 tries it — TODO
@@ -469,6 +473,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-22 | perf/mid-gpu | R1 | DONE | Mid-range cards: governor, lighter medium, early page (ADR-087) | 3816e8f
 2026-12-22 | fix/role-card-chips | EXP4 | DONE | Two components shared the class `roles`; the home cards are `role-cards` now | ffb9a50
 2026-12-22 | perf/staged-loading | L1 | DONE | City built in two stages (ADR-088); verify PASS (892); e2e chromium + pixel-7 353 passed, 3 skipped; next: owner decides on push and PR | 4d4d442
+2026-12-22 14:45 | e2e | W1 | DONE | WebKit e2e (ADR-089): string beacon, sized key canvas, wall eases in real time; verify PASS (879); analytics, projects, responsive specs: iphone-14 x3, chromium, firefox, pixel-7 pass; webkit x3 59 passed, 1 keyboard-focus failure that passes 8/8 with one worker; Windows only, unexplained: contact.spec focus/fill failures with parallel WebKit workers, also on untouched main | e7ce0b8
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
