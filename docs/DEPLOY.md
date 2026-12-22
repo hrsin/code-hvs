@@ -54,6 +54,9 @@ After you change a variable, redeploy. Go to **Deployments → ⋯ → Redeploy*
 rebuild by itself.
 
 ## 3. Domain: `code-hvs.com` with `www` → apex
+> **Not in use (2026-12-22).** The owner chose to stay on `code-hvs.vercel.app` and has not bought the domain. To
+> move to one later: follow this section, then change `domain` in `src/content/site/profile.json` and deploy.
+
 1. Go to **Project → Settings → Domains**. Add `code-hvs.com`, then add `www.code-hvs.com` and choose
    **Redirect to code-hvs.com** (308).
 2. Point DNS at Vercel. Use **one** of these:
@@ -72,7 +75,7 @@ rebuild by itself.
 3. Wait until both domains show **Valid Configuration**. Vercel issues the TLS certificate on its
    own.
 
-The site already treats `https://code-hvs.com` as canonical (`astro.config.mjs` `site`): sitemap,
+The site's canonical address is `domain` in `src/content/site/profile.json` (`astro.config.mjs` reads it): sitemap,
 canonical links and OG URLs.
 
 ## 4. Resend: send from your own domain (optional, recommended)
@@ -99,8 +102,8 @@ production.
 
 ## 6. Check a deploy
 ```sh
-curl -sI https://code-hvs.com/ | grep -iE "content-security|strict-transport|x-content-type|permissions-policy|referrer"
-curl -sI https://code-hvs.com/lab        # 302 to /lab/login, X-Robots-Tag: noindex
+curl -sI https://code-hvs.vercel.app/ | grep -iE "content-security|strict-transport|x-content-type|permissions-policy|referrer"
+curl -sI https://code-hvs.vercel.app/lab        # 302 to /lab/login, X-Robots-Tag: noindex
 ```
 Then open the site and check that the console is free of CSP errors. Send yourself a message
 through `/contact`, and sign in at `/lab/login`.

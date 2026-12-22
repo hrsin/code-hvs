@@ -1,4 +1,5 @@
 // @vitest-environment node
+import profile from '../../../src/content/site/profile.json' with { type: 'json' };
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,7 +15,11 @@ describe('make-invite', () => {
   it('parses days, repeated scopes and base', () => {
     expect(
       parseArgs(['--days', '3', '--scope', '/lab/projects/foo', '--scope', '/lab/ui']),
-    ).toEqual({ days: 3, scope: ['/lab/projects/foo', '/lab/ui'], base: 'https://code-hvs.com' });
+    ).toEqual({
+      days: 3,
+      scope: ['/lab/projects/foo', '/lab/ui'],
+      base: `https://${profile.domain}`,
+    });
     expect(parseArgs(['--scope', '/lab', '--base', 'http://localhost:4322']).base).toBe(
       'http://localhost:4322',
     );

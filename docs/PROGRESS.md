@@ -27,6 +27,10 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Site address (branch `fix/site-address`, ADR-086)
+- [ ] D1 — Use code-hvs.vercel.app everywhere, set once in profile.json — IN PROGRESS @ 2026-12-22
+- [ ] D2 — Owner: the resume PDF still lists code-hvs.com — TODO
+
 ### Phone tier (branch `feat/phone-tier`, ADR-085)
 - [ ] P1 — A `phone` quality tier: no models, photos or lens passes; 2x with edge smoothing; resolution follows the frame rate — DONE 54f5842
 - [ ] P2 — On touch devices the page is usable at once over a still of the same view; the 3D fades in; day reflections are made later — DONE 7d87916
@@ -716,7 +720,7 @@ One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answere
 **Deploy (blocks T3)**
 - [ ] Import `hrsin/code-hvs` in Vercel and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `LAB_PASSWORD`, `LAB_SECRET` (docs/DEPLOY.md §1–2). Send Claude the preview URL.
 - [ ] Preview access for smoke tests and CI Lighthouse: create the Protection Bypass for Automation secret and add it to GitHub as `VERCEL_AUTOMATION_BYPASS_SECRET` (DEPLOY.md §5), or turn preview protection off.
-- [ ] Pick a DNS setup for code-hvs.com: Vercel nameservers (simplest), or A/CNAME records at the registrar (DEPLOY.md §3). Is the domain bought?
+- [ ] (Not for now: the owner stays on code-hvs.vercel.app, 2026-12-22.) Pick a DNS setup for code-hvs.com: Vercel nameservers (simplest), or A/CNAME records at the registrar (DEPLOY.md §3). Is the domain bought?
 - [ ] Optional: verify code-hvs.com in Resend and set `CONTACT_FROM_EMAIL`. Without it, mail only reaches the Resend account owner's inbox (DEPLOY.md §4).
 - [ ] After the first preview: sign in to `/lab` and check that `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`; verified locally only, ADR-037).
 

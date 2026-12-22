@@ -1,8 +1,0 @@
-# code-hvs.com: every public page is crawlable; the private lab and the form API are not
-# (Brief §12, §15). Lab pages also send X-Robots-Tag: noindex.
-User-agent: *
-Allow: /
-Disallow: /lab
-Disallow: /api/
-
-Sitemap: https://code-hvs.com/sitemap-index.xml
