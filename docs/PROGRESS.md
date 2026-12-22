@@ -27,6 +27,10 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### WebKit e2e on main (branch `fix/webkit-e2e`, ADR-089)
+- [x] W1 — Find and fix what fails in the `webkit` and `iphone-14` jobs — DONE e7ce0b8
+- [ ] W2 — Owner reviews, then merge; the full WebKit jobs run on main — TODO
+
 ### Mid-range graphics cards (branch `perf/mid-gpu`, ADR-087)
 - [ ] R1 — Smooth, sharp and quick to open on cards like the RTX 3050 — DONE 3816e8f
 - [ ] R2 — Owner: a friend with an RTX 3050 tries it, then PR and merge — TODO
@@ -461,6 +465,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-22 13:20 | city | P1, P2 | DONE | phone tier (ADR-085): emulated Pixel 7 at 4x slower CPU, 10 Mbps: usable at 2.0 s (was 14.5 s), city at 8.5 s, 1.85 MB (was 7.3), 2x with MSAA (was 1.25x); verify PASS (879); e2e city-scene (6), and city-nav, responsive, contrast, a11y, smoke, projects, contact on chromium + pixel-7 (151 passed, 3 skipped); no real phone, Firefox or WebKit run; next: P3, the owner tries it on a phone | 54f5842, 7d87916
 2026-12-22 14:20 | seo | D1 | DONE | address is code-hvs.vercel.app everywhere, from `domain` in profile.json (ADR-086); robots.txt is a route; verify PASS (879); e2e seo, seo-assets, security-headers, contact, smoke on chromium pass | fa463ee
 2026-12-22 | perf/mid-gpu | R1 | DONE | Mid-range cards: governor, lighter medium, early page (ADR-087) | 3816e8f
+2026-12-22 14:45 | e2e | W1 | DONE | WebKit e2e (ADR-089): string beacon, sized key canvas, wall eases in real time; verify PASS (879); analytics, projects, responsive specs: iphone-14 x3, chromium, firefox, pixel-7 pass; webkit x3 59 passed, 1 keyboard-focus failure that passes 8/8 with one worker; Windows only, unexplained: contact.spec focus/fill failures with parallel WebKit workers, also on untouched main | e7ce0b8
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

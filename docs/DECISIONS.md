@@ -1001,3 +1001,9 @@ Values the brief does not pin, chosen here:
 - **Stills:** `city-{night,day}.webp` were re-made from `medium`, the tier that fades in over them.
 - **API change:** `createFpsProbe` is gone; `TierSpec.minDpr` is required and `TierSpec.ao` is new.
 - **Alternatives:** KTX2 textures and smaller models (graphics memory and triangles are not what is slow here); upscaling libraries (a dependency); always starting at `medium` (strong cards would lose the look).
+
+### ADR-089: What kept the WebKit e2e jobs red (2026-12-22)
+- **Analytics was never broken in Safari.** WebKit sends the beacon and the server gets its whole body (checked against a plain server, nothing intercepted). Only the tests were blind: Playwright's WebKit gives `postData()` as null when a beacon's body is a `Blob`, so `analytics.spec.ts` counted no events. `send()` now passes the string itself, which Playwright can read. A string goes out as `text/plain;charset=UTF-8`, and `/api/collect` reads the body as text whatever its type. **Alternative:** reading the Blob inside the page from the test; more test code for the same bytes.
+- **Cards briefly too short (`responsive.spec.ts`, flaky):** the matrix key's canvas had no size in CSS, so until its script ran it was a bare 300 × 150 canvas sticking out of the Projects and Skills cards. It now starts at the size of its key plus the margin.
+- **The project wall ran slow on slow machines (`projects.spec.ts`):** each frame counted as 50 ms at most. CI's WebKit draws one about every 290 ms, so a slide took some six times as long and a click on the middle screen found it still moving and did not open it. The cap is gone: the easing is exponential and cannot overshoot. A new test runs the wall at 2.5 frames a second.
+- **Windows only:** Playwright's Windows WebKit build crashes at desktop width in the native view transition from the 404 page to /privacy, so that one test skips itself there. It runs on Linux (CI) and on the iPhone profile.
