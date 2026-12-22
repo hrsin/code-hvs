@@ -30,6 +30,8 @@ export class Picker {
   private hoverLevels = new Map<string, number>();
   enabled = true;
   current: Target | null = null;
+  /** what update() last reported: move() and leave() drop the target between two updates */
+  private told: Target | null = null;
 
   private targets: Target[];
   constructor(targets: Target[]) {
@@ -52,15 +54,16 @@ export class Picker {
     this.dirty = false;
   }
 
-  /** Returns true if the hovered target changed. */
-  update(camera: THREE.Camera, dt: number): boolean {
-    let changed = false;
+  /** Returns true if the hovered target changed. `except`: a target that can't be hovered or clicked just now. */
+  update(camera: THREE.Camera, dt: number, except?: string): boolean {
+    if (this.current && this.current.id === except) this.current = null;
     if (this.dirty && this.enabled) {
       this.dirty = false;
       this.ray.setFromCamera(this.ndc, camera);
       let best: Target | null = null;
       let bestD = Infinity;
       for (const t of this.targets) {
+        if (t.id === except) continue;
         const p =
           t.volume instanceof THREE.Sphere
             ? this.ray.ray.intersectSphere(t.volume, this.hit)
@@ -72,11 +75,10 @@ export class Picker {
           best = t;
         }
       }
-      if (best !== this.current) {
-        this.current = best;
-        changed = true;
-      }
+      this.current = best;
     }
+    const changed = this.current !== this.told;
+    this.told = this.current;
     // ease hover glow in and out
     for (const t of this.targets) {
       const goal = t === this.current ? 1 : 0;

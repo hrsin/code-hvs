@@ -138,6 +138,7 @@ export function toCityContent(input: CityInput): CityContent {
       title: r.role,
       org: r.org,
       text: r.summary ?? r.bullets.join(' '),
+      work: r.bullets,
       tags: r.skills.map(tag),
     })),
     experienceCard: city.experienceCard,

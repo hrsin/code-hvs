@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { floorAt } from '@core/city/about/lift';
 import { experience } from '@core/city/content';
+import type { Role } from '@core/city/contentTypes';
 import { Room } from './Rooms';
 import './Roles.css';
 
@@ -9,6 +10,45 @@ const ROOF = 66;
 const CAR = 58;
 const DOWN = ROOF + experience.length * FLOOR; // the street
 
+/** One role in full. On a phone the work is folded away behind a button, unless a link led to this role. */
+function Entry({ role: r }: { role: Role }) {
+  const [open, setOpen] = useState(() => location.hash === `#${r.anchor}`);
+  const work = `${r.anchor}-work`;
+  return (
+    <li id={r.anchor} data-open={open}>
+      <h3>{r.title}</h3>
+      <p className="roles__where">
+        {r.org}, <span>{r.when.replace(' — ', ' to ')}</span>
+      </p>
+      <button
+        type="button"
+        className="roles__more"
+        aria-expanded={open}
+        aria-controls={work}
+        aria-label={`What I did as ${r.title}`}
+        onClick={() => setOpen(!open)}
+      >
+        What I did
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      <div id={work} className="roles__work">
+        <ul className="roles__points">
+          {r.work.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+        <ul className="roles__skills" aria-label="Skills">
+          {r.tags.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </li>
+  );
+}
+
 /** The roles, newest first, beside a tower with a floor for each: the lift goes where one reads, and lights it. */
 export function Roles() {
   const root = useRef<HTMLDivElement>(null);
@@ -16,7 +56,7 @@ export function Roles() {
   useEffect(() => {
     const el = root.current!;
     const page = el.closest<HTMLElement>('.about')!;
-    const items = [...el.querySelectorAll('li')];
+    const items = [...el.querySelectorAll('ol > li')];
     const floors = [...el.querySelectorAll('.tower__floor')];
     const car = el.querySelector('.tower__car')!;
     const cable = el.querySelector('.tower__cable')!;
@@ -83,13 +123,7 @@ export function Roles() {
       </div>
       <ol>
         {experience.map((r) => (
-          <li key={r.anchor} id={r.anchor}>
-            <h3>{r.title}</h3>
-            <p className="roles__where">
-              {r.org}, <span>{r.when.replace(' — ', ' to ')}</span>
-            </p>
-            <p>{r.text}</p>
-          </li>
+          <Entry key={r.anchor} role={r} />
         ))}
       </ol>
     </div>

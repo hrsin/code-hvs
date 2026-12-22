@@ -11,11 +11,13 @@ import { isDay } from './theme';
  * A mask also ends at its element's box, so the pieces that draw past theirs have a clear border (brushCopy.css).
  */
 const PIECES =
-  '.ui__scrim, .brand, .rail, .hero__kicker, .hero__name, .hero__rest, .eyebrow, .panel__title, .panel__glass, .hud, .tip, .metro__spine';
+  '.ui__scrim, .brand, .rail, .hero__kicker, .hero__name, .hero__rest, .eyebrow, .panel__title, .panel__glass, .role-cards, .hud, .tip, .metro__spine';
 /** Not in the picture: these look the same by day and by night, or aren't for the eye, or the brush stays off them. */
 const LEFT_OUT = '.sky, .metro__wrap, .metro__overlay, .sc-root > :not(:first-child)';
 /** the pieces with round corners (styles.css): px */
 const ROUND: Record<string, number> = { '.panel__glass': 22 };
+/** the same for a role's card (RoleCards.css) */
+const ROLE_ROUND = 14;
 const sized = (sizes: Record<string, number>, el: Element) =>
   Object.entries(sizes).find(([s]) => el.matches(s))?.[1] ?? 0;
 /** px round a piece that its glow may still reach */
@@ -48,6 +50,8 @@ function styles(): CSSStyleSheet {
     [data-left-out] { display: none !important; }
     [data-dry] { opacity: 0 !important; }
     /* a few strokes of haze, not a bank of it: the sunlit city should show */
+    /* a white key by day and by night: only the real one is drawn */
+    .role-cards__action { visibility: hidden; }
     .shine { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 7; fill: none; stroke: #fff; }
     :host(:not([data-theme="day"])) .shine { stroke: #ffe2b8; }
     :host([data-theme="day"]) .shine path:not(:last-child) { display: none; }
@@ -365,8 +369,20 @@ export function brushCopy(engine: EngineHandle): { update(): void; stop(): void 
     let plates = '';
     pieces.forEach((p, i) => {
       const b = under[i];
-      if (b && p.el.matches('.panel__glass'))
+      if (!b) return;
+      if (p.el.matches('.panel__glass'))
         plates += draw(outline(p, b.left, b.top, b.width, b.height));
+      // a card of its own for each role, as far as its scroller shows it
+      if (p.el.matches('.role-cards'))
+        for (const card of p.el.querySelectorAll('.role')) {
+          const c = card.getBoundingClientRect();
+          plates += draw(
+            within(
+              rounded(c.left, c.top, c.width, c.height, ROLE_ROUND),
+              box(b.left, b.top, b.width, b.height),
+            ),
+          );
+        }
     });
     shine.style.display = plates ? '' : 'none';
     if (plates) {

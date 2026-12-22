@@ -1032,3 +1032,14 @@ Values the brief does not pin, chosen here:
 - **Scroll bar (`scrollbar.css`):** a slim handle in the accent colour, magenta when pointed at, for the city's page and the pages over it. Firefox gets a thin bar in the same colours. Touch screens and forced colours keep the system's bar. The pages' veil stops at the bar; it was drawn over it.
 - **Tests:** the axe checks run by day, with four pages by night. The 3D tests start by day too: drawn in software that takes 3 s here, as by night (16 s before the two stages).
 - **Alternatives:** following the visitor's system setting or clock (the owner asked for day).
+
+### ADR-092: The home page names the roles, the About page tells them (2026-12-22)
+- **Decision (owner):** a role's card in the city has only its title, team and dates. `/experience` has the full sentences of the resume (`bullets`) and the skills, where it used to repeat the cards' summary. On phones the work is folded behind a "What I did" button, open when the link names that role.
+- **Content API:** `Role` gains `work: string[]`. `text` and `tags` stay, for the billboard and the timeline variant.
+- **Phones:** the short cards all fit, so they are stacked there too; the sideways swipe is gone.
+- **Bugs fixed with it:**
+  - The cards had no gap and their button let clicks through to the skills tower: ffb9a50 renamed the classes in the markup but not all of them in the CSS. Two e2e tests now click the button and measure the gap.
+  - The day/night brush turned the cards over whole, as they were not among the pieces it cuts (`overlayTwin.ts`). `.role-cards` is one piece, because each card's rail is drawn outside its own box.
+  - The brush cut the last letter of the name in half on wide windows: the word is wider than its column, and a mask ends at its element's box. The box is now at least as wide as its longest word.
+  - A landmark's "click to travel" label stayed on screen when the pointer moved onto the overlay: `Picker` dropped the target without reporting it.
+- **The skills tower** can't be hovered or clicked while the experience section shows: it stands right behind the cards.

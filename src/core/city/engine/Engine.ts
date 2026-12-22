@@ -781,7 +781,8 @@ export async function createEngine(
       sunNdc.z < 1 ? 1 - smoothstep(0.7, 1.5, Math.max(Math.abs(sunNdc.x), Math.abs(sunNdc.y))) : 0;
     post.setSun((sunNdc.x + 1) / 2, (sunNdc.y + 1) / 2, onScreen * (1 - 0.8 * ctx.street));
 
-    if (picker.update(camera, dt)) {
+    // the skills tower stands right behind the experience cards: a click that misses them must not lead there
+    if (picker.update(camera, dt, opacities[1] > 0.5 ? 'tower' : undefined)) {
       const info = picker.info();
       canvas.style.cursor = info ? 'pointer' : '';
       cb.hover?.(info);

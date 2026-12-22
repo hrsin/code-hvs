@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Owner's list, job 1: the experience section and the brush (branch `fix/experience-section`, ADR-092)
+- [ ] X1 — Short home cards, full roles on About, four bugs — IN PROGRESS @ 2026-12-22
+
 ### Day by default and the scroll bar (branch `feat/day-default`, ADR-091)
 - [ ] D2 — A first visit is by day; the scroll bar follows day and night — DONE 6310655
 - [ ] D3 — A start by day loads in two stages, as by night — DONE afd6fd6

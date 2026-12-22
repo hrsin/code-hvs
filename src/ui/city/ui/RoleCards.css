@@ -1,10 +1,9 @@
 /* The Experience section as a card per role. Its other form, one card with a timeline, is `.timeline` in
    styles.css; `experienceCard` in src/content/site/city.json chooses. */
 
-/* wider than the other sections' glass, up to the billboard's edge */
 #about:has(.role-cards) {
   --rail-gap: 30px;
-  width: min(710px, 49.3vw);
+  width: min(640px, 49.3vw);
   max-height: calc(100vh - 110px);
 }
 .role-cards {
@@ -21,7 +20,7 @@
   outline: 2px solid var(--cyan);
   outline-offset: 4px;
 }
-.roles__list {
+.role-cards__list {
   list-style: none;
   display: grid;
   gap: 12px;
@@ -117,67 +116,26 @@ html[data-city='flat'] .role {
   letter-spacing: 0.14em;
   color: var(--amber);
 }
-.role__text {
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--paper-70);
-}
-.role__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.role__tags li {
-  padding: 2px 8px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--cyan);
-  background: color-mix(in srgb, var(--cyan) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
-}
-.roles__action {
+.role-cards__action {
   flex: none;
   container-type: inline-size; /* the key sizes itself to it */
   margin-top: 12px;
   padding-left: var(--rail-gap);
 }
-.ui .panel:is([data-on='true'], [data-city='flat'] *) .roles__action a {
+.ui .panel:is([data-on='true'], [data-city='flat'] *) .role-cards__action a {
   pointer-events: auto;
 }
 
-/* phones: one card at a time, swiped sideways; the next one's edge shows. Up and down still move the page. */
+/* phones: the same stack, as wide as the screen allows */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   html:not([data-city='flat']) #about:has(.role-cards) {
-    --rail-gap: 0px;
+    --rail-gap: 22px;
     width: auto;
     max-height: calc(100svh - 84px);
   }
-  html:not([data-city='flat']) .role-cards {
-    margin: 0 -12px;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 12px;
-    overscroll-behavior-x: contain;
-    mask-image: none;
-    scrollbar-width: none;
-  }
-  html:not([data-city='flat']) .roles__list {
-    display: flex;
-    gap: 10px;
-    width: max-content;
-    padding: 0 12px;
-  }
-  html:not([data-city='flat']) .role {
-    width: min(420px, 100vw - 68px);
-    padding: 13px 15px;
-    gap: 6px;
-    scroll-snap-align: start;
-  }
-  html:not([data-city='flat']) .role::before,
-  html:not([data-city='flat']) .role:not(:last-child)::after {
-    display: none;
+  .role {
+    padding: 11px 15px 12px;
+    gap: 5px;
   }
   /* the dates over the title: beside it there is no room */
   .role__head {
