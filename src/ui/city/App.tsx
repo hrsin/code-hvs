@@ -37,7 +37,7 @@ const RAIL_ARC = `M0 0 A${100 / DEPTH} ${50 / SPAN} 0 0 1 0 100`;
 const railBow = (t: number) => (1 - Math.sqrt(1 - ((2 * t - 1) * SPAN) ** 2)) / DEPTH;
 
 /**
- * `quality`: how the city is drawn, or null for no 3D at all. `early` (touch devices): the page can be read and
+ * `quality`: how the city is drawn, or null for no 3D at all. `early` (every tier but `high`): the page can be read and
  * scrolled at once, over a still of the same view, and the city fades in when it is built. Without it a loading screen
  * covers the page until then.
  */

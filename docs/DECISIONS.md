@@ -982,3 +982,22 @@ Values the brief does not pin, chosen here:
 - **One source:** `domain` in `src/content/site/profile.json`. `astro.config.mjs` (`site`), the invite script and the SEO e2e test read it, and robots.txt is now a prerendered route (`src/pages/robots.txt.ts`) instead of a file in `public/`. The contact emails say "your portfolio" instead of an address.
 - **To move later:** set up the domain (DEPLOY.md §3), change that field and its unit test, deploy.
 - **Alternatives:** Vercel's `VERCEL_PROJECT_PRODUCTION_URL` (follows the domain by itself, but ties the build to the host and is missing locally).
+
+### ADR-087: Mid-range graphics cards: quality that follows the frame rate all visit long (2026-12-22)
+- **Why:** on a friend's RTX 3050 the site was slow to open, then choppy and pixelated; on the owner's RTX 5060 it was fine.
+- **Causes, measured** (production build, real GPU, frame rate uncapped):
+  - The card's time goes on pixels. In the projects section `high` took 6.0 ms at 1×, 17.2 ms at 1.75× (RTX 5060 laptop).
+  - `medium` cost the same as `high` at equal resolution (8.9 ms each), so on a 1080p screen stepping down did nothing. The next step, `low`, was 1× with no edge smoothing: the pixelated picture.
+  - The frame rate was judged once, on the first view. Projects and contact cost about twice that, and nothing reacted there.
+  - An RTX 3050 was given `high`, like every discrete card. So was Intel UHD 620.
+  - The models were asked for only after the sky was painted, and the loading screen covered the page until all was built.
+- **Decision:**
+  - **`governor.ts`** replaces the one-off FPS probe: fewer pixels first, then a lighter tier at full sharpness. It aims for 54 fps on a device that has reached 57, 48 otherwise (50 Hz screens), 45 on phones as before. If a lighter tier brings nothing (a 30 Hz power saver), it goes back to full sharpness and stops.
+  - **Contact shadows** (a third of the frame at street level and in the studio): half resolution on `high`, none on `medium`.
+  - **Edges:** FXAA after tone mapping below 1.5×; multisampling on `low`.
+  - **Detection:** entry-level and integrated cards (`MID_GPU`) start at `medium`; all Intel HD/UHD at `low`. Firefox's "or similar" names are ignored. The detection context asks for the fast chip, as the engine does.
+  - **Opening:** photos and models are asked for first, together. Every tier but `high` has the early page of ADR-085, over the desktop still.
+- **Result:** projects at 1×: `high` 6.0 to 4.5 ms, `medium` 5.7 to 3.5 ms; contact: 6.1 to 5.1 and 6.3 to 4.0. A stand-in for a 3050 (its name, 2.7 times the pixels of 1080p on the 5060, 60 Hz) went from 42 fps in projects to 60. On a cold visit with a 3 times slower processor and 20 Mbps, that card's page can be used after 0.9 s instead of 9.8 s; the city itself still takes about 10 s. Not tried on a real RTX 3050.
+- **Stills:** `city-{night,day}.webp` were re-made from `medium`, the tier that fades in over them.
+- **API change:** `createFpsProbe` is gone; `TierSpec.minDpr` is required and `TierSpec.ao` is new.
+- **Alternatives:** KTX2 textures and smaller models (graphics memory and triangles are not what is slow here); upscaling libraries (a dependency); always starting at `medium` (strong cards would lose the look).

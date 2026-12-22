@@ -13,7 +13,10 @@ interface NavigatorExtras {
 
 export function probeWebGL2(doc: Document = document): { webgl2: boolean; gpu?: string } {
   try {
-    const gl = doc.createElement('canvas').getContext('webgl2');
+    // Ask as the engine does: a laptop with two graphics chips may answer with the slow one otherwise.
+    const gl = doc
+      .createElement('canvas')
+      .getContext('webgl2', { powerPreference: 'high-performance' });
     if (!gl) return { webgl2: false };
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const gpu = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');

@@ -27,6 +27,10 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Mid-range graphics cards (branch `perf/mid-gpu`, ADR-087)
+- [ ] R1 — Smooth, sharp and quick to open on cards like the RTX 3050 — IN PROGRESS @ 2026-12-22
+- [ ] R2 — Owner: a friend with an RTX 3050 tries it, then PR and merge — TODO
+
 ### Site address (branch `fix/site-address`, ADR-086)
 - [ ] D1 — Use code-hvs.vercel.app everywhere, set once in profile.json — DONE fa463ee
 - [ ] D2 — Owner: the resume PDF still lists code-hvs.com — TODO
