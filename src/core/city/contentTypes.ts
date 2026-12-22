@@ -121,6 +121,8 @@ export interface CityContent {
     links: { label: string; href: string }[];
   };
   experience: Role[];
+  /** How the home page shows them: a card per role, or one card with a timeline. */
+  experienceCard: 'cards' | 'timeline';
   /** `short` is the figure's name on the switch that shows it. */
   stats: { value: string; label: string; short: string }[];
   awards: Credit[];

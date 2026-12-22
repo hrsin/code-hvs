@@ -76,15 +76,17 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('the experience card lists every role, with its dates, team and skills', async ({ page }) => {
+test('the experience section has a card for every role, with its dates, team and skills', async ({
+  page,
+}) => {
   await page.goto('/#about');
-  const roles = page.locator('#about .timeline__item');
+  const roles = page.locator('#about .role');
   await expect(roles).toHaveCount(3);
-  await expect(roles.first().locator('.timeline__title')).toHaveText(
+  await expect(roles.first().locator('.role__title')).toHaveText(
     'Lead, Embedded Systems & Driverless Team',
   );
-  await expect(roles.first().locator('.timeline__when')).toHaveText('Mar 2025 — Sep 2026');
-  await expect(roles.first().locator('.timeline__tags li').first()).toBeAttached();
+  await expect(roles.first().locator('.role__when')).toHaveText('Mar 2025 — Sep 2026');
+  await expect(roles.first().locator('.role__tags li').first()).toBeAttached();
   await expect(page.locator('#about .figures')).toHaveCount(0);
 });
 

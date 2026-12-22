@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useRef, useState, type CSSProperties, type React
 import {
   copy,
   experience,
+  experienceCard,
   identity,
   projects,
   skills,
@@ -15,6 +16,7 @@ import { Arrived, still, useArrived } from '../type/effects';
 import { MatrixAction } from './MatrixAction';
 import { ContactForm } from './ContactForm';
 import { Beam } from './Beam';
+import { RoleCards } from './RoleCards';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
 import { useEngine, useFlat, useSceneFrame } from './scene';
 
@@ -154,12 +156,16 @@ export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
   return (
     <Panel ref={ref} at={1} id="about" label="Experience">
       <Head index="01" label="Experience" title={copy.panels.experience} />
-      <Glass>
-        <Timeline />
-        <div className="panel__action">
-          <MatrixAction href={'/experience'} label="Experience" />
-        </div>
-      </Glass>
+      {experienceCard === 'cards' ? (
+        <RoleCards />
+      ) : (
+        <Glass>
+          <Timeline />
+          <div className="panel__action">
+            <MatrixAction href={'/experience'} label="Experience" />
+          </div>
+        </Glass>
+      )}
     </Panel>
   );
 });

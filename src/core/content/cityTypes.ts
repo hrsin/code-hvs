@@ -13,6 +13,8 @@ export const citySchema = z.object({
   toolbelt: z.array(text),
   /** Skill name → shorter names for the helix, where the full one would not fit. */
   shortSkillNames: z.record(z.string(), z.array(text).min(1)),
+  /** The home page's Experience section: a card per role, or one card with a timeline of them. */
+  experienceCard: z.enum(['cards', 'timeline']),
   copy: z.object({
     panels: z.object({
       experience: text,

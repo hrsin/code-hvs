@@ -140,6 +140,7 @@ export function toCityContent(input: CityInput): CityContent {
       text: r.summary ?? r.bullets.join(' '),
       tags: r.skills.map(tag),
     })),
+    experienceCard: city.experienceCard,
     stats: stats(city, input.experience),
     awards: input.achievements.map((a): Credit => ({
       when: a.year ? String(a.year) : '',

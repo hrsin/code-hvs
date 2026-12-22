@@ -959,3 +959,11 @@ Values the brief does not pin, chosen here:
 - **Files:** `Beam` moved to `ui/Beam.tsx` + `.css` (the card light, still used by every glass). `Figures.tsx` / `.css` are deleted; `core/city/card/lamps.ts` is now unused by the UI but kept, with its tests, in case the figures return. `stats` stays in the content (validated against the roles) but nothing draws it now.
 - **Billboard (owner, 2026-12-21: "roles only there too"):** the 3D Experience billboard (`world/landmarks.ts`) drops its three figures and lists the roles on a rail like the card: dates, title (wrapped to two lines), team and tags.
 - **e2e:** the accordion and key-figure tests are replaced by one that checks the three roles, their dates and tags, and that no figures board is left.
+
+### ADR-084: The home Experience section is a card per role; the timeline card stays behind a setting (2026-12-22)
+- **Decision (owner, 2026-12-22: "individual horizontal cards just like the references images", then "Build A"):** the roles are separate wide cards on the lit rail: title left and dates right over a dashed rule, then team, summary and skill tags. The owner picked it from a side-by-side mockup of the current card and two variants. It is up to 710 px wide, which ends just short of the billboard.
+- **Setting:** `experienceCard` in `src/content/site/city.json`: `"cards"` (now) or `"timeline"` (ADR-083's single card, unchanged). It is a new required field of the city's content schema, passed through `toCityContent`. No e2e test covers `"timeline"`; `city-nav.spec.ts` checks the cards.
+- **Where:** `ui/RoleCards.tsx` + `.css`; `AboutPanel` in `ui/Sections.tsx` chooses.
+- **Phones:** the cards are a sideways snap scroller, one card a swipe with the next one's edge in sight, so it does not compete with the up/down swipe between sections. Dates go over the title and the rail is hidden.
+- **Short windows:** where three cards don't fit (about 850 px of height or less), the list scrolls and its foot fades until the end is reached (`data-more`, set from the scroll position; a CSS scroll timeline never ends, which hangs the axe and contrast specs that wait for animations).
+- **Left out:** the cards can't be dragged aside like the other sections' glass.
