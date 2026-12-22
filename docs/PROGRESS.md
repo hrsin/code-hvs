@@ -31,6 +31,10 @@
 - [x] W1 — Find and fix what fails in the `webkit` and `iphone-14` jobs — DONE e7ce0b8
 - [ ] W2 — Owner reviews, then merge; the full WebKit jobs run on main — TODO
 
+### Site address (branch `fix/site-address`, ADR-086)
+- [ ] D1 — Use code-hvs.vercel.app everywhere, set once in profile.json — DONE fa463ee
+- [ ] D2 — Owner: the resume PDF still lists code-hvs.com — TODO
+
 ### Phone tier (branch `feat/phone-tier`, ADR-085)
 - [ ] P1 — A `phone` quality tier: no models, photos or lens passes; 2x with edge smoothing; resolution follows the frame rate — DONE 54f5842
 - [ ] P2 — On touch devices the page is usable at once over a still of the same view; the 3D fades in; day reflections are made later — DONE 7d87916
@@ -455,6 +459,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-21 22:10 | city | EXP2 | DONE | Experience billboard: figures removed, roles on a rail; verify PASS (871) | a713f4c
 2026-12-22 12:36 | city | EXP3 | DONE | Experience as horizontal cards on the rail, sideways swipe on phones; `experienceCard` in city.json switches back to the timeline card; ADR-084; verify PASS (871); e2e city-nav, responsive, a11y, contrast, smoke on chromium + pixel-7 (126 passed, 2 skipped) | 8dec7b7
 2026-12-22 13:20 | city | P1, P2 | DONE | phone tier (ADR-085): emulated Pixel 7 at 4x slower CPU, 10 Mbps: usable at 2.0 s (was 14.5 s), city at 8.5 s, 1.85 MB (was 7.3), 2x with MSAA (was 1.25x); verify PASS (879); e2e city-scene (6), and city-nav, responsive, contrast, a11y, smoke, projects, contact on chromium + pixel-7 (151 passed, 3 skipped); no real phone, Firefox or WebKit run; next: P3, the owner tries it on a phone | 54f5842, 7d87916
+2026-12-22 14:20 | seo | D1 | DONE | address is code-hvs.vercel.app everywhere, from `domain` in profile.json (ADR-086); robots.txt is a route; verify PASS (879); e2e seo, seo-assets, security-headers, contact, smoke on chromium pass | fa463ee
 2026-12-22 14:45 | e2e | W1 | DONE | WebKit e2e (ADR-087): string beacon, sized key canvas, wall eases in real time; verify PASS (879); analytics, projects, responsive specs: iphone-14 x3, chromium, firefox, pixel-7 pass; webkit x3 59 passed, 1 keyboard-focus failure that passes 8/8 with one worker; Windows only, unexplained: contact.spec focus/fill failures with parallel WebKit workers, also on untouched main | e7ce0b8
 
 ## Phase exit reports
@@ -721,7 +726,7 @@ One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answere
 **Deploy (blocks T3)**
 - [ ] Import `hrsin/code-hvs` in Vercel and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `LAB_PASSWORD`, `LAB_SECRET` (docs/DEPLOY.md §1–2). Send Claude the preview URL.
 - [ ] Preview access for smoke tests and CI Lighthouse: create the Protection Bypass for Automation secret and add it to GitHub as `VERCEL_AUTOMATION_BYPASS_SECRET` (DEPLOY.md §5), or turn preview protection off.
-- [ ] Pick a DNS setup for code-hvs.com: Vercel nameservers (simplest), or A/CNAME records at the registrar (DEPLOY.md §3). Is the domain bought?
+- [ ] (Not for now: the owner stays on code-hvs.vercel.app, 2026-12-22.) Pick a DNS setup for code-hvs.com: Vercel nameservers (simplest), or A/CNAME records at the registrar (DEPLOY.md §3). Is the domain bought?
 - [ ] Optional: verify code-hvs.com in Resend and set `CONTACT_FROM_EMAIL`. Without it, mail only reaches the Resend account owner's inbox (DEPLOY.md §4).
 - [ ] After the first preview: sign in to `/lab` and check that `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`; verified locally only, ADR-037).
 

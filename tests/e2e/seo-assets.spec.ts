@@ -2,6 +2,7 @@
  * Icons, web manifest, theme colour, robots and the 404 (phase 10 T6, ADR-046). Everything here is
  * generated from the tokens and content at build time; these checks read what ships.
  */
+import profile from '../../src/content/site/profile.json' with { type: 'json' };
 import { expect, test } from './fixtures';
 
 const pngSize = (buf: Buffer) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
@@ -86,7 +87,7 @@ test('robots.txt: the lab and the API are disallowed; the sitemap is announced',
   expect(robots).toMatch(/^User-agent: \*$/m);
   expect(robots).toMatch(/^Disallow: \/lab$/m);
   expect(robots).toMatch(/^Disallow: \/api\/$/m);
-  expect(robots).toMatch(/^Sitemap: https:\/\/code-hvs\.com\/sitemap-index\.xml$/m);
+  expect(robots.split('\n')).toContain(`Sitemap: https://${profile.domain}/sitemap-index.xml`);
   expect(robots).not.toMatch(/placeholder/i);
 });
 

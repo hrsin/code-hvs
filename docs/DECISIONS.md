@@ -977,6 +977,12 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** changing `low` (weak desktops use it, and could not afford 2×); smaller textures and models for phones (still megabytes, and the full-screen passes would remain); no 3D on phones (the owner wants it).
 - **Trade-offs:** phones show the generated towers, with no glow, wet-street mirror or grain. `scripts/capture-stills.ts` makes the phone stills too and takes an optional browser channel; re-run it when the first view changes.
 
+### ADR-086: The site's address is code-hvs.vercel.app, set in one place (2026-12-22)
+- **Decision (owner, 2026-12-22):** `code-hvs.com` is not being bought for now; the site stays on `code-hvs.vercel.app`. Until this change its canonical links, sitemap, robots.txt and share images all named the unregistered domain.
+- **One source:** `domain` in `src/content/site/profile.json`. `astro.config.mjs` (`site`), the invite script and the SEO e2e test read it, and robots.txt is now a prerendered route (`src/pages/robots.txt.ts`) instead of a file in `public/`. The contact emails say "your portfolio" instead of an address.
+- **To move later:** set up the domain (DEPLOY.md §3), change that field and its unit test, deploy.
+- **Alternatives:** Vercel's `VERCEL_PROJECT_PRODUCTION_URL` (follows the domain by itself, but ties the build to the host and is missing locally).
+
 ### ADR-087: What kept the WebKit e2e jobs red (2026-12-22)
 - **Analytics was never broken in Safari.** WebKit sends the beacon and the server gets its whole body (checked against a plain server, nothing intercepted). Only the tests were blind: Playwright's WebKit gives `postData()` as null when a beacon's body is a `Blob`, so `analytics.spec.ts` counted no events. `send()` now passes the string itself, which Playwright can read. A string goes out as `text/plain;charset=UTF-8`, and `/api/collect` reads the body as text whatever its type. **Alternative:** reading the Blob inside the page from the test; more test code for the same bytes.
 - **Cards briefly too short (`responsive.spec.ts`, flaky):** the matrix key's canvas had no size in CSS, so until its script ran it was a bare 300 × 150 canvas sticking out of the Projects and Skills cards. It now starts at the size of its key plus the margin.

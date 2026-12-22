@@ -23,7 +23,7 @@ describe('site data', () => {
     expect(p.location).toBe('Mumbai, India');
     expect(p.email).toBe('code.hvs@gmail.com');
     expect(p._verify).toBeUndefined(); // confirmed by the owner 2026-12-04
-    expect(p.domain).toBe('code-hvs.com');
+    expect(p.domain).toBe('code-hvs.vercel.app');
   });
 
   it('socials: GitHub hrsin, LinkedIn harshvsingh2027, email from profile', () => {

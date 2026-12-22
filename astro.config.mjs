@@ -1,5 +1,5 @@
 // @ts-check
-import { globSync, statSync } from 'node:fs';
+import { globSync, readFileSync, statSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import { defineConfig, envField } from 'astro/config';
@@ -10,7 +10,11 @@ import { hiddenProjectSlugs } from './scripts/seo.ts';
 import { PRIVATE_NAMES } from './src/core/private/settings.ts';
 import { canonicalUrl, sitemapAllows } from './src/core/seo/meta.ts';
 
-const SITE = 'https://code-hvs.com';
+// The site's address has one home, `domain` in the profile: canonical links, sitemap, robots.txt and cards follow it.
+const { domain } = JSON.parse(
+  readFileSync(new URL('./src/content/site/profile.json', import.meta.url), 'utf8'),
+);
+const SITE = `https://${domain}`;
 // `astro dev` shows owner TODOs and unrendered diagrams; build/preview ship the quiet versions.
 const HIDDEN_PROJECTS = hiddenProjectSlugs();
 const MODE = process.argv.includes('dev') ? 'dev' : 'prod';

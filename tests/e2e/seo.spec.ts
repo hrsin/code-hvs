@@ -2,9 +2,10 @@
  * SEO (phase 08 T7): every sitemap page has a unique templated title, description, canonical
  * and a real 1200×630 OG image; JSON-LD parses; the sitemap lists public pages only.
  */
+import profile from '../../src/content/site/profile.json' with { type: 'json' };
 import { expect, test } from './fixtures';
 
-const SITE = 'https://code-hvs.com';
+const SITE = `https://${profile.domain}`;
 
 async function sitemapPaths(request: import('@playwright/test').APIRequestContext) {
   const index = await (await request.get('/sitemap-index.xml')).text();
