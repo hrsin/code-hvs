@@ -27,6 +27,11 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Phone tier (branch `feat/phone-tier`, ADR-085)
+- [ ] P1 — A `phone` quality tier: no models, photos or lens passes; 2x with edge smoothing; resolution follows the frame rate — IN PROGRESS @ 2026-12-22
+- [ ] P2 — On touch devices the page is usable at once over a still of the same view; the 3D fades in; day reflections are made later — TODO
+- [ ] P3 — Owner tries it on a real phone, then PR and merge — TODO
+
 ### Lab analytics, round two (branch `feat/lab-analytics-widgets`, ADR-079)
 - [x] A1 — Collect conversions (link kinds), UTM channels, landings, engagement, scroll depth, 404s and script errors; summaries, dashboard figures, rule-based notes, privacy page — DONE 1e7f1f1
 - [x] A2 — Glass dashboard: Audience / Site health sides, pointer light and tilt, in-place swap, container-query columns, dev-only `?sample=1` — DONE a107fe2

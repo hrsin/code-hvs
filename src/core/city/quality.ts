@@ -6,7 +6,7 @@
 import type { Tier } from './engine/quality';
 
 /** `off`: no 3D, the sections over a still picture of the city. */
-export const QUALITY_TIERS = ['high', 'medium', 'low', 'off'] as const;
+export const QUALITY_TIERS = ['high', 'medium', 'low', 'phone', 'off'] as const;
 export type QualityTier = Tier | 'off';
 
 export interface DeviceSignals {
@@ -38,18 +38,24 @@ export function isWeakGpu(gpu: string | undefined): boolean {
 
 export function detectTier(s: DeviceSignals): QualityTier {
   if (!s.webgl2 || isSoftwareGpu(s.gpu)) return 'off';
+  // Phones and tablets: a small, very dense screen, a slow link and a tiled GPU. A tier of their own.
+  if (s.touch) return 'phone';
   if (s.saveData || isWeakGpu(s.gpu)) return 'low';
   const cores = s.cores ?? 4;
   // Safari and Firefox don't say: judge them by the rest, and let the FPS probe correct it.
   const memory = s.memory ?? 8;
   if (cores <= 2 || memory <= 2) return 'low';
   // Reduced motion caps at medium: fewer particles and no chromatic aberration.
-  if (cores <= 4 || memory <= 4 || s.touch || s.reducedMotion) return 'medium';
+  if (cores <= 4 || memory <= 4 || s.reducedMotion) return 'medium';
   return 'high';
 }
 
-/** One step down. `low` is the floor for automatic changes: only an explicit choice turns 3D off. */
+/**
+ * One step down. `low` is the floor for automatic changes: only an explicit choice turns 3D off; `phone`
+ * lowers its resolution instead (createSharpness).
+ */
 export function downgrade(tier: Tier): Tier {
+  if (tier === 'phone') return 'phone';
   return tier === 'high' ? 'medium' : 'low';
 }
 
@@ -60,7 +66,7 @@ function isTier(v: string | null | undefined): v is QualityTier {
 }
 
 /**
- * `?quality=high|medium|low|off` wins and is remembered; `?quality=auto` forgets it. Otherwise
+ * `?quality=high|medium|low|phone|off` wins and is remembered; `?quality=auto` forgets it. Otherwise
  * the remembered value applies. Storage may throw (privacy modes), which means "no override".
  */
 export function readOverride(
@@ -105,6 +111,59 @@ export function createFpsProbe({ window = 2, warmup = 0.5, minFps = 45 } = {}): 
       frames += 1;
       if (time >= window) verdict = frames / time < minFps ? 'downgrade' : 'ok';
       return verdict;
+    },
+  };
+}
+
+export interface Sharpness {
+  /** Feed each frame's delta (s). Returns the new pixel ratio when it should change, else null. */
+  feed(dt: number): number | null;
+}
+
+/**
+ * Lowers the pixel ratio step by step while frames come slower than `minFps`. If even the floor brings little, the
+ * pixels were not what was slow (a 30 Hz power saver, a busy processor): back to the top, and leave it there.
+ */
+export function createSharpness({
+  max,
+  min,
+  step = 0.8,
+  window = 1.5,
+  warmup = 2,
+  minFps = 45,
+}: {
+  max: number;
+  min: number;
+  step?: number;
+  window?: number;
+  warmup?: number;
+  minFps?: number;
+}): Sharpness {
+  let dpr = max;
+  let wait = warmup;
+  let time = 0;
+  let frames = 0;
+  let atTop = 0; // the frame rate when it first was too slow
+  let done = max <= min;
+  return {
+    feed(dt) {
+      if (done || dt <= 0) return null;
+      if (wait > 0) {
+        wait -= dt;
+        return null;
+      }
+      time += dt;
+      frames += 1;
+      if (time < window) return null;
+      const fps = frames / time;
+      time = 0;
+      frames = 0;
+      if (fps >= minFps) return null;
+      wait = 0.3; // the resize itself takes a few frames
+      if (dpr === max) atTop = fps;
+      if (dpr > min) return (dpr = Math.max(min, dpr * step));
+      done = true;
+      return fps < atTop * 1.15 ? (dpr = max) : null;
     },
   };
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TIERS, type Tier } from './quality';
-import { createFpsProbe, downgrade } from '../quality';
+import { createFpsProbe, createSharpness, downgrade } from '../quality';
 import { shared, COLORS } from './shared';
 import { nextFrame, clamp, smoothstep, damp } from './util';
 import {
@@ -92,16 +92,17 @@ export async function createEngine(
   cb: EngineCallbacks = {},
   signal?: AbortSignal,
 ): Promise<EngineHandle> {
+  let tier = opts.tier;
+  const { antialias, assets } = TIERS[tier]; // fixed from here on: a later step down keeps what is there
   const gl = canvas.getContext('webgl2', {
-    antialias: false,
+    antialias,
     powerPreference: 'high-performance',
     alpha: false,
     stencil: false,
   });
   if (!gl) throw new Error('WebGL 2 is not available');
-  let tier = opts.tier;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false });
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -113,7 +114,8 @@ export async function createEngine(
   renderer.shadowMap.needsUpdate = true;
   renderer.info.autoReset = false; // count draw calls across all passes of a frame
   const dprFor = (t: Tier) => Math.min(window.devicePixelRatio || 1, TIERS[t].dpr);
-  renderer.setPixelRatio(dprFor(tier));
+  let dpr = dprFor(tier);
+  renderer.setPixelRatio(dpr);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(shared.uFogColor.value.clone(), 0.0016);
@@ -138,8 +140,8 @@ export async function createEngine(
   await document.fonts.load('400 16px "IBM Plex Mono"').catch(() => undefined);
 
   // Photo textures load in the background while the city is generated.
-  // The low tier (weak devices, data saver) keeps the procedural surfaces and skips the 2.6 MB.
-  const texturesP = tier === 'low' ? Promise.resolve(null) : loadTextures(renderer);
+  // Without `assets` (weak devices, data saver, phones) it keeps the procedural surfaces and skips the 2.6 MB.
+  const texturesP = assets ? loadTextures(renderer) : Promise.resolve(null);
   const darkEnv = createDarkEnvironment(renderer);
   scene.environment = darkEnv;
   scene.environmentIntensity = 0.55;
@@ -153,15 +155,14 @@ export async function createEngine(
   parts.push(sky);
   await step(0.1, 'Painting the sky');
 
-  // The building models, the studio tower, the sofa and the flying car. Without them (the low tier, or a failed
+  // The building models, the studio tower, the sofa and the flying car. Without them (no `assets`, or a failed
   // download) the city builds its own shapes.
-  const kit =
-    tier === 'low'
-      ? null
-      : await loadKit().catch((e) => {
-          console.warn('Models unavailable, using generated buildings', e);
-          return null;
-        });
+  const kit = assets
+    ? await loadKit().catch((e) => {
+        console.warn('Models unavailable, using generated buildings', e);
+        return null;
+      })
+    : null;
   const city = createBuildings(CITY_SEED, 0.92, cameraCorridor(), kit);
   parts.push(city);
   await step(
@@ -242,23 +243,21 @@ export async function createEngine(
   for (const p of [car, deck, orbit, stage]) sunlit(p.object, false);
 
   // Every material is complete now: build the programs, all at once, before anything is drawn with them. The captures
-  // and the lens draw to textures; the low tier has no lens, so its view goes straight to the screen.
+  // and the lens draw to textures; the low and phone tiers have no lens, so their view goes straight to the screen.
   await step(0.76, 'Compiling shaders');
   const offscreen = new THREE.WebGLRenderTarget(1, 1);
   const compile = (to: THREE.WebGLRenderTarget | null) =>
     compileFor(renderer, scene, camera, to, signal).catch(() => {
       /* only a head start: drawing compiles anything missed */
     });
-  await Promise.all([compile(offscreen), tier === 'low' && compile(null)]);
+  await Promise.all([compile(offscreen), !TIERS[tier].bloom && compile(null)]);
   await step(0.86, 'Catching reflections');
-  const sunShadow = bakeSunShadow(renderer, scene, [
-    city.object,
-    metro.object,
-    street.object,
-    tower.object,
-    deck.object,
-    car.object,
-  ]);
+  const sunShadow = bakeSunShadow(
+    renderer,
+    scene,
+    [city.object, metro.object, street.object, tower.object, deck.object, car.object],
+    assets ? 4096 : 2048,
+  );
   const NIGHT = {
     hemi: new THREE.Color('#3a2f6e'),
     ground: new THREE.Color('#1a0b18'),
@@ -428,7 +427,7 @@ export async function createEngine(
     owed = 12;
     W = Math.max(1, canvas.clientWidth);
     H = Math.max(1, canvas.clientHeight);
-    renderer.setPixelRatio(dprFor(tier));
+    renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
@@ -444,7 +443,7 @@ export async function createEngine(
   // ---------- first picture ----------
   rig.apply(camera, 0, 0, W, H, 0);
   await step(0.94, 'Warming the lens');
-  if (tier !== 'low' && matchMedia('(any-hover: hover) and (any-pointer: fine)').matches) {
+  if (TIERS[tier].bloom && matchMedia('(any-hover: hover) and (any-pointer: fine)').matches) {
     // the brush's first frame too, so that the first stroke doesn't stutter
     brush.move(W / 2, H / 2);
     brush.update(0.1, W, H);
@@ -463,9 +462,9 @@ export async function createEngine(
     if (overCard) canvas.style.cursor = 'pointer';
     else if (canvas.style.cursor === 'pointer' && !picker.current) canvas.style.cursor = '';
     if (e.pointerType === 'mouse') {
-      // the low tier can't afford it; what is being typed, the open menu and the pages over the city stay as they are
+      // it needs the lens passes; what is being typed, the open menu and the pages over the city stay as they are
       if (
-        tier === 'low' ||
+        !TIERS[tier].bloom ||
         document.documentElement.matches('.work-open, .about-open') ||
         (e.target as Element | null)?.closest?.('input, textarea, select, .metro[data-open="true"]')
       )
@@ -504,12 +503,15 @@ export async function createEngine(
     tier = next;
     for (const p of parts) p.setTier?.(tier);
     post.setTier(tier);
-    if (tier === 'low') brush.lift();
+    if (!TIERS[tier].bloom) brush.lift();
+    dpr = dprFor(tier);
     resize(); // the pixel ratio goes with the tier
   };
   // the first seconds still upload textures, so they say nothing about the steady rate
   const newProbe = () => createFpsProbe({ window: 3, warmup: 2 });
-  let probe = opts.auto && tier !== 'low' ? newProbe() : null;
+  let probe = opts.auto && downgrade(tier) !== tier ? newProbe() : null;
+  const { minDpr } = TIERS[tier];
+  const sharpness = minDpr ? createSharpness({ max: dpr, min: minDpr }) : null;
 
   // The browser can take the context away (a driver reset, too many tabs): the page goes on without 3D.
   const onLost = (e: Event) => {
@@ -559,6 +561,12 @@ export async function createEngine(
       // the low tier draws straight to the screen, which takes other programs: go over once they are built
       if (slow && next === 'low') void compile(null).then(() => disposed || setTier(next));
       else if (slow) setTier(next);
+    }
+
+    const sharper = real < 0.5 ? sharpness?.feed(real) : null;
+    if (sharper) {
+      dpr = sharper;
+      resize();
     }
 
     fpsAcc += dt;
