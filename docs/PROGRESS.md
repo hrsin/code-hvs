@@ -29,7 +29,7 @@
 ## Task board (current phase)
 ### Day by default and the scroll bar (branch `feat/day-default`, ADR-091)
 - [ ] D2 — A first visit is by day; the scroll bar follows day and night — DONE 6310655
-- [ ] D3 — A start by day loads in two stages, as by night — IN PROGRESS @ 2026-12-22
+- [ ] D3 — A start by day loads in two stages, as by night — DONE afd6fd6
 
 ### Staged loading (branch `perf/staged-loading`, ADR-090)
 - [ ] L1 — The opening view first, the other sections behind it — DONE 4d4d442, merged as PR #22 (00fbba0)
@@ -484,6 +484,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-22 14:45 | e2e | W1 | DONE | WebKit e2e (ADR-089): string beacon, sized key canvas, wall eases in real time; verify PASS (879); analytics, projects, responsive specs: iphone-14 x3, chromium, firefox, pixel-7 pass; webkit x3 59 passed, 1 keyboard-focus failure that passes 8/8 with one worker; Windows only, unexplained: contact.spec focus/fill failures with parallel WebKit workers, also on untouched main | e7ce0b8
 2026-12-22 15:30 | city | F1 | DONE | a page that opens no longer takes the focus from a field in use (ADR-088); verify PASS (879); contact webkit x6 54/54; contact + projects iphone-14 x3, chromium (also city-nav, a11y, smoke), firefox, pixel-7 (also city-nav) pass; projects.spec:7 still fails at times on webkit until ADR-089's wall fix (PR #19) is in | 3e95356
 2026-12-22 | feat/day-default | D2 | DONE | Day by default, scroll bar by day and night (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped (the browser-bar colour test updated and re-run); next: owner decides on push and PR | 6310655
+2026-12-22 | feat/day-default | D3 | DONE | Day starts in two stages (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped; next: owner decides on push and PR | afd6fd6
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
