@@ -20,7 +20,8 @@ src/core/city/engine/Engine.ts   createEngine(canvas, { tier, auto }, callbacks,
   ├─ post.ts       bloom, grade, grain, lens fringe
   ├─ quality.ts    what each tier draws (TIERS)
   └─ world/        sky, buildings, street, traffic, rain, deck, screens, metro, car …
-src/core/city/quality.ts         which tier a device gets; ?quality= override; FPS probe
+src/core/city/quality.ts         which tier a device gets; ?quality= override
+src/core/city/governor.ts        resolution, then tier, follow the frame rate all visit long
 src/core/city/showcase/          the project cards that orbit the car's stage
 src/core/city/about/             the map, the skills helix and the activity grid of the About page
 src/core/city/action/            the liquid and electric buttons
@@ -50,16 +51,19 @@ Nothing personal is written in the code. `src/core/content/cityContent.ts` (`toC
 
 ## Quality tiers
 
-| Tier | Pixel ratio up to | Bloom and finish | Rain | Flyers / cars / people |
-|---|---|---|---|---|
-| high | 1.75 | yes | 16000 | 16 / 70 / 140 |
-| medium | 1.25 | yes | 9000 | 12 / 44 / 90 |
-| low | 1 | no | 4500 | 8 / 24 / 40 (and no photo textures: 2.6 MB less) |
-| off | no canvas, no engine download: the sections over a still picture | | | |
+| Tier | Pixel ratio | Bloom and finish | Contact shadows | Rain | Flyers / cars / people |
+|---|---|---|---|---|---|
+| high | 1 to 1.75 | yes | half resolution | 16000 | 16 / 70 / 140 |
+| medium | 0.85 to 1.25 | yes | no | 9000 | 12 / 44 / 90 |
+| low | 0.8 to 1.25 | no | no | 4500 | 8 / 24 / 40 (and no photos or models: 5.4 MB less) |
+| phone | 1.25 to 2 | no | no | 4500 | 8 / 24 / 40 (no photos or models) |
+| off | no canvas, no engine download: the sections over a still picture | | | | |
 
 Detection: no WebGL2, or WebGL drawn in software (no graphics card) → off; data saver or a weak GPU → low; ≤ 2 cores or ≤ 2 GB → low;
-≤ 4 cores, ≤ 4 GB, touch-only or reduced motion → medium; else high. A detected tier steps down
-when the frame rate stays low (never to off). `?quality=high|medium|low|off` overrides it and is
+touch-only → phone; ≤ 4 cores, ≤ 4 GB, reduced motion or an entry-level card (`MID_GPU`, such as an RTX 3050) → medium;
+else high. While frames are slow, at any time in the visit, `governor.ts` lowers the resolution, then the tier (never to
+off). Every tier but high shows the page at once over a still, and the city fades in (ADR-085, ADR-087).
+`?quality=high|medium|low|phone|off` overrides it, holds it there (only the phone's resolution still moves) and is
 remembered (`localStorage['hvs:quality']`); `?quality=auto` forgets it.
 
 ## Without 3D

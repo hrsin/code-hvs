@@ -4,14 +4,20 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { FXAAPass } from 'three/examples/jsm/postprocessing/FXAAPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 
 /**
  * Ground-truth ambient occlusion: soft contact darkening where surfaces meet (desk on floor,
  * kerb against wall). The stock pass already skips points and lines; this also skips anything
  * see-through or additive (glass, rain, holograms, beams), which would otherwise cast AO halos.
+ * It works at `scale` of the picture's resolution: the shadows are soft, so fewer pixels hardly show.
  */
 class SolidGTAOPass extends GTAOPass {
+  scale = 1;
+  setSize(w: number, h: number): void {
+    super.setSize(Math.max(1, Math.round(w * this.scale)), Math.max(1, Math.round(h * this.scale)));
+  }
   private hiddenExtra: THREE.Object3D[] = [];
   _overrideVisibility(): void {
     // @ts-expect-error private in the typings, a plain method at runtime
@@ -122,6 +128,8 @@ export class Post {
   private output: OutputPass;
   private renderPass: RenderPass;
   private ao: SolidGTAOPass;
+  private fxaa = new FXAAPass();
+  private aoOn = true;
   private enabled = true;
   private raysOn = true;
   private day = 0;
@@ -160,6 +168,7 @@ export class Post {
     this.composer.addPass(this.ao);
     this.composer.addPass(this.bloom);
     this.composer.addPass(this.output);
+    this.composer.addPass(this.fxaa);
     this.composer.addPass(this.finish);
     this.finish.uniforms.tMask.value = this.brush.mask;
     // by day only far brighter light glows, and less: under the brush the bloom takes the other side's measure
@@ -189,6 +198,8 @@ export class Post {
     this.enabled = spec.bloom;
     this.finish.uniforms.uCA.value = t === 'high' ? 1 : 0;
     this.raysOn = t === 'high';
+    this.aoOn = spec.ao > 0;
+    this.ao.scale = spec.ao || 1; // takes effect with setSize
     this.finish.uniforms.uGrain.value = t === 'low' ? 0 : 0.045;
   }
 
@@ -214,13 +225,15 @@ export class Post {
 
   /** Contact shadows: weight 0..1 (0 switches the pass off) and reach in metres. */
   setAO(weight: number, radius: number): void {
-    this.ao.enabled = weight > 0.01;
+    this.ao.enabled = this.aoOn && weight > 0.01;
     if (!this.ao.enabled) return;
     this.ao.blendIntensity = weight;
     this.ao.updateGtaoMaterial({ radius });
   }
 
   setSize(w: number, h: number): void {
+    // the lens draws to textures, which the screen's multisampling does not reach; from here up the pixels are fine enough
+    this.fxaa.enabled = this.renderer.getPixelRatio() < 1.5;
     this.composer.setPixelRatio(this.renderer.getPixelRatio());
     this.composer.setSize(w, h);
     this.bloom.resolution.set(w / 2, h / 2);
@@ -249,6 +262,7 @@ export class Post {
     this.bloom.dispose();
     this.brush.dispose();
     this.ao.dispose();
+    this.fxaa.dispose();
     this.finish.dispose();
     this.output.dispose();
     this.composer.dispose();
