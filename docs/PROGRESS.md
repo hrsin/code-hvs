@@ -27,11 +27,15 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
-### Staged loading (branch `perf/staged-loading`, ADR-088)
+### Staged loading (branch `perf/staged-loading`, ADR-090)
 - [ ] L1 — The opening view first, the other sections behind it — DONE 4d4d442
 
 ### Experience card chips (branch `fix/role-card-chips`)
 - [ ] EXP4 — The home cards' skill chips stretch after a visit to /experience — DONE ffb9a50
+
+### Input lost as a page opens (branch `fix/contact-input`, ADR-088)
+- [x] F1 — A page opening must not take the focus from a field already in use — DONE 3e95356
+- [ ] F2 — Owner reviews, then merge — TODO
 
 ### WebKit e2e on main (branch `fix/webkit-e2e`, ADR-089)
 - [x] W1 — Find and fix what fails in the `webkit` and `iphone-14` jobs — DONE e7ce0b8
@@ -472,8 +476,9 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-22 14:20 | seo | D1 | DONE | address is code-hvs.vercel.app everywhere, from `domain` in profile.json (ADR-086); robots.txt is a route; verify PASS (879); e2e seo, seo-assets, security-headers, contact, smoke on chromium pass | fa463ee
 2026-12-22 | perf/mid-gpu | R1 | DONE | Mid-range cards: governor, lighter medium, early page (ADR-087) | 3816e8f
 2026-12-22 | fix/role-card-chips | EXP4 | DONE | Two components shared the class `roles`; the home cards are `role-cards` now | ffb9a50
-2026-12-22 | perf/staged-loading | L1 | DONE | City built in two stages (ADR-088); verify PASS (892); e2e chromium + pixel-7 353 passed, 3 skipped; next: owner decides on push and PR | 4d4d442
+2026-12-22 | perf/staged-loading | L1 | DONE | City built in two stages (ADR-090); verify PASS (892); e2e chromium + pixel-7 353 passed, 3 skipped; next: owner decides on push and PR | 4d4d442
 2026-12-22 14:45 | e2e | W1 | DONE | WebKit e2e (ADR-089): string beacon, sized key canvas, wall eases in real time; verify PASS (879); analytics, projects, responsive specs: iphone-14 x3, chromium, firefox, pixel-7 pass; webkit x3 59 passed, 1 keyboard-focus failure that passes 8/8 with one worker; Windows only, unexplained: contact.spec focus/fill failures with parallel WebKit workers, also on untouched main | e7ce0b8
+2026-12-22 15:30 | city | F1 | DONE | a page that opens no longer takes the focus from a field in use (ADR-088); verify PASS (879); contact webkit x6 54/54; contact + projects iphone-14 x3, chromium (also city-nav, a11y, smoke), firefox, pixel-7 (also city-nav) pass; projects.spec:7 still fails at times on webkit until ADR-089's wall fix (PR #19) is in | 3e95356
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

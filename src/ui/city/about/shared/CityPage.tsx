@@ -52,8 +52,10 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
   }, [engine, id]);
 
   useEffect(() => {
-    // on a slow line the menu can be open before the page is here: it keeps the focus
-    if (!document.querySelector('.metro[data-open="true"]'))
+    // This runs a moment after the page shows. Whoever is in it already (typing in a field, say) keeps the focus;
+    // so does the menu, which on a slow line can be open before the page is here.
+    const taken = page.current!.contains(document.activeElement);
+    if (!taken && !document.querySelector('.metro[data-open="true"]'))
       back.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented) closePage(); // the helix uses Escape itself

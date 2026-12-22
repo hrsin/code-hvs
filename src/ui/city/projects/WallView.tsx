@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { memory, openFrom } from '@core/city/projects/memory';
 import { goesRound } from '@core/city/projects/room';
 import { createWall, type Wall } from '@core/city/projects/wall';
@@ -22,7 +22,8 @@ export function WallView({ shown }: { shown: readonly Project[] }) {
     latest.current = { shown, engine };
   });
 
-  useEffect(() => {
+  // before the page shows: a project reached by name at once must find the wall there
+  useLayoutEffect(() => {
     const cv = canvas.current!;
     const page = cv.closest('.about');
     const made = createWall(cv, {
