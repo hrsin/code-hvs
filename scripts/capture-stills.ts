@@ -1,6 +1,6 @@
 /**
  * Dev-only: render the pictures that stand in for the city where there is no 3D,
- * `public/stills/city-{night,day}.webp`, and the ones phones show until theirs is built,
+ * `public/stills/city-{night,day}.webp` (also under the page while a `medium` city is built), and the phones' own,
  * `city-phone-{night,day}.webp`, from the real scene at its first section. Re-run it when that view
  * changes.
  *
@@ -16,7 +16,7 @@ import { chromium } from 'playwright';
 import sharp from 'sharp';
 
 const VIEWS = [
-  { name: 'city', quality: 'high', viewport: { width: 1600, height: 900 }, scale: 1, webp: 62 },
+  { name: 'city', quality: 'medium', viewport: { width: 1600, height: 900 }, scale: 1, webp: 62 },
   {
     name: 'city-phone',
     quality: 'phone',

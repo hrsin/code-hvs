@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TIERS, type Tier } from './quality';
-import { createFpsProbe, createSharpness, downgrade } from '../quality';
+import { createGovernor, type Change } from '../governor';
 import { shared, COLORS } from './shared';
 import { nextFrame, clamp, smoothstep, damp } from './util';
 import {
@@ -82,7 +82,7 @@ const CITY_SEED = 20261211;
 
 export interface EngineOptions {
   tier: Tier;
-  /** May step the tier down when the frame rate says so. */
+  /** The frame rate may lower the resolution and the tier. */
   auto: boolean;
   /** It starts by day: that light's reflections are needed from the first picture. */
   day?: boolean;
@@ -137,13 +137,20 @@ export async function createEngine(
 
   // ---------- build ----------
   const parts: Part[] = [];
+  // The photos and the models (the building designs, the studio tower, the sofa and the flying car) come down while the
+  // city is generated: ask for both before anything else. Without `assets` (weak devices, data saver, phones), or if a
+  // download fails, it keeps the procedural surfaces and builds its own shapes.
+  const optional = <T>(load: Promise<T>, what: string): Promise<T | null> =>
+    load.catch((e: unknown) => {
+      console.warn(`${what} unavailable, using generated ones`, e);
+      return null;
+    });
+  const texturesP = assets ? optional(loadTextures(renderer), 'Photo textures') : null;
+  const kitP = assets ? optional(loadKit(), 'Models') : null;
   await step(0.02, 'Waking the grid');
   await document.fonts.load('600 64px "Chakra Petch"').catch(() => undefined);
   await document.fonts.load('400 16px "IBM Plex Mono"').catch(() => undefined);
 
-  // Photo textures load in the background while the city is generated.
-  // Without `assets` (weak devices, data saver, phones) it keeps the procedural surfaces and skips the 2.6 MB.
-  const texturesP = assets ? loadTextures(renderer) : Promise.resolve(null);
   const darkEnv = createDarkEnvironment(renderer);
   scene.environment = darkEnv;
   scene.environmentIntensity = 0.55;
@@ -157,14 +164,7 @@ export async function createEngine(
   parts.push(sky);
   await step(0.1, 'Painting the sky');
 
-  // The building models, the studio tower, the sofa and the flying car. Without them (no `assets`, or a failed
-  // download) the city builds its own shapes.
-  const kit = assets
-    ? await loadKit().catch((e) => {
-        console.warn('Models unavailable, using generated buildings', e);
-        return null;
-      })
-    : null;
+  const kit = await kitP;
   const city = createBuildings(CITY_SEED, 0.92, cameraCorridor(), kit);
   parts.push(city);
   await step(
@@ -185,11 +185,7 @@ export async function createEngine(
   const traffic = createTraffic(tier, CITY_SEED, kit?.flyer);
   const street = createStreet(CITY_SEED);
   const train = createTrain();
-  // A missing texture file must not take the scene down: fall back to the procedural look.
-  const tex = await texturesP.catch((e) => {
-    console.warn('Photo textures unavailable, using procedural surfaces', e);
-    return null;
-  });
+  const tex = await texturesP;
   if (tex) {
     const u = ((city.object.children[0] as THREE.Mesh).material as THREE.ShaderMaterial).uniforms;
     const A = tex.facadePanels;
@@ -525,19 +521,24 @@ export async function createEngine(
   };
 
   // ---------- quality ----------
-  const setTier = (next: Tier) => {
-    tier = next;
+  const change = (to: Change) => {
+    dpr = to.dpr;
+    if (to.tier === tier) return resize();
+    tier = to.tier;
     for (const p of parts) p.setTier?.(tier);
     post.setTier(tier);
     if (!TIERS[tier].bloom) brush.lift();
-    dpr = dprFor(tier);
-    resize(); // the pixel ratio goes with the tier
+    resize();
   };
-  // the first seconds still upload textures, so they say nothing about the steady rate
-  const newProbe = () => createFpsProbe({ window: 3, warmup: 2 });
-  let probe = opts.auto && downgrade(tier) !== tier ? newProbe() : null;
-  const { minDpr } = TIERS[tier];
-  const sharpness = minDpr ? createSharpness({ max: dpr, min: minDpr }) : null;
+  // A quality someone asked for by name stays as it is; the phone's has its resolution follow the frame rate always.
+  const governor =
+    opts.auto || tier === 'phone'
+      ? createGovernor(tier, (t) => ({
+          max: dprFor(t),
+          min: Math.min(TIERS[t].minDpr, dprFor(t)),
+        }))
+      : null;
+  let changing = false;
 
   // The browser can take the context away (a driver reset, too many tabs): the page goes on without 3D.
   const onLost = (e: Event) => {
@@ -582,20 +583,15 @@ export async function createEngine(
     if (dt <= 0) dt = 1 / 60;
     elapsed += dt;
     // a gap this long is a stall or a page that covered the city, not a frame
-    if (probe && real < 0.5 && probe.feed(real) !== 'pending') {
-      const slow = probe.feed(real) === 'downgrade';
-      const next = downgrade(tier);
-      probe = slow && next !== 'low' ? newProbe() : null;
+    const to = !sunrise && !changing && real < 0.5 ? governor?.feed(real) : null;
+    if (to && TIERS[tier].bloom && !TIERS[to.tier].bloom) {
       // the low tier draws straight to the screen, which takes other programs: go over once they are built
-      if (slow && next === 'low') void compile(null).then(() => disposed || setTier(next));
-      else if (slow) setTier(next);
-    }
-
-    const sharper = !sunrise && real < 0.5 ? sharpness?.feed(real) : null;
-    if (sharper) {
-      dpr = sharper;
-      resize();
-    }
+      changing = true;
+      void compile(null).then(() => {
+        changing = false;
+        if (!disposed) change(to);
+      });
+    } else if (to) change(to);
 
     fpsAcc += dt;
     fpsN++;

@@ -74,7 +74,7 @@ export function createWall(cv: HTMLCanvasElement, opts: WallOptions): Wall {
     if (!room) return;
     const calm = opts.still();
     // Not capped: the easing cannot overshoot, and a cap makes the wall slower on a slow machine,
-    // so a click on the screen in the middle still finds it moving (ADR-087).
+    // so a click on the screen in the middle still finds it moving (ADR-089).
     const dt = before ? (now - before) / 1000 : 0.016;
     before = now;
     const ease = calm ? 1 : 1 - Math.exp(-8 * dt);

@@ -121,7 +121,7 @@ test('/privacy shows the choice and switches it, also after a page swap', async 
 }) => {
   test.skip(
     browserName === 'webkit' && process.platform === 'win32' && !isMobile,
-    "Playwright's Windows WebKit crashes in the view transition of this page swap (ADR-087)",
+    "Playwright's Windows WebKit crashes in the view transition of this page swap (ADR-089)",
   );
   await collect(page);
   await page.goto('/no-such-page');
