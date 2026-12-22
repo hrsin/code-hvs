@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### WebKit e2e on main (branch `fix/webkit-e2e`, ADR-087)
+- [ ] W1 — Find and fix what fails in the `webkit` and `iphone-14` jobs — IN PROGRESS (2026-12-22)
+
 ### Phone tier (branch `feat/phone-tier`, ADR-085)
 - [ ] P1 — A `phone` quality tier: no models, photos or lens passes; 2x with edge smoothing; resolution follows the frame rate — DONE 54f5842
 - [ ] P2 — On touch devices the page is usable at once over a still of the same view; the 3D fades in; day reflections are made later — DONE 7d87916

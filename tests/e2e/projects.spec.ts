@@ -32,6 +32,25 @@ test('the wall moves by button, key, drag and click', async ({ page }) => {
   await expect(now(page)).toHaveText(name!); // as it was left
 });
 
+test('at a few frames a second the wall still comes to rest in time to be clicked', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), 400);
+    window.cancelAnimationFrame = (id) => window.clearTimeout(id);
+  });
+  await page.goto('/projects');
+  await expect(now(page)).toHaveText('6-Layer ECU');
+  await page.waitForTimeout(900);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(1200);
+  expect(await now(page).textContent()).toBe('Lap Analysis');
+  const box = await wallBox(page);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.4);
+  await expect(page).toHaveURL(/\/projects\/lap-analysis-toolchain$/);
+});
+
 test('the wheel moves along the wall, then gives the page back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'no wheel');
   await page.goto('/projects');

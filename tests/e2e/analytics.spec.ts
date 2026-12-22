@@ -114,7 +114,15 @@ test('the contact links on / and the classic footer lead to /privacy', async ({ 
   ).toHaveAttribute('href', '/privacy');
 });
 
-test('/privacy shows the choice and switches it, also after a page swap', async ({ page }) => {
+test('/privacy shows the choice and switches it, also after a page swap', async ({
+  page,
+  browserName,
+  isMobile,
+}) => {
+  test.skip(
+    browserName === 'webkit' && process.platform === 'win32' && !isMobile,
+    "Playwright's Windows WebKit crashes in the view transition of this page swap (ADR-087)",
+  );
   await collect(page);
   await page.goto('/no-such-page');
   await bar(page).getByRole('button', { name: 'Decline' }).click();

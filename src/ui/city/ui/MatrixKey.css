@@ -23,6 +23,9 @@
   position: absolute;
   left: -24px;
   top: -24px;
+  /* until the script sizes it: a bare canvas is 300 × 150 and would stick out of its card */
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
   font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
   pointer-events: none;
 }
