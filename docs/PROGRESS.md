@@ -506,7 +506,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-23 | feat/scroll-feel | X3 | DONE | Owner's list, job 4 (ADR-094); verify PASS (912); e2e chromium + pixel-7: 366 passed, 6 skipped; one simulated touchpad swipe in 10 still changed section; not tried on a real touchpad or phone | 9fa07a0
 2026-12-23 | feat/scroll-feel | X4 | DONE | Owner's list, job 2 and the footer strip (ADR-095); verify PASS (912); e2e chromium + pixel-7: 373 passed, 1 failed (a new test, under the consent bar; fixed, its file rerun: passed); next: job 5 (résumé source file) and job 6 (lab dropdown), both waiting for the owner | this commit
 2026-12-23 | feat/scroll-feel | X3 | FIX | CI's e2e failed on the new wheel test: the runner needed up to 23 s to apply the turns; the test now waits for them and measures in sections, not px; still fails with the count broken on purpose; the scrolling itself is unchanged | this commit
-2026-12-23 | claude/lab-default-theme | X5 | DONE | Owner's list, job 6 (ADR-096); verify PASS (926); e2e: see the pull request; owner: `npm run db:setup` | this commit
+2026-12-23 | claude/lab-default-theme | X5 | DONE | Owner's list, job 6 (ADR-096); verify PASS (926); e2e chromium + pixel-7: 390 passed, 6 skipped; owner: `npm run db:setup` | this commit
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
