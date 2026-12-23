@@ -66,16 +66,23 @@ test('three small turns of the wheel fly to the next section, two do not', async
   // sent together: without a graphics card the page takes seconds over each, but they happen at once
   const turn = (n: number) =>
     Promise.all(Array.from({ length: n }, () => page.mouse.wheel(0, 100)));
+  // How far the page is, in sections. Not to the px: on a slow machine a turn from before the flight can still
+  // be applied after it, and leaves the page a little past the section's stop.
   const at = () =>
     page.evaluate(() => {
-      const stops = [...document.querySelectorAll('.scroll-space__stop')];
-      return stops.findIndex((s) => Math.abs(s.getBoundingClientRect().top) < 5);
+      const [first, second] = [...document.querySelectorAll('.scroll-space__stop')].map(
+        (s) => s.getBoundingClientRect().top,
+      );
+      return -first! / (second! - first!);
     });
   await turn(2);
+  await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(0.06); // both handled: a CI runner took 23 s
   await page.waitForTimeout(1500); // longer than two turns may lie apart
-  expect(await at()).toBe(-1); // only as far as it was turned
+  expect(await at()).toBeLessThan(0.25); // only as far as it was turned
   await turn(3);
-  await expect.poll(at, { timeout: 15_000 }).toBe(1);
+  // the five turns alone come to less than a quarter of the way
+  await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(0.9);
+  expect(await at()).toBeLessThan(1.25); // one section, not two
   // the camera follows the page, but needs minutes for the flight when it is drawn without a graphics card
 });
 
