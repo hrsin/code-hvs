@@ -56,7 +56,10 @@ export class Gestures {
     const size = Math.abs(px);
     const way = Math.sign(px);
     const gap = now - this.last;
-    const stalled = !this.notched && gap < STALL && size <= this.size * 1.2 + 2;
+    // for longer than STALL only when slower than it was: a wheel's notches, all of a size, are never taken for this
+    const stalled =
+      !this.notched &&
+      ((gap < STALL && size <= this.size * 1.2 + 2) || (gap < LAPSE && size < this.size));
     const fresh = way !== this.way || (gap > PAUSE && !stalled);
     const speed = size / Math.max(8, fresh ? 0 : gap);
     // A coasting touchpad only slows down: a second swipe is larger and faster again. Larger alone is a stutter that
@@ -178,11 +181,13 @@ export function attachPush(host: Host): () => void {
 
   const onWheel = (e: WheelEvent) => {
     if (e.ctrlKey || e.defaultPrevented || host.busy()) return;
+    // before any delta: Firefox counts a mouse in lines (three a notch) only if this is asked first, and otherwise
+    // gives so few px that a notch passes for a touchpad's
+    const mode = e.deltaMode;
     if (!e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     // when it happened: a slow machine may only get to it much later, and quick turns would seem far apart
     const now = e.timeStamp;
-    // Firefox may count in lines (three a notch), or in pages
-    const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
+    const px = e.deltaY * (mode === 1 ? 33 : mode === 2 ? innerHeight : 1);
     const way = px > 0 ? 1 : -1;
     const worth = gestures.read(px, now);
     if (gestures.began) theirs = taken(e.target, way);
