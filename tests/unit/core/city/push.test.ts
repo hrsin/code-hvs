@@ -9,6 +9,7 @@ import {
   SWIPE,
   swipeWorth,
   Tally,
+  wheelMove,
 } from '@core/city/engine/push';
 import { FLIGHT_WINDOWS, HOLD_WINDOWS, sectionAnchor } from '@core/city/engine/timeline';
 
@@ -20,7 +21,47 @@ function swipe(g: Gestures, t: number, peak = 40) {
   return { t, worth };
 }
 
+/**
+ * One click of a wheel in Firefox, which answers in px to whoever reads a delta before `deltaMode`, and in lines
+ * to whoever reads the mode first. A line is 17 px here, so three of them are under what a mouse's notch is taken for.
+ */
+function clickOf(lines: number) {
+  let as: 'px' | 'lines' | undefined;
+  return {
+    get deltaMode() {
+      return (as ??= 'lines') === 'lines' ? 1 : 0;
+    },
+    get deltaX() {
+      return ((as ??= 'px'), 0);
+    },
+    get deltaY() {
+      return (as ??= 'px') === 'lines' ? lines : lines * 17;
+    },
+  };
+}
+
 describe('small scrolls add up', () => {
+  it("takes three of Firefox's notches, however few px they scroll", () => {
+    for (const lines of [1, 3, 6, -3]) {
+      const g = new Gestures();
+      const t = new Tally();
+      const went = [0, 350, 700].map((at) => {
+        const move = wheelMove(clickOf(lines), 800)!;
+        return t.add(g.read(move.push, at), at);
+      });
+      expect(went).toEqual([0, 0, Math.sign(lines)]);
+    }
+  });
+
+  it('leaves a wheel in px, fractions of a line and sideways scrolling as they are', () => {
+    const e = (deltaY: number, deltaMode = 0, deltaX = 0) => ({ deltaX, deltaY, deltaMode });
+    expect(wheelMove(e(4), 800)).toEqual({ px: 4, push: 4 });
+    expect(wheelMove(e(0.3, 1), 800)!.push).toBeCloseTo(9.9);
+    expect(wheelMove(e(1, 2), 800)).toEqual({ px: 800, push: 100 });
+    expect(wheelMove(e(0), 800)).toBeNull();
+    expect(wheelMove(e(3, 0, 9), 800)).toBeNull();
+  });
+
   it('takes three notches', () => {
     const t = new Tally();
     expect([0, 200, 400, 600].map((at) => t.add(NOTCH, at))).toEqual([0, 0, 1, 0]);

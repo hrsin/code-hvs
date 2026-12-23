@@ -116,6 +116,22 @@ export function leaves(T: number, by: number): boolean {
   );
 }
 
+/**
+ * A wheel event's move: how far it would scroll in px, and what it is read as when pushes are counted. Null for a
+ * sideways one. `deltaMode` has to be read first: Firefox answers in px to whoever reads a delta before it. A whole
+ * line or page is one click of a wheel, however many of them the computer is set to scroll.
+ */
+export function wheelMove(
+  e: Pick<WheelEvent, 'deltaX' | 'deltaY' | 'deltaMode'>,
+  page: number,
+): { px: number; push: number } | null {
+  const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? page : 1;
+  const y = e.deltaY;
+  if (!y || Math.abs(e.deltaX) > Math.abs(y)) return null;
+  const px = y * unit;
+  return { px, push: unit !== 1 && Math.abs(y) >= 1 ? Math.sign(y) * 100 : px };
+}
+
 /** Does something under the pointer take the move itself: a card with more to show that way, or a drag handle? */
 function taken(target: EventTarget | null, way: number): boolean {
   for (let el = target as Element | null; el && el !== document.body; el = el.parentElement) {
@@ -181,15 +197,13 @@ export function attachPush(host: Host): () => void {
 
   const onWheel = (e: WheelEvent) => {
     if (e.ctrlKey || e.defaultPrevented || host.busy()) return;
-    // before any delta: Firefox counts a mouse in lines (three a notch) only if this is asked first, and otherwise
-    // gives so few px that a notch passes for a touchpad's
-    const mode = e.deltaMode;
-    if (!e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const move = wheelMove(e, innerHeight);
+    if (!move) return;
     // when it happened: a slow machine may only get to it much later, and quick turns would seem far apart
     const now = e.timeStamp;
-    const px = e.deltaY * (mode === 1 ? 33 : mode === 2 ? innerHeight : 1);
+    const { px, push } = move;
     const way = px > 0 ? 1 : -1;
-    const worth = gestures.read(px, now);
+    const worth = gestures.read(push, now);
     if (gestures.began) theirs = taken(e.target, way);
     if (theirs) return;
 
