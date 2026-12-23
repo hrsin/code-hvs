@@ -1,0 +1,157 @@
+/** The site's default time of day (ADR-096): choice beats default, failures read as day, owner only. */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  bootTheme,
+  parseTheme,
+  resolveTheme,
+  THEME_INK,
+  THEME_KEY,
+} from '../../../../src/core/city/theme';
+import { createSqlSettingsStore } from '../../../../src/core/settings/neonStore';
+import { createMemorySettingsStore, type SettingsStore } from '../../../../src/core/settings/store';
+import {
+  handleThemeForm,
+  THEME_CACHE,
+  themeAnswer,
+  themeNotice,
+} from '../../../../src/core/settings/theme';
+
+const broken = (code?: string): SettingsStore => ({
+  theme: async () => Promise.reject(Object.assign(new Error('no'), { code })),
+  setTheme: async () => Promise.reject(new Error('no')),
+});
+
+describe('resolveTheme', () => {
+  it('lets the choice beat the default', () => {
+    expect(resolveTheme('day', 'night')).toBe('day');
+    expect(resolveTheme('night', 'day')).toBe('night');
+  });
+  it('uses the default without a choice, and day without either', () => {
+    expect(resolveTheme(null, 'night')).toBe('night');
+    expect(resolveTheme('junk', undefined)).toBe('day');
+    expect(parseTheme('Night')).toBeNull();
+  });
+});
+
+describe('themeAnswer', () => {
+  it('answers the saved default, cached briefly', async () => {
+    const store = createMemorySettingsStore();
+    expect(await themeAnswer(store)).toEqual({ body: { theme: 'day' }, cache: THEME_CACHE });
+    await store.setTheme('night');
+    expect((await themeAnswer(store)).body).toEqual({ theme: 'night' });
+  });
+  it('is day without a database or a table', async () => {
+    expect((await themeAnswer(null)).body.theme).toBe('day');
+    expect(await themeAnswer(broken('42P01'))).toEqual({
+      body: { theme: 'day' },
+      cache: THEME_CACHE,
+    });
+  });
+  it('is day, uncached, when the database fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await themeAnswer(broken())).toEqual({ body: { theme: 'day' }, cache: 'no-store' });
+    vi.restoreAllMocks();
+  });
+  it('reads a junk row as nothing saved', async () => {
+    const store = createSqlSettingsStore(async () => [{ v: 'dusk' }]);
+    expect(await store.theme()).toBeNull();
+  });
+});
+
+describe('handleThemeForm', () => {
+  it('saves for the owner', async () => {
+    const store = createMemorySettingsStore();
+    expect(await handleThemeForm(store, ['/lab'], 'night')).toEqual({
+      status: 303,
+      location: '/lab/ui?theme=saved#site-theme',
+    });
+    expect(await store.theme()).toBe('night');
+  });
+  it('refuses a narrower scope and saves nothing', async () => {
+    const store = createMemorySettingsStore();
+    for (const scope of [['/lab/ui'], ['/lab/theme'], []]) {
+      expect(await handleThemeForm(store, scope, 'night')).toEqual({ status: 403 });
+    }
+    expect(await store.theme()).toBeNull();
+  });
+  it('refuses bad input', async () => {
+    const store = createMemorySettingsStore();
+    for (const value of ['dusk', '', null, undefined]) {
+      expect(await handleThemeForm(store, ['/lab'], value)).toEqual({ status: 400 });
+    }
+    expect(await store.theme()).toBeNull();
+  });
+  it('says why when it could not save', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await handleThemeForm(null, ['/lab'], 'day')).toMatchObject({
+      location: '/lab/ui?theme=nodb#site-theme',
+    });
+    expect(await handleThemeForm(broken(), ['/lab'], 'day')).toMatchObject({
+      location: '/lab/ui?theme=failed#site-theme',
+    });
+    vi.restoreAllMocks();
+    expect(themeNotice('nodb')?.tone).toBe('error');
+    expect(themeNotice('saved')?.tone).toBe('ok');
+    expect(themeNotice(null)).toBeNull();
+  });
+});
+
+describe('bootTheme', () => {
+  const cfg = { key: THEME_KEY, url: '/api/theme', waitMs: 800, ink: THEME_INK };
+  const root = document.documentElement;
+  const answer = (theme: unknown) => async () => ({ ok: true, json: async () => ({ theme }) });
+
+  async function boot(fetch: () => Promise<unknown>, chosen?: string) {
+    root.removeAttribute('data-theme-wait');
+    delete root.dataset.defaultTheme;
+    root.dataset.theme = 'day';
+    localStorage.clear();
+    if (chosen) localStorage.setItem(THEME_KEY, chosen);
+    const asked = vi.fn(fetch);
+    const win = { document, localStorage, fetch: asked, setTimeout, clearTimeout } as never;
+    bootTheme(win, cfg);
+    return { asked, done: (win as { siteTheme?: Promise<void> }).siteTheme };
+  }
+  afterEach(() => vi.useRealTimers());
+
+  it('asks nothing when the visitor has chosen', async () => {
+    for (const chosen of ['day', 'night']) {
+      const { asked } = await boot(answer('night'), chosen);
+      expect(asked).not.toHaveBeenCalled();
+      expect(root.dataset.theme).toBe(chosen);
+      expect(root.hasAttribute('data-theme-wait')).toBe(false);
+    }
+  });
+  it('takes a night default without storing it', async () => {
+    const { done } = await boot(answer('night'));
+    expect(root.hasAttribute('data-theme-wait')).toBe(true);
+    await done;
+    expect(root.dataset.theme).toBe('night');
+    expect(root.dataset.defaultTheme).toBe('night');
+    expect(root.hasAttribute('data-theme-wait')).toBe(false);
+    expect(localStorage.getItem(THEME_KEY)).toBeNull();
+  });
+  it('is day when the request fails', async () => {
+    for (const fetch of [
+      async () => Promise.reject(new Error('offline')),
+      async () => ({ ok: false, json: async () => ({ theme: 'night' }) }),
+      answer('dusk'),
+    ]) {
+      const { done } = await boot(fetch);
+      await done;
+      expect(root.dataset.theme).toBe('day');
+      expect(root.hasAttribute('data-theme-wait')).toBe(false);
+    }
+  });
+  it('stops waiting at the limit, and ignores a late answer', async () => {
+    vi.useFakeTimers();
+    let late!: (r: unknown) => void;
+    const { done } = await boot(() => new Promise((resolve) => (late = resolve)));
+    await vi.advanceTimersByTimeAsync(cfg.waitMs);
+    await done;
+    expect(root.hasAttribute('data-theme-wait')).toBe(false);
+    late({ ok: true, json: async () => ({ theme: 'night' }) });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(root.dataset.theme).toBe('day');
+  });
+});

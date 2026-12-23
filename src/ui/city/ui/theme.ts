@@ -1,16 +1,18 @@
 import { useSyncExternalStore } from 'react';
-import { THEME_INK, THEME_KEY } from '@core/city/theme';
+import { resolveTheme, THEME_INK, THEME_KEY } from '@core/city/theme';
 
-// Day (as a first visit starts) or night: one flag, kept on <html data-theme> (the overlay's CSS reads it) and in localStorage.
+// Day or night (a first visit starts as the site's default, ADR-096): one flag, kept on <html data-theme> (the overlay's CSS reads it) and in localStorage.
 
 const listeners = new Set<() => void>();
 
 const read = (): boolean => {
+  let chosen: string | null = null;
   try {
-    return localStorage.getItem(THEME_KEY) !== 'night';
+    chosen = localStorage.getItem(THEME_KEY);
   } catch {
-    return true; // storage blocked
+    /* storage blocked */
   }
+  return resolveTheme(chosen, document.documentElement.dataset.defaultTheme) === 'day';
 };
 let day = read();
 
@@ -23,6 +25,9 @@ const show = () => {
 show();
 
 export const isDay = () => day;
+
+/** Once the site's default has arrived (CityLayout): take it, unless the visitor has chosen. */
+export const readDefault = () => setDay(read());
 
 /** Restyle the overlay. */
 export function setDay(next: boolean): void {

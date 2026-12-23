@@ -6,7 +6,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-oRW4srJaN/1gynlNlELSnSD9T7cMopnCchSVGQZ3k0c=' 'sha256-8FrhmNgeNRGCzNkEWxYufpDNWw3C6NmBSdOI46rNfco=' 'sha256-EvJzUIIHFxyu8McCD1/EniWrxk13vxV6rAqLZYtPqTc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-oRW4srJaN/1gynlNlELSnSD9T7cMopnCchSVGQZ3k0c=' 'sha256-8FrhmNgeNRGCzNkEWxYufpDNWw3C6NmBSdOI46rNfco=' 'sha256-27rWowg53ap999CxGN7hKlDO6Y9Kijd87KOt3tKRUFc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"
         },
         {
           "key": "Strict-Transport-Security",

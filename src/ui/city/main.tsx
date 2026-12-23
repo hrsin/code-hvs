@@ -4,7 +4,7 @@ import { resolveTier } from '@core/city/quality';
 import { parseRoute } from '@core/city/routes';
 import { App } from './App';
 import { loadPage } from './ui/lazyPages';
-import { isDay } from './ui/theme';
+import { isDay, readDefault } from './ui/theme';
 
 /**
  * Starts the city in `root`, in place of the loading screen the server sent. `plain` is the same content as
@@ -12,6 +12,13 @@ import { isDay } from './ui/theme';
  * No StrictMode: its double mount would build the whole city twice in development.
  */
 export async function mountCity(root: HTMLElement, plain: HTMLElement | null): Promise<void> {
+  // a visitor with no choice of their own waits (briefly) for the site's default, so the city is
+  // built for the right time of day (ADR-096)
+  const asked = (window as Window & { siteTheme?: Promise<void> }).siteTheme;
+  if (asked) {
+    await asked;
+    readDefault();
+  }
   const route = parseRoute(location.pathname);
   // a page opened by its address is ready to show the moment the plain one goes
   if (route && route.page !== 'home' && route.page !== 'project') await loadPage(route.page);
