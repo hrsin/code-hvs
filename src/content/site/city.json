@@ -39,7 +39,6 @@
     "selectedWork": "Selected work",
     "about": {
       "intro": {
-        "title": "I make slow things fast and messy data useful.",
         "text": "I’m Harshvardhan Singh, a software engineer in Mumbai and a final-year B.Tech student in Electronics and Computer Programming.",
         "story": "I spent three years building systems with Orion Racing India, a student engineering team. I started with firmware, moved on to a live data system with 190+ channels, and ended up coordinating 5+ sub-teams. I’ve also built a desktop app that uses AI, and the team’s website."
       },
@@ -143,6 +142,10 @@
           }
         ]
       }
+    },
+    "footer": {
+      "text": "Have a role or a project in mind?",
+      "link": "Get in touch"
     },
     "projectsPage": {
       "title": "Things I’ve built",

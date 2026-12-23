@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { EngineHandle } from '@core/city/engine/Engine';
 import { DaySwitch } from '../../ui/DaySwitch';
+import { PageFoot } from './PageFoot';
 import { useScroller } from '../../ui/scroller';
 import { closePage, follow, isSiteLink, kept, plainClick, type PageId } from '../../ui/pages';
 
@@ -99,6 +100,7 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
         <DaySwitch engine={engine} />
       </header>
       {children}
+      <PageFoot short={id === 'contact'} />
     </div>
   );
 }

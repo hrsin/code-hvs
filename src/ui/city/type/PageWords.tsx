@@ -80,19 +80,29 @@ export function Soft({ text, className = '' }: { text: string; className?: strin
   );
 }
 
-/** A large statement that lights up word by word as it is scrolled through. */
+/** ms a statement takes to light up by itself, and how long it waits for what stands over it */
+const LIGHT_MS = 2600;
+const LIGHT_WAIT = 700;
+
+/** A statement that lights up word by word, by itself, once it is in view. */
 export function Statement({ text }: { text: string }) {
   const el = useRef<HTMLParagraphElement>(null);
+  const seen = useSeen(el);
   useEffect(() => {
     if (still.matches) return;
     const words = el.current!.querySelectorAll('span');
-    return onPageScroll(el.current!, (box) =>
-      fill(
-        words,
-        clamp01((innerHeight * 0.82 - box.top) / (innerHeight * 0.42 + box.height * 0.6)),
-      ),
-    );
-  }, []);
+    fill(words, 0);
+    if (!seen) return;
+    let raf = 0;
+    const start = performance.now() + LIGHT_WAIT;
+    const frame = (now: number) => {
+      const p = clamp01((now - start) / LIGHT_MS);
+      fill(words, p);
+      if (p < 1) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [seen]);
   return (
     <p ref={el} className="statement">
       {text.split(' ').map((w, i) => (

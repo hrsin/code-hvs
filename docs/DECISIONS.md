@@ -1063,3 +1063,10 @@ Values the brief does not pin, chosen here:
 - **Not touched:** the scroll bar, the keys, pinch zoom, the page without 3D, and the pages over the city.
 - **Matrix key:** the letters' dots grow from 1.8 to 2.75 (on the reference's 6 px pitch), so they nearly touch, at full strength; the grid's shrink to 1.2. The background stays, as the owner asked if this was enough.
 - **Alternatives:** a shorter page (a notch would still show nothing, and the flights would be rushed); CSS scroll snap on desktop as well (a notch springs back, as it did on phones).
+
+### ADR-095: About opens with one screen, its map stays put, and the pages end with a strip (2026-12-23)
+- **First screen (owner):** the line "I make slow things fast and messy data useful." is gone. The introduction is the heading, the story stands under it and lights up word by word by itself (`Statement` no longer follows the scrolling), and the activity chart ("Where my time goes", or GitHub's until hours are recorded) is beside them. The chart says what the words can't, how the time is really spent, so the page then goes from the place to the work without a stop. On phones it comes after the words.
+- **Map:** `HomeMap` has one pinned screen. The words of the three places swap in one spot, and the camera flies all the way at each change, however little was scrolled. A place takes `--turn` of scrolling (at most 320 px, about three notches, as in the city), and the next one leaves the map. Without WebGL the three texts stand one under another.
+- **Strip (`PageFoot`):** ends About (with Experience and Skills, which are parts of it) and Projects: an invitation, email, GitHub, LinkedIn, résumé, privacy, copyright. Contact has only the last two, as it is the way to get in touch. The city, the header and the menu have none.
+- **Content:** `about.intro.title` is removed and `copy.footer` added. The page without JavaScript is headed "About" and the name.
+- **Alternatives:** CSS snap points for the map (a small turn of the wheel springs back, ADR-094); keeping the chart lower with only its total on top (the same thing twice).
