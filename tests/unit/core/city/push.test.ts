@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  attachPush,
   Gestures,
   LAPSE,
   leaves,
@@ -8,6 +9,7 @@ import {
   SWIPE,
   swipeWorth,
   Tally,
+  wheelMove,
 } from '@core/city/engine/push';
 import { FLIGHT_WINDOWS, HOLD_WINDOWS, sectionAnchor } from '@core/city/engine/timeline';
 
@@ -19,7 +21,47 @@ function swipe(g: Gestures, t: number, peak = 40) {
   return { t, worth };
 }
 
+/**
+ * One click of a wheel in Firefox, which answers in px to whoever reads a delta before `deltaMode`, and in lines
+ * to whoever reads the mode first. A line is 17 px here, so three of them are under what a mouse's notch is taken for.
+ */
+function clickOf(lines: number) {
+  let as: 'px' | 'lines' | undefined;
+  return {
+    get deltaMode() {
+      return (as ??= 'lines') === 'lines' ? 1 : 0;
+    },
+    get deltaX() {
+      return ((as ??= 'px'), 0);
+    },
+    get deltaY() {
+      return (as ??= 'px') === 'lines' ? lines : lines * 17;
+    },
+  };
+}
+
 describe('small scrolls add up', () => {
+  it("takes three of Firefox's notches, however few px they scroll", () => {
+    for (const lines of [1, 3, 6, -3]) {
+      const g = new Gestures();
+      const t = new Tally();
+      const went = [0, 350, 700].map((at) => {
+        const move = wheelMove(clickOf(lines), 800)!;
+        return t.add(g.read(move.push, at), at);
+      });
+      expect(went).toEqual([0, 0, Math.sign(lines)]);
+    }
+  });
+
+  it('leaves a wheel in px, fractions of a line and sideways scrolling as they are', () => {
+    const e = (deltaY: number, deltaMode = 0, deltaX = 0) => ({ deltaX, deltaY, deltaMode });
+    expect(wheelMove(e(4), 800)).toEqual({ px: 4, push: 4 });
+    expect(wheelMove(e(0.3, 1), 800)!.push).toBeCloseTo(9.9);
+    expect(wheelMove(e(1, 2), 800)).toEqual({ px: 800, push: 100 });
+    expect(wheelMove(e(0), 800)).toBeNull();
+    expect(wheelMove(e(3, 0, 9), 800)).toBeNull();
+  });
+
   it('takes three notches', () => {
     const t = new Tally();
     expect([0, 200, 400, 600].map((at) => t.add(NOTCH, at))).toEqual([0, 0, 1, 0]);
@@ -77,6 +119,28 @@ describe('small scrolls add up', () => {
     expect(swipe(g, t).worth).toBe(SWIPE); // and a real second one still counts
   });
 
+  it('takes a coasting swipe that stalls for longer for one', () => {
+    const g = new Gestures();
+    let t = 0;
+    let worth = 0;
+    for (const px of [4, 12, 28, 60, 52, 45]) worth += g.read(px, (t += 12));
+    t += 700;
+    for (const px of [39, 34, 29, 25, 22]) worth += g.read(px, (t += 12));
+    expect(worth).toBe(SWIPE);
+  });
+
+  it('still counts a swipe begun that long after one that never coasted', () => {
+    const g = new Gestures();
+    let t = 0;
+    for (const px of [4, 12, 28, 60, 60]) g.read(px, (t += 12));
+    expect(swipe(g, t + 700).worth).toBe(SWIPE);
+  });
+
+  it('still counts slow notches of a wheel too fine to be told from a touchpad', () => {
+    const g = new Gestures();
+    expect([0, 600, 1100].map((at) => g.read(50, at))).toEqual([SWIPE, SWIPE, SWIPE]);
+  });
+
   it('takes swipes of any size, and no taps or slow drags', () => {
     expect(swipeWorth(30, 80)).toBe(SWIPE);
     expect(swipeWorth(-300, 80)).toBe(-SWIPE);
@@ -99,5 +163,38 @@ describe('small scrolls add up', () => {
     expect(leaves(start + 0.1, -0.2)).toBe(true);
     expect(leaves(start + 0.1, 0.2)).toBe(false);
     expect(leaves(HOLD_WINDOWS[4]!.end, 1)).toBe(false);
+  });
+});
+
+/** Firefox with a mouse: lines if `deltaMode` is asked for first, pixels (too few for a notch) if `deltaY` is. */
+function firefoxNotch(at: number) {
+  let first: 'mode' | 'delta' | undefined;
+  const lines = (asked: 'mode' | 'delta') => (first ??= asked) === 'mode';
+  const e = new Event('wheel', { bubbles: true, cancelable: true });
+  Object.defineProperties(e, {
+    deltaMode: { get: () => (lines('mode') ? 1 : 0) },
+    deltaY: { get: () => (lines('delta') ? 3 : 48) },
+    deltaX: { get: () => (lines('delta'), 0) },
+    ctrlKey: { value: false },
+    timeStamp: { value: at },
+  });
+  return e;
+}
+
+describe('the wheel on the page', () => {
+  it('takes three quick notches in Firefox', () => {
+    const go = vi.fn();
+    const T = sectionAnchor(1);
+    const stop = attachPush({
+      page: () => T,
+      camera: () => T,
+      perPx: () => 0,
+      busy: () => false,
+      go,
+      rest: sectionAnchor,
+    });
+    for (const at of [1000, 1100, 1200]) document.body.dispatchEvent(firefoxNotch(at));
+    stop();
+    expect(go).toHaveBeenCalledExactlyOnceWith(2);
   });
 });

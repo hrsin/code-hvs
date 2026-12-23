@@ -23,6 +23,25 @@ test('the map stays put while its words go through the three places', async ({ p
   }
 });
 
+test('without WebGL the map leaves no empty screens behind', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string) {
+      return type.startsWith('webgl') ? null : get.call(this, type);
+    } as typeof get;
+  });
+  await page.goto('/about');
+  const map = page.locator('.home-map');
+  await page.locator('.about__map').evaluate((el) => el.scrollIntoView());
+  await expect(map).toHaveAttribute('data-map', 'off', { timeout: 15_000 });
+  // the three texts and the line about the map's source, nothing more
+  const spare = await page.locator('.about__map').evaluate((el) => {
+    const parts = [...el.children].map((c) => c.getBoundingClientRect().height);
+    return el.getBoundingClientRect().height - parts.reduce((a, b) => a + b, 0);
+  });
+  expect(spare).toBeLessThan(40);
+});
+
 for (const path of ['/about', '/projects'])
   test(`${path} ends with the ways to get in touch`, async ({ page }) => {
     await page.goto(path);

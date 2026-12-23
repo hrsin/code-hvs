@@ -56,7 +56,10 @@ export class Gestures {
     const size = Math.abs(px);
     const way = Math.sign(px);
     const gap = now - this.last;
-    const stalled = !this.notched && gap < STALL && size <= this.size * 1.2 + 2;
+    // for longer than STALL only when slower than it was: a wheel's notches, all of a size, are never taken for this
+    const stalled =
+      !this.notched &&
+      ((gap < STALL && size <= this.size * 1.2 + 2) || (gap < LAPSE && size < this.size));
     const fresh = way !== this.way || (gap > PAUSE && !stalled);
     const speed = size / Math.max(8, fresh ? 0 : gap);
     // A coasting touchpad only slows down: a second swipe is larger and faster again. Larger alone is a stutter that
@@ -111,6 +114,22 @@ export function leaves(T: number, by: number): boolean {
   return (
     (by > 0 && from < HOLD_WINDOWS.length - 1 && T + by > h.end) || (by < 0 && T + by < h.start)
   );
+}
+
+/**
+ * A wheel event's move: how far it would scroll in px, and what it is read as when pushes are counted. Null for a
+ * sideways one. `deltaMode` has to be read first: Firefox answers in px to whoever reads a delta before it. A whole
+ * line or page is one click of a wheel, however many of them the computer is set to scroll.
+ */
+export function wheelMove(
+  e: Pick<WheelEvent, 'deltaX' | 'deltaY' | 'deltaMode'>,
+  page: number,
+): { px: number; push: number } | null {
+  const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? page : 1;
+  const y = e.deltaY;
+  if (!y || Math.abs(e.deltaX) > Math.abs(y)) return null;
+  const px = y * unit;
+  return { px, push: unit !== 1 && Math.abs(y) >= 1 ? Math.sign(y) * 100 : px };
 }
 
 /** Does something under the pointer take the move itself: a card with more to show that way, or a drag handle? */
@@ -178,13 +197,13 @@ export function attachPush(host: Host): () => void {
 
   const onWheel = (e: WheelEvent) => {
     if (e.ctrlKey || e.defaultPrevented || host.busy()) return;
-    if (!e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const move = wheelMove(e, innerHeight);
+    if (!move) return;
     // when it happened: a slow machine may only get to it much later, and quick turns would seem far apart
     const now = e.timeStamp;
-    // Firefox may count in lines (three a notch), or in pages
-    const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
+    const { px, push } = move;
     const way = px > 0 ? 1 : -1;
-    const worth = gestures.read(px, now);
+    const worth = gestures.read(push, now);
     if (gestures.began) theirs = taken(e.target, way);
     if (theirs) return;
 

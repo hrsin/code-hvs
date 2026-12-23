@@ -242,6 +242,10 @@ html[data-theme='day'] .about__veil {
   --turn: min(44vh, 320px); /* about three notches of a wheel, or a swipe */
   min-height: calc(100vh + 3 * var(--turn)); /* so nothing below it jumps when it loads */
 }
+/* without WebGL nothing stays put, so there is nothing to hold room for (HomeMap.css) */
+.about__map:has(.home-map[data-map='off']) {
+  min-height: 0;
+}
 .about .about__source {
   padding: 12px var(--edge) 0;
   color: var(--paper-70);
