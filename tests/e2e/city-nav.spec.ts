@@ -76,33 +76,59 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('the experience section has a card for every role, with its dates, team and skills', async ({
+test('the experience section has a card for every role: title, team and dates', async ({
   page,
 }) => {
   await page.goto('/#about');
   const roles = page.locator('#about .role');
   await expect(roles).toHaveCount(3);
-  await expect(roles.first().locator('.role__title')).toHaveText(
-    'Lead, Embedded Systems & Driverless Team',
+  await expect(roles.first()).toHaveText(
+    /^Lead, Embedded Systems & Driverless TeamMar 2025 — Sep 2026Orion Racing India$/,
   );
-  await expect(roles.first().locator('.role__when')).toHaveText('Mar 2025 — Sep 2026');
-  await expect(roles.first().locator('.role__tags li').first()).toBeAttached();
-  await expect(page.locator('#about .figures')).toHaveCount(0);
+  // apart, not edge to edge
+  const boxes = await roles.evaluateAll((els) =>
+    els.map((el) => [(el as HTMLElement).offsetTop, (el as HTMLElement).offsetHeight] as const),
+  );
+  for (const [i, [top]] of boxes.entries())
+    if (i) expect(top - boxes[i - 1]![0] - boxes[i - 1]![1]).toBeGreaterThanOrEqual(8);
 });
 
-test("the home cards' skills keep their shape after a visit to the experience page", async ({
+test('the experience button opens the experience page, not what stands behind it', async ({
   page,
 }) => {
-  // that page's styles stay loaded, and once stretched every skill to the height of one of its roles
+  await page.goto('/#about');
+  await page.getByRole('button', { name: 'Decline' }).click(); // on a phone the question lies over it
+  await page.locator('#about').getByRole('link', { name: 'Experience' }).click();
+  await expect(page).toHaveURL(/\/experience$/);
+});
+
+test('a role tells the whole of its work, behind a button on phones', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/experience');
+  const bms = page.locator('.about .roles #bms');
+  const work = bms.getByText(/Tkinter GUI/);
+  if (isMobile) {
+    await expect(work).toBeHidden();
+    const more = bms.getByRole('button', { name: 'What I did as Senior BMS Firmware Engineer' });
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+  }
+  await expect(work).toBeVisible();
+});
+
+test('the home cards keep their shape after a visit to the experience page', async ({ page }) => {
+  // that page's styles stay loaded, and once stretched the cards to the height of its roles
   await page.goto('/experience');
   await expect(page.locator('.about .roles li').first()).toBeAttached();
   await page.getByRole('button', { name: 'Back to the city' }).click();
   await expect(page).toHaveURL(/\/(#.*)?$/);
   const heights = await page
-    .locator('#about .role__tags li')
+    .locator('#about .role')
     .evaluateAll((els) => els.map((el) => (el as HTMLElement).offsetHeight));
-  expect(heights.length).toBeGreaterThan(0);
-  expect(Math.max(...heights)).toBeLessThan(60); // a long one may take two lines
+  expect(heights).toHaveLength(3);
+  expect(Math.max(...heights)).toBeLessThan(150);
 });
 
 test('the menu is on every page, and Escape closes only the menu', async ({ page }) => {

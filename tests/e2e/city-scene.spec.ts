@@ -36,6 +36,25 @@ test('a lost graphics context leaves a readable page', async ({ page }) => {
   await expect(page.locator('#contact form')).toBeVisible();
 });
 
+test('the name is inside its own box, so the day/night brush cannot cut it off', async ({
+  context,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the brush needs a mouse');
+  const page = await context.newPage(); // the fixture's own waits for the city in goto
+  await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: the layout is enough
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/?quality=high', { waitUntil: 'domcontentloaded' });
+  await expect(state(page)).toHaveAttribute('data-city', 'loading');
+  await expect(page.locator('.hero__letter').first()).toBeAttached();
+  await page.evaluate(() => document.fonts.ready);
+  const [box, word] = await page.evaluate(() =>
+    ['.hero__name', '.hero__word'].map((s) => document.querySelector(s)!.getBoundingClientRect()),
+  );
+  expect(word!.width).toBeGreaterThan(900); // wider than its column, or this proves nothing
+  expect(box!.right).toBeGreaterThanOrEqual(word!.right);
+});
+
 test('without a graphics card, the still picture shows and the engine stays away', async ({
   page,
 }) => {

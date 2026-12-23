@@ -8,12 +8,12 @@
   padding: 12vh 0 16vh;
   list-style: none;
 }
-.roles li {
+.roles ol > li {
   min-height: min(52vh, 460px);
   padding-bottom: 48px;
   transition: opacity 0.35s;
 }
-.roles li:last-child {
+.roles ol > li:last-child {
   min-height: 0;
   padding-bottom: 0;
 }
@@ -23,10 +23,10 @@
   transition: color 0.25s;
 }
 /* the ones not being read step back */
-.roles:has([data-active]) li:not([data-active]) {
+.roles:has([data-active]) ol > li:not([data-active]) {
   opacity: 0.76; /* less, and it can't be read easily enough */
 }
-html[data-theme='day'] .roles:has([data-active]) li:not([data-active]) {
+html[data-theme='day'] .roles:has([data-active]) ol > li:not([data-active]) {
   opacity: 0.82;
 }
 .roles li[data-active] h3 {
@@ -39,6 +39,45 @@ html[data-theme='day'] .roles:has([data-active]) li:not([data-active]) {
 }
 .roles__where span {
   white-space: nowrap;
+}
+
+.roles__points,
+.roles__skills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roles__points li {
+  position: relative;
+  padding-left: 20px;
+}
+.roles__points li + li {
+  margin-top: 10px;
+}
+.roles__points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  background: var(--mark);
+}
+.roles__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.roles__skills li {
+  padding: 2px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--paper);
+  border: 1px solid var(--line);
+}
+.roles__more {
+  display: none;
 }
 
 /* ---------- the tower: it stays while the roles go by ---------- */
@@ -155,14 +194,57 @@ html:not([data-theme='day']) .tower .tower__car {
   .roles ol {
     padding: 28px 0 12vh;
   }
-  .roles li {
-    min-height: 270px;
+  .roles ol > li {
+    min-height: 0;
+    padding-bottom: 32px;
     scroll-margin-top: calc(var(--bar) + min(38vh, 300px) + 24px) !important;
+  }
+  .roles__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    font: inherit;
+    font-weight: 500;
+    color: var(--paper);
+    background: none;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast),
+      color var(--dur-fast);
+  }
+  .roles__more:is(:hover, :active) {
+    color: var(--mark);
+    border-color: currentcolor;
+  }
+  .roles__more:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+  }
+  .roles__more svg {
+    width: 18px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    transition: rotate var(--dur-base) var(--ease);
+  }
+  .roles [data-open='true'] .roles__more svg {
+    rotate: 180deg;
+  }
+  .roles__work {
+    padding-top: 16px;
+  }
+  .roles [data-open='false'] .roles__work {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .tower *,
-  .roles li {
+  .roles__more,
+  .roles__more svg,
+  .roles ol > li {
     animation: none !important;
     transition: none !important;
   }

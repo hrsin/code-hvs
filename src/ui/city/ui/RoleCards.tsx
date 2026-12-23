@@ -3,7 +3,7 @@ import { experience } from '@core/city/content';
 import { MatrixAction } from './MatrixAction';
 import './RoleCards.css';
 
-/** A card per role, newest first: stacked beside a lit rail, and a sideways swipe on phones. */
+/** A card per role, newest first, beside a lit rail: only what, where and when. The work itself is on /experience. */
 export function RoleCards() {
   const list = useRef<HTMLDivElement>(null);
   // data-more: there are cards below the ones in sight. Not a CSS scroll timeline: that is an animation
@@ -44,12 +44,6 @@ export function RoleCards() {
                 <p className="role__when">{r.when}</p>
               </div>
               <p className="role__org">{r.org}</p>
-              <p className="role__text">{r.text}</p>
-              <ul className="role__tags" aria-label="Skills">
-                {r.tags.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
             </li>
           ))}
         </ol>

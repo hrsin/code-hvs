@@ -19,8 +19,9 @@
   }
   :where(html:not([data-city='flat'])) .hero__name {
     border: solid transparent;
-    border-width: 44px 320px 44px 48px;
-    margin: -44px -320px -44px -48px;
+    border-width: 44px 48px;
+    margin: -44px -48px;
+    min-width: min-content; /* its long word is wider than the column: the box, and so the mask, must hold all of it */
   }
   :where(html:not([data-city='flat'])) .hero__rest {
     border: solid transparent;

@@ -57,6 +57,8 @@ export interface Role {
   title: string;
   org: string;
   text: string;
+  /** What was done, a full sentence each: for the About page. */
+  work: string[];
   /** The role's skills, each without its bracketed detail: short enough for a tag. */
   tags: string[];
 }
