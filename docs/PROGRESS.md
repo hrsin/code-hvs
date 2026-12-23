@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Owner's list, job 4: scrolling and the matrix button (branch `feat/scroll-feel`, on top of `feat/project-demo`, ADR-094)
+- [ ] X3 — Small scrolls add up; larger dots — IN PROGRESS @ 2026-12-22
+
 ### Owner's list, job 3: the Projects section (branch `feat/project-demo`, on top of `fix/experience-section`, ADR-093)
 - [ ] X2 — A live demo beside the gallery instead of the list — DONE c5e525d
 

@@ -72,10 +72,11 @@ export interface KeyState {
   e: number;
 }
 
-// the label's dots, as the reference: radius (px on its 6 px pitch) and alpha
-const LIT_R = 1.8;
-const DIM_R = 1.4;
-const LIT_A = 0.9;
+// the label's dots: radius (px on the reference's 6 px pitch) and alpha. The letters' are far larger than the
+// reference's 1.8 and nearly touch, so that a word reads at a glance (owner, 2026-12-22).
+const LIT_R = 2.75;
+const DIM_R = 1.2;
+const LIT_A = 1;
 const DIM_A = 0.12;
 
 const pill = (c: CanvasRenderingContext2D, K: Key, inset = 0) => {

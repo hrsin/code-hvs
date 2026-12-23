@@ -55,6 +55,30 @@ test('the name is inside its own box, so the day/night brush cannot cut it off',
   expect(box!.right).toBeGreaterThanOrEqual(word!.right);
 });
 
+test('three small turns of the wheel fly to the next section, two do not', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone has no wheel');
+  await page.goto('/?quality=low');
+  await expect(page.locator('html')).toHaveAttribute('data-city', 'ready', { timeout: 60_000 });
+  await page.mouse.move(640, 60); // off the cards
+  // sent together: without a graphics card the page takes seconds over each, but they happen at once
+  const turn = (n: number) =>
+    Promise.all(Array.from({ length: n }, () => page.mouse.wheel(0, 100)));
+  const at = () =>
+    page.evaluate(() => {
+      const stops = [...document.querySelectorAll('.scroll-space__stop')];
+      return stops.findIndex((s) => Math.abs(s.getBoundingClientRect().top) < 5);
+    });
+  await turn(2);
+  await page.waitForTimeout(1500); // longer than two turns may lie apart
+  expect(await at()).toBe(-1); // only as far as it was turned
+  await turn(3);
+  await expect.poll(at, { timeout: 15_000 }).toBe(1);
+  // the camera follows the page, but needs minutes for the flight when it is drawn without a graphics card
+});
+
 test('the projects card shows one project at work, and its numbers choose which', async ({
   context,
   isMobile,

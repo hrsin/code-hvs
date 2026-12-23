@@ -1053,3 +1053,13 @@ Values the brief does not pin, chosen here:
 - **Without 3D** there is no gallery to repeat, so the full list of cards stays.
 - **Content:** `card.demo` is a new optional sentence (up to 80 characters) under the drawing; the tagline stands in for it.
 - **Alternatives:** a large index of names (little that is new); a race track with a stop for each project (says little about them).
+
+### ADR-094: Small scrolls add up to a section, and larger dots on the matrix key (2026-12-22)
+- **Problem (owner):** small turns of the wheel and small swipes changed nothing in the scene. Measured: 19 notches from one section to the next, of which the first 7 to 9 showed nothing, and stopping part-way left no section on screen. On a phone, three 40 px flicks in a row all sprang back, and a swipe on a card never moved the page.
+- **Decision:** `engine/push.ts` adds pushes up. Three notches of a wheel, or two swipes on a touchpad or a phone, less than 1.2 s apart, call the same `scrollToSection` as the rail. They are counted, not measured: at first 150 px was enough, and the owner found one swipe to a section far too fast. One push alone moves the page inside its section and never out of it.
+- **During a flight** the wheel is held, so a coasting touchpad or a long spin is one move and not three. Pushing the other way turns back.
+- **Slow scrolling** is not stuck: at a section's edge the count no longer lapses. A page left between two sections goes to the nearer one.
+- **What scrolls by itself keeps its scrolling:** a gesture that begins on a card with more to show that way belongs to the card until a pause. A card with no more to show passes it on, on phones too.
+- **Not touched:** the scroll bar, the keys, pinch zoom, the page without 3D, and the pages over the city.
+- **Matrix key:** the letters' dots grow from 1.8 to 2.75 (on the reference's 6 px pitch), so they nearly touch, at full strength; the grid's shrink to 1.2. The background stays, as the owner asked if this was enough.
+- **Alternatives:** a shorter page (a notch would still show nothing, and the flights would be rushed); CSS scroll snap on desktop as well (a notch springs back, as it did on phones).
