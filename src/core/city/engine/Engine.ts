@@ -17,6 +17,7 @@ import { CameraRig, cameraCorridor } from './rig';
 import { Brush } from './brush';
 import { Post } from './post';
 import { Picker, type HoverInfo, type Target } from './picker';
+import { attachPush } from './push';
 import { PROJECTS_EYE, SITES } from './layout';
 import { createSky } from './world/sky';
 import { loadKit, loadSofa } from './world/kit';
@@ -655,6 +656,17 @@ export async function createEngine(
     });
   };
 
+  const detachPush = attachPush({
+    page: () => clamp(window.scrollY / maxScroll()) * TOTAL,
+    camera: () => current,
+    perPx: () => TOTAL / maxScroll(),
+    busy: () =>
+      covered ||
+      !!document.querySelector('.work-open, .about-open, .metro[data-open="true"], dialog[open]'),
+    go: (i) => scrollToSection(SECTION_IDS[i]),
+    rest: sectionAnchor,
+  });
+
   // ---------- quality ----------
   const change = (to: Change) => {
     dpr = to.dpr;
@@ -855,6 +867,7 @@ export async function createEngine(
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('click', onClick);
+      detachPush();
       document.removeEventListener('visibilitychange', onVis);
       for (const p of parts) p.dispose?.();
       const mats = new Set<THREE.Material>();

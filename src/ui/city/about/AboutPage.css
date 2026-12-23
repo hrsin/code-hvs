@@ -184,24 +184,49 @@ html[data-theme='day'] .about__veil {
   font-size: 14px;
 }
 
+/* who I am, and beside it where the time goes: one screen on a laptop */
 .about__intro {
   display: grid;
-  grid-template-columns: 7fr 5fr;
-  gap: 40px clamp(40px, 6vw, 88px);
-  align-items: end;
-  min-height: min(82vh, 820px);
-  padding-top: calc(var(--bar) + 40px);
-  padding-bottom: clamp(48px, 8vh, 96px);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 40px clamp(32px, 4vw, 64px);
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: calc(var(--bar) + 24px);
+  padding-bottom: 32px;
 }
 .about__intro h1 {
-  font-size: clamp(40px, 6.2vw, 88px);
+  font-size: clamp(26px, 2.7vw, 42px);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.015em;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.about .about__intro .statement {
+  max-width: 34em;
+  font-size: clamp(18px, 1.55vw, 23px);
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 .about__lede {
   display: grid;
-  gap: 16px;
+  gap: clamp(16px, 2.6vh, 28px);
+}
+.about__time {
+  container-type: inline-size;
+  padding: 24px clamp(16px, 2vw, 28px) 20px;
+}
+.about__time h2 {
+  margin-bottom: 16px;
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.2;
+}
+.about__section .about__time .about__hint {
+  max-width: none;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .about__section .about__links {
   display: flex;
@@ -212,13 +237,10 @@ html[data-theme='day'] .about__veil {
   font-weight: 500;
 }
 
-.about__story {
-  padding-top: clamp(40px, 8vh, 96px);
-  padding-bottom: clamp(96px, 24vh, 240px);
-}
-
+/* a screen that stays put, and three turns of scrolling through its three places (HomeMap) */
 .about__map {
-  min-height: 360vh; /* the map's own length, so nothing below it jumps when it loads */
+  --turn: min(44vh, 320px); /* about three notches of a wheel, or a swipe */
+  min-height: calc(100vh + 3 * var(--turn)); /* so nothing below it jumps when it loads */
 }
 .about .about__source {
   padding: 12px var(--edge) 0;
@@ -291,13 +313,6 @@ html[data-theme='day'] .about__veil {
   gap: 48px clamp(40px, 5vw, 72px);
   align-items: center;
 }
-.about__split--wide {
-  grid-template-columns: 4fr 8fr;
-}
-/* a narrow column */
-.about__split--wide h2 {
-  font-size: clamp(34px, 4.2vw, 56px);
-}
 .about__split > * {
   min-width: 0;
 }
@@ -332,9 +347,14 @@ html[data-theme='day'] .about__veil {
   min-height: 480px;
   padding: 16px 0;
 }
+/* the chart's own height, so that nothing moves when it loads: two half years, or one year where they fit */
 .about__pulse {
-  min-height: 400px;
-  padding: 32px clamp(20px, 3vw, 40px) 20px;
+  min-height: calc(52cqw + 258px);
+}
+@container (min-width: 520px) {
+  .about__pulse {
+    min-height: calc(13.2cqw + 228px);
+  }
 }
 
 /* ---------- good to know, contact ---------- */
@@ -378,13 +398,11 @@ html[data-theme='day'] .about__veil {
 @media (max-width: 860px) {
   .about__intro,
   .about__split,
-  .about__split--wide,
   .about__pair {
     grid-template-columns: minmax(0, 1fr);
   }
   .about__intro {
-    align-content: end;
-    min-height: 88vh;
+    padding-top: calc(var(--bar) + 40px);
   }
   .about__readers {
     grid-template-columns: 1fr;

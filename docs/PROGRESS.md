@@ -27,6 +27,15 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Owner's list, job 2: the About page and the footer strip (on top of job 4, ADR-095)
+- [x] X4 — One first screen, a pinned map, a strip at the end of the pages — DONE (the commit that adds this line)
+
+### Owner's list, job 4: scrolling and the matrix button (branch `feat/scroll-feel`, on top of `feat/project-demo`, ADR-094)
+- [x] X3 — Small scrolls add up; larger dots — DONE 9fa07a0
+
+### Owner's list, job 3: the Projects section (branch `feat/project-demo`, on top of `fix/experience-section`, ADR-093)
+- [ ] X2 — A live demo beside the gallery instead of the list — DONE c5e525d
+
 ### Owner's list, job 1: the experience section and the brush (branch `fix/experience-section`, ADR-092)
 - [ ] X1 — Short home cards, full roles on About, four bugs — DONE f89920f
 
@@ -489,6 +498,10 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-22 | feat/day-default | D2 | DONE | Day by default, scroll bar by day and night (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped (the browser-bar colour test updated and re-run); next: owner decides on push and PR | 6310655
 2026-12-22 | feat/day-default | D3 | DONE | Day starts in two stages (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped; next: owner decides on push and PR | afd6fd6
 2026-12-22 | fix/experience-section | X1 | DONE | Owner's list, job 1 (ADR-092); verify PASS (895); e2e chromium + pixel-7 pass; next: job 2, the About page | f89920f
+2026-12-22 | feat/project-demo | X2 | DONE | Owner's list, job 3 (ADR-093); verify PASS (902); e2e chromium + pixel-7: 365 passed, 5 skipped; next: job 4, scrolling and the matrix button | c5e525d
+2026-12-23 | feat/scroll-feel | X3 | DONE | Owner's list, job 4 (ADR-094); verify PASS (912); e2e chromium + pixel-7: 366 passed, 6 skipped; one simulated touchpad swipe in 10 still changed section; not tried on a real touchpad or phone | 9fa07a0
+2026-12-23 | feat/scroll-feel | X4 | DONE | Owner's list, job 2 and the footer strip (ADR-095); verify PASS (912); e2e chromium + pixel-7: 373 passed, 1 failed (a new test, under the consent bar; fixed, its file rerun: passed); next: job 5 (résumé source file) and job 6 (lab dropdown), both waiting for the owner | this commit
+2026-12-23 | feat/scroll-feel | X3 | FIX | CI's e2e failed on the new wheel test: the runner needed up to 23 s to apply the turns; the test now waits for them and measures in sections, not px; still fails with the count broken on purpose; the scrolling itself is unchanged | this commit
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

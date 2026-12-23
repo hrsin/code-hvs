@@ -15,6 +15,7 @@ card:
   tagline: Real-time LiDAR and stereo-vision fusion for the team's first driverless prototype.
   tags: [MRS1000 LiDAR, Stereo-vision cameras]
   visual: lidar
+  demo: LiDAR and stereo cameras, fused into one view of what is ahead.
   accent: '#ff6b5e'
 ---
 

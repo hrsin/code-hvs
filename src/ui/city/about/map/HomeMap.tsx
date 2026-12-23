@@ -9,12 +9,8 @@ import { MapScene, type MapColors } from '@core/city/about/map/mapScene';
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const RISE_SECONDS = 1.6;
 
-/** The camera rests while a card is being read and flies in the gap between two cards. */
-function rest(progress: number) {
-  const stage = Math.floor(progress);
-  const t = clamp((progress - stage - 0.18) / 0.64);
-  return stage + t * t * (3 - 2 * t);
-}
+/** how firmly the camera is drawn to its place: it gets there in a little over a second */
+const PULL = 16;
 
 /** The longest round distance that fits in `max` pixels. */
 function scaleBar(pxPerKm: number, max: number) {
@@ -55,7 +51,7 @@ interface Props {
   day: boolean;
 }
 
-/** Scroll-driven map that flies country → state → city, one text card per stage. */
+/** A map that stays put while the page scrolls through three turns: country, state, city. The words change beside it. */
 export function HomeMap({ steps, homeLabel, pins, day }: Props) {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -66,21 +62,25 @@ export function HomeMap({ steps, homeLabel, pins, day }: Props) {
 
   const goTo = (i: number) => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const step = root.current!.querySelectorAll('.home-map__step')[i];
-    step.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    const el = root.current!;
+    const box = el.getBoundingClientRect();
+    const turn = (box.height - innerHeight) / steps.length;
+    el.closest('.about')!.scrollBy({
+      top: box.top + (i + 0.4) * turn,
+      behavior: calm ? 'auto' : 'smooth',
+    });
   };
 
   useEffect(() => {
     const el = root.current!;
     const stageEl = stage.current!;
-    const cards = [...el.querySelectorAll<HTMLElement>('.home-map__step')];
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let scene: MapScene;
     try {
       scene = new MapScene(canvas.current!, pins, mapColors(el), day);
     } catch {
-      el.dataset.map = 'off'; // no WebGL: the cards still tell the story
+      el.dataset.map = 'off'; // no WebGL: the words still tell the story, one under another
       return;
     }
 
@@ -89,31 +89,29 @@ export function HomeMap({ steps, homeLabel, pins, day }: Props) {
     let visible = false;
     let dirty = true;
     let progress = -1;
+    let speed = 0;
     let rise = 0;
 
-    /** 0 at the first card, 1 at the second, 2 at the third, and everything between. */
+    /** The place this far down the scroll: a turn for each, and the next one leaves the map. */
     const readScroll = () => {
-      const middle = window.innerHeight / 2;
-      const centers = cards.map((c) => {
-        const r = c.getBoundingClientRect();
-        return r.top + r.height / 2 - middle;
-      });
-      if (centers[0] >= 0) return 0;
-      for (let i = 1; i < centers.length; i++) {
-        if (centers[i] >= 0) return i - 1 + -centers[i - 1] / (centers[i] - centers[i - 1]);
-      }
-      return centers.length - 1;
+      const box = el.getBoundingClientRect();
+      const turns = (-box.top / Math.max(1, box.height - innerHeight)) * steps.length;
+      return clamp(Math.floor(turns), 0, steps.length - 1);
     };
 
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      const target = calm.matches ? Math.round(readScroll()) : rest(readScroll());
-      const jump = calm.matches || progress < 0;
-      const next =
-        jump || Math.abs(target - progress) < 0.0004
-          ? target
-          : progress + (target - progress) * (1 - Math.exp(-dt * 6));
+      // the words change at once, and the camera flies all the way there however little was scrolled
+      const target = readScroll();
+      setStop(target);
+      let next = target;
+      if (!calm.matches && progress >= 0) {
+        speed += ((target - progress) * PULL - 2 * Math.sqrt(PULL) * speed) * dt;
+        next = progress + speed * dt;
+        if (Math.abs(target - next) < 0.0004 && Math.abs(speed) < 0.001) next = target;
+      }
+      if (next === target) speed = 0;
       const nextRise = calm.matches
         ? 1
         : rise > 0 || el.getBoundingClientRect().top < innerHeight * 0.6
@@ -123,7 +121,6 @@ export function HomeMap({ steps, homeLabel, pins, day }: Props) {
       if (dirty || next !== progress || nextRise !== rise) {
         dirty = false;
         progress = next;
-        setStop(Math.round(progress));
         rise = nextRise;
         const frame = scene.render(progress, rise);
         // One shared label from afar; it hands over to the separate pins on the way to the city.
@@ -173,7 +170,7 @@ export function HomeMap({ steps, homeLabel, pins, day }: Props) {
       seen.disconnect();
       scene.dispose();
     };
-  }, [pins, day]);
+  }, [pins, day, steps.length]);
 
   return (
     <section className="home-map" ref={root}>
@@ -192,6 +189,14 @@ export function HomeMap({ steps, homeLabel, pins, day }: Props) {
             </div>
           ))}
         </div>
+        <div className="home-map__steps">
+          {steps.map((step, i) => (
+            <div className="home-map__step" key={step.place} data-on={i === stop}>
+              <h3>{step.title}</h3>
+              {step.text && <p>{step.text}</p>}
+            </div>
+          ))}
+        </div>
         <div className="home-map__scale" ref={bar} aria-hidden="true" />
         <div className="home-map__picker">
           <Picker
@@ -201,16 +206,6 @@ export function HomeMap({ steps, homeLabel, pins, day }: Props) {
             onPick={goTo}
           />
         </div>
-      </div>
-      <div className="home-map__steps">
-        {steps.map((step) => (
-          <div className="home-map__step" key={step.place}>
-            <div className="home-map__card">
-              <h3>{step.title}</h3>
-              {step.text && <p>{step.text}</p>}
-            </div>
-          </div>
-        ))}
       </div>
     </section>
   );

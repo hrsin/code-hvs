@@ -43,6 +43,8 @@ export interface CardProject {
       }
     | undefined;
   visual: Visual;
+  /** what the moving drawing of it shows */
+  demo?: string | undefined;
   /** #rrggbb, different for each project (palette.ts looks colours up by it). */
   accent: string;
   tags: string[];
@@ -101,7 +103,7 @@ export interface CityCopy {
   };
   selectedWork: string;
   about: {
-    intro: TitledText & { story: string };
+    intro: { text: string; story: string };
     experienceTitle: string;
     strengths: { title: string; items: TitledText[]; hint: string };
     activity: { github: TitledText; hours: TitledText; hint: string };
@@ -109,6 +111,7 @@ export interface CityCopy {
     contact: TitledText & { button: string; done: string };
     map: { label: string; steps: Step[]; pins: Pin[] };
   };
+  footer: { text: string; link: string };
   projectsPage: TitledText;
   contactPage: TitledText;
 }

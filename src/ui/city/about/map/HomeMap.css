@@ -8,6 +8,7 @@
   --map-border: #1a1036;
 
   position: relative;
+  height: calc(100vh + 3 * var(--turn));
   color: var(--paper);
 }
 
@@ -135,33 +136,32 @@ html[data-theme='day'] .home-map {
   width: 210px;
 }
 
-/* The cards scroll over the pinned map. */
+/* The words of all three places stand in one spot; the one in question shows. */
 .home-map__steps {
-  position: relative;
-  margin-top: -100vh;
-  margin-top: -100svh;
-  pointer-events: none;
-}
-
-.home-map__step {
-  display: flex;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: var(--edge);
+  display: grid;
   align-items: center;
-  min-height: 160vh;
-  padding-left: var(--edge);
-}
-
-.home-map__step:first-child,
-.home-map__step:last-child {
-  min-height: 100vh;
-  min-height: 100svh;
-}
-
-.home-map__card {
   width: min(25rem, 30vw);
-  pointer-events: auto;
+  transform: translateY(-50%);
 }
-
-.home-map__card h3 {
+.home-map__step {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+.home-map__step[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.6s;
+  transition-delay: 0.2s;
+}
+.home-map__step h3 {
   margin: 0 0 0.4em;
   font-family: var(--display);
   font-size: clamp(28px, 3vw, 44px);
@@ -169,8 +169,7 @@ html[data-theme='day'] .home-map {
   line-height: 1.08;
   text-wrap: balance;
 }
-
-.home-map__card p {
+.home-map__step p {
   margin: 0;
   color: var(--paper-70);
   font-size: 17px;
@@ -179,47 +178,58 @@ html[data-theme='day'] .home-map {
 }
 
 @media (max-width: 799px) {
-  .home-map__step {
-    align-items: flex-end;
-    padding: 0 max(var(--edge), var(--tab)) 84px var(--edge);
-  }
-
-  /* Taller than the screen by 60vh, so lift the card to where the other two sit. */
-  .home-map__step:nth-child(2) {
-    padding-bottom: calc(30vh + 84px);
-  }
-
-  .home-map__card {
-    width: 100%;
+  .home-map__steps {
+    top: auto;
+    bottom: 84px;
+    width: calc(100% - var(--edge) - max(var(--edge), var(--tab)));
     padding: 20px;
     background: linear-gradient(160deg, var(--plate-top), var(--plate));
     clip-path: var(--cut-corners);
+    transform: none;
   }
-
-  .home-map__card h3 {
+  .home-map__step h3 {
     font-size: 1.875rem;
   }
-
-  .home-map__card p {
-    font-size: 1.0625rem;
-  }
-
   .home-map__picker {
     width: 168px;
   }
-
   .home-map__scale {
     right: 20px;
     bottom: 20px;
   }
 }
 
+/* without WebGL there is nothing to stay put for */
+.home-map[data-map='off'] {
+  height: auto;
+}
 .home-map[data-map='off'] .home-map__stage {
-  visibility: hidden;
+  position: static;
+  height: auto;
+}
+.home-map[data-map='off'] :is(canvas, .home-map__pin, .home-map__scale, .home-map__picker) {
+  display: none;
+}
+.home-map[data-map='off'] .home-map__steps {
+  position: static;
+  gap: 32px;
+  width: auto;
+  padding: 72px var(--edge) 0;
+  background: none;
+  transform: none;
+}
+.home-map[data-map='off'] .home-map__step {
+  grid-area: auto;
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-map__pin::after {
     animation: none;
+  }
+  .home-map__step {
+    transition: none;
+    transform: none;
   }
 }

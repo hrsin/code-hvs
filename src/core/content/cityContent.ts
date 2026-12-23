@@ -76,6 +76,7 @@ export function toCardProject(project: Project, markdown: string): CardProject {
     fields: getFields(project),
     accent: card.accent,
     visual: { type: card.visual } as Visual,
+    demo: card.demo,
     stat: stat(project),
     detail: {
       title: project.title,

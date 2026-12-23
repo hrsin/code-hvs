@@ -1,0 +1,121 @@
+/* The project at the front of the gallery, at work (ProjectDemo.tsx). The screen is dark by day too, like the
+   gallery's own drawings. */
+.demo {
+  display: grid;
+  gap: 14px;
+}
+.demo__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding-right: 26px; /* the card's grip */
+}
+.demo__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.15;
+  --print: var(--accent);
+}
+.demo__title a {
+  text-decoration: none;
+}
+.demo__title a:hover {
+  color: var(--accent);
+}
+.demo__title a:focus-visible,
+.demo__key:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.demo__metric {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent);
+}
+.demo__screen {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 46vh - 208px, 270px); /* a laptop's window has to hold the whole card */
+  color: var(--monitor-line);
+  background: var(--monitor);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.demo__text {
+  margin: 0;
+  min-height: 3em; /* two lines, so that nothing moves from one project to the next */
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.demo__pick {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.demo__key {
+  min-height: 40px;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--paper-70);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast),
+    border-color var(--dur-fast),
+    background var(--dur-fast);
+}
+.demo__key:hover {
+  color: var(--paper);
+  border-color: var(--accent);
+}
+.demo__key:active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.demo__key[aria-pressed='true'] {
+  color: var(--paper);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* phones: a low strip, so that the gallery above it has the screen */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  #projects:has(.demo) .panel__title {
+    font-size: 24px;
+  }
+  #projects:has(.demo) .panel__glass {
+    padding: 14px 14px 12px;
+  }
+  .demo {
+    gap: 8px;
+  }
+  .demo__title {
+    font-size: 20px;
+  }
+  .demo__metric {
+    font-size: 12px;
+  }
+  .demo__screen {
+    height: clamp(88px, 14svh, 180px);
+  }
+  .demo__text {
+    min-height: 2.8em;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  /* the gallery's own buttons are right below the card */
+  .demo__pick {
+    display: none;
+  }
+  #projects:has(.demo) .panel__action {
+    margin-top: 10px;
+  }
+}

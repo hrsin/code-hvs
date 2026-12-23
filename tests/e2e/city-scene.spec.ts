@@ -55,6 +55,59 @@ test('the name is inside its own box, so the day/night brush cannot cut it off',
   expect(box!.right).toBeGreaterThanOrEqual(word!.right);
 });
 
+test('three small turns of the wheel fly to the next section, two do not', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone has no wheel');
+  await page.goto('/?quality=low');
+  await expect(page.locator('html')).toHaveAttribute('data-city', 'ready', { timeout: 60_000 });
+  await page.mouse.move(640, 60); // off the cards
+  // sent together: without a graphics card the page takes seconds over each, but they happen at once
+  const turn = (n: number) =>
+    Promise.all(Array.from({ length: n }, () => page.mouse.wheel(0, 100)));
+  // How far the page is, in sections. Not to the px: on a slow machine a turn from before the flight can still
+  // be applied after it, and leaves the page a little past the section's stop.
+  const at = () =>
+    page.evaluate(() => {
+      const [first, second] = [...document.querySelectorAll('.scroll-space__stop')].map(
+        (s) => s.getBoundingClientRect().top,
+      );
+      return -first! / (second! - first!);
+    });
+  await turn(2);
+  await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(0.06); // both handled: a CI runner took 23 s
+  await page.waitForTimeout(1500); // longer than two turns may lie apart
+  expect(await at()).toBeLessThan(0.25); // only as far as it was turned
+  await turn(3);
+  // the five turns alone come to less than a quarter of the way
+  await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(0.9);
+  expect(await at()).toBeLessThan(1.25); // one section, not two
+  // the camera follows the page, but needs minutes for the flight when it is drawn without a graphics card
+});
+
+test('the projects card shows one project at work, and its numbers choose which', async ({
+  context,
+  isMobile,
+}) => {
+  test.skip(isMobile, "phones use the gallery's own buttons");
+  const page = await context.newPage(); // the fixture's own waits for the city in goto
+  await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: it has to work before the gallery is there
+  await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+  const card = page.locator('#projects');
+  await expect(card.locator('.demo__title')).toHaveText('6-Layer ECU');
+  await expect(card.locator('.card')).toHaveCount(0);
+  await card
+    .locator('.demo__key')
+    .nth(2)
+    .evaluate((el) => (el as HTMLElement).click()); // the section is still out of sight
+  await expect(card.locator('.demo__title a')).toHaveAttribute(
+    'href',
+    '/projects/lap-analysis-toolchain',
+  );
+  await expect(card.locator('.demo__key').nth(2)).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('without a graphics card, the still picture shows and the engine stays away', async ({
   page,
 }) => {

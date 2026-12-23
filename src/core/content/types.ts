@@ -51,6 +51,8 @@ export const cardSchema = z.object({
   tagline: z.string().min(1).max(100),
   tags: z.array(z.string().min(1)).min(1),
   visual: z.enum(CARD_VISUALS),
+  /** What its moving drawing shows, in a short sentence (the tagline when absent). */
+  demo: z.string().min(1).max(80).optional(),
   /** Different for each project. */
   accent: z.string().regex(/^#[0-9a-f]{6}$/, 'must be #rrggbb in lower case'),
 });

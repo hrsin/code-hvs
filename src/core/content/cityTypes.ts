@@ -25,7 +25,7 @@ export const citySchema = z.object({
     }),
     selectedWork: text,
     about: z.object({
-      intro: titled.extend({ story: text }),
+      intro: z.object({ text, story: text }),
       experienceTitle: text,
       strengths: z.object({ title: text, items: z.array(titled).min(1), hint: text }),
       activity: z.object({ github: titled, hours: titled, hint: text }),
@@ -56,6 +56,8 @@ export const citySchema = z.object({
           .min(1),
       }),
     }),
+    /** The strip at the end of the pages. */
+    footer: z.object({ text, link: text }),
     projectsPage: titled,
     contactPage: titled,
   }),

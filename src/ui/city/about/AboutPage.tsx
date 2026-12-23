@@ -114,7 +114,7 @@ export function AboutPage({
   const live = useActivity();
   const words = wordsFor(live.hours.length > 0);
   const updated = date(live.to, { day: 'numeric', month: 'long', year: 'numeric' });
-  // the chart and the moving heading are rebuilt when recorded hours arrive
+  // the chart and its heading are rebuilt when recorded hours arrive
   const liveKey = `${live.to}|${live.categories.map((c) => c.id).join(',')}`;
 
   return (
@@ -126,9 +126,9 @@ export function AboutPage({
       ready={ready}
     >
       <section className="about__section about__intro">
-        <Rise as="h1" text={intro.title} />
         <div className="about__lede">
-          <Soft text={intro.text} />
+          <Rise as="h1" text={intro.text} />
+          <Statement text={intro.story} />
           <p className="about__links">
             {identity.links.map((l) => (
               <a key={l.href} href={l.href} {...external(l.href)}>
@@ -138,10 +138,15 @@ export function AboutPage({
             <a href={`mailto:${identity.email}`}>Email</a>
           </p>
         </div>
-      </section>
-
-      <section className="about__section about__story">
-        <Statement text={intro.story} />
+        <div className="about__plate about__time">
+          <h2 key={`t${liveKey}`}>{words.title}</h2>
+          <Near className="about__pulse">
+            <Pulse key={`${theme}|${liveKey}`} activity={live} />
+          </Near>
+          <p className="about__hint">
+            {words.text} {activity.hint} Updated {updated}.
+          </p>
+        </div>
       </section>
 
       <Near className="about__map">
@@ -190,19 +195,6 @@ export function AboutPage({
         </div>
         <Near className="about__plate about__helix">
           <SkillStrands key={theme} groups={groups} day={day} />
-        </Near>
-      </section>
-
-      <section className="about__section about__split about__split--wide">
-        <div>
-          <Rise key={`t${liveKey}`} text={words.title} />
-          <Soft key={`s${liveKey}`} text={words.text} />
-          <p className="about__hint">
-            {activity.hint} Updated {updated}.
-          </p>
-        </div>
-        <Near className="about__plate about__pulse">
-          <Pulse key={`${theme}|${liveKey}`} activity={live} />
         </Near>
       </section>
 

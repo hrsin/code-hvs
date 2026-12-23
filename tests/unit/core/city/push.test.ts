@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import {
+  Gestures,
+  LAPSE,
+  leaves,
+  nextFrom,
+  NOTCH,
+  SWIPE,
+  swipeWorth,
+  Tally,
+} from '@core/city/engine/push';
+import { FLIGHT_WINDOWS, HOLD_WINDOWS, sectionAnchor } from '@core/city/engine/timeline';
+
+/** a touchpad's swipe from `t`: quick to its peak, then a long coast; returns when it ends and what it added */
+function swipe(g: Gestures, t: number, peak = 40) {
+  let worth = 0;
+  for (const px of [3, 9, 20, peak]) worth += g.read(px, (t += 12));
+  for (let px = peak; px > 1; px *= 0.93) worth += g.read(px, (t += 12));
+  return { t, worth };
+}
+
+describe('small scrolls add up', () => {
+  it('takes three notches', () => {
+    const t = new Tally();
+    expect([0, 200, 400, 600].map((at) => t.add(NOTCH, at))).toEqual([0, 0, 1, 0]);
+  });
+
+  it('takes two swipes', () => {
+    const t = new Tally();
+    expect(t.add(SWIPE, 0)).toBe(0);
+    expect(t.add(SWIPE, 500)).toBe(1);
+  });
+
+  it('forgets a push after a while, unless told that it stands, and one the other way', () => {
+    const t = new Tally();
+    t.add(SWIPE, 0);
+    expect(t.add(SWIPE, LAPSE + 1)).toBe(0);
+    expect(t.add(SWIPE, 9 * LAPSE, Infinity)).toBe(1);
+    t.add(SWIPE, 9 * LAPSE + 10);
+    expect(t.add(-SWIPE, 9 * LAPSE + 20)).toBe(0);
+    expect(t.add(-SWIPE, 9 * LAPSE + 30)).toBe(-1);
+  });
+
+  it('counts each notch, and several that arrive as one event', () => {
+    const g = new Gestures();
+    expect([100, 100, 80, 200].map((px, i) => g.read(px, i * 60))).toEqual([2, 2, 2, 4]);
+  });
+
+  it('counts a touchpad swipe once, however long, and a second one begun while it coasts', () => {
+    const g = new Gestures();
+    const one = swipe(g, 0, 120);
+    expect(one.worth).toBe(SWIPE);
+    expect(swipe(g, one.t).worth).toBe(SWIPE);
+  });
+
+  it('is not fooled by a stutter that hands over several events as one', () => {
+    const g = new Gestures();
+    let t = 0;
+    for (const px of [3, 9, 20, 40, 34, 28, 22, 17, 13, 10]) g.read(px, (t += 12));
+    expect(g.read(8 + 7 + 6 + 5, t + 48)).toBe(0);
+    expect(g.began).toBe(false);
+    // nor by one that comes late, with the next on its heels
+    g.read(5, (t += 120));
+    expect(g.read(12, t + 8)).toBe(0);
+    expect(g.began).toBe(false);
+  });
+
+  it('takes a swipe that stalls half-way for one', () => {
+    const g = new Gestures();
+    let t = 0;
+    let worth = 0;
+    for (const px of [4, 12, 28, 60, 60]) worth += g.read(px, (t += 12));
+    t += 300;
+    for (const px of [60, 60, 50, 40, 30]) worth += g.read(px, (t += 12));
+    expect(worth).toBe(SWIPE);
+    t += 300;
+    expect(swipe(g, t).worth).toBe(SWIPE); // and a real second one still counts
+  });
+
+  it('takes swipes of any size, and no taps or slow drags', () => {
+    expect(swipeWorth(30, 80)).toBe(SWIPE);
+    expect(swipeWorth(-300, 80)).toBe(-SWIPE);
+    expect(swipeWorth(8, 50)).toBe(0);
+    expect(swipeWorth(200, 900)).toBe(0);
+  });
+
+  it('finds the next section, and none past the ends', () => {
+    expect(nextFrom(0, 1)).toBe(1);
+    expect(nextFrom(0, -1)).toBeNull();
+    expect(nextFrom(sectionAnchor(4), 1)).toBeNull();
+    const between = (FLIGHT_WINDOWS[1]!.start + FLIGHT_WINDOWS[1]!.end) / 2;
+    expect(nextFrom(between, 1)).toBe(2);
+    expect(nextFrom(between, -1)).toBe(1);
+  });
+
+  it('knows when a scroll would leave the section', () => {
+    const { start, end } = HOLD_WINDOWS[1]!;
+    expect(leaves(end - 0.1, 0.2)).toBe(true);
+    expect(leaves(start + 0.1, -0.2)).toBe(true);
+    expect(leaves(start + 0.1, 0.2)).toBe(false);
+    expect(leaves(HOLD_WINDOWS[4]!.end, 1)).toBe(false);
+  });
+});

@@ -1043,3 +1043,30 @@ Values the brief does not pin, chosen here:
   - The brush cut the last letter of the name in half on wide windows: the word is wider than its column, and a mask ends at its element's box. The box is now at least as wide as its longest word.
   - A landmark's "click to travel" label stayed on screen when the pointer moved onto the overlay: `Picker` dropped the target without reporting it.
 - **The skills tower** can't be hovered or clicked while the experience section shows: it stands right behind the cards.
+
+### ADR-093: Beside the project gallery, what the front project does (2026-12-22)
+- **Problem (owner):** the Projects section listed the same five cards the 3D gallery shows. On a laptop two of them were out of sight, and on a phone the list left the gallery little room.
+- **Decision (owner's pick of three layouts):** the list gives way to one small moving drawing of the project at the front: boards becoming one, a LiDAR sweep fused with the cameras, a noisy recording made clean, a job posting read and tracked, a page fitting each screen. The gallery is unchanged. Turning it changes the drawing, and the card's five numbers turn it.
+- **`src/core/city/demo/`:** `scenes.ts` has a pure function of 0…1 for each `card.visual`; `run.ts` plays it on a canvas only while the section shows. Under reduced motion it shows the result. The drawings illustrate and claim nothing the resume doesn't.
+- **Screen colours:** dark by day too (`--monitor`), like the gallery's own drawings, so the projects' colours and the day/night brush work without a second version.
+- **Phones:** no numbers, as the gallery's buttons are right below; the screen is lower and the heading smaller.
+- **Without 3D** there is no gallery to repeat, so the full list of cards stays.
+- **Content:** `card.demo` is a new optional sentence (up to 80 characters) under the drawing; the tagline stands in for it.
+- **Alternatives:** a large index of names (little that is new); a race track with a stop for each project (says little about them).
+
+### ADR-094: Small scrolls add up to a section, and larger dots on the matrix key (2026-12-22)
+- **Problem (owner):** small turns of the wheel and small swipes changed nothing in the scene. Measured: 19 notches from one section to the next, of which the first 7 to 9 showed nothing, and stopping part-way left no section on screen. On a phone, three 40 px flicks in a row all sprang back, and a swipe on a card never moved the page.
+- **Decision:** `engine/push.ts` adds pushes up. Three notches of a wheel, or two swipes on a touchpad or a phone, less than 1.2 s apart, call the same `scrollToSection` as the rail. They are counted, not measured: at first 150 px was enough, and the owner found one swipe to a section far too fast. One push alone moves the page inside its section and never out of it.
+- **During a flight** the wheel is held, so a coasting touchpad or a long spin is one move and not three. Pushing the other way turns back.
+- **Slow scrolling** is not stuck: at a section's edge the count no longer lapses. A page left between two sections goes to the nearer one.
+- **What scrolls by itself keeps its scrolling:** a gesture that begins on a card with more to show that way belongs to the card until a pause. A card with no more to show passes it on, on phones too.
+- **Not touched:** the scroll bar, the keys, pinch zoom, the page without 3D, and the pages over the city.
+- **Matrix key:** the letters' dots grow from 1.8 to 2.75 (on the reference's 6 px pitch), so they nearly touch, at full strength; the grid's shrink to 1.2. The background stays, as the owner asked if this was enough.
+- **Alternatives:** a shorter page (a notch would still show nothing, and the flights would be rushed); CSS scroll snap on desktop as well (a notch springs back, as it did on phones).
+
+### ADR-095: About opens with one screen, its map stays put, and the pages end with a strip (2026-12-23)
+- **First screen (owner):** the line "I make slow things fast and messy data useful." is gone. The introduction is the heading, the story stands under it and lights up word by word by itself (`Statement` no longer follows the scrolling), and the activity chart ("Where my time goes", or GitHub's until hours are recorded) is beside them. The chart says what the words can't, how the time is really spent, so the page then goes from the place to the work without a stop. On phones it comes after the words.
+- **Map:** `HomeMap` has one pinned screen. The words of the three places swap in one spot, and the camera flies all the way at each change, however little was scrolled. A place takes `--turn` of scrolling (at most 320 px, about three notches, as in the city), and the next one leaves the map. Without WebGL the three texts stand one under another.
+- **Strip (`PageFoot`):** ends About (with Experience and Skills, which are parts of it) and Projects: an invitation, email, GitHub, LinkedIn, résumé, privacy, copyright. Contact has only the last two, as it is the way to get in touch. The city, the header and the menu have none.
+- **Content:** `about.intro.title` is removed and `copy.footer` added. The page without JavaScript is headed "About" and the name.
+- **Alternatives:** CSS snap points for the map (a small turn of the wheel springs back, ADR-094); keeping the chart lower with only its total on top (the same thing twice).
