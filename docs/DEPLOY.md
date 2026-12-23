@@ -160,7 +160,7 @@ Optional: the site works without it; nothing is counted, the lab's Profiles and 
    `CRON_SECRET` (section 2), for Production and Preview.
 4. **Your computer.** Copy `DATABASE_URL` (Vercel → Storage → the database → **.env.local** tab)
    and the same `CRON_SECRET` into `.env.local`. `npm run private` should now show both as set.
-5. **The tables.** Run `npm run db:setup` once. It prints `analytics, profile and hours tables
+5. **The tables.** Run `npm run db:setup` once. It prints `analytics, profile, hours and settings tables
    ready` and is safe to run again. If it fails with `ENOTFOUND` (your computer's DNS can't find
    Neon's address), run `npm run db:sql` instead, copy what it prints, and run it in Neon's
    **SQL Editor** (Vercel → Storage → the database → **Open in Neon**). It is also safe to run again.
@@ -187,6 +187,13 @@ Optional: the site works without it; nothing is counted, the lab's Profiles and 
    New profile sites: in `/lab/profiles`, add Stack Overflow with your numeric user id (the number in
    your profile address, `stackoverflow.com/users/<id>/…`), Codeforces with your handle, and dev.to
    with your username.
+
+**The site's default view (ADR-096).** `/lab/ui` can set whether the site opens by day or by night. It
+needs the `site_settings` table: after deploying this, run `npm run db:setup` once more (or
+`npm run db:sql` in Neon's SQL Editor). Until then the site opens by day and saving in the lab says
+it could not. A change reaches visitors within a few minutes; anyone who has used the day and night
+switch keeps their own choice.
+
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:
