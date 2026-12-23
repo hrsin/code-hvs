@@ -27,6 +27,7 @@
     "example:build": "vite build --config examples/vanilla-port/vite.config.ts --logLevel warn",
     "contrast": "node scripts/check-contrast.ts",
     "assets": "node scripts/optimize-assets.ts",
+    "resume": "node scripts/build-resume.ts",
     "capture:stills": "node scripts/capture-stills.ts",
     "diagrams": "node scripts/diagrams.ts",
     "github": "node scripts/fetch-github.mjs",
