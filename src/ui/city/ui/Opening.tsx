@@ -202,7 +202,7 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
 
     size();
     raf = requestAnimationFrame(frame);
-    void document.fonts.load(face(100)).then(size, () => {});
+    void document.fonts.load(face(100), 'A').then(size, () => {}); // the Latin letters' file alone
     // Whoever wants to get on, gets on. The key is spent on that: behind the mist it would fly the city, or start the car.
     const key = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || LONE.has(e.key)) return; // the browser's, or a screen reader's

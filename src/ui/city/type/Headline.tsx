@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { fitLines } from '@core/city/type/fit';
 import { playAct, type Act } from '@core/city/type/acts';
 import { useArrived } from './effects';
@@ -36,7 +36,8 @@ export function Headline({ as: As, lines, max, act }: Props) {
   const on = useArrived();
   const [wide, small] = max;
 
-  useEffect(() => {
+  // before it is painted: fitted afterwards, everything around it would move
+  useLayoutEffect(() => {
     const h = el.current!;
     const rows = [...h.querySelectorAll<HTMLElement>('.headline__line')];
     let widths: number[] | null = null; // they only change with the face
@@ -49,7 +50,8 @@ export function Headline({ as: As, lines, max, act }: Props) {
       rows.forEach((r, i) => r.style.setProperty('--size', `${sizes[i]!.toFixed(2)}px`));
     };
     fit();
-    void document.fonts.load(FACE).then(
+    // its letters without the spaces: every file of the face has one, and all would come
+    void document.fonts.load(FACE, lines.join('').replace(/\s/g, '')).then(
       () => {
         widths = null;
         fit();

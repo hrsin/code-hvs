@@ -119,6 +119,11 @@ test('each section has its large headline, read as one line', async ({ page }) =
   await page.emulateMedia({ reducedMotion: 'reduce' }); // their widths once they have opened
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
+  // the letters of the site, and not Vietnamese ones too
+  const files = await page.evaluate(() =>
+    performance.getEntriesByType('resource').flatMap((r) => /archivo[^/]*woff2/.exec(r.name) ?? []),
+  );
+  expect(new Set(files).size, files.join()).toBe(1);
   for (const [id, name] of [
     ['about', 'Three years, three roles, one team'],
     ['projects', 'Things I’ve built'],
