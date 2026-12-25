@@ -1120,6 +1120,7 @@ Values the brief does not pin, chosen here:
 ### ADR-103: Local browser tests draw the city on the graphics card (2026-12-25)
 - **Decision:** on the owner's Windows computer Chromium and the Pixel 7 profile use the graphics card (`playwright.config.ts`). CI has none and draws in software as before; `E2E_SOFTWARE=1` does the same locally.
 - **Why:** nearly all the time went on drawing the city in software, at up to 5 s a frame. No test was removed. Fixed waits of 15 and 20 s became "six more frames, and at least three seconds" (`drawn`).
+- **On CI:** the 3D tests took over 74 minutes there and some never got a picture in time (6 s each at 1280 px). Now four jobs share them, and the city is drawn at a quarter of the page's resolution (`fixtures.ts`), except in the tests of the picture itself and of the wheel (`everyPixel`). A failed test is tried once more, not twice.
 - **Alternatives:** one loaded city shared by several tests (quicker still, but a fault in one test spoils the next).
 
 ### ADR-104: The pages over the city and the menu wear its style too (2026-12-25)

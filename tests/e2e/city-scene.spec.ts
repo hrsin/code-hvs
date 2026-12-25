@@ -348,35 +348,40 @@ test('a lost graphics context leaves a readable page', async ({ page }) => {
   await expect(page.locator('#contact form')).toBeVisible();
 });
 
-test('three small turns of the wheel fly to the next section, two do not', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, 'a phone has no wheel');
-  await page.goto('/?quality=low');
-  await expect(page.locator('html')).toHaveAttribute('data-city', 'ready', { timeout: 60_000 });
-  await page.mouse.move(640, 60); // off the cards
-  // sent together: without a graphics card the page takes seconds over each, but they happen at once
-  const turn = (n: number) =>
-    Promise.all(Array.from({ length: n }, () => page.mouse.wheel(0, 100)));
-  // How far the page is, in sections. Not to the px: on a slow machine a turn from before the flight can still
-  // be applied after it, and leaves the page a little past the section's stop.
-  const at = () =>
-    page.evaluate(() => {
-      const [first, second] = [...document.querySelectorAll('.scroll-space__stop')].map(
-        (s) => s.getBoundingClientRect().top,
-      );
-      return -first! / (second! - first!);
-    });
-  await turn(2);
-  await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(0.03); // both handled: the city leans that way. A CI runner took 23 s
-  await page.waitForTimeout(1500); // longer than two turns may lie apart
-  expect(await at()).toBeLessThan(0.25); // only as far as it was turned
-  await turn(3);
-  // the five turns alone come to less than a quarter of the way
-  await expect.poll(at, { timeout: 240_000 }).toBeGreaterThan(0.9);
-  expect(await at()).toBeLessThan(1.25); // one section, not two
-  // the page moves with the flight, which takes minutes when it is drawn without a graphics card
+test.describe('the wheel', () => {
+  // At a quarter of the resolution the browser would tell the page of four turns for each. A small window is quick too.
+  test.use({ everyPixel: true, viewport: { width: 480, height: 300 } });
+
+  test('three small turns of the wheel fly to the next section, two do not', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone has no wheel');
+    await page.goto('/?quality=low');
+    await expect(page.locator('html')).toHaveAttribute('data-city', 'ready', { timeout: 60_000 });
+    await page.mouse.move(240, 40); // off the cards
+    // sent together: without a graphics card the page takes seconds over each, but they happen at once
+    const turn = (n: number) =>
+      Promise.all(Array.from({ length: n }, () => page.mouse.wheel(0, 100)));
+    // How far the page is, in sections. Not to the px: on a slow machine a turn from before the flight can still
+    // be applied after it, and leaves the page a little past the section's stop.
+    const at = () =>
+      page.evaluate(() => {
+        const [first, second] = [...document.querySelectorAll('.scroll-space__stop')].map(
+          (s) => s.getBoundingClientRect().top,
+        );
+        return -first! / (second! - first!);
+      });
+    await turn(2);
+    await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(0.03); // both handled: the city leans that way. A CI runner took 23 s
+    await page.waitForTimeout(1500); // longer than two turns may lie apart
+    expect(await at()).toBeLessThan(0.25); // only as far as it was turned
+    await turn(3);
+    // the five turns alone come to less than a quarter of the way
+    await expect.poll(at, { timeout: 240_000 }).toBeGreaterThan(0.9);
+    expect(await at()).toBeLessThan(1.25); // one section, not two
+    // the page moves with the flight, which takes minutes when it is drawn without a graphics card
+  });
 });
 
 test('the projects card shows one project at work, and its numbers choose which', async ({

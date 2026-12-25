@@ -51,7 +51,7 @@ export const test = base.extend<{
   everyPixel: boolean;
 }>({
   sceneQuality: ['off', { option: true }],
-  /** For a test that looks at the city's picture itself: drawn at the page's full resolution in software too. */
+  /** For a test of the city's picture itself, or of the wheel: the page's full resolution in software too. */
   everyPixel: [false, { option: true }],
   /** In software the city is drawn at a quarter of the page's resolution. The page's own layout stays as it is. */
   deviceScaleFactor: async ({ sceneQuality, everyPixel, deviceScaleFactor }, use) =>
@@ -82,37 +82,7 @@ export const test = base.extend<{
     const goto = page.goto.bind(page);
     page.goto = async (...args: Parameters<Page['goto']>) => {
       const response = await goto(...args);
-      const from = Date.now();
       await pageReady(page, sceneQuality === 'auto' ? CITY_START : 10_000);
-      if (process.env.CI && sceneQuality === 'auto') {
-        const ready = Date.now() - from;
-        // TEMPORARY: how is the city drawn here?
-        const how = await page.evaluate(async () => {
-          const gpu = (
-            navigator as unknown as {
-              gpu?: { requestAdapter(): Promise<{ info?: object } | null> };
-            }
-          ).gpu;
-          const adapter = await gpu?.requestAdapter().catch(() => null);
-          const i = adapter?.info as Record<string, string> | undefined;
-          const frames: number[] = [];
-          let last = performance.now();
-          const start = last;
-          while (frames.length < 5 && last - start < 40_000) {
-            await new Promise(requestAnimationFrame);
-            frames.push(Math.round(performance.now() - last));
-            last = performance.now();
-          }
-          const c = document.querySelector('canvas');
-          return JSON.stringify({
-            city: document.documentElement.dataset.city,
-            webgpu: i ? `${i.vendor} ${i.architecture} ${i.description}` : null,
-            frames,
-            size: c && `${c.width}x${c.height}`,
-          });
-        });
-        console.log(`[city] ${args[0]} ready ${ready} ms, ${how}`);
-      }
       return response;
     };
     await use(page);
