@@ -62,9 +62,9 @@ test('three small turns of the wheel fly to the next section, two do not', async
   expect(await at()).toBeLessThan(0.25); // only as far as it was turned
   await turn(3);
   // the five turns alone come to less than a quarter of the way
-  await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(0.9);
+  await expect.poll(at, { timeout: 240_000 }).toBeGreaterThan(0.9);
   expect(await at()).toBeLessThan(1.25); // one section, not two
-  // the camera follows the page, but needs minutes for the flight when it is drawn without a graphics card
+  // the page moves with the flight, which takes minutes when it is drawn without a graphics card
 });
 
 test('the projects card shows one project at work, and its numbers choose which', async ({
