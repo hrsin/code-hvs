@@ -3,7 +3,7 @@
  * CityLayout: the document of every public page. The city (React, `@ui/city`) runs in `#city` and
  * takes over the whole page; what the server sends is
  * - the head: SEO, icons, theme colour, fonts;
- * - a loading screen, the first thing to paint, which the app replaces with its own;
+ * - the city as mist, the first thing to paint, out of which the opening or the page comes (ADR-104);
  * - the page's content as plain HTML (PlainPage), for crawlers, for readers without JavaScript,
  *   and for when the app fails to start;
  * - the content as JSON, which `@core/city/readContent` reads.
@@ -24,6 +24,8 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@ui/city/styles.css';
 import '@ui/city/hero.css';
+import '@ui/city/mist.css';
+import '@ui/city/ui/opening.css';
 import '@ui/city/flat.css';
 import '@ui/city/live.css';
 import '@ui/city/ui/scrollbar.css';
@@ -73,7 +75,7 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content={THEME_INK.day} />
     {/* Before the first paint: JS is on, night if that was chosen or is the site's default, and whether the visit
-        begins above the clouds. */}
+        begins with the opening. */}
     <script is:inline set:html={boot} />
     {/* the headings: the home page's own lettering, and the city's on the pages over it (ADR-100, ADR-104) */}
     <link
@@ -88,17 +90,7 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
   </head>
   <body>
     <div id="city">
-      <div class="loader loader--first" aria-hidden="true">
-        <div class="loader__top">{content.identity.role} · Portfolio</div>
-        <div class="loader__frame">
-          <span class="loader__title">{content.identity.name}</span>
-          <span class="loader__bar" style="transform: scaleX(0)"></span>
-        </div>
-        <div class="loader__bottom">
-          <span class="loader__count">000</span>
-          <span class="loader__label">Booting</span>
-        </div>
-      </div>
+      <div class="mist mist--first" aria-hidden="true"></div>
     </div>
     <PlainPage route={route} content={content} />
     <ConsentBar sign />

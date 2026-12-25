@@ -1,0 +1,227 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ARRIVED_KEY } from '@core/city/arrival';
+import { identity } from '@core/city/content';
+import { lockup, type Row } from '@core/city/opening/lockup';
+import { BACK, openingAt } from '@core/city/opening/sheet';
+import { SignAction } from './sign/SignAction';
+import './opening.css';
+
+/** ms a visitor waits for the city at most: then the name opens onto the picture of it, and the city comes later */
+const PATIENCE = 6500;
+/** the face, with its widest letters */
+const face = (size: number) =>
+  `900 expanded ${size}px 'Archivo Variable', 'Arial Black', sans-serif`;
+const slim = matchMedia('(max-width: 760px), (max-aspect-ratio: 9/10)');
+/** the letter one flies through: it has a stem without a hole in it */
+const WAY = 'I';
+
+interface Name {
+  rows: Row[];
+  /** the middle of the way in */
+  eye: { x: number; y: number };
+}
+
+function layName(pen: CanvasRenderingContext2D, w: number, h: number): Name {
+  const measure = (word: string) => {
+    pen.font = face(100);
+    const m = pen.measureText(word);
+    return { width: m.width, cap: m.actualBoundingBoxAscent };
+  };
+  const rows = lockup(identity.name, w, h, measure);
+  const row = rows.findLast((r) => r.word.includes(WAY)) ?? rows.at(-1)!;
+  const before = measure(row.word.slice(0, Math.max(0, row.word.indexOf(WAY)))).width;
+  const letter = measure(row.word.includes(WAY) ? WAY : row.word[0]!);
+  const k = row.size / 100;
+  return {
+    rows,
+    eye: { x: row.x + (before + letter.width / 2) * k, y: row.y - (letter.cap * k) / 2 },
+  };
+}
+
+type Props = {
+  /** 0..1 of the city that is there */
+  progress: number;
+  ready: boolean;
+  /** metres to stand the camera behind its place */
+  onBack: (metres: number) => void;
+  /** the page takes over */
+  onOver: () => void;
+};
+
+/**
+ * A first visit begins in mist, in the colours of the city's own view (ADR-104). The owner's name fills as the city
+ * loads, turns to clear glass, and the visitor flies through it. Any key, wheel or touch ends it at once.
+ */
+export function Opening({ progress, ready, onBack, onOver }: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const now = useRef({ progress, ready, onBack, onOver });
+  now.current = { progress, ready, onBack, onOver };
+  const skip = useRef(() => {});
+  const [gone, setGone] = useState(false); // the words and the button leave as the name opens
+
+  // over the page from its first moment, not one paint later
+  useLayoutEffect(() => {
+    document.documentElement.dataset.opening = '';
+    return () => void delete document.documentElement.dataset.opening;
+  }, []);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(ARRIVED_KEY, '1');
+    } catch {
+      /* storage blocked: then it did not play either (arrival.ts) */
+    }
+    const cv = canvas.current!;
+    const pen = cv.getContext('2d')!;
+    const style = getComputedStyle(document.documentElement);
+    const read = (name: string) => style.getPropertyValue(name).trim();
+    const mist = new Image();
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let name: Name | null = null;
+    let raf = 0;
+    let began = 0; // when it was first seen: a tab in the background has not begun
+    let opened = 0;
+    let shown = 0;
+    let back = BACK;
+    let over = false;
+
+    const size = () => {
+      w = innerWidth;
+      h = innerHeight;
+      dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      name = layName(pen, w, h);
+      const view = /url\(["']?(.+?)["']?\)/.exec(read('--mist-view'))?.[1];
+      if (view && mist.src !== view) mist.src = view;
+    };
+    const each = (draw: 'fillText' | 'strokeText') => {
+      for (const r of name!.rows) {
+        pen.font = face(r.size);
+        pen[draw](r.word, r.x, r.y);
+      }
+    };
+    const paintMist = () => {
+      const veil = read('--mist');
+      pen.fillStyle = `rgb(${veil})`;
+      pen.fillRect(0, 0, w, h);
+      if (!mist.complete || !mist.naturalWidth) return;
+      const k = Math.max(w / mist.naturalWidth, h / mist.naturalHeight);
+      const [iw, ih] = [mist.naturalWidth * k, mist.naturalHeight * k];
+      pen.imageSmoothingQuality = 'high';
+      pen.drawImage(mist, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      pen.fillStyle = `rgb(${veil} / ${read('--mist-veil')})`;
+      pen.fillRect(0, 0, w, h);
+    };
+
+    const end = () => {
+      if (over) return;
+      over = true;
+      cancelAnimationFrame(raf);
+      // the camera comes the rest of the way by itself
+      const { onBack, onOver } = now.current;
+      const from = performance.now();
+      const start = back;
+      const settle = (t: number) => {
+        const p = Math.min(1, (t - from) / 700);
+        onBack(start * (1 - p) ** 3);
+        if (p < 1) requestAnimationFrame(settle);
+      };
+      if (start > 0) requestAnimationFrame(settle);
+      onOver();
+    };
+
+    const frame = (t: number) => {
+      raf = requestAnimationFrame(frame);
+      began ||= t;
+      const { progress, ready, onBack } = now.current;
+      const m = openingAt(opened ? t - opened : 0, slim.matches);
+      back = m.back;
+      onBack(back);
+      if (m.over) return end();
+
+      shown += ((ready ? 1 : progress) - shown) * 0.075;
+      const colour = read('--opening-fill');
+      pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pen.globalCompositeOperation = 'source-over';
+      pen.globalAlpha = 1;
+      pen.clearRect(0, 0, w, h);
+      paintMist();
+      pen.fillStyle = pen.strokeStyle = colour;
+      pen.lineJoin = 'round';
+      if (!opened) {
+        pen.globalAlpha = 0.2;
+        each('fillText');
+        pen.globalAlpha = 1;
+        pen.save();
+        pen.beginPath();
+        pen.rect(0, 0, w * (0.04 + shown * 0.96), h);
+        pen.clip();
+        each('fillText');
+        pen.restore();
+        if ((ready && shown > 0.985) || t - began > PATIENCE) {
+          opened = t;
+          cv.style.background = 'none';
+          setGone(true);
+        }
+        return;
+      }
+      const { eye } = name!;
+      const k = m.zoom;
+      const at = (middle: number, from: number) => from + (middle - from) * m.pan - from * k;
+      pen.setTransform(dpr * k, 0, 0, dpr * k, dpr * at(w / 2, eye.x), dpr * at(h / 2, eye.y));
+      pen.lineWidth = (slim.matches ? 3 : 5) / k; // a rim of metal keeps the letters' shape
+      pen.globalAlpha = m.mist;
+      each('strokeText');
+      pen.globalAlpha = 1;
+      pen.globalCompositeOperation = 'destination-out';
+      each('fillText');
+      pen.globalCompositeOperation = 'source-over';
+      if (m.fill > 0) {
+        pen.globalAlpha = m.fill;
+        each('fillText');
+      }
+      if (m.mist < 1) {
+        pen.setTransform(1, 0, 0, 1, 0, 0);
+        pen.globalCompositeOperation = 'destination-out';
+        pen.globalAlpha = 1 - m.mist;
+        pen.fillRect(0, 0, cv.width, cv.height);
+      }
+    };
+
+    size();
+    raf = requestAnimationFrame(frame);
+    void document.fonts.load(face(100)).then(size, () => {});
+    // whoever wants to get on, gets on: also by a key that the button for it does not need
+    const key = (e: KeyboardEvent) =>
+      (e.target as Element | null)?.closest?.('.opening') && ['Enter', ' '].includes(e.key)
+        ? undefined
+        : end();
+    const passive = { passive: true } as const;
+    addEventListener('resize', size);
+    addEventListener('keydown', key);
+    addEventListener('wheel', end, passive);
+    addEventListener('touchmove', end, passive);
+    skip.current = end;
+    return () => {
+      over = true;
+      cancelAnimationFrame(raf);
+      removeEventListener('resize', size);
+      removeEventListener('keydown', key);
+      removeEventListener('wheel', end);
+      removeEventListener('touchmove', end);
+    };
+  }, []);
+
+  return (
+    <div className="opening" data-gone={gone || undefined}>
+      <canvas ref={canvas} aria-hidden="true" />
+      <div className="opening__foot" inert={gone}>
+        <p role="status">Building the city</p>
+        <SignAction label="Skip" onClick={() => skip.current()} />
+      </div>
+    </div>
+  );
+}

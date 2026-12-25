@@ -55,8 +55,8 @@ Plan: `docs/superpowers/plans/2026-12-25-through-the-name.md`. The owner chose b
 - [x] N1 — Fonts and the two accents — DONE (the commit that adds this line)
 - [x] N2 — Headlines, and words that act — DONE (the commit that adds this line)
 - [x] N3 — What each section says, and where — DONE (the same commit)
-- [ ] N4 — The opening — IN PROGRESS
-- [ ] N5 — Proof — TODO
+- [x] N4 — The opening — DONE (the commit that adds this line)
+- [ ] N5 — Proof — IN PROGRESS
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.

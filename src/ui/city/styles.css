@@ -108,7 +108,6 @@ html[data-mood='dusk'] {
 .about,
 .sc-root,
 .plain,
-.loader,
 .on-sign,
 .sign,
 .sign-action,
@@ -965,77 +964,6 @@ html[data-theme='day'] .field select {
   font-size: 10px;
   letter-spacing: 0.16em;
   color: rgba(247, 244, 238, 0.76);
-}
-
-/* ---------- loader ---------- */
-.loader {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: 26px var(--pad);
-  background: var(--ink);
-  transition:
-    opacity 1.2s var(--ease),
-    visibility 1.2s;
-}
-.loader.is-done {
-  opacity: 0;
-  visibility: hidden;
-}
-.loader__top {
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--paper-50);
-}
-.loader__frame {
-  place-self: center;
-  position: relative;
-  padding: 22px 34px;
-  border: 1px solid var(--paper-12);
-}
-.loader__title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(30px, 5vw, 64px);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.loader__bar {
-  position: absolute;
-  left: -1px;
-  right: -1px;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--cyan), var(--magenta));
-  box-shadow: 0 0 14px var(--cyan);
-  transform-origin: left;
-  transition: transform 0.5s var(--ease);
-}
-.loader__bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-family: var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-}
-.loader__count {
-  font-family: var(--display);
-  font-size: 42px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-.loader__label {
-  font-size: 11px;
-  color: var(--paper-50);
-}
-.loader.is-error .loader__label {
-  color: var(--magenta);
 }
 
 /* ---------- responsive ---------- */

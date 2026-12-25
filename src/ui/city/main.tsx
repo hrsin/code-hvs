@@ -39,11 +39,10 @@ export async function mountCity(root: HTMLElement, plain: HTMLElement | null): P
               mood: currentMood,
               content: sceneContent(CONTENT),
               base: '/halcyon/',
-              arrive: 'arrive' in document.documentElement.dataset,
               found: readSensors(localStore()),
             }
       }
-      early={tier !== 'high'}
+      arrive={'arrive' in document.documentElement.dataset}
     />,
   );
   plain?.remove();

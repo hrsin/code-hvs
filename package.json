@@ -28,6 +28,7 @@
     "contrast": "node scripts/check-contrast.ts",
     "assets": "node scripts/optimize-assets.ts",
     "resume": "node scripts/build-resume.ts",
+    "mist": "node scripts/build-mist.ts",
     "capture:stills": "node scripts/capture-stills.ts",
     "diagrams": "node scripts/diagrams.ts",
     "github": "node scripts/fetch-github.mjs",

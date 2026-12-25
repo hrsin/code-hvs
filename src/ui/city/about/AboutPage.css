@@ -6,7 +6,7 @@
 
   position: fixed;
   inset: 0;
-  z-index: 11; /* over the loader too: a shared link doesn't wait for the city */
+  z-index: 11; /* over the city's own layers */
   overflow: hidden auto;
   overscroll-behavior: contain;
   color: var(--paper);
@@ -25,15 +25,10 @@ html:is(.about-open, .work-open) {
   scrollbar-width: none;
 }
 /* the site's overlay gives way; the city itself stays, and so does the menu */
-html.about-open :is(.ui, .sc-root, .loader) {
+html.about-open :is(.ui, .sc-root) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s;
-}
-
-/* a project opened by its address doesn't wait for the city either */
-html.work-open .loader {
-  visibility: hidden;
 }
 
 /* What lies between the city and the words. Until the city is ready (or without WebGL) it is the city's sky instead. */

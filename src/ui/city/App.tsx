@@ -12,7 +12,6 @@ import { EngineContext, FlatContext, emitFrame } from './ui/scene';
 import { ContactPanel } from './ui/ContactPanel';
 import { ProjectsPanel } from './ui/ProjectsPanel';
 import { AboutPanel, HeroPanel, SkillsPanel } from './ui/Sections';
-import { ARRIVED_KEY } from '@core/city/arrival';
 import { identity, sections, titles } from '@core/city/content';
 import { keepSensor, localStore, sensorNote } from '@core/city/sensors';
 
@@ -28,6 +27,7 @@ import { SiteMenu } from './ui/SiteMenu';
 import { DaySwitch } from './ui/DaySwitch';
 import { PlayLayer } from './ui/play/PlayLayer';
 import { emitPlay, usePlayMode } from './ui/play/store';
+import { Opening } from './ui/Opening';
 import { Still } from './ui/Still';
 import { useAddress } from './ui/useAddress';
 import { useIdle } from './ui/useIdle';
@@ -48,17 +48,17 @@ const railBow = (t: number) => (1 - Math.sqrt(1 - ((2 * t - 1) * SPAN) ** 2)) / 
 const SWAY = 6;
 
 /**
- * `quality`: how the city is drawn, or null for no 3D at all. `early` (every tier but `high`): the page can be read and
- * scrolled at once, over a still of the same view, and the city fades in when it is built. Without it a loading screen
- * covers the page until then.
+ * `quality`: how the city is drawn, or null for no 3D at all. The page can be read and scrolled at once, over a still of
+ * the same view, and the city fades in when it is built. `arrive`: a first visit, which begins in mist (Opening.tsx).
  */
-export function App({ quality, early }: { quality: EngineOptions | null; early: boolean }) {
+export function App({ quality, arrive }: { quality: EngineOptions | null; arrive: boolean }) {
   const [flat, setFlat] = useState(quality === null);
   const [engine, setEngine] = useState<EngineHandle | null>(null);
-  const [progress, setProgress] = useState({ p: 0, label: 'Booting' });
+  const [progress, setProgress] = useState(0);
   const [built, setBuilt] = useState(false);
   const ready = built || flat;
-  const shown = ready || early;
+  const [opening, setOpening] = useState(arrive);
+  const shown = !opening;
   const [active, setActive] = useState(0);
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const [fps, setFps] = useState(0);
@@ -101,16 +101,8 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
   }, []);
 
   const callbacks: EngineCallbacks = {
-    progress: (p, label) => setProgress({ p, label }),
-    ready: () => {
-      setBuilt(true);
-      if (!quality?.arrive) return;
-      try {
-        sessionStorage.setItem(ARRIVED_KEY, '1');
-      } catch {
-        /* storage blocked: then it did not play either (arrival.ts) */
-      }
-    },
+    progress: (p) => setProgress(p),
+    ready: () => setBuilt(true),
     frame: onFrame,
     hover: (h) => {
       setHover((prev) => (prev?.id === h?.id ? prev : h));
@@ -157,7 +149,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
 
   // Until the engine takes over, the page's own scrolling moves the sections.
   useEffect(() => {
-    if (ready || !early) return;
+    if (ready) return;
     const opacities = SECTION_IDS.map(() => 0);
     let asked = 0;
     const read = () => {
@@ -173,7 +165,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
       removeEventListener('scroll', ask);
       cancelAnimationFrame(asked);
     };
-  }, [ready, early, onFrame]);
+  }, [ready, onFrame]);
 
   // Without the engine nothing reports where the reader is: watch the sections themselves.
   useEffect(() => {
@@ -241,7 +233,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
           <Still at={active} />
         ) : (
           <>
-            {early && <Still under at={active} arriving={quality.arrive ?? false} />}
+            <Still under at={active} />
             <Stage options={quality} callbacks={callbacks} onEngine={setEngine} spacer={length} />
             {/* its length is the timeline's; the stops mark where each section rests */}
             <div
@@ -260,7 +252,11 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
           </>
         )}
 
-        <div className={`ui ${shown ? 'is-ready' : ''}`} inert={over}>
+        <div
+          className={`ui ${shown ? 'is-ready' : ''}`}
+          data-arrival={active === 0 || undefined}
+          inert={over}
+        >
           <div className="ui__scrim" />
           <header className="top" data-ui>
             <button
@@ -357,19 +353,14 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
         {/* over the pages too: it is the way round the whole site */}
         {(shown || over) && <SiteMenu active={active} />}
 
-        <div className={`loader ${shown ? 'is-done' : ''}`} role="status" aria-live="polite">
-          <div className="loader__top">{identity.role} · Portfolio</div>
-          <div className="loader__frame">
-            <span className="loader__title">{identity.name}</span>
-            <span className="loader__bar" style={{ transform: `scaleX(${progress.p})` }} />
-          </div>
-          <div className="loader__bottom">
-            <span className="loader__count">
-              {String(Math.round(progress.p * 100)).padStart(3, '0')}
-            </span>
-            <span className="loader__label">{progress.label}</span>
-          </div>
-        </div>
+        {opening && !over && (
+          <Opening
+            progress={progress}
+            ready={ready}
+            onBack={(m) => engine?.setBack(m)}
+            onOver={() => setOpening(false)}
+          />
+        )}
       </FlatContext.Provider>
     </EngineContext.Provider>
   );

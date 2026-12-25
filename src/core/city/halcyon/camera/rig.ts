@@ -19,6 +19,8 @@ export class Rig {
   private room = WANDER[0]!;
   private raise = RAISE[0]!;
   calm = false;
+  /** Metres it stands behind its place, along its gaze: the page's opening comes forward through them. */
+  back = 0;
   pointer(x: number, y: number): void {
     this.wantX = x;
     this.wantY = y;
@@ -85,6 +87,7 @@ export class Rig {
         this.q.setFromAxisAngle(this.e.set(1, 0, 0), -Math.atan(half * this.raise) * tall),
       );
     }
+    if (this.back) cam.translateZ(this.back);
     // `shift` slides the picture sideways without turning the camera, so towers stay upright
     const film = -p.shift * (1 - tall) * cam.aspect * 2 * half * cam.getFilmWidth();
     if (Math.abs(cam.fov - fov) > 1e-4 || Math.abs(cam.filmOffset - film) > 1e-4) {

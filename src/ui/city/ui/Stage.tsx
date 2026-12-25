@@ -36,8 +36,19 @@ export function Stage(props: {
       play: (i) => cbs.current.play?.(i),
       found: (n, i, all) => cbs.current.found?.(n, i, all),
     };
+    // Not for a tab in the background: a city takes much of a computer, and may never be looked at.
+    const seen = new Promise<void>((go) => {
+      const look = () => {
+        if (document.hidden) return;
+        document.removeEventListener('visibilitychange', look);
+        go();
+      };
+      document.addEventListener('visibilitychange', look, { signal: ctrl.signal });
+      look();
+    });
     // Loaded on its own, so the page around it doesn't wait for it (and goes without it when there is no 3D).
-    import('@core/city/engine/Engine')
+    seen
+      .then(() => import('@core/city/engine/Engine'))
       .then(({ createEngine }) => {
         ctrl.signal.throwIfAborted();
         const length = spacer.current.current;
