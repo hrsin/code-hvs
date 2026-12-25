@@ -88,9 +88,6 @@
 
 /* phones: a low strip, so that the gallery above it has the screen */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  #projects:has(.demo) .panel__title {
-    font-size: 24px;
-  }
   #projects:has(.demo) .panel__glass {
     padding: 14px 14px 12px;
   }

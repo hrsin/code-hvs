@@ -12,6 +12,8 @@ const PATIENCE = 6500;
 const face = (size: number) =>
   `900 expanded ${size}px 'Archivo Variable', 'Arial Black', sans-serif`;
 const slim = matchMedia('(max-width: 760px), (max-aspect-ratio: 9/10)');
+/** keys that do nothing alone */
+const LONE = new Set(['Control', 'Shift', 'Alt', 'Meta', 'CapsLock']);
 /** the letter one flies through: it has a stem without a hole in it */
 const WAY = 'I';
 
@@ -59,6 +61,10 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
   const skip = useRef(() => {});
   const [gone, setGone] = useState(false); // the words and the button leave as the name opens
 
+  // said once the place for it is there: a screen reader leaves out what comes along with it
+  const [said, setSaid] = useState('');
+  useEffect(() => setSaid('Building the city'), []);
+
   // over the page from its first moment, not one paint later
   useLayoutEffect(() => {
     document.documentElement.dataset.opening = '';
@@ -84,6 +90,7 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
     let began = 0; // when it was first seen: a tab in the background has not begun
     let opened = 0;
     let shown = 0;
+    let last = 0;
     let back = BACK;
     let over = false;
 
@@ -135,14 +142,16 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
 
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
-      began ||= t;
+      began ||= last ||= t;
       const { progress, ready, onBack } = now.current;
       const m = openingAt(opened ? t - opened : 0, slim.matches);
       back = m.back;
       onBack(back);
       if (m.over) return end();
 
-      shown += ((ready ? 1 : progress) - shown) * 0.075;
+      // as quick on every screen, however many pictures it shows in a second
+      shown += ((ready ? 1 : progress) - shown) * (1 - Math.exp((last - t) / 210));
+      last = t;
       const colour = read('--opening-fill');
       pen.setTransform(dpr, 0, 0, dpr, 0, 0);
       pen.globalCompositeOperation = 'source-over';
@@ -194,14 +203,20 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
     size();
     raf = requestAnimationFrame(frame);
     void document.fonts.load(face(100)).then(size, () => {});
-    // whoever wants to get on, gets on: also by a key that the button for it does not need
-    const key = (e: KeyboardEvent) =>
-      (e.target as Element | null)?.closest?.('.opening') && ['Enter', ' '].includes(e.key)
-        ? undefined
-        : end();
+    // Whoever wants to get on, gets on. The key is spent on that: behind the mist it would fly the city, or start the car.
+    const key = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || LONE.has(e.key)) return; // the browser's, or a screen reader's
+      if ((e.target as Element | null)?.closest?.('.opening') && ['Enter', ' '].includes(e.key))
+        return; // the button's own
+      if (e.key !== 'Tab') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      end();
+    };
     const passive = { passive: true } as const;
     addEventListener('resize', size);
-    addEventListener('keydown', key);
+    addEventListener('keydown', key, true);
     addEventListener('wheel', end, passive);
     addEventListener('touchmove', end, passive);
     skip.current = end;
@@ -209,7 +224,7 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
       over = true;
       cancelAnimationFrame(raf);
       removeEventListener('resize', size);
-      removeEventListener('keydown', key);
+      removeEventListener('keydown', key, true);
       removeEventListener('wheel', end);
       removeEventListener('touchmove', end);
     };
@@ -217,10 +232,10 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
 
   return (
     <div className="opening" data-gone={gone || undefined}>
-      <canvas ref={canvas} aria-hidden="true" />
+      <canvas ref={canvas} aria-hidden="true" onPointerDown={() => skip.current()} />
       <div className="opening__foot" inert={gone}>
-        <p role="status">Building the city</p>
-        <SignAction label="Skip" onClick={() => skip.current()} />
+        <p role="status">{said}</p>
+        <SignAction label="Skip" name="Skip the opening" onClick={() => skip.current()} />
       </div>
     </div>
   );

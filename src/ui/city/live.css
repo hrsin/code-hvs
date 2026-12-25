@@ -18,7 +18,7 @@
   html:not([data-city='flat']) .panel--slim {
     top: auto;
     bottom: max(28px, 5vh);
-    width: min(27vw, 392px);
+    width: clamp(330px, 27vw, 392px);
     max-height: calc(100vh - 120px);
     transform: translate3d(0, calc(var(--enter) * 26px), 0);
   }
@@ -29,6 +29,22 @@
   /* the question about return visits lies along the bottom until it is answered */
   html:not([data-city='flat']) body:has(.consent:not([hidden])) .panel--slim {
     bottom: 100px;
+  }
+}
+/* a phone held sideways, a low window: closer together, and to the edge */
+@media (max-height: 640px) and (min-width: 761px) and (min-aspect-ratio: 9/10) {
+  html:not([data-city='flat']) .panel--slim:not(#skills) {
+    bottom: 12px;
+    max-height: calc(100vh - 24px);
+  }
+  html:not([data-city='flat']) .panel--slim .sign:not(.strip, .sign-action) {
+    padding: 14px 18px;
+  }
+  .panel--slim :is(.figures, .project-plate__turn, .panel__action) {
+    margin-top: 10px;
+  }
+  .panel--slim .figures {
+    padding-top: 10px;
   }
 }
 .panel__more {
@@ -47,28 +63,6 @@
   letter-spacing: 0;
   text-transform: none;
 }
-/* skills: a strip along the foot, so that the tree keeps its signs */
-.strip {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 14px 22px;
-}
-.strip .headline {
-  flex: none;
-  width: min(19vw, 290px);
-}
-@media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  .strip {
-    display: block;
-    padding: 18px;
-  }
-  .strip .headline {
-    width: auto;
-    margin-bottom: 14px;
-  }
-}
-
 /* Dusk is lighter than night, and the page wears night: more goes behind the title, and plates under what stands
    straight on the sky. */
 html[data-mood='dusk'] .ui__scrim {
@@ -103,7 +97,7 @@ html[data-mood='dusk'] .rail__item.is-active {
   }
 }
 
-/* These hang a little before the picture. Projects and Contact go by their places in it (usePlace.ts). */
+/* These hang a little before the picture. The contact form goes by its place in it (usePlace.ts). */
 @media (min-width: 761px) and (min-aspect-ratio: 9/10) {
   html[data-city='ready'] :is(#hero, .panel--slim):not([data-placed]) {
     translate: var(--sway, 0) 0;
@@ -169,58 +163,6 @@ html[data-city='ready'] #contact[data-placed] {
 .ui:has(#contact[data-placed]) .rail:not(:hover, :focus-within) .rail__item::after {
   right: auto;
   width: 32px; /* behind the number alone */
-}
-
-/* ---------- the categories on the skills' tree ---------- */
-.picks,
-.skill-signs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.sign-action.picks__key {
-  --edge: var(--tone, var(--sign-line));
-  padding: 4px 12px;
-  font-size: 15px;
-  color: color-mix(in srgb, var(--tone, var(--sign-gold)) 45%, var(--sign-cream));
-}
-@media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  .picks {
-    gap: 6px;
-  }
-}
-/* a phone held sideways: one line, to be drawn along, or it lies over the tree */
-@media (max-height: 520px) and (min-aspect-ratio: 9/10) {
-  .strip {
-    padding: 4px 12px;
-  }
-  .strip .headline {
-    display: none; /* the label of the section says it */
-  }
-  .skill-signs,
-  .skill-signs .picks {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-  }
-  .skill-signs {
-    max-width: calc(100vw - 150px);
-    padding: 6px; /* the focus rings */
-    overflow-x: auto;
-    scrollbar-width: none;
-    touch-action: pan-x;
-    mask: linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
-  }
-  .skill-signs :is(.picks, .sign-action) {
-    flex: none;
-  }
-  html[data-city='ready'] body:not(:has(.consent:not([hidden]))) #skills.panel--slim {
-    bottom: 4px;
-  }
-}
-.panel__glass .picks {
-  justify-content: flex-start;
-  margin-bottom: 18px;
 }
 
 /* ---------- nobody at the controls ---------- */

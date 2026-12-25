@@ -39,6 +39,10 @@ export async function drawn(page: Page): Promise<void> {
   });
 }
 
+/** Not this tab's first visit: the page is there at once, without the opening (ADR-104). */
+export const beenHere = (page: Page): Promise<unknown> =>
+  page.addInitScript(() => sessionStorage.setItem('hvs:arrived', '1'));
+
 /**
  * `sceneQuality`: specs run with the 3D city off (`hvs:quality` = off), so parallel workers
  * rendering software WebGL (SwiftShader) don't starve each other. Specs of the 3D city opt in with `test.use({ sceneQuality: 'auto' })`.
@@ -60,10 +64,10 @@ export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: bool
           options,
         );
     }
+    await beenHere(page);
     await page.addInitScript((quality) => {
       try {
         sessionStorage.setItem('hvs:booted', '1');
-        sessionStorage.setItem('hvs:arrived', '1'); // the way in through the clouds would take minutes in software
         if (quality === 'off') localStorage.setItem('hvs:quality', 'off');
       } catch {
         // ignore: the full loader still finishes within 6s

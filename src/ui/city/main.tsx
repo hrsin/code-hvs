@@ -10,7 +10,7 @@ import { loadPage } from './ui/lazyPages';
 import { currentMood, readDefault } from './ui/theme';
 
 /**
- * Starts the city in `root`, in place of the loading screen the server sent. `plain` is the same content as
+ * Starts the city in `root`, in place of the mist the server sent. `plain` is the same content as
  * ordinary HTML: it goes once the app has taken over, and stays if the app never does.
  * No StrictMode: its double mount would build the whole city twice in development.
  */

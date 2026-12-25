@@ -197,6 +197,13 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
     };
   }, [covered]);
 
+  // a page opened over it ends the opening for good
+  useEffect(() => {
+    if (!over || !opening) return;
+    setOpening(false);
+    engine?.setBack(0);
+  }, [over, opening, engine]);
+
   // Keyboard: ↑/↓ or PageUp/PageDown step between sections.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -109,7 +109,17 @@ flagged the new name until it was listed.*
 
 ## Change the 3D city
 See "Changing things" in [`docs/SCENE.md`](SCENE.md#changing-things). If the first view changes, run
-`npm run dev` and, in another terminal, `npm run capture:stills`.
+`npm run dev` and, in another terminal, `npm run capture:stills`. Then `npm run mist`: the opening's mist is made from
+those pictures (ADR-104).
+
+## Change the home page's accent, headlines or opening
+- **Accent:** brass is the default. For teal, add `data-brand="teal"` to `<html>` in `src/ui/layout/CityLayout.astro`.
+  Their colours are `--brand…` at the top of `src/ui/city/styles.css`. The city's own signs stay gold.
+- **Headlines:** `copy.headlines` in `src/content/site/city.json`, a line to an entry. Each line fills its column by itself.
+- **The three figures:** `stats` in the same file. The way each comes in is `HOW` in `src/ui/city/type/Figures.tsx`.
+- **Opening:** its timing is `src/core/city/opening/sheet.ts`; how long it waits for the city is `PATIENCE` in
+  `src/ui/city/ui/Opening.tsx`. To see it again, open the site in a new tab.
+- **Check:** `npm run verify`, then `npm run test:e2e -- city-nav city-scene contrast`.
 
 ## Change the city's words
 Headings, button-side copy, the three headline numbers and the tool belt are in

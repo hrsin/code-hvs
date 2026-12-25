@@ -1,0 +1,73 @@
+/* skills: a strip along the foot, so that the tree keeps its signs */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 22px;
+}
+.strip .headline {
+  flex: none;
+  width: min(19vw, 290px);
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .strip {
+    display: block;
+    padding: 18px;
+  }
+  .strip .headline {
+    width: auto;
+    margin-bottom: 14px;
+  }
+}
+
+/* ---------- the categories on the skills' tree ---------- */
+.picks,
+.skill-signs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sign-action.picks__key {
+  --edge: var(--tone, var(--sign-line));
+  padding: 4px 12px;
+  font-size: 15px;
+  color: color-mix(in srgb, var(--tone, var(--sign-gold)) 45%, var(--sign-cream));
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .picks {
+    gap: 6px;
+  }
+}
+/* a phone held sideways: one line, to be drawn along, or it lies over the tree */
+@media (max-height: 520px) and (min-aspect-ratio: 9/10) {
+  .strip {
+    padding: 4px 12px;
+  }
+  .strip .headline {
+    display: none; /* the label of the section says it */
+  }
+  .skill-signs,
+  .skill-signs .picks {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .skill-signs {
+    max-width: calc(100vw - 150px);
+    padding: 6px; /* the focus rings */
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    mask: linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
+  }
+  .skill-signs :is(.picks, .sign-action) {
+    flex: none;
+  }
+  html[data-city='ready'] body:not(:has(.consent:not([hidden]))) #skills.panel--slim {
+    bottom: 4px;
+  }
+}
+.panel__glass .picks {
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}

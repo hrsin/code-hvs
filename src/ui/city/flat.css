@@ -86,27 +86,6 @@ html[data-city='flat'] .ui .panel [data-ui],
 html[data-city='flat'] .ui .panel .print {
   pointer-events: auto;
 }
-html[data-city='flat'] .panel__head {
-  width: auto;
-  max-width: 100%;
-}
-
-/* by day the headings are over the pale picture, not the dark street the flight passes: dark ink again */
-html[data-city='flat'][data-theme='day'] .panel__head {
-  --paper: #101a28;
-  --paper-70: rgba(16, 26, 40, 0.82);
-  --paper-30: rgba(16, 26, 40, 0.42);
-  --cyan: #3a2405; /* the accent, deep enough for the busiest of the stills */
-  --lime: #3a2405;
-}
-html[data-city='flat'][data-theme='day'] .ui .panel__head,
-html[data-city='flat'][data-theme='day'] .ui .panel__head :is(h2, p, span) {
-  text-shadow: none;
-}
-html[data-city='flat'][data-theme='day'] .panel__head::before {
-  background: linear-gradient(transparent, rgba(var(--scrim-rgb), 0.82) 45%);
-}
-
 /* ---------- the plain page ---------- */
 .plain {
   max-width: 760px;

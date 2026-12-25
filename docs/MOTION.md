@@ -55,10 +55,12 @@ The shell and behavior tables above now apply to the lab and the 404 page only.
 |---|---|---|
 | Camera flight | `core/city/engine/Engine.ts`, `rig.ts`, `timeline.ts` | Scroll, the rail, the menu |
 | Night, dusk, day | `ui/city/ui/SkySwitch.tsx` (`engine.setMood`) | The switch in the bar |
-| The way in through the clouds | `core/city/arrival.ts` (option `arrive`) | The first visit in a tab; any input hurries it |
+| The opening: mist that clears through the name | `ui/city/ui/Opening.tsx`, `core/city/opening/` (timing, place of the letters), `engine.setBack` | The first visit in a tab, at `/` without a section. It opens when the city is there, or after 6.5 s; any key, wheel, touch or Skip ends it. Never with reduced motion |
 | Free flight, photo mode | `ui/city/ui/play/` | The buttons, F and P; Esc goes back |
 | Controls step back | `ui/city/ui/useIdle.ts`, `live.css` | 5 s without input |
-| Headings and words | `ui/city/type/` | A section or page comes into view |
+| Large headlines open from narrow to wide | `ui/city/type/Headline.tsx`, `core/city/type/fit.ts` | A section of the home page arrives |
+| Words that act: letters that stack, a wave, 20x, 190+, 40% | `core/city/type/acts.ts` | The same; at once in their finished state with reduced motion |
+| Headings and words of the pages | `ui/city/type/` | A page or a part of it comes into view |
 | Project cards | `core/city/showcase/orbit.ts` | Drag, arrow keys, the pause and step buttons |
 | Map, skills, activity | `core/city/about/` | Scroll on `/about` |
 | Buttons | `core/city/action/` | Hover, focus, press |

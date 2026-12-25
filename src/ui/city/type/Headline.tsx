@@ -4,7 +4,20 @@ import { playAct, type Act } from '@core/city/type/acts';
 import { useArrived } from './effects';
 import './headline.css';
 
-const FACE = "900 100px 'Archivo Variable'";
+/** as headline.css sets it, at 100px */
+const FACE = "900 expanded 100px 'Archivo Variable', 'Arial Black', sans-serif";
+const TRACKING = -3.5;
+/**
+ * How wide a line is at 100px. On a canvas, and not in the page: lines that grow for a moment, only to be measured, move
+ * the reader's place. Letters that move by themselves stand apart, without kerning.
+ */
+function widthOf(line: string, apart: boolean): number {
+  const pen = document.createElement('canvas').getContext('2d')!;
+  pen.font = FACE;
+  const parts = apart ? [...line] : [line];
+  return parts.reduce((sum, p) => sum + pen.measureText(p).width, line.length * TRACKING);
+}
+
 const narrow = matchMedia('(max-width: 760px), (max-aspect-ratio: 9/10)');
 
 type Props = {
@@ -26,22 +39,18 @@ export function Headline({ as: As, lines, max, act }: Props) {
   useEffect(() => {
     const h = el.current!;
     const rows = [...h.querySelectorAll<HTMLElement>('.headline__line')];
-    let widths: number[] = []; // at 100px: they only change with the face
+    let widths: number[] | null = null; // they only change with the face
     let gone = false;
     const fit = () => {
-      if (gone || !h.clientWidth) return; // shut away: measured when it is shown
-      if (!widths.length) {
-        h.dataset.measured = 'no';
-        widths = rows.map((r) => r.offsetWidth);
-        delete h.dataset.measured;
-      }
+      if (gone || !h.clientWidth) return; // shut away: fitted when it is shown
+      widths ??= lines.map((l) => widthOf(l, !!act));
       const sizes = fitLines(widths, h.clientWidth, innerHeight * (narrow.matches ? small : wide));
       rows.forEach((r, i) => r.style.setProperty('--size', `${sizes[i]!.toFixed(2)}px`));
     };
     fit();
     void document.fonts.load(FACE).then(
       () => {
-        widths = [];
+        widths = null;
         fit();
       },
       () => {}, // it stays in the face there is
@@ -54,7 +63,7 @@ export function Headline({ as: As, lines, max, act }: Props) {
       ro.disconnect();
       removeEventListener('resize', fit);
     };
-  }, [lines, wide, small]);
+  }, [lines, wide, small, act]);
 
   useEffect(() => {
     if (!on || !act) return;

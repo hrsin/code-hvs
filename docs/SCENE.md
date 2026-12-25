@@ -9,7 +9,7 @@ React (`src/ui/city/`) draws the text, menus and pages over it.
 ## Map
 
 ```
-src/ui/layout/CityLayout.astro   the document: SEO, loading screen, plain HTML copy, content as JSON
+src/ui/layout/CityLayout.astro   the document: SEO, the mist (first paint), plain HTML copy, content as JSON
 src/ui/city/main.tsx             mountCity(): picks the quality tier, starts <App>
 src/ui/city/App.tsx              the panels, rail, menu, pages; html[data-city] = loading | ready | flat
 src/ui/city/ui/Stage.tsx         owns the canvas; import()s the engine, so it is its own chunk

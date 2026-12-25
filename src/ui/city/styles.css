@@ -473,73 +473,6 @@ html[data-theme='day'] .rail__fill {
   visibility: hidden;
   will-change: opacity, transform;
 }
-.panel--right {
-  --print: var(--lime);
-  left: auto;
-  right: max(var(--pad), var(--tab));
-}
-
-/* The number and the heading stand straight on the city: light, with a shadow of their own, by day too. */
-.panel__head {
-  flex: none;
-  width: max-content;
-  max-width: min(760px, 50vw);
-  margin-bottom: 22px;
-}
-.panel--right .panel__head {
-  max-width: 100%;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 14px;
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--paper-70);
-}
-html[data-theme='day'] .eyebrow {
-  font-weight: 500;
-}
-.eyebrow__index {
-  color: var(--cyan);
-}
-.panel--right .eyebrow__index {
-  color: var(--lime);
-}
-.eyebrow__rule {
-  width: 28px;
-  height: 1px;
-  background: var(--paper-30);
-}
-.panel__title {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: clamp(30px, min(3.9vw, 6.4vh), 56px);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-  text-shadow: 0 2px 26px rgba(3, 4, 12, 0.75);
-}
-html[data-theme='day'] .panel__head {
-  --paper: #fff;
-  --paper-70: rgba(255, 255, 255, 0.92);
-  --paper-30: rgba(255, 255, 255, 0.6);
-  --cyan: var(--sign-gold);
-  --lime: var(--sign-gold);
-  --print: var(--cyan);
-  color: var(--paper);
-}
-html[data-theme='day'] .ui .panel__head,
-html[data-theme='day'] .ui .panel__head :is(h2, p, span) {
-  text-shadow:
-    0 1px 3px rgba(5, 12, 20, 0.6),
-    0 2px 22px rgba(5, 12, 20, 0.75);
-}
 .panel__lede {
   margin: 0 0 18px;
   color: var(--paper-70);
@@ -986,8 +919,7 @@ html[data-theme='day'] .field select {
   .hud {
     display: none;
   }
-  .panel,
-  .panel--right {
+  .panel {
     left: 12px;
     right: 12px;
     top: auto;
@@ -996,28 +928,6 @@ html[data-theme='day'] .field select {
     max-height: 60vh;
     max-height: 60svh; /* the visible height, with mobile browser bars shown */
     transform: translate3d(0, calc(var(--enter) * 26px), 0);
-  }
-  .panel__head,
-  .panel--right .panel__head {
-    max-width: 100%;
-    margin-bottom: 0;
-    padding: 0 6px 14px;
-  }
-  /* here the heading lies over the section's hologram or cards, not beside them */
-  .panel__head::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -70px -12px 0;
-    background: linear-gradient(transparent, rgba(5, 4, 10, 0.82) 45%);
-    pointer-events: none;
-  }
-  .panel__head {
-    position: relative;
-    isolation: isolate;
-  }
-  .panel:not(.panel--hero) .panel__head {
-    width: 100%;
   }
   /* narrower: the name goes on two short lines beside the mark */
   .brand {
