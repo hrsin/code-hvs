@@ -174,13 +174,16 @@ export class Scroller {
     this.wheelAt = now;
     // a trackpad sends a long stream for one swipe: only the start of it counts
     if (!notch && quiet < 140) return;
-    this.gesture(dir, notch ? 3 : 2, now);
+    // a busy page hears of several notches in one event. Only a wheel moves in whole multiples of 120, so a touchpad's glide is not taken for many
+    const turned = Math.abs((e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY ?? 0);
+    const many = notch && turned % 120 === 0 ? Math.max(1, turned / 120) : 1;
+    this.gesture(dir, notch ? 3 : 2, now, many);
   }
-  private gesture(dir: number, need: number, now = performance.now()): void {
+  private gesture(dir: number, need: number, now = performance.now(), many = 1): void {
     if (this.paused) return;
     // the short slide after a single notch is not a flight, and must not swallow the notches that follow
     if (this.held) {
-      if (dir > 0 && ++this.count >= need) {
+      if (dir > 0 && (this.count += many) >= need) {
         this.count = 0;
         this.next = 1;
       }
@@ -192,7 +195,7 @@ export class Scroller {
       if (Math.sign(this.flight.to - this.flight.from) !== dir) this.fly(this.flight.goal + dir);
       return;
     }
-    this.count = dir === this.dir && now - this.last < 1200 ? this.count + 1 : 1;
+    this.count = dir === this.dir && now - this.last < 1200 ? this.count + many : many;
     this.dir = dir;
     this.last = now;
     const i = this.section;
