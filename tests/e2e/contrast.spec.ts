@@ -80,3 +80,44 @@ for (const theme of ['night', 'dusk', 'day'])
         [],
       );
     });
+
+test("by day on a phone without WebGL the map's words can be read", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('neon-deck:theme', 'day');
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      ...a: []
+    ) {
+      return /webgl/.test(kind) ? null : real.call(this, kind, ...a);
+    } as typeof real;
+  });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/about');
+  await page.locator('.about__map').scrollIntoViewIfNeeded();
+  await expect(page.locator('.home-map')).toHaveAttribute('data-map', 'off');
+  await page.locator('.home-map__step').first().scrollIntoViewIfNeeded();
+  const runs = await measureContrast(page, '.home-map');
+  expect(runs.length).toBeGreaterThan(1);
+  expect(runs.filter((r) => r.ratio < r.required).map((r) => `${r.text} ${r.ratio}`)).toEqual([]);
+});
+
+test('by day a focus ring and selected text stand out', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'day'));
+  await page.goto('/contact');
+  const link = page.locator('.foot a').first();
+  await page.keyboard.press('Tab');
+  await link.focus();
+  await expect(link).toHaveCSS('outline-color', 'rgb(238, 191, 98)'); // gold on the dark strip
+  const chosen = await page.locator('.write__email').evaluate((el) => {
+    const { color, backgroundColor } = getComputedStyle(el, '::selection');
+    return [color, backgroundColor];
+  });
+  expect(chosen).toEqual(['rgb(6, 20, 24)', 'rgb(238, 191, 98)']);
+  await page.goto('/projects/six-layer-ecu');
+  const back = page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true });
+  await page.keyboard.press('Shift');
+  await back.focus();
+  await expect(back).toHaveCSS('outline-color', 'rgb(107, 67, 12)'); // bronze on the pale stone
+});

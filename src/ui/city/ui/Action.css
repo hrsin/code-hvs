@@ -1,6 +1,6 @@
 /*
- * The pages' Ferrofluid button (Action, core/city/action/liquid.ts) and where the site's buttons stand. The home
- * page's matrix key is in MatrixKey.css; the contact form's Send is a Ferrofluid button too.
+ * The Ferrofluid button (Action, core/city/action/liquid.ts). Kept, but not in use since the site's buttons became
+ * signs (ADR-100, ui/sign/SignAction.tsx).
  * Until the liquid is drawn, or without WebGL, the button has a plain look.
  */
 .action--liquid,

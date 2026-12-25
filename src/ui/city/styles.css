@@ -48,6 +48,7 @@
   --sign-face: 'Federo', 'Yu Gothic UI', serif;
   --sign-line: var(--sign-gold);
   --sign-accent: var(--sign-gold); /* an accent straight on the scene */
+  --ring: var(--sign-accent); /* round what has the focus, on the open page */
   --sign-lit: 30%; /* how much the lines light the glass: by night, at dusk and (not at all) by day */
   --sign-ease: 0.3s var(--ease);
   color-scheme: dark;
@@ -109,6 +110,11 @@ html[data-mood='dusk'] {
 }
 html:not([data-theme='day']) :is(.ui, .about, .sc-root) {
   --paper: var(--sign-cream);
+}
+/* what stands on a sign has its ring in the sign's own light */
+.on-sign,
+.sign {
+  --ring: var(--tone, var(--sign-gold));
 }
 /* .on-sign: something else that is dark at every time of day, with light words */
 .on-sign,
@@ -184,8 +190,8 @@ a {
   color: inherit;
 }
 ::selection {
-  background: var(--magenta);
-  color: #fff;
+  background: var(--sign-gold);
+  color: var(--sign-glass);
 }
 
 .stage {

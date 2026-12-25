@@ -188,7 +188,8 @@
     z-index: 1;
     top: var(--bar);
     height: min(38vh, 300px);
-    margin-inline: calc(-1 * clamp(20px, 4vw, 48px)); /* to the plate's own edges (AboutPage.css) */
+    margin: 6px calc(6px - clamp(20px, 4vw, 48px)) 0; /* to the plate's inner line (AboutPage.css), and its corner */
+    clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
     padding: 10px 0;
     background: var(--plate-solid);
     border-bottom: 1px solid var(--line);

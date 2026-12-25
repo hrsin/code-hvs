@@ -1,5 +1,6 @@
 /* The strip that ends the pages over the city (PageFoot.tsx) */
 .foot {
+  --mark: var(--sign-gold);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

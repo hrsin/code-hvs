@@ -27,7 +27,7 @@ export const FACE = {
   glows: new Map<string, string>(), // content accent → its light on the dark screen
 };
 const inkHex = () => '#' + FACE.ink.map((v) => v.toString(16).padStart(2, '0')).join('');
-// the city's own type (styles.css: --display, --mono)
+// the city's own type (styles.css: --sans, --mono)
 const SANS = "'IBM Plex Sans', system-ui, sans-serif";
 const MONO = "'IBM Plex Mono', ui-monospace, Consolas, monospace";
 

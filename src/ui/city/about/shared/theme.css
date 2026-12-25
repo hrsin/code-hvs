@@ -15,7 +15,8 @@
   --mark: var(--sign-accent);
   --plate-solid: var(--sign-glass); /* behind names on the helix, and what far grains sink into */
 }
-.about {
+.about,
+.sc-root {
   --sign-pane: rgb(6 20 24 / 0.92); /* long text stands on it */
 }
 html[data-theme='day'] .about {

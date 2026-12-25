@@ -25,8 +25,8 @@ interface Props {
 }
 
 /**
- * The pages' button for going somewhere: a real link drawn as the Ferrofluid button, a pool of glossy liquid that
- * rises under the pointer and surges into new words on a click (ADR-082; the home page uses `MatrixAction`).
+ * Not in use since ADR-100 (SignAction took its place). A button for going somewhere: a real link drawn as the Ferrofluid button, a pool of glossy liquid that
+ * rises under the pointer and surges into new words on a click (ADR-082).
  */
 export function Action({ href, label, done }: Props) {
   const last = done ?? PLACES[parseRoute(href)?.page ?? 'home'];
