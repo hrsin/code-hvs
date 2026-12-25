@@ -82,7 +82,7 @@ html[data-theme='day'] {
   --face-ink: #101a28;
   --scrim-rgb: 232, 239, 244;
   --sign-line: var(--sign-brass);
-  --sign-accent: #7a4f12;
+  --sign-accent: #6b430c;
   color-scheme: light;
 }
 /* The home page wears the city's lettering and colours. The pages over it, and the menu, keep the site's own: they
@@ -99,6 +99,9 @@ html[data-theme='day'] {
   --lime: var(--sign-accent);
   --print: var(--sign-accent);
   font-synthesis-weight: none; /* the lettering has one weight */
+}
+html:not([data-theme='day']) .ui {
+  --paper: var(--sign-cream);
 }
 .sign,
 .sign-action,
@@ -433,14 +436,6 @@ html[data-theme='day'] .rail__fill {
 .panel--right .panel__head {
   max-width: 100%;
 }
-.panel--hero {
-  top: auto;
-  bottom: 9vh;
-  display: block;
-  width: min(720px, 60vw);
-  transform: translate3d(0, calc(var(--enter) * 26px), 0);
-  max-height: none;
-}
 
 .eyebrow {
   display: flex;
@@ -497,119 +492,6 @@ html[data-theme='day'] .ui .panel__head :is(h2, p, span) {
   color: var(--paper-70);
   font-size: 15px;
   line-height: 1.6;
-}
-
-/* ---------- hero ---------- */
-.hero__kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 14px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--paper-70);
-}
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--magenta);
-  box-shadow: 0 0 10px var(--magenta);
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
-.hero__name {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: clamp(52px, 9vw, 136px);
-  line-height: 0.86;
-  letter-spacing: -0.01em;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.22em;
-  text-shadow: 0 0 40px rgba(25, 240, 255, 0.25);
-}
-.hero__word,
-.hero__letter {
-  display: inline-block;
-}
-.hero__word {
-  white-space: nowrap;
-}
-/* the outlined word: filled with neon where the light is (HeroName.tsx moves it) */
-.hero__word:last-child .hero__letter {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--cyan);
-  background: radial-gradient(
-    circle 210px at var(--x) var(--y),
-    var(--cyan),
-    color-mix(in srgb, var(--cyan) 45%, transparent) 45%,
-    transparent
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  text-shadow: none;
-}
-.hero__word:last-child {
-  filter: drop-shadow(0 0 14px rgba(25, 240, 255, 0.35));
-}
-.hero__role {
-  margin: 18px 0 8px;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: clamp(16px, 1.5vw, 21px);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--magenta);
-  text-shadow: 0 0 18px rgba(255, 43, 214, 0.5);
-}
-.hero__tagline {
-  margin: 0;
-  max-width: 500px;
-  font-size: clamp(15px, 1.2vw, 17px);
-  line-height: 1.6;
-  color: var(--paper-70);
-}
-.hero__scroll {
-  margin-top: 34px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--paper-50);
-}
-.hero__scroll-line {
-  position: relative;
-  width: 1px;
-  height: 42px;
-  background: var(--paper-12);
-  overflow: hidden;
-}
-.hero__scroll-line::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -40%;
-  width: 1px;
-  height: 40%;
-  background: var(--cyan);
-  animation: drip 1.8s var(--ease) infinite;
-}
-@keyframes drip {
-  to {
-    top: 100%;
-  }
 }
 
 /* ---------- about: the roles, on one lit rail ---------- */
@@ -1155,12 +1037,6 @@ html[data-theme='day'] .field select {
   .panel:not(.panel--hero) .panel__head {
     width: 100%;
   }
-  .panel--hero {
-    bottom: 7vh;
-    left: var(--pad);
-    right: var(--pad);
-    max-height: none;
-  }
   /* narrower: the name goes on two short lines beside the mark */
   .brand {
     gap: 10px;
@@ -1170,9 +1046,6 @@ html[data-theme='day'] .field select {
     font-size: 18px;
     line-height: 1.1;
     text-align: left;
-  }
-  .hero__name {
-    font-size: min(52px, 11.4vw); /* the longest word has to fit the screen's width */
   }
 }
 
@@ -1196,48 +1069,6 @@ html[data-theme='day'] .field select {
   }
 }
 
-/* Legibility scrim behind the hero title: darkens the bottom-left of the city only. */
-.ui__scrim {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    120% 70% at 0% 100%,
-    rgba(var(--scrim-rgb), 0.72),
-    rgba(var(--scrim-rgb), 0) 60%
-  );
-  opacity: var(--scrim, 1);
-  pointer-events: none;
-}
-/* a sunlit city is busier than a dark one: more of it has to go behind the title, as morning haze */
-html[data-theme='day'] .ui__scrim {
-  background: radial-gradient(
-    78% 74% at 14% 82%,
-    rgba(var(--scrim-rgb), 0.94) 0%,
-    rgba(var(--scrim-rgb), 0.86) 45%,
-    rgba(var(--scrim-rgb), 0.5) 72%,
-    rgba(var(--scrim-rgb), 0) 100%
-  );
-}
-/* deeper than the day's magenta: this line has the pale city right behind it */
-html[data-theme='day'] .hero__role {
-  color: #7a0a61;
-}
-html[data-theme='day'] .hero__word:last-child .hero__letter {
-  -webkit-text-stroke-width: 2px;
-}
-html[data-theme='day'] .hero__word:last-child {
-  filter: none;
-}
-@media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  html[data-theme='day'] .ui__scrim {
-    background: linear-gradient(
-      to top,
-      rgba(var(--scrim-rgb), 0.92) 30%,
-      rgba(var(--scrim-rgb), 0.7) 42%,
-      rgba(var(--scrim-rgb), 0) 62%
-    );
-  }
-}
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   :root {
     --tab: 40px;

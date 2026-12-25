@@ -30,7 +30,8 @@
 ### The home page in Halcyon's own style (branch `feat/halcyon-city`)
 - [x] H1 — Design and plan: `docs/superpowers/specs/2026-12-25-halcyon-page-design.md`, `docs/superpowers/plans/2026-12-25-halcyon-page.md` (both approved).
 - [x] H2 — Task 1, sign plates and buttons — DONE (the commit that adds this line)
-- [ ] H3 — Task 2, the arrival — IN PROGRESS (2026-12-25)
+- [x] H3 — Task 2, the arrival — DONE (the commit that adds this line)
+- [ ] H4 — Task 3, Experience and Skills — IN PROGRESS (2026-12-25)
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.

@@ -24,6 +24,23 @@ test('builds, and goes to a section from its link', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+for (const [width, height] of [
+  [1280, 800],
+  [1920, 1080],
+] as const)
+  test(`the name stands clear of the statue at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height });
+    await page.goto('/?quality=low');
+    const words = page.locator('.hero__word');
+    await expect(words).toHaveCount(2);
+    const boxes = await words.evaluateAll((els) =>
+      els.map((e) => e.getBoundingClientRect()).map(({ top, right }) => ({ top, right })),
+    );
+    expect(boxes[1]!.top).toBeGreaterThan(boxes[0]!.top); // two lines
+    for (const b of boxes) expect(b.right).toBeLessThan(width * 0.57); // where its wing begins
+  });
+
 test('flying takes the place of the page, and Escape gives it back', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = trackErrors(page);
