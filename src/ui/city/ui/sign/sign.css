@@ -159,6 +159,15 @@
 .ui .sign .field select {
   color-scheme: dark;
 }
+.sign .form__pair {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+.sign :is(.field__error, .form__status[data-phase='failed']) {
+  color: var(--sign-alert);
+}
+.sign .field [aria-invalid='true'] {
+  border-color: var(--sign-alert);
+}
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   :where(.sign) {
     padding: 18px;

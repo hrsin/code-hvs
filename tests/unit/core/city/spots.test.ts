@@ -28,8 +28,8 @@ describe('where the scene says things are', () => {
     cam.updateMatrixWorld(); // looks down -z, straight at the window
     const s = spotOf(4, cam, 1440, 900)!;
     expect(s.x + s.w / 2).toBeCloseTo(720, 3);
-    // 2.55 m at 7.46 m, through a lens of 50 degrees
-    expect(s.w).toBeCloseTo((2.55 / 7.46 / (2 * Math.tan(Math.PI / 7.2))) * 900, 1);
+    // 2.5 m at 7.46 m, through a lens of 50 degrees
+    expect(s.w).toBeCloseTo((2.5 / 7.46 / (2 * Math.tan(Math.PI / 7.2))) * 900, 1);
   });
   it('reports nothing at the other stops, or behind the camera', () => {
     const cam = visitor();

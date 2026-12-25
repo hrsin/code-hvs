@@ -77,6 +77,23 @@ html[data-mood='dusk'] .rail__item.is-active {
   }
 }
 
+/* The form in the room's window: across where the scene says (ContactPanel.tsx), down as far as it needs. Until the
+   scene has said so, it stands where it stood while the city was being built. */
+html[data-city='ready'] #contact[data-placed] {
+  inset: 0;
+  width: auto;
+  max-height: none;
+  transform: none;
+}
+#contact[data-placed] .panel__sign {
+  position: absolute;
+  top: max(84px, 11vh);
+  max-height: calc(100vh - max(84px, 11vh) - 24px);
+}
+#contact .say__words {
+  margin-bottom: 8px;
+}
+
 /* ---------- the categories on the skills' tree ---------- */
 .picks,
 .skill-signs {

@@ -116,6 +116,54 @@ for (const [width, height] of [
       .toBe(true);
   });
 
+test('the form hangs in the window, holds still while in use, and can all be reached', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/?quality=low#contact');
+  const section = page.locator('#contact');
+  await expect(section).toHaveAttribute('data-placed', 'true', { timeout: 180_000 });
+  const pane = section.locator('.panel__sign');
+  await section.locator('[name=name]').focus();
+  const before = await pane.boundingBox();
+  await page.mouse.move(1200, 100); // the camera leans after the pointer
+  await page.waitForTimeout(15_000); // a few frames, drawn in software
+  expect(await pane.boundingBox()).toEqual(before);
+  await section.locator('[name=name]').fill('Ada');
+  await section.locator('[name=email]').fill('ada@example.com');
+  await section.locator('[name=subject]').selectOption({ index: 1 });
+  await section.locator('[name=message]').fill('A question about a role on your team.');
+  const send = section.getByRole('button', { name: 'Transmit' });
+  await send.scrollIntoViewIfNeeded();
+  await expect(send).toBeInViewport({ ratio: 1 });
+  await send.click();
+  await expect(section.locator('.form__status')).toHaveAttribute('data-phase', 'sent', {
+    timeout: 60_000,
+  });
+});
+
+test('what is typed while the city is being built is still there afterwards', async ({
+  context,
+}) => {
+  const page = await context.newPage(); // the fixture's own waits for the city in goto
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(/\/Engine\.[^/]*\.js/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/?quality=low#contact', { waitUntil: 'domcontentloaded' });
+  const message = page.locator('#contact [name=message]');
+  await message.evaluate((el: HTMLTextAreaElement) => {
+    const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+    set.call(el, 'Half a message');
+    el.dispatchEvent(new Event('input', { bubbles: true })); // the section may still be out of sight
+  });
+  release();
+  await expect(state(page)).toHaveAttribute('data-city', 'ready', { timeout: CITY_TEST });
+  await expect(message).toHaveValue('Half a message');
+});
+
 test('a lost graphics context leaves a readable page', async ({ page }) => {
   await page.goto('/?quality=low#projects');
   await expect(page.locator('#projects .project-plate')).toBeVisible({ timeout: 90_000 });

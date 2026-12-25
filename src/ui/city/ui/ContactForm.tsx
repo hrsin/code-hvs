@@ -40,7 +40,14 @@ const SURGE = 'To my inbox';
  * The contact form, in the city's last section and on the contact page. It posts to /api/contact; whatever goes
  * wrong, the message stays in the form and an email link carries it too.
  */
-export function ContactForm({ signals }: { signals?: FormSignals }) {
+export function ContactForm({
+  signals,
+  button = 'liquid',
+}: {
+  signals?: FormSignals;
+  /** the contact page's Ferrofluid button, or one of the city's signs */
+  button?: 'liquid' | 'sign';
+}) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const trap = useRef<HTMLInputElement>(null);
@@ -54,7 +61,11 @@ export function ContactForm({ signals }: { signals?: FormSignals }) {
   const day = useDay();
   const word = BUTTON[phase];
   // the Ferrofluid button (ADR-082), drawn afresh when its words change
-  useEffect(() => liquid(send.current!, drawing.current!, word, SURGE, day), [word, day]);
+  useEffect(
+    () =>
+      button === 'liquid' ? liquid(send.current!, drawing.current!, word, SURGE, day) : undefined,
+    [button, word, day],
+  );
 
   useEffect(() => void (shown.current = performance.now()), []);
 
@@ -193,11 +204,11 @@ export function ContactForm({ signals }: { signals?: FormSignals }) {
       </div>
       <button
         ref={send}
-        className="action action--liquid form__send"
+        className={`${button === 'liquid' ? 'action action--liquid' : 'sign-action'} form__send`}
         type="submit"
         aria-disabled={phase === 'sending'}
       >
-        <canvas ref={drawing} aria-hidden="true" />
+        {button === 'liquid' && <canvas ref={drawing} aria-hidden="true" />}
         <span>{word}</span>
       </button>
       <p className="form__status" role="status" data-phase={phase}>

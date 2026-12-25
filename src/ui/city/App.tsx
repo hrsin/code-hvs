@@ -9,7 +9,8 @@ import {
 } from 'react';
 import { Stage } from './ui/Stage';
 import { EngineContext, FlatContext, emitFrame } from './ui/scene';
-import { AboutPanel, ContactPanel, HeroPanel, ProjectsPanel, SkillsPanel } from './ui/Sections';
+import { ContactPanel } from './ui/ContactPanel';
+import { AboutPanel, HeroPanel, ProjectsPanel, SkillsPanel } from './ui/Sections';
 import { ARRIVED_KEY } from '@core/city/arrival';
 import { identity, sections, titles } from '@core/city/content';
 import { keepSensor, localStore, sensorNote } from '@core/city/sensors';

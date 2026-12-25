@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { forwardRef, useRef, type CSSProperties } from 'react';
 import {
   copy,
   experience,
@@ -10,111 +10,21 @@ import {
   type Project,
 } from '@core/city/content';
 import { HeroName } from '../type/HeroName';
-import { Print, Roll, Scramble, Typed, type PrintHandle } from '../type/Words';
-import { Arrived, useArrived } from '../type/effects';
-import { ContactForm } from './ContactForm';
+import { Print, Roll, Typed, type PrintHandle } from '../type/Words';
+import { useArrived } from '../type/effects';
+import { Head, Panel, Plate, Quiet, useSlim } from './Panel';
 import { ProjectDemo } from './ProjectDemo';
 import { ProjectPlate } from './ProjectPlate';
 import { RoleCards } from './RoleCards';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
-import { useEngine, useFlat, useSceneFrame } from './scene';
+import { useEngine, useFlat } from './scene';
 import { SkillPicks } from './SkillPicks';
-import { useWide } from './useWide';
 import { Sign } from './sign/Sign';
 import { SignAction } from './sign/SignAction';
 
 // The five section panels. Visibility/opacity is driven directly by the engine's frame callback
 // (via refs, no React re-render per frame); these components only describe the markup.
 // A section's words play when it arrives and reset once it has gone: each asks useArrived().
-
-/** Does the city itself show the words of the slim sections? It runs, and there is room for all its signs. */
-const useSlim = () => {
-  const wide = useWide();
-  return useEngine() !== null && wide;
-};
-
-type PanelProps = {
-  /** the section's place in SECTION_IDS */
-  at: number;
-  id: string;
-  label: string;
-  side?: 'left' | 'right' | 'hero';
-  /** false holds the words back */
-  ready?: boolean;
-  /** only a strip while the city runs, which shows the rest itself */
-  slim?: boolean;
-  children: ReactNode;
-};
-
-const Panel = forwardRef<HTMLElement, PanelProps>(function Panel(
-  { at, id, side = 'left', label, ready = true, slim = false, children },
-  ref,
-) {
-  const flat = useFlat();
-  const small = useSlim() && slim;
-  const [here, setHere] = useState(false);
-  useSceneFrame((f) => {
-    const o = f.opacities[at];
-    if (!here && o > 0.5) setHere(true);
-    else if (here && o < 0.01) setHere(false);
-  });
-  return (
-    <section
-      ref={ref}
-      id={id}
-      className={`panel panel--${side} ${small ? 'panel--slim' : ''}`}
-      aria-label={label}
-    >
-      <Arrived.Provider value={(flat || here) && ready}>{children}</Arrived.Provider>
-    </section>
-  );
-});
-
-/** The heading where the city itself says it, larger: only for those who cannot see it. */
-const Quiet = ({ title }: { title: string }) => <h2 className="visually-hidden">{title}</h2>;
-
-/** The section's number and its large heading, which stand on the city above the plate. */
-function Head({ index, label, title }: { index: string; label: string; title: string }) {
-  const on = useArrived();
-  return (
-    <header className="panel__head">
-      <p className="eyebrow">
-        <span className="eyebrow__index">{index}</span>
-        <span className="eyebrow__rule" />
-        <Typed text={label} play={on} pace={38} />
-      </p>
-      <h2 className="panel__title">
-        <Print text={title} play={on} delay={120} />
-      </h2>
-    </header>
-  );
-}
-
-/** The section's plate. What is long scrolls inside it; the way on (`action`) stays in sight below. */
-function Plate({
-  children,
-  action,
-  region,
-}: {
-  children: ReactNode;
-  action?: ReactNode;
-  /** names what scrolls when nothing in it takes the focus, so that the keyboard can reach it */
-  region?: string;
-}) {
-  return (
-    <Sign className="panel__sign" data-ui>
-      {/* data-scrolls: the wheel moves what is longer than its window, and the city only elsewhere */}
-      <div
-        className="panel__glass"
-        data-scrolls
-        {...(region ? { role: 'region', 'aria-label': region, tabIndex: 0 } : {})}
-      >
-        {children}
-      </div>
-      {action && <div className="panel__action">{action}</div>}
-    </Sign>
-  );
-}
 
 /** The car waits beside the first view. Only once there is a city to fly in. */
 function FlyKey() {
@@ -358,47 +268,6 @@ export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) 
             </span>
           ))}
         </div>
-      </Plate>
-    </Panel>
-  );
-});
-
-function ContactBody() {
-  const email = useRef<PrintHandle>(null);
-  return (
-    <>
-      <p className="panel__lede">{copy.panels.contactLede}</p>
-      <a
-        className="contact__email"
-        href={`mailto:${identity.email}`}
-        aria-label={identity.email}
-        onPointerEnter={(e) => e.pointerType === 'mouse' && email.current?.again()}
-        onFocus={(e) => e.currentTarget.matches(':focus-visible') && email.current?.again()}
-      >
-        <Scramble ref={email} text={identity.email} />
-        <span aria-hidden="true">↗</span>
-      </a>
-      <ContactForm />
-      <div className="links">
-        {identity.links.map((l) => (
-          <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="link">
-            {l.label}
-          </a>
-        ))}
-        <a href="/privacy" className="link">
-          Privacy
-        </a>
-      </div>
-    </>
-  );
-}
-
-export const ContactPanel = forwardRef<HTMLElement>(function ContactPanel(_, ref) {
-  return (
-    <Panel ref={ref} at={4} id="contact" label="Contact">
-      <Head index="04" label="Contact" title={copy.panels.contact} />
-      <Plate>
-        <ContactBody />
       </Plate>
     </Panel>
   );
