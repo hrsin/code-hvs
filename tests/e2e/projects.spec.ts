@@ -135,3 +135,29 @@ test('a project reached by name before the page has settled still comes round', 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/lap-analysis-toolchain$/);
 });
+
+test("the wall and a project's page use the city's signs", async ({ page }) => {
+  await page.goto('/projects');
+  const wall = page.locator('.wall');
+  await expect(wall.getByRole('link', { name: 'Open project' })).toHaveClass(/sign-action/);
+  await expect(wall.getByRole('button', { name: 'Next project' })).toHaveClass(/sign-action/);
+  await page.goto('/projects/six-layer-ecu');
+  const project = page.getByRole('dialog');
+  await expect(project.locator('h1')).toHaveCSS('font-family', /Federo/);
+  await expect(project.getByRole('button', { name: 'Back', exact: true })).toHaveClass(
+    /sign-action/,
+  );
+  await expect(project.locator('.sign')).not.toHaveCount(0); // the results
+  await expect(project.locator('dd').first()).toHaveCSS('font-family', /IBM Plex Sans/); // what is read, not shown
+});
+
+test("on a small phone the fields keep clear of the menu's tab", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/projects');
+  await expect(page.locator('.works__controls label')).toHaveCount(7); // five fields, two views
+  const tab = (await page.locator('.metro__toggle').boundingBox())!;
+  for (const field of await page.locator('.works__controls label').all()) {
+    const box = (await field.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(tab.x);
+  }
+});

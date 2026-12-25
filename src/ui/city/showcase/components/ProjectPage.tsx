@@ -4,6 +4,8 @@ import { PROJECTS } from '@core/city/showcase/content';
 import { Screen } from '../../projects/Screen';
 import { PROJECTS_PAGE, plainClick, replacePath } from '../../ui/pages';
 import { useScroller } from '../../ui/scroller';
+import { Sign } from '../../ui/sign/Sign';
+import { SignAction } from '../../ui/sign/SignAction';
 import { Soft } from '../../type/PageWords';
 import { Print, Roll } from '../../type/Words';
 import { useSeen } from '../../type/effects';
@@ -129,26 +131,32 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
   ].filter(([, value]) => value);
   const steps = (
     <>
-      <button
+      <SignAction
         className={styles.turn}
+        name={`Previous: ${prev.name}`}
+        label={
+          <>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            <span>Previous</span>
+          </>
+        }
         onClick={() => onShow(prev.slug)}
-        aria-label={`Previous: ${prev.name}`}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-        <span>Previous</span>
-      </button>
-      <button
+      />
+      <SignAction
         className={styles.turn}
+        name={`Next: ${next.name}`}
+        label={
+          <>
+            <span>Next: {next.name}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </>
+        }
         onClick={() => onShow(next.slug)}
-        aria-label={`Next: ${next.name}`}
-      >
-        <span>Next: {next.name}</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
+      />
     </>
   );
   return (
@@ -161,12 +169,7 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
     >
       <div className={styles.glow} aria-hidden="true" />
       <header className={styles.bar}>
-        <button ref={back} className={styles.back} onClick={onClose}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-          Back
-        </button>
+        <SignAction ref={back} back className={styles.back} label="Back" onClick={onClose} />
         {/* a narrow window's way on: a wide one has it at the foot of the facts */}
         <span className={styles.step}>{steps}</span>
       </header>
@@ -217,7 +220,12 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
             ))}
           </dl>
           {d.link && (
-            <a className={styles.cta} href={d.link.href} target="_blank" rel="noreferrer">
+            <a
+              className={`sign-action ${styles.cta}`}
+              href={d.link.href}
+              target="_blank"
+              rel="noreferrer"
+            >
               {d.link.label}
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M7 17L17 7M9 7h8v8" />
@@ -231,7 +239,7 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
           {d.highlights.length > 0 && (
             <section className={styles.highlights} aria-label="Highlights">
               {d.highlights.map((h) => (
-                <Highlight key={h.label} {...h} />
+                <Highlight key={h.label} {...h} tone={project.accent} />
               ))}
             </section>
           )}
@@ -273,14 +281,14 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
   );
 }
 
-function Highlight({ value, label }: { value: string; label: string }) {
+function Highlight({ value, label, tone }: { value: string; label: string; tone: string }) {
   const box = useRef<HTMLDivElement>(null);
   return (
-    <div ref={box} className={styles.highlight}>
+    <Sign ref={box} className={styles.highlight} tone={tone}>
       <span className={styles.value}>
         <Roll text={value} play={useSeen(box)} />
       </span>
       <span className={styles.label}>{label}</span>
-    </div>
+    </Sign>
   );
 }

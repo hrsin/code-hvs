@@ -42,7 +42,8 @@
 - [x] H12 — Task 3, the menu and the scroll bar — DONE (the commit that adds this line)
 - [x] H13 — Task 4, About's map and year — DONE (the commit that adds this line)
 - [x] H14 — Task 5, Experience and Skills — DONE (the commit that adds this line)
-- [ ] H15 — Task 6, the projects and their pages — IN PROGRESS (2026-12-25)
+- [x] H15 — Task 6, the projects and their pages — DONE (the commit that adds this line)
+- [ ] H16 — Task 7, Contact and the whole check — IN PROGRESS (2026-12-25)
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.

@@ -49,7 +49,7 @@ export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; r
                     checked={field === name}
                     onChange={() => setField((memory.field = name))}
                   />
-                  <span>
+                  <span className="sign-action">
                     {name} <small>{count}</small>
                   </span>
                 </label>
@@ -65,7 +65,7 @@ export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; r
                     checked={view === id}
                     onChange={() => setView((memory.view = id))}
                   />
-                  <span>{label}</span>
+                  <span className="sign-action">{label}</span>
                 </label>
               ))}
             </fieldset>

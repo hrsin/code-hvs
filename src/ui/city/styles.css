@@ -92,6 +92,7 @@ html[data-mood='dusk'] {
 /* The site wears the city's lettering and colours (ADR-099, ADR-100). The names on the left are older than that. */
 .ui,
 .about,
+.sc-root,
 .loader,
 .on-sign,
 .sign,
@@ -105,7 +106,7 @@ html[data-mood='dusk'] {
   --print: var(--sign-accent);
   font-synthesis-weight: none; /* the lettering has one weight */
 }
-html:not([data-theme='day']) :is(.ui, .about) {
+html:not([data-theme='day']) :is(.ui, .about, .sc-root) {
   --paper: var(--sign-cream);
 }
 /* .on-sign: something else that is dark at every time of day, with light words */

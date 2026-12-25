@@ -1,37 +1,19 @@
-/* Sizes on the stage are stage px (the 1080 × 1080 stage is scaled as a whole). The light, the backdrop and the
-   cards are drawn on the canvas (src/lib/shaders.ts, src/lib/faces.ts) with their colours there. */
+/* A project's page (ProjectPage.tsx): the city's dark glass at dusk and by night, pale stone by day (ADR-100). */
 .sc-root {
-  --stage: 1080px;
-  --page: #010103;
-  --text: #eef3ff;
-  --muted: rgb(190 210 255 / 0.5);
-  --line: rgb(160 190 255 / 0.16);
+  --page: #061418;
+  --text: #f7f4ee;
+  --line: rgb(247 244 238 / 0.2);
+  --tint: 222 232 226; /* quieter words and hairlines, by their opacity */
+  --shade: 6 20 24;
   --accent: #7fb2ff; /* the current project's accent, set from content.ts */
 
-  --font-sans: 'Geist', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
-
-  /* the middle card, for its link */
-  --card-left: 340px;
-  --card-top: 280px;
-  --card-width: 400px;
-  --card-height: 520px;
-  --card-radius: 32px;
-
-  /* the corners: title, counter, controls (screen px) */
-  --hud-pad: clamp(16px, 3.2vmin, 40px);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
 }
-
-/* Day: the project page's tints and wells turn over with the palette (palette.ts sets the text and page colours). */
 .sc-root[data-mode='day'] {
-  /* until the scene's palette sets them, and without 3D */
-  --page: #eef2f5;
-  --text: #101a28;
-  --muted: rgb(16 26 40 / 0.7);
-  --line: rgb(20 50 75 / 0.2);
-  --tint: 22 34 52;
-  --shade: 246 249 251;
-  --well: #e3eaef;
-  --on-accent: #fff;
-  --drop: 0.35;
+  --page: #efe9dd;
+  --text: #16202a;
+  --line: rgb(58 44 20 / 0.24);
+  --tint: 44 38 28;
+  --shade: 239 233 221;
 }

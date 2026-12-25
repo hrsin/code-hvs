@@ -5,7 +5,6 @@ import { useDay } from '../../ui/theme';
 import { useRoute } from '../lib/route';
 import { ProjectPage } from './ProjectPage';
 import styles from './ProjectLayer.module.css';
-import '../fonts.css';
 import '../tokens.css';
 
 /**

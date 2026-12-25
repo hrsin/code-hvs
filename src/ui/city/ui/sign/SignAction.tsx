@@ -17,6 +17,8 @@ type Props = {
   | {
       /** one of the site's own addresses */
       href: string;
+      /** as it is followed */
+      onGo?: () => void;
     }
   | {
       onClick(): void;
@@ -61,6 +63,7 @@ export function SignAction({
         onClick={(e) => {
           if (!plainClick(e)) return;
           e.preventDefault();
+          way.onGo?.();
           follow(way.href, engine);
         }}
       >
