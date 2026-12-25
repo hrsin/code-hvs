@@ -43,7 +43,8 @@ export function Headline({ as: As, lines, max, act }: Props) {
     let gone = false;
     const fit = () => {
       if (gone || !h.clientWidth) return; // shut away: fitted when it is shown
-      widths ??= lines.map((l) => widthOf(l, !!act));
+      const capitals = getComputedStyle(h).textTransform === 'uppercase';
+      widths ??= lines.map((l) => widthOf(capitals ? l.toUpperCase() : l, !!act));
       const sizes = fitLines(widths, h.clientWidth, innerHeight * (narrow.matches ? small : wide));
       rows.forEach((r, i) => r.style.setProperty('--size', `${sizes[i]!.toFixed(2)}px`));
     };

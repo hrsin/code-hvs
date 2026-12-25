@@ -116,7 +116,9 @@ test('the home page has its own lettering, in brass or in teal', async ({ page }
 });
 
 test('each section has its large headline, read as one line', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // their widths once they have opened
   await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
   for (const [id, name] of [
     ['about', 'Three years, three roles, one team'],
     ['projects', 'Things I’ve built'],
@@ -135,6 +137,13 @@ test('each section has its large headline, read as one line', async ({ page }) =
     expect(over.length, id).toBeGreaterThan(0);
     for (const o of over) expect(o, id).toBeLessThanOrEqual(1);
   }
+  // the name too, in its capitals
+  const name = await page.locator('#hero .headline').evaluate((h) => ({
+    room: h.clientWidth,
+    lines: [...h.querySelectorAll<HTMLElement>('.headline__line')].map((l) => l.offsetWidth),
+  }));
+  expect(Math.max(...name.lines)).toBeLessThanOrEqual(name.room + 1);
+  expect(Math.max(...name.lines)).toBeGreaterThan(name.room * 0.9);
   const figures = page.locator('#about .figure');
   await expect(figures).toHaveCount(3); // newest role first, as on the billboard
   for (const [i, text] of [/^20x/, /^190\+/, /^40%/].entries())
