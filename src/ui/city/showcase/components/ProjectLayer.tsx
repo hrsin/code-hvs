@@ -50,12 +50,12 @@ export function ProjectLayer() {
             onClosed={() => {
               setLeaving(null);
               if (document.activeElement?.closest('.metro')) return; // left through the menu, for somewhere else
-              // back to the project it came from: on the plate under the panels, or in the list without 3D
-              document
-                .querySelector<HTMLElement>(
-                  `#projects :is(.project-plate, .demo__title, .card) a[href="/projects/${pageSlug}"]`,
-                )
-                ?.focus({ preventScroll: true });
+              // Back to the project it came from: on the plate under the panels, or in the list without 3D. Once the
+              // overlay is no longer inert: with reduced motion the page closes before that is so.
+              const from = `#projects :is(.project-plate, .demo__title, .card) a[href="/projects/${pageSlug}"]`;
+              setTimeout(() =>
+                document.querySelector<HTMLElement>(from)?.focus({ preventScroll: true }),
+              );
             }}
           />
         </div>
