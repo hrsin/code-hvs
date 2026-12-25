@@ -75,16 +75,20 @@ export function Plate({
   children,
   action,
   region,
+  className = '',
+  hidden,
   ref,
 }: {
   children: ReactNode;
   action?: ReactNode;
   /** names what scrolls when nothing in it takes the focus, so that the keyboard can reach it */
   region?: string;
+  className?: string;
+  hidden?: boolean;
   ref?: Ref<HTMLDivElement>;
 }) {
   return (
-    <Sign ref={ref} className="panel__sign" data-ui>
+    <Sign ref={ref} className={`panel__sign ${className}`} hidden={hidden} data-ui>
       {/* data-scrolls: the wheel moves what is longer than its window, and the city only elsewhere */}
       <div
         className="panel__glass"

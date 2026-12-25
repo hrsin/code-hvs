@@ -180,11 +180,16 @@ test("the words on the front project's panel are whole", async ({ page }) => {
 
 test('the form hangs in the window, holds still while in use, and can all be reached', async ({
   page,
+  isMobile,
 }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto('/?quality=low#contact');
   const section = page.locator('#contact');
-  await expect(section).toHaveAttribute('data-placed', 'true', { timeout: 180_000 });
+  const write = section.getByRole('button', { name: 'Write a message' });
+  await expect(write).toBeVisible({ timeout: 180_000 });
+  await write.click();
+  await expect(section).toHaveAttribute('data-placed', 'true', { timeout: 60_000 });
+  await expect(section.locator(isMobile ? '.contact__top h2' : '[name=name]')).toBeFocused();
   const pane = section.locator('.panel__sign');
   // a first visit's question along the foot of the page does not cover it
   const bar = (await page.locator('.consent').boundingBox())!;
@@ -212,6 +217,41 @@ test('the form hangs in the window, holds still while in use, and can all be rea
   });
 });
 
+test('the contact plate opens the form in the left window, and takes it back', async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/?quality=low#contact');
+  const section = page.locator('#contact');
+  const write = section.getByRole('button', { name: 'Write a message' });
+  await expect(write).toBeVisible({ timeout: 180_000 });
+  await expect(section.locator('form')).toBeHidden();
+  await expect(section.getByRole('link', { name: 'code.hvs@gmail.com' })).toBeVisible();
+  await expect(section.getByRole('heading', { level: 2 })).toHaveCount(1); // of those a screen reader finds
+
+  await write.focus();
+  await page.keyboard.press('Enter');
+  const name = section.locator('[name=name]');
+  // with a finger only to the heading: its keyboard would come up over the form before that has been seen
+  await expect(isMobile ? section.locator('.contact__top h2') : name).toBeFocused();
+  await expect(write).toBeHidden();
+  const pane = (await section.locator('.contact__pane').boundingBox())!;
+  expect(pane.x).toBeGreaterThanOrEqual(80); // the list of sections is left of it
+  expect(pane.x + pane.width).toBeLessThan(1440 * 0.4); // the monitors, the desk and the Herald to its right
+
+  // shut by the keyboard: back at the plate, and what was typed is still there the next time
+  await name.fill('Ada');
+  await page.keyboard.press('Escape');
+  await expect(section.locator('form')).toBeHidden();
+  await expect(write).toBeFocused();
+  await write.click();
+  await expect(name).toHaveValue('Ada');
+  await section.getByRole('button', { name: 'Close' }).click();
+  await expect(write).toBeVisible();
+});
+
 test('what is typed while the city is being built is still there afterwards', async ({
   context,
 }) => {
@@ -232,6 +272,7 @@ test('what is typed while the city is being built is still there afterwards', as
   release();
   await expect(state(page)).toHaveAttribute('data-city', 'ready', { timeout: CITY_TEST });
   await expect(message).toHaveValue('Half a message');
+  await expect(page.locator('.contact__pane')).not.toHaveAttribute('hidden'); // and not shut away
 });
 
 test("on a phone, a first visit's question leaves the form's button free", async ({ context }) => {
@@ -243,6 +284,10 @@ test("on a phone, a first visit's question leaves the form's button free", async
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true');
   const bar = (await page.locator('.consent').boundingBox())!;
+  const write = page.locator('#contact').getByRole('button', { name: 'Write a message' });
+  const plate = (await write.boundingBox())!;
+  expect(plate.y + plate.height).toBeLessThanOrEqual(bar.y);
+  await write.click();
   const send = (await page.locator('#contact .form__send').boundingBox())!;
   expect(send.y + send.height).toBeLessThanOrEqual(bar.y);
 });

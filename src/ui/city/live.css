@@ -84,23 +84,50 @@ html[data-mood='dusk'] .rail__item.is-active {
   }
 }
 
-/* The form in the room's window: across where the scene says (ContactPanel.tsx), down as far as it needs. Until the
-   scene has said so, it stands where it stood while the city was being built. */
+/* Contact: a plate, and the form it opens in the window at the left, across where the scene says (ContactPanel.tsx) and
+   down as far as it needs. */
+#contact :is(.contact__plate, .contact__pane)[hidden] {
+  display: none;
+}
+.contact__hold {
+  display: contents;
+}
+.contact__plate .contact__email {
+  margin: 6px 0 0;
+}
+.contact__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.contact__top .say__words:focus {
+  outline: none; /* it only leads a screen reader in */
+}
 html[data-city='ready'] #contact[data-placed] {
   inset: 0;
   width: auto;
   max-height: none;
   transform: none;
 }
-#contact[data-placed] .panel__sign {
+#contact[data-placed] .contact__pane {
   position: absolute;
   top: max(84px, 11vh);
   max-height: calc(
     var(--foot, 100vh) - max(84px, 11vh) - 24px
   ); /* --foot: where the page ends, or the question on it begins */
 }
-#contact .say__words {
-  margin-bottom: 8px;
+/* beside the open form the list of sections shows its numbers, and its names only when pointed at */
+.ui:has(#contact[data-placed]) .rail {
+  z-index: 1;
+}
+.ui:has(#contact[data-placed]) .rail:not(:hover, :focus-within) .rail__label {
+  opacity: 0;
+}
+.ui:has(#contact[data-placed]) .rail:not(:hover, :focus-within) .rail__item::after {
+  right: auto;
+  width: 32px; /* behind the number alone */
 }
 
 /* ---------- the categories on the skills' tree ---------- */

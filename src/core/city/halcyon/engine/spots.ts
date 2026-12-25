@@ -37,7 +37,7 @@ const CONTACT: readonly P3[] = [
 
 /**
  * Where on a page of `w` by `h` pixels the thing stands that the page's plate goes by. At Projects: the front panel's
- * sides, from its foot down to the floor before the turntable. At Contact: the pane of the window beside the Herald.
+ * sides, from its foot down to the floor before the turntable. At Contact: the pane of the window at the page's left.
  * Null at the other stops, and when it is behind the camera, whose matrices have to be up to date.
  */
 export function spotOf(section: number, cam: PerspectiveCamera, w: number, h: number): Spot | null {

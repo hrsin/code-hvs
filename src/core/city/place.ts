@@ -31,17 +31,18 @@ export function platePlace(
   };
 }
 
-/** The form's width: at its narrowest, and at its widest; and the space between two bars it is hung in as it is. */
-const FORM = { least: 340, most: 480, space: 320 };
+/** The form's width at its narrowest and at its widest, and what it leaves to the list of sections on its left. */
+const FORM = { least: 332, most: 440, list: 84 };
 
 /**
- * Between two bars of the window, along the right one, which stands beside the Herald. Where the space between them is
- * too narrow for a form, it reaches over the left one.
+ * In the window beside the page's left edge, up to the bar at the spot's right side. Where that is too near for a form,
+ * it reaches past the bar: the list of sections on the left stays free.
  */
 export function panePlace(spot: Spot, view: View): { left: number; width: number } {
-  const width = spot.w < FORM.space ? FORM.least : Math.min(FORM.most, spot.w - 2 * EDGE);
+  const bar = spot.x + spot.w - EDGE;
+  const width = Math.max(FORM.least, Math.min(FORM.most, bar - FORM.list));
   return {
-    left: Math.max(EDGE, Math.min(spot.x + spot.w - EDGE, view.w - view.tab) - width),
+    left: within(Math.max(FORM.list, bar - width), view.w - EDGE - width),
     width,
   };
 }

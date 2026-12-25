@@ -1104,3 +1104,8 @@ Values the brief does not pin, chosen here:
 - **How:** `.about` and `.metro` map the site's older names (`--display`, `--cyan`, …) to the signs', and the drawings read their colours from `about/shared/theme.css`. Plates are dark at every time of day, so nothing on them has a day version; text outside them follows the time of day.
 - **The owner's four calls:** the Ferrofluid buttons go (ADR-082; the code stays), the violet drawings become the Herald's teal, plates are dark by day too, and the menu's four station colours become gold.
 - **Alternatives:** colours and lettering only (white cards and soft buttons still look foreign); rebuilding the pages round the city's scenes (they were redone days ago and work well).
+
+### ADR-101: Contact opens on its room, with the form behind a button (2026-12-25, on the branch `feat/halcyon-city`, not merged)
+- **Decision (owner, from mockups):** the last stop shows a small plate with the address and "Write a message", on phones too. The form opens in the window at the left, so that the Herald, the monitors and the desk stay in view. Amends ADR-099, where the form hung in the middle window.
+- **How:** one form, shut away or open (`ContactPanel.tsx`), so nothing typed is lost; typing in it while the city is being built opens it. It shuts by Close, Escape, or by leaving the section with nothing typed. Without 3D it stands open in the page.
+- **Alternatives:** the open form in the left window (in view at once, but covers the skyline all the time); a low strip along the floor (does not fit short windows).

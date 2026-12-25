@@ -91,7 +91,7 @@ PROJECTS                                 CONTACT
   project's colour as the arc turns. Clicking a panel still opens its project.
 - **Skills.** The strip becomes a row of small signs: All and the five categories, each in its colour, and
   "All skills". The heading is no longer shown.
-- **Contact.** The form is a glass pane between two window bars, left of the Herald: heading, email address, form,
+- **Contact** (changed later, see ADR-101: a small plate opens the form in the left window). The form is a glass pane between two window bars, left of the Herald: heading, email address, form,
   links. It covers the desk's left monitor; the other two, the desk and the Herald stay clear. "Transmit" becomes an
   enamel button like the rest. Where the space between the bars is under 320 px, it keeps to
   the right-hand bar and reaches over the left one, 340 px wide (added with the plan: at 1280 px the space is 302 px).

@@ -184,7 +184,7 @@ body:has(.consent:not([hidden])) .play {
     right: 12px;
     flex-direction: row;
   }
-  .ui:has(#contact[data-on='true']) .offer {
+  .ui:has(#contact[data-on='true'] .contact__pane:not([hidden])) .offer {
     visibility: hidden;
   }
   .play {
