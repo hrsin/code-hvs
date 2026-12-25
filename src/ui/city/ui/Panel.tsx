@@ -1,6 +1,5 @@
 import { forwardRef, useState, type ReactNode, type Ref } from 'react';
-import { Print, Typed } from '../type/Words';
-import { Arrived, useArrived } from '../type/effects';
+import { Arrived } from '../type/effects';
 import { useEngine, useFlat, useSceneFrame } from './scene';
 import { Sign } from './sign/Sign';
 import { useWide } from './useWide';
@@ -21,7 +20,7 @@ type PanelProps = {
   side?: 'left' | 'right' | 'hero';
   /** false holds the words back */
   ready?: boolean;
-  /** only a strip while the city runs, which shows the rest itself */
+  /** in the lower left while there is a city, which shows the rest itself */
   slim?: boolean;
   children: ReactNode;
 };
@@ -31,7 +30,6 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(function Panel(
   ref,
 ) {
   const flat = useFlat();
-  const small = useSlim() && slim;
   const [here, setHere] = useState(false);
   useSceneFrame((f) => {
     const o = f.opacities[at];
@@ -42,33 +40,13 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(function Panel(
     <section
       ref={ref}
       id={id}
-      className={`panel panel--${side} ${small ? 'panel--slim' : ''}`}
+      className={`panel panel--${side} ${slim ? 'panel--slim' : ''}`}
       aria-label={label}
     >
       <Arrived.Provider value={(flat || here) && ready}>{children}</Arrived.Provider>
     </section>
   );
 });
-
-/** The heading where the city itself says it, larger: only for those who cannot see it. */
-export const Quiet = ({ title }: { title: string }) => <h2 className="visually-hidden">{title}</h2>;
-
-/** The section's number and its large heading, which stand on the city above the plate. */
-export function Head({ index, label, title }: { index: string; label: string; title: string }) {
-  const on = useArrived();
-  return (
-    <header className="panel__head">
-      <p className="eyebrow">
-        <span className="eyebrow__index">{index}</span>
-        <span className="eyebrow__rule" />
-        <Typed text={label} play={on} pace={38} />
-      </p>
-      <h2 className="panel__title">
-        <Print text={title} play={on} delay={120} />
-      </h2>
-    </header>
-  );
-}
 
 /** The section's plate. What is long scrolls inside it; the way on (`action`) stays in sight below. */
 export function Plate({

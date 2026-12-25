@@ -95,12 +95,11 @@ type TitledText = { title: string; text: string };
 /** The site's own wording (`src/content/site/city.json`). */
 export interface CityCopy {
   panels: {
-    experience: string;
-    projects: string;
-    skills: string;
     contact: string;
     contactLede: string;
   };
+  /** The home page's headlines, a line to an entry. */
+  headlines: { experience: string[]; projects: string[]; skills: string[]; contact: string[] };
   selectedWork: string;
   about: {
     intro: { text: string; story: string };

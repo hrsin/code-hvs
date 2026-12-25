@@ -56,7 +56,7 @@
 1. The city takes 15 s (no WebGPU): the name opens onto the still picture after 6.5 s, and the city fades in later without moving the visitor. (Task 4)
 2. The visitor scrolls, presses a key or follows a link while the name is up: the opening ends at once. (Task 4)
 3. The window is resized or a phone is turned during the opening, or at a section: name and headlines refit. (Tasks 2 and 4)
-4. Two tabs are open. Two cities at once crashed the test browser on the owner's computer: a hidden tab must not start building one. (Task 4)
+4. The site is opened in a tab in the background: it does not build a city, nor play its opening, before it is seen. (Task 4)
 5. "Next project" pressed several times quickly: the name on the plate is the panel that ends in front. (Task 3)
 
 ## File map

@@ -13,34 +13,60 @@
   white-space: nowrap;
 }
 
-/* Experience and Skills, where all of the city's signs are in sight: a line and the way on, along the bottom. */
-html[data-city='ready'] .panel--slim {
-  top: auto;
-  bottom: max(34px, 5vh);
-  width: auto;
-  max-height: none;
-  transform: translate3d(0, calc(var(--enter) * 26px), 0);
+/* While there is a city, running or as a picture of itself, a section is one plate in the lower left (ADR-104). */
+@media (min-width: 761px) and (min-aspect-ratio: 9/10) {
+  html:not([data-city='flat']) .panel--slim {
+    top: auto;
+    bottom: max(28px, 5vh);
+    width: min(27vw, 392px);
+    max-height: calc(100vh - 120px);
+    transform: translate3d(0, calc(var(--enter) * 26px), 0);
+  }
+  html:not([data-city='flat']) #skills.panel--slim {
+    width: max-content;
+    max-width: calc(100vw - var(--pad) - var(--rail) - var(--tab) - 16px);
+  }
+  /* the question about return visits lies along the bottom until it is answered */
+  html:not([data-city='flat']) body:has(.consent:not([hidden])) .panel--slim {
+    bottom: 100px;
+  }
 }
-html[data-city='ready'] .panel--slim.panel--right {
-  right: auto;
-  left: 50%;
-  transform: translate3d(-50%, calc(var(--enter) * 26px), 0);
-}
-/* the question about return visits lies along the bottom until it is answered */
-html[data-city='ready'] body:has(.consent:not([hidden])) .panel--slim {
-  bottom: 100px;
-}
-.say {
-  display: flex;
-  align-items: center;
-  gap: 26px;
+.panel__more {
+  margin-top: 22px;
 }
 .say__words {
-  max-width: 24ch;
   margin: 0;
-  font-family: var(--display);
   font-size: clamp(20px, 1.7vw, 26px);
+  font-weight: 600;
   line-height: 1.2;
+}
+/* the way to GitHub, LinkedIn and the résumé */
+.ui .links {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* skills: a strip along the foot, so that the tree keeps its signs */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 22px;
+}
+.strip .headline {
+  flex: none;
+  width: min(19vw, 290px);
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .strip {
+    display: block;
+    padding: 18px;
+  }
+  .strip .headline {
+    width: auto;
+    margin-bottom: 14px;
+  }
 }
 
 /* Dusk is lighter than night, and the page wears night: more goes behind the title, and plates under what stands
@@ -79,7 +105,7 @@ html[data-mood='dusk'] .rail__item.is-active {
 
 /* These hang a little before the picture. Projects and Contact go by their places in it (usePlace.ts). */
 @media (min-width: 761px) and (min-aspect-ratio: 9/10) {
-  html[data-city='ready'] :is(#hero, .panel--slim) {
+  html[data-city='ready'] :is(#hero, .panel--slim):not([data-placed]) {
     translate: var(--sway, 0) 0;
   }
 }
@@ -102,13 +128,12 @@ html[data-mood='dusk'] .rail__item.is-active {
 .contact__plate .link {
   padding: 10px 0 2px; /* tall enough for a finger */
 }
+.contact__plate .sign-action {
+  margin-top: 16px;
+}
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  .contact__plate {
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-  .contact__plate > * {
-    flex: 1 0 100%;
+  .contact__plate .sign-action {
+    width: 100%;
   }
 }
 .contact__top {
@@ -151,30 +176,28 @@ html[data-city='ready'] #contact[data-placed] {
 .skill-signs {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  align-items: center;
   gap: 8px;
-}
-/* one line if there is any room for it: the tree's lowest signs are right above */
-.skill-signs {
-  width: max-content;
-  max-width: calc(100vw - 330px);
 }
 .sign-action.picks__key {
   --edge: var(--tone, var(--sign-line));
-  padding: 4px 16px;
-  font-size: 18px;
+  padding: 4px 12px;
+  font-size: 15px;
   color: color-mix(in srgb, var(--tone, var(--sign-gold)) 45%, var(--sign-cream));
 }
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   .picks {
     gap: 6px;
   }
-  .sign-action.picks__key {
-    padding: 4px 11px;
-  }
 }
 /* a phone held sideways: one line, to be drawn along, or it lies over the tree */
 @media (max-height: 520px) and (min-aspect-ratio: 9/10) {
+  .strip {
+    padding: 4px 12px;
+  }
+  .strip .headline {
+    display: none; /* the label of the section says it */
+  }
   .skill-signs,
   .skill-signs .picks {
     flex-wrap: nowrap;

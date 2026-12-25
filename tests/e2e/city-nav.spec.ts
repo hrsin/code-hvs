@@ -115,6 +115,32 @@ test('the home page has its own lettering, in brass or in teal', async ({ page }
   expect(await light()).toBe('#8adfd6');
 });
 
+test('each section has its large headline, read as one line', async ({ page }) => {
+  await page.goto('/');
+  for (const [id, name] of [
+    ['about', 'Three years, three roles, one team'],
+    ['projects', 'Things I’ve built'],
+    ['skills', 'Skills and tools'],
+    ['contact', 'Say hello'],
+  ] as const) {
+    const title = page.locator(`#${id}`).getByRole('heading', { level: 2 });
+    await expect(title, id).toHaveAccessibleName(name);
+    await expect(title, id).toHaveCSS('font-family', /^"?Archivo/);
+    // every line as wide as its column, or as tall as it may be: never wider
+    const over = await title.evaluate((h) =>
+      [...h.querySelectorAll<HTMLElement>('.headline__line')].map(
+        (l) => l.offsetWidth - h.clientWidth,
+      ),
+    );
+    expect(over.length, id).toBeGreaterThan(0);
+    for (const o of over) expect(o, id).toBeLessThanOrEqual(1);
+  }
+  const figures = page.locator('#about .figure');
+  await expect(figures).toHaveCount(3); // newest role first, as on the billboard
+  for (const [i, text] of [/^20x/, /^190\+/, /^40%/].entries())
+    await expect(figures.nth(i).locator('dd .visually-hidden')).toHaveText(text);
+});
+
 test("a page's button makes one step in the history", async ({ page }) => {
   await page.goto('/projects');
   await page.getByRole('link', { name: 'Get to know me' }).click();
@@ -278,7 +304,7 @@ test.describe('without JavaScript', () => {
       await expect(page.locator('h1')).toBeVisible();
       await expect(page.locator('#plain')).toContainText(text);
       await expect(page.locator('#plain a[href="/contact"]').first()).toBeAttached();
-      await expect(page.locator('.loader')).toBeHidden();
+      await expect(page.locator('.opening')).toHaveCount(0);
     }
     await context.close();
   });

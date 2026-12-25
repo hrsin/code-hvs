@@ -53,9 +53,9 @@
 ### Through the name (branch `feat/through-the-name`, on top of `feat/halcyon-city`)
 Plan: `docs/superpowers/plans/2026-12-25-through-the-name.md`. The owner chose brass, with teal as a switch.
 - [x] N1 — Fonts and the two accents — DONE (the commit that adds this line)
-- [ ] N2 — Headlines, and words that act — IN PROGRESS @ 2026-12-25 22:55
-- [ ] N3 — What each section says, and where — TODO
-- [ ] N4 — The opening — TODO
+- [x] N2 — Headlines, and words that act — DONE (the commit that adds this line)
+- [x] N3 — What each section says, and where — DONE (the same commit)
+- [ ] N4 — The opening — IN PROGRESS
 - [ ] N5 — Proof — TODO
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
