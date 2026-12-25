@@ -87,15 +87,32 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
-test("the home page's buttons are signs in the city's lettering", async ({ page }) => {
+test("the home page's buttons are signs", async ({ page }) => {
   await page.goto('/');
   const about = page.locator('#hero').getByRole('link', { name: 'About me' });
   await expect(about).toHaveClass(/sign-action/);
-  await expect(about).toHaveCSS('font-family', /Federo/);
+  await expect(about).toHaveCSS('font-family', /^"?Instrument Sans/);
   await expect(page.locator('.ui .keyed')).toHaveCount(0);
   await about.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/about$/);
+});
+
+test('the home page has its own lettering, in brass or in teal', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const loaded = await page.evaluate(() =>
+    [...document.fonts]
+      .filter((f) => f.status === 'loaded')
+      .map((f) => f.family.replaceAll('"', '')),
+  );
+  expect(loaded).toContain('Instrument Sans Variable');
+  await expect(page.locator('.hero__tagline')).toHaveCSS('font-family', /^"?Instrument Sans/);
+  const sign = page.locator('#hero .sign-action').first();
+  const light = () => sign.evaluate((el) => getComputedStyle(el).getPropertyValue('--sign-gold'));
+  expect(await light()).toBe('#eebf62');
+  await page.evaluate(() => (document.documentElement.dataset.brand = 'teal'));
+  expect(await light()).toBe('#8adfd6');
 });
 
 test("a page's button makes one step in the history", async ({ page }) => {

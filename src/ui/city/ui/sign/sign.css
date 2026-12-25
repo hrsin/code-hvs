@@ -121,6 +121,10 @@
 .sign-action[aria-pressed='true']::before {
   --sign-enamel: color-mix(in srgb, var(--tone, var(--sign-gold)) 24%, var(--sign-glass));
 }
+.ui .sign-action {
+  font-size: 17px;
+  font-weight: 600;
+}
 .sign-action__arrow {
   width: 18px;
   height: 18px;

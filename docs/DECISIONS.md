@@ -1117,3 +1117,10 @@ Values the brief does not pin, chosen here:
 - **Decision:** on the owner's Windows computer Chromium and the Pixel 7 profile use the graphics card (`playwright.config.ts`). CI has none and draws in software as before; `E2E_SOFTWARE=1` does the same locally.
 - **Why:** nearly all the time went on drawing the city in software, at up to 5 s a frame. No test was removed. Fixed waits of 15 and 20 s became "six more frames, and at least three seconds" (`drawn`).
 - **Alternatives:** one loaded city shared by several tests (quicker still, but a fault in one test spoils the next).
+
+### ADR-104: The city clears through the name, and headlines in Archivo (2026-12-25, on the branch `feat/through-the-name`, not merged)
+- **Decision (owner, from mockups):** a first visit begins as mist in the colours of the city's own view. The name stands in it, fills as the city loads, turns to clear glass, and the visitor flies through it. The home page's headlines are large, in Archivo, on the city's own dark glass. Brass is the accent; teal is a switch (`<html data-brand="teal">`). Plan and mockup: `docs/superpowers/plans/2026-12-25-through-the-name.md`, `docs/superpowers/specs/2026-12-25-through-the-name/`.
+- **What it changes:** the name replaces the way in through the clouds (ADR-098), whose code stays, unused by the page. On the home page Archivo and Instrument Sans replace Federo and IBM Plex (ADR-099). The city's signs, the pages over it and the menu keep theirs (ADR-100).
+- **Dependencies:** `@fontsource-variable/archivo` (92 KB for Latin: one file has every width, which the headlines move through) and `@fontsource-variable/instrument-sans` (29 KB). The alternative, static files, has no width to animate.
+- **Names:** the accent is `--brand`; `--accent` already means the tone of a sign.
+- **Alternatives:** a flat sheet of colour for the opening (stood against the scene instead of leading into it); lime, cream and soft lime accents; the headlines on blocks of colour (foreign to the city's signs).

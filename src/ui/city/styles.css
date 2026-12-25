@@ -51,7 +51,20 @@
   --ring: var(--sign-accent); /* round what has the focus, on the open page */
   --sign-lit: 30%; /* how much the lines light the glass: by night, at dusk and (not at all) by day */
   --sign-ease: 0.3s var(--ease);
+  /* the home page's own (ADR-104): its lettering, and its accent, brass or teal (<html data-brand>) */
+  --type-head: 'Archivo Variable', 'Arial Black', sans-serif;
+  --type-body: 'Instrument Sans Variable', system-ui, sans-serif;
+  --brand: #eebf62;
+  --brand-deep: #6d4600; /* as text on the pale mist of day */
+  --brand-fill: #91610f; /* the opening's letters, by day */
+  --brand-line: #b9822c; /* the plates' unlit metal, by day */
   color-scheme: dark;
+}
+html[data-brand='teal'] {
+  --brand: #8adfd6;
+  --brand-deep: #00565c;
+  --brand-fill: #006a70;
+  --brand-line: #3f918c;
 }
 
 /* Day: dark ink on frosted glass, and the neon accents deepened until they read on it. */
@@ -107,6 +120,22 @@ html[data-mood='dusk'] {
   --lime: var(--sign-accent);
   --print: var(--sign-accent);
   font-synthesis-weight: none; /* the lettering has one weight */
+}
+/* the home page: the same signs in its own lettering and accent. The pages over the city and the menu keep the city's. */
+.ui {
+  --sans: var(--type-body);
+  --mono: var(--type-body);
+  --sign-face: var(--type-body);
+  --sign-gold: var(--brand);
+  --sign-line: var(--brand);
+  --sign-accent: var(--brand);
+  --ring: var(--brand);
+  font-family: var(--sans);
+}
+html[data-theme='day'] .ui {
+  --sign-line: var(--brand-line);
+  --sign-accent: var(--brand-deep);
+  --ring: var(--brand-deep);
 }
 html:not([data-theme='day']) :is(.ui, .about, .sc-root) {
   --paper: var(--sign-cream);

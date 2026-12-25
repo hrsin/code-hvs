@@ -50,6 +50,14 @@
 - [x] H20 — A better place for the contact form: the owner chose the small plate from mockups (ADR-101) — DONE (the commit that adds this line). Next: the owner reviews the branch; nothing is pushed.
 - [x] H21 — The contact plate has the GitHub, LinkedIn and résumé links; no flying or photographing on phones (ADR-102: to be worked on later); the local 3D tests are quicker (ADR-103) — DONE (the commit that adds this line).
 
+### Through the name (branch `feat/through-the-name`, on top of `feat/halcyon-city`)
+Plan: `docs/superpowers/plans/2026-12-25-through-the-name.md`. The owner chose brass, with teal as a switch.
+- [x] N1 — Fonts and the two accents — DONE (the commit that adds this line)
+- [ ] N2 — Headlines, and words that act — IN PROGRESS @ 2026-12-25 22:55
+- [ ] N3 — What each section says, and where — TODO
+- [ ] N4 — The opening — TODO
+- [ ] N5 — Proof — TODO
+
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.
 - Job 5, the résumé, is on the branch `claude/resume-rebuild`.
