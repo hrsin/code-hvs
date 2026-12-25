@@ -61,6 +61,10 @@ html[data-city='ready'] .panel--slim .panel__head {
 html[data-city='ready'] .panel--slim .panel__head::before {
   content: none;
 }
+/* the question about return visits lies along the bottom until it is answered */
+html[data-city='ready'] body:has(.consent:not([hidden])) .panel--slim {
+  bottom: 100px;
+}
 .panel--slim .panel__more {
   flex: none;
   container-type: normal;
@@ -75,6 +79,42 @@ html[data-city='ready'] .panel--slim .panel__head::before {
   }
 }
 
+/* Dusk is lighter than night, and the page wears night: more goes behind the title, and plates under what stands
+   straight on the sky. */
+html[data-mood='dusk'] .ui__scrim {
+  background: radial-gradient(
+    84% 84% at 10% 78%,
+    rgba(var(--scrim-rgb), 0.86) 0%,
+    rgba(var(--scrim-rgb), 0.74) 45%,
+    rgba(var(--scrim-rgb), 0.36) 74%,
+    rgba(var(--scrim-rgb), 0) 100%
+  );
+}
+/* and this line's magenta is too deep for it */
+html[data-mood='dusk'] .hero__role {
+  color: #ff8be6;
+}
+html[data-mood='dusk'] :is(.brand, .hud)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -10px -14px;
+  background: var(--chip);
+  backdrop-filter: blur(12px);
+}
+html[data-mood='dusk'] .hud {
+  color: var(--paper-70);
+}
+html[data-mood='dusk'] .rail__item {
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow:
+    0 0 2px rgba(5, 4, 10, 0.9),
+    0 1px 7px rgba(5, 4, 10, 0.85);
+}
+html[data-mood='dusk'] .rail__item.is-active {
+  color: var(--cyan);
+}
+
 /* This city is lit from below by night: on a phone, where the name lies over its brightest streets, they go behind a
    veil as they do by day (styles.css). */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
@@ -85,5 +125,88 @@ html[data-city='ready'] .panel--slim .panel__head::before {
       rgba(var(--scrim-rgb), 0.66) 46%,
       rgba(var(--scrim-rgb), 0) 66%
     );
+  }
+}
+
+/* ---------- the categories on the skills' tree ---------- */
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 4px;
+}
+/* one line if there is any room for it: the tree's lowest signs are right above */
+html[data-city='ready'] #skills.panel--slim {
+  gap: 20px;
+  width: max-content;
+  max-width: calc(100vw - 360px);
+}
+#skills.panel--slim .panel__title {
+  white-space: nowrap;
+}
+.panel__glass .picks {
+  justify-content: flex-start;
+  margin: 0 0 18px -10px;
+}
+.picks__key {
+  min-height: 40px;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--paper-70);
+  border-bottom: 2px solid transparent;
+  transition: color 0.3s;
+}
+.picks__key:hover {
+  color: var(--paper);
+}
+.picks__key.is-on {
+  color: var(--cyan);
+  border-color: currentcolor;
+}
+.picks__key:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+/* the strip is a dark plate by day too */
+html[data-theme='day'][data-city='ready'] .panel--slim .picks {
+  --paper: #fff;
+  --paper-70: rgba(255, 255, 255, 0.84);
+  --cyan: #7df3ff;
+}
+
+/* ---------- nobody at the controls ---------- */
+/* They step back and leave the view to the city. The name and the menu, which lead everywhere, stay. */
+.ui :is(.rail, .sky, .hud, .offer) {
+  transition: opacity 0.6s var(--ease);
+}
+html[data-idle] .ui :is(.rail, .sky, .hud, .offer):not(:hover, :focus-within, :focus-visible) {
+  opacity: 0;
+}
+
+/* ---------- a word in passing ---------- */
+.note {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  margin: 0;
+  padding: 11px 20px;
+  translate: -50% 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+  background: var(--tip);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.note[data-on='true'] {
+  opacity: 1;
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .note {
+    top: 122px;
   }
 }

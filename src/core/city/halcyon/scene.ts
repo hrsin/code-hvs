@@ -302,7 +302,9 @@ export async function build(
   const handle: EngineHandle = {
     scrollToSection: (id, instant) => {
       if (instant) land();
-      scroll!.fly(SECTIONS.indexOf(id), instant);
+      // asked for from the air: the way there is the way back to the page
+      if (play!.active) play!.leave(SECTIONS.indexOf(id));
+      else scroll!.fly(SECTIONS.indexOf(id), instant);
     },
     jumpTo: (T) => {
       land();

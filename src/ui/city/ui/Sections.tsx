@@ -20,7 +20,9 @@ import { ProjectDemo } from './ProjectDemo';
 import { RoleCards } from './RoleCards';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
 import { useEngine, useFlat, useSceneFrame } from './scene';
+import { SkillPicks } from './SkillPicks';
 import { useWide } from './useWide';
+import { MatrixKey } from './MatrixKey';
 
 // The five section panels. Visibility/opacity is driven directly by the engine's frame callback
 // (via refs, no React re-render per frame); these components only describe the markup.
@@ -111,6 +113,22 @@ function Glass({ children }: { children: ReactNode }) {
   );
 }
 
+/** The car waits beside the first view. Only once there is a city to fly in. */
+function FlyKey() {
+  const engine = useEngine();
+  if (!engine) return null;
+  return (
+    <button
+      type="button"
+      className="keyed action"
+      aria-label="Fly the city"
+      onClick={() => engine.fly()}
+    >
+      <MatrixKey label="Fly the city" />
+    </button>
+  );
+}
+
 function HeroWords() {
   const flat = useFlat();
   const on = useArrived();
@@ -127,6 +145,7 @@ function HeroWords() {
         <p className="hero__tagline">{identity.tagline}</p>
         <div className="hero__action" data-ui>
           <MatrixAction href={ABOUT} label="About me" />
+          <FlyKey />
         </div>
         <div className="hero__scroll">
           <span className="hero__scroll-line" />
@@ -170,9 +189,20 @@ function Timeline() {
 }
 
 /** With the city running, its own signs show these words: here they are only for those who cannot see them. */
-function Told({ children, href, label }: { children: ReactNode; href: string; label: string }) {
+function Told({
+  children,
+  href,
+  label,
+  extra,
+}: {
+  children: ReactNode;
+  href: string;
+  label: string;
+  extra?: ReactNode;
+}) {
   return (
     <>
+      {extra}
       <div className="visually-hidden">{children}</div>
       <div className="panel__more" data-ui>
         <MatrixAction href={href} label={label} />
@@ -300,7 +330,7 @@ export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) 
     <Panel ref={ref} at={3} id="skills" side="right" label="Skills" slim>
       <Head index="03" label="Skills" title={copy.panels.skills} />
       {useSlim() ? (
-        <Told href="/skills" label="Skills">
+        <Told href="/skills" label="Skills" extra={<SkillPicks />}>
           <SkillList />
           <ul>
             {toolbelt.map((t) => (
@@ -310,6 +340,7 @@ export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) 
         </Told>
       ) : (
         <Glass>
+          <SkillPicks />
           <SkillList />
           <div className="tags tags--belt">
             {toolbelt.map((t) => (

@@ -10,7 +10,9 @@ import {
 import { Stage } from './ui/Stage';
 import { EngineContext, FlatContext, emitFrame } from './ui/scene';
 import { AboutPanel, ContactPanel, HeroPanel, ProjectsPanel, SkillsPanel } from './ui/Sections';
+import { ARRIVED_KEY } from '@core/city/arrival';
 import { identity, sections, titles } from '@core/city/content';
+import { keepSensor, localStore, sensorNote } from '@core/city/sensors';
 
 import { TOTAL, SECTION_IDS, readSections, sectionAnchor } from '@core/city/engine/timeline';
 import type {
@@ -22,6 +24,11 @@ import type {
 import type { HoverInfo } from '@core/city/engine/picker';
 import { SiteMenu } from './ui/SiteMenu';
 import { DaySwitch } from './ui/DaySwitch';
+import { PlayLayer } from './ui/play/PlayLayer';
+import { emitPlay, usePlayMode } from './ui/play/store';
+import { Still } from './ui/Still';
+import { useAddress } from './ui/useAddress';
+import { useIdle } from './ui/useIdle';
 import { useDay } from './ui/theme';
 import { ProjectLayer } from './showcase/components/ProjectLayer';
 import { fly, follow, useCityRoute, usePage, usePath } from './ui/pages';
@@ -50,6 +57,9 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
   const [active, setActive] = useState(0);
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const [fps, setFps] = useState(0);
+  const [stop, setStop] = useState(0); // the section the city rests at; `active` changes on the way there
+  const [note, setNote] = useState<{ text: string; last: boolean } | null>(null);
+  const playing = usePlayMode() !== 'scroll';
   const day = useDay();
   const page = usePage();
   const covered = page !== null;
@@ -86,18 +96,43 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
 
   const callbacks: EngineCallbacks = {
     progress: (p, label) => setProgress({ p, label }),
-    ready: () => setBuilt(true),
+    ready: () => {
+      setBuilt(true);
+      if (!quality?.arrive) return;
+      try {
+        sessionStorage.setItem(ARRIVED_KEY, '1');
+      } catch {
+        /* storage blocked: then it did not play either (arrival.ts) */
+      }
+    },
     frame: onFrame,
     hover: (h) => {
       setHover((prev) => (prev?.id === h?.id ? prev : h));
       if (h && tip.current) tip.current.style.transform = `translate(${h.x + 18}px, ${h.y + 14}px)`;
     },
     openProject: (slug) => follow(`/projects/${slug}`, null),
+    sectionChange: (_, i) => setStop(i),
+    play: emitPlay,
+    found: (n, i, all) => {
+      keepSensor(localStore(), i);
+      setNote({ text: sensorNote(n, all), last: n === all });
+    },
     error: (e) => {
       console.warn('The 3D city stopped; showing the page without it.', e);
+      emitPlay({ mode: 'scroll', speed: 0 });
       setFlat(true);
     },
   };
+
+  useAddress(engine, stop, path);
+  useIdle(built && !flat && !over && !playing);
+
+  // a word about a sensor, and longer about the last one: the drones take a while
+  useEffect(() => {
+    if (!note) return;
+    const id = window.setTimeout(() => setNote(null), note.last ? 9000 : 4000);
+    return () => clearTimeout(id);
+  }, [note]);
 
   useEffect(() => {
     if (!engine) return;
@@ -169,6 +204,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
     const onKey = (e: KeyboardEvent) => {
       if (
         !engine ||
+        playing || // the same keys steer the car
         e.defaultPrevented ||
         (e.target as Element)?.closest?.('input, textarea, select')
       )
@@ -187,16 +223,16 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [engine]);
+  }, [engine, playing]);
 
   return (
     <EngineContext.Provider value={engine}>
       <FlatContext.Provider value={flat}>
         {flat || !quality ? (
-          <div className="still" aria-hidden="true" />
+          <Still at={active} />
         ) : (
           <>
-            {early && <div className="still still--under" aria-hidden="true" />}
+            {early && <Still under at={active} arriving={quality.arrive ?? false} />}
             <Stage options={quality} callbacks={callbacks} onEngine={setEngine} spacer={length} />
             {/* its length is the timeline's; the stops mark where each section rests */}
             <div
@@ -266,7 +302,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
             ))}
           </nav>
 
-          <main>
+          <main inert={playing}>
             <HeroPanel ready={shown} ref={(el) => void (panels.current[0] = el)} />
             <AboutPanel ref={(el) => void (panels.current[1] = el)} />
             <ProjectsPanel ref={(el) => void (panels.current[2] = el)} />
@@ -278,6 +314,14 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
             <span className="tip__label">{hover?.label}</span>
             <span className="tip__hint">Click to travel</span>
           </div>
+
+          <PlayLayer engine={flat ? null : engine} over={over} />
+          <p className="note" role="status" data-on={note !== null}>
+            {note?.text}
+          </p>
+          <p className="visually-hidden" role="status">
+            {engine && stop > 0 && !playing ? sections[stop]!.label : ''}
+          </p>
 
           {!flat && (
             <footer className="hud" aria-hidden="true">

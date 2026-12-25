@@ -32,6 +32,9 @@ export function Stage(props: {
       hover: (h) => cbs.current.hover?.(h),
       error: (e) => cbs.current.error?.(e),
       openProject: (slug) => cbs.current.openProject?.(slug),
+      sectionChange: (id, i) => cbs.current.sectionChange?.(id, i),
+      play: (i) => cbs.current.play?.(i),
+      found: (n, i, all) => cbs.current.found?.(n, i, all),
     };
     // Loaded on its own, so the page around it doesn't wait for it (and goes without it when there is no 3D).
     import('@core/city/engine/Engine')

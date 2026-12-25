@@ -180,13 +180,19 @@ test('the menu goes from page to page, and back to the city', async ({ page }) =
   expect(await kept(page)).toBe(true);
 });
 
-test('a first visit is by day, and a choice of night is remembered', async ({ page }) => {
+test('a first visit is by day; the switch goes on to dusk, then night, and is remembered', async ({
+  page,
+}) => {
   const theme = page.locator('html');
   await page.goto('/');
   await expect(theme).toHaveAttribute('data-theme', 'day');
   expect(await page.evaluate(() => localStorage.getItem('neon-deck:theme'))).toBeNull();
-  await page.getByRole('switch', { name: 'Day mode' }).click();
-  await expect(theme).toHaveAttribute('data-theme', 'night');
+  const time = page.getByRole('slider', { name: 'Time of day' });
+  await time.click();
+  await expect(theme).toHaveAttribute('data-mood', 'dusk');
+  await expect(theme).toHaveAttribute('data-theme', 'night'); // dusk wears the night's colours
+  await time.click();
+  await expect(theme).toHaveAttribute('data-mood', 'night');
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('neon-deck:theme')))
     .toBe('night');

@@ -5,32 +5,32 @@
   inset: 0;
   z-index: 0;
   background:
-    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)),
-    var(--ink) url('/stills/hero-night-wide.webp') center / cover no-repeat;
+    linear-gradient(rgba(var(--scrim-rgb), 0.64), rgba(var(--scrim-rgb), 0.88)),
+    var(--ink) var(--still) center / cover no-repeat;
 }
 html[data-theme='day'] .still {
   background-image:
-    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)),
-    url('/stills/hero-day-wide.webp');
+    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)), var(--still);
+}
+/* another section, or another time of day (Still.tsx) */
+.still--next {
+  animation: still-in 0.6s var(--ease);
+}
+@keyframes still-in {
+  from {
+    opacity: 0;
+  }
 }
 
-/* All but the strongest devices: the city's own first view, under the page until the city is built. The page's scrim
-   is over it. */
-.still--under {
+/* All but the strongest devices: the city's own view, under the page until the city is built. The page's scrim is
+   over it. */
+html .still--under.still {
   height: 100vh;
   height: 100lvh;
-  background: var(--ink) url('/stills/hero-night-wide.webp') center / cover no-repeat;
+  background: var(--ink) var(--still) center / cover no-repeat;
 }
-html[data-theme='day'] .still--under {
-  background-image: url('/stills/hero-day-wide.webp');
-}
-@media not all and (hover: hover) and (pointer: fine) {
-  .still--under {
-    background-image: url('/stills/hero-night-tall.webp');
-  }
-  html[data-theme='day'] .still--under {
-    background-image: url('/stills/hero-day-tall.webp');
-  }
+html[data-theme='day'] .still--under.still {
+  background-image: var(--still);
 }
 .still--under + .stage {
   opacity: 0;
@@ -39,13 +39,26 @@ html[data-theme='day'] .still--under {
 html[data-city='ready'] .still--under + .stage {
   opacity: 1;
 }
-/* the same picture behind the server's loading screen, so it is there before the script is */
+/* the first of those pictures behind the server's loading screen, so it is there before the script is */
 @media not all and (hover: hover) and (pointer: fine) {
   .loader--first {
-    background: var(--ink) url('/stills/hero-night-tall.webp') center / cover no-repeat;
+    --still: url('/stills/hero-day-tall.webp');
+    background: var(--ink) var(--still) center / cover no-repeat;
   }
-  html[data-theme='day'] .loader--first {
-    background-image: url('/stills/hero-day-tall.webp');
+  html[data-theme='night'] .loader--first {
+    --still: url('/stills/hero-night-tall.webp');
+  }
+  html[data-mood='dusk'] .loader--first {
+    --still: url('/stills/hero-dusk-tall.webp');
+  }
+  html[data-arrive] .loader--first {
+    --still: url('/stills/arrival-day-tall.webp');
+  }
+  html[data-arrive][data-theme='night'] .loader--first {
+    --still: url('/stills/arrival-night-tall.webp');
+  }
+  html[data-arrive][data-mood='dusk'] .loader--first {
+    --still: url('/stills/arrival-dusk-tall.webp');
   }
 }
 
@@ -107,7 +120,7 @@ html[data-city='flat'][data-theme='day'] .panel__head {
   --paper: #101a28;
   --paper-70: rgba(16, 26, 40, 0.82);
   --paper-30: rgba(16, 26, 40, 0.42);
-  --cyan: #00434c;
+  --cyan: #002c33;
   --lime: #3f6600;
 }
 html[data-city='flat'][data-theme='day'] .ui .panel__head,

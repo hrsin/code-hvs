@@ -1,5 +1,5 @@
 /**
- * Text against what is really painted behind it (helpers/contrast.ts), by night and by day. With
+ * Text against what is really painted behind it (helpers/contrast.ts), by night, at dusk and by day. With
  * the 3D off, the still picture of the city is behind the text: the same scene, holding still.
  */
 import { expect, test } from './fixtures';
@@ -17,7 +17,7 @@ test.use({ reducedMotion: 'reduce' });
 const DRAWN =
   '.skill-strands__names, .home-map__pin, .roll__strip, .action--liquid[data-drawn], .keyed';
 
-for (const theme of ['night', 'day'])
+for (const theme of ['night', 'dusk', 'day'])
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 390, height: 844 },

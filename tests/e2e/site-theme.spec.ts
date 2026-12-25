@@ -21,6 +21,7 @@ async function watchReveal(page: Page) {
 const shownAs = (page: Page) => page.evaluate(() => (window as { shownAs?: string }).shownAs);
 const stored = (page: Page) => page.evaluate((k) => localStorage.getItem(k), THEME_KEY);
 const html = (page: Page) => page.locator('html');
+const timeOfDay = (page: Page) => page.getByRole('slider', { name: 'Time of day' });
 const ink = (page: Page) => page.locator('meta[name="theme-color"]');
 
 async function mock(
@@ -44,7 +45,7 @@ test('a night default starts a new visitor at night, and is not kept as a choice
   await expect(html(page)).toHaveAttribute('data-theme', 'night');
   expect(await shownAs(page)).toBe('night');
   await expect(ink(page)).toHaveAttribute('content', THEME_INK.night);
-  await expect(page.getByRole('switch', { name: 'Day mode' })).not.toBeChecked();
+  await expect(timeOfDay(page)).toHaveAttribute('aria-valuetext', 'Night');
   expect(await stored(page)).toBeNull();
 });
 
@@ -53,7 +54,7 @@ test('a visitor who chose day stays in day and asks nothing', async ({ page }) =
   const asked = await mock(page, { json: { theme: 'night' } });
   await page.goto('/');
   await expect(html(page)).toHaveAttribute('data-theme', 'day');
-  await expect(page.getByRole('switch', { name: 'Day mode' })).toBeChecked();
+  await expect(timeOfDay(page)).toHaveAttribute('aria-valuetext', 'Day');
   expect(asked).toEqual([]);
 });
 

@@ -24,6 +24,33 @@ test('builds, and goes to a section from its link', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('flying takes the place of the page, and Escape gives it back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = trackErrors(page);
+  await page.goto('/?quality=low#skills');
+  await expect(page.locator('#skills')).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
+
+  // one category of the skills, and all of them again
+  const show = page.getByRole('group', { name: 'Show skills' });
+  await show.getByRole('button', { name: 'AI/ML' }).click();
+  await expect(show.getByRole('button', { name: 'AI/ML' })).toHaveAttribute('aria-pressed', 'true');
+  await show.getByRole('button', { name: 'All' }).click();
+  await expect(show.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.keyboard.press('f');
+  const flying = page.getByRole('group', { name: 'Flying' });
+  await expect(flying).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('.ui main')).toHaveAttribute('inert', '');
+  const at = await page.evaluate(() => scrollY);
+  await page.keyboard.press('ArrowDown'); // steers the car, and no longer turns the page
+  await page.keyboard.press('Escape');
+  await expect(flying).toHaveCount(0, { timeout: 90_000 });
+  await expect(page.locator('.ui main')).not.toHaveAttribute('inert');
+  expect(await page.evaluate(() => scrollY)).toBe(at);
+  await expect(page).toHaveURL(/#skills$/);
+  expect(errors).toEqual([]);
+});
+
 test('a lost graphics context leaves a readable page', async ({ page }) => {
   await page.goto('/?quality=low');
   await page.evaluate(() => {
@@ -107,7 +134,10 @@ test('with 3D off, neither the engine nor its textures are downloaded', async ({
   await expect(state(page)).toHaveAttribute('data-city', 'flat');
   await page.waitForTimeout(500);
   expect(asked.filter((u) => /\/halcyon\/|\/Engine\./.test(u))).toEqual([]);
-  expect(asked.some((u) => u.includes('/stills/hero-day-wide.webp'))).toBe(true);
+  expect(asked.some((u) => /\/stills\/hero-day-(wide|tall)\.webp/.test(u))).toBe(true); // tall on phones
+  // and the picture goes along with the reader
+  await page.locator('#skills').scrollIntoViewIfNeeded();
+  await expect.poll(() => asked.some((u) => /\/stills\/skills-day-/.test(u))).toBe(true);
 });
 
 test.describe('on a touch device', () => {

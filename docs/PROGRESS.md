@@ -508,6 +508,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-23 | feat/scroll-feel | X3 | FIX | CI's e2e failed on the new wheel test: the runner needed up to 23 s to apply the turns; the test now waits for them and measures in sections, not px; still fails with the count broken on purpose; the scrolling itself is unchanged | this commit
 2026-12-23 | claude/lab-default-theme | X5 | DONE | Owner's list, job 6 (ADR-096); verify PASS (926); e2e chromium + pixel-7: 390 passed, 6 skipped; owner: `npm run db:setup` | this commit
 2026-12-25 12:30 | phase-11 | — | DONE | Branch `feat/halcyon-city` (ADR-097, not merged): the Halcyon city in place of the neon-deck one, a trial the owner asked for. Verify PASS; e2e on chromium passes, the other browsers in the commit message. A real phone was not tried | see branch
+2026-12-25 14:40 | phase-11 | — | DONE | Branch `feat/halcyon-city` (ADR-098, not merged): the rest of Halcyon's page: free flight, photo mode, dusk, the way in through the clouds, skill categories, sensors, idle controls, the section in the address, a still per section. Verify PASS (897 unit tests); e2e in the commit message. A real phone and a gamepad were not tried | see branch
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

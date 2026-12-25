@@ -6,6 +6,7 @@ import { createEngine as create } from '../scene';
 import type { EngineHandle as Handle } from '../scene-types';
 import type { MoodName } from '../engine/moods';
 import type { Tier } from '../engine/quality';
+import type { PlayInfo } from '../play-types';
 import type { SceneContent, SectionId as Own } from '../sections';
 import { readSections, SECTION_IDS, TOTAL, type SectionId } from './timeline';
 
@@ -42,6 +43,12 @@ export interface EngineCallbacks {
   openProject?(slug: string): void;
   /** New: a category of skills was chosen in the scene, or -1 for all. */
   skillsChange?(i: number): void;
+  /** New: the page rests at another section. `i` is its place. */
+  sectionChange?(id: SectionId, i: number): void;
+  /** New: the visitor took the car or a camera, or came back; also every frame in flight. */
+  play?(i: PlayInfo): void;
+  /** New: a hidden sensor was found: how many so far, which one, and how many there are. */
+  found?(count: number, which: number, all: number): void;
 }
 export interface EngineOptions {
   tier: Exclude<Tier, 'off'>;
@@ -49,14 +56,16 @@ export interface EngineOptions {
   day?: () => boolean;
   /** New: the words the city shows. */
   content: SceneContent;
-  /** New: start in this mood whatever `day` says. */
-  mood?: MoodName;
+  /** New: start in this mood whatever `day` says. As a function it is asked when the city begins to build. */
+  mood?: MoodName | (() => MoodName);
   /** New: the element that gives the page its length. */
   spacer?: HTMLElement;
   /** New: where models/, paths/ and tex/ are served from. */
   base?: string;
   /** New: play the way in through the clouds. */
   arrive?: boolean;
+  /** New: hidden sensors found on earlier visits. */
+  found?: readonly number[];
 }
 export interface EngineHandle extends Pick<
   Handle,
@@ -65,7 +74,6 @@ export interface EngineHandle extends Pick<
   | 'setCovered'
   | 'setMood'
   | 'setDay'
-  | 'skills'
   | 'fly'
   | 'photo'
   | 'leave'
@@ -78,6 +86,8 @@ export interface EngineHandle extends Pick<
     front(): string;
     listen(fn: (slug: string) => void): () => void;
   };
+  /** The categories of skills: choose one, ask which one it is, and hear when that changes. */
+  skills: Handle['skills'] & { listen(fn: () => void): () => void };
 }
 
 export async function createEngine(
@@ -87,7 +97,8 @@ export async function createEngine(
   signal?: AbortSignal,
 ): Promise<EngineHandle> {
   const opacities = SECTION_IDS.map(() => 0);
-  const mood = o.mood ?? (o.day && !o.day() ? 'night' : 'day');
+  const asked = typeof o.mood === 'function' ? o.mood() : o.mood;
+  const mood = asked ?? (o.day && !o.day() ? 'night' : 'day');
   // the page can be read, and scrolled, while the city is being built: begin where the visitor has got to
   const reached = (): number =>
     readSections(
@@ -96,6 +107,7 @@ export async function createEngine(
     );
   let front = o.content.projects[0]?.id ?? '';
   const listeners = new Set<(slug: string) => void>();
+  const choosers = new Set<() => void>();
   const city = await create(
     canvas,
     {
@@ -106,6 +118,7 @@ export async function createEngine(
       start: reached,
       still: matchMedia('(prefers-reduced-motion: reduce)').matches,
       ...(o.arrive ? { arrive: true } : {}),
+      ...(o.found ? { found: o.found } : {}),
       ...(o.spacer ? { spacer: o.spacer } : {}),
       ...(o.base ? { base: o.base } : {}),
     },
@@ -118,7 +131,13 @@ export async function createEngine(
         front = id;
         listeners.forEach((l) => l(id));
       },
-      skillsChange: (i) => cb.skillsChange?.(i),
+      skillsChange: (i) => {
+        cb.skillsChange?.(i);
+        choosers.forEach((l) => l());
+      },
+      sectionChange: (id, i) => cb.sectionChange?.(theirs(id), i),
+      play: (i) => cb.play?.(i),
+      found: (n, i, all) => cb.found?.(n, i, all),
       // a card fades with its own flight here, so its visibility comes from the engine and not from the scroll alone
       frame: (f) => {
         opacities.fill(0);
@@ -147,13 +166,23 @@ export async function createEngine(
         return () => void listeners.delete(fn);
       },
     },
-    skills: city.skills,
+    skills: {
+      show: (w) => city.skills.show(w),
+      get chosen() {
+        return city.skills.chosen;
+      },
+      listen: (fn) => {
+        choosers.add(fn);
+        return () => void choosers.delete(fn);
+      },
+    },
     fly: () => city.fly(),
     photo: () => city.photo(),
     leave: () => city.leave(),
     lens: city.lens,
     dispose: () => {
       listeners.clear();
+      choosers.clear();
       city.dispose();
     },
   };

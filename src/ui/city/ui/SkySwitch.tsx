@@ -6,20 +6,29 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import type { CityMood } from '@core/city/theme';
 import './SkySwitch.css';
 
 // The time of day as a window onto this city: its skyline, its two moons, its sun. Sun and moons ride opposite ends
 // of one wheel behind the towers, so turning it sets one and raises the other. It is a glass toggle: the view is the
-// track, and a round lens slides over it, left for night and right for day. Click it, or drag the lens to scrub.
+// track, and a round lens slides over it: left for night, the middle for dusk, right for day. A click goes on to the
+// next of them in the day's own order; the lens can be dragged, and the arrow keys step.
 
 interface Props {
-  defaultDay: boolean;
+  defaultMood: CityMood;
   label: string;
-  /** every frame it moves: 0 night … 1 day */
-  onProgress: (p: number) => void;
-  /** once it comes to rest at the other end */
-  onChange: (day: boolean) => void;
+  /** the lens is nearer to this one now */
+  onTurn: (mood: CityMood) => void;
+  /** it has come to rest there */
+  onChange: (mood: CityMood) => void;
 }
+
+/** the switch's places, left to right */
+const PLACES: readonly CityMood[] = ['night', 'dusk', 'day'];
+const NAMES: Record<CityMood, string> = { night: 'Night', dusk: 'Dusk', day: 'Day' };
+const END = PLACES.length - 1;
+const spot = (m: CityMood) => PLACES.indexOf(m) / END;
+const nearest = (p: number) => PLACES[Math.round(p * END)]!;
 
 const STARS = [
   [8, 7],
@@ -98,13 +107,16 @@ function Scenery() {
 /** px the thumb slides; the same number is in SkySwitch.css */
 const TRAVEL = 48;
 
-export function SkySwitch({ defaultDay, label, onProgress, onChange }: Props) {
+export function SkySwitch({ defaultMood, label, onTurn, onChange }: Props) {
   const el = useRef<HTMLButtonElement>(null);
-  const [day, setDay] = useState(defaultDay);
+  const [mood, setMood] = useState(defaultMood);
   const s = useRef({
-    p: defaultDay ? 1 : 0,
-    target: defaultDay ? 1 : 0,
-    rest: defaultDay,
+    p: spot(defaultMood),
+    target: spot(defaultMood),
+    /** where this turn began: the city changes once the lens is halfway */
+    from: spot(defaultMood),
+    told: defaultMood,
+    rest: defaultMood,
     raf: 0,
     last: 0,
     held: false,
@@ -112,9 +124,9 @@ export function SkySwitch({ defaultDay, label, onProgress, onChange }: Props) {
     p0: 0,
     moved: false,
   });
-  const cb = useRef({ onProgress, onChange });
+  const cb = useRef({ onTurn, onChange });
   useEffect(() => {
-    cb.current = { onProgress, onChange };
+    cb.current = { onTurn, onChange };
   });
 
   const run = useCallback(() => {
@@ -130,14 +142,13 @@ export function SkySwitch({ defaultDay, label, onProgress, onChange }: Props) {
       if (there) m.p = m.target;
       el.current?.style.setProperty('--p', m.p.toFixed(4));
       el.current?.style.setProperty('--dawn', (4 * m.p * (1 - m.p)).toFixed(3));
-      cb.current.onProgress(m.p);
+      // from night straight to day the city skips dusk; under a finger it follows
+      const half = Math.abs(m.p - m.target) <= Math.abs(m.from - m.target) / 2;
+      const next = m.held ? nearest(m.p) : half ? nearest(m.target) : m.told;
+      if (next !== m.told) cb.current.onTurn((m.told = next));
       if (there) {
         m.raf = 0;
-        const d = m.p >= 0.5;
-        if (!m.held && d !== m.rest) {
-          m.rest = d;
-          cb.current.onChange(d);
-        }
+        if (!m.held && m.told !== m.rest) cb.current.onChange((m.rest = m.told));
       } else m.raf = requestAnimationFrame(frame);
     };
     m.raf = requestAnimationFrame(frame);
@@ -150,11 +161,13 @@ export function SkySwitch({ defaultDay, label, onProgress, onChange }: Props) {
     [],
   );
 
-  const turn = (to: boolean) => {
-    s.current.target = to ? 1 : 0;
-    setDay(to);
+  const turn = (to: CityMood) => {
+    s.current.from = s.current.p;
+    s.current.target = spot(to);
+    setMood(to);
     run();
   };
+  const step = (by: number) => turn(PLACES[Math.min(END, Math.max(0, PLACES.indexOf(mood) + by))]!);
   const down = (e: PointerEvent) => {
     if (e.button !== 0) return;
     el.current!.setPointerCapture(e.pointerId);
@@ -173,43 +186,47 @@ export function SkySwitch({ defaultDay, label, onProgress, onChange }: Props) {
     const m = s.current;
     if (!m.held) return;
     m.held = false;
-    if (m.moved) turn(m.target >= 0.5);
+    if (m.moved) turn(nearest(m.target));
   };
   const key = (e: KeyboardEvent) => {
-    const to = {
-      ArrowRight: true,
-      ArrowUp: true,
-      End: true,
-      ArrowLeft: false,
-      ArrowDown: false,
-      Home: false,
-    }[e.key];
-    if (to === undefined) {
+    const by = { ArrowRight: 1, ArrowUp: 1, End: END, ArrowLeft: -1, ArrowDown: -1, Home: -END }[
+      e.key
+    ];
+    if (by === undefined) {
       if (e.key === ' ' || e.key === 'Enter') e.stopPropagation(); // the click does it; the page must not scroll too
       return;
     }
     e.preventDefault();
-    turn(to);
+    step(by);
   };
 
   return (
     <button
       ref={el}
       type="button"
-      role="switch"
-      aria-checked={day}
+      role="slider"
+      aria-valuemin={0}
+      aria-valuemax={END}
+      aria-valuenow={PLACES.indexOf(mood)}
+      aria-valuetext={NAMES[mood]}
       aria-label={label}
+      title={`${label}: ${NAMES[mood].toLowerCase()}`}
       className="sky"
-      style={{ '--p': defaultDay ? 1 : 0, '--dawn': 0 } as React.CSSProperties}
+      style={
+        {
+          '--p': spot(defaultMood),
+          '--dawn': defaultMood === 'dusk' ? 1 : 0,
+        } as React.CSSProperties
+      }
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
       onKeyDown={key}
       onClick={() => {
-        // a drag has already chosen
+        // a drag has already chosen; day, dusk, night, and round again
         if (s.current.moved) s.current.moved = false;
-        else turn(s.current.target < 0.5);
+        else turn(PLACES[(PLACES.indexOf(mood) + END) % PLACES.length]!);
       }}
     >
       <svg className="sky__view" viewBox="0 0 88 40" aria-hidden="true">

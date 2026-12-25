@@ -49,11 +49,13 @@ export function SiteMenu({ active }: { active: number }) {
     follow(href === '/' ? '/#hero' : href, engine);
   };
 
+  const first = useRef(location.hash); // the address follows the city later on (useAddress)
   const placed = useRef(false); // once: the visitor may have moved on by the time the engine is there
   // a link opened in a new tab (or shared), e.g. /#skills, starts at that section
   useEffect(() => {
     if (location.pathname !== '/' || (placed.current && !flat)) return;
-    const id = location.hash === '#experience' ? '#about' : location.hash; // the name the section used to have
+    const hash = engine ? first.current : location.hash;
+    const id = hash === '#experience' ? '#about' : hash; // the name the section used to have
     const i = sections.findIndex((s) => `#${s.id}` === id);
     if (i < 0) return;
     placed.current = true;

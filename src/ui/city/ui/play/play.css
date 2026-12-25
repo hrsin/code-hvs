@@ -1,0 +1,235 @@
+/* Flying the car and photographing the city: offered at every stop, shown in the page's place meanwhile. */
+.offer {
+  position: absolute;
+  right: var(--pad);
+  bottom: 44px;
+  display: flex;
+  flex-direction: column; /* narrow: the strip with the skills' categories ends beside it */
+  align-items: flex-end;
+  gap: 8px;
+}
+/* the first view has the car's own button */
+.ui:has(#hero[data-on='true']) .offer .chip:first-child {
+  display: none;
+}
+.offer .chip,
+.play .chip {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+/* they stand straight on the city, which runs from white cloud to black glass */
+.offer .chip {
+  background: var(--tip);
+}
+.hero__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* the page steps aside */
+html:is([data-play='flight'], [data-play='photo'])
+  :is(.ui main, .ui__scrim, .rail, .offer, .hud, .tip, .metro) {
+  opacity: 0;
+  visibility: hidden;
+}
+html[data-play='photo'] .top {
+  opacity: 0.001; /* the switch still answers the keyboard, and shows when it does */
+}
+html[data-play='photo'] .top:is(:hover, :focus-within) {
+  opacity: 1;
+}
+html[data-bare] :is(.ui, .consent) {
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-bare] .ui [data-ui] {
+  pointer-events: none;
+}
+
+.play {
+  position: absolute;
+  left: var(--pad);
+  bottom: 22px;
+  width: max-content;
+  max-width: min(480px, calc(100vw - 2 * var(--pad)));
+  padding: 18px 22px 20px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+/* the question about return visits lies along the bottom until it is answered */
+body:has(.consent:not([hidden])) .play {
+  bottom: 104px;
+}
+.play__speed {
+  display: block;
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+}
+.play__help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 400;
+}
+.play__help kbd {
+  padding: 1px 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  border: 1px solid var(--paper-30);
+  border-radius: 5px;
+}
+.play__note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--paper-70);
+}
+.play__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.play .chip.is-main {
+  color: var(--on-accent);
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+.play .chip.is-main:is(:hover, :focus-visible) {
+  background: var(--accent-hover);
+  color: var(--ink);
+}
+.play .chip:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* ---------- the camera's dials ---------- */
+.play--photo {
+  width: 440px;
+}
+.play__dial {
+  display: grid;
+  grid-template-columns: 48px 1fr 74px;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.play__dial input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--cyan);
+}
+.play__dial output {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-70);
+}
+.play__tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.play__tick input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--cyan);
+}
+
+/* ---------- the limit of the city ---------- */
+.edge {
+  position: absolute;
+  left: 50%;
+  top: 84px;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 12px 24px 12px 16px;
+  translate: -50% 0;
+  background: var(--glass);
+  border: 1px solid var(--amber);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+}
+.edge[data-on='false'] {
+  visibility: hidden;
+}
+.edge__say {
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 600;
+}
+.edge__way {
+  grid-column: 2;
+  font-size: 15px;
+  font-weight: 400;
+}
+.edge__arrow {
+  grid-row: 1 / 3;
+  width: 36px;
+  height: 36px;
+  background: var(--amber);
+  clip-path: polygon(50% 4%, 92% 60%, 66% 60%, 66% 96%, 34% 96%, 34% 60%, 8% 60%);
+}
+.edge[data-good='true'] {
+  border-color: var(--lime);
+}
+.edge[data-good='true'] .edge__arrow {
+  background: var(--lime);
+}
+
+@media (max-width: 900px) {
+  body:has(.consent:not([hidden])) .offer {
+    bottom: 104px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  /* the cards take the bottom of the screen: these go under the header, and the form's tall card takes their place */
+  .offer,
+  body:has(.consent:not([hidden])) .offer {
+    top: 66px;
+    bottom: auto;
+    right: 12px;
+    flex-direction: row;
+  }
+  .ui:has(#contact[data-on='true']) .offer {
+    visibility: hidden;
+  }
+  .play {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: none;
+    padding: 14px 16px;
+  }
+  .play__dial,
+  .play__tick {
+    min-height: 44px;
+  }
+  body:has(.consent:not([hidden])) .play {
+    bottom: 128px;
+  }
+}

@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   bootTheme,
   parseTheme,
-  resolveTheme,
+  resolveMood,
   THEME_INK,
   THEME_KEY,
+  themeOf,
 } from '../../../../src/core/city/theme';
 import { createSqlSettingsStore } from '../../../../src/core/settings/neonStore';
 import { createMemorySettingsStore, type SettingsStore } from '../../../../src/core/settings/store';
@@ -21,15 +22,24 @@ const broken = (code?: string): SettingsStore => ({
   setTheme: async () => Promise.reject(new Error('no')),
 });
 
-describe('resolveTheme', () => {
+describe('resolveMood', () => {
   it('lets the choice beat the default', () => {
-    expect(resolveTheme('day', 'night')).toBe('day');
-    expect(resolveTheme('night', 'day')).toBe('night');
+    expect(resolveMood('day', 'night')).toBe('day');
+    expect(resolveMood('night', 'day')).toBe('night');
   });
   it('uses the default without a choice, and day without either', () => {
-    expect(resolveTheme(null, 'night')).toBe('night');
-    expect(resolveTheme('junk', undefined)).toBe('day');
+    expect(resolveMood(null, 'night')).toBe('night');
+    expect(resolveMood('junk', undefined)).toBe('day');
     expect(parseTheme('Night')).toBeNull();
+  });
+  it('lets a visitor choose dusk, which wears night, but never takes it as a default', () => {
+    expect(resolveMood('dusk', 'day')).toBe('dusk');
+    expect(resolveMood(null, 'dusk')).toBe('day');
+    expect(['day', 'dusk', 'night'].map((m) => themeOf(m as 'day'))).toEqual([
+      'day',
+      'night',
+      'night',
+    ]);
   });
 });
 
@@ -104,6 +114,7 @@ describe('bootTheme', () => {
   async function boot(fetch: () => Promise<unknown>, chosen?: string) {
     root.removeAttribute('data-theme-wait');
     delete root.dataset.defaultTheme;
+    delete root.dataset.mood;
     root.dataset.theme = 'day';
     localStorage.clear();
     if (chosen) localStorage.setItem(THEME_KEY, chosen);
@@ -121,6 +132,12 @@ describe('bootTheme', () => {
       expect(root.dataset.theme).toBe(chosen);
       expect(root.hasAttribute('data-theme-wait')).toBe(false);
     }
+  });
+  it('paints a chosen dusk in the colours of night, with its own picture', async () => {
+    const { asked } = await boot(answer('day'), 'dusk');
+    expect(asked).not.toHaveBeenCalled();
+    expect(root.dataset.theme).toBe('night');
+    expect(root.dataset.mood).toBe('dusk');
   });
   it('takes a night default without storing it', async () => {
     const { done } = await boot(answer('night'));

@@ -1,6 +1,9 @@
 // Day or night, as the page and the server both need to know it. The switch itself is src/ui/city/ui/theme.ts.
 
+/** What the page wears, and what the site's default can be. */
 export type SiteTheme = 'day' | 'night';
+/** The light in the city, which a visitor can choose. Dusk wears the night's colours. */
+export type CityMood = SiteTheme | 'dusk';
 
 /** Where the visitor's choice is kept. Nothing kept means the site's default (ADR-096). */
 export const THEME_KEY = 'neon-deck:theme';
@@ -18,8 +21,10 @@ export const parseTheme = (value: unknown): SiteTheme | null =>
   value === 'day' || value === 'night' ? value : null;
 
 /** The visitor's own choice always wins; then the site's default; then day. */
-export const resolveTheme = (chosen: unknown, fallback: unknown): SiteTheme =>
-  parseTheme(chosen) ?? parseTheme(fallback) ?? 'day';
+export const resolveMood = (chosen: unknown, fallback: unknown): CityMood =>
+  chosen === 'dusk' ? 'dusk' : (parseTheme(chosen) ?? parseTheme(fallback) ?? 'day');
+
+export const themeOf = (mood: CityMood): SiteTheme => (mood === 'day' ? 'day' : 'night');
 
 export interface ThemeBoot {
   key: string;
@@ -49,8 +54,9 @@ export function bootTheme(win: Window, cfg: ThemeBoot): void {
   } catch {
     // storage blocked: the same as no choice
   }
-  if (chosen === 'night') night();
-  if (chosen === 'night' || chosen === 'day') return;
+  if (chosen === 'night' || chosen === 'dusk') night();
+  if (chosen === 'dusk') root.dataset.mood = 'dusk';
+  if (chosen === 'night' || chosen === 'dusk' || chosen === 'day') return;
 
   root.setAttribute('data-theme-wait', '');
   (win as Window & { siteTheme?: Promise<void> }).siteTheme = new Promise<void>((done) => {

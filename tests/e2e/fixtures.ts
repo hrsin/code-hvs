@@ -54,6 +54,7 @@ export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: bool
     await page.addInitScript((quality) => {
       try {
         sessionStorage.setItem('hvs:booted', '1');
+        sessionStorage.setItem('hvs:arrived', '1'); // the way in through the clouds would take minutes in software
         if (quality === 'off') localStorage.setItem('hvs:quality', 'off');
       } catch {
         // ignore: the full loader still finishes within 6s
