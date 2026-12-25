@@ -39,7 +39,8 @@
 - [x] H9 — The detail pages and the menu: design and plan (`docs/superpowers/…/2026-12-25-halcyon-pages*.md`), both approved
 - [x] H10 — Task 1, a project's picture brings its own size — DONE (the commit that adds this line)
 - [x] H11 — Task 2, the pages' shared look — DONE (the commit that adds this line)
-- [ ] H12 — Task 3, the menu and the scroll bar — IN PROGRESS (2026-12-25)
+- [x] H12 — Task 3, the menu and the scroll bar — DONE (the commit that adds this line)
+- [ ] H13 — Task 4, About's map and year — IN PROGRESS (2026-12-25)
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.

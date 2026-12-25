@@ -9,7 +9,7 @@ import { useEngine, useFlat } from './scene';
 // The menu's stations. Home flies the camera back to the start; the others open their pages. About's parts are
 // the scene's Experience and Skills.
 const stations: Station[] = [
-  { id: 'hero', label: 'Home', href: '/', about: 'Back to the start', light: 'var(--cyan)' },
+  { id: 'hero', label: 'Home', href: '/', about: 'Back to the start', light: 'var(--sign-gold)' },
   {
     id: 'about',
     label: 'About',
@@ -18,21 +18,21 @@ const stations: Station[] = [
       { id: 'about', label: 'Experience', href: '/#about' },
       { id: 'skills', label: 'Skills', href: '/#skills' },
     ],
-    light: 'var(--lime)',
+    light: 'var(--sign-gold)',
   },
   {
     id: 'projects',
     label: 'Projects',
     href: PROJECTS_PAGE,
     about: `${PROJECTS.length} projects I've worked on`,
-    light: 'var(--amber)',
+    light: 'var(--sign-gold)',
   },
   {
     id: 'contact',
     label: 'Contact',
     href: CONTACT,
     about: 'Send me a message',
-    light: 'var(--magenta)',
+    light: 'var(--sign-gold)',
   },
 ];
 

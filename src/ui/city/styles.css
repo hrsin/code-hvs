@@ -28,8 +28,8 @@
   --tip: rgba(6, 6, 14, 0.8);
   --on-accent: #0a0612;
   --accent-hover: #fff;
-  --spine: rgba(10, 10, 20, 0.62); /* the menu's glass, shut and open */
-  --spine-open: rgba(8, 8, 17, 0.88);
+  --spine: rgba(6, 20, 24, 0.86); /* the menu's glass, shut and open: a sign, dark by day too */
+  --spine-open: rgba(6, 20, 24, 0.95);
   --monitor: #06070f; /* a screen: dark by day too */
   --monitor-line: #c3d2ea;
   --well: #020206; /* what the site's hardware (buttons, switches) is set in, and its faces */
@@ -76,8 +76,6 @@ html[data-theme='day'] {
   --tip: rgba(246, 249, 251, 0.92);
   --on-accent: #fff;
   --accent-hover: #101a28;
-  --spine: rgba(240, 245, 248, 0.8);
-  --spine-open: rgba(243, 247, 250, 0.93);
   --well: #8797a3;
   --face1: #fff;
   --face2: #d7e0e7;

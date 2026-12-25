@@ -1,5 +1,8 @@
-/* Colours and type come from the site's tokens (styles.css), so the line runs by day and by night. */
+/* A station sign of the city (ADR-100): dark at every time of day, its words and light from .on-sign (styles.css). */
 .metro {
+  --rim: color-mix(in srgb, var(--sign-line) 70%, transparent);
+  --chip: var(--sign-enamel);
+  --scrim-rgb: 4, 12, 16;
   --row: clamp(74px, 15vh, 120px);
   position: fixed;
   inset: 0 var(--scroller, 0px) 0 0; /* --scroller: the open page's own scrollbar (scroller.ts) */
@@ -71,9 +74,7 @@ html[data-theme='day'] .metro__rim .metro__trail {
   pointer-events: auto;
   color: var(--paper);
   font-family: var(--display);
-  font-weight: 600;
-  font-size: 15px;
-  letter-spacing: 0.04em;
+  font-size: 18px;
   transition: color 0.3s;
 }
 .metro__toggle-text {
@@ -83,7 +84,6 @@ html[data-theme='day'] .metro__rim .metro__trail {
 .metro[data-small='true'] .metro__toggle {
   width: 32px;
   height: 100px;
-  font-size: 14px;
   gap: 8px;
 }
 .metro[data-small='true']:not([data-open='true']) .metro__toggle svg {
@@ -173,6 +173,20 @@ html[data-theme='day'] .metro__rim .metro__trail {
   width: var(--panel-w);
   outline: none;
 }
+/* the sign's inner line, once the glass has its shape */
+.metro__menu::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid color-mix(in srgb, var(--sign-line) 48%, transparent);
+  border-radius: 10px;
+  pointer-events: none;
+  opacity: 0;
+}
+.metro[data-open='true'] .metro__menu::after {
+  opacity: 1;
+  transition: opacity 0.4s 0.6s;
+}
 .metro__body {
   position: absolute;
   inset: 0;
@@ -207,13 +221,12 @@ html[data-theme='day'] .metro__rim .metro__trail {
   overflow: hidden;
   display: flex;
   align-items: center;
-  background: #080203;
-  color: #ff4a33;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 20px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  background: #0a0803;
+  color: #ffb347;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 18px;
+  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 .metro__board::after {
@@ -221,8 +234,8 @@ html[data-theme='day'] .metro__rim .metro__trail {
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(0deg, rgba(8, 2, 3, 0.62) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(8, 2, 3, 0.62) 0 1px, transparent 1px 3px);
+    repeating-linear-gradient(0deg, rgba(10, 8, 3, 0.5) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(10, 8, 3, 0.5) 0 1px, transparent 1px 3px);
 }
 .metro__board span {
   animation: metro-board 0.36s steps(6);
@@ -262,7 +275,7 @@ html[data-theme='day'] .metro__rim .metro__trail {
   stroke-dasharray: 2 7;
 }
 .metro__rails {
-  stroke: var(--paper-50);
+  stroke: var(--sign-brass);
   stroke-width: 10;
 }
 .metro__bed {
@@ -318,10 +331,8 @@ html[data-theme='day'] .metro__rim .metro__trail {
 }
 .metro__station {
   font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(32px, min(6.4vh, 10vw), 50px);
+  font-size: clamp(34px, min(6.8vh, 11vw), 54px);
   line-height: 1;
-  text-transform: uppercase;
   text-decoration: none;
   color: var(--paper);
   outline: none;
@@ -526,7 +537,7 @@ html:not([data-theme='day']) .metro__art [data-on='true'] {
     margin: 0 0 auto;
   }
   .metro__station {
-    font-size: 34px;
+    font-size: 36px;
   }
   .metro__art {
     top: auto;

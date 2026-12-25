@@ -58,6 +58,17 @@ test("the old site's addresses still open the right part", async ({ page }) => {
   }
 });
 
+test('the menu is a dark sign by day too, lit in gold', async ({ page }) => {
+  await page.goto('/about');
+  await page.locator('.metro__toggle').click();
+  const station = page.locator('.metro__station', { hasText: 'Projects' });
+  await expect(station).toHaveCSS('font-family', /Federo/);
+  await expect(station).toHaveCSS('text-transform', 'none');
+  await station.focus();
+  await expect(station).toHaveCSS('color', 'rgb(238, 191, 98)');
+  await expect(page.locator('.metro__board')).toHaveCSS('color', 'rgb(255, 179, 71)');
+});
+
 test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await page.goto('/');
   const toggle = page.locator('.metro__toggle');
