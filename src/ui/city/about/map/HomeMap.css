@@ -1,11 +1,11 @@
 .home-map {
-  /* violet like everything drawn on the page, and home is the marked place; HomeMap.tsx hands these to three.js */
-  --map-land: #8d74d6;
-  --map-land-far: #3d2f6e;
-  --map-state: #7a5cd0;
+  /* teal like everything drawn on the page, and home is the marked place; HomeMap.tsx hands these to three.js */
+  --map-land: #3f8f8f;
+  --map-land-far: #17454a;
+  --map-state: #2f7a7c;
   --map-home: var(--mark);
   --map-home-edge: color-mix(in srgb, var(--mark) 84%, var(--grain));
-  --map-border: #1a1036;
+  --map-border: #06262a;
 
   position: relative;
   height: calc(100vh + 3 * var(--turn));
@@ -13,10 +13,12 @@
 }
 
 html[data-theme='day'] .home-map {
-  --map-land: #9480d2;
-  --map-land-far: #ab9ddb;
-  --map-state: #7455c4;
-  --map-border: #5d46a0;
+  --map-land: #5fa8a4;
+  --map-land-far: #a9cdc9;
+  --map-state: #2c7f80;
+  --map-border: #0f4d52;
+  --map-home: #d9a24a; /* the mark is too deep a brown for a whole city */
+  --map-home-edge: #b9822c;
 }
 
 .home-map__stage {
@@ -63,7 +65,7 @@ html[data-theme='day'] .home-map {
   left: -1px;
   width: 2px;
   height: 64px;
-  background: var(--paper);
+  background: var(--sign-accent);
 }
 
 .home-map__pin::after {
@@ -74,7 +76,7 @@ html[data-theme='day'] .home-map {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--sign-accent);
   animation: home-map-pulse 2.4s ease-out infinite;
 }
 
@@ -83,11 +85,11 @@ html[data-theme='day'] .home-map {
   bottom: 64px;
   left: -1px;
   padding: 5px 12px 4px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 1rem;
+  background: var(--sign-glass);
+  border: 1px solid var(--sign-line);
+  color: var(--sign-cream);
+  font-size: 1.125rem;
   font-family: var(--display);
-  font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -165,7 +167,7 @@ html[data-theme='day'] .home-map {
   margin: 0 0 0.4em;
   font-family: var(--display);
   font-size: clamp(28px, 3vw, 44px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.08;
   text-wrap: balance;
 }
