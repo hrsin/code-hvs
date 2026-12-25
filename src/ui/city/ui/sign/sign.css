@@ -111,6 +111,13 @@
 .sign-action[aria-disabled='true'] {
   cursor: progress;
 }
+/* chosen, among several */
+.sign-action[aria-pressed='true'] {
+  --edge: var(--tone, var(--sign-gold));
+}
+.sign-action[aria-pressed='true']::before {
+  --sign-enamel: color-mix(in srgb, var(--tone, var(--sign-gold)) 24%, var(--sign-glass));
+}
 .sign-action--quiet {
   padding: 4px 6px;
   font-size: 18px;

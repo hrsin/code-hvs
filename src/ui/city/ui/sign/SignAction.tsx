@@ -10,19 +10,20 @@ type Props = {
   tone?: string;
   /** only an underline, for the lesser of two ways on */
   quiet?: boolean;
+  className?: string;
 } & (
   | {
       /** one of the site's own addresses */
       href: string;
     }
-  | { onClick(): void; disabled?: boolean; busy?: boolean }
+  | { onClick(): void; disabled?: boolean; busy?: boolean; pressed?: boolean }
 );
 
 /** The home page's button, an enamel sign: a real link to one of the site's pages, or a button that does something. */
-export function SignAction({ label, name, tone, quiet = false, ...way }: Props) {
+export function SignAction({ label, name, tone, quiet = false, className = '', ...way }: Props) {
   const engine = useEngine();
   const look = {
-    className: `sign-action ${quiet ? 'sign-action--quiet' : ''}`,
+    className: `sign-action ${quiet ? 'sign-action--quiet' : ''} ${className}`,
     'aria-label': name,
     style: tone ? ({ '--tone': tone } as CSSProperties) : undefined,
   };
@@ -46,6 +47,7 @@ export function SignAction({ label, name, tone, quiet = false, ...way }: Props) 
       type="button"
       disabled={way.disabled}
       aria-disabled={way.busy || undefined}
+      aria-pressed={way.pressed}
       onClick={() => !way.busy && way.onClick()}
     >
       {label}

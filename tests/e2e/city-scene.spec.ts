@@ -47,6 +47,13 @@ test('flying takes the place of the page, and Escape gives it back', async ({ pa
   await page.goto('/?quality=low#skills');
   await expect(page.locator('#skills')).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
 
+  // the tree is the heading: the page's own is only for those who cannot see it
+  await expect(page.locator('#skills h2')).toHaveClass(/visually-hidden/);
+  await expect(page.locator('#skills').getByRole('heading', { level: 2 })).toHaveText(
+    'Skills and tools.',
+  );
+  await expect(page.locator('#skills').getByRole('link', { name: 'All skills' })).toBeVisible();
+
   // one category of the skills, and all of them again
   const show = page.getByRole('group', { name: 'Show skills' });
   await show.getByRole('button', { name: 'AI/ML' }).click();

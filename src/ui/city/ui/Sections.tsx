@@ -69,7 +69,10 @@ const Panel = forwardRef<HTMLElement, PanelProps>(function Panel(
   );
 });
 
-/** The section's number and its large heading, which stand on the city above the glass. */
+/** The heading where the city itself says it, larger: only for those who cannot see it. */
+const Quiet = ({ title }: { title: string }) => <h2 className="visually-hidden">{title}</h2>;
+
+/** The section's number and its large heading, which stand on the city above the plate. */
 function Head({ index, label, title }: { index: string; label: string; title: string }) {
   const on = useArrived();
   return (
@@ -87,11 +90,24 @@ function Head({ index, label, title }: { index: string; label: string; title: st
 }
 
 /** The section's plate. What is long scrolls inside it; the way on (`action`) stays in sight below. */
-function Plate({ children, action }: { children: ReactNode; action?: ReactNode }) {
+function Plate({
+  children,
+  action,
+  region,
+}: {
+  children: ReactNode;
+  action?: ReactNode;
+  /** names what scrolls when nothing in it takes the focus, so that the keyboard can reach it */
+  region?: string;
+}) {
   return (
     <Sign className="panel__sign" data-ui>
       {/* data-scrolls: the wheel moves what is longer than its window, and the city only elsewhere */}
-      <div className="panel__glass" data-scrolls>
+      <div
+        className="panel__glass"
+        data-scrolls
+        {...(region ? { role: 'region', 'aria-label': region, tabIndex: 0 } : {})}
+      >
         {children}
       </div>
       {action && <div className="panel__action">{action}</div>}
@@ -165,44 +181,33 @@ function Timeline() {
   );
 }
 
-/** With the city running, its own signs show these words: here they are only for those who cannot see them. */
-function Told({
-  children,
-  href,
-  label,
-  extra,
-}: {
-  children: ReactNode;
-  href: string;
-  label: string;
-  extra?: ReactNode;
-}) {
-  return (
-    <>
-      {extra}
-      <div className="visually-hidden">{children}</div>
-      <div className="panel__more" data-ui>
-        <SignAction href={href} label={label} />
-      </div>
-    </>
-  );
-}
-
+/** The billboard tells the roles where it fits; elsewhere the page does. */
 export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
+  const slim = useSlim();
+  const engine = useEngine();
+  const more = <SignAction href="/experience" label="Full history" />;
+  if (slim)
+    return (
+      <Panel ref={ref} at={1} id="about" label="Experience" slim>
+        <Sign className="say" data-ui>
+          <h2 className="say__words">{copy.panels.experience}</h2>
+          {more}
+        </Sign>
+        <div className="visually-hidden">
+          <Timeline />
+        </div>
+      </Panel>
+    );
   return (
     <Panel ref={ref} at={1} id="about" label="Experience" slim>
-      <Head index="01" label="Experience" title={copy.panels.experience} />
-      {useSlim() ? (
-        <Told href="/experience" label="Experience">
-          <Timeline />
-        </Told>
-      ) : experienceCard === 'cards' ? (
-        <RoleCards />
+      {engine ? (
+        <Quiet title={copy.panels.experience} />
       ) : (
-        <Plate action={<SignAction href={'/experience'} label="Experience" />}>
-          <Timeline />
-        </Plate>
+        <Head index="01" label="Experience" title={copy.panels.experience} />
       )}
+      <Plate region="Roles" action={more}>
+        {experienceCard === 'cards' ? <RoleCards /> : <Timeline />}
+      </Plate>
     </Panel>
   );
 });
@@ -296,32 +301,47 @@ function SkillList() {
   );
 }
 
+/** The tree shows the skills where it fits; elsewhere the page lists them too. */
 export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) {
-  return (
-    <Panel ref={ref} at={3} id="skills" side="right" label="Skills" slim>
-      <Head index="03" label="Skills" title={copy.panels.skills} />
-      {useSlim() ? (
-        <Told href="/skills" label="Skills" extra={<SkillPicks />}>
+  const slim = useSlim();
+  const engine = useEngine();
+  const more = <SignAction href="/skills" label="All skills" />;
+  if (slim)
+    return (
+      <Panel ref={ref} at={3} id="skills" side="right" label="Skills" slim>
+        <Quiet title={copy.panels.skills} />
+        <div className="skill-signs" data-ui>
+          <SkillPicks />
+          {more}
+        </div>
+        <div className="visually-hidden">
           <SkillList />
           <ul>
             {toolbelt.map((t) => (
               <li key={t}>{t}</li>
             ))}
           </ul>
-        </Told>
+        </div>
+      </Panel>
+    );
+  return (
+    <Panel ref={ref} at={3} id="skills" side="right" label="Skills" slim>
+      {engine ? (
+        <Quiet title={copy.panels.skills} />
       ) : (
-        <Plate action={<SignAction href={'/skills'} label="Skills" />}>
-          <SkillPicks />
-          <SkillList />
-          <div className="tags tags--belt">
-            {toolbelt.map((t) => (
-              <span key={t} className="tag">
-                {t}
-              </span>
-            ))}
-          </div>
-        </Plate>
+        <Head index="03" label="Skills" title={copy.panels.skills} />
       )}
+      <Plate region="Skills and tools" action={more}>
+        <SkillPicks />
+        <SkillList />
+        <div className="tags tags--belt">
+          {toolbelt.map((t) => (
+            <span key={t} className="tag">
+              {t}
+            </span>
+          ))}
+        </div>
+      </Plate>
     </Panel>
   );
 });

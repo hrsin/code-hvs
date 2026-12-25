@@ -111,7 +111,7 @@ test('the experience button opens the experience page, not what stands behind it
 }) => {
   await page.goto('/#about');
   await page.getByRole('button', { name: 'Decline' }).click(); // on a phone the question lies over it
-  await page.locator('#about').getByRole('link', { name: 'Experience' }).click();
+  await page.locator('#about').getByRole('link', { name: 'Full history' }).click();
   await expect(page).toHaveURL(/\/experience$/);
 });
 

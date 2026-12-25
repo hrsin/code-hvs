@@ -1,3 +1,4 @@
+import { SKILL_HUES } from './skill-hues';
 import type { P3 } from '../kit';
 import {
   BufferAttribute,
@@ -40,15 +41,6 @@ const {
   exp,
   normalWorld,
 } = T;
-
-/** One hue to a category: amber, cyan, green, violet, rose. */
-export const HUES: readonly P3[] = [
-  [1, 0.5, 0.1],
-  [0.05, 0.78, 1],
-  [0.16, 0.92, 0.36],
-  [0.56, 0.34, 1],
-  [1, 0.16, 0.36],
-];
 
 /**
  * The skills themselves: a neon sign on the tip of every branch, dark board, bronze frame, thick glass letters in the colour of the category.
@@ -237,7 +229,7 @@ export class Skills {
     const lv = this.open.element(group);
     const hue = varying(
       uniformArray(
-        HUES.map((h) => new Vector3(...h)),
+        SKILL_HUES.map((h) => new Vector3(...h)),
         'vec3',
       ).element(group),
     );
