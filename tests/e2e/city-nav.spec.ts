@@ -276,3 +276,21 @@ test('the contact form says what is wrong, field by field', async ({ page }) => 
   await expect(form.locator('[name=email]')).toBeFocused();
   await expect(form.locator('[aria-invalid=true]')).toHaveCount(3);
 });
+
+test("the question about return visits is one of the city's signs, both answers alike", async ({
+  page,
+}) => {
+  await page.goto('/');
+  const bar = page.getByRole('region', { name: 'Analytics choice' });
+  await expect(bar).toHaveClass(/sign/);
+  const look = (name: string) =>
+    bar.getByRole('button', { name }).evaluate((el) => {
+      const { color, fontFamily, fontSize, minHeight } = getComputedStyle(el);
+      return { color, fontFamily, fontSize, minHeight };
+    });
+  const accept = await look('Accept');
+  expect(accept.fontFamily).toMatch(/Federo/);
+  expect(await look('Decline')).toEqual(accept);
+  await page.goto('/privacy'); // that page has its own shell
+  await expect(page.getByRole('region', { name: 'Analytics choice' })).not.toHaveClass(/sign/);
+});

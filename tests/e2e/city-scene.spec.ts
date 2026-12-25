@@ -82,6 +82,15 @@ for (const [width, height] of [
   test(`the projects plate stands under the front panel at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height });
+    // watch for a plate that shows before the scene has said where it stands
+    await page.addInitScript(() => {
+      const look = () => {
+        const el = document.querySelector<HTMLElement>('.project-plate');
+        if (el && !el.style.transform && getComputedStyle(el).visibility === 'visible')
+          document.documentElement.dataset.flashed = 'true';
+      };
+      new MutationObserver(look).observe(document, { subtree: true, childList: true });
+    });
     await page.goto('/?quality=low#projects');
     const section = page.locator('#projects');
     await expect(section).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
@@ -92,6 +101,7 @@ for (const [width, height] of [
       .poll(async () => (await plate.boundingBox())!.y - (await foot()), { timeout: 90_000 })
       .toBeGreaterThan(0);
     await expect(section.locator('.demo')).toHaveCount(0);
+    await expect(page.locator('html')).not.toHaveAttribute('data-flashed');
 
     // pressed quickly, everything ends on the project that ends in front
     const next = section.getByRole('button', { name: 'Next project' });
@@ -197,6 +207,31 @@ test("on a phone, a first visit's question leaves the form's button free", async
   const bar = (await page.locator('.consent').boundingBox())!;
   const send = (await page.locator('#contact .form__send').boundingBox())!;
   expect(send.y + send.height).toBeLessThanOrEqual(bar.y);
+});
+
+test('by day the section one is in stands on a dark ground in the rail', async ({ context }) => {
+  const page = await context.newPage(); // the fixture's own waits for the city in goto
+  await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: the rail is the same without it
+  await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.ui')).toHaveClass(/is-ready/);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const here = page.locator('.rail__item.is-active');
+  await expect(here).toContainText('Contact');
+  const ground = await here.evaluate((el) => getComputedStyle(el, '::after').backgroundColor);
+  expect(ground).toBe('rgba(6, 20, 24, 0.86)');
+});
+
+test('on a phone held sideways the skills stay in one line under the tree', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?quality=low#skills');
+  await expect(page.locator('#skills')).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
+  const strip = page.locator('.skill-signs');
+  await expect(strip).toBeVisible({ timeout: 90_000 });
+  expect((await strip.boundingBox())!.height).toBeLessThan(72);
+  const last = strip.getByRole('link', { name: 'All skills' });
+  await last.focus(); // out of sight to the right, and brought into view
+  await expect(last).toBeInViewport({ ratio: 0.9 });
 });
 
 test('a lost graphics context leaves a readable page', async ({ page }) => {

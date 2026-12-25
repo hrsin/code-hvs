@@ -16,6 +16,10 @@ html[data-city='ready'] #projects:has(.project-plate) {
   max-width: calc(100% - 24px); /* of the section, so without the scroll bar */
   padding: 14px 20px;
 }
+/* not before the scene has said where */
+.project-plate:not([data-placed]) {
+  visibility: hidden;
+}
 .project-plate__turn {
   display: flex;
   align-items: center;

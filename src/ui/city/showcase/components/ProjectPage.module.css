@@ -65,6 +65,7 @@
   gap: 6px;
   font-size: 18px;
 }
+.name:focus-visible,
 .where a:focus-visible,
 .next:focus-visible {
   outline: 2px solid var(--accent);

@@ -161,3 +161,27 @@ test("on a small phone the fields keep clear of the menu's tab", async ({ page }
     expect(box.x + box.width).toBeLessThanOrEqual(tab.x);
   }
 });
+
+test('going on from project to project keeps the place of a keyboard', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/projects/six-layer-ecu');
+  const project = page.getByRole('dialog');
+  const next = project
+    .getByRole('button', { name: /^Next: / })
+    .filter({ visible: true })
+    .first();
+  await next.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/driverless-perception$/);
+  await expect(next).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/lap-analysis-toolchain$/);
+  if (isMobile) return;
+  // the large one at the end of the story leads to the start of the next
+  await project.getByRole('button', { name: 'Next project' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/verse-job-tracker$/);
+  await expect(project.locator('h1')).toBeFocused();
+});

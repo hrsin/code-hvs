@@ -112,6 +112,24 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
     page.current?.scrollTo({ top: 0 });
   }, [index]);
 
+  // The buttons go with the project they were pressed in: whoever used one finds the next one's in its place, and the
+  // large one at the end leads to the start of the next story.
+  const pressed = useRef<'Previous' | 'Next' | 'end' | null>(null);
+  const go = (to: string, by: 'Previous' | 'Next' | 'end') => {
+    pressed.current = by;
+    onShow(to);
+  };
+  useLayoutEffect(() => {
+    const by = pressed.current;
+    pressed.current = null;
+    const el = page.current!;
+    if (!by || el.contains(document.activeElement)) return;
+    const same = [...el.querySelectorAll<HTMLElement>(`button[aria-label^="${by}: "]`)];
+    (by === 'end' ? el.querySelector<HTMLElement>('h1') : same.find((b) => b.offsetParent))?.focus({
+      preventScroll: true,
+    });
+  }, [index]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -142,7 +160,7 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
             <span>Previous</span>
           </>
         }
-        onClick={() => onShow(prev.slug)}
+        onClick={() => go(prev.slug, 'Previous')}
       />
       <SignAction
         className={styles.turn}
@@ -155,7 +173,7 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
             </svg>
           </>
         }
-        onClick={() => onShow(next.slug)}
+        onClick={() => go(next.slug, 'Next')}
       />
     </>
   );
@@ -206,7 +224,7 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
               {index + 1} of {PROJECTS.length}
             </span>
           </div>
-          <h1 className={styles.name}>
+          <h1 className={styles.name} tabIndex={-1}>
             <Print text={d.title} play cell={10} delay={420} />
           </h1>
           {project.status && <p className={styles.status}>{project.status}</p>}
@@ -261,7 +279,7 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
 
           <button
             className={styles.next}
-            onClick={() => onShow(next.slug)}
+            onClick={() => go(next.slug, 'end')}
             style={{ '--hue': next.accent } as CSSProperties}
           >
             <Screen project={next} run="never" className={styles.nextScreen} />

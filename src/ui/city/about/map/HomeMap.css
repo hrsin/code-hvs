@@ -138,6 +138,10 @@ html[data-theme='day'] .home-map {
   width: 210px;
 }
 
+.home-map__card {
+  display: none;
+}
+
 /* The words of all three places stand in one spot; the one in question shows. */
 .home-map__steps {
   position: absolute;
@@ -189,11 +193,13 @@ html[data-theme='day'] .home-map {
     width: calc(100% - var(--edge) - max(var(--edge), var(--tab)));
     padding: 20px;
     color: var(--paper);
-    background: var(--sign-pane);
-    border: 1px solid color-mix(in srgb, var(--sign-line) 62%, transparent);
-    outline: 1px solid color-mix(in srgb, var(--sign-line) 40%, transparent); /* the inner of the two lines */
-    outline-offset: -6px;
     transform: none;
+  }
+  .home-map:not([data-map='off']) .home-map__card {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
   }
   .home-map__step h3 {
     font-size: 1.875rem;

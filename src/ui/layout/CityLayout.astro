@@ -25,6 +25,7 @@ import '@ui/city/hero.css';
 import '@ui/city/flat.css';
 import '@ui/city/live.css';
 import '@ui/city/ui/scrollbar.css';
+import '@ui/city/ui/sign/sign.css'; // the question about return visits is a sign too
 // Here, not with the pages that use them: those load later, and their own rules must come last.
 import '@ui/city/about/shared/theme.css';
 import '@ui/city/about/AboutPage.css';
@@ -91,7 +92,7 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
       </div>
     </div>
     <PlainPage route={route} content={content} />
-    <ConsentBar />
+    <ConsentBar sign />
     <script
       is:inline
       type="application/json"

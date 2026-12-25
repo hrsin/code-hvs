@@ -130,6 +130,28 @@ html[data-city='ready'] #contact[data-placed] {
     padding: 4px 11px;
   }
 }
+/* a phone held sideways: one line, to be drawn along, or it lies over the tree */
+@media (max-height: 520px) and (min-aspect-ratio: 9/10) {
+  .skill-signs,
+  .skill-signs .picks {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .skill-signs {
+    max-width: calc(100vw - 150px);
+    padding: 6px; /* the focus rings */
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    mask: linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
+  }
+  .skill-signs :is(.picks, .sign-action) {
+    flex: none;
+  }
+  html[data-city='ready'] body:not(:has(.consent:not([hidden]))) #skills.panel--slim {
+    bottom: 4px;
+  }
+}
 .panel__glass .picks {
   justify-content: flex-start;
   margin-bottom: 18px;

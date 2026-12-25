@@ -385,6 +385,20 @@ html[data-theme='day'] .rail[data-over='city'] .rail__item {
     0 0 2px rgba(5, 12, 20, 0.9),
     0 1px 7px rgba(5, 12, 20, 0.85);
 }
+/* past the arrival, the names that show stand on a dark ground: the sky behind them can be as pale as they are */
+.rail[data-over='city'] .rail__item::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -6px -8px -6px 10px;
+  background: var(--sign-pane);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+.rail[data-over='city']:hover .rail__item::after,
+.rail[data-over='city'] .rail__item:is(.is-active, :focus-visible)::after {
+  opacity: 1;
+}
 html[data-theme='day'] .rail[data-over='city'] .rail__arc {
   filter: drop-shadow(0 0 2px rgba(5, 12, 20, 0.7));
 }

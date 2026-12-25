@@ -43,6 +43,7 @@ export function ProjectPlate() {
       tab: wide ? TAKEN : EDGE,
     });
     el.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+    el.dataset.placed = 'true';
   });
 
   // Said aloud when the visitor turns them, here or with the arrow keys, and not when they move on by themselves.
