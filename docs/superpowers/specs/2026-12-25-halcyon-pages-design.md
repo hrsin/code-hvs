@@ -1,6 +1,6 @@
 # The detail pages and the menu in Halcyon's style: design
 
-Status: draft, waiting for the owner's approval. Branch: `feat/halcyon-city`. Nothing here is built yet.
+Status: approved by the owner on 2026-12-25, with all four calls. Plan: `docs/superpowers/plans/2026-12-25-halcyon-pages.md`. Branch: `feat/halcyon-city`.
 Follows `2026-12-25-halcyon-page-design.md`, which did the home page and left these for next.
 
 ## Intent
