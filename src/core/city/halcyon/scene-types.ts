@@ -1,4 +1,5 @@
 import type { SceneContent, SectionId } from './sections';
+import type { Spot } from '../place';
 import type { MoodName } from './engine/moods';
 import type { Lens, PlayInfo } from './play-types';
 import type { Tier } from './engine/quality';
@@ -9,6 +10,8 @@ export interface FrameInfo {
   section: number;
   /** 1 while the text of `section` should be read, 0 in flight. */
   reading: number;
+  /** Where on the page the thing stands that this stop's plate goes by (engine/spots.ts); null where there is none. */
+  spot?: Spot | null;
 }
 
 export interface EngineCallbacks {

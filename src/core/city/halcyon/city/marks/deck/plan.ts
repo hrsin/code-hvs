@@ -5,6 +5,9 @@ export const STRIP = { x: 2.1, y: 5.7, half: 3.4, wide: 0.19 } as const;
 
 export const DECK = { at: [260, 96, 120], half: 13, arc: 6.4 } as const;
 
+/** Which way the front panel lies from the turntable: straight behind the car as the visitor sees it. */
+export const FRONT = Math.atan2(6.6, -4.6);
+
 /** Height of the middle of the panels: their lower edge clears the car's rear wing as the visitor sees it, however the turntable stands. */
 export const PANEL = 2.68;
 

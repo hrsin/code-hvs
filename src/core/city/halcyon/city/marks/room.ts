@@ -20,6 +20,7 @@ import { bedCorner, bookShelves, deskChair } from './room/furniture';
 import { smallComforts, wallPoster } from './room/comforts';
 import { lightOnly, U } from '../../engine/air';
 import { contactShade } from './room/glass';
+import { ROOM_AT } from './room/plan';
 
 const {
   uniform,
@@ -66,7 +67,7 @@ export class Room {
     const rng = new Rng(9);
     this.tower = new Obsidian(outer, scans, rng);
     this.outside.add(this.tower.group);
-    const back = k.at(-310, ROOM.floor, -245.5);
+    const back = k.at(...ROOM_AT);
     shell(k);
     windowWall(k, rng);
     deskCorner(k, rng);
@@ -75,7 +76,7 @@ export class Room {
     bookShelves(k, rng);
     smallComforts(k, rng);
     back();
-    this.group.position.set(-310, ROOM.floor, -245.5);
+    this.group.position.set(...ROOM_AT);
     this.rain();
     this.panes();
     wallPoster(this.group, this.bin);

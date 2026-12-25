@@ -14,6 +14,7 @@ import { Print, Roll, Scramble, Typed, type PrintHandle } from '../type/Words';
 import { Arrived, useArrived } from '../type/effects';
 import { ContactForm } from './ContactForm';
 import { ProjectDemo } from './ProjectDemo';
+import { ProjectPlate } from './ProjectPlate';
 import { RoleCards } from './RoleCards';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
 import { useEngine, useFlat, useSceneFrame } from './scene';
@@ -260,13 +261,29 @@ function Card({ project: p, index }: { project: Project; index: number }) {
   );
 }
 
-/** Beside the 3D gallery, which already shows every card: the front one at work. Without 3D: the cards themselves. */
+/**
+ * The city's panels show the projects, and the page adds the way round them. While the city is being built, the front
+ * one at work; without 3D, a card for each.
+ */
 export const ProjectsPanel = forwardRef<HTMLElement>(function ProjectsPanel(_, ref) {
   const flat = useFlat();
+  const engine = useEngine();
+  if (engine && !flat)
+    return (
+      <Panel ref={ref} at={2} id="projects" label="Projects">
+        <Quiet title={copy.panels.projects} />
+        <ul className="visually-hidden">
+          {projects.map((p) => (
+            <li key={p.id}>{[p.title, p.text, p.metric].filter(Boolean).join('. ')}</li>
+          ))}
+        </ul>
+        <ProjectPlate />
+      </Panel>
+    );
   return (
     <Panel ref={ref} at={2} id="projects" label="Projects">
       <Head index="02" label="Projects" title={copy.panels.projects} />
-      <Plate action={<SignAction href={PROJECTS_PAGE} label="Projects" />}>
+      <Plate action={<SignAction href={PROJECTS_PAGE} label="All projects" />}>
         {flat ? (
           <ul className="cards">
             {projects.map((p, i) => (

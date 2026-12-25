@@ -4,6 +4,7 @@
  */
 import { createEngine as create } from '../scene';
 import type { EngineHandle as Handle } from '../scene-types';
+import type { Spot } from '../../place';
 import type { MoodName } from '../engine/moods';
 import type { Tier } from '../engine/quality';
 import type { PlayInfo } from '../play-types';
@@ -25,6 +26,8 @@ export interface FrameInfo {
   opacities: number[];
   active: number;
   shift: number;
+  /** New: where on the page the thing stands that this section's plate goes by, if the scene knows one. */
+  spot?: Spot | null;
 }
 export interface HoverInfo {
   id: string;
@@ -142,7 +145,7 @@ export async function createEngine(
       frame: (f) => {
         opacities.fill(0);
         opacities[f.section] = f.reading;
-        cb.frame?.({ T: f.T, opacities, active: f.section, shift: 0 });
+        cb.frame?.({ T: f.T, opacities, active: f.section, shift: 0, spot: f.spot ?? null });
       },
       hover: (h) =>
         cb.hover?.(

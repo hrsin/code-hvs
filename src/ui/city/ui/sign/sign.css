@@ -6,13 +6,14 @@
   padding: 22px 26px;
 }
 .sign,
-.sign-action {
+.sign-action,
+.chip {
   isolation: isolate;
   color: var(--paper);
 }
 /* The look is drawn on two layers behind, so that nothing cuts off a focus ring or a shadow of the contents. */
-:is(.sign, .sign-action, .ui .chip)::before,
-:is(.sign, .sign-action, .ui .chip)::after {
+:is(.sign, .sign-action, .chip)::before,
+:is(.sign, .sign-action, .chip)::after {
   content: '';
   position: absolute;
   z-index: -1;
@@ -63,7 +64,7 @@
 
 /* ---------- buttons ---------- */
 .sign-action,
-.ui .chip {
+.chip {
   --cut: 8px;
   --edge: color-mix(in srgb, var(--tone, var(--sign-line)) 80%, transparent);
   position: relative;
@@ -82,29 +83,29 @@
   font-size: 20px;
   line-height: 1.2;
 }
-:is(.sign-action, .ui .chip)::before {
+:is(.sign-action, .chip)::before {
   --fill: linear-gradient(var(--sign-enamel), var(--sign-enamel));
 }
-:is(.sign-action, .ui .chip)::after {
+:is(.sign-action, .chip)::after {
   inset: 4px;
   opacity: 0.45;
   transition: opacity var(--sign-ease);
 }
-:is(.sign-action, .ui .chip):is(:hover, :focus-visible) {
+:is(.sign-action, .chip):is(:hover, :focus-visible) {
   --edge: var(--tone, var(--sign-gold));
   color: var(--tone, var(--sign-gold));
 }
-:is(.sign-action, .ui .chip):is(:hover, :focus-visible)::after {
+:is(.sign-action, .chip):is(:hover, :focus-visible)::after {
   opacity: 1;
 }
-:is(.sign-action, .ui .chip):focus-visible {
+:is(.sign-action, .chip):focus-visible {
   outline: 2px solid var(--tone, var(--sign-gold));
   outline-offset: 3px;
 }
-:is(.sign-action, .ui .chip):active {
+:is(.sign-action, .chip):active {
   translate: 0 1px;
 }
-:is(.sign-action, .ui .chip):is(:disabled, [aria-disabled='true']) {
+:is(.sign-action, .chip):is(:disabled, [aria-disabled='true']) {
   color: var(--paper-50);
   cursor: default;
 }

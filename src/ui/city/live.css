@@ -13,24 +13,6 @@
   white-space: nowrap;
 }
 
-/* The projects' heading lies over panels here, not over open city: a plate of its own. */
-html[data-city='ready'] #projects .panel__head {
-  width: 100%;
-  max-width: 100%;
-  margin-bottom: 10px;
-  padding: 14px 28px 16px;
-  background: var(--sign-pane);
-  border: 1px solid color-mix(in srgb, var(--sign-line) 62%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
-}
-html[data-city='ready'] #projects .panel__title {
-  font-size: clamp(20px, 1.9vw, 28px);
-  line-height: 1.12;
-}
-html[data-city='ready'] #projects .panel__head::before {
-  content: none;
-}
-
 /* Experience and Skills, where all of the city's signs are in sight: a line and the way on, along the bottom. */
 html[data-city='ready'] .panel--slim {
   top: auto;

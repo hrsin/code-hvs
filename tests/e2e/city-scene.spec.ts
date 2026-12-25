@@ -75,14 +75,59 @@ test('flying takes the place of the page, and Escape gives it back', async ({ pa
   expect(errors).toEqual([]);
 });
 
+for (const [width, height] of [
+  [1280, 800],
+  [1920, 1080],
+] as const)
+  test(`the projects plate stands under the front panel at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height });
+    await page.goto('/?quality=low#projects');
+    const section = page.locator('#projects');
+    await expect(section).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
+    const plate = section.locator('.project-plate');
+    // drawn in software, a frame can take seconds: the first one with the plate in it has to come
+    const foot = () => section.evaluate((el) => parseFloat(el.style.getPropertyValue('--spot-y')));
+    await expect
+      .poll(async () => (await plate.boundingBox())!.y - (await foot()), { timeout: 90_000 })
+      .toBeGreaterThan(0);
+    await expect(section.locator('.demo')).toHaveCount(0);
+
+    // pressed quickly, everything ends on the project that ends in front
+    const next = section.getByRole('button', { name: 'Next project' });
+    await next.evaluate((b) => [1, 2, 3].forEach(() => (b as HTMLElement).click()));
+    await expect(plate).toContainText('4 of 5', { timeout: 60_000 });
+    await expect(section.getByRole('link', { name: /^Open project/ })).toHaveAttribute(
+      'href',
+      `/projects/${await plate.getAttribute('data-project')}`,
+    );
+    await expect(section.getByRole('status')).not.toBeEmpty();
+
+    // and it follows the window
+    await page.setViewportSize({ width: 900, height: 600 });
+    await expect
+      .poll(
+        async () => {
+          const b = (await plate.boundingBox())!;
+          return b.x >= 0 && b.x + b.width <= 900 && b.y >= 0 && b.y + b.height <= 600;
+        },
+        { timeout: 90_000 },
+      )
+      .toBe(true);
+  });
+
 test('a lost graphics context leaves a readable page', async ({ page }) => {
-  await page.goto('/?quality=low');
+  await page.goto('/?quality=low#projects');
+  await expect(page.locator('#projects .project-plate')).toBeVisible({ timeout: 90_000 });
   await page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>('canvas.stage, .stage canvas')!;
     canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext();
   });
   await expect(state(page)).toHaveAttribute('data-city', 'flat');
   await expect(heading(page)).toBeVisible();
+  // nothing stays where the scene last put it
+  await expect(page.locator('#projects .cards')).toBeVisible();
+  await expect(page.locator('#projects')).not.toHaveAttribute('style', /--spot/);
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await expect(page.locator('#contact form')).toBeVisible();
 });

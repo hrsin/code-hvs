@@ -91,7 +91,7 @@ html[data-theme='day'] {
 .loader,
 .sign,
 .sign-action,
-.ui .chip {
+.chip {
   --display: var(--sign-face);
   --cyan: var(--sign-accent);
   --magenta: var(--sign-accent);
@@ -105,7 +105,7 @@ html:not([data-theme='day']) .ui {
 }
 .sign,
 .sign-action,
-.ui .chip {
+.chip {
   --sign-accent: var(--tone, var(--sign-gold));
   --accent: var(--tone, var(--sign-gold));
   --ink: var(--sign-glass);

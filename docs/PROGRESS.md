@@ -32,7 +32,8 @@
 - [x] H2 — Task 1, sign plates and buttons — DONE (the commit that adds this line)
 - [x] H3 — Task 2, the arrival — DONE (the commit that adds this line)
 - [x] H4 — Task 3, Experience and Skills — DONE (the commit that adds this line)
-- [ ] H5 — Task 4, the projects plate — IN PROGRESS (2026-12-25)
+- [x] H5 — Task 4, the projects plate — DONE (the commit that adds this line)
+- [ ] H6 — Task 5, the contact form in the window — IN PROGRESS (2026-12-25)
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.

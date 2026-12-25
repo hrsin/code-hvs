@@ -14,7 +14,7 @@ import { Kit } from '../kit';
 import type { Mats } from '../block';
 import type { Shared } from '../../engine/solid';
 import type { SceneContent as Content } from '../../sections';
-import { DECK, H, PANEL, ROOF } from './deck/plan';
+import { DECK, FRONT, H, PANEL, ROOF } from './deck/plan';
 import { Rng } from '../../engine/rng';
 import { deckFrame, deckRoof } from './deck/frame';
 import { workshop } from './deck/shop';
@@ -48,7 +48,7 @@ export class Deck {
     deckBuilding(k, rng);
     deckGate(k, rng);
     // the front panel stands straight behind the car as the visitor sees it, the others to either side
-    const eye = Math.atan2(6.6, -4.6);
+    const eye = FRONT;
     const slots = [0, 1, -1, 2, -2];
     this.panels = new Panels(
       c.projects,

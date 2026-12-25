@@ -1,3 +1,4 @@
+import { BARS, PANE } from './plan';
 import type { Kit } from '../../kit';
 import { Rng } from '../../../engine/rng';
 import { pillow } from '../cloth';
@@ -85,9 +86,9 @@ export function shell(k: Kit): void {
 
 /** Two walls of glass from floor to ceiling in the thinnest black frames that would hold them. No mullion crosses the Herald. */
 export function windowWall(k: Kit, r: Rng): void {
-  const Z = -4.46;
+  const Z = PANE.z;
   const X = 5.46;
-  for (const x of [-5.45, -2.9, -0.35, 2.15]) piece(k, 'smoked', x, 0, Z, 0.055, 6.4, 0.16, 0.6);
+  for (const x of BARS) piece(k, 'smoked', x, 0, Z, 0.055, 6.4, 0.16, 0.6);
   piece(k, 'smoked', X, 0, Z, 0.085, 6.4, 0.085, 0.6);
   for (const z of [GATE.z - GATE.w / 2, GATE.z + GATE.w / 2, 4.45]) {
     piece(k, 'smoked', X, 0, z, 0.16, 6.4, 0.055, 0.6);

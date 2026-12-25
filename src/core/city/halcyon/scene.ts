@@ -15,6 +15,7 @@ import { Play } from './play';
 import { Pace } from './engine/pace';
 import { compileFrames, newTick } from './engine/compile';
 import { Governor } from './engine/governor';
+import { spotOf } from './engine/spots';
 
 /** How much faster the arrival plays once the visitor wants to get on. */
 const HURRY = 2.7;
@@ -148,7 +149,10 @@ export async function build(
     line.at(T, pose);
     lead.update(T, time, dt);
     rig.apply(cam, pose, bench.at === null ? time : 0, dt);
-    cb.frame?.({ T, section: pose.section, reading: pose.reading });
+    // the camera has just moved, and is told where it stands only when the frame is drawn
+    cam.updateMatrixWorld();
+    const spot = pose.reading > 0 ? spotOf(pose.section, cam, innerWidth, innerHeight) : null;
+    cb.frame?.({ T, section: pose.section, reading: pose.reading, spot });
     world.word = 0;
   };
   const frame = (dt: number): void => {
