@@ -45,7 +45,9 @@
 - [x] H15 — Task 6, the projects and their pages — DONE (the commit that adds this line)
 - [x] H16 — Task 7, Contact and the whole check — DONE (the commit that adds this line)
 - [x] H17 — Firefox and WebKit, a fresh review, and its findings — DONE (the commit that adds this line).
-- [x] H18 — The small points left over from both reviews — DONE (the commit that adds this line). Next: the owner reviews the branch; nothing is pushed.
+- [x] H18 — The small points left over from both reviews — DONE (the commit that adds this line).
+- [x] H19 — The words on the projects' panels are drawn at every pixel of the screen, like the skills' and the billboard's — DONE (the commit that adds this line).
+- [ ] H20 — A better place for the contact form: mockups for the owner to choose from — IN PROGRESS (2026-12-25).
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.

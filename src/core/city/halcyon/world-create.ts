@@ -196,7 +196,7 @@ export async function createWorld(
   o.progress(1, 'Painting the sky');
   await o.pause();
   const post = new Post(r, scene, cam, sunMap, sky.noise, {
-    front: together([land.tree.skills, land.ledger.board]),
+    front: together([land.tree.skills, land.ledger.board, land.deck.panels.sharp]),
     gi,
     scale: o.scale,
     blur: o.blur,

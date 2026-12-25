@@ -283,6 +283,7 @@ export class World {
     this.gates.group.visible = this.edge.group.visible = on;
     this.finds.warm(on);
     this.marksOf.warm = this.marksOf.tree.skills.warm = this.marksOf.ledger.board.warm = on;
+    this.marksOf.deck.panels.warm = on;
     // and whatever stands outside the frame, such as the comet, which would otherwise build its eleven materials the moment it flies in
     if (on) {
       this.scene.traverse((o) => {
