@@ -22,15 +22,15 @@ const TURN = new T.Vector3(0, 1, 0);
 const GREET = 4.5; // seconds the light goes round for
 
 const NIGHT = {
-  sky: 0x8fa8ff,
-  ground: 0x201028,
-  sun: 0xbfd0ff,
+  sky: 0x9fc4d8,
+  ground: 0x10222a,
+  sun: 0xcfe2ea,
   ambient: 1.6,
   rim: 2,
-  roof: 0x2a2b3d,
-  metal: 0x8c93a6,
-  off: 0x242634,
-  on: 0x9ff9ff,
+  roof: 0x22333a,
+  metal: 0x8fa0a4,
+  off: 0x20303a,
+  on: 0xeebf62,
   haze: 1,
 };
 const DAY: typeof NIGHT = {
@@ -42,12 +42,13 @@ const DAY: typeof NIGHT = {
   roof: 0x8d9ba6,
   metal: 0x4d5966,
   off: 0x59636d,
-  on: 0x00a9bd,
+  on: 0xb9822c,
   haze: 0.25,
 };
-const CYAN = 0x19f0ff;
-const PINK = 0xff2bd6;
-const RED = 0xff4a33;
+/** The lamps' light, the beacon's, and that of a field to put right. */
+const GOLD = 0xeebf62;
+const BEACON = 0xffb347;
+const ALERT = 0xff6b5e;
 
 /** Draws into `canvas`. Throws where there is no WebGL. */
 export function createMast(canvas: HTMLCanvasElement, day: boolean): Mast {
@@ -61,7 +62,7 @@ export function createMast(canvas: HTMLCanvasElement, day: boolean): Mast {
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 60);
   const sun = new T.DirectionalLight(look.sun, 3);
   sun.position.set(-4, 7, 5);
-  const rim = new T.DirectionalLight(PINK, look.rim);
+  const rim = new T.DirectionalLight(BEACON, look.rim);
   rim.position.set(5, 3, -5);
   scene.add(new T.HemisphereLight(look.sky, look.ground, look.ambient), sun, rim);
   const world = new T.Group();
@@ -130,7 +131,7 @@ export function createMast(canvas: HTMLCanvasElement, day: boolean): Mast {
     }
     const lamp = new T.MeshBasicMaterial({ color: look.off });
     add(new T.CylinderGeometry(0.05, 0.05, STEP - 0.2, 12), lamp, [0, STEP / 2, 0], group);
-    return { group, lamp, twist, halo: halo(group, 2.1, CYAN, STEP / 2), at: 0, to: 0, failed: -9 };
+    return { group, lamp, twist, halo: halo(group, 2.1, GOLD, STEP / 2), at: 0, to: 0, failed: -9 };
   });
 
   // the head: a lamp, two beams that go round, and rings that spread
@@ -140,11 +141,11 @@ export function createMast(canvas: HTMLCanvasElement, day: boolean): Mast {
   rod(new T.Vector3(), new T.Vector3(0, 0.5, 0), 0.03, head);
   const bulb = new T.MeshBasicMaterial();
   add(new T.SphereGeometry(0.12, 24, 16), bulb, [0, 0.58, 0], head);
-  const bulbHalo = halo(head, 2.6, PINK, 0.58);
+  const bulbHalo = halo(head, 2.6, BEACON, 0.58);
   const beam = beamGeometry();
   const beams = [1, -1].map((side) => {
     const material = new T.MeshBasicMaterial({
-      color: PINK,
+      color: BEACON,
       vertexColors: true,
       transparent: true,
       opacity: 0,
@@ -159,7 +160,7 @@ export function createMast(canvas: HTMLCanvasElement, day: boolean): Mast {
   const rings = [0, 1, 2].map(() => {
     const ring = add(
       circle,
-      new T.MeshBasicMaterial({ color: PINK, transparent: true, opacity: 0, depthWrite: false }),
+      new T.MeshBasicMaterial({ color: BEACON, transparent: true, opacity: 0, depthWrite: false }),
       [0, 0.58, 0],
       head,
     );
@@ -172,7 +173,7 @@ export function createMast(canvas: HTMLCanvasElement, day: boolean): Mast {
     [0, 0, 0],
   );
   spark.visible = false;
-  const glow = new T.PointLight(CYAN, 0, 9);
+  const glow = new T.PointLight(GOLD, 0, 9);
   glow.position.set(0, 2, 1.6);
   world.add(glow);
 
@@ -212,14 +213,14 @@ export function createMast(canvas: HTMLCanvasElement, day: boolean): Mast {
       const shaken = t - s.failed < 0.7;
       const flash = shaken && (calm || Math.sin(t * 70) > 0);
       s.group.rotation.y = s.twist * (1 - s.at) + (shaken && !calm ? Math.sin(t * 60) * 0.06 : 0);
-      if (flash) s.lamp.color.set(RED);
+      if (flash) s.lamp.color.set(ALERT);
       else s.lamp.color.copy(off).lerp(on, s.at);
-      s.halo.color.set(flash ? RED : CYAN);
+      s.halo.color.set(flash ? ALERT : GOLD);
       s.halo.opacity = (flash ? 0.9 : s.at * 0.5) * look.haze;
     }
     glow.intensity = lit * 4;
     const ready = lit > 3.9;
-    bulb.color.set(signal ? 0xffb8f2 : ready ? PINK : 0x3a2030);
+    bulb.color.set(signal ? 0xffe9c0 : ready ? BEACON : 0x3a2a14);
     bulbHalo.opacity = signal || (ready ? 0.35 : 0);
     for (const b of beams) b.opacity = signal * 0.6;
     head.rotation.y = calm ? 0 : going < GREET ? going * 2.4 : 0;

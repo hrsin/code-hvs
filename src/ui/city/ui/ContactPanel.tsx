@@ -22,7 +22,7 @@ function ContactBody() {
         <Scramble ref={email} text={identity.email} />
         <span aria-hidden="true">↗</span>
       </a>
-      <ContactForm button="sign" />
+      <ContactForm />
       <div className="links">
         {identity.links.map((l) => (
           <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="link">

@@ -21,7 +21,7 @@
   }
 }
 /* one scrollbar: the page's own */
-html.about-open {
+html:is(.about-open, .work-open) {
   scrollbar-width: none;
 }
 /* the site's overlay gives way; the city itself stays, and so does the menu */

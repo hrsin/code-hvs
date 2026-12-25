@@ -114,9 +114,7 @@ test("the pages over the city wear the city's lettering and signs", async ({ pag
     await expect(dialog.getByRole('button', { name: 'Back to the city' }), path).toHaveClass(
       /sign-action/,
     );
-    await expect(page.locator('.about .action--liquid'), path).toHaveCount(
-      path === '/contact' ? 1 : 0,
-    );
+    await expect(page.locator('.about .action--liquid'), path).toHaveCount(0);
   }
   await page.goto('/experience');
   await expect(page.locator('.about .sign')).toHaveCount(4); // the time, the roles, the helix, the stories

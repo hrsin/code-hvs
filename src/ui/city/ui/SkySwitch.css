@@ -44,10 +44,10 @@
   fill: color-mix(in srgb, #4f6170 calc(var(--p) * 100%), #07050e);
 }
 .sky__a {
-  fill: #19f0ff;
+  fill: var(--sign-gold);
 }
 .sky__b {
-  fill: #ff2bd6;
+  fill: #4fb3b0;
 }
 .sky__c {
   fill: #ffb15c;

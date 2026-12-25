@@ -10,9 +10,7 @@ import {
   validateField,
   type ContactField,
 } from '@core/contact/schema';
-import { liquid } from '@core/city/action/liquid';
-import { useDay } from './theme';
-import './Action.css';
+import './sign/sign.css';
 
 type Values = Record<ContactField, string>;
 type Errors = Partial<Record<ContactField, string>>;
@@ -33,21 +31,12 @@ const BUTTON: Record<Phase, string> = {
   sent: 'Message sent',
   failed: 'Try again',
 };
-/** the words the liquid surges into on a press */
-const SURGE = 'To my inbox';
 
 /**
  * The contact form, in the city's last section and on the contact page. It posts to /api/contact; whatever goes
  * wrong, the message stays in the form and an email link carries it too.
  */
-export function ContactForm({
-  signals,
-  button = 'liquid',
-}: {
-  signals?: FormSignals;
-  /** the contact page's Ferrofluid button, or one of the city's signs */
-  button?: 'liquid' | 'sign';
-}) {
+export function ContactForm({ signals }: { signals?: FormSignals }) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const trap = useRef<HTMLInputElement>(null);
@@ -56,17 +45,6 @@ export function ContactForm({
   const [errors, setErrors] = useState<Errors>({});
   const [phase, setPhase] = useState<Phase>('idle');
   const [status, setStatus] = useState('');
-  const send = useRef<HTMLButtonElement>(null);
-  const drawing = useRef<HTMLCanvasElement>(null);
-  const day = useDay();
-  const word = BUTTON[phase];
-  // the Ferrofluid button (ADR-082), drawn afresh when its words change
-  useEffect(
-    () =>
-      button === 'liquid' ? liquid(send.current!, drawing.current!, word, SURGE, day) : undefined,
-    [button, word, day],
-  );
-
   useEffect(() => void (shown.current = performance.now()), []);
 
   useEffect(() => {
@@ -202,14 +180,8 @@ export function ContactForm({
         <label htmlFor={`${id}-website`}>Website</label>
         <input ref={trap} id={`${id}-website`} name={HONEYPOT} tabIndex={-1} autoComplete="off" />
       </div>
-      <button
-        ref={send}
-        className={`${button === 'liquid' ? 'action action--liquid' : 'sign-action'} form__send`}
-        type="submit"
-        aria-disabled={phase === 'sending'}
-      >
-        {button === 'liquid' && <canvas ref={drawing} aria-hidden="true" />}
-        <span>{word}</span>
+      <button className="sign-action form__send" type="submit" aria-disabled={phase === 'sending'}>
+        {BUTTON[phase]}
       </button>
       <p className="form__status" role="status" data-phase={phase}>
         {status}

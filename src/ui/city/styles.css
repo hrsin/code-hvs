@@ -11,7 +11,7 @@
   --lime: #b6ff3a;
   --glass: rgba(6, 6, 14, 0.8);
   --line: rgba(140, 220, 255, 0.18);
-  --display: 'Chakra Petch', 'Yu Gothic UI', sans-serif;
+  --display: 'Federo', 'Yu Gothic UI', serif;
   --sans: 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -93,6 +93,7 @@ html[data-mood='dusk'] {
 .ui,
 .about,
 .sc-root,
+.plain,
 .loader,
 .on-sign,
 .sign,
