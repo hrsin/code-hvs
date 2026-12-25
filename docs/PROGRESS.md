@@ -36,7 +36,9 @@
 - [x] H6 — Task 5, the contact form in the window — DONE (the commit that adds this line)
 - [x] H7 — Task 6, light, sway and the whole check — DONE (the commit that adds this line)
 - [x] H8 — A fresh review of the branch, and its findings — DONE (the commit that adds this line)
-- [ ] H9 — The detail pages and the menu in the same style — IN PROGRESS (2026-12-25): design written, `docs/superpowers/specs/2026-12-25-halcyon-pages-design.md`, approved; plan: `docs/superpowers/plans/2026-12-25-halcyon-pages.md`. Next: its Task 1, once the owner has read it
+- [x] H9 — The detail pages and the menu: design and plan (`docs/superpowers/…/2026-12-25-halcyon-pages*.md`), both approved
+- [x] H10 — Task 1, a project's picture brings its own size — DONE (the commit that adds this line)
+- [ ] H11 — Task 2, the pages' shared look — IN PROGRESS (2026-12-25)
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.

@@ -40,10 +40,11 @@ these pages wear two older looks:
 
 ## A fault to fix first
 
-A project opened from the home page or by its address shows its picture too wide, and the page scrolls sideways: the
-rule that sizes the picture is in the Projects page's stylesheet, which is not loaded then. `main` has the same code, so
-the live site very likely has the fault too. The rule moves to where every page has it. This is the first step, a commit
-of its own that can also go to `main` alone.
+On the development server, a project opened from the home page or by its address shows its picture at the wrong size, and
+the page can scroll sideways: the rule that sizes the picture is in the Projects page's stylesheet, which is not loaded
+then. The built site is not affected, as its bundle happens to bring that stylesheet along (checked on 2026-12-25; an
+earlier version of this section thought the live site had the fault). The rule moves to where every page has it, so that
+it no longer hangs on how the bundle is cut. This is the first step.
 
 ## The style on these pages
 

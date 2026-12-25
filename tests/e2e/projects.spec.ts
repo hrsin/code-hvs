@@ -86,6 +86,19 @@ test('a field narrows the wall and the grid, and is kept', async ({ page }) => {
   await expect(page.locator('.work')).toHaveCount(2);
 });
 
+for (const width of [1440, 390])
+  test(`a project opened by its address does not scroll sideways at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/projects/six-layer-ecu');
+    const project = page.getByRole('dialog');
+    await expect(project.locator('canvas').first()).toBeVisible();
+    await expect.poll(() => project.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    const picture = (await project.locator('canvas').first().boundingBox())!;
+    expect(picture.width / picture.height).toBeCloseTo(8 / 5, 1);
+  });
+
 test('a project opened by its address leads to all of them, then to the city', async ({ page }) => {
   await page.goto('/projects/lap-analysis-toolchain');
   await page.getByRole('dialog').getByRole('link', { name: 'All projects' }).click();

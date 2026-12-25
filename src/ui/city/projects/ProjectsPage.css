@@ -255,11 +255,6 @@ html[data-theme='day'] .about :is(.wall, .work) {
 .work[data-wide='true'] {
   grid-column: 1 / -1;
 }
-.screen {
-  display: block;
-  width: 100%;
-  aspect-ratio: 8 / 5;
-}
 .work .screen {
   grid-column: 1 / -1;
   border-bottom: 3px solid transparent;

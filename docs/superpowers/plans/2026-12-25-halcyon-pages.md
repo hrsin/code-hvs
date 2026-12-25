@@ -68,10 +68,10 @@ for (const width of [1440, 390])
   });
 ```
 
-- [ ] **Step 2: Run it.** `E2E_PROJECTS=chromium npx playwright test projects.spec -g "sideways"`. Expected: FAIL at 1440, 48 px or more too wide.
+- [ ] **Step 2: Run it** on the build: it passes there, and guards it. The fault shows only on the development server: check there that no stylesheet has the `.screen` rule before the change, and that one has it after.
 - [ ] **Step 3: Move** the `.screen { display; width; aspect-ratio }` rule from `ProjectsPage.css` to `screen.css` and import that in `Screen.tsx`. The `.work .screen` rules stay. They must still win over it: check the grid's wide first card keeps 21 / 9.
 - [ ] **Step 4: Run** the new test and all of `projects.spec`. Expected: PASS.
-- [ ] **Step 5: Commit** `fix(city): a project's picture fits its page when opened directly`. Nothing else goes in it, so that it can be picked onto `main` alone.
+- [ ] **Step 5: Commit** `fix(city): a project's picture fits its page when opened directly`.
 
 ### Task 2: The pages' shared look
 
