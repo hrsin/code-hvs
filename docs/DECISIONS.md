@@ -1098,3 +1098,9 @@ Values the brief does not pin, chosen here:
 - **How:** `src/ui/city/ui/sign/` has the plate and the button. The `--sign-*` properties are mapped onto the site's own inside `.ui` only, so the detail pages and the menu are as they were; they come next.
 - **Gone from the home page (owner's yes):** the dot-matrix buttons (ADR-082 and ADR-094 no longer apply there), dragging a card aside (`core/city/card/drag.ts`), and the moving project drawing while the city runs, whose panels have their own.
 - **Alternatives:** restyling only (the repeats and overlaps stay); everything inside the 3D scene (a form and long text there are hard to read, reach and use on phones).
+
+### ADR-100: The pages over the city and the menu wear its style too (2026-12-25, on the branch `feat/halcyon-city`, not merged)
+- **Decision (owner):** the lettering, colours, plates and buttons of ADR-099 on About, Experience, Skills, Projects, the project pages, Contact and the menu; layouts, words and features as they were. Design: `docs/superpowers/specs/2026-12-25-halcyon-pages-design.md`.
+- **How:** `.about` and `.metro` map the site's older names (`--display`, `--cyan`, …) to the signs', and the drawings read their colours from `about/shared/theme.css`. Plates are dark at every time of day, so nothing on them has a day version; text outside them follows the time of day.
+- **The owner's four calls:** the Ferrofluid buttons go (ADR-082; the code stays), the violet drawings become the Herald's teal, plates are dark by day too, and the menu's four station colours become gold.
+- **Alternatives:** colours and lettering only (white cards and soft buttons still look foreign); rebuilding the pages round the city's scenes (they were redone days ago and work well).

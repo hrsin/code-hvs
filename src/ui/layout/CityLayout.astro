@@ -32,7 +32,6 @@ import '@ui/city/ui/scrollbar.css';
 // Here, not with the pages that use them: those load later, and their own rules must come last.
 import '@ui/city/about/shared/theme.css';
 import '@ui/city/about/AboutPage.css';
-import displayFont from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
 import signFont from '@fontsource/federo/files/federo-latin-400-normal.woff2?url';
 import { CITY_CONTENT_ID } from '@core/city/contentTypes';
 import type { CityRoute } from '@core/city/routes';
@@ -76,14 +75,8 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
     {/* Before the first paint: JS is on, night if that was chosen or is the site's default, and whether the visit
         begins above the clouds. */}
     <script is:inline set:html={boot} />
-    {/* the home page's name is in the city's lettering (ADR-099) */}
-    <link
-      rel="preload"
-      href={route.page === 'home' ? signFont : displayFont}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    {/* the headings are in the city's lettering (ADR-099, ADR-100) */}
+    <link rel="preload" href={signFont} as="font" type="font/woff2" crossorigin />
     <SEO {...seo} />
     <meta name="generator" content={Astro.generator} />
   </head>

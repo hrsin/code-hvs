@@ -91,10 +91,11 @@ html[data-theme='day'] {
 html[data-mood='dusk'] {
   --sign-lit: 16%;
 }
-/* The home page wears the city's lettering and colours. The pages over it, and the menu, keep the site's own: they
-   stand outside .ui. */
+/* The site wears the city's lettering and colours (ADR-099, ADR-100). The names on the left are older than that. */
 .ui,
+.about,
 .loader,
+.on-sign,
 .sign,
 .sign-action,
 .chip {
@@ -106,9 +107,11 @@ html[data-mood='dusk'] {
   --print: var(--sign-accent);
   font-synthesis-weight: none; /* the lettering has one weight */
 }
-html:not([data-theme='day']) .ui {
+html:not([data-theme='day']) :is(.ui, .about) {
   --paper: var(--sign-cream);
 }
+/* .on-sign: something else that is dark at every time of day, with light words */
+.on-sign,
 .sign,
 .sign-action,
 .chip {

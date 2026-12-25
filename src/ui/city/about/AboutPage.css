@@ -2,15 +2,6 @@
 .about {
   --edge: max(clamp(20px, 4vw, 48px), calc((100% - 1120px) / 2));
   --bar: 60px;
-  --cut: 22px; /* the site's panels */
-  --cut-corners: polygon(
-    0 0,
-    calc(100% - var(--cut)) 0,
-    100% var(--cut),
-    100% 100%,
-    var(--cut) 100%,
-    0 calc(100% - var(--cut))
-  );
   --deep: 0; /* 0 at the top of the page … 1 past the intro */
 
   position: fixed;
@@ -54,12 +45,15 @@ html.work-open .loader {
   background: rgb(var(--veil) / calc(0.42 + var(--deep) * 0.16));
 }
 .about {
-  --veil: 10 5 24;
-  --sky: linear-gradient(#150b2e, #3a1748 46%, #5c2638 78%, #120a20);
+  --veil: 6 14 20;
+  --sky: linear-gradient(#0a1626, #14283f 60%, #1c3a55);
+}
+html[data-mood='dusk'] .about {
+  --sky: linear-gradient(#1d3040, #6a4a4a 68%, #b9774a);
 }
 html[data-theme='day'] .about {
-  --veil: 236 241 249;
-  --sky: linear-gradient(#a9c9e4, #dfe7ee 60%, #efe9e0);
+  --veil: 236 239 238;
+  --sky: linear-gradient(#8fb9d6, #d6e2e6 60%, #eae6dc);
 }
 html[data-theme='day'] .about__veil {
   background: rgb(var(--veil) / calc(0.66 + var(--deep) * 0.08));
@@ -85,7 +79,7 @@ html[data-theme='day'] .about__veil {
 }
 .about :is(h1, h2, h3, h4) {
   font-family: var(--display);
-  font-weight: 600;
+  font-weight: 400;
   text-wrap: balance;
 }
 .about p {
@@ -124,28 +118,9 @@ html[data-theme='day'] .about__veil {
 .about__bar > * {
   pointer-events: auto;
 }
-.about__back {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px 0 10px;
-  border: 1px solid var(--line);
-  background: var(--chip);
-  backdrop-filter: blur(12px);
-  font-size: 14px;
-  font-weight: 500;
-  transition: border-color 0.2s;
-}
-.about__back:hover {
-  border-color: var(--mark);
-}
-.about__back svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
+.about .about__back {
+  padding: 2px 18px 2px 12px;
+  font-size: 18px;
 }
 
 @media (max-width: 620px) {
@@ -167,7 +142,6 @@ html[data-theme='day'] .about__veil {
   margin-bottom: 28px;
   font-size: clamp(34px, 6vw, 80px);
   line-height: 1;
-  letter-spacing: -0.015em;
 }
 .about__section p {
   max-width: 62ch;
@@ -197,15 +171,14 @@ html[data-theme='day'] .about__veil {
 }
 .about__intro h1 {
   font-size: clamp(26px, 2.7vw, 42px);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.12;
-  letter-spacing: -0.01em;
   text-wrap: pretty;
 }
 .about .about__intro .statement {
   max-width: 34em;
-  font-size: clamp(18px, 1.55vw, 23px);
-  font-weight: 500;
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-weight: 400;
   line-height: 1.5;
   text-wrap: pretty;
 }
@@ -274,7 +247,7 @@ html[data-theme='day'] .about__veil {
 .grain-figure {
   width: fit-content;
   font-family: var(--display);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 0.95;
   color: transparent;
   background:
@@ -330,21 +303,8 @@ html[data-theme='day'] .about__veil {
   font-size: 20px;
   line-height: 1.25;
 }
-/* the site's glass panel */
-.about__plate {
-  position: relative;
-  background: linear-gradient(160deg, var(--plate-top), var(--plate));
-  border: 1px solid var(--line);
-  clip-path: var(--cut-corners);
-}
-.about__plate::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 64px;
-  height: 2px;
-  background: var(--grain);
+.about__helix-box {
+  height: 100%;
 }
 .about__helix {
   height: min(680px, 84vh);
@@ -362,6 +322,9 @@ html[data-theme='day'] .about__veil {
 }
 
 /* ---------- good to know, contact ---------- */
+.about__stories {
+  padding: 0;
+}
 .about__readers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -395,8 +358,6 @@ html[data-theme='day'] .about__veil {
   font-family: var(--display);
   font-size: clamp(22px, 5.6vw, 72px);
   text-decoration-thickness: 2px;
-  letter-spacing: -0.015em;
-  font-weight: 600;
 }
 
 @media (max-width: 860px) {

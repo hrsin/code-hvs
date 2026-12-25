@@ -85,8 +85,30 @@ test("the home page's buttons are signs in the city's lettering", async ({ page 
   await about.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/about$/);
-  // the detail pages keep their own look for now
-  await expect(page.locator('.about h1').first()).not.toHaveCSS('font-family', /Federo/);
+});
+
+test("a page's button makes one step in the history", async ({ page }) => {
+  await page.goto('/projects');
+  await page.getByRole('link', { name: 'Get to know me' }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/projects$/);
+});
+
+test("the pages over the city wear the city's lettering and signs", async ({ page }) => {
+  for (const path of ['/about', '/projects', '/contact']) {
+    await page.goto(path);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.locator('h1'), path).toHaveCSS('font-family', /Federo/);
+    await expect(dialog.getByRole('button', { name: 'Back to the city' }), path).toHaveClass(
+      /sign-action/,
+    );
+    await expect(page.locator('.about .action--liquid'), path).toHaveCount(
+      path === '/contact' ? 1 : 0,
+    );
+  }
+  await page.goto('/experience');
+  await expect(page.locator('.about .sign')).toHaveCount(4); // the time, the roles, the helix, the stories
 });
 
 test('the experience section has a card for every role: title, team and dates', async ({

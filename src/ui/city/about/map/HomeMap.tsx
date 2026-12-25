@@ -197,7 +197,7 @@ export function HomeMap({ steps, homeLabel, pins, day }: Props) {
             </div>
           ))}
         </div>
-        <div className="home-map__scale" ref={bar} aria-hidden="true" />
+        <div className="home-map__scale on-sign" ref={bar} aria-hidden="true" />
         <div className="home-map__picker">
           <Picker
             label="Place on the map"

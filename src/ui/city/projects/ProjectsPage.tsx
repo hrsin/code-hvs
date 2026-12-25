@@ -5,7 +5,7 @@ import { fields, inField, memory, openFrom, type View } from '@core/city/project
 import { PROJECTS } from '@core/city/showcase/content';
 import { CityPage } from '../about/shared/CityPage';
 import { Rise, Soft } from '../type/PageWords';
-import { Action } from '../ui/Action';
+import { SignAction } from '../ui/sign/SignAction';
 import { ABOUT, plainClick } from '../ui/pages';
 import { Grid } from './Grid';
 import { WallView } from './WallView';
@@ -75,7 +75,7 @@ export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; r
       </div>
       <section className="about__section about__contact works__more">
         <Rise text="Want to know who built them?" />
-        <Action href={ABOUT} label="Get to know me" done="Come on in" />
+        <SignAction href={ABOUT} label="Get to know me" />
       </section>
     </CityPage>
   );

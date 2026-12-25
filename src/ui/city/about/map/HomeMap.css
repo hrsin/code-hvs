@@ -183,8 +183,10 @@ html[data-theme='day'] .home-map {
     bottom: 84px;
     width: calc(100% - var(--edge) - max(var(--edge), var(--tab)));
     padding: 20px;
-    background: linear-gradient(160deg, var(--plate-top), var(--plate));
-    clip-path: var(--cut-corners);
+    --paper: var(--sign-cream);
+    --paper-70: rgb(247 244 238 / 0.82);
+    color: var(--paper);
+    background: var(--sign-pane);
     transform: none;
   }
   .home-map__step h3 {
