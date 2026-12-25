@@ -27,6 +27,11 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### One content file (branch `feat/single-content-file`, ADR-100)
+- [x] C1 — All content in `src/content/content.yaml`, checked with line numbers — DONE (the commit that adds this line)
+- [ ] C2 — Owner reviews, then merge — TODO
+- [ ] C3 — After `feat/halcyon-city` merges: move the home page's and the menu's labels into the file — TODO
+
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.
 - Job 5, the résumé, is on the branch `claude/resume-rebuild`.

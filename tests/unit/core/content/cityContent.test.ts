@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { tag, toCityContent } from '@core/content/cityContent';
 import { markdownSections } from '@core/content/markdownSections';
 import { citySchema } from '@core/content/cityTypes';
+import { pagesSchema } from '@core/content/pageTypes';
 import {
   achievementsSchema,
   educationSchema,
   profileSchema,
   socialsSchema,
 } from '@core/content/types';
-import cityJson from '@content/site/city.json';
-import profileJson from '@content/site/profile.json';
-import socialsJson from '@content/site/socials.json';
-import achievementsJson from '@content/site/achievements.json';
-import educationJson from '@content/site/education.json';
+import cityJson from '@content/content.yaml?part=city';
+import pagesJson from '@content/content.yaml?part=pages';
+import profileJson from '@content/content.yaml?part=profile';
+import socialsJson from '@content/content.yaml?part=socials';
+import achievementsJson from '@content/content.yaml?part=achievements';
+import educationJson from '@content/content.yaml?part=education';
 import { loadExperience, loadProjects, loadSkills } from '../../helpers/content';
 
 const loaded = loadProjects();
@@ -26,6 +28,7 @@ const input = {
   experience: loadExperience(),
   skills: loadSkills(),
   city: citySchema.parse(cityJson),
+  pages: pagesSchema.parse(pagesJson),
 };
 const content = toCityContent(input);
 

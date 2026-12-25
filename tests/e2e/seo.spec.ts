@@ -2,8 +2,10 @@
  * SEO (phase 08 T7): every sitemap page has a unique templated title, description, canonical
  * and a real 1200×630 OG image; JSON-LD parses; the sitemap lists public pages only.
  */
-import profile from '../../src/content/site/profile.json' with { type: 'json' };
+import { readContent } from '../../scripts/content';
 import { expect, test } from './fixtures';
+
+const { profile } = readContent();
 
 const SITE = `https://${profile.domain}`;
 

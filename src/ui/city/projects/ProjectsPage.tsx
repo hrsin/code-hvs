@@ -74,8 +74,8 @@ export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; r
         {view === 'wall' ? <WallView shown={shown} /> : <Grid shown={shown} />}
       </div>
       <section className="about__section about__contact works__more">
-        <Rise text="Want to know who built them?" />
-        <Action href={ABOUT} label="Get to know me" done="Come on in" />
+        <Rise text={words.more.title} />
+        <Action href={ABOUT} label={words.more.button} done={words.more.done} />
       </section>
     </CityPage>
   );

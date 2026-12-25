@@ -3,18 +3,17 @@
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import PageIntro from '@ui/layout/PageIntro.astro';
 import Button from '@ui/components/Button.astro';
+import { site } from '@ui/lib/content';
+
+const copy = site.pages.notFound;
 ---
 
-<BaseLayout title="Signal lost" description="This page does not exist." noindex>
+<BaseLayout title={copy.title} description={copy.description} noindex>
   <div class="container" data-not-found>
-    <PageIntro
-      title="Signal lost"
-      eyebrow="// error 404"
-      lede="No transmission at this address. The link may be old or mistyped."
-    >
+    <PageIntro title={copy.title} eyebrow={copy.label} lede={copy.lede}>
       <div>
         <Button href="/" variant="hud">
-          Return to base
+          {copy.button}
         </Button>
       </div>
     </PageIntro>

@@ -1,26 +1,23 @@
 ---
 // /privacy (ADR-075): what the site counts, what it never keeps, and the visitor's choice.
-// Every promise here is enforced in core/analytics; change both together.
+// The words are `pages.privacy` in the content file. Every promise there is enforced in
+// core/analytics; change both together.
 import BaseLayout from '@ui/layout/BaseLayout.astro';
 import PageIntro from '@ui/layout/PageIntro.astro';
 import Prose from '@ui/components/Prose.astro';
 import Button from '@ui/components/Button.astro';
+import { site } from '@ui/lib/content';
+
+const copy = site.pages.privacy;
 ---
 
-<BaseLayout
-  title="Privacy"
-  description="What this site counts, what it never keeps, and your choice."
->
+<BaseLayout title={copy.title} description={copy.description}>
   <div class="container">
-    <PageIntro
-      title="Privacy"
-      eyebrow="// analytics"
-      lede="This site counts visits so its owner can see what people read. It runs its own counter: no ad networks, no third-party trackers."
-    />
+    <PageIntro title={copy.title} eyebrow={copy.label} lede={copy.lede} />
 
     <section class="choice" aria-labelledby="choice-title" data-privacy-choice>
       <h2 id="choice-title" class="choice__title">
-        Your choice
+        {copy.choiceTitle}
       </h2>
       <p class="choice__state" aria-live="polite" data-privacy-state>
         Not counting return visits
@@ -31,55 +28,19 @@ import Button from '@ui/components/Button.astro';
     </section>
 
     <Prose>
-      <h2>What is counted</h2>
-      <ul>
-        <li>Which pages are opened, how long each stays on screen, and how far down it is read.</li>
-        <li>Where on a page clicks land, as positions only (to draw a heat map).</li>
-        <li>Which projects are viewed, how fast pages load, and how quickly they respond.</li>
-        <li>
-          The kind of device (phone, tablet or desktop), the window size, the country and continent.
-        </li>
-        <li>
-          The name of the site a visitor came from, such as linkedin.com, and the campaign tags in
-          the link that brought them (utm_source, utm_medium, utm_campaign).
-        </li>
-        <li>
-          Which kind of link is clicked: the resume, email, LinkedIn, GitHub, a project's demo or
-          code, or another site. The kind only, never the address.
-        </li>
-        <li>Whether a page was missing or met a script error (never the error's message).</li>
-        <li>How many messages the contact form sends (a count, nothing from the message).</li>
-      </ul>
-
-      <h2>What is never kept</h2>
-      <ul>
-        <li>IP addresses, names or email addresses.</li>
-        <li>Anything typed into a form.</li>
-        <li>Full links: only the name of the site a visitor came from, and its campaign tags.</li>
-      </ul>
-
-      <h2>Return visits</h2>
-      <p>
-        Only if you choose Accept, your browser keeps a random ID so a second visit counts as a
-        return. The server scrambles it the moment it arrives and stores only the scrambled form,
-        which can't be turned back into the ID or linked to you. Choosing Decline, here or on the
-        notice, deletes the ID from your browser; the scrambled form is forgotten a year after its
-        last visit.
-      </p>
-
-      <h2>When nothing is sent</h2>
-      <p>
-        If your browser sends Do Not Track or Global Privacy Control, the site sends nothing at all
-        and doesn't ask. The owner's own browsers are not counted either.
-      </p>
-
-      <h2>How long it is kept</h2>
-      <p>
-        Each week the raw counts are added up into a weekly summary and deleted straight away. When
-        a month ends, its weekly summaries are combined into one monthly summary and the weeklies
-        are deleted. Only those summaries remain, plus the scrambled return-visit IDs, each
-        forgotten a year after its last visit.
-      </p>
+      {copy.sections.map((s) => (
+        <>
+          <h2>{s.title}</h2>
+          {s.points && (
+            <ul>
+              {s.points.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+          )}
+          {s.text && <p>{s.text}</p>}
+        </>
+      ))}
     </Prose>
   </div>
 </BaseLayout>

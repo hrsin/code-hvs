@@ -1,5 +1,5 @@
 /* The Experience section as a card per role. Its other form, one card with a timeline, is `.timeline` in
-   styles.css; `experienceCard` in src/content/site/city.json chooses. */
+   styles.css; `experienceCard` in src/content/content.yaml chooses. */
 
 #about:has(.role-cards) {
   --rail-gap: 30px;

@@ -1,0 +1,796 @@
+# ALL THE WORDS AND FACTS ON THE SITE ARE IN THIS FILE.
+#
+# How to edit
+#   1. Change the text after a colon and save. `npm run dev` shows the result straight away.
+#   2. Run `npm run verify` before you commit. A mistake is reported with its line number.
+#
+# Rules of the format (YAML)
+#   - Indentation has meaning. Keep the spaces at the start of a line as they are; never use tabs.
+#   - Long text goes under `>-`, indented. It can hold any character, and its lines are joined into one.
+#   - Text on the same line as its key needs 'quotes' if it contains ": " or " #", or starts with a
+#     symbol. A value that is only a number needs them too: '2'.
+#   - Lines that start with # are notes like this one. The site ignores them.
+#
+# To add a project, role or skill, copy an existing entry and change it. Every field is explained in
+# src/content/README.md. Only write things that are true and that you are happy to publish.
+#
+# Parts, in order (search for the name with its colon, such as "projects:"):
+#   profile, socials, nav, city, experience, projects, skills, achievements, education, pages, flags
+
+# ================================================================================================
+# PROFILE: your name, title and contact details, used on every page
+# ================================================================================================
+profile:
+  name: Harshvardhan Singh
+  title: Software Engineer — Systems, Data Processing & Performance Optimization
+  # the sentence under your name on the home page
+  tagline: >-
+    I build fast, reliable software: real-time systems, data pipelines, AI tools and web apps.
+  summary: >-
+    Software engineer with hands-on experience building reliable, performance-oriented systems
+    across embedded software, data acquisition, and intelligent applications. Strong foundation in
+    systems programming, data processing, and hardware–software integration, with an interest in
+    scalable infrastructure, machine learning, and data-intensive applications.
+  location: Mumbai, India
+  email: code.hvs@gmail.com
+  # the site's address, without https://
+  domain: code-hvs.vercel.app
+  resume: /resume.pdf
+
+# ================================================================================================
+# SOCIALS: your links. The email address itself comes from the profile above.
+# ================================================================================================
+socials:
+  - type: link
+    id: github
+    label: GitHub
+    icon: github
+    handle: hrsin
+    url: https://github.com/hrsin
+  - type: link
+    id: linkedin
+    label: LinkedIn
+    icon: linkedin
+    handle: harshvsingh2027
+    url: https://www.linkedin.com/in/harshvsingh2027
+  - type: email
+    id: email
+    label: Email
+    icon: mail
+
+# ================================================================================================
+# NAV: the links at the top of the lab, privacy and 404 pages
+# ================================================================================================
+nav:
+  logo: { label: HVS, href: / }
+  items:
+    - { label: About, href: /about }
+    - { label: Projects, href: /projects }
+    - { label: Experience, href: /experience }
+    - { label: Skills, href: /skills }
+    - { label: Contact, href: /contact, variant: primary }
+  resume: { label: Resume, href: /resume.pdf }
+
+# ================================================================================================
+# CITY: the words on the home, About, Projects and Contact pages
+# Your roles, projects and skills are in their own parts further down.
+# ================================================================================================
+city:
+  # The three large figures. `value` must also be a metric of the role in `from`.
+  stats:
+    - { from: lead, value: 20x, label: faster ECU processing, short: Speed }
+    - from: daq
+      value: 190+
+      label: sensor channels at 100% uptime
+      short: Channels
+    - { from: bms, value: 40%, label: fewer cell faults, short: Faults }
+  # Skills shown as tools. Names exactly as under `skills`.
+  toolbelt: [Git, STM32CubeIDE, Altium, asammdf GUI, Docker]
+  # Shorter names for the helix on About, where the full one does not fit.
+  shortSkillNames:
+    Python (Tkinter, data pipelines): [Python]
+    Linux & Shell Scripting: [Linux & shell scripting]
+    Mixed-Signal Multi-Layer PCB Design: [Mixed-signal PCB design]
+    CAN Bus / DBC (Vector CANalyzer, CANdb++): [CAN bus / DBC, Vector CANalyzer, CANdb++]
+    Data Analysis & Visualization: [Data analysis]
+  # The home page's roles: cards (one each) or timeline (one card for all).
+  experienceCard: cards
+  copy:
+    # HOME PAGE: the heading of each section
+    panels:
+      experience: Real-time systems, data tools and team leadership.
+      projects: Five projects, from a circuit board to a desktop app.
+      skills: Skills and tools.
+      contact: Get in touch.
+      contactLede: Write to me about a role or a project. I reply by email.
+    selectedWork: Selected work
+    # ABOUT PAGE, from top to bottom
+    about:
+      intro:
+        text: >-
+          I’m Harshvardhan Singh, a software engineer in Mumbai and a final-year B.Tech student in
+          Electronics and Computer Programming.
+        story: >-
+          I spent three years building systems with Orion Racing India, a student engineering team.
+          I started with firmware, moved on to a live data system with 190+ channels, and ended up
+          coordinating 5+ sub-teams. I’ve also built a desktop app that uses AI, and the team’s
+          website.
+      experienceTitle: Three years, three roles, one team
+      strengths:
+        title: What I’m good at
+        items:
+          - title: Making things faster
+            text: >-
+              I replaced 5+ separate circuit boards with one. It processes 20x faster and moves data
+              between nodes 8x faster.
+          - title: Data you can trust
+            text: >-
+              My data system recorded 190+ channels with 100% uptime on every day of an
+              international competition in 2024.
+          - title: Tools that save people time
+            text: >-
+              My Python pipelines filter, decode and evaluate data automatically, which made the
+              team’s analysis 3x faster.
+        hint: Drag the helix to spin it, or pick a category on the bar below it.
+      # {count} and {since} are filled in by the site.
+      activity:
+        github:
+          title: My GitHub, day by day
+          text: >-
+            {count} public GitHub contributions since {since}. Each square is a day, and brighter
+            means busier.
+        hours:
+          title: Where my time goes
+          text: >-
+            Hours from my own time tracker, next to my GitHub contributions. Each square is a day,
+            and brighter means busier.
+        hint: Pick a month on the bar, or point at a day.
+      goodToKnow:
+        title: Good to know
+        readers:
+          - who: If you’re hiring
+            text: >-
+              I graduate in August 2027. My CGPA is 8.98 out of 10 through semester 6, with honors
+              in Data Science and Machine Learning. I work across systems, data, AI and web.
+            link: { label: Read my résumé, href: /resume.pdf }
+          - who: If we’ll work together
+            text: >-
+              I’ve coordinated 5+ engineering sub-teams. I standardized how our hardware and
+              software connect and ran integration reviews, which cut problems between teams.
+            link: { label: See the ECU project, href: /projects/six-layer-ecu }
+          - who: If you use what I build
+            text: >-
+              I also build things people use directly, like Verse, a desktop job tracker that reads
+              postings and résumés for you, and a team website.
+            link: { label: See Verse, href: /projects/verse-job-tracker }
+      contact:
+        title: Say hello
+        text: Write to me about a role or a project. Use the form, or email me directly.
+        button: Send me a message
+        done: Let’s talk
+      map:
+        label: Mumbai and Navi Mumbai
+        steps:
+          - { place: India, title: Based in India }
+          - place: Maharashtra
+            title: On the west coast, in Maharashtra
+            text: The raised blocks on the coast are my two cities, Mumbai and Navi Mumbai.
+          - place: Mumbai
+            title: I study in Mumbai and live in Navi Mumbai
+            text: >-
+              I’m a student at K J Somaiya College of Engineering in Mumbai, and I live across the
+              creek in Navi Mumbai.
+        pins:
+          - place: Mumbai
+            note: where I study
+            lon: 72.8998
+            lat: 19.0728
+            side: left
+          - place: Navi Mumbai
+            note: where I live
+            lon: 73.02
+            lat: 19.04
+            side: right
+    # THE STRIP at the end of the About and Projects pages
+    footer: { text: Have a role or a project in mind?, link: Get in touch }
+    # PROJECTS PAGE
+    projectsPage:
+      title: Things I’ve built
+      text: >-
+        Hardware, data, AI and web. Four were built with Orion Racing India, a student engineering
+        team. The fifth is a desktop job tracker.
+      more:
+        title: Want to know who built them?
+        button: Get to know me
+        done: Come on in
+    # CONTACT PAGE
+    contactPage:
+      title: Say hello
+      text: >-
+        Write to me about a role, a project you have in mind, or something I’ve built. A few lines
+        are enough: what it is, and how I can help. I reply by email.
+
+# ================================================================================================
+# EXPERIENCE: one entry per role. Shown on the home page and on About.
+# `anchor` is the link: /experience#lead. Leave out `end` for a role you still have.
+# ================================================================================================
+experience:
+  - org: Orion Racing India
+    role: Lead, Embedded Systems & Driverless Team
+    anchor: lead
+    period: { start: 2025-03, end: 2026-09 }
+    summary: >-
+      Consolidated 5+ 2-layer PCBs into a single 6-layer mixed-signal PCB, delivering 20x faster
+      processing and 8x faster inter-node data transfer. Coordinated 5+ engineering sub-teams.
+    bullets:
+      - >-
+        Architected the sensing, control, and communication pipeline for the team's 4th and 5th
+        Formula Student EV prototype, coordinating 5+ engineering sub-teams.
+      - >-
+        Developed the perception pipeline using MRS1000 LiDAR and stereo-vision cameras for
+        driverless environment sensing.
+      - >-
+        Consolidated 5+ 2-layer PCBs into a single 6-layer mixed-signal PCB, migrating from Arduino
+        Mega to STM32H753 and integrating CAN FD, USB FS, 2.4 GHz, and LoRa — delivering 20x faster
+        processing and 8x faster inter-node data transfer.
+      - >-
+        Standardized ECU hardware–firmware interfaces and integration reviews, reducing cross-team
+        integration issues across the custom ECU and embedded software stack for the EV prototype.
+    highlights:
+      - 20x faster ECU processing
+      - 8x faster inter-node data transfer
+      - Coordinated 5+ engineering sub-teams
+    metrics:
+      - { value: 20x, label: faster processing }
+      - { value: 8x, label: faster inter-node data transfer }
+      - { value: 5+, label: engineering sub-teams coordinated }
+    skills:
+      - Mixed-Signal Multi-Layer PCB Design
+      - Arduino
+      - CAN Bus / DBC (Vector CANalyzer, CANdb++)
+
+  - org: Orion Racing India
+    role: Senior Data Acquisition Engineer
+    anchor: daq
+    period: { start: 2024-04, end: 2025-01 }
+    summary: >-
+      Designed and deployed the vehicle's complete CAN-based DAQ architecture, capturing 190+ sensor
+      channels at 100% uptime across all FSA 2024 competition days. Cut lap analysis time 3x with
+      automated Python pipelines.
+    bullets:
+      - >-
+        Enabled real-time capture of 190+ sensor channels at 100% uptime across all FSA 2024
+        competition days by designing and deploying the vehicle's complete CAN-based DAQ
+        architecture.
+      - >-
+        Reduced post-session data prep time by ~60% by configuring the data logger and authoring
+        custom DBC files to auto-translate raw CAN frames into physical values.
+      - >-
+        Cut lap analysis time 3x by building automated Python data-filtering, decoding, and
+        performance-evaluation pipelines used by the vehicle dynamics team.
+      - >-
+        Directly supported the FSA 2024 Endurance Event completion — a first for an Indian EV team —
+        through the visualization and analysis tooling used throughout the competition.
+    highlights:
+      - 190+ sensor channels at 100% uptime
+      - ~60% less post-session data prep
+      - 3x faster lap analysis
+    metrics:
+      - { value: 190+, label: sensor channels at 100% uptime, headline: 2 }
+      - { value: ~60%, label: less post-session data prep time }
+      - { value: 3x, label: faster lap analysis }
+    skills:
+      - CAN Bus / DBC (Vector CANalyzer, CANdb++)
+      - Python (Tkinter, data pipelines)
+      - Data Analysis & Visualization
+
+  - org: Orion Racing India
+    role: Senior BMS Firmware Engineer
+    anchor: bms
+    period: { start: 2023-09, end: 2024-04 }
+    summary: >-
+      Reduced cell faults by 40% and increased average run time by 25% with state-estimation and
+      thermal-protection firmware for the master/slave battery management system.
+    bullets:
+      - >-
+        Reduced cell faults by 40% and increased average run time by 25% by implementing
+        state-estimation and thermal-protection firmware for the vehicle's master/slave battery
+        management system.
+      - >-
+        Developed BMS monitoring firmware for cell voltage, temperature, and HV battery parameters,
+        achieving full compliance with Formula Student rules and successful Technical Inspection at
+        Formula Student Austria.
+      - >-
+        Built a Python/Tkinter GUI decoding CAN-logged data into live voltage, temperature, and
+        pack-current visualizations, cutting BMS debugging turnaround by 2.5x for the electrical and
+        mechanical sub-teams.
+    highlights:
+      - 40% fewer cell faults, 25% longer average run time
+      - 2.5x faster BMS debugging
+    metrics:
+      - { value: 40%, label: fewer cell faults }
+      - { value: 25%, label: longer average run time }
+      - { value: 2.5x, label: faster BMS debugging turnaround }
+    skills:
+      - Python (Tkinter, data pipelines)
+      - CAN Bus / DBC (Vector CANalyzer, CANdb++)
+      - Data Analysis & Visualization
+
+# ================================================================================================
+# PROJECTS: one entry per project. `slug` is its address: /projects/<slug>.
+# `visibility`: public, unlisted (only by link) or lab (behind the lab login).
+# `order`: lower comes first. `card` is how it looks in the city. `body` is the write-up, in Markdown.
+# Lines that start with TODO(owner) are never shown to visitors.
+# ================================================================================================
+projects:
+  - title: Custom 6-Layer Mixed-Signal ECU
+    slug: six-layer-ecu
+    summary: >-
+      Consolidated 5+ 2-layer PCBs into one 6-layer board, migrating Arduino Mega to STM32H753 for
+      20x faster processing and 8x faster inter-node transfer.
+    role: Lead, Embedded Systems & Driverless Team
+    category: [embedded, hardware, pcb]
+    stack: [STM32H753, CAN FD, USB FS, 2.4 GHz, LoRa, 6-layer mixed-signal PCB]
+    metrics:
+      - { value: 20x, label: ECU processing, headline: 1 }
+      - { value: 8x, label: faster inter-node data transfer }
+      - { value: 5+ → 1, label: 2-layer PCBs consolidated into one 6-layer board }
+    featured: true
+    order: 1
+    visibility: public
+    card:
+      name: 6-Layer ECU
+      kind: Embedded · Hardware
+      tagline: >-
+        5+ 2-layer PCBs consolidated into one 6-layer board, built around an STM32H753.
+      tags: [STM32H753, CAN FD, USB FS, 2.4 GHz]
+      visual: board
+      demo: 5+ separate boards, brought together into one with six layers.
+      accent: '#7fb2ff'
+    body: |
+      ## Problem
+
+      The team's electronics were spread across 5+ separate 2-layer PCBs built around an Arduino Mega.
+
+      TODO(owner): What was failing or limiting with the old setup (wiring, noise, speed, weight, reliability)?
+
+      ## Approach
+
+      Consolidated 5+ 2-layer PCBs into a single 6-layer mixed-signal PCB, migrating from Arduino Mega to STM32H753 and integrating CAN FD, USB FS, 2.4 GHz, and LoRa.
+
+      Standardized ECU hardware–firmware interfaces and integration reviews across the custom ECU and embedded software stack.
+
+      TODO(owner): What was the layer stack-up? How did you separate analog and digital grounds? Which EDA tool (Altium?) did you use? Did the firmware use an RTOS, and which one?
+
+      ## Architecture
+
+      TODO(owner): Add a block diagram: MCU, power, CAN FD transceivers, USB FS, 2.4 GHz and LoRa radios. What was the CAN FD bitrate (nominal / data)? What is each radio used for?
+
+      ## Results
+
+      - 20x faster processing.
+      - 8x faster inter-node data transfer.
+      - Reduced cross-team integration issues across the custom ECU and embedded software stack.
+
+      TODO(owner): How was the 20x / 8x measured (benchmark, baseline)? Board photos or renders for the gallery?
+
+      ## What I learned
+
+      TODO(owner): One or two lessons from the board bring-up (e.g., what you would change in rev 2).
+
+  - title: Driverless Perception Pipeline
+    slug: driverless-perception
+    summary: >-
+      Fused MRS1000 LiDAR and stereo-vision camera data into a real-time perception pipeline for the
+      team's first driverless prototype.
+    role: Lead, Embedded Systems & Driverless Team
+    category: [embedded, perception, robotics]
+    stack: [MRS1000 LiDAR, Stereo-vision cameras]
+    metrics: []
+    featured: true
+    order: 2
+    visibility: public
+    card:
+      name: Perception
+      kind: Embedded · Robotics
+      tagline: >-
+        Real-time LiDAR and stereo-vision fusion for the team's first driverless prototype.
+      tags: [MRS1000 LiDAR, Stereo-vision cameras]
+      visual: lidar
+      demo: LiDAR and stereo cameras, fused into one view of what is ahead.
+      accent: '#ff6b5e'
+    body: |
+      ## Problem
+
+      The team's first driverless prototype needed real-time sensing of its environment.
+
+      TODO(owner): What did the car need to detect (cones, track boundaries)? What latency or range targets did you have?
+
+      ## Approach
+
+      Fused MRS1000 LiDAR and stereo-vision camera data into a real-time perception pipeline for driverless environment sensing.
+
+      TODO(owner): How were the sensors calibrated and time-synchronised? Which fusion method (early/late)? Was ROS used? What language and compute platform ran the pipeline?
+
+      ## Architecture
+
+      TODO(owner): Add a diagram: sensors → drivers → fusion → outputs (e.g., cone map) → planning/control.
+
+      ## Results
+
+      TODO(owner): Any measurable results (detection accuracy, range, latency, frame rate)? Test-track footage or point-cloud captures for the gallery?
+
+      ## What I learned
+
+      TODO(owner): One or two lessons from building the pipeline.
+
+  - title: Automated Lap-Analysis Toolchain
+    slug: lap-analysis-toolchain
+    summary: >-
+      Built Python pipelines for automated data filtering, decoding, and performance evaluation,
+      cutting lap analysis time by 3x.
+    role: Senior Data Acquisition Engineer
+    category: [data, python]
+    stack: [Python]
+    metrics:
+      - { value: 3x, label: faster lap analysis }
+    featured: true
+    order: 3
+    visibility: public
+    card:
+      name: Lap Analysis
+      kind: Data · Python
+      tagline: >-
+        Python pipelines for automated data filtering, decoding and performance evaluation.
+      tags: [Python]
+      visual: lap
+      demo: A raw recording goes in; a clean, decoded signal comes out.
+      accent: '#7fe0c0'
+    body: |
+      ## Problem
+
+      Lap analysis for the vehicle dynamics team took 3x longer before it was automated.
+
+      TODO(owner): What did the manual process look like before (tools, steps, time per session)?
+
+      ## Approach
+
+      Built automated Python data-filtering, decoding, and performance-evaluation pipelines used by the vehicle dynamics team.
+
+      TODO(owner): Which libraries (pandas, NumPy, asammdf)? Which file formats came off the logger (MF4? CSV)? How did decoding use the DBC files?
+
+      ## Architecture
+
+      TODO(owner): Add a diagram: logger files → decode (DBC) → filter → evaluate → plots/reports.
+
+      ## Results
+
+      - Lap analysis time cut by 3x.
+
+      TODO(owner): Any example plots or reports for the gallery? Is the code public (GitHub link)?
+
+      ## What I learned
+
+      TODO(owner): One or two lessons from building tooling for another team.
+
+  - title: Verse — Personal Job Tracker
+    slug: verse-job-tracker
+    summary: >-
+      A secure React/Electron desktop platform with a PostgreSQL backend for multi-stage pipeline
+      management, using the Google Gemini LLM to parse job postings and resumes for AI-driven market
+      skill analysis.
+    category: [web, ai, agentic]
+    stack: [React, Electron, PostgreSQL, Google Gemini]
+    metrics: []
+    featured: true
+    order: 4
+    visibility: public
+    card:
+      name: Verse
+      kind: Web · AI
+      tagline: >-
+        A secure desktop job tracker that uses Google Gemini to parse postings and resumes.
+      tags: [React, Electron, PostgreSQL, Gemini]
+      visual: pipeline
+      demo: AI reads a job posting, and the tracker follows it stage by stage.
+      accent: '#c3a6ff'
+    body: |
+      ## Problem
+
+      TODO(owner): What problem did Verse solve for you (tracking many applications across stages)?
+
+      ## Approach
+
+      Designed a secure React/Electron desktop platform with a PostgreSQL backend for multi-stage pipeline management. Integrated the Google Gemini LLM to automate the parsing of both complex job postings and user resumes, enabling AI-driven market skill analysis.
+
+      TODO(owner): What does "secure" cover here (local encryption, auth, key storage)? How is the Gemini output structured and validated?
+
+      ## Architecture
+
+      TODO(owner): Add a diagram: Electron app (React UI) ↔ PostgreSQL; Gemini parsing flow. When did you build it (dates)? Is it solo work?
+
+      ## Results
+
+      TODO(owner): Any usage numbers or outcomes? Screenshots for the gallery? GitHub or demo link?
+
+      ## What I learned
+
+      TODO(owner): One or two lessons from integrating an LLM into a desktop app.
+
+  - title: Orion Racing India Website
+    slug: orion-website
+    summary: >-
+      Developed and deployed a responsive team website to showcase engineering projects, support
+      recruitment, and strengthen sponsor visibility.
+    category: [web]
+    stack: [React, Node.js, JavaScript, Vercel]
+    metrics: []
+    featured: true
+    order: 5
+    links: { site: https://www.orionracingindia.com/ }
+    visibility: public
+    card:
+      name: Orion Website
+      kind: Web
+      tagline: >-
+        A responsive team website for engineering projects, recruitment and sponsor visibility.
+      tags: [React, Node.js, JavaScript, Vercel]
+      visual: site
+      demo: One team site that fits every screen, from desktop to phone.
+      accent: '#ffb27a'
+    body: |
+      ## Problem
+
+      The team needed a site to showcase its engineering projects, support recruitment, and strengthen sponsor visibility.
+
+      ## Approach
+
+      Developed and deployed a responsive team website using React-based frontend development and Vercel deployment.
+
+      TODO(owner): What does Node.js do in this project (API, build tooling)? Were you the sole developer?
+
+      ## Architecture
+
+      TODO(owner): Pages/sections of the site and how content is managed.
+
+      ## Results
+
+      TODO(owner): Any traffic, recruitment or sponsor outcomes? Screenshots for the gallery?
+
+      ## What I learned
+
+      TODO(owner): One or two lessons from building a site for a team.
+
+  - title: Lab Sample
+    slug: lab-sample
+    summary: >-
+      Placeholder project that exists only to exercise lab visibility (phase 09). Not a real project.
+    category: [ai]
+    stack: []
+    metrics: []
+    featured: false
+    order: 99
+    visibility: lab
+    body: |
+      ## Problem
+
+      Placeholder. `visibility: lab` means this page renders only under `/lab/projects/lab-sample` and never appears in public lists.
+
+      ## Approach
+
+      Replace or delete this entry once a real lab project exists.
+
+# ================================================================================================
+# SKILLS: `usedIn` lists the projects (slug) and roles (anchor) where you used it.
+# A role you name here must also list the skill under its own `skills`.
+# ================================================================================================
+skills:
+  - id: software
+    label: Software
+    items:
+      - name: Python (Tkinter, data pipelines)
+        usedIn: [lap-analysis-toolchain, daq, bms]
+      - name: Rust
+      - name: C/C++
+      - name: Git
+      - name: Linux & Shell Scripting
+      - name: React
+        usedIn: [orion-website, verse-job-tracker]
+      - name: JavaScript
+        usedIn: [orion-website]
+      - name: Node.js
+        usedIn: [orion-website]
+      - name: Flutter
+      - name: Dart
+
+  - id: embedded
+    label: Embedded & Firmware
+    items:
+      - name: RTOS
+      - name: STM32CubeIDE
+      - name: Arduino
+        usedIn: [six-layer-ecu, lead]
+      - name: SPI/I2C/UART
+      - name: Mixed-Signal Multi-Layer PCB Design
+        usedIn: [six-layer-ecu, lead]
+      - name: Altium
+
+  - id: data-networking
+    label: Data & Networking
+    items:
+      - name: CAN Bus / DBC (Vector CANalyzer, CANdb++)
+        usedIn: [six-layer-ecu, lead, daq, bms]
+      - name: asammdf GUI
+      - name: ROS
+      - name: SQL
+        usedIn: [verse-job-tracker]
+
+  - id: ai-ml
+    label: AI/ML
+    items:
+      - name: PyTorch
+      - name: NumPy
+      - name: Pandas
+      - name: scikit-learn
+      - name: Data Analysis & Visualization
+        usedIn: [lap-analysis-toolchain, daq, bms]
+      - name: RAG
+      - name: Docker
+      - name: ML fundamentals
+
+  - id: web-design
+    label: Web/Design
+    note: Demonstrated by this site.
+    items:
+      - name: Astro
+      - name: TypeScript
+      - name: Three.js/WebGL
+      - name: GSAP
+      - name: Design systems
+      - name: Motion design
+
+# ================================================================================================
+# ACHIEVEMENTS: awards. `short` is the wording for narrow panels.
+# ================================================================================================
+achievements:
+  - id: best-firmware
+    title: Best Firmware Award
+    event: Formula Bharat 2026
+    year: 2026
+    description: >-
+      Won Best Firmware Award at Formula Bharat 2026, recognizing overall embedded systems and
+      firmware engineering excellence among 40+ national EV teams.
+    metrics:
+      - { value: Best Firmware, label: Formula Bharat 2026, headline: 3 }
+      - { value: 40+, label: national EV teams }
+    short:
+      title: Best Firmware Award
+      text: Formula Bharat 2026, among 40+ national EV teams.
+
+  - id: fsa-2024-endurance
+    title: Formula Student Austria 2024 Endurance
+    event: Formula Student Austria 2024
+    year: 2024
+    description: >-
+      Led Orion Racing India's Software team as one of only 2 Indian teams (out of 60+ international
+      entries) to qualify for and complete the Formula Student Austria 2024 Endurance Event.
+    metrics:
+      - { value: '2', label: Indian teams to qualify for and complete it }
+      - { value: 60+, label: international entries }
+    short:
+      title: Formula Student Austria Endurance
+      text: >-
+        Led the software team of one of only 2 Indian teams (out of 60+ international entries) to
+        qualify for and complete it.
+
+# ================================================================================================
+# EDUCATION
+# ================================================================================================
+education:
+  - id: kjsce
+    institution: K J Somaiya College of Engineering
+    location: Mumbai
+    degree: B.Tech, Electronics and Computer Programming
+    period: { start: 2023-08, end: 2027-08 }
+    grade: 'CGPA: 8.98 / 10 (through Semester 6)'
+    honors: [Honors in Data Science & Machine Learning]
+
+# ================================================================================================
+# PAGES: titles and descriptions for search engines, and the privacy and 404 pages
+# ================================================================================================
+pages:
+  # The tab title, the description under a search result, and the small line on link previews.
+  # {name} is your name, {orgs} the teams you have worked with.
+  search:
+    about:
+      title: About
+      description: >-
+        Who {name} is: roles, skills, awards and education, and how to get in touch.
+      label: // profile
+    projects:
+      title: Projects
+      description: >-
+        Software, data, AI, web and hardware projects: what was built, how, and what it achieved.
+      label: // index
+    experience:
+      title: Experience
+      description: Roles at {orgs}, with awards and education.
+      label: // timeline
+    skills:
+      title: Skills
+      description: Skill groups, each linked to the projects and roles where it was used.
+      label: // stack
+    contact:
+      title: Contact
+      description: 'Get in touch with {name}: jobs, collaborations and projects.'
+      label: // open channel
+  # What this page promises is what the code does (src/core/analytics): change both together.
+  privacy:
+    title: Privacy
+    description: What this site counts, what it never keeps, and your choice.
+    label: // analytics
+    lede: >-
+      This site counts visits so its owner can see what people read. It runs its own counter: no ad
+      networks, no third-party trackers.
+    choiceTitle: Your choice
+    sections:
+      - title: What is counted
+        points:
+          - >-
+            Which pages are opened, how long each stays on screen, and how far down it is read.
+          - Where on a page clicks land, as positions only (to draw a heat map).
+          - >-
+            Which projects are viewed, how fast pages load, and how quickly they respond.
+          - >-
+            The kind of device (phone, tablet or desktop), the window size, the country and
+            continent.
+          - >-
+            The name of the site a visitor came from, such as linkedin.com, and the campaign tags in
+            the link that brought them (utm_source, utm_medium, utm_campaign).
+          - >-
+            Which kind of link is clicked: the resume, email, LinkedIn, GitHub, a project's demo or
+            code, or another site. The kind only, never the address.
+          - >-
+            Whether a page was missing or met a script error (never the error's message).
+          - >-
+            How many messages the contact form sends (a count, nothing from the message).
+      - title: What is never kept
+        points:
+          - IP addresses, names or email addresses.
+          - Anything typed into a form.
+          - >-
+            Full links: only the name of the site a visitor came from, and its campaign tags.
+      - title: Return visits
+        text: >-
+          Only if you choose Accept, your browser keeps a random ID so a second visit counts as a
+          return. The server scrambles it the moment it arrives and stores only the scrambled form,
+          which can't be turned back into the ID or linked to you. Choosing Decline, here or on the
+          notice, deletes the ID from your browser; the scrambled form is forgotten a year after its
+          last visit.
+      - title: When nothing is sent
+        text: >-
+          If your browser sends Do Not Track or Global Privacy Control, the site sends nothing at
+          all and doesn't ask. The owner's own browsers are not counted either.
+      - title: How long it is kept
+        text: >-
+          Each week the raw counts are added up into a weekly summary and deleted straight away.
+          When a month ends, its weekly summaries are combined into one monthly summary and the
+          weeklies are deleted. Only those summaries remain, plus the scrambled return-visit IDs,
+          each forgotten a year after its last visit.
+  notFound:
+    title: Signal lost
+    description: This page does not exist.
+    label: // error 404
+    lede: No transmission at this address. The link may be old or mistyped.
+    button: Return to base
+
+# ================================================================================================
+# FLAGS: features to switch on (true) or off (false)
+# ================================================================================================
+flags:
+  aiChat: false
+  sceneThemeSwitcher: false
+  soundFx: false
+  labTeaser: true
+  webgpu: false
+  gyro: false
