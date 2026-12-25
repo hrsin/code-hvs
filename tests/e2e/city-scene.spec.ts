@@ -101,7 +101,21 @@ for (const [width, height] of [
       'href',
       `/projects/${await plate.getAttribute('data-project')}`,
     );
-    await expect(section.getByRole('status')).not.toBeEmpty();
+    // said once, not by a second live region too
+    await expect(
+      page.locator('[role=status], [aria-live]').filter({ hasText: 'Verse' }),
+    ).toHaveCount(1);
+    // the space bar presses the button, and does not fly on
+    await next.focus();
+    await page.keyboard.press('Space');
+    await expect(plate).toContainText('5 of 5', { timeout: 60_000 });
+    // closing the project gives the link its focus back
+    const open = section.getByRole('link', { name: /^Open project/ });
+    await open.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(open).toBeFocused({ timeout: 60_000 });
 
     // and it follows the window
     await page.setViewportSize({ width: 900, height: 600 });
@@ -128,6 +142,10 @@ test('the form hangs in the window, holds still while in use, and can all be rea
   const bar = (await page.locator('.consent').boundingBox())!;
   const hung = (await pane.boundingBox())!;
   expect(hung.y + hung.height).toBeLessThanOrEqual(bar.y);
+  // the space bar presses it too: nothing is filled in yet, and the form says so
+  await section.getByRole('button', { name: 'Transmit' }).focus();
+  await page.keyboard.press('Space');
+  await expect(section.locator('.form__status')).toHaveText('Please fix the highlighted fields.');
   await section.locator('[name=name]').focus();
   const before = await pane.boundingBox();
   await page.mouse.move(1200, 100); // the camera leans after the pointer
@@ -166,6 +184,19 @@ test('what is typed while the city is being built is still there afterwards', as
   release();
   await expect(state(page)).toHaveAttribute('data-city', 'ready', { timeout: CITY_TEST });
   await expect(message).toHaveValue('Half a message');
+});
+
+test("on a phone, a first visit's question leaves the form's button free", async ({ context }) => {
+  const page = await context.newPage(); // the fixture's own waits for the city in goto
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: the layout is the same without it
+  await page.goto('/?quality=phone', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.ui')).toHaveClass(/is-ready/);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true');
+  const bar = (await page.locator('.consent').boundingBox())!;
+  const send = (await page.locator('#contact .form__send').boundingBox())!;
+  expect(send.y + send.height).toBeLessThanOrEqual(bar.y);
 });
 
 test('a lost graphics context leaves a readable page', async ({ page }) => {

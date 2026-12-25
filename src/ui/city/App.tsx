@@ -216,6 +216,9 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
         return;
       // an open page keeps the scene still
       if (document.documentElement.matches('.work-open, .about-open')) return;
+      // on a button the space bar presses it
+      if (e.key === ' ' && (e.target as Element)?.closest?.('button, summary, [role=button]'))
+        return;
       const down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
       const up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
       if (!down && !up) return;
@@ -337,7 +340,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
         </div>
 
         <div inert={covered}>
-          <ProjectLayer on={active === 2} />
+          <ProjectLayer />
         </div>
 
         {page && (

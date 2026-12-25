@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { PROJECTS, projectIndex } from '@core/city/showcase/content';
+import { projectIndex } from '@core/city/showcase/content';
 import { useEngine } from '../../ui/scene';
 import { useDay } from '../../ui/theme';
-import { useFront } from '../../ui/useFront';
 import { useRoute } from '../lib/route';
 import { ProjectPage } from './ProjectPage';
 import styles from './ProjectLayer.module.css';
@@ -10,15 +9,14 @@ import '../fonts.css';
 import '../tokens.css';
 
 /**
- * The projects over the city: the page at /projects/<slug>, and a live region for whichever panel comes to the front.
- * The panels themselves are the city's: it turns them by drag and arrow keys, and a click on the front one opens its
- * page (`openProject`, App.tsx). `on` is true while the city rests at them.
+ * A project's page over the city, at /projects/<slug>. The panels themselves are the city's: it turns them by drag and
+ * arrow keys, and a click on the front one opens its page (`openProject`, App.tsx). The plate under them
+ * (ui/ProjectPlate.tsx) says aloud which one came to the front.
  */
-export function ProjectLayer({ on }: { on: boolean }) {
+export function ProjectLayer() {
   const engine = useEngine();
   const route = useRoute();
   const day = useDay();
-  const front = useFront();
 
   // the page on show: the open one, or the one still closing after the route went back
   const [prevSlug, setPrevSlug] = useState(route.slug);
@@ -38,14 +36,8 @@ export function ProjectLayer({ on }: { on: boolean }) {
     if (route.slug && projectIndex(route.slug) >= 0) engine?.projects.show(route.slug);
   }, [engine, covered, route.slug]);
 
-  const project = PROJECTS[front]!;
   return (
     <div data-mode={day ? 'day' : 'night'} className={`sc-root ${styles.root}`}>
-      <p className="visually-hidden" aria-live="polite">
-        {on && engine
-          ? `Project ${front + 1} of ${PROJECTS.length}: ${project.name}, ${project.kind}. ${project.tagline}`
-          : ''}
-      </p>
       {pageIndex >= 0 && (
         <div className={styles.page}>
           <ProjectPage
@@ -58,10 +50,10 @@ export function ProjectLayer({ on }: { on: boolean }) {
             onClosed={() => {
               setLeaving(null);
               if (document.activeElement?.closest('.metro')) return; // left through the menu, for somewhere else
-              // back to the project it came from: in the card beside the panels, or in the list without 3D
+              // back to the project it came from: on the plate under the panels, or in the list without 3D
               document
                 .querySelector<HTMLElement>(
-                  `#projects :is(.demo__title, .card) a[href="/projects/${pageSlug}"]`,
+                  `#projects :is(.project-plate, .demo__title, .card) a[href="/projects/${pageSlug}"]`,
                 )
                 ?.focus({ preventScroll: true });
             }}
