@@ -16,7 +16,7 @@ test('the city, a page and a project open and close without a reload', async ({ 
   const errors = trackErrors(page);
   await page.goto('/');
   await mark(page);
-  await page.locator('a.action[href="/projects"]').first().click();
+  await page.locator('#projects a[href="/projects"]').first().click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page).toHaveTitle(/^Projects · /);
   await expect(h1(page)).toHaveAccessibleName(/Things I’ve built/);
@@ -74,6 +74,19 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
     .first()
     .click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+test("the home page's buttons are signs in the city's lettering", async ({ page }) => {
+  await page.goto('/');
+  const about = page.locator('#hero').getByRole('link', { name: 'About me' });
+  await expect(about).toHaveClass(/sign-action/);
+  await expect(about).toHaveCSS('font-family', /Federo/);
+  await expect(page.locator('.ui .keyed')).toHaveCount(0);
+  await about.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/about$/);
+  // the detail pages keep their own look for now
+  await expect(page.locator('.about h1').first()).not.toHaveCSS('font-family', /Federo/);
 });
 
 test('the experience section has a card for every role: title, team and dates', async ({

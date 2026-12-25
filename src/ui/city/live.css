@@ -15,9 +15,8 @@
 
 /* The headings lie over panels and signs here, not over open city: a dark plate by day too. */
 html[data-city='ready'] :is(.panel--slim, #projects .panel__head) {
-  background: rgba(5, 10, 20, 0.72);
-  border: 1px solid var(--line);
-  border-radius: 22px;
+  background: var(--sign-pane);
+  border: 1px solid color-mix(in srgb, var(--sign-line) 62%, transparent);
   backdrop-filter: blur(14px) saturate(1.2);
 }
 html[data-city='ready'] :is(.panel--slim, #projects) .panel__title {
@@ -90,21 +89,6 @@ html[data-mood='dusk'] .ui__scrim {
     rgba(var(--scrim-rgb), 0) 100%
   );
 }
-/* and this line's magenta is too deep for it */
-html[data-mood='dusk'] .hero__role {
-  color: #ff8be6;
-}
-html[data-mood='dusk'] :is(.brand, .hud)::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -10px -14px;
-  background: var(--chip);
-  backdrop-filter: blur(12px);
-}
-html[data-mood='dusk'] .hud {
-  color: var(--paper-70);
-}
 html[data-mood='dusk'] .rail__item {
   color: rgba(255, 255, 255, 0.88);
   text-shadow:
@@ -172,7 +156,7 @@ html[data-city='ready'] #skills.panel--slim {
 html[data-theme='day'][data-city='ready'] .panel--slim .picks {
   --paper: #fff;
   --paper-70: rgba(255, 255, 255, 0.84);
-  --cyan: #7df3ff;
+  --cyan: var(--sign-gold);
 }
 
 /* ---------- nobody at the controls ---------- */
@@ -195,9 +179,9 @@ html[data-idle] .ui :is(.rail, .sky, .hud, .offer):not(:hover, :focus-within, :f
   font-family: var(--mono);
   font-size: 13px;
   white-space: nowrap;
-  background: var(--tip);
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  color: var(--sign-cream);
+  background: var(--sign-pane);
+  border: 1px solid var(--sign-line);
   backdrop-filter: blur(12px);
   opacity: 0;
   transition: opacity 0.5s;

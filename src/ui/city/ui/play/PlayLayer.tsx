@@ -4,6 +4,7 @@ import { hasFinePointer } from '@core/utils/media';
 import { FlightPanel } from './FlightPanel';
 import { PhotoPanel } from './PhotoPanel';
 import { playInfo, usePlayMode } from './store';
+import '../sign/sign.css';
 import './play.css';
 
 /**

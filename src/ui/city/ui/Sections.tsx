@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { forwardRef, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   copy,
   experience,
@@ -11,18 +11,16 @@ import {
 } from '@core/city/content';
 import { HeroName } from '../type/HeroName';
 import { Print, Roll, Scramble, Typed, type PrintHandle } from '../type/Words';
-import { draggable } from '@core/city/card/drag';
-import { Arrived, still, useArrived } from '../type/effects';
-import { MatrixAction } from './MatrixAction';
+import { Arrived, useArrived } from '../type/effects';
 import { ContactForm } from './ContactForm';
-import { Beam } from './Beam';
 import { ProjectDemo } from './ProjectDemo';
 import { RoleCards } from './RoleCards';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
 import { useEngine, useFlat, useSceneFrame } from './scene';
 import { SkillPicks } from './SkillPicks';
 import { useWide } from './useWide';
-import { MatrixKey } from './MatrixKey';
+import { Sign } from './sign/Sign';
+import { SignAction } from './sign/SignAction';
 
 // The five section panels. Visibility/opacity is driven directly by the engine's frame callback
 // (via refs, no React re-render per frame); these components only describe the markup.
@@ -88,28 +86,16 @@ function Head({ index, label, title }: { index: string; label: string; title: st
   );
 }
 
-/** The section's card. It can be dragged aside, and is back in its place the next time the section arrives. */
-function Glass({ children }: { children: ReactNode }) {
-  const flat = useFlat();
-  const on = useArrived();
-  const card = useRef<HTMLDivElement>(null);
-  const grip = useRef<HTMLSpanElement>(null);
-  const drag = useRef<ReturnType<typeof draggable> | null>(null);
-  useEffect(() => {
-    if (flat || still.matches) return;
-    drag.current = draggable(card.current!, grip.current!);
-    return () => drag.current?.stop();
-  }, [flat]);
-  useEffect(() => {
-    if (!on) drag.current?.home();
-  }, [on]);
+/** The section's plate. What is long scrolls inside it; the way on (`action`) stays in sight below. */
+function Plate({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    // data-scrolls: the wheel moves a card longer than its window, and the city only elsewhere
-    <div ref={card} className="panel__glass" data-ui data-scrolls>
-      <Beam />
-      <span ref={grip} className="grip" aria-hidden="true" />
-      {children}
-    </div>
+    <Sign className="panel__sign" data-ui>
+      {/* data-scrolls: the wheel moves what is longer than its window, and the city only elsewhere */}
+      <div className="panel__glass" data-scrolls>
+        {children}
+      </div>
+      {action && <div className="panel__action">{action}</div>}
+    </Sign>
   );
 }
 
@@ -117,16 +103,7 @@ function Glass({ children }: { children: ReactNode }) {
 function FlyKey() {
   const engine = useEngine();
   if (!engine) return null;
-  return (
-    <button
-      type="button"
-      className="keyed action"
-      aria-label="Fly the city"
-      onClick={() => engine.fly()}
-    >
-      <MatrixKey label="Fly the city" />
-    </button>
-  );
+  return <SignAction label="Fly the city" onClick={() => engine.fly()} />;
 }
 
 function HeroWords() {
@@ -144,7 +121,7 @@ function HeroWords() {
         </p>
         <p className="hero__tagline">{identity.tagline}</p>
         <div className="hero__action" data-ui>
-          <MatrixAction href={ABOUT} label="About me" />
+          <SignAction href={ABOUT} label="About me" />
           <FlyKey />
         </div>
         <div className="hero__scroll">
@@ -205,7 +182,7 @@ function Told({
       {extra}
       <div className="visually-hidden">{children}</div>
       <div className="panel__more" data-ui>
-        <MatrixAction href={href} label={label} />
+        <SignAction href={href} label={label} />
       </div>
     </>
   );
@@ -222,12 +199,9 @@ export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
       ) : experienceCard === 'cards' ? (
         <RoleCards />
       ) : (
-        <Glass>
+        <Plate action={<SignAction href={'/experience'} label="Experience" />}>
           <Timeline />
-          <div className="panel__action">
-            <MatrixAction href={'/experience'} label="Experience" />
-          </div>
-        </Glass>
+        </Plate>
       )}
     </Panel>
   );
@@ -287,7 +261,7 @@ export const ProjectsPanel = forwardRef<HTMLElement>(function ProjectsPanel(_, r
   return (
     <Panel ref={ref} at={2} id="projects" label="Projects">
       <Head index="02" label="Projects" title={copy.panels.projects} />
-      <Glass>
+      <Plate action={<SignAction href={PROJECTS_PAGE} label="Projects" />}>
         {flat ? (
           <ul className="cards">
             {projects.map((p, i) => (
@@ -297,10 +271,7 @@ export const ProjectsPanel = forwardRef<HTMLElement>(function ProjectsPanel(_, r
         ) : (
           <ProjectDemo />
         )}
-        <div className="panel__action">
-          <MatrixAction href={PROJECTS_PAGE} label="Projects" />
-        </div>
-      </Glass>
+      </Plate>
     </Panel>
   );
 });
@@ -339,7 +310,7 @@ export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) 
           </ul>
         </Told>
       ) : (
-        <Glass>
+        <Plate action={<SignAction href={'/skills'} label="Skills" />}>
           <SkillPicks />
           <SkillList />
           <div className="tags tags--belt">
@@ -349,10 +320,7 @@ export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) 
               </span>
             ))}
           </div>
-          <div className="panel__action">
-            <MatrixAction href={'/skills'} label="Skills" />
-          </div>
-        </Glass>
+        </Plate>
       )}
     </Panel>
   );
@@ -392,9 +360,9 @@ export const ContactPanel = forwardRef<HTMLElement>(function ContactPanel(_, ref
   return (
     <Panel ref={ref} at={4} id="contact" label="Contact">
       <Head index="04" label="Contact" title={copy.panels.contact} />
-      <Glass>
+      <Plate>
         <ContactBody />
-      </Glass>
+      </Plate>
     </Panel>
   );
 });

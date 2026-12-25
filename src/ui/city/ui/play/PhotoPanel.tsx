@@ -60,7 +60,7 @@ export function PhotoPanel({
   };
 
   return (
-    <div className="play play--photo" role="group" aria-label="Photo mode" data-ui>
+    <div className="play play--photo sign" role="group" aria-label="Photo mode" data-ui>
       {lens &&
         DIALS.map((d) => (
           <label key={d.key} className="play__dial">

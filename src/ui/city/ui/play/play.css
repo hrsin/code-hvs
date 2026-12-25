@@ -14,19 +14,7 @@
 }
 .offer .chip,
 .play .chip {
-  min-height: 44px;
   padding: 0 16px;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-}
-/* they stand straight on the city, which runs from white cloud to black glass */
-.offer .chip {
-  background: var(--tip);
-}
-.hero__action {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
 }
 
 /* the page steps aside */
@@ -56,10 +44,6 @@ html[data-bare] .ui [data-ui] {
   width: max-content;
   max-width: min(480px, calc(100vw - 2 * var(--pad)));
   padding: 18px 22px 20px;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  backdrop-filter: blur(14px) saturate(1.2);
 }
 /* the question about return visits lies along the bottom until it is answered */
 body:has(.consent:not([hidden])) .play {
@@ -69,7 +53,6 @@ body:has(.consent:not([hidden])) .play {
   display: block;
   font-family: var(--display);
   font-size: 32px;
-  font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--cyan);
@@ -104,17 +87,12 @@ body:has(.consent:not([hidden])) .play {
   margin-top: 16px;
 }
 .play .chip.is-main {
+  --sign-enamel: var(--sign-gold);
   color: var(--on-accent);
-  background: var(--cyan);
-  border-color: var(--cyan);
 }
 .play .chip.is-main:is(:hover, :focus-visible) {
-  background: var(--accent-hover);
-  color: var(--ink);
-}
-.play .chip:disabled {
-  opacity: 0.7;
-  cursor: default;
+  --sign-enamel: var(--sign-cream);
+  color: var(--on-accent);
 }
 
 /* ---------- the camera's dials ---------- */
@@ -168,10 +146,6 @@ body:has(.consent:not([hidden])) .play {
   column-gap: 16px;
   padding: 12px 24px 12px 16px;
   translate: -50% 0;
-  background: var(--glass);
-  border: 1px solid var(--amber);
-  border-radius: 16px;
-  backdrop-filter: blur(14px);
 }
 .edge[data-on='false'] {
   visibility: hidden;
@@ -179,7 +153,6 @@ body:has(.consent:not([hidden])) .play {
 .edge__say {
   font-family: var(--display);
   font-size: 19px;
-  font-weight: 600;
 }
 .edge__way {
   grid-column: 2;
@@ -194,10 +167,7 @@ body:has(.consent:not([hidden])) .play {
   clip-path: polygon(50% 4%, 92% 60%, 66% 60%, 66% 96%, 34% 96%, 34% 60%, 8% 60%);
 }
 .edge[data-good='true'] {
-  border-color: var(--lime);
-}
-.edge[data-good='true'] .edge__arrow {
-  background: var(--lime);
+  --tone: var(--sign-cream);
 }
 
 @media (max-width: 900px) {

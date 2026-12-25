@@ -38,12 +38,12 @@ export function FlightPanel({ engine, touch }: { engine: EngineHandle; touch: bo
 
   return (
     <>
-      <div className="edge" role="status" data-on={!!advice} data-good={advice?.good ?? false}>
+      <div className="edge sign" role="status" data-on={!!advice} data-good={advice?.good ?? false}>
         <span ref={arrow} className="edge__arrow" aria-hidden="true" />
         <strong className="edge__say">{advice?.say}</strong>
         <span className="edge__way">{advice?.way}</span>
       </div>
-      <div className="play" role="group" aria-label="Flying" data-ui>
+      <div className="play sign" role="group" aria-label="Flying" data-ui>
         <output ref={speed} className="play__speed" aria-live="off">
           0 km/h
         </output>

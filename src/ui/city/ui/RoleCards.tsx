@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { experience } from '@core/city/content';
-import { MatrixAction } from './MatrixAction';
+import { SignAction } from './sign/SignAction';
 import './RoleCards.css';
 
 /** A card per role, newest first, beside a lit rail: only what, where and when. The work itself is on /experience. */
@@ -49,7 +49,7 @@ export function RoleCards() {
         </ol>
       </div>
       <div className="role-cards__action">
-        <MatrixAction href="/experience" label="Experience" />
+        <SignAction href="/experience" label="Experience" />
       </div>
     </>
   );

@@ -120,8 +120,8 @@ html[data-city='flat'][data-theme='day'] .panel__head {
   --paper: #101a28;
   --paper-70: rgba(16, 26, 40, 0.82);
   --paper-30: rgba(16, 26, 40, 0.42);
-  --cyan: #002c33;
-  --lime: #3f6600;
+  --cyan: #3a2405; /* the accent, deep enough for the busiest of the stills */
+  --lime: #3a2405;
 }
 html[data-city='flat'][data-theme='day'] .ui .panel__head,
 html[data-city='flat'][data-theme='day'] .ui .panel__head :is(h2, p, span) {

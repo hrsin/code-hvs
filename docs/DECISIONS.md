@@ -1092,3 +1092,9 @@ Values the brief does not pin, chosen here:
 - **The way in:** once per tab, only at `/` without a section in the address, never with reduced motion; any key, wheel or touch hurries it. The page's words are there from the start. `bootArrival` decides before the first paint, because the first still depends on it; it is inlined with `bootTheme`, so the CSP hash in `vercel.json` changed.
 - **Kept in the browser, never sent:** `hvs:sensors` (localStorage) and `hvs:arrived` (sessionStorage).
 - **Not taken over:** Halcyon's project dialog (this site has project pages), its header and hero text, the path editor and the review bench.
+
+### ADR-099: The home page wears Halcyon's own style (2026-12-25, on the branch `feat/halcyon-city`, not merged)
+- **Decision (owner):** what the page puts over the city is made like the city's signs (smoked glass, thin double lines, cut corners, Federo in gold and cream), says nothing the city already shows, and stands clear of what each view is about. Design: `docs/superpowers/specs/2026-12-25-halcyon-page-design.md`.
+- **How:** `src/ui/city/ui/sign/` has the plate and the button. The `--sign-*` properties are mapped onto the site's own inside `.ui` only, so the detail pages and the menu are as they were; they come next.
+- **Gone from the home page (owner's yes):** the dot-matrix buttons (ADR-082 and ADR-094 no longer apply there), dragging a card aside (`core/city/card/drag.ts`), and the moving project drawing while the city runs, whose panels have their own.
+- **Alternatives:** restyling only (the repeats and overlaps stay); everything inside the 3D scene (a form and long text there are hard to read, reach and use on phones).
