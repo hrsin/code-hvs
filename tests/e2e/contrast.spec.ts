@@ -69,8 +69,8 @@ for (const theme of ['night', 'dusk', 'day'])
       await page.locator('.metro__toggle').click();
       await expect(page.locator('.metro__station').first()).toBeVisible();
       await page.waitForTimeout(1500); // the panel opens
-      // each station's link covers its whole row: off, or the words under it would not be measured
-      await page.addStyleTag({ content: '.metro__station::after { content: none !important }' });
+      // the helper leaves out what lies at a link, taking it for a bar over the words; here the words are the links
+      await page.addStyleTag({ content: '.metro__menu * { pointer-events: none !important }' });
       // not the board: it is a picture of one, with its dots over its letters, and hidden from screen readers
       const runs = await measureContrast(page, '.metro__menu', '.metro__board');
       expect(runs.length).toBeGreaterThan(5);
