@@ -79,4 +79,7 @@
   .headline .headline__line {
     clip-path: none;
   }
+  .headline[data-on='true'][data-opens] .headline__line {
+    animation: none; /* wide from the start: even an instant one waits for its turn, then jumps */
+  }
 }
