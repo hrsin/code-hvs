@@ -1,7 +1,6 @@
 /**
- * Which quality the city starts at, the `?quality=` / localStorage override, and the resolution that
- * follows the frame rate (governor.ts also steps the tier down). What each tier draws is in
- * engine/quality.ts. Detection is split into `readSignals` (touches the browser) and `detectTier`
+ * Which quality the city starts at, and the `?quality=` / localStorage override. What each tier draws, and
+ * how the city lowers it by the frame rate, is in halcyon/engine (quality.ts, governor.ts). Detection is split into `readSignals` (touches the browser) and `detectTier`
  * (pure, tested).
  */
 import type { Tier } from './engine/quality';
@@ -62,15 +61,6 @@ export function detectTier(s: DeviceSignals): QualityTier {
   return 'high';
 }
 
-/**
- * One step down. `low` is the floor for automatic changes: only an explicit choice turns 3D off; `phone`
- * lowers its resolution instead (createSharpness).
- */
-export function downgrade(tier: Tier): Tier {
-  if (tier === 'phone') return 'phone';
-  return tier === 'high' ? 'medium' : 'low';
-}
-
 export const QUALITY_STORAGE_KEY = 'hvs:quality';
 
 function isTier(v: string | null | undefined): v is QualityTier {
@@ -100,96 +90,6 @@ export function readOverride(
   } catch {
     return isTier(param) ? param : null;
   }
-}
-
-export interface Sharpness {
-  /** Feed each frame's delta (s). Returns the new pixel ratio when it should change, else null. */
-  feed(dt: number): number | null;
-  /** The frame rate, while it is too low and fewer pixels cannot help (any more); else null. */
-  readonly stuck: number | null;
-}
-
-/**
- * Lowers the pixel ratio step by step while frames come slower than `minFps`, and raises it again once they have been
- * quick for a while. After one try at coming back up, the level that proved too much is not tried again. If two steps in
- * a row bring little (a third fewer pixels should bring half as many frames again), the pixels were not what was slow (a
- * 30 Hz power saver, a busy processor): back to the top, and leave it there.
- */
-export function createSharpness({
-  max,
-  min,
-  step = 0.8,
-  window = 1.5,
-  warmup = 2,
-  minFps = 45,
-}: {
-  max: number;
-  min: number;
-  step?: number;
-  window?: number;
-  warmup?: number;
-  /** A function if it may change on the way. */
-  minFps?: number | (() => number);
-}): Sharpness {
-  let dpr = max;
-  let ceiling = max;
-  let wait = warmup;
-  let time = 0;
-  let frames = 0;
-  let before = 0; // the frame rate that led to the last step down; 0 when the last window was fine
-  let useless = 0; // steps down in a row that brought little
-  let quick = 0; // windows in a row with room to spare
-  let raised = false; // it has come back up once
-  let done = false;
-  let stuck: number | null = null;
-  const set = (next: number) => {
-    wait = 0.3; // the resize itself takes a few frames
-    return (dpr = next);
-  };
-  return {
-    get stuck() {
-      return stuck;
-    },
-    feed(dt) {
-      if (done || dt <= 0) return null;
-      if (wait > 0) {
-        wait -= dt;
-        return null;
-      }
-      time += dt;
-      frames += 1;
-      if (time < window) return null;
-      const fps = frames / time;
-      time = 0;
-      frames = 0;
-
-      const enough = typeof minFps === 'function' ? minFps() : minFps;
-      if (fps >= enough) {
-        before = useless = 0;
-        stuck = null;
-        quick = fps >= Math.min(enough + 5, 57) ? quick + 1 : 0;
-        if (quick < 3 || dpr >= ceiling) return null;
-        quick = 0;
-        raised = true;
-        return set(Math.min(ceiling, dpr / step));
-      }
-      quick = 0;
-      useless = before > 0 && fps < before * 1.15 ? useless + 1 : 0;
-      if (useless >= 2) {
-        done = true;
-        stuck = fps;
-        return set(max);
-      }
-      before = dpr > min ? fps : 0; // each step is judged once
-      if (dpr <= min) {
-        stuck = fps;
-        return null;
-      }
-      const next = Math.max(min, dpr * step);
-      if (raised) ceiling = next;
-      return set(next);
-    },
-  };
 }
 
 export interface TierDecision {

@@ -96,7 +96,7 @@ function buildGeometry(polys: number[][][]) {
       });
     }
     const shape = new THREE.Shape(outer);
-    shape.holes = holes.map((h) => new THREE.Path(h));
+    shape.holes.push(...holes.map((h) => new THREE.Path(h)));
     return shape;
   });
   const block = new THREE.ExtrudeGeometry(shapes, {

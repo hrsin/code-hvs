@@ -20,10 +20,17 @@ import { ProjectDemo } from './ProjectDemo';
 import { RoleCards } from './RoleCards';
 import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
 import { useEngine, useFlat, useSceneFrame } from './scene';
+import { useWide } from './useWide';
 
 // The five section panels. Visibility/opacity is driven directly by the engine's frame callback
 // (via refs, no React re-render per frame); these components only describe the markup.
 // A section's words play when it arrives and reset once it has gone: each asks useArrived().
+
+/** Does the city itself show the words of the slim sections? It runs, and there is room for all its signs. */
+const useSlim = () => {
+  const wide = useWide();
+  return useEngine() !== null && wide;
+};
 
 type PanelProps = {
   /** the section's place in SECTION_IDS */
@@ -33,14 +40,17 @@ type PanelProps = {
   side?: 'left' | 'right' | 'hero';
   /** false holds the words back */
   ready?: boolean;
+  /** only a strip while the city runs, which shows the rest itself */
+  slim?: boolean;
   children: ReactNode;
 };
 
 const Panel = forwardRef<HTMLElement, PanelProps>(function Panel(
-  { at, id, side = 'left', label, ready = true, children },
+  { at, id, side = 'left', label, ready = true, slim = false, children },
   ref,
 ) {
   const flat = useFlat();
+  const small = useSlim() && slim;
   const [here, setHere] = useState(false);
   useSceneFrame((f) => {
     const o = f.opacities[at];
@@ -48,7 +58,12 @@ const Panel = forwardRef<HTMLElement, PanelProps>(function Panel(
     else if (here && o < 0.01) setHere(false);
   });
   return (
-    <section ref={ref} id={id} className={`panel panel--${side}`} aria-label={label}>
+    <section
+      ref={ref}
+      id={id}
+      className={`panel panel--${side} ${small ? 'panel--slim' : ''}`}
+      aria-label={label}
+    >
       <Arrived.Provider value={(flat || here) && ready}>{children}</Arrived.Provider>
     </section>
   );
@@ -87,7 +102,8 @@ function Glass({ children }: { children: ReactNode }) {
     if (!on) drag.current?.home();
   }, [on]);
   return (
-    <div ref={card} className="panel__glass" data-ui>
+    // data-scrolls: the wheel moves a card longer than its window, and the city only elsewhere
+    <div ref={card} className="panel__glass" data-ui data-scrolls>
       <Beam />
       <span ref={grip} className="grip" aria-hidden="true" />
       {children}
@@ -153,11 +169,27 @@ function Timeline() {
   );
 }
 
+/** With the city running, its own signs show these words: here they are only for those who cannot see them. */
+function Told({ children, href, label }: { children: ReactNode; href: string; label: string }) {
+  return (
+    <>
+      <div className="visually-hidden">{children}</div>
+      <div className="panel__more" data-ui>
+        <MatrixAction href={href} label={label} />
+      </div>
+    </>
+  );
+}
+
 export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
   return (
-    <Panel ref={ref} at={1} id="about" label="Experience">
+    <Panel ref={ref} at={1} id="about" label="Experience" slim>
       <Head index="01" label="Experience" title={copy.panels.experience} />
-      {experienceCard === 'cards' ? (
+      {useSlim() ? (
+        <Told href="/experience" label="Experience">
+          <Timeline />
+        </Told>
+      ) : experienceCard === 'cards' ? (
         <RoleCards />
       ) : (
         <Glass>
@@ -265,21 +297,32 @@ function SkillList() {
 
 export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) {
   return (
-    <Panel ref={ref} at={3} id="skills" side="right" label="Skills">
+    <Panel ref={ref} at={3} id="skills" side="right" label="Skills" slim>
       <Head index="03" label="Skills" title={copy.panels.skills} />
-      <Glass>
-        <SkillList />
-        <div className="tags tags--belt">
-          {toolbelt.map((t) => (
-            <span key={t} className="tag">
-              {t}
-            </span>
-          ))}
-        </div>
-        <div className="panel__action">
-          <MatrixAction href={'/skills'} label="Skills" />
-        </div>
-      </Glass>
+      {useSlim() ? (
+        <Told href="/skills" label="Skills">
+          <SkillList />
+          <ul>
+            {toolbelt.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </Told>
+      ) : (
+        <Glass>
+          <SkillList />
+          <div className="tags tags--belt">
+            {toolbelt.map((t) => (
+              <span key={t} className="tag">
+                {t}
+              </span>
+            ))}
+          </div>
+          <div className="panel__action">
+            <MatrixAction href={'/skills'} label="Skills" />
+          </div>
+        </Glass>
+      )}
     </Panel>
   );
 });

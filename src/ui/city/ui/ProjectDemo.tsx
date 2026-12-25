@@ -6,30 +6,23 @@ import { Print, Roll } from '../type/Words';
 import { still, useArrived } from '../type/effects';
 import { follow, plainClick } from './pages';
 import { useEngine } from './scene';
+import { useFront } from './useFront';
 import './ProjectDemo.css';
 
 /**
- * What the project at the front of the 3D gallery does, as a small moving drawing. The gallery and this follow each
- * other: turning it changes the drawing, and the numbers here turn it.
+ * What the project on the city's front panel does, as a small moving drawing. The panels and this follow each other:
+ * turning them changes the drawing, and the numbers here turn them.
  */
 export function ProjectDemo() {
   const on = useArrived();
   const engine = useEngine();
-  const api = engine?.showcase ?? null;
   const screen = useRef<HTMLCanvasElement>(null);
   const player = useRef<ReturnType<typeof playDemo> | null>(null);
-  const [front, setFront] = useState(0);
-  // the one asked for: the gallery passes others on its way there, and before it is built there is only this
+  const front = useFront();
+  // the one asked for: the panels pass others on their way there, and before the city is built there is only this
   const [asked, setAsked] = useState<number | null>(null);
-  if (api && asked === front) setAsked(null);
+  if (engine && asked === front) setAsked(null);
   const at = asked ?? front;
-
-  useEffect(() => {
-    if (!api) return;
-    const sync = () => setFront(api.carousel.centre());
-    sync();
-    return api.listen(sync);
-  }, [api]);
 
   useEffect(() => {
     const p = playDemo(screen.current!, still.matches);
@@ -75,7 +68,7 @@ export function ProjectDemo() {
             aria-pressed={i === at}
             onClick={() => {
               setAsked(i);
-              api?.carousel.goToIndex(i);
+              engine?.projects.show(q.id);
             }}
           >
             {i + 1}

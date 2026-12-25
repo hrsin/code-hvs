@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { readBrowserOverride, readSignals } from '@core/city/deviceSignals';
 import { resolveTier } from '@core/city/quality';
+import { sceneContent } from '@core/city/halcyon/port/content';
+import { CONTENT } from '@core/city/readContent';
 import { parseRoute } from '@core/city/routes';
 import { App } from './App';
 import { loadPage } from './ui/lazyPages';
@@ -26,7 +28,14 @@ export async function mountCity(root: HTMLElement, plain: HTMLElement | null): P
   window.scrollTo(0, 0);
   const { tier, auto } = resolveTier('auto', readBrowserOverride(), readSignals);
   createRoot(root).render(
-    <App quality={tier === 'off' ? null : { tier, auto, day: isDay }} early={tier !== 'high'} />,
+    <App
+      quality={
+        tier === 'off'
+          ? null
+          : { tier, auto, day: isDay, content: sceneContent(CONTENT), base: '/halcyon/' }
+      }
+      early={tier !== 'high'}
+    />,
   );
   plain?.remove();
 }

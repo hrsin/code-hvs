@@ -1285,20 +1285,8 @@ html[data-theme='day'] .hud {
   }
 }
 
-/* Phones: a swipe is a section. The page is shorter and every section's resting point is a
-   snap stop that a fling cannot pass, so one swipe flies the camera to the next section. */
+/* Phones: a swipe is a section. The city turns it into a flight itself. */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  html:not([data-city='flat']) {
-    scroll-snap-type: y mandatory;
-  }
-  .scroll-space {
-    --screen: 55vh;
-  }
-  .scroll-space__stop {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-
   /* the last section has nothing below it: its card takes the height the form needs, under the header */
   html:not([data-city='flat']) #contact {
     max-height: calc(100svh - 84px);

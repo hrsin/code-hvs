@@ -6,12 +6,12 @@
   z-index: 0;
   background:
     linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)),
-    var(--ink) url('/stills/city-night.webp') center / cover no-repeat;
+    var(--ink) url('/stills/hero-night-wide.webp') center / cover no-repeat;
 }
 html[data-theme='day'] .still {
   background-image:
     linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)),
-    url('/stills/city-day.webp');
+    url('/stills/hero-day-wide.webp');
 }
 
 /* All but the strongest devices: the city's own first view, under the page until the city is built. The page's scrim
@@ -19,17 +19,17 @@ html[data-theme='day'] .still {
 .still--under {
   height: 100vh;
   height: 100lvh;
-  background: var(--ink) url('/stills/city-night.webp') center / cover no-repeat;
+  background: var(--ink) url('/stills/hero-night-wide.webp') center / cover no-repeat;
 }
 html[data-theme='day'] .still--under {
-  background-image: url('/stills/city-day.webp');
+  background-image: url('/stills/hero-day-wide.webp');
 }
 @media not all and (hover: hover) and (pointer: fine) {
   .still--under {
-    background-image: url('/stills/city-phone-night.webp');
+    background-image: url('/stills/hero-night-tall.webp');
   }
   html[data-theme='day'] .still--under {
-    background-image: url('/stills/city-phone-day.webp');
+    background-image: url('/stills/hero-day-tall.webp');
   }
 }
 .still--under + .stage {
@@ -42,10 +42,10 @@ html[data-city='ready'] .still--under + .stage {
 /* the same picture behind the server's loading screen, so it is there before the script is */
 @media not all and (hover: hover) and (pointer: fine) {
   .loader--first {
-    background: var(--ink) url('/stills/city-phone-night.webp') center / cover no-repeat;
+    background: var(--ink) url('/stills/hero-night-tall.webp') center / cover no-repeat;
   }
   html[data-theme='day'] .loader--first {
-    background-image: url('/stills/city-phone-day.webp');
+    background-image: url('/stills/hero-day-tall.webp');
   }
 }
 

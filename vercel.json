@@ -26,7 +26,7 @@
       "headers": [{ "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }]
     },
     {
-      "source": "/(models|textures|fonts|stills)/(.*)",
+      "source": "/(models|textures|fonts|stills|halcyon)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

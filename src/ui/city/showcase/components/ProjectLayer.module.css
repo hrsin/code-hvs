@@ -1,0 +1,13 @@
+/* What stands over the city for its projects: the project page, and what is said of the panels aloud. */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  font-family: var(--display);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  pointer-events: auto;
+}

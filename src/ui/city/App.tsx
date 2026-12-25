@@ -21,11 +21,10 @@ import type {
 } from '@core/city/engine/Engine';
 import type { HoverInfo } from '@core/city/engine/picker';
 import { SiteMenu } from './ui/SiteMenu';
-import { BrushCopy } from './ui/BrushCopy';
 import { DaySwitch } from './ui/DaySwitch';
 import { useDay } from './ui/theme';
-import { OrbitShowcase } from './showcase/components/OrbitShowcase';
-import { fly, useCityRoute, usePage, usePath } from './ui/pages';
+import { ProjectLayer } from './showcase/components/ProjectLayer';
+import { fly, follow, useCityRoute, usePage, usePath } from './ui/pages';
 import { AboutPage, ContactPage, ProjectsPage } from './ui/lazyPages';
 
 // The section rail's curve: the middle of an ellipse's right side, in a 100 × 100 box (stretched by the CSS).
@@ -61,6 +60,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
   const railFill = useRef<HTMLSpanElement>(null);
   const activeRef = useRef(0);
   const tip = useRef<HTMLDivElement>(null);
+  const length = useRef<HTMLDivElement>(null);
 
   const onFrame = useCallback((f: FrameInfo) => {
     f.opacities.forEach((o, i) => {
@@ -92,6 +92,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
       setHover((prev) => (prev?.id === h?.id ? prev : h));
       if (h && tip.current) tip.current.style.transform = `translate(${h.x + 18}px, ${h.y + 14}px)`;
     },
+    openProject: (slug) => follow(`/projects/${slug}`, null),
     error: (e) => {
       console.warn('The 3D city stopped; showing the page without it.', e);
       setFlat(true);
@@ -196,10 +197,13 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
         ) : (
           <>
             {early && <div className="still still--under" aria-hidden="true" />}
-            <Stage options={quality} callbacks={callbacks} onEngine={setEngine} />
-            {/* its length is the timeline's, in --screen units (shorter on phones, by the CSS);
-                the stops are where each section rests, for the phone's snap */}
-            <div className="scroll-space" style={{ '--total': TOTAL } as CSSProperties}>
+            <Stage options={quality} callbacks={callbacks} onEngine={setEngine} spacer={length} />
+            {/* its length is the timeline's; the stops mark where each section rests */}
+            <div
+              ref={length}
+              className="scroll-space"
+              style={{ '--total': TOTAL } as CSSProperties}
+            >
               {SECTION_IDS.map((id, i) => (
                 <span
                   key={id}
@@ -284,9 +288,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
         </div>
 
         <div inert={covered}>
-          <OrbitShowcase />
-          {/* after them all: it copies what they show */}
-          {ready && !flat && <BrushCopy />}
+          <ProjectLayer on={active === 2} />
         </div>
 
         {page && (

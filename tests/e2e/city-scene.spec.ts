@@ -36,11 +36,8 @@ test('a lost graphics context leaves a readable page', async ({ page }) => {
   await expect(page.locator('#contact form')).toBeVisible();
 });
 
-test('the name is inside its own box, so the day/night brush cannot cut it off', async ({
-  context,
-  isMobile,
-}) => {
-  test.skip(isMobile, 'the brush needs a mouse');
+test('the name is inside its own box', async ({ context, isMobile }) => {
+  test.skip(isMobile, 'a phone breaks the name over two lines');
   const page = await context.newPage(); // the fixture's own waits for the city in goto
   await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: the layout is enough
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -125,8 +122,8 @@ test('with 3D off, neither the engine nor its textures are downloaded', async ({
   await page.goto('/?quality=off');
   await expect(state(page)).toHaveAttribute('data-city', 'flat');
   await page.waitForTimeout(500);
-  expect(asked.filter((u) => /\/textures\/|\/Engine\./.test(u))).toEqual([]);
-  expect(asked.some((u) => u.includes('/stills/city-day.webp'))).toBe(true);
+  expect(asked.filter((u) => /\/halcyon\/|\/Engine\./.test(u))).toEqual([]);
+  expect(asked.some((u) => u.includes('/stills/hero-day-wide.webp'))).toBe(true);
 });
 
 test.describe('on a touch device', () => {
@@ -169,8 +166,8 @@ test.describe('on a touch device', () => {
     await expect(state(page)).toHaveAttribute('data-city', 'ready', { timeout: CITY_TEST });
     await expect(page.locator('.stage')).toHaveCSS('opacity', '1');
     await expect(page.locator('#projects')).toHaveAttribute('data-on', 'true');
-    expect(asked.filter((u) => /\/textures\/|\/models\//.test(u))).toEqual([]);
-    expect(asked.some((u) => u.includes('/stills/city-phone-day.webp'))).toBe(true);
+    expect(asked.filter((u) => /\/halcyon\/tex\/scans-(512|1024)/.test(u))).toEqual([]);
+    expect(asked.some((u) => u.includes('/stills/hero-day-tall.webp'))).toBe(true);
     expect(errors).toEqual([]);
   });
 });

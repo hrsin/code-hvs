@@ -111,6 +111,12 @@ export function toCityContent(input: CityInput): CityContent {
     items: g.items.filter((i) => !tools.has(i.name)).map(({ name }) => ({ name })),
   }));
 
+  // the city hangs up every skill in its own group, the tool belt's too
+  const allSkills: SkillGroup[] = skills.groups.map((g) => ({
+    title: g.label,
+    items: g.items.map(({ name }) => ({ name })),
+  }));
+
   const listed = getPublicProjects(input.projects);
   const { own } = input;
   const projects = own && !listed.some((p) => p.slug === own.slug) ? [...listed, own] : listed;
@@ -162,6 +168,7 @@ export function toCityContent(input: CityInput): CityContent {
     })),
     projects: projects.map((p) => toCardProject(p, input.bodies[p.slug] ?? '')),
     skills: groups,
+    allSkills,
     toolbelt: city.toolbelt,
     helix: groups.map((g) => ({
       title: g.title,

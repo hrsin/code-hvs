@@ -101,6 +101,8 @@ describe('toCityContent', () => {
     const panel = content.skills.flatMap((g) => g.items.map((i) => i.name));
     const all = input.skills.groups.flatMap((g) => g.items.map((i) => i.name));
     expect([...panel, ...content.toolbelt].sort()).toEqual([...all].sort());
+    // the city's own signs leave none out
+    expect(content.allSkills.flatMap((g) => g.items.map((i) => i.name))).toEqual(all);
   });
 
   it('keeps private details and unanswered questions out of the page', () => {

@@ -8,6 +8,7 @@
 | `flyer.glb` | Reworked from a downloaded car model, its badges, lettering and grille removed | Confirmed by the owner, 2026-12-17 |
 | `../textures/*` (5 sets) | [Poly Haven](https://polyhaven.com) scans, as WebP | CC0 |
 | `../fonts/Geist*.woff2` | Geist by Vercel | SIL OFL 1.1 (`../fonts/OFL.txt`) |
+| `../halcyon/**` | The city's own files: see [CREDITS.md](../halcyon/CREDITS.md) | as listed there |
 | `../stills/*.webp` | The city, rendered by `npm run capture:stills` | Owner's own work |
 | `src/core/city/about/map/data/map.json` | [DataMeet](https://github.com/datameet) boundaries, simplified | CC BY 4.0 / CC BY-SA 2.5 IN (credited on the About page) |
 
