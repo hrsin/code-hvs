@@ -28,7 +28,7 @@
 
 ## Task board (current phase)
 ### One content file (branch `feat/single-content-file`, ADR-100)
-- [x] C1 — All content in `src/content/content.yaml`, checked with line numbers — DONE (the commit that adds this line)
+- [x] C1 — All content in `src/content/content.yaml`, checked with line numbers — DONE 5948ffa
 - [ ] C2 — Owner reviews, then merge — TODO
 - [ ] C3 — After `feat/halcyon-city` merges: move the home page's and the menu's labels into the file — TODO
 
@@ -512,6 +512,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-23 | feat/scroll-feel | X4 | DONE | Owner's list, job 2 and the footer strip (ADR-095); verify PASS (912); e2e chromium + pixel-7: 373 passed, 1 failed (a new test, under the consent bar; fixed, its file rerun: passed); next: job 5 (résumé source file) and job 6 (lab dropdown), both waiting for the owner | this commit
 2026-12-23 | feat/scroll-feel | X3 | FIX | CI's e2e failed on the new wheel test: the runner needed up to 23 s to apply the turns; the test now waits for them and measures in sections, not px; still fails with the count broken on purpose; the scrolling itself is unchanged | this commit
 2026-12-23 | claude/lab-default-theme | X5 | DONE | Owner's list, job 6 (ADR-096); verify PASS (926); e2e chromium + pixel-7: 390 passed, 6 skipped; owner: `npm run db:setup` | this commit
+2026-12-25 | feat/single-content-file | C1 | DONE | One content file (ADR-100); verify PASS (938); public build compared with main's, same words on every page; e2e chromium, 12 content-related specs: 93 passed; scene specs and other browsers not run | 5948ffa
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
