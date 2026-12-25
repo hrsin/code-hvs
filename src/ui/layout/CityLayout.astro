@@ -13,24 +13,26 @@
  * - route: CityRoute       (what this address shows)
  * - project?: Project      (the project, on its own page)
  */
-import '@fontsource/chakra-petch/500.css';
-import '@fontsource/chakra-petch/600.css';
-import '@fontsource/chakra-petch/700.css';
-import '@fontsource-variable/inter/wght.css'; // the matrix key's label (ADR-082)
 import '@fontsource/ibm-plex-sans/300.css';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css'; // on the city's panels, with the next
+import '@fontsource/federo/400.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@ui/city/styles.css';
+import '@ui/city/hero.css';
 import '@ui/city/flat.css';
+import '@ui/city/live.css';
 import '@ui/city/ui/scrollbar.css';
+import '@ui/city/ui/sign/sign.css'; // the question about return visits is a sign too
 // Here, not with the pages that use them: those load later, and their own rules must come last.
 import '@ui/city/about/shared/theme.css';
 import '@ui/city/about/AboutPage.css';
-import displayFont from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
+import signFont from '@fontsource/federo/files/federo-latin-400-normal.woff2?url';
 import { CITY_CONTENT_ID } from '@core/city/contentTypes';
 import type { CityRoute } from '@core/city/routes';
+import { ARRIVED_KEY, bootArrival } from '@core/city/arrival';
 import { bootTheme, THEME_INK, THEME_KEY, THEME_URL, THEME_WAIT_MS } from '@core/city/theme';
 import { toCityContent } from '@core/content/cityContent';
 import type { Project } from '@core/content/types';
@@ -54,7 +56,7 @@ interface Props {
 const { route, project, ...seo } = Astro.props;
 const content = toCityContent({ ...(await loadContent()), own: project });
 const bootConfig = { key: THEME_KEY, url: THEME_URL, waitMs: THEME_WAIT_MS, ink: THEME_INK };
-const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)})`;
+const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(${bootArrival.toString()})(window, ${JSON.stringify(ARRIVED_KEY)})`;
 ---
 
 <html lang="en" class="no-js" data-theme="day">
@@ -67,9 +69,11 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)})`;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content={THEME_INK.day} />
-    {/* Before the first paint: JS is on, and night if that was chosen, or is the site's default. */}
+    {/* Before the first paint: JS is on, night if that was chosen or is the site's default, and whether the visit
+        begins above the clouds. */}
     <script is:inline set:html={boot} />
-    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    {/* the headings are in the city's lettering (ADR-099, ADR-104) */}
+    <link rel="preload" href={signFont} as="font" type="font/woff2" crossorigin />
     <SEO {...seo} />
     <meta name="generator" content={Astro.generator} />
   </head>
@@ -88,7 +92,7 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)})`;
       </div>
     </div>
     <PlainPage route={route} content={content} />
-    <ConsentBar />
+    <ConsentBar sign />
     <script
       is:inline
       type="application/json"

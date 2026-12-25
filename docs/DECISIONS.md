@@ -1077,6 +1077,28 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** building the default into the pages with a redeploy on change (needs a deploy hook and Vercel settings, and takes minutes); routing middleware or server rendering to write it into the HTML (no wait at all, but a function or database read in front of every public page); painting day at once and switching when the answer comes (a visible flip); remembering the last default in the browser (stale after a change, then flips).
 - **Cost:** a visitor who has not chosen sees a blank page until the answer arrives, even while the default is day. They are asked on every page load.
 
+### ADR-097: Halcyon takes the place of the neon-deck city (2026-12-25)
+- **Decision (owner):** try the owner's second city, Halcyon (a retro-futurist Art Deco one, its own repository), in this site. `src/core/city/halcyon/` holds it, `public/halcyon/` its files. `src/core/city/engine/` keeps the four names the rest of the site imports and passes them on, so the panels, routes, pages, menu and forms are as they were.
+- **What went with the old engine:** the day and night brush and its copy of the overlay, the gallery of glass cards (`orbit.ts`, its palette and its HUD), the frame rate governor and `push.ts`: the city has its own of each, or no use for them. Their unit tests went too, and the browser test that kept the name clear of the brush.
+- **What the page changed:** `ProjectLayer` (once `OrbitShowcase`) only holds the project page; a click on the city's front panel opens it. `ProjectDemo` and the panels follow each other through `engine.projects`. While the city runs on a wide screen, Experience and Skills are strips (`live.css`): the city's billboard and tree show the words, which stay in the page for screen readers. On phones the cards stay, because the signs run off the sides there. The city takes the wheel and swipes itself, so the phone's snap stops are gone.
+- **Dependencies:** `three` and `@types/three` 0.187 to 0.188, which the city is written for (WebGPU renderer, with WebGL 2 where there is none). New: `ktx-parse` (reads the city's compressed textures; the alternative, three's `KTX2Loader`, brings a WebAssembly transcoder that the files do not need) and `@fontsource/federo` (the lettering on its signs; without it they fall back to a serif).
+- **Costs:** about 35 MB of files in the repository; measured on the built site, a visitor on a computer downloads about 8 MB before the city is live and 19 MB in all, one with a phone's screen about 6 MB. Browsers without WebGPU wait some 15 s on a first visit, reading the page meanwhile.
+- **Open for the owner:** The overlay is still cyan and magenta over a city of brass. The old files in `public/models/` and `public/textures/` are still there, so that going back is one revert.
+
+### ADR-098: The rest of Halcyon's own page (2026-12-25)
+- **Decision (owner):** what Halcyon's own page offers and ADR-097 had left out comes over too: free flight (F), photo mode (P), dusk, the way in through the clouds, the skills' categories, controls that step back after 5 s, the section in the address, the message and memory of the hidden sensors, a still for every section, and sections said aloud to screen readers.
+- **How:** the city could do all of it already; `halcyon/port/live.ts` now passes on `play`, `found`, `sectionChange` and `skills.listen`. The panels are `src/ui/city/ui/play/`, in this site's own style. Their words and numbers are `src/core/city/{flight,lens,sensors,arrival}.ts`, with unit tests.
+- **Dusk:** the switch has three places and is a slider for assistive technology (it was an on/off switch); a click goes day, dusk, night. The page wears its night colours at dusk (`data-theme="night" data-mood="dusk"`), with more shade behind the title. The site's default (ADR-096) stays day or night.
+- **The way in:** once per tab, only at `/` without a section in the address, never with reduced motion; any key, wheel or touch hurries it. The page's words are there from the start. `bootArrival` decides before the first paint, because the first still depends on it; it is inlined with `bootTheme`, so the CSP hash in `vercel.json` changed.
+- **Kept in the browser, never sent:** `hvs:sensors` (localStorage) and `hvs:arrived` (sessionStorage).
+- **Not taken over:** Halcyon's project dialog (this site has project pages), its header and hero text, the path editor and the review bench.
+
+### ADR-099: The home page wears Halcyon's own style (2026-12-25)
+- **Decision (owner):** what the page puts over the city is made like the city's signs (smoked glass, thin double lines, cut corners, Federo in gold and cream), says nothing the city already shows, and stands clear of what each view is about. Design: `docs/superpowers/specs/2026-12-25-halcyon-page-design.md`.
+- **How:** `src/ui/city/ui/sign/` has the plate and the button. The `--sign-*` properties are mapped onto the site's own inside `.ui` only, so the detail pages and the menu are as they were; they come next.
+- **Gone from the home page (owner's yes):** the dot-matrix buttons (ADR-082 and ADR-094 no longer apply there), dragging a card aside (`core/city/card/drag.ts`), and the moving project drawing while the city runs, whose panels have their own.
+- **Alternatives:** restyling only (the repeats and overlaps stay); everything inside the 3D scene (a form and long text there are hard to read, reach and use on phones).
+
 ### ADR-100: All content is in one file, `src/content/content.yaml` (2026-12-25)
 - **Problem (owner):** changing the site's words meant finding the right one of 18 content files, and some copy (search descriptions, the privacy and 404 pages, the last line of the Projects page) was in code.
 - **Decision:** one YAML file with a part per subject and comments that say where each part shows. The old files are gone, so there is no second copy to keep in step. The schemas and what the pages receive are unchanged, except for the copy that moved out of code: `pages` (`pageTypes.ts`) and `city.copy.projectsPage.more`.
@@ -1086,3 +1108,24 @@ Values the brief does not pin, chosen here:
 - **Left out:** `site/activity.json` and `diagrams/` (generated), and interface labels in components. The home page's labels and the menu are being redesigned on `feat/halcyon-city`, so they were not touched here.
 - **Alternatives:** JSON (no comments, no multi-line text); TOML (awkward for nested lists); TypeScript (quotes and commas, and `src/content` holds no code); one Markdown file (no structure for lists of settings); a CMS (a dependency and a login to edit one file); generating the old files from the new one (two copies, and the wrong one gets edited).
 - **Cost:** the file is about 800 lines, and two branches that change content now meet in the same file.
+
+### ADR-101: Contact opens on its room, with the form behind a button (2026-12-25)
+- **Decision (owner, from mockups):** the last stop shows a small plate with the address and "Write a message", on phones too. The form opens in the window at the left, so that the Herald, the monitors and the desk stay in view. Amends ADR-099, where the form hung in the middle window.
+- **How:** one form, shut away or open (`ContactPanel.tsx`), so nothing typed is lost; typing in it while the city is being built opens it. It shuts by Close, Escape, or by leaving the section with nothing typed. Without 3D it stands open in the page.
+- **Alternatives:** the open form in the left window (in view at once, but covers the skyline all the time); a low strip along the floor (does not fit short windows).
+
+### ADR-102: Flying and photographing only on a computer, for now (2026-12-25)
+- **Decision (owner):** phones offer neither, by button or by key. The code and its touch controls stay, to be worked on later: `src/ui/city/ui/play/useOffered.ts` is the one switch. It leaves out every touch device, and any window narrow enough for the phone's layout.
+
+### ADR-103: Local browser tests draw the city on the graphics card (2026-12-25)
+- **Decision:** on the owner's Windows computer Chromium and the Pixel 7 profile use the graphics card (`playwright.config.ts`). CI has none and draws in software as before; `E2E_SOFTWARE=1` does the same locally.
+- **Why:** nearly all the time went on drawing the city in software, at up to 5 s a frame. No test was removed. Fixed waits of 15 and 20 s became "six more frames, and at least three seconds" (`drawn`).
+- **On CI:** the 3D tests took over 74 minutes there and some never got a picture in time (6 s each at 1280 px). Now four jobs share them, and the city is drawn at a quarter of the page's resolution (`fixtures.ts`), except in the tests of the picture itself and of the wheel (`everyPixel`). A failed test is tried once more, not twice.
+- **Alternatives:** one loaded city shared by several tests (quicker still, but a fault in one test spoils the next).
+
+### ADR-104: The pages over the city and the menu wear its style too (2026-12-25)
+- **Number:** ADR-100 on its branch, and in the commits made there.
+- **Decision (owner):** the lettering, colours, plates and buttons of ADR-099 on About, Experience, Skills, Projects, the project pages, Contact and the menu; layouts, words and features as they were. Design: `docs/superpowers/specs/2026-12-25-halcyon-pages-design.md`.
+- **How:** `.about` and `.metro` map the site's older names (`--display`, `--cyan`, …) to the signs', and the drawings read their colours from `about/shared/theme.css`. Plates are dark at every time of day, so nothing on them has a day version; text outside them follows the time of day.
+- **The owner's four calls:** the Ferrofluid buttons go (ADR-082; the code stays), the violet drawings become the Herald's teal, plates are dark by day too, and the menu's four station colours become gold.
+- **Alternatives:** colours and lettering only (white cards and soft buttons still look foreign); rebuilding the pages round the city's scenes (they were redone days ago and work well).

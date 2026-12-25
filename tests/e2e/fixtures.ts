@@ -3,6 +3,7 @@
  * once it is ready to use, so tests never race a loading screen.
  */
 import { test as base, expect, type Page } from '@playwright/test';
+import { HAS_CARD } from './card';
 import { addLabSession } from './lab';
 
 /**
@@ -30,13 +31,31 @@ export const CITY_START = 180_000;
 /** For a test that starts the city and then uses it. */
 export const CITY_TEST = 360_000;
 
+/** Until the city has drawn a few more frames: seconds each in software, a moment on a graphics card. */
+export async function drawn(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const from = performance.now();
+    for (let n = 0; n < 6 || performance.now() - from < 3000; n++)
+      await new Promise(requestAnimationFrame);
+  });
+}
+
 /**
  * `sceneQuality`: specs run with the 3D city off (`hvs:quality` = off), so parallel workers
  * rendering software WebGL (SwiftShader) don't starve each other. Specs of the 3D city opt in with `test.use({ sceneQuality: 'auto' })`.
  * `labSession`: off by default, so the gate is exercised as a stranger sees it.
  */
-export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: boolean }>({
+export const test = base.extend<{
+  sceneQuality: 'off' | 'auto';
+  labSession: boolean;
+  everyPixel: boolean;
+}>({
   sceneQuality: ['off', { option: true }],
+  /** For a test of the city's picture itself, or of the wheel: the page's full resolution in software too. */
+  everyPixel: [false, { option: true }],
+  /** In software the city is drawn at a quarter of the page's resolution. The page's own layout stays as it is. */
+  deviceScaleFactor: async ({ sceneQuality, everyPixel, deviceScaleFactor }, use) =>
+    use(sceneQuality === 'auto' && !everyPixel && !HAS_CARD ? 0.25 : deviceScaleFactor),
   /** Specs that open `/lab/**` opt in: the context gets a signed owner session (tests/e2e/lab.ts). */
   labSession: [false, { option: true }],
   page: async ({ page, sceneQuality, labSession, baseURL, browserName }, use) => {
@@ -54,6 +73,7 @@ export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: bool
     await page.addInitScript((quality) => {
       try {
         sessionStorage.setItem('hvs:booted', '1');
+        sessionStorage.setItem('hvs:arrived', '1'); // the way in through the clouds would take minutes in software
         if (quality === 'off') localStorage.setItem('hvs:quality', 'off');
       } catch {
         // ignore: the full loader still finishes within 6s

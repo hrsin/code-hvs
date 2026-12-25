@@ -1,0 +1,37 @@
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import type { PlayInfo } from '@core/city/engine/Engine';
+
+// Is the visitor on the page, in the car, or behind the camera? The city reports it, in flight on every frame: the
+// mode re-renders what depends on it, the rest goes straight to the elements that show it.
+
+let info: PlayInfo = { mode: 'scroll', speed: 0 };
+const frames = new Set<(i: PlayInfo) => void>();
+const modes = new Set<() => void>();
+
+/** Called by App with whatever the city reports. */
+export function emitPlay(next: PlayInfo): void {
+  const turned = next.mode !== info.mode;
+  info = next;
+  if (turned) modes.forEach((l) => l());
+  frames.forEach((l) => l(next));
+}
+
+/** The latest report. */
+export const playInfo = () => info;
+const playMode = () => info.mode;
+export const usePlayMode = () =>
+  useSyncExternalStore((l) => {
+    modes.add(l);
+    return () => void modes.delete(l);
+  }, playMode);
+
+/** Run `fn` on every report. The latest `fn` is always used. */
+export function usePlayFrame(fn: (i: PlayInfo) => void): void {
+  const ref = useRef(fn);
+  ref.current = fn;
+  useEffect(() => {
+    const l = (i: PlayInfo) => ref.current(i);
+    frames.add(l);
+    return () => void frames.delete(l);
+  }, []);
+}

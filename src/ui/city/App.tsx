@@ -9,8 +9,12 @@ import {
 } from 'react';
 import { Stage } from './ui/Stage';
 import { EngineContext, FlatContext, emitFrame } from './ui/scene';
-import { AboutPanel, ContactPanel, HeroPanel, ProjectsPanel, SkillsPanel } from './ui/Sections';
+import { ContactPanel } from './ui/ContactPanel';
+import { ProjectsPanel } from './ui/ProjectsPanel';
+import { AboutPanel, HeroPanel, SkillsPanel } from './ui/Sections';
+import { ARRIVED_KEY } from '@core/city/arrival';
 import { identity, sections, titles } from '@core/city/content';
+import { keepSensor, localStore, sensorNote } from '@core/city/sensors';
 
 import { TOTAL, SECTION_IDS, readSections, sectionAnchor } from '@core/city/engine/timeline';
 import type {
@@ -21,11 +25,15 @@ import type {
 } from '@core/city/engine/Engine';
 import type { HoverInfo } from '@core/city/engine/picker';
 import { SiteMenu } from './ui/SiteMenu';
-import { BrushCopy } from './ui/BrushCopy';
 import { DaySwitch } from './ui/DaySwitch';
+import { PlayLayer } from './ui/play/PlayLayer';
+import { emitPlay, usePlayMode } from './ui/play/store';
+import { Still } from './ui/Still';
+import { useAddress } from './ui/useAddress';
+import { useIdle } from './ui/useIdle';
 import { useDay } from './ui/theme';
-import { OrbitShowcase } from './showcase/components/OrbitShowcase';
-import { fly, useCityRoute, usePage, usePath } from './ui/pages';
+import { ProjectLayer } from './showcase/components/ProjectLayer';
+import { fly, follow, useCityRoute, usePage, usePath } from './ui/pages';
 import { AboutPage, ContactPage, ProjectsPage } from './ui/lazyPages';
 
 // The section rail's curve: the middle of an ellipse's right side, in a 100 × 100 box (stretched by the CSS).
@@ -35,6 +43,9 @@ const DEPTH = 1 - Math.sqrt(1 - SPAN * SPAN);
 const RAIL_ARC = `M0 0 A${100 / DEPTH} ${50 / SPAN} 0 0 1 0 100`;
 /** how far the curve has fallen back from its apex at height t (0 top … 1 bottom): 0 at the middle, 1 at the ends */
 const railBow = (t: number) => (1 - Math.sqrt(1 - ((2 * t - 1) * SPAN) ** 2)) / DEPTH;
+
+/** px a plate moves when the camera leans all the way after the pointer */
+const SWAY = 6;
 
 /**
  * `quality`: how the city is drawn, or null for no 3D at all. `early` (every tier but `high`): the page can be read and
@@ -51,6 +62,9 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
   const [active, setActive] = useState(0);
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const [fps, setFps] = useState(0);
+  const [stop, setStop] = useState(0); // the section the city rests at; `active` changes on the way there
+  const [note, setNote] = useState<{ text: string; last: boolean } | null>(null);
+  const playing = usePlayMode() !== 'scroll';
   const day = useDay();
   const page = usePage();
   const covered = page !== null;
@@ -61,6 +75,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
   const railFill = useRef<HTMLSpanElement>(null);
   const activeRef = useRef(0);
   const tip = useRef<HTMLDivElement>(null);
+  const length = useRef<HTMLDivElement>(null);
 
   const onFrame = useCallback((f: FrameInfo) => {
     f.opacities.forEach((o, i) => {
@@ -72,9 +87,10 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
       if (el.dataset.on !== String(on)) el.dataset.on = String(on);
       el.style.visibility = o < 0.005 ? 'hidden' : 'visible';
     });
-    panels.current[0]
-      ?.closest<HTMLElement>('.ui')
-      ?.style.setProperty('--scrim', (0.35 + 0.65 * f.opacities[0]).toFixed(3));
+    const ui = panels.current[0]?.closest<HTMLElement>('.ui');
+    ui?.style.setProperty('--scrim', (0.35 + 0.65 * f.opacities[0]).toFixed(3));
+    // against the camera, as what is nearer does
+    ui?.style.setProperty('--sway', `${(f.shift * -SWAY).toFixed(2)}px`);
     if (railFill.current)
       railFill.current.style.clipPath = `inset(-8px -10px ${(100 - (f.T / TOTAL) * 100).toFixed(2)}% -10px)`;
     if (f.active !== activeRef.current) {
@@ -86,17 +102,43 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
 
   const callbacks: EngineCallbacks = {
     progress: (p, label) => setProgress({ p, label }),
-    ready: () => setBuilt(true),
+    ready: () => {
+      setBuilt(true);
+      if (!quality?.arrive) return;
+      try {
+        sessionStorage.setItem(ARRIVED_KEY, '1');
+      } catch {
+        /* storage blocked: then it did not play either (arrival.ts) */
+      }
+    },
     frame: onFrame,
     hover: (h) => {
       setHover((prev) => (prev?.id === h?.id ? prev : h));
       if (h && tip.current) tip.current.style.transform = `translate(${h.x + 18}px, ${h.y + 14}px)`;
     },
+    openProject: (slug) => follow(`/projects/${slug}`, null),
+    sectionChange: (_, i) => setStop(i),
+    play: emitPlay,
+    found: (n, i, all) => {
+      keepSensor(localStore(), i);
+      setNote({ text: sensorNote(n, all), last: n === all });
+    },
     error: (e) => {
       console.warn('The 3D city stopped; showing the page without it.', e);
+      emitPlay({ mode: 'scroll', speed: 0 });
       setFlat(true);
     },
   };
+
+  useAddress(engine, stop, path);
+  useIdle(built && !flat && !over && !playing);
+
+  // a word about a sensor, and longer about the last one: the drones take a while
+  useEffect(() => {
+    if (!note) return;
+    const id = window.setTimeout(() => setNote(null), note.last ? 9000 : 4000);
+    return () => clearTimeout(id);
+  }, [note]);
 
   useEffect(() => {
     if (!engine) return;
@@ -168,12 +210,16 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
     const onKey = (e: KeyboardEvent) => {
       if (
         !engine ||
+        playing || // the same keys steer the car
         e.defaultPrevented ||
         (e.target as Element)?.closest?.('input, textarea, select')
       )
         return;
       // an open page keeps the scene still
       if (document.documentElement.matches('.work-open, .about-open')) return;
+      // on a button the space bar presses it
+      if (e.key === ' ' && (e.target as Element)?.closest?.('button, summary, [role=button]'))
+        return;
       const down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
       const up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
       if (!down && !up) return;
@@ -186,20 +232,23 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [engine]);
+  }, [engine, playing]);
 
   return (
     <EngineContext.Provider value={engine}>
       <FlatContext.Provider value={flat}>
         {flat || !quality ? (
-          <div className="still" aria-hidden="true" />
+          <Still at={active} />
         ) : (
           <>
-            {early && <div className="still still--under" aria-hidden="true" />}
-            <Stage options={quality} callbacks={callbacks} onEngine={setEngine} />
-            {/* its length is the timeline's, in --screen units (shorter on phones, by the CSS);
-                the stops are where each section rests, for the phone's snap */}
-            <div className="scroll-space" style={{ '--total': TOTAL } as CSSProperties}>
+            {early && <Still under at={active} arriving={quality.arrive ?? false} />}
+            <Stage options={quality} callbacks={callbacks} onEngine={setEngine} spacer={length} />
+            {/* its length is the timeline's; the stops mark where each section rests */}
+            <div
+              ref={length}
+              className="scroll-space"
+              style={{ '--total': TOTAL } as CSSProperties}
+            >
               {SECTION_IDS.map((id, i) => (
                 <span
                   key={id}
@@ -262,7 +311,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
             ))}
           </nav>
 
-          <main>
+          <main inert={playing}>
             <HeroPanel ready={shown} ref={(el) => void (panels.current[0] = el)} />
             <AboutPanel ref={(el) => void (panels.current[1] = el)} />
             <ProjectsPanel ref={(el) => void (panels.current[2] = el)} />
@@ -275,6 +324,14 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
             <span className="tip__hint">Click to travel</span>
           </div>
 
+          <PlayLayer engine={flat ? null : engine} over={over} />
+          <p className="note" role="status" data-on={note !== null}>
+            {note?.text}
+          </p>
+          <p className="visually-hidden" role="status">
+            {engine && stop > 0 && !playing ? sections[stop]!.label : ''}
+          </p>
+
           {!flat && (
             <footer className="hud" aria-hidden="true">
               <span>{fps} FPS</span>
@@ -284,9 +341,7 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
         </div>
 
         <div inert={covered}>
-          <OrbitShowcase />
-          {/* after them all: it copies what they show */}
-          {ready && !flat && <BrushCopy />}
+          <ProjectLayer />
         </div>
 
         {page && (

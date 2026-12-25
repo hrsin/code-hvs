@@ -16,7 +16,7 @@ test('the city, a page and a project open and close without a reload', async ({ 
   const errors = trackErrors(page);
   await page.goto('/');
   await mark(page);
-  await page.locator('a.action[href="/projects"]').first().click();
+  await page.locator('#projects a[href="/projects"]').first().click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page).toHaveTitle(/^Projects · /);
   await expect(h1(page)).toHaveAccessibleName(/Things I’ve built/);
@@ -58,6 +58,17 @@ test("the old site's addresses still open the right part", async ({ page }) => {
   }
 });
 
+test('the menu is a dark sign by day too, lit in gold', async ({ page }) => {
+  await page.goto('/about');
+  await page.locator('.metro__toggle').click();
+  const station = page.locator('.metro__station', { hasText: 'Projects' });
+  await expect(station).toHaveCSS('font-family', /Federo/);
+  await expect(station).toHaveCSS('text-transform', 'none');
+  await station.focus();
+  await expect(station).toHaveCSS('color', 'rgb(238, 191, 98)');
+  await expect(page.locator('.metro__board')).toHaveCSS('color', 'rgb(255, 179, 71)');
+});
+
 test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await page.goto('/');
   const toggle = page.locator('.metro__toggle');
@@ -74,6 +85,39 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
     .first()
     .click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+test("the home page's buttons are signs in the city's lettering", async ({ page }) => {
+  await page.goto('/');
+  const about = page.locator('#hero').getByRole('link', { name: 'About me' });
+  await expect(about).toHaveClass(/sign-action/);
+  await expect(about).toHaveCSS('font-family', /Federo/);
+  await expect(page.locator('.ui .keyed')).toHaveCount(0);
+  await about.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/about$/);
+});
+
+test("a page's button makes one step in the history", async ({ page }) => {
+  await page.goto('/projects');
+  await page.getByRole('link', { name: 'Get to know me' }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/projects$/);
+});
+
+test("the pages over the city wear the city's lettering and signs", async ({ page }) => {
+  for (const path of ['/about', '/projects', '/contact']) {
+    await page.goto(path);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.locator('h1'), path).toHaveCSS('font-family', /Federo/);
+    await expect(dialog.getByRole('button', { name: 'Back to the city' }), path).toHaveClass(
+      /sign-action/,
+    );
+    await expect(page.locator('.about .action--liquid'), path).toHaveCount(0);
+  }
+  await page.goto('/experience');
+  await expect(page.locator('.about .sign')).toHaveCount(4); // the time, the roles, the helix, the stories
 });
 
 test('the experience section has a card for every role: title, team and dates', async ({
@@ -98,7 +142,7 @@ test('the experience button opens the experience page, not what stands behind it
 }) => {
   await page.goto('/#about');
   await page.getByRole('button', { name: 'Decline' }).click(); // on a phone the question lies over it
-  await page.locator('#about').getByRole('link', { name: 'Experience' }).click();
+  await page.locator('#about').getByRole('link', { name: 'Full history' }).click();
   await expect(page).toHaveURL(/\/experience$/);
 });
 
@@ -180,13 +224,19 @@ test('the menu goes from page to page, and back to the city', async ({ page }) =
   expect(await kept(page)).toBe(true);
 });
 
-test('a first visit is by day, and a choice of night is remembered', async ({ page }) => {
+test('a first visit is by day; the switch goes on to dusk, then night, and is remembered', async ({
+  page,
+}) => {
   const theme = page.locator('html');
   await page.goto('/');
   await expect(theme).toHaveAttribute('data-theme', 'day');
   expect(await page.evaluate(() => localStorage.getItem('neon-deck:theme'))).toBeNull();
-  await page.getByRole('switch', { name: 'Day mode' }).click();
-  await expect(theme).toHaveAttribute('data-theme', 'night');
+  const time = page.getByRole('slider', { name: 'Time of day' });
+  await time.click();
+  await expect(theme).toHaveAttribute('data-mood', 'dusk');
+  await expect(theme).toHaveAttribute('data-theme', 'night'); // dusk wears the night's colours
+  await time.click();
+  await expect(theme).toHaveAttribute('data-mood', 'night');
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('neon-deck:theme')))
     .toBe('night');
@@ -225,4 +275,22 @@ test('the contact form says what is wrong, field by field', async ({ page }) => 
   await expect(form.locator('[name=name]')).not.toHaveAttribute('aria-invalid', 'true');
   await expect(form.locator('[name=email]')).toBeFocused();
   await expect(form.locator('[aria-invalid=true]')).toHaveCount(3);
+});
+
+test("the question about return visits is one of the city's signs, both answers alike", async ({
+  page,
+}) => {
+  await page.goto('/');
+  const bar = page.getByRole('region', { name: 'Analytics choice' });
+  await expect(bar).toHaveClass(/sign/);
+  const look = (name: string) =>
+    bar.getByRole('button', { name }).evaluate((el) => {
+      const { color, fontFamily, fontSize, minHeight } = getComputedStyle(el);
+      return { color, fontFamily, fontSize, minHeight };
+    });
+  const accept = await look('Accept');
+  expect(accept.fontFamily).toMatch(/Federo/);
+  expect(await look('Decline')).toEqual(accept);
+  await page.goto('/privacy'); // that page has its own shell
+  await expect(page.getByRole('region', { name: 'Analytics choice' })).not.toHaveClass(/sign/);
 });

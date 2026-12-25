@@ -1,98 +1,27 @@
-import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import {
-  copy,
-  experience,
-  experienceCard,
-  identity,
-  projects,
-  skills,
-  toolbelt,
-  type Project,
-} from '@core/city/content';
+import { forwardRef, type CSSProperties } from 'react';
+import { copy, experience, experienceCard, identity, skills, toolbelt } from '@core/city/content';
 import { HeroName } from '../type/HeroName';
-import { Print, Roll, Scramble, Typed, type PrintHandle } from '../type/Words';
-import { draggable } from '@core/city/card/drag';
-import { Arrived, still, useArrived } from '../type/effects';
-import { MatrixAction } from './MatrixAction';
-import { ContactForm } from './ContactForm';
-import { Beam } from './Beam';
-import { ProjectDemo } from './ProjectDemo';
+import { Typed } from '../type/Words';
+import { useArrived } from '../type/effects';
+import { Head, Panel, Plate, Quiet, useSlim } from './Panel';
 import { RoleCards } from './RoleCards';
-import { ABOUT, follow, plainClick, PROJECTS_PAGE } from './pages';
-import { useEngine, useFlat, useSceneFrame } from './scene';
+import { ABOUT } from './pages';
+import { useEngine, useFlat } from './scene';
+import { useOffered } from './play/useOffered';
+import { SkillPicks } from './SkillPicks';
+import { Sign } from './sign/Sign';
+import { SignAction } from './sign/SignAction';
 
-// The five section panels. Visibility/opacity is driven directly by the engine's frame callback
+// The section panels; Projects and Contact have files of their own. Visibility/opacity is driven directly by the engine's frame callback
 // (via refs, no React re-render per frame); these components only describe the markup.
 // A section's words play when it arrives and reset once it has gone: each asks useArrived().
 
-type PanelProps = {
-  /** the section's place in SECTION_IDS */
-  at: number;
-  id: string;
-  label: string;
-  side?: 'left' | 'right' | 'hero';
-  /** false holds the words back */
-  ready?: boolean;
-  children: ReactNode;
-};
-
-const Panel = forwardRef<HTMLElement, PanelProps>(function Panel(
-  { at, id, side = 'left', label, ready = true, children },
-  ref,
-) {
-  const flat = useFlat();
-  const [here, setHere] = useState(false);
-  useSceneFrame((f) => {
-    const o = f.opacities[at];
-    if (!here && o > 0.5) setHere(true);
-    else if (here && o < 0.01) setHere(false);
-  });
-  return (
-    <section ref={ref} id={id} className={`panel panel--${side}`} aria-label={label}>
-      <Arrived.Provider value={(flat || here) && ready}>{children}</Arrived.Provider>
-    </section>
-  );
-});
-
-/** The section's number and its large heading, which stand on the city above the glass. */
-function Head({ index, label, title }: { index: string; label: string; title: string }) {
-  const on = useArrived();
-  return (
-    <header className="panel__head">
-      <p className="eyebrow">
-        <span className="eyebrow__index">{index}</span>
-        <span className="eyebrow__rule" />
-        <Typed text={label} play={on} pace={38} />
-      </p>
-      <h2 className="panel__title">
-        <Print text={title} play={on} delay={120} />
-      </h2>
-    </header>
-  );
-}
-
-/** The section's card. It can be dragged aside, and is back in its place the next time the section arrives. */
-function Glass({ children }: { children: ReactNode }) {
-  const flat = useFlat();
-  const on = useArrived();
-  const card = useRef<HTMLDivElement>(null);
-  const grip = useRef<HTMLSpanElement>(null);
-  const drag = useRef<ReturnType<typeof draggable> | null>(null);
-  useEffect(() => {
-    if (flat || still.matches) return;
-    drag.current = draggable(card.current!, grip.current!);
-    return () => drag.current?.stop();
-  }, [flat]);
-  useEffect(() => {
-    if (!on) drag.current?.home();
-  }, [on]);
-  return (
-    <div ref={card} className="panel__glass" data-ui>
-      <Beam />
-      <span ref={grip} className="grip" aria-hidden="true" />
-      {children}
-    </div>
-  );
+/** The car waits beside the first view. Only once there is a city to fly in, and not on phones. */
+function FlyKey() {
+  const engine = useEngine();
+  const offered = useOffered();
+  if (!engine || !offered) return null;
+  return <SignAction label="Fly the city" onClick={() => engine.fly()} />;
 }
 
 function HeroWords() {
@@ -110,7 +39,8 @@ function HeroWords() {
         </p>
         <p className="hero__tagline">{identity.tagline}</p>
         <div className="hero__action" data-ui>
-          <MatrixAction href={ABOUT} label="About me" />
+          <SignAction href={ABOUT} label="About me" />
+          <FlyKey />
         </div>
         <div className="hero__scroll">
           <span className="hero__scroll-line" />
@@ -153,92 +83,33 @@ function Timeline() {
   );
 }
 
+/** The billboard tells the roles where it fits; elsewhere the page does. */
 export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
-  return (
-    <Panel ref={ref} at={1} id="about" label="Experience">
-      <Head index="01" label="Experience" title={copy.panels.experience} />
-      {experienceCard === 'cards' ? (
-        <RoleCards />
-      ) : (
-        <Glass>
-          <Timeline />
-          <div className="panel__action">
-            <MatrixAction href={'/experience'} label="Experience" />
-          </div>
-        </Glass>
-      )}
-    </Panel>
-  );
-});
-
-function Card({ project: p, index }: { project: Project; index: number }) {
-  const on = useArrived();
+  const slim = useSlim();
   const engine = useEngine();
-  const title = useRef<PrintHandle>(null);
-  const metric = useRef<PrintHandle>(null);
-  const play = () => {
-    title.current?.again();
-    metric.current?.again();
-  };
-  const href = `/projects/${p.id}`;
-  return (
-    <li
-      className={`card card--${index}`}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && play()}
-    >
-      <div className="card__head">
-        <span className="card__kicker">{p.kicker}</span>
-        {p.metric && (
-          <span className="card__metric">
-            <Roll ref={metric} text={p.metric} play={on} />
-          </span>
-        )}
-      </div>
-      <h3 className="card__title">
-        <a
-          href={href}
-          onFocus={(e) => e.currentTarget.matches(':focus-visible') && play()}
-          onClick={(e) => {
-            if (!plainClick(e)) return;
-            e.preventDefault();
-            follow(href, engine);
-          }}
-        >
-          <Print ref={title} text={p.title} play={on} cell={4} delay={250 + index * 120} />
-        </a>
-      </h3>
-      <p className="card__text">{p.text}</p>
-      <div className="tags">
-        {p.tags.map((t) => (
-          <span key={t} className="tag">
-            {t}
-          </span>
-        ))}
-      </div>
-    </li>
-  );
-}
-
-/** Beside the 3D gallery, which already shows every card: the front one at work. Without 3D: the cards themselves. */
-export const ProjectsPanel = forwardRef<HTMLElement>(function ProjectsPanel(_, ref) {
-  const flat = useFlat();
-  return (
-    <Panel ref={ref} at={2} id="projects" label="Projects">
-      <Head index="02" label="Projects" title={copy.panels.projects} />
-      <Glass>
-        {flat ? (
-          <ul className="cards">
-            {projects.map((p, i) => (
-              <Card key={p.id} project={p} index={i} />
-            ))}
-          </ul>
-        ) : (
-          <ProjectDemo />
-        )}
-        <div className="panel__action">
-          <MatrixAction href={PROJECTS_PAGE} label="Projects" />
+  const more = <SignAction href="/experience" label="Full history" />;
+  if (slim)
+    return (
+      <Panel ref={ref} at={1} id="about" label="Experience" slim>
+        <Sign className="say" data-ui>
+          <h2 className="say__words">{copy.panels.experience}</h2>
+          {more}
+        </Sign>
+        <div className="visually-hidden">
+          <Timeline />
         </div>
-      </Glass>
+      </Panel>
+    );
+  return (
+    <Panel ref={ref} at={1} id="about" label="Experience" slim>
+      {engine ? (
+        <Quiet title={copy.panels.experience} />
+      ) : (
+        <Head index="01" label="Experience" title={copy.panels.experience} />
+      )}
+      <Plate region="Roles" action={more}>
+        {experienceCard === 'cards' ? <RoleCards /> : <Timeline />}
+      </Plate>
     </Panel>
   );
 });
@@ -263,11 +134,38 @@ function SkillList() {
   );
 }
 
+/** The tree shows the skills where it fits; elsewhere the page lists them too. */
 export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) {
+  const slim = useSlim();
+  const engine = useEngine();
+  const more = <SignAction href="/skills" label="All skills" />;
+  if (slim)
+    return (
+      <Panel ref={ref} at={3} id="skills" side="right" label="Skills" slim>
+        <Quiet title={copy.panels.skills} />
+        <div className="skill-signs" data-ui>
+          <SkillPicks />
+          {more}
+        </div>
+        <div className="visually-hidden">
+          <SkillList />
+          <ul>
+            {toolbelt.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </div>
+      </Panel>
+    );
   return (
-    <Panel ref={ref} at={3} id="skills" side="right" label="Skills">
-      <Head index="03" label="Skills" title={copy.panels.skills} />
-      <Glass>
+    <Panel ref={ref} at={3} id="skills" side="right" label="Skills" slim>
+      {engine ? (
+        <Quiet title={copy.panels.skills} />
+      ) : (
+        <Head index="03" label="Skills" title={copy.panels.skills} />
+      )}
+      <Plate region="Skills and tools" action={more}>
+        <SkillPicks />
         <SkillList />
         <div className="tags tags--belt">
           {toolbelt.map((t) => (
@@ -276,51 +174,7 @@ export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) 
             </span>
           ))}
         </div>
-        <div className="panel__action">
-          <MatrixAction href={'/skills'} label="Skills" />
-        </div>
-      </Glass>
-    </Panel>
-  );
-});
-
-function ContactBody() {
-  const email = useRef<PrintHandle>(null);
-  return (
-    <>
-      <p className="panel__lede">{copy.panels.contactLede}</p>
-      <a
-        className="contact__email"
-        href={`mailto:${identity.email}`}
-        aria-label={identity.email}
-        onPointerEnter={(e) => e.pointerType === 'mouse' && email.current?.again()}
-        onFocus={(e) => e.currentTarget.matches(':focus-visible') && email.current?.again()}
-      >
-        <Scramble ref={email} text={identity.email} />
-        <span aria-hidden="true">↗</span>
-      </a>
-      <ContactForm />
-      <div className="links">
-        {identity.links.map((l) => (
-          <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="link">
-            {l.label}
-          </a>
-        ))}
-        <a href="/privacy" className="link">
-          Privacy
-        </a>
-      </div>
-    </>
-  );
-}
-
-export const ContactPanel = forwardRef<HTMLElement>(function ContactPanel(_, ref) {
-  return (
-    <Panel ref={ref} at={4} id="contact" label="Contact">
-      <Head index="04" label="Contact" title={copy.panels.contact} />
-      <Glass>
-        <ContactBody />
-      </Glass>
+      </Plate>
     </Panel>
   );
 });

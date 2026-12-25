@@ -1,5 +1,7 @@
 # SCENE: the 3D city (`src/core/city/`)
 
+> **On the branch `feat/halcyon-city`** the city is Halcyon (ADR-097), and what this page says of the engine's inside, its models and its looks is about the one before it. Halcyon's own notes are in its repository (`docs/DECISIONS.md` there). The map of the page round it still holds. New in what it tells the page each frame (ADR-099): `spot`, the place in page pixels of what the section's plate goes by (Projects: the front panel's sides, from its foot to the floor before the turntable; Contact: the pane of the window at the page's left; else null), and `shift`, how far the camera leans after the pointer, from -1 to 1. `core/city/place.ts` turns a spot into a plate's place.
+
 The public site is one scroll through a city by day (a first visit) or by night, ported from the owner's neon-deck
 project (ADR-056). The engine is vanilla three.js with no framework imports (ESLint-enforced);
 React (`src/ui/city/`) draws the text, menus and pages over it.

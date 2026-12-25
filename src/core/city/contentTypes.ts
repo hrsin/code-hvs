@@ -112,7 +112,7 @@ export interface CityCopy {
     map: { label: string; steps: Step[]; pins: Pin[] };
   };
   footer: { text: string; link: string };
-  projectsPage: TitledText & { more: { title: string; button: string; done: string } };
+  projectsPage: TitledText & { more: { title: string; button: string } };
   contactPage: TitledText;
 }
 
@@ -134,6 +134,8 @@ export interface CityContent {
   education: Credit[];
   projects: CardProject[];
   skills: SkillGroup[];
+  /** The same groups with the tool belt's skills left in: the city's own signs. */
+  allSkills: SkillGroup[];
   toolbelt: string[];
   /** Names short enough to stand beside a strand of the helix. */
   helix: { title: string; skills: { name: string }[] }[];

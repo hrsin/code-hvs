@@ -1,51 +1,46 @@
 import {
-  FLIGHT_WINDOWS,
-  flyStep,
   readSections,
   SECTION_IDS,
   sectionAnchor,
   sectionOpacity,
+  TOTAL,
 } from '@core/city/engine/timeline';
 import { describe, expect, it } from 'vitest';
 
-const DT = 1 / 20; // the engine's longest step: a slow device flies in these
+const pairs = SECTION_IDS.slice(1).map((id, i) => ({ id, from: i, to: i + 1 }));
 
 describe('readSections', () => {
-  it('names the section at rest, and the nearer end of a flight', () => {
+  it('names the section at rest, with its card in full and no other', () => {
     const out: number[] = [];
     SECTION_IDS.forEach((id, i) => {
       expect(readSections(sectionAnchor(i), out), id).toBe(i);
       expect(out, id).toHaveLength(SECTION_IDS.length);
-      expect(out[i], id).toBeGreaterThan(0.55);
+      expect(out[i], id).toBe(1);
+      expect(Math.max(...out.filter((_, k) => k !== i)), id).toBe(0);
     });
-    const { start, end } = FLIGHT_WINDOWS[0]!;
-    expect(readSections(start + (end - start) * 0.4, out)).toBe(0);
-    expect(readSections(start + (end - start) * 0.6, out)).toBe(1);
+  });
+
+  it('goes over to the nearer end of a flight', () => {
+    for (const { id, from, to } of pairs) {
+      const [a, b] = [sectionAnchor(from), sectionAnchor(to)];
+      expect(readSections(a + (b - a) * 0.3, []), id).toBe(from);
+      expect(readSections(a + (b - a) * 0.8, []), id).toBe(to);
+    }
   });
 });
 
-describe('flyStep', () => {
-  it('reaches every section, from either end, without passing it', () => {
-    const last = sectionAnchor(SECTION_IDS.length - 1);
-    SECTION_IDS.forEach((id, i) => {
-      for (const start of [0, last]) {
-        const target = sectionAnchor(i);
-        let at = start;
-        for (let n = 0; n < 200 && at !== target; n++) {
-          const next = flyStep(at, target, DT);
-          expect(Math.abs(target - next), id).toBeLessThan(Math.abs(target - at));
-          expect(Math.sign(target - next) * Math.sign(target - at), id).toBeGreaterThanOrEqual(0);
-          at = next;
-        }
-        expect(at, id).toBe(target);
-        expect(sectionOpacity(i, at), id).toBeGreaterThan(0.55);
-      }
-    });
+describe('the timeline', () => {
+  it('has the sections in order, within its length', () => {
+    expect(sectionAnchor(0)).toBe(0);
+    for (const { from, to } of pairs)
+      expect(sectionAnchor(to)).toBeGreaterThan(sectionAnchor(from) + 1);
+    expect(sectionAnchor(SECTION_IDS.length - 1)).toBeLessThan(TOTAL);
   });
 
-  it('keeps to its top speed over a short way, and catches up over a long one', () => {
-    expect(flyStep(0, 3, DT)).toBeCloseTo(2.6 * DT);
-    expect(flyStep(3, 0, DT)).toBeCloseTo(3 - 2.6 * DT);
-    expect(flyStep(0, 10, DT)).toBeGreaterThan(1);
+  it('shows no card in the middle of a flight', () => {
+    for (const { id, from, to } of pairs) {
+      const T = (sectionAnchor(from) + 0.7 + sectionAnchor(to)) / 2;
+      expect(sectionOpacity(from, T) + sectionOpacity(to, T), id).toBeLessThan(0.2);
+    }
   });
 });

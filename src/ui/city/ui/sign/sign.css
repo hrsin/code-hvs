@@ -1,0 +1,194 @@
+/* What the page puts on the city is made like the city's own signs (ADR-099): smoked glass, dark at every time of day,
+   an outer and an inner line, the top left and bottom right corners cut. The colours are in styles.css. */
+
+:where(.sign) {
+  position: relative;
+  padding: 22px 26px;
+}
+.sign,
+.sign-action,
+.chip {
+  isolation: isolate;
+  color: var(--paper);
+}
+/* The look is drawn on two layers behind, so that nothing cuts off a focus ring or a shadow of the contents. */
+:is(.sign, .sign-action, .chip)::before,
+:is(.sign, .sign-action, .chip)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  /* the two lines across the cut corners; the rest of the outline is the border */
+  background:
+    linear-gradient(
+        135deg,
+        transparent calc(50% - 0.6px),
+        var(--edge) 0 calc(50% + 0.6px),
+        transparent 0
+      )
+      0 0 / var(--cut) var(--cut) border-box no-repeat,
+    linear-gradient(
+        135deg,
+        transparent calc(50% - 0.6px),
+        var(--edge) 0 calc(50% + 0.6px),
+        transparent 0
+      )
+      100% 100% / var(--cut) var(--cut) border-box no-repeat,
+    var(--fill, none);
+  border: 1px solid var(--edge);
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--edge) var(--sign-lit), transparent);
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  transition:
+    border-color var(--sign-ease),
+    box-shadow 0.6s var(--ease),
+    background-color var(--sign-ease);
+}
+.sign {
+  --cut: 14px;
+  --edge: color-mix(in srgb, var(--tone, var(--sign-line)) 62%, transparent);
+}
+.sign::before {
+  --fill: linear-gradient(var(--sign-pane), var(--sign-pane));
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+.sign::after {
+  --edge: color-mix(in srgb, var(--tone, var(--sign-line)) 48%, transparent);
+  inset: 5px;
+}
+
+/* ---------- buttons ---------- */
+.sign-action,
+.chip {
+  --cut: 8px;
+  --edge: color-mix(in srgb, var(--tone, var(--sign-line)) 80%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--sign-ease);
+}
+.sign-action {
+  padding: 4px 24px;
+  font-family: var(--sign-face);
+  font-size: 20px;
+  line-height: 1.2;
+}
+:is(.sign-action, .chip)::before {
+  --fill: linear-gradient(var(--sign-enamel), var(--sign-enamel));
+}
+:is(.sign-action, .chip)::after {
+  inset: 4px;
+  opacity: 0.45;
+  transition: opacity var(--sign-ease);
+}
+:is(.sign-action, .chip):is(:hover, :focus-visible) {
+  --edge: var(--tone, var(--sign-gold));
+  color: var(--tone, var(--sign-gold));
+}
+:is(.sign-action, .chip):is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+:is(.sign-action, .chip):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+:is(.sign-action, .chip):active {
+  translate: 0 1px;
+}
+:is(.sign-action, .chip):is(:disabled, [aria-disabled='true']) {
+  color: var(--paper-50);
+  cursor: default;
+}
+.sign-action[aria-disabled='true'] {
+  cursor: progress;
+}
+/* chosen, among several */
+.sign-action[aria-pressed='true'] {
+  --edge: var(--tone, var(--sign-gold));
+}
+.sign-action[aria-pressed='true']::before {
+  --sign-enamel: color-mix(in srgb, var(--tone, var(--sign-gold)) 24%, var(--sign-glass));
+}
+.sign-action__arrow {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.sign-action--quiet {
+  padding: 4px 6px;
+  font-size: 18px;
+  text-decoration: underline 1px;
+  text-underline-offset: 6px;
+}
+.sign-action--quiet::before,
+.sign-action--quiet::after {
+  content: none;
+}
+
+/* ---------- a section's plate ---------- */
+/* What is long scrolls inside it; the way on stays in sight below. */
+.panel__sign {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.panel__glass {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-30) transparent;
+  overscroll-behavior: contain;
+}
+/* room for the focus rings at the scroller's edge */
+.panel__glass {
+  margin: -6px;
+  padding: 6px;
+}
+.panel__action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 18px;
+}
+:is(.ui, .about) .sign .field select {
+  color-scheme: dark;
+}
+.sign .form__pair {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+.sign :is(.field__error, .form__status[data-phase='failed']) {
+  color: var(--sign-alert);
+}
+.sign .field [aria-invalid='true'] {
+  border-color: var(--sign-alert);
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  :where(.sign) {
+    padding: 18px;
+  }
+  .panel__action {
+    margin-top: 14px;
+  }
+}
+.hero__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 26px;
+}

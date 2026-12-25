@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { readColors } from '@core/city/about/shared/color';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { readColors, type RGB } from '@core/city/about/shared/color';
+import { css } from '@core/city/halcyon/city/marks/billboard-plan';
+import { SKILL_HUES } from '@core/city/halcyon/city/marks/skill-hues';
 import { Picker } from '../shared/Picker';
 import type { SkillGroup } from '@core/city/about/helix/content';
 import {
@@ -17,23 +19,18 @@ export interface SkillStrandsProps {
   groups: SkillGroup[];
   /** Names the component for screen readers. */
   label?: string;
-  /** Pale page: mount afresh (a new key) when this changes. */
-  day: boolean;
   /** Skip WebGL. */
   canvas2d?: boolean;
 }
 
+/** Each category in its colour on the city's tree. */
+const TONES = SKILL_HUES.map(css);
 const PICKER = 52; // room under the helix for the category picker, in pixels
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
 /** Fills its parent and draws nothing behind itself. */
-export function SkillStrands({
-  groups,
-  label = 'Skills',
-  day,
-  canvas2d = false,
-}: SkillStrandsProps) {
+export function SkillStrands({ groups, label = 'Skills', canvas2d = false }: SkillStrandsProps) {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -75,7 +72,7 @@ export function SkillStrands({
         mark: '--mark',
         back: '--plate-solid',
       }),
-      day,
+      marks: TONES.map((t) => t.match(/\d+/g)!.map(Number) as RGB),
     };
     const makeRenderer = (): Renderer =>
       (canvas2d ? null : createWebGL(el, s, look)) ?? createCanvas2D(el, look);
@@ -266,7 +263,7 @@ export function SkillStrands({
       renderer.dispose();
       scene.current = null;
     };
-  }, [groups, canvas2d, day]);
+  }, [groups, canvas2d]);
 
   const onKey = (e: KeyboardEvent) => {
     const s = scene.current;
@@ -291,6 +288,7 @@ export function SkillStrands({
       className="skill-strands"
       aria-label={label}
       data-chosen={category >= 0 || undefined}
+      style={TONES[category] ? ({ '--mark': TONES[category] } as CSSProperties) : undefined}
     >
       <canvas ref={canvas} className="skill-strands__canvas" aria-hidden="true" />
       <div

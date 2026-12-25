@@ -1,10 +1,13 @@
 import { createRoot } from 'react-dom/client';
 import { readBrowserOverride, readSignals } from '@core/city/deviceSignals';
 import { resolveTier } from '@core/city/quality';
+import { sceneContent } from '@core/city/halcyon/port/content';
+import { CONTENT } from '@core/city/readContent';
+import { localStore, readSensors } from '@core/city/sensors';
 import { parseRoute } from '@core/city/routes';
 import { App } from './App';
 import { loadPage } from './ui/lazyPages';
-import { isDay, readDefault } from './ui/theme';
+import { currentMood, readDefault } from './ui/theme';
 
 /**
  * Starts the city in `root`, in place of the loading screen the server sent. `plain` is the same content as
@@ -26,7 +29,22 @@ export async function mountCity(root: HTMLElement, plain: HTMLElement | null): P
   window.scrollTo(0, 0);
   const { tier, auto } = resolveTier('auto', readBrowserOverride(), readSignals);
   createRoot(root).render(
-    <App quality={tier === 'off' ? null : { tier, auto, day: isDay }} early={tier !== 'high'} />,
+    <App
+      quality={
+        tier === 'off'
+          ? null
+          : {
+              tier,
+              auto,
+              mood: currentMood,
+              content: sceneContent(CONTENT),
+              base: '/halcyon/',
+              arrive: 'arrive' in document.documentElement.dataset,
+              found: readSensors(localStore()),
+            }
+      }
+      early={tier !== 'high'}
+    />,
   );
   plain?.remove();
 }

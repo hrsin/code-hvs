@@ -1,5 +1,5 @@
 /**
- * Text against what is really painted behind it (helpers/contrast.ts), by night and by day. With
+ * Text against what is really painted behind it (helpers/contrast.ts), by night, at dusk and by day. With
  * the 3D off, the still picture of the city is behind the text: the same scene, holding still.
  */
 import { expect, test } from './fixtures';
@@ -17,7 +17,7 @@ test.use({ reducedMotion: 'reduce' });
 const DRAWN =
   '.skill-strands__names, .home-map__pin, .roll__strip, .action--liquid[data-drawn], .keyed';
 
-for (const theme of ['night', 'day'])
+for (const theme of ['night', 'dusk', 'day'])
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
@@ -25,6 +25,8 @@ for (const theme of ['night', 'day'])
     for (const [path, root] of [
       ['/', '.ui main'],
       ['/about', '.about'],
+      ['/experience', '.about'],
+      ['/skills', '.about'],
       ['/projects', '.about'],
       ['/contact', '.about'],
       ['/projects/six-layer-ecu', '.sc-root [role="dialog"]'],
@@ -59,3 +61,63 @@ for (const theme of ['night', 'day'])
         expect(measured).toBeGreaterThan(8);
         expect([...failures]).toEqual([]);
       });
+
+for (const theme of ['night', 'dusk', 'day'])
+  for (const width of [1440, 390])
+    test(`the open menu by ${theme} at ${width}px`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem('neon-deck:theme', t), theme);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/about');
+      await page.locator('.metro__toggle').click();
+      await expect(page.locator('.metro__station').first()).toBeVisible();
+      await page.waitForTimeout(1500); // the panel opens
+      // the helper leaves out what lies at a link, taking it for a bar over the words; here the words are the links
+      await page.addStyleTag({ content: '.metro__menu * { pointer-events: none !important }' });
+      // not the board: it is a picture of one, with its dots over its letters, and hidden from screen readers
+      const runs = await measureContrast(page, '.metro__menu', '.metro__board');
+      expect(runs.length).toBeGreaterThan(5);
+      expect(runs.filter((r) => r.ratio < r.required).map((r) => `${r.text} ${r.ratio}`)).toEqual(
+        [],
+      );
+    });
+
+test("by day on a phone without WebGL the map's words can be read", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('neon-deck:theme', 'day');
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      ...a: []
+    ) {
+      return /webgl/.test(kind) ? null : real.call(this, kind, ...a);
+    } as typeof real;
+  });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/about');
+  await page.locator('.about__map').scrollIntoViewIfNeeded();
+  await expect(page.locator('.home-map')).toHaveAttribute('data-map', 'off');
+  await page.locator('.home-map__step').first().scrollIntoViewIfNeeded();
+  const runs = await measureContrast(page, '.home-map');
+  expect(runs.length).toBeGreaterThan(1);
+  expect(runs.filter((r) => r.ratio < r.required).map((r) => `${r.text} ${r.ratio}`)).toEqual([]);
+});
+
+test('by day a focus ring and selected text stand out', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'day'));
+  await page.goto('/contact');
+  const link = page.locator('.foot a').first();
+  await page.keyboard.press('Tab');
+  await link.focus();
+  await expect(link).toHaveCSS('outline-color', 'rgb(238, 191, 98)'); // gold on the dark strip
+  const chosen = await page.locator('.write__email').evaluate((el) => {
+    const { color, backgroundColor } = getComputedStyle(el, '::selection');
+    return [color, backgroundColor];
+  });
+  expect(chosen).toEqual(['rgb(6, 20, 24)', 'rgb(238, 191, 98)']);
+  await page.goto('/projects/six-layer-ecu');
+  const back = page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true });
+  await page.keyboard.press('Shift');
+  await back.focus();
+  await expect(back).toHaveCSS('outline-color', 'rgb(107, 67, 12)'); // bronze on the pale stone
+});

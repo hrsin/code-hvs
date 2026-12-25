@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type { EngineCallbacks, EngineHandle, EngineOptions } from '@core/city/engine/Engine';
 
 // Thin React adapter: owns the canvas, builds the engine once, disposes it on unmount.
@@ -8,6 +8,8 @@ export function Stage(props: {
   options: EngineOptions;
   callbacks: EngineCallbacks;
   onEngine(e: EngineHandle | null): void;
+  /** What gives the page its length: the city measures it out itself. On the page before this mounts. */
+  spacer: RefObject<HTMLElement | null>;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const cbs = useRef(props.callbacks);
@@ -16,6 +18,7 @@ export function Stage(props: {
   onEngine.current = props.onEngine;
 
   const options = useRef(props.options); // read once, when the city is built
+  const spacer = useRef(props.spacer);
 
   useEffect(() => {
     const el = canvas.current;
@@ -28,12 +31,22 @@ export function Stage(props: {
       frame: (f) => cbs.current.frame?.(f),
       hover: (h) => cbs.current.hover?.(h),
       error: (e) => cbs.current.error?.(e),
+      openProject: (slug) => cbs.current.openProject?.(slug),
+      sectionChange: (id, i) => cbs.current.sectionChange?.(id, i),
+      play: (i) => cbs.current.play?.(i),
+      found: (n, i, all) => cbs.current.found?.(n, i, all),
     };
     // Loaded on its own, so the page around it doesn't wait for it (and goes without it when there is no 3D).
     import('@core/city/engine/Engine')
       .then(({ createEngine }) => {
         ctrl.signal.throwIfAborted();
-        return createEngine(el, options.current, proxy, ctrl.signal);
+        const length = spacer.current.current;
+        return createEngine(
+          el,
+          { ...options.current, ...(length ? { spacer: length } : {}) },
+          proxy,
+          ctrl.signal,
+        );
       })
       .then((e) => {
         if (ctrl.signal.aborted) {

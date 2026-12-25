@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { awards, education, identity, stats, type Credit } from '@core/city/content';
 import type { EngineHandle } from '@core/city/engine/Engine';
-import { Action } from '../ui/Action';
+import { Sign } from '../ui/sign/Sign';
+import { SignAction } from '../ui/sign/SignAction';
 import { CONTACT, isSiteLink } from '../ui/pages';
 import { useDay } from '../ui/theme';
 import {
@@ -138,7 +139,7 @@ export function AboutPage({
             <a href={`mailto:${identity.email}`}>Email</a>
           </p>
         </div>
-        <div className="about__plate about__time">
+        <Sign className="about__time">
           <h2 key={`t${liveKey}`}>{words.title}</h2>
           <Near className="about__pulse">
             <Pulse key={`${theme}|${liveKey}`} activity={live} />
@@ -146,7 +147,7 @@ export function AboutPage({
           <p className="about__hint">
             {words.text} {activity.hint} Updated {updated}.
           </p>
-        </div>
+        </Sign>
       </section>
 
       <Near className="about__map">
@@ -171,9 +172,9 @@ export function AboutPage({
             </div>
           ))}
         </dl>
-        <div className="about__plate about__roles">
+        <Sign className="about__roles">
           <Roles key={theme} />
-        </div>
+        </Sign>
         <div className="about__pair">
           <Credits id="achievements" title="Awards" rows={awards} />
           <Credits id="education" title="Education" rows={education} />
@@ -193,31 +194,35 @@ export function AboutPage({
           </ul>
           <p className="about__hint">{strengths.hint}</p>
         </div>
-        <Near className="about__plate about__helix">
-          <SkillStrands key={theme} groups={groups} day={day} />
-        </Near>
+        <Sign className="about__helix">
+          <Near className="about__helix-box">
+            <SkillStrands groups={groups} />
+          </Near>
+        </Sign>
       </section>
 
       <section className="about__section">
         <Rise text={goodToKnow.title} />
-        <ul className="about__plate about__readers">
-          {goodToKnow.readers.map((r) => (
-            <li key={r.who}>
-              <h3>{r.who}</h3>
-              <Soft text={r.text} />
-              <a href={r.link.href} {...external(r.link.href)}>
-                {r.link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Sign className="about__stories">
+          <ul className="about__readers">
+            {goodToKnow.readers.map((r) => (
+              <li key={r.who}>
+                <h3>{r.who}</h3>
+                <Soft text={r.text} />
+                <a href={r.link.href} {...external(r.link.href)}>
+                  {r.link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Sign>
       </section>
 
       <section className="about__section about__contact">
         <Rise text={contact.title} />
         <Soft text={contact.text} />
         <div className="about__write">
-          <Action href={CONTACT} label={contact.button} done={contact.done} />
+          <SignAction href={CONTACT} label={contact.button} />
         </div>
         <a className="about__email" href={`mailto:${identity.email}`}>
           {identity.email}

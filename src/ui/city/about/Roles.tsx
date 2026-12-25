@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { floorAt } from '@core/city/about/lift';
 import { experience } from '@core/city/content';
 import type { Role } from '@core/city/contentTypes';
+import { css, HUES } from '@core/city/halcyon/city/marks/billboard-plan';
 import { Room } from './Rooms';
 import './Roles.css';
 
@@ -10,12 +11,14 @@ const ROOF = 66;
 const CAR = 58;
 const DOWN = ROOF + experience.length * FLOOR; // the street
 
-/** One role in full. On a phone the work is folded away behind a button, unless a link led to this role. */
-function Entry({ role: r }: { role: Role }) {
+const tone = (i: number) => ({ '--tone': css(HUES[i % HUES.length]!) }) as CSSProperties;
+
+/** One role in full, in its colour on the city's billboard. On a phone the work is folded away behind a button, unless a link led to this role. */
+function Entry({ role: r, at }: { role: Role; at: number }) {
   const [open, setOpen] = useState(() => location.hash === `#${r.anchor}`);
   const work = `${r.anchor}-work`;
   return (
-    <li id={r.anchor} data-open={open}>
+    <li id={r.anchor} data-open={open} style={tone(at)}>
       <h3>{r.title}</h3>
       <p className="roles__where">
         {r.org}, <span>{r.when.replace(' — ', ' to ')}</span>
@@ -103,6 +106,7 @@ export function Roles() {
             <g
               key={r.anchor}
               className="tower__floor"
+              style={tone(i)}
               transform={`translate(0 ${ROOF + i * FLOOR})`}
             >
               <rect className="tower__light" x="20" width="262" height={FLOOR} />
@@ -122,8 +126,8 @@ export function Roles() {
         </svg>
       </div>
       <ol>
-        {experience.map((r) => (
-          <Entry key={r.anchor} role={r} />
+        {experience.map((r, i) => (
+          <Entry key={r.anchor} role={r} at={i} />
         ))}
       </ol>
     </div>

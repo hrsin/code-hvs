@@ -3,6 +3,7 @@ import { Color, SRGBColorSpace } from 'three';
 import { readColors, type RGB } from '@core/city/about/shared/color';
 import { Picker } from '../shared/Picker';
 import type { Pin, Step } from '@core/city/about/map/content';
+import '../../ui/sign/sign.css';
 import './HomeMap.css';
 import { MapScene, type MapColors } from '@core/city/about/map/mapScene';
 
@@ -190,6 +191,8 @@ export function HomeMap({ steps, homeLabel, pins, day }: Props) {
           ))}
         </div>
         <div className="home-map__steps">
+          {/* what the words stand on where they lie over the map: on narrow screens */}
+          <div className="home-map__card sign" aria-hidden="true" />
           {steps.map((step, i) => (
             <div className="home-map__step" key={step.place} data-on={i === stop}>
               <h3>{step.title}</h3>
@@ -197,7 +200,7 @@ export function HomeMap({ steps, homeLabel, pins, day }: Props) {
             </div>
           ))}
         </div>
-        <div className="home-map__scale" ref={bar} aria-hidden="true" />
+        <div className="home-map__scale on-sign" ref={bar} aria-hidden="true" />
         <div className="home-map__picker">
           <Picker
             label="Place on the map"

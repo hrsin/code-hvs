@@ -54,7 +54,10 @@ The shell and behavior tables above now apply to the lab and the 404 page only.
 | Animation | Where | Trigger |
 |---|---|---|
 | Camera flight | `core/city/engine/Engine.ts`, `rig.ts`, `timeline.ts` | Scroll, the rail, the menu |
-| Night ↔ day | `engine/daylight.ts`, `ui/city/ui/SkySwitch.tsx` | The switch in the bar |
+| Night, dusk, day | `ui/city/ui/SkySwitch.tsx` (`engine.setMood`) | The switch in the bar |
+| The way in through the clouds | `core/city/arrival.ts` (option `arrive`) | The first visit in a tab; any input hurries it |
+| Free flight, photo mode | `ui/city/ui/play/` | The buttons, F and P; Esc goes back |
+| Controls step back | `ui/city/ui/useIdle.ts`, `live.css` | 5 s without input |
 | Headings and words | `ui/city/type/` | A section or page comes into view |
 | Project cards | `core/city/showcase/orbit.ts` | Drag, arrow keys, the pause and step buttons |
 | Map, skills, activity | `core/city/about/` | Scroll on `/about` |

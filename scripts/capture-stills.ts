@@ -1,7 +1,7 @@
 /**
  * Dev-only: render the pictures that stand in for the city where there is no 3D,
- * `public/stills/city-{night,day}.webp` (also under the page while a `medium` city is built), and the phones' own,
- * `city-phone-{night,day}.webp`, from the real scene at its first section. Re-run it when that view
+ * `public/stills/hero-{night,day}-wide.webp` (also under the page while a `medium` city is built), and the phones' own,
+ * `hero-{night,day}-tall.webp`, from the real scene at its first section. Re-run it when that view
  * changes.
  *
  *   npm run dev                                # in another terminal
@@ -16,9 +16,9 @@ import { chromium } from 'playwright';
 import sharp from 'sharp';
 
 const VIEWS = [
-  { name: 'city', quality: 'medium', viewport: { width: 1600, height: 900 }, scale: 1, webp: 62 },
+  { name: 'wide', quality: 'medium', viewport: { width: 1600, height: 900 }, scale: 1, webp: 62 },
   {
-    name: 'city-phone',
+    name: 'tall',
     quality: 'phone',
     viewport: { width: 412, height: 915 },
     scale: 2,
@@ -51,7 +51,7 @@ try {
       const webp = await sharp(await page.screenshot())
         .webp({ quality: view.webp, effort: 6 })
         .toBuffer();
-      const out = `public/stills/${view.name}-${time}.webp`;
+      const out = `public/stills/hero-${time}-${view.name}.webp`;
       writeFileSync(out, webp);
       console.log(`${out}: ${(webp.length / 1024).toFixed(1)} KB`);
       await page.close();

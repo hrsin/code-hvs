@@ -1,0 +1,247 @@
+/* While the city runs (html[data-city='ready']) it shows most of the words itself: the roles on a billboard, the
+   projects on panels, the skills as signs on a tree. What the page adds stands clear of them, on plates of its own. */
+
+/* for those who cannot see the city: said, not shown */
+.ui .visually-hidden,
+.sc-root .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Experience and Skills, where all of the city's signs are in sight: a line and the way on, along the bottom. */
+html[data-city='ready'] .panel--slim {
+  top: auto;
+  bottom: max(34px, 5vh);
+  width: auto;
+  max-height: none;
+  transform: translate3d(0, calc(var(--enter) * 26px), 0);
+}
+html[data-city='ready'] .panel--slim.panel--right {
+  right: auto;
+  left: 50%;
+  transform: translate3d(-50%, calc(var(--enter) * 26px), 0);
+}
+/* the question about return visits lies along the bottom until it is answered */
+html[data-city='ready'] body:has(.consent:not([hidden])) .panel--slim {
+  bottom: 100px;
+}
+.say {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+.say__words {
+  max-width: 24ch;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(20px, 1.7vw, 26px);
+  line-height: 1.2;
+}
+
+/* Dusk is lighter than night, and the page wears night: more goes behind the title, and plates under what stands
+   straight on the sky. */
+html[data-mood='dusk'] .ui__scrim {
+  background: radial-gradient(
+    84% 84% at 10% 78%,
+    rgba(var(--scrim-rgb), 0.86) 0%,
+    rgba(var(--scrim-rgb), 0.74) 45%,
+    rgba(var(--scrim-rgb), 0.36) 74%,
+    rgba(var(--scrim-rgb), 0) 100%
+  );
+}
+html[data-mood='dusk'] .rail__item {
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow:
+    0 0 2px rgba(5, 4, 10, 0.9),
+    0 1px 7px rgba(5, 4, 10, 0.85);
+}
+html[data-mood='dusk'] .rail__item.is-active {
+  color: var(--cyan);
+}
+
+/* This city is lit from below by night: on a phone, where the name lies over its brightest streets, they go behind a
+   veil as they do by day (styles.css). */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  html[data-theme='night'][data-city='ready'] .ui__scrim {
+    background: linear-gradient(
+      to top,
+      rgba(var(--scrim-rgb), 0.86) 34%,
+      rgba(var(--scrim-rgb), 0.66) 46%,
+      rgba(var(--scrim-rgb), 0) 66%
+    );
+  }
+}
+
+/* These hang a little before the picture. Projects and Contact go by their places in it (usePlace.ts). */
+@media (min-width: 761px) and (min-aspect-ratio: 9/10) {
+  html[data-city='ready'] :is(#hero, .panel--slim) {
+    translate: var(--sway, 0) 0;
+  }
+}
+
+/* Contact: a plate, and the form it opens in the window at the left, across where the scene says (ContactPanel.tsx) and
+   down as far as it needs. */
+#contact :is(.contact__plate, .contact__pane)[hidden] {
+  display: none;
+}
+.contact__hold {
+  display: contents;
+}
+.contact__plate .contact__email {
+  margin: 6px 0 0;
+}
+.contact__plate .links {
+  gap: 0 18px;
+  margin-top: 4px;
+}
+.contact__plate .link {
+  padding: 10px 0 2px; /* tall enough for a finger */
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .contact__plate {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .contact__plate > * {
+    flex: 1 0 100%;
+  }
+}
+.contact__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.contact__top .say__words:focus {
+  outline: none; /* it only leads a screen reader in */
+}
+html[data-city='ready'] #contact[data-placed] {
+  inset: 0;
+  width: auto;
+  max-height: none;
+  transform: none;
+}
+#contact[data-placed] .contact__pane {
+  position: absolute;
+  top: max(84px, 11vh);
+  max-height: calc(
+    var(--foot, 100vh) - max(84px, 11vh) - 24px
+  ); /* --foot: where the page ends, or the question on it begins */
+}
+/* beside the open form the list of sections shows its numbers, and its names only when pointed at */
+.ui:has(#contact[data-placed]) .rail {
+  z-index: 1;
+}
+.ui:has(#contact[data-placed]) .rail:not(:hover, :focus-within) .rail__label {
+  opacity: 0;
+}
+.ui:has(#contact[data-placed]) .rail:not(:hover, :focus-within) .rail__item::after {
+  right: auto;
+  width: 32px; /* behind the number alone */
+}
+
+/* ---------- the categories on the skills' tree ---------- */
+.picks,
+.skill-signs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+/* one line if there is any room for it: the tree's lowest signs are right above */
+.skill-signs {
+  width: max-content;
+  max-width: calc(100vw - 330px);
+}
+.sign-action.picks__key {
+  --edge: var(--tone, var(--sign-line));
+  padding: 4px 16px;
+  font-size: 18px;
+  color: color-mix(in srgb, var(--tone, var(--sign-gold)) 45%, var(--sign-cream));
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .picks {
+    gap: 6px;
+  }
+  .sign-action.picks__key {
+    padding: 4px 11px;
+  }
+}
+/* a phone held sideways: one line, to be drawn along, or it lies over the tree */
+@media (max-height: 520px) and (min-aspect-ratio: 9/10) {
+  .skill-signs,
+  .skill-signs .picks {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .skill-signs {
+    max-width: calc(100vw - 150px);
+    padding: 6px; /* the focus rings */
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    mask: linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
+  }
+  .skill-signs :is(.picks, .sign-action) {
+    flex: none;
+  }
+  html[data-city='ready'] body:not(:has(.consent:not([hidden]))) #skills.panel--slim {
+    bottom: 4px;
+  }
+}
+.panel__glass .picks {
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
+
+/* ---------- nobody at the controls ---------- */
+/* They step back and leave the view to the city. The name and the menu, which lead everywhere, stay. */
+.ui :is(.rail, .sky, .hud, .offer) {
+  transition: opacity 0.6s var(--ease);
+}
+html[data-idle] .ui :is(.rail, .sky, .hud, .offer):not(:hover, :focus-within, :focus-visible) {
+  opacity: 0;
+}
+
+/* ---------- a word in passing ---------- */
+.note {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  margin: 0;
+  padding: 11px 20px;
+  translate: -50% 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--sign-cream);
+  background: var(--sign-pane);
+  border: 1px solid var(--sign-line);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.note[data-on='true'] {
+  opacity: 1;
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .note {
+    top: 122px;
+  }
+}
+
+/* narrow: the first visit's question lies along the foot of the page, and what stands there makes room for it */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  html:not([data-city='flat']) body:has(.consent:not([hidden])) :is(#about, #skills, #contact) {
+    bottom: 128px;
+  }
+  html:not([data-city='flat']) body:has(.consent:not([hidden])) #contact {
+    max-height: calc(100svh - 200px);
+  }
+}

@@ -1,14 +1,15 @@
 /* The strip that ends the pages over the city (PageFoot.tsx) */
 .foot {
+  --mark: var(--sign-gold);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 4px 32px;
   padding: 16px max(var(--edge), var(--tab)) 16px var(--edge);
-  border-top: 1px solid var(--line);
-  background: var(--plate-solid);
-  color: var(--paper-70);
+  border-top: 1px solid var(--sign-line);
+  background: var(--sign-glass);
+  color: rgb(247 244 238 / 0.82); /* a sign: dark by day too */
   font-size: 14px;
 }
 .foot :is(.foot__links, .foot__print) {
@@ -20,16 +21,16 @@
 .foot a {
   display: inline-block;
   padding: 10px 0; /* tall enough for a finger */
-  color: var(--paper);
+  color: var(--sign-cream);
   font-weight: 500;
-  text-decoration-color: var(--paper-30);
+  text-decoration-color: rgb(247 244 238 / 0.4);
   text-underline-offset: 0.3em;
   transition:
     color 0.2s,
     text-decoration-color 0.2s;
 }
 .foot a:hover {
-  color: var(--mark);
+  color: var(--sign-gold);
   text-decoration-color: currentColor;
 }
 .foot a:active {

@@ -1,0 +1,7 @@
+/* A project's picture (Screen.tsx), wherever it hangs: on the projects page, a project's own page, and its link to the
+   next. Of no weight, so that each of those can shape it. */
+:where(.screen) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+}

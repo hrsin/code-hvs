@@ -60,7 +60,7 @@ export const citySchema = z.object({
     footer: z.object({ text, link: text }),
     projectsPage: titled.extend({
       /** What stands under the projects: a line and a button to About. */
-      more: z.object({ title: text, button: text, done: text }),
+      more: z.object({ title: text, button: text }),
     }),
     contactPage: titled,
   }),

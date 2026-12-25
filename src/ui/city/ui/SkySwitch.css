@@ -30,7 +30,7 @@
   opacity: calc(var(--dawn) * 0.9);
 }
 .sky__night {
-  opacity: calc(1 - var(--p) * 1.6);
+  opacity: calc(1.7 - var(--p) * 2); /* at dusk the lamps are lit already */
 }
 /* the moons at the top at night; half a turn brings the sun up from under the streets */
 .sky__wheel {
@@ -44,10 +44,10 @@
   fill: color-mix(in srgb, #4f6170 calc(var(--p) * 100%), #07050e);
 }
 .sky__a {
-  fill: #19f0ff;
+  fill: var(--sign-gold);
 }
 .sky__b {
-  fill: #ff2bd6;
+  fill: #4fb3b0;
 }
 .sky__c {
   fill: #ffb15c;

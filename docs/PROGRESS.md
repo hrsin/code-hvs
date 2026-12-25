@@ -27,9 +27,33 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### The home page in Halcyon's own style (branch `feat/halcyon-city`)
+- [x] H1 — Design and plan: `docs/superpowers/specs/2026-12-25-halcyon-page-design.md`, `docs/superpowers/plans/2026-12-25-halcyon-page.md` (both approved).
+- [x] H2 — Task 1, sign plates and buttons — DONE (the commit that adds this line)
+- [x] H3 — Task 2, the arrival — DONE (the commit that adds this line)
+- [x] H4 — Task 3, Experience and Skills — DONE (the commit that adds this line)
+- [x] H5 — Task 4, the projects plate — DONE (the commit that adds this line)
+- [x] H6 — Task 5, the contact form in the window — DONE (the commit that adds this line)
+- [x] H7 — Task 6, light, sway and the whole check — DONE (the commit that adds this line)
+- [x] H8 — A fresh review of the branch, and its findings — DONE (the commit that adds this line)
+- [x] H9 — The detail pages and the menu: design and plan (`docs/superpowers/…/2026-12-25-halcyon-pages*.md`), both approved
+- [x] H10 — Task 1, a project's picture brings its own size — DONE (the commit that adds this line)
+- [x] H11 — Task 2, the pages' shared look — DONE (the commit that adds this line)
+- [x] H12 — Task 3, the menu and the scroll bar — DONE (the commit that adds this line)
+- [x] H13 — Task 4, About's map and year — DONE (the commit that adds this line)
+- [x] H14 — Task 5, Experience and Skills — DONE (the commit that adds this line)
+- [x] H15 — Task 6, the projects and their pages — DONE (the commit that adds this line)
+- [x] H16 — Task 7, Contact and the whole check — DONE (the commit that adds this line)
+- [x] H17 — Firefox and WebKit, a fresh review, and its findings — DONE (the commit that adds this line).
+- [x] H18 — The small points left over from both reviews — DONE (the commit that adds this line).
+- [x] H19 — The words on the projects' panels are drawn at every pixel of the screen, like the skills' and the billboard's — DONE (the commit that adds this line).
+- [x] H20 — A better place for the contact form: the owner chose the small plate from mockups (ADR-101) — DONE (the commit that adds this line).
+- [x] H21 — The contact plate has the GitHub, LinkedIn and résumé links; no flying or photographing on phones (ADR-102: to be worked on later); the local 3D tests are quicker (ADR-103) — DONE (the commit that adds this line).
+- [x] H22 — `main` with its one content file merged in; the pages' ADR-100 is now ADR-104, because `main` had used the number. PR 31: merge once its checks pass — DONE (the commit that adds this line).
+
 ### One content file (branch `feat/single-content-file`, ADR-100)
 - [x] C1 — All content in `src/content/content.yaml`, checked with line numbers — DONE 5948ffa
-- [ ] C2 — Owner reviews, then merge — TODO
+- [x] C2 — Owner reviews, then merge — DONE (PR 30)
 - [ ] C3 — After `feat/halcyon-city` merges: move the home page's and the menu's labels into the file — TODO
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
@@ -512,6 +536,8 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-23 | feat/scroll-feel | X4 | DONE | Owner's list, job 2 and the footer strip (ADR-095); verify PASS (912); e2e chromium + pixel-7: 373 passed, 1 failed (a new test, under the consent bar; fixed, its file rerun: passed); next: job 5 (résumé source file) and job 6 (lab dropdown), both waiting for the owner | this commit
 2026-12-23 | feat/scroll-feel | X3 | FIX | CI's e2e failed on the new wheel test: the runner needed up to 23 s to apply the turns; the test now waits for them and measures in sections, not px; still fails with the count broken on purpose; the scrolling itself is unchanged | this commit
 2026-12-23 | claude/lab-default-theme | X5 | DONE | Owner's list, job 6 (ADR-096); verify PASS (926); e2e chromium + pixel-7: 390 passed, 6 skipped; owner: `npm run db:setup` | this commit
+2026-12-25 12:30 | phase-11 | — | DONE | Branch `feat/halcyon-city` (ADR-097, not merged): the Halcyon city in place of the neon-deck one, a trial the owner asked for. Verify PASS; e2e on chromium passes, the other browsers in the commit message. A real phone was not tried | see branch
+2026-12-25 14:40 | phase-11 | — | DONE | Branch `feat/halcyon-city` (ADR-098, not merged): the rest of Halcyon's page: free flight, photo mode, dusk, the way in through the clouds, skill categories, sensors, idle controls, the section in the address, a still per section. Verify PASS (897 unit tests); e2e in the commit message. A real phone and a gamepad were not tried | see branch
 2026-12-25 | feat/single-content-file | C1 | DONE | One content file (ADR-100); verify PASS (938); public build compared with main's, same words on every page; e2e chromium, 12 content-related specs: 93 passed; scene specs and other browsers not run | 5948ffa
 
 ## Phase exit reports

@@ -26,11 +26,8 @@
 .roles:has([data-active]) ol > li:not([data-active]) {
   opacity: 0.76; /* less, and it can't be read easily enough */
 }
-html[data-theme='day'] .roles:has([data-active]) ol > li:not([data-active]) {
-  opacity: 0.82;
-}
 .roles li[data-active] h3 {
-  color: var(--mark);
+  color: var(--tone);
 }
 .about .roles__where {
   margin: 4px 0 10px;
@@ -38,6 +35,7 @@ html[data-theme='day'] .roles:has([data-active]) ol > li:not([data-active]) {
   font-weight: 500;
 }
 .roles__where span {
+  color: var(--tone);
   white-space: nowrap;
 }
 
@@ -61,7 +59,7 @@ html[data-theme='day'] .roles:has([data-active]) ol > li:not([data-active]) {
   top: 0.62em;
   width: 7px;
   height: 7px;
-  background: var(--mark);
+  background: var(--tone);
 }
 .roles__skills {
   display: flex;
@@ -133,6 +131,10 @@ html[data-theme='day'] .roles:has([data-active]) ol > li:not([data-active]) {
     stroke 0.5s;
 }
 
+/* its colour on the billboard */
+.tower__floor {
+  --light: var(--tone);
+}
 .tower__floor[data-active] {
   --line-of: var(--paper);
 }
@@ -163,17 +165,17 @@ html[data-theme='day'] .roles:has([data-active]) ol > li:not([data-active]) {
   }
 }
 .tower__car rect {
-  fill: var(--cyan);
+  fill: var(--sign-gold);
 }
 .tower .tower__car path {
   stroke: var(--plate-solid);
   stroke-width: 2;
 }
-html:not([data-theme='day']) .tower :is(.tower__car, .tower__floor[data-active] .tower__lamp) {
+.tower :is(.tower__car, .tower__floor[data-active] .tower__lamp) {
   filter: drop-shadow(0 0 9px var(--light));
 }
-html:not([data-theme='day']) .tower .tower__car {
-  --light: var(--cyan);
+.tower .tower__car {
+  --light: var(--sign-gold);
 }
 
 /* over the words, where there is no room beside them */
@@ -186,7 +188,8 @@ html:not([data-theme='day']) .tower .tower__car {
     z-index: 1;
     top: var(--bar);
     height: min(38vh, 300px);
-    margin-inline: calc(-1 * clamp(20px, 4vw, 48px)); /* to the plate's own edges (AboutPage.css) */
+    margin: 6px calc(6px - clamp(20px, 4vw, 48px)) 0; /* to the plate's inner line (AboutPage.css), and its corner */
+    clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
     padding: 10px 0;
     background: var(--plate-solid);
     border-bottom: 1px solid var(--line);

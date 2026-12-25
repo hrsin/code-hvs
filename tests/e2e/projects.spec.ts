@@ -86,9 +86,22 @@ test('a field narrows the wall and the grid, and is kept', async ({ page }) => {
   await expect(page.locator('.work')).toHaveCount(2);
 });
 
+for (const width of [1440, 390])
+  test(`a project opened by its address does not scroll sideways at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/projects/six-layer-ecu');
+    const project = page.getByRole('dialog');
+    await expect(project.locator('canvas').first()).toBeVisible();
+    await expect.poll(() => project.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    const picture = (await project.locator('canvas').first().boundingBox())!;
+    expect(picture.width / picture.height).toBeCloseTo(8 / 5, 1);
+  });
+
 test('a project opened by its address leads to all of them, then to the city', async ({ page }) => {
   await page.goto('/projects/lap-analysis-toolchain');
-  await page.getByRole('link', { name: 'All projects' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'All projects' }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(now(page)).toHaveText('Lap Analysis');
   await page.getByRole('button', { name: 'Back to the city' }).click();
@@ -121,4 +134,54 @@ test('a project reached by name before the page has settled still comes round', 
   await expect(now(page)).toHaveText('Lap Analysis');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/lap-analysis-toolchain$/);
+});
+
+test("the wall and a project's page use the city's signs", async ({ page }) => {
+  await page.goto('/projects');
+  const wall = page.locator('.wall');
+  await expect(wall.getByRole('link', { name: 'Open project' })).toHaveClass(/sign-action/);
+  await expect(wall.getByRole('button', { name: 'Next project' })).toHaveClass(/sign-action/);
+  await page.goto('/projects/six-layer-ecu');
+  const project = page.getByRole('dialog');
+  await expect(project.locator('h1')).toHaveCSS('font-family', /Federo/);
+  await expect(project.getByRole('button', { name: 'Back', exact: true })).toHaveClass(
+    /sign-action/,
+  );
+  await expect(project.locator('.sign')).not.toHaveCount(0); // the results
+  await expect(project.locator('dd').first()).toHaveCSS('font-family', /IBM Plex Sans/); // what is read, not shown
+});
+
+test("on a small phone the fields keep clear of the menu's tab", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/projects');
+  await expect(page.locator('.works__controls label')).toHaveCount(7); // five fields, two views
+  const tab = (await page.locator('.metro__toggle').boundingBox())!;
+  for (const field of await page.locator('.works__controls label').all()) {
+    const box = (await field.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(tab.x);
+  }
+});
+
+test('going on from project to project keeps the place of a keyboard', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/projects/six-layer-ecu');
+  const project = page.getByRole('dialog');
+  const next = project
+    .getByRole('button', { name: /^Next: / })
+    .filter({ visible: true })
+    .first();
+  await next.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/driverless-perception$/);
+  await expect(next).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/lap-analysis-toolchain$/);
+  if (isMobile) return;
+  // the large one at the end of the story leads to the start of the next
+  await project.getByRole('button', { name: 'Next project' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/verse-job-tracker$/);
+  await expect(project.locator('h1')).toBeFocused();
 });

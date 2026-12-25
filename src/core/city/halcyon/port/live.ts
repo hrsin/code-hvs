@@ -1,0 +1,192 @@
+/**
+ * The scene behind the interface of the live site's present engine (its src/core/city/engine/Engine.ts and timeline.ts), so that its React page can mount this city with few changes. The parts the page needs before the city is there are in timeline.ts, which must stay free of three.js.
+ * What is the same, what differs and what has no counterpart is written down in docs/PORTING.md. tools/port.mjs mounts the scene through this file and checks it.
+ */
+import { createEngine as create } from '../scene';
+import type { EngineHandle as Handle } from '../scene-types';
+import type { Spot } from '../../place';
+import type { MoodName } from '../engine/moods';
+import type { Tier } from '../engine/quality';
+import type { PlayInfo } from '../play-types';
+import type { SceneContent, SectionId as Own } from '../sections';
+import { readSections, SECTION_IDS, TOTAL, type SectionId } from './timeline';
+
+const own = (id: SectionId): Own => (id === 'about' ? 'experience' : id);
+const theirs = (id: Own): SectionId => (id === 'experience' ? 'about' : id);
+const LABEL: Record<SectionId, string> = {
+  hero: 'Arrival',
+  about: 'Experience',
+  projects: 'Projects',
+  skills: 'Skills',
+  contact: 'Contact',
+};
+
+export interface FrameInfo {
+  T: number;
+  opacities: number[];
+  active: number;
+  shift: number;
+  /** New: where on the page the thing stands that this section's plate goes by, if the scene knows one. */
+  spot?: Spot | null;
+}
+export interface HoverInfo {
+  id: string;
+  label: string;
+  section: SectionId;
+  x: number;
+  y: number;
+}
+export interface EngineCallbacks {
+  progress?(p: number, label: string): void;
+  ready?(): void;
+  frame?(f: FrameInfo): void;
+  hover?(h: HoverInfo | null): void;
+  error?(e: Error): void;
+  /** New: the front panel of the workshop was clicked. */
+  openProject?(slug: string): void;
+  /** New: a category of skills was chosen in the scene, or -1 for all. */
+  skillsChange?(i: number): void;
+  /** New: the page rests at another section. `i` is its place. */
+  sectionChange?(id: SectionId, i: number): void;
+  /** New: the visitor took the car or a camera, or came back; also every frame in flight. */
+  play?(i: PlayInfo): void;
+  /** New: a hidden sensor was found: how many so far, which one, and how many there are. */
+  found?(count: number, which: number, all: number): void;
+}
+export interface EngineOptions {
+  tier: Exclude<Tier, 'off'>;
+  auto: boolean;
+  day?: () => boolean;
+  /** New: the words the city shows. */
+  content: SceneContent;
+  /** New: start in this mood whatever `day` says. As a function it is asked when the city begins to build. */
+  mood?: MoodName | (() => MoodName);
+  /** New: the element that gives the page its length. */
+  spacer?: HTMLElement;
+  /** New: where models/, paths/ and tex/ are served from. */
+  base?: string;
+  /** New: play the way in through the clouds. */
+  arrive?: boolean;
+  /** New: hidden sensors found on earlier visits. */
+  found?: readonly number[];
+}
+export interface EngineHandle extends Pick<
+  Handle,
+  | 'jumpTo'
+  | 'stats'
+  | 'setCovered'
+  | 'setMood'
+  | 'setDay'
+  | 'fly'
+  | 'photo'
+  | 'leave'
+  | 'lens'
+  | 'dispose'
+> {
+  scrollToSection(id: SectionId): void;
+  /** The arc of projects: turn it, ask which one is in front, and hear when that changes. */
+  projects: Handle['projects'] & {
+    front(): string;
+    listen(fn: (slug: string) => void): () => void;
+  };
+  /** The categories of skills: choose one, ask which one it is, and hear when that changes. */
+  skills: Handle['skills'] & { listen(fn: () => void): () => void };
+}
+
+export async function createEngine(
+  canvas: HTMLCanvasElement,
+  o: EngineOptions,
+  cb: EngineCallbacks = {},
+  signal?: AbortSignal,
+): Promise<EngineHandle> {
+  const opacities = SECTION_IDS.map(() => 0);
+  const asked = typeof o.mood === 'function' ? o.mood() : o.mood;
+  const mood = asked ?? (o.day && !o.day() ? 'night' : 'day');
+  // the page can be read, and scrolled, while the city is being built: begin where the visitor has got to
+  const reached = (): number =>
+    readSections(
+      (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) * TOTAL,
+      [],
+    );
+  let front = o.content.projects[0]?.id ?? '';
+  const listeners = new Set<(slug: string) => void>();
+  const choosers = new Set<() => void>();
+  const city = await create(
+    canvas,
+    {
+      tier: o.tier,
+      auto: o.auto,
+      mood,
+      content: o.content,
+      start: reached,
+      still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      ...(o.arrive ? { arrive: true } : {}),
+      ...(o.found ? { found: o.found } : {}),
+      ...(o.spacer ? { spacer: o.spacer } : {}),
+      ...(o.base ? { base: o.base } : {}),
+    },
+    {
+      progress: (p, l) => cb.progress?.(p, l),
+      ready: () => cb.ready?.(),
+      error: (e) => cb.error?.(e),
+      openProject: (id) => cb.openProject?.(id),
+      projectChange: (id) => {
+        front = id;
+        listeners.forEach((l) => l(id));
+      },
+      skillsChange: (i) => {
+        cb.skillsChange?.(i);
+        choosers.forEach((l) => l());
+      },
+      sectionChange: (id, i) => cb.sectionChange?.(theirs(id), i),
+      play: (i) => cb.play?.(i),
+      found: (n, i, all) => cb.found?.(n, i, all),
+      // a card fades with its own flight here, so its visibility comes from the engine and not from the scroll alone
+      frame: (f) => {
+        opacities.fill(0);
+        opacities[f.section] = f.reading;
+        cb.frame?.({ T: f.T, opacities, active: f.section, shift: f.shift, spot: f.spot ?? null });
+      },
+      hover: (h) =>
+        cb.hover?.(
+          h && { id: h.id, label: LABEL[theirs(h.id)], section: theirs(h.id), x: h.x, y: h.y },
+        ),
+    },
+    signal,
+  );
+  return {
+    scrollToSection: (id) => city.scrollToSection(own(id)),
+    jumpTo: (T) => city.jumpTo(T),
+    stats: () => city.stats(),
+    setCovered: (v) => city.setCovered(v),
+    setMood: (m, i) => city.setMood(m, i),
+    setDay: (d, i) => city.setDay(d, i),
+    projects: {
+      ...city.projects,
+      front: () => front,
+      listen: (fn) => {
+        listeners.add(fn);
+        return () => void listeners.delete(fn);
+      },
+    },
+    skills: {
+      show: (w) => city.skills.show(w),
+      get chosen() {
+        return city.skills.chosen;
+      },
+      listen: (fn) => {
+        choosers.add(fn);
+        return () => void choosers.delete(fn);
+      },
+    },
+    fly: () => city.fly(),
+    photo: () => city.photo(),
+    leave: () => city.leave(),
+    lens: city.lens,
+    dispose: () => {
+      listeners.clear();
+      choosers.clear();
+      city.dispose();
+    },
+  };
+}

@@ -6,6 +6,7 @@ import { CityPage } from '../about/shared/CityPage';
 import { Rise, Soft } from '../type/PageWords';
 import { ContactForm, type FormSignals } from '../ui/ContactForm';
 import { useFlat } from '../ui/scene';
+import { Sign } from '../ui/sign/Sign';
 import { useDay } from '../ui/theme';
 import './ContactPage.css';
 
@@ -58,9 +59,9 @@ export function ContactPage({ engine, ready }: { engine: EngineHandle | null; re
             </Suspense>
           </div>
         )}
-        <div className="about__plate write__plate">
+        <Sign className="write__plate">
           <ContactForm signals={signals} />
-        </div>
+        </Sign>
       </section>
     </CityPage>
   );

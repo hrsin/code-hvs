@@ -2,6 +2,7 @@ import { useEffect, useRef, type Ref, useImperativeHandle } from 'react';
 import { STILL_AT, paintScreen } from '@core/city/projects/screen';
 import type { Project } from '@core/city/showcase/content';
 import { still } from '../type/effects';
+import './screen.css';
 
 interface Props {
   project: Project;

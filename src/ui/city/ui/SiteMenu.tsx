@@ -9,7 +9,7 @@ import { useEngine, useFlat } from './scene';
 // The menu's stations. Home flies the camera back to the start; the others open their pages. About's parts are
 // the scene's Experience and Skills.
 const stations: Station[] = [
-  { id: 'hero', label: 'Home', href: '/', about: 'Back to the start', light: 'var(--cyan)' },
+  { id: 'hero', label: 'Home', href: '/', about: 'Back to the start', light: 'var(--sign-gold)' },
   {
     id: 'about',
     label: 'About',
@@ -18,21 +18,21 @@ const stations: Station[] = [
       { id: 'about', label: 'Experience', href: '/#about' },
       { id: 'skills', label: 'Skills', href: '/#skills' },
     ],
-    light: 'var(--lime)',
+    light: 'var(--sign-gold)',
   },
   {
     id: 'projects',
     label: 'Projects',
     href: PROJECTS_PAGE,
     about: `${PROJECTS.length} projects I've worked on`,
-    light: 'var(--amber)',
+    light: 'var(--sign-gold)',
   },
   {
     id: 'contact',
     label: 'Contact',
     href: CONTACT,
     about: 'Send me a message',
-    light: 'var(--magenta)',
+    light: 'var(--sign-gold)',
   },
 ];
 
@@ -49,11 +49,13 @@ export function SiteMenu({ active }: { active: number }) {
     follow(href === '/' ? '/#hero' : href, engine);
   };
 
+  const first = useRef(location.hash); // the address follows the city later on (useAddress)
   const placed = useRef(false); // once: the visitor may have moved on by the time the engine is there
   // a link opened in a new tab (or shared), e.g. /#skills, starts at that section
   useEffect(() => {
     if (location.pathname !== '/' || (placed.current && !flat)) return;
-    const id = location.hash === '#experience' ? '#about' : location.hash; // the name the section used to have
+    const hash = engine ? first.current : location.hash;
+    const id = hash === '#experience' ? '#about' : hash; // the name the section used to have
     const i = sections.findIndex((s) => `#${s.id}` === id);
     if (i < 0) return;
     placed.current = true;

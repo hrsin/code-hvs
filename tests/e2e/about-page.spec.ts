@@ -61,3 +61,45 @@ test('the contact page ends with the small print alone, and Privacy opens', asyn
   await links.click();
   await expect(page).toHaveURL(/\/privacy$/);
 });
+
+test('what stands on a plate keeps its colours when the time of day changes', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page.locator('.about__time canvas')).toBeVisible();
+  const grain = (of: string) =>
+    page.locator(of).evaluate((el) => getComputedStyle(el).getPropertyValue('--grain').trim());
+  const onPlate = await grain('.about__time');
+  expect(await grain('.about')).not.toBe(onPlate); // by day the open page has a deeper one
+  await page.getByRole('dialog').getByRole('slider', { name: 'Time of day' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-mood', 'dusk');
+  expect(await grain('.about__time')).toBe(onPlate);
+  expect(await grain('.about')).toBe(onPlate);
+});
+
+test("the map is drawn in the page's teal", async ({ page }) => {
+  await page.goto('/about');
+  const land = await page
+    .locator('.home-map')
+    .evaluate((el) => getComputedStyle(el).getPropertyValue('--map-land').trim());
+  expect(land).toBe('#5fa8a4');
+});
+
+test('a chosen category lights in its colour on the tree', async ({ page }) => {
+  await page.goto('/skills');
+  const helix = page.locator('.skill-strands');
+  await helix.getByRole('button').nth(1).click();
+  const amber = 'rgb(255, 156, 72)'; // css(SKILL_HUES[0])
+  await expect(helix.locator('.picker__named')).toHaveCSS('color', amber);
+});
+
+test('each role has its colour on the billboard, in the list and in the tower', async ({
+  page,
+}) => {
+  await page.goto('/experience');
+  for (const part of ['.roles ol > li', '.tower__floor']) {
+    await expect(page.locator(part)).toHaveCount(3);
+    const tones = await page
+      .locator(part)
+      .evaluateAll((els) => els.map((e) => (e as HTMLElement).style.getPropertyValue('--tone')));
+    expect(new Set(tones.filter(Boolean)).size, part).toBe(3);
+  }
+});

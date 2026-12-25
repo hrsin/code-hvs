@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { EngineHandle } from '@core/city/engine/Engine';
 import { DaySwitch } from '../../ui/DaySwitch';
+import { SignAction } from '../../ui/sign/SignAction';
 import { PageFoot } from './PageFoot';
 import { useScroller } from '../../ui/scroller';
 import { closePage, follow, isSiteLink, kept, plainClick, type PageId } from '../../ui/pages';
@@ -75,6 +76,7 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
       data-city={ready}
       onClick={(e) => {
         // the site's own links go through one door, so that "back" returns here
+        if (e.defaultPrevented) return; // a sign's link has gone through it already
         const href = (e.target as Element).closest('a')?.getAttribute('href');
         if (!isSiteLink(href) || !plainClick(e)) return;
         e.preventDefault();
@@ -83,20 +85,18 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
     >
       <div className="about__veil" aria-hidden="true" />
       <header className="about__bar">
-        <button
+        <SignAction
           ref={back}
-          type="button"
+          back
           className="about__back"
-          aria-label="Back to the city"
+          name="Back to the city"
+          label={
+            <span>
+              Back<span className="about__back-rest"> to the city</span>
+            </span>
+          }
           onClick={closePage}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-          <span>
-            Back<span className="about__back-rest"> to the city</span>
-          </span>
-        </button>
+        />
         <DaySwitch engine={engine} />
       </header>
       {children}

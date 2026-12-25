@@ -336,7 +336,7 @@ export function MetroMenu({ stations, activeId, onPage, onNavigate, links }: Pro
       <div ref={wash} className="metro-flood" aria-hidden="true" />
       <div
         ref={root}
-        className="metro"
+        className="metro on-sign"
         data-ui
         data-open={open}
         onKeyDown={onKeyDown}
