@@ -3,7 +3,7 @@
  * given plenty of time. What it looks like is checked by eye; these check that it starts, moves
  * with the page, gives way to the still picture, and keeps clear of data savers.
  */
-import { CITY_TEST, expect, heading, test, type Page } from './fixtures';
+import { CITY_TEST, drawn, expect, heading, test, type Page } from './fixtures';
 import { trackErrors } from './helpers/integrity';
 
 test.use({ sceneQuality: 'auto', viewport: { width: 900, height: 600 } });
@@ -41,7 +41,8 @@ for (const [width, height] of [
     for (const b of boxes) expect(b.right).toBeLessThan(width * 0.57); // where its wing begins
   });
 
-test('flying takes the place of the page, and Escape gives it back', async ({ page }) => {
+test('flying takes the place of the page, and Escape gives it back', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'not offered on a phone: see "on a touch device"');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = trackErrors(page);
   await page.goto('/?quality=low#skills');
@@ -145,7 +146,7 @@ test("the words on the front project's panel are whole", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?quality=low#projects');
   await expect(page.locator('.project-plate')).toBeVisible({ timeout: 180_000 });
-  await page.waitForTimeout(20_000); // the picture gathers over several frames, drawn in software
+  await drawn(page); // the picture gathers over several frames
   const spot = await page.locator('#projects').evaluate((el) => {
     const read = (k: string) => parseFloat(el.style.getPropertyValue(`--spot-${k}`));
     return { x: read('x'), y: read('y'), w: read('w') };
@@ -202,7 +203,7 @@ test('the form hangs in the window, holds still while in use, and can all be rea
   await section.locator('[name=name]').focus();
   const before = await pane.boundingBox();
   await page.mouse.move(1200, 100); // the camera leans after the pointer
-  await page.waitForTimeout(15_000); // a few frames, drawn in software
+  await drawn(page);
   expect(await pane.boundingBox()).toEqual(before);
   await section.locator('[name=name]').fill('Ada');
   await section.locator('[name=email]').fill('ada@example.com');
@@ -229,6 +230,8 @@ test('the contact plate opens the form in the left window, and takes it back', a
   await expect(write).toBeVisible({ timeout: 180_000 });
   await expect(section.locator('form')).toBeHidden();
   await expect(section.getByRole('link', { name: 'code.hvs@gmail.com' })).toBeVisible();
+  for (const name of ['GitHub', 'LinkedIn', 'Résumé'])
+    await expect(section.getByRole('link', { name })).toBeVisible();
   await expect(section.getByRole('heading', { level: 2 })).toHaveCount(1); // of those a screen reader finds
 
   await write.focus();
@@ -287,6 +290,14 @@ test("on a phone, a first visit's question leaves the form's button free", async
   const write = page.locator('#contact').getByRole('button', { name: 'Write a message' });
   const plate = (await write.boundingBox())!;
   expect(plate.y + plate.height).toBeLessThanOrEqual(bar.y);
+  // and on a small one the button stays on its plate
+  await page.setViewportSize({ width: 360, height: 740 });
+  const sign = (await page.locator('.contact__plate').boundingBox())!;
+  const key = (await write.boundingBox())!;
+  expect(key.x + key.width).toBeLessThanOrEqual(sign.x + sign.width - 12);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); // the page grew longer
+  await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true');
   await write.click();
   const send = (await page.locator('#contact .form__send').boundingBox())!;
   expect(send.y + send.height).toBeLessThanOrEqual(bar.y);
@@ -386,17 +397,6 @@ test('the projects card shows one project at work, and its numbers choose which'
   await expect(card.locator('.demo__key').nth(2)).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('without a graphics card, the still picture shows and the engine stays away', async ({
-  page,
-}) => {
-  const asked: string[] = [];
-  page.on('request', (r) => asked.push(r.url()));
-  await page.goto('/'); // no choice made: this browser draws WebGL in software
-  await expect(state(page)).toHaveAttribute('data-city', 'flat');
-  await expect(heading(page)).toBeVisible();
-  expect(asked.filter((u) => /\/Engine\./.test(u))).toEqual([]);
-});
-
 test('with 3D off, neither the engine nor its textures are downloaded', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (r) => asked.push(r.url()));
@@ -450,6 +450,15 @@ test.describe('on a touch device', () => {
     await expect(state(page)).toHaveAttribute('data-city', 'ready', { timeout: CITY_TEST });
     await expect(page.locator('.stage')).toHaveCSS('opacity', '1');
     await expect(page.locator('#projects')).toHaveAttribute('data-on', 'true');
+    // flying and photographing are for a computer, for now: no buttons, and no keys
+    await expect(page.locator('.hud')).toHaveCount(1);
+    await expect(
+      page.getByRole('button', { name: /^(Fly the city|Photo)$/, includeHidden: true }),
+    ).toHaveCount(0);
+    await page.keyboard.press('f');
+    await page.keyboard.press('p');
+    await drawn(page);
+    await expect(state(page)).toHaveAttribute('data-play', 'scroll');
     expect(asked.filter((u) => /\/halcyon\/tex\/scans-(512|1024)/.test(u))).toEqual([]);
     expect(asked.some((u) => u.includes('/stills/hero-day-tall.webp'))).toBe(true);
     expect(errors).toEqual([]);

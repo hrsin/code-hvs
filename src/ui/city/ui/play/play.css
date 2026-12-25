@@ -176,17 +176,6 @@ body:has(.consent:not([hidden])) .play {
   }
 }
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  /* the cards take the bottom of the screen: these go under the header, and the form's tall card takes their place */
-  .offer,
-  body:has(.consent:not([hidden])) .offer {
-    top: 66px;
-    bottom: auto;
-    right: 12px;
-    flex-direction: row;
-  }
-  .ui:has(#contact[data-on='true'] .contact__pane:not([hidden])) .offer {
-    visibility: hidden;
-  }
   .play {
     left: 12px;
     right: 12px;

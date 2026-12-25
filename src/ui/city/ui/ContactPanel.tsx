@@ -35,6 +35,14 @@ function Email() {
   );
 }
 
+/** GitHub, LinkedIn and the résumé. */
+const Elsewhere = () =>
+  identity.links.map((l) => (
+    <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="link">
+      {l.label}
+    </a>
+  ));
+
 function ContactBody({ signals }: { signals: FormSignals }) {
   return (
     <>
@@ -42,11 +50,7 @@ function ContactBody({ signals }: { signals: FormSignals }) {
       <Email />
       <ContactForm signals={signals} />
       <div className="links">
-        {identity.links.map((l) => (
-          <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="link">
-            {l.label}
-          </a>
-        ))}
+        <Elsewhere />
         <a href="/privacy" className="link">
           Privacy
         </a>
@@ -153,6 +157,9 @@ export const ContactPanel = forwardRef<HTMLElement>(function ContactPanel(_, ref
         <div>
           <h2 className="say__words">{copy.panels.contact}</h2>
           <Email />
+          <div className="links">
+            <Elsewhere />
+          </div>
         </div>
         <SignAction label="Write a message" onClick={() => turn(true)} />
       </Sign>

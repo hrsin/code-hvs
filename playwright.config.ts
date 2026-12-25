@@ -6,6 +6,15 @@ import { TEST_LAB_ENV } from './tests/e2e/lab';
 const PORT = 4322;
 const ONLY = process.env.E2E_PROJECTS?.split(',').map((s) => s.trim());
 
+/**
+ * On the owner's Windows computer the 3D city is drawn by the graphics card, which is several times quicker.
+ * CI has none and draws it in software; `E2E_SOFTWARE=1` does the same here.
+ */
+const CARD =
+  process.platform === 'win32' && !process.env.CI && !process.env.E2E_SOFTWARE
+    ? { launchOptions: { args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] } }
+    : {};
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -23,7 +32,7 @@ export default defineConfig({
   // `E2E_PROJECTS=chromium,webkit` narrows the set (e.g. a machine that cannot launch one of
   // them); CI runs them all.
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], ...CARD } },
     {
       name: 'firefox',
       use: {
@@ -35,7 +44,7 @@ export default defineConfig({
     },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
     { name: 'iphone-14', use: { ...devices['iPhone 14'] } },
-    { name: 'pixel-7', use: { ...devices['Pixel 7'] } },
+    { name: 'pixel-7', use: { ...devices['Pixel 7'], ...CARD } },
   ].filter((p) => !ONLY || ONLY.includes(p.name)),
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT}`,

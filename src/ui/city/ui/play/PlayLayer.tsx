@@ -4,15 +4,17 @@ import { hasFinePointer } from '@core/utils/media';
 import { FlightPanel } from './FlightPanel';
 import { PhotoPanel } from './PhotoPanel';
 import { playInfo, usePlayMode } from './store';
+import { useOffered } from './useOffered';
 import '../sign/sign.css';
 import './play.css';
 
 /**
  * Flying the car and photographing the city: the two buttons at every stop, their keys (F and P), and the panel that
- * takes the page's place meanwhile. `over`: a page stands over the city, which ends both.
+ * takes the page's place meanwhile. Not offered on phones. `over`: a page stands over the city, which ends both.
  */
 export function PlayLayer({ engine, over }: { engine: EngineHandle | null; over: boolean }) {
   const mode = usePlayMode();
+  const offered = useOffered();
   const panel = useRef<HTMLDivElement>(null);
   const from = useRef<HTMLElement | null>(null);
   const touch = !hasFinePointer();
@@ -35,7 +37,7 @@ export function PlayLayer({ engine, over }: { engine: EngineHandle | null; over:
   }, [over, mode, engine]);
 
   useEffect(() => {
-    if (!engine || over) return;
+    if (!engine || over || !offered) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const at = e.target as Element;
@@ -46,7 +48,7 @@ export function PlayLayer({ engine, over }: { engine: EngineHandle | null; over:
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [engine, over]);
+  }, [engine, over, offered]);
 
   if (!engine) return null;
   /** Someone who came by the keyboard is given their place back afterwards. */
@@ -56,14 +58,16 @@ export function PlayLayer({ engine, over }: { engine: EngineHandle | null; over:
   };
   return (
     <>
-      <div className="offer" data-ui>
-        <button type="button" className="chip" onClick={start('fly')}>
-          Fly the city
-        </button>
-        <button type="button" className="chip" onClick={start('photo')}>
-          Photo
-        </button>
-      </div>
+      {offered && (
+        <div className="offer" data-ui>
+          <button type="button" className="chip" onClick={start('fly')}>
+            Fly the city
+          </button>
+          <button type="button" className="chip" onClick={start('photo')}>
+            Photo
+          </button>
+        </div>
+      )}
       <div ref={panel}>
         {mode === 'flight' && <FlightPanel engine={engine} touch={touch} />}
         {mode === 'photo' && <PhotoPanel engine={engine} touch={touch} first={playInfo().lens} />}

@@ -1109,3 +1109,11 @@ Values the brief does not pin, chosen here:
 - **Decision (owner, from mockups):** the last stop shows a small plate with the address and "Write a message", on phones too. The form opens in the window at the left, so that the Herald, the monitors and the desk stay in view. Amends ADR-099, where the form hung in the middle window.
 - **How:** one form, shut away or open (`ContactPanel.tsx`), so nothing typed is lost; typing in it while the city is being built opens it. It shuts by Close, Escape, or by leaving the section with nothing typed. Without 3D it stands open in the page.
 - **Alternatives:** the open form in the left window (in view at once, but covers the skyline all the time); a low strip along the floor (does not fit short windows).
+
+### ADR-102: Flying and photographing only on a computer, for now (2026-12-25, on the branch `feat/halcyon-city`, not merged)
+- **Decision (owner):** phones offer neither, by button or by key. The code and its touch controls stay, to be worked on later: `src/ui/city/ui/play/useOffered.ts` is the one switch. It leaves out every touch device, and any window narrow enough for the phone's layout.
+
+### ADR-103: Local browser tests draw the city on the graphics card (2026-12-25, on the branch `feat/halcyon-city`, not merged)
+- **Decision:** on the owner's Windows computer Chromium and the Pixel 7 profile use the graphics card (`playwright.config.ts`). CI has none and draws in software as before; `E2E_SOFTWARE=1` does the same locally.
+- **Why:** nearly all the time went on drawing the city in software, at up to 5 s a frame. No test was removed. Fixed waits of 15 and 20 s became "six more frames, and at least three seconds" (`drawn`).
+- **Alternatives:** one loaded city shared by several tests (quicker still, but a fault in one test spoils the next).

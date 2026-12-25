@@ -95,6 +95,22 @@ html[data-mood='dusk'] .rail__item.is-active {
 .contact__plate .contact__email {
   margin: 6px 0 0;
 }
+.contact__plate .links {
+  gap: 0 18px;
+  margin-top: 4px;
+}
+.contact__plate .link {
+  padding: 10px 0 2px; /* tall enough for a finger */
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .contact__plate {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .contact__plate > * {
+    flex: 1 0 100%;
+  }
+}
 .contact__top {
   display: flex;
   align-items: center;

@@ -7,6 +7,7 @@ import { Head, Panel, Plate, Quiet, useSlim } from './Panel';
 import { RoleCards } from './RoleCards';
 import { ABOUT } from './pages';
 import { useEngine, useFlat } from './scene';
+import { useOffered } from './play/useOffered';
 import { SkillPicks } from './SkillPicks';
 import { Sign } from './sign/Sign';
 import { SignAction } from './sign/SignAction';
@@ -15,10 +16,11 @@ import { SignAction } from './sign/SignAction';
 // (via refs, no React re-render per frame); these components only describe the markup.
 // A section's words play when it arrives and reset once it has gone: each asks useArrived().
 
-/** The car waits beside the first view. Only once there is a city to fly in. */
+/** The car waits beside the first view. Only once there is a city to fly in, and not on phones. */
 function FlyKey() {
   const engine = useEngine();
-  if (!engine) return null;
+  const offered = useOffered();
+  if (!engine || !offered) return null;
   return <SignAction label="Fly the city" onClick={() => engine.fly()} />;
 }
 

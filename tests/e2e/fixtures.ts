@@ -30,6 +30,15 @@ export const CITY_START = 180_000;
 /** For a test that starts the city and then uses it. */
 export const CITY_TEST = 360_000;
 
+/** Until the city has drawn a few more frames: seconds each in software, a moment on a graphics card. */
+export async function drawn(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const from = performance.now();
+    for (let n = 0; n < 6 || performance.now() - from < 3000; n++)
+      await new Promise(requestAnimationFrame);
+  });
+}
+
 /**
  * `sceneQuality`: specs run with the 3D city off (`hvs:quality` = off), so parallel workers
  * rendering software WebGL (SwiftShader) don't starve each other. Specs of the 3D city opt in with `test.use({ sceneQuality: 'auto' })`.
