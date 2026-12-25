@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### The home page in Halcyon's own style (branch `feat/halcyon-city`)
+- [ ] H1 — Design: `docs/superpowers/specs/2026-12-25-halcyon-page-design.md` — written, waits for the owner's approval. Next: the plan, then its six steps.
+
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.
 - Job 5, the résumé, is on the branch `claude/resume-rebuild`.
