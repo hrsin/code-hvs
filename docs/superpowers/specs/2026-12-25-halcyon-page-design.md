@@ -1,7 +1,7 @@
 # The home page in Halcyon's own style: design
 
-Status: draft, waiting for the owner's approval. Approach chosen by the owner on 2026-12-25 ("Restyle and re-place").
-Branch: `feat/halcyon-city`. Nothing here is built yet.
+Status: approved by the owner on 2026-12-25, with all four calls. Plan: `docs/superpowers/plans/2026-12-25-halcyon-page.md`.
+Branch: `feat/halcyon-city`.
 
 ## Intent
 
@@ -93,7 +93,8 @@ PROJECTS                                 CONTACT
   "All skills". The heading is no longer shown.
 - **Contact.** The form is a glass pane between two window bars, left of the Herald: heading, email address, form,
   links. It covers the desk's left monitor; the other two, the desk and the Herald stay clear. "Transmit" becomes an
-  enamel button like the rest. Where the space between the bars is under 320 px, it falls back to the left column.
+  enamel button like the rest. Where the space between the bars is under 320 px, it keeps to
+  the right-hand bar and reaches over the left one, 340 px wide (added with the plan: at 1280 px the space is 302 px).
   On short windows the pane scrolls inside itself, as the card does now. Errors and the sent message keep their places.
 - **Around them.** The name plate, section rail, day switch, "Fly the city", "Photo", their two panels and the status
   line get the same lines, lettering and colours. Their places and behaviour stay.
