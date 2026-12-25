@@ -4,6 +4,7 @@
  * page and its preview image can never disagree. Text comes from content (never invented).
  */
 import { getDetailProjects, getTimeline } from '../content/selectors';
+import type { PagesCopy, SearchCopy } from '../content/pageTypes';
 import type { Experience, Profile, Project } from '../content/types';
 import { ogImagePath, projectOgKey } from './meta';
 
@@ -33,69 +34,39 @@ interface SeoContent {
   profile: Pick<Profile, 'name' | 'title' | 'tagline'>;
   projects: readonly Project[];
   experience: readonly Experience[];
+  pages: Pick<PagesCopy, 'search'>;
 }
 
+/** Titles and descriptions are `pages.search` in the content file; the home page's are the profile's. */
 export function staticSeoPages(content: SeoContent): Record<StaticPageKey, SeoPage> {
-  const { profile } = content;
+  const { profile, pages } = content;
   const orgs = [...new Set(getTimeline(content.experience).map((r) => r.org))].join(', ');
-  const page = (
-    key: StaticPageKey,
-    path: string,
-    title: string | undefined,
-    description: string,
-    eyebrow: string,
-    cardTitle = title ?? profile.name,
-  ): SeoPage => ({
-    key,
-    path,
-    title,
-    description,
-    image: ogImagePath(key),
-    card: { eyebrow, title: cardTitle },
-  });
+  const fill = (s: string) => s.replaceAll('{name}', profile.name).replaceAll('{orgs}', orgs);
+  const page = (key: keyof SearchCopy): SeoPage => {
+    const { title, description, label } = pages.search[key];
+    return {
+      key,
+      path: `/${key}`,
+      title,
+      description: fill(description),
+      image: ogImagePath(key),
+      card: { eyebrow: label, title },
+    };
+  };
   return {
-    home: page(
-      'home',
-      '/',
-      undefined,
-      profile.tagline,
-      `// ${profile.title.split(/\s+[—–-]\s+/)[0]}`,
-    ),
-    about: page(
-      'about',
-      '/about',
-      'About',
-      `Who ${profile.name} is: roles, skills, awards and education, and how to get in touch.`,
-      '// profile',
-    ),
-    projects: page(
-      'projects',
-      '/projects',
-      'Projects',
-      'Software, data, AI, web and hardware projects: what was built, how, and what it achieved.',
-      '// index',
-    ),
-    experience: page(
-      'experience',
-      '/experience',
-      'Experience',
-      `Roles at ${orgs}, with awards and education.`,
-      '// timeline',
-    ),
-    skills: page(
-      'skills',
-      '/skills',
-      'Skills',
-      'Skill groups, each linked to the projects and roles where it was used.',
-      '// stack',
-    ),
-    contact: page(
-      'contact',
-      '/contact',
-      'Contact',
-      `Get in touch with ${profile.name}: jobs, collaborations and projects.`,
-      '// open channel',
-    ),
+    home: {
+      key: 'home',
+      path: '/',
+      title: undefined,
+      description: profile.tagline,
+      image: ogImagePath('home'),
+      card: { eyebrow: `// ${profile.title.split(/\s+[—–-]\s+/)[0]}`, title: profile.name },
+    },
+    about: page('about'),
+    projects: page('projects'),
+    experience: page('experience'),
+    skills: page('skills'),
+    contact: page('contact'),
   };
 }
 

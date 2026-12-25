@@ -72,7 +72,7 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
     {/* Before the first paint: JS is on, night if that was chosen or is the site's default, and whether the visit
         begins above the clouds. */}
     <script is:inline set:html={boot} />
-    {/* the headings are in the city's lettering (ADR-099, ADR-100) */}
+    {/* the headings are in the city's lettering (ADR-099, ADR-104) */}
     <link rel="preload" href={signFont} as="font" type="font/woff2" crossorigin />
     <SEO {...seo} />
     <meta name="generator" content={Astro.generator} />

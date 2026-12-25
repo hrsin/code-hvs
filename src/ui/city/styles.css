@@ -90,7 +90,7 @@ html[data-theme='day'] {
 html[data-mood='dusk'] {
   --sign-lit: 16%;
 }
-/* The site wears the city's lettering and colours (ADR-099, ADR-100). The names on the left are older than that. */
+/* The site wears the city's lettering and colours (ADR-099, ADR-104). The names on the left are older than that. */
 .ui,
 .about,
 .sc-root,

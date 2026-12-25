@@ -1,6 +1,6 @@
 /*
  * The Ferrofluid button (Action, core/city/action/liquid.ts). Kept, but not in use since the site's buttons became
- * signs (ADR-100, ui/sign/SignAction.tsx).
+ * signs (ADR-104, ui/sign/SignAction.tsx).
  * Until the liquid is drawn, or without WebGL, the button has a plain look.
  */
 .action--liquid,

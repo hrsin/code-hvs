@@ -1,13 +1,13 @@
 /**
  * Mermaid diagrams, pre-rendered (ADR-027).
  *
- * `npm run diagrams` scans the project Markdown for ```mermaid fences and renders each one that
+ * `npm run diagrams` scans the projects' write-ups in `src/content/content.yaml` for ```mermaid fences and renders each one that
  * has no SVG yet into `src/content/diagrams/<id>.svg` (id = hash of the source), themed from the
  * design tokens. It runs Mermaid CLI through npx (pinned, not a package dependency) in the
  * Chromium that Playwright already installs. Commit the SVGs: the site build only reads them.
  *
  * Flags: --check (exit 1 if any diagram is missing; renders nothing), --prune (delete SVGs no
- * fence uses), --in <dir> / --out <dir> (other folders, for trying it out).
+ * fence uses), --in <content file> / --out <dir> (others, for trying it out).
  *
  * `astro.config.mjs` imports `readDiagram` / `onMissingDiagram` for the remark plugin.
  */
@@ -29,11 +29,11 @@ import {
   pendingFigureHtml,
   type Diagram,
 } from '../src/core/content/markdown/mermaid.ts';
+import { CONTENT_FILE, readContent } from './content.ts';
 
 export const MERMAID_CLI = '@mermaid-js/mermaid-cli@12.2.0';
 // cwd, not import.meta.url: Astro bundles its config (and this import) into a temp folder.
 export const DIAGRAMS_DIR = join(process.cwd(), 'src/content/diagrams');
-const PROJECTS_DIR = join(process.cwd(), 'src/content/projects');
 
 export function readDiagram(id: string, dir = DIAGRAMS_DIR): string | undefined {
   const file = join(dir, `${id}.svg`);
@@ -50,12 +50,9 @@ export const onMissingDiagram =
     );
   };
 
-function scan(dir: string): Diagram[] {
-  const seen = new Map<string, Diagram>();
-  for (const f of readdirSync(dir).filter((n) => n.endsWith('.md'))) {
-    for (const d of findDiagrams(readFileSync(join(dir, f), 'utf8'))) seen.set(d.id, d);
-  }
-  return [...seen.values()];
+function scan(file: string): Diagram[] {
+  const found = readContent(file).projects.flatMap((p) => findDiagrams(p.body));
+  return [...new Map(found.map((d) => [d.id, d])).values()];
 }
 
 async function mermaidConfig() {
@@ -120,7 +117,7 @@ async function main(argv: string[]) {
     const i = argv.indexOf(name);
     return i >= 0 ? argv[i + 1] : undefined;
   };
-  const input = opt('--in') ?? PROJECTS_DIR;
+  const input = opt('--in') ?? CONTENT_FILE;
   const out = opt('--out') ?? DIAGRAMS_DIR;
   mkdirSync(out, { recursive: true });
   const diagrams = scan(input);

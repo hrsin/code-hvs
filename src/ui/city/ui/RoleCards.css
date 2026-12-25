@@ -1,5 +1,5 @@
 /* The roles as rows of one plate, for where the city's billboard is not there or does not fit. Its other form, with a
-   timeline, is `.timeline` in styles.css; `experienceCard` in src/content/site/city.json chooses. */
+   timeline, is `.timeline` in styles.css; `experienceCard` in src/content/content.yaml chooses. */
 .roles-list {
   display: grid;
   gap: 14px;

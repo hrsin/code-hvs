@@ -3,7 +3,8 @@ import { TEST_LAB_ENV } from './tests/e2e/lab';
 
 // Runs against the production build (Vercel output served by scripts/serve-build.ts) so e2e
 // sees what ships, on-demand routes included.
-const PORT = 4322;
+// `E2E_PORT` keeps two worktrees apart: on the same port, one's tests would run against the other's site.
+const PORT = Number(process.env.E2E_PORT ?? 4322);
 const ONLY = process.env.E2E_PROJECTS?.split(',').map((s) => s.trim());
 
 /**

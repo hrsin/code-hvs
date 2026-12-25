@@ -5,8 +5,8 @@ import { z } from 'zod';
 import { creativeWorkJsonLd, jsonLdScript, personJsonLd } from '@core/seo/jsonLd';
 import { getDetailProjects, isIndexable } from '@core/content/selectors';
 import { profileSchema, projectSchema, socialsSchema } from '@core/content/types';
-import profileJson from '@content/site/profile.json';
-import socialsJson from '@content/site/socials.json';
+import profileJson from '@content/content.yaml?part=profile';
+import socialsJson from '@content/content.yaml?part=socials';
 import { loadProjects } from '../../helpers/content';
 
 const SITE = 'https://code-hvs.com';

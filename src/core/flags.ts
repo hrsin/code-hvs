@@ -1,7 +1,7 @@
 /**
  * Feature flags (Brief §12, ADR-038), framework-free. A flag's value comes from, in rising
  * precedence:
- * 1. `src/content/site/flags.json` (the defaults; every flag must be listed),
+ * 1. `flags` in `src/content/content.yaml` (the defaults; every flag must be listed),
  * 2. `PUBLIC_FLAG_<NAME>` env vars at build time (`aiChat` → `PUBLIC_FLAG_AI_CHAT`),
  * 3. the `lab_flags` cookie, which the adapter passes in only with a verified lab session (so the
  *    owner can preview a flag on production pages rendered per request, i.e. the lab).
@@ -21,7 +21,7 @@ export type Flags = Record<FlagName, boolean>;
 
 export const LAB_FLAGS_COOKIE = 'lab_flags';
 
-export type FlagSource = 'flags.json' | 'env' | 'lab';
+export type FlagSource = 'content.yaml' | 'env' | 'lab';
 export interface FlagState {
   on: boolean;
   source: FlagSource;
@@ -87,12 +87,12 @@ export function resolveFlags(input: {
         ? { on: lab, source: 'lab' }
         : env !== undefined
           ? { on: env, source: 'env' }
-          : { on: input.defaults[name], source: 'flags.json' };
+          : { on: input.defaults[name], source: 'content.yaml' };
   }
   return out;
 }
 
-/** Lab overrides on top of already resolved flags (keeps the env / flags.json sources). */
+/** Lab overrides on top of already resolved flags (keeps the env / content.yaml sources). */
 export function withLabOverrides(base: ResolvedFlags, lab: Overrides): ResolvedFlags {
   const out = { ...base };
   for (const name of FLAG_NAMES) {

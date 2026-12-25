@@ -47,7 +47,7 @@ A cinematic, 3D-first portfolio for **Harshvardhan Singh** (embedded systems, da
 
 ## 3. Architecture rules (portability, so the site can be rewritten in another framework)
 - **Layering (enforced by ESLint `no-restricted-imports`):**
-  - `src/content/**`: data only (JSON / Markdown / MDX-free Markdown). No code.
+  - `src/content/**`: data only. Everything the owner edits is in one file, `content.yaml` (ADR-100); don't write site copy into components. No code.
   - `src/design/tokens/**`: JSON design tokens, the single source of truth for color, type, spacing, radius, shadow, motion and z-index.
   - `src/core/**`: **framework-agnostic TypeScript**. It must not import from `astro`, `react` or any UI framework. It holds the 3D engine, behaviors, animation presets, utils, content-access types and feature flags.
   - `src/ui/**`: thin framework adapters (Astro components today). They may import `core`, but `core` must never import `ui`.

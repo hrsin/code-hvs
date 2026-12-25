@@ -11,7 +11,7 @@ import {
   withLabOverrides,
   type Flags,
 } from '@core/flags';
-import flagsJson from '@content/site/flags.json';
+import flagsJson from '@content/content.yaml?part=flags';
 import { flagsSchema } from '@core/content/types';
 
 const defaults: Flags = {
@@ -24,7 +24,7 @@ const defaults: Flags = {
 };
 
 describe('flags', () => {
-  it('flags.json lists exactly the declared flags', () => {
+  it('the content file lists exactly the declared flags', () => {
     expect(Object.keys(flagsSchema.parse(flagsJson)).sort()).toEqual([...FLAG_NAMES].sort());
   });
 
@@ -56,7 +56,7 @@ describe('flags', () => {
     expect(serializeLabFlags({})).toBe('');
   });
 
-  it('precedence: flags.json < env < lab, with the source of each value', () => {
+  it('precedence: content.yaml < env < lab, with the source of each value', () => {
     const r = resolveFlags({
       defaults,
       env: { aiChat: true, labTeaser: false },
@@ -65,7 +65,7 @@ describe('flags', () => {
     expect(r.aiChat).toEqual({ on: false, source: 'lab' });
     expect(r.gyro).toEqual({ on: true, source: 'lab' });
     expect(r.labTeaser).toEqual({ on: false, source: 'env' });
-    expect(r.webgpu).toEqual({ on: false, source: 'flags.json' });
+    expect(r.webgpu).toEqual({ on: false, source: 'content.yaml' });
   });
 
   it('lab overrides on resolved flags keep env sources elsewhere', () => {
@@ -73,7 +73,7 @@ describe('flags', () => {
     const r = withLabOverrides(base, { aiChat: true });
     expect(r.aiChat).toEqual({ on: true, source: 'lab' });
     expect(r.webgpu).toEqual({ on: true, source: 'env' });
-    expect(base.aiChat.source).toBe('flags.json'); // not mutated
+    expect(base.aiChat.source).toBe('content.yaml'); // not mutated
   });
 
   it('isEnabled / enabled', () => {

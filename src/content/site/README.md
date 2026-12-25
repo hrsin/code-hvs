@@ -1,3 +1,3 @@
 # `src/content/site/`
 
-Site-wide data: profile, socials, achievements, education, feature flags and nav. Data only.
+`activity.json`: the About page's activity grid, written by `npm run github`. Everything you edit by hand is in [`../content.yaml`](../content.yaml).
