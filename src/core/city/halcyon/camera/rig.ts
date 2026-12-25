@@ -23,6 +23,10 @@ export class Rig {
     this.wantX = x;
     this.wantY = y;
   }
+  /** How far the camera has followed the pointer sideways, from -1 to 1. What stands before the picture may go a little the other way. */
+  get lean(): number {
+    return this.calm ? 0 : Math.max(-1, Math.min(1, this.px));
+  }
   apply(
     cam: PerspectiveCamera,
     p: Pose & Pick<Spot, 'section' | 'flight' | 'within'>,

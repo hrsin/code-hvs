@@ -10,6 +10,8 @@ export interface FrameInfo {
   section: number;
   /** 1 while the text of `section` should be read, 0 in flight. */
   reading: number;
+  /** How far the camera leans after the pointer, from -1 to 1. */
+  shift: number;
   /** Where on the page the thing stands that this stop's plate goes by (engine/spots.ts); null where there is none. */
   spot?: Spot | null;
 }

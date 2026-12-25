@@ -13,7 +13,7 @@ html[data-city='ready'] #projects:has(.project-plate) {
   align-items: center;
   gap: 10px 16px;
   width: max-content;
-  max-width: calc(100vw - 24px);
+  max-width: calc(100% - 24px); /* of the section, so without the scroll bar */
   padding: 14px 20px;
 }
 .project-plate__turn {
@@ -37,7 +37,7 @@ html[data-city='ready'] #projects:has(.project-plate) {
   .project-plate {
     flex-wrap: wrap;
     justify-content: center;
-    width: calc(100vw - 24px);
+    width: min(100% - 24px, 480px);
     padding: 14px;
   }
   .project-plate__turn {

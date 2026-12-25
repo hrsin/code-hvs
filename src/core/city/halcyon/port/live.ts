@@ -145,7 +145,7 @@ export async function createEngine(
       frame: (f) => {
         opacities.fill(0);
         opacities[f.section] = f.reading;
-        cb.frame?.({ T: f.T, opacities, active: f.section, shift: 0, spot: f.spot ?? null });
+        cb.frame?.({ T: f.T, opacities, active: f.section, shift: f.shift, spot: f.spot ?? null });
       },
       hover: (h) =>
         cb.hover?.(

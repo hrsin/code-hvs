@@ -88,7 +88,7 @@ test('a field narrows the wall and the grid, and is kept', async ({ page }) => {
 
 test('a project opened by its address leads to all of them, then to the city', async ({ page }) => {
   await page.goto('/projects/lap-analysis-toolchain');
-  await page.getByRole('link', { name: 'All projects' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'All projects' }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(now(page)).toHaveText('Lap Analysis');
   await page.getByRole('button', { name: 'Back to the city' }).click();

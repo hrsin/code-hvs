@@ -48,6 +48,7 @@
   --sign-face: 'Federo', 'Yu Gothic UI', serif;
   --sign-line: var(--sign-gold);
   --sign-accent: var(--sign-gold); /* an accent straight on the scene */
+  --sign-lit: 30%; /* how much the lines light the glass: by night, at dusk and (not at all) by day */
   --sign-ease: 0.3s var(--ease);
   color-scheme: dark;
 }
@@ -83,8 +84,12 @@ html[data-theme='day'] {
   --face-ink: #101a28;
   --scrim-rgb: 232, 239, 244;
   --sign-line: var(--sign-brass);
+  --sign-lit: 0%;
   --sign-accent: #6b430c;
   color-scheme: light;
+}
+html[data-mood='dusk'] {
+  --sign-lit: 16%;
 }
 /* The home page wears the city's lettering and colours. The pages over it, and the menu, keep the site's own: they
    stand outside .ui. */
@@ -261,10 +266,6 @@ a {
   font-size: 13px;
   letter-spacing: -0.1em;
   color: var(--sign-gold);
-}
-.top__right {
-  display: flex;
-  gap: 10px;
 }
 .chip {
   gap: 8px;
@@ -1047,14 +1048,6 @@ html[data-theme='day'] .field select {
     font-size: 18px;
     line-height: 1.1;
     text-align: left;
-  }
-}
-
-/* portrait: the projects panel leaves a strip below it for the carousel's buttons */
-@media (max-aspect-ratio: 9/10) {
-  html:not([data-city='flat']) #projects {
-    bottom: 70px;
-    max-height: calc(60svh - 58px);
   }
 }
 

@@ -124,6 +124,10 @@ test('the form hangs in the window, holds still while in use, and can all be rea
   const section = page.locator('#contact');
   await expect(section).toHaveAttribute('data-placed', 'true', { timeout: 180_000 });
   const pane = section.locator('.panel__sign');
+  // a first visit's question along the foot of the page does not cover it
+  const bar = (await page.locator('.consent').boundingBox())!;
+  const hung = (await pane.boundingBox())!;
+  expect(hung.y + hung.height).toBeLessThanOrEqual(bar.y);
   await section.locator('[name=name]').focus();
   const before = await pane.boundingBox();
   await page.mouse.move(1200, 100); // the camera leans after the pointer

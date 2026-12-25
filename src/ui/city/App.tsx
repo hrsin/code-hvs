@@ -43,6 +43,9 @@ const RAIL_ARC = `M0 0 A${100 / DEPTH} ${50 / SPAN} 0 0 1 0 100`;
 /** how far the curve has fallen back from its apex at height t (0 top … 1 bottom): 0 at the middle, 1 at the ends */
 const railBow = (t: number) => (1 - Math.sqrt(1 - ((2 * t - 1) * SPAN) ** 2)) / DEPTH;
 
+/** px a plate moves when the camera leans all the way after the pointer */
+const SWAY = 6;
+
 /**
  * `quality`: how the city is drawn, or null for no 3D at all. `early` (every tier but `high`): the page can be read and
  * scrolled at once, over a still of the same view, and the city fades in when it is built. Without it a loading screen
@@ -83,9 +86,10 @@ export function App({ quality, early }: { quality: EngineOptions | null; early: 
       if (el.dataset.on !== String(on)) el.dataset.on = String(on);
       el.style.visibility = o < 0.005 ? 'hidden' : 'visible';
     });
-    panels.current[0]
-      ?.closest<HTMLElement>('.ui')
-      ?.style.setProperty('--scrim', (0.35 + 0.65 * f.opacities[0]).toFixed(3));
+    const ui = panels.current[0]?.closest<HTMLElement>('.ui');
+    ui?.style.setProperty('--scrim', (0.35 + 0.65 * f.opacities[0]).toFixed(3));
+    // against the camera, as what is nearer does
+    ui?.style.setProperty('--sway', `${(f.shift * -SWAY).toFixed(2)}px`);
     if (railFill.current)
       railFill.current.style.clipPath = `inset(-8px -10px ${(100 - (f.T / TOTAL) * 100).toFixed(2)}% -10px)`;
     if (f.active !== activeRef.current) {

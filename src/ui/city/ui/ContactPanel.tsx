@@ -62,9 +62,11 @@ export const ContactPanel = forwardRef<HTMLElement>(function ContactPanel(_, ref
     4,
     (spot, el) => {
       if (!hung) return;
-      const { left, width } = panePlace(spot, { ...pageView(), tab: EDGE });
+      const view = pageView();
+      const { left, width } = panePlace(spot, { ...view, tab: EDGE });
       el.style.left = `${left.toFixed(1)}px`;
       el.style.width = `${width.toFixed(1)}px`;
+      el.style.setProperty('--foot', `${Math.round(view.h)}px`);
       page.current = `${innerWidth} ${innerHeight}`;
       const { dataset } = el.closest('section')!;
       if (!dataset.placed) dataset.placed = 'true';

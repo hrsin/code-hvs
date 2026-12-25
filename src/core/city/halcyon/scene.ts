@@ -134,7 +134,7 @@ export async function build(
       lead.update(0, time, dt);
       rig.apply(cam, pose, time, dt);
       world.word = 0;
-      cb.frame?.({ T: 0, section: 0, reading: 1 });
+      cb.frame?.({ T: 0, section: 0, reading: 1, shift: rig.lean });
       if (intro >= arrival.duration) {
         intro = -1;
         U.deck.value = 0;
@@ -152,7 +152,7 @@ export async function build(
     // the camera has just moved, and is told where it stands only when the frame is drawn
     cam.updateMatrixWorld();
     const spot = pose.reading > 0 ? spotOf(pose.section, cam, innerWidth, innerHeight) : null;
-    cb.frame?.({ T, section: pose.section, reading: pose.reading, spot });
+    cb.frame?.({ T, section: pose.section, reading: pose.reading, shift: rig.lean, spot });
     world.word = 0;
   };
   const frame = (dt: number): void => {
