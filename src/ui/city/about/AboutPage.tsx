@@ -196,7 +196,7 @@ export function AboutPage({
         </div>
         <Sign className="about__helix">
           <Near className="about__helix-box">
-            <SkillStrands key={theme} groups={groups} day={false} />
+            <SkillStrands groups={groups} />
           </Near>
         </Sign>
       </section>

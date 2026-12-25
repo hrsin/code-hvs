@@ -25,6 +25,8 @@ for (const theme of ['night', 'dusk', 'day'])
     for (const [path, root] of [
       ['/', '.ui main'],
       ['/about', '.about'],
+      ['/experience', '.about'],
+      ['/skills', '.about'],
       ['/projects', '.about'],
       ['/contact', '.about'],
       ['/projects/six-layer-ecu', '.sc-root [role="dialog"]'],

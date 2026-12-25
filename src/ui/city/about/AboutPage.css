@@ -243,6 +243,17 @@ html[data-theme='day'] .about__veil {
   font-size: clamp(64px, 10vw, 132px);
   line-height: 0.95;
 }
+/* the figures are gold, as the city's own largest letters are */
+.about__stats {
+  --grain-deep: #8a6020;
+  --grain: #eebf62;
+  --grain-lit: #fff3d6;
+}
+html[data-theme='day'] .about__stats {
+  --grain-deep: #6b430c;
+  --grain: #9a6a1c;
+  --grain-lit: #3a2405;
+}
 /* figures made of grain */
 .grain-figure {
   width: fit-content;
