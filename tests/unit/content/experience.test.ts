@@ -1,12 +1,8 @@
-// Validates the real role files and pins them to the resume (bullet counts 4 / 4 / 3).
+// Validates the real roles and pins them to the resume (bullet counts 4 / 4 / 3).
 import { describe, expect, it } from 'vitest';
-import { experienceSchema } from '@core/content/types';
+import { loadExperience } from '../helpers/content';
 
-const files = import.meta.glob('/src/content/experience/*.json', {
-  eager: true,
-  import: 'default',
-});
-const roles = Object.values(files).map((f) => experienceSchema.parse(f));
+const roles = loadExperience();
 const byAnchor = Object.fromEntries(roles.map((r) => [r.anchor, r]));
 
 describe('experience content', () => {

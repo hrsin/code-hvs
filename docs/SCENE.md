@@ -47,7 +47,7 @@ city.stats(); city.dispose();
 Nothing personal is written in the code. `src/core/content/cityContent.ts` (`toCityContent`) turns
 `src/content/**` into what the city needs; `CityLayout` prints it as JSON in the page
 (`#city-content`) and `readContent.ts` reads it there. Headings and other copy are in
-`src/content/site/city.json`; each project's card is the `card:` block of its Markdown.
+`city` in `src/content/content.yaml`; each project's card is the `card:` block of its entry there.
 
 ## Quality tiers
 

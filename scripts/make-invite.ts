@@ -8,16 +8,13 @@
  * The invite opens only the given scope paths (and below), for at most 30 days; the session
  * it becomes lasts at most 7 days and never outlives the invite.
  */
-import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { INVITE_MAX_MS, isScopePath, MIN_SECRET_LENGTH, signInvite } from '../src/core/lab/auth.ts';
+import { readContent } from './content.ts';
 import { readPrivateFile } from './envFile.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const { domain } = JSON.parse(
-  readFileSync(new URL('../src/content/site/profile.json', import.meta.url), 'utf8'),
-) as { domain: string };
-const DEFAULT_BASE = `https://${domain}`;
+const DEFAULT_BASE = `https://${readContent().profile.domain}`;
 
 export interface InviteArgs {
   days: number;

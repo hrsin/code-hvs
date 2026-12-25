@@ -2,8 +2,10 @@
  * Icons, web manifest, theme colour, robots and the 404 (phase 10 T6, ADR-046). Everything here is
  * generated from the tokens and content at build time; these checks read what ships.
  */
-import profile from '../../src/content/site/profile.json' with { type: 'json' };
+import { readContent } from '../../scripts/content';
 import { expect, test } from './fixtures';
+
+const { profile } = readContent();
 
 const pngSize = (buf: Buffer) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
 const PNG_MAGIC = '89504e470d0a1a0a';

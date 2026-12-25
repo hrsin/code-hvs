@@ -21,14 +21,14 @@ Non-negotiables carried from the project rules:
 
 A script `scripts/build-rag-index.ts` runs in `prebuild` once the feature is real. It reads the same sources the site renders, so the assistant can never know more than the site shows:
 
-| Source                                            | Chunk                                                                          | Citation (`href`)               |
+| Part of `content.yaml`                            | Chunk                                                                          | Citation (`href`)               |
 | ------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------- |
-| `projects/*.md` (`visibility: public` only)       | Front matter summary (title, role, stack, metrics) + one chunk per `##` section | `/projects/<slug>` (`#<section-id>` when the page has heading ids) |
-| `experience/*.json`                               | One chunk per role: org, role, period, bullets, metrics                        | `/experience#<anchor>`          |
-| `site/achievements.json`                          | One chunk per achievement                                                      | `/experience#achievements`      |
-| `site/education.json`                             | One chunk                                                                      | `/experience#education`         |
-| `site/profile.json`                               | Name, title, summary, location (no phone)                                      | `/`                             |
-| `skills/skills.json`                              | One chunk per group, with each skill's "used in" pages                         | `/skills`                       |
+| `projects` (`visibility: public` only)            | Summary (title, role, stack, metrics) + one chunk per `##` section | `/projects/<slug>` (`#<section-id>` when the page has heading ids) |
+| `experience`                                      | One chunk per role: org, role, period, bullets, metrics                        | `/experience#<anchor>`          |
+| `achievements`                                    | One chunk per achievement                                                      | `/experience#achievements`      |
+| `education`                                       | One chunk                                                                      | `/experience#education`         |
+| `profile`                                         | Name, title, summary, location (no phone)                                      | `/`                             |
+| `skills`                                          | One chunk per group, with each skill's "used in" pages                         | `/skills`                       |
 
 Rules:
 - Reuse `core/content/selectors` (`getPublicProjects`) so `unlisted`, `lab` and `TODO(owner)` lines never enter the index. Strip `TODO(owner)` the same way the site does in production.

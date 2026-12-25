@@ -3,13 +3,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const FILE = new URL('../src/content/site/activity.json', import.meta.url);
-const site = readFileSync(new URL('../src/content/site/socials.json', import.meta.url), 'utf8');
+const site = readFileSync(new URL('../src/content/content.yaml', import.meta.url), 'utf8');
 const user = site.match(/https:\/\/github\.com\/([\w-]+)/)?.[1];
 const stop = (why) => {
   console.error(`fetch-github: ${why}. The data file is unchanged.`);
   process.exit(1);
 };
-if (!user) stop('no GitHub link in src/content/site/socials.json');
+if (!user) stop('no GitHub link in src/content/content.yaml');
 
 const counts = new Map();
 const iso = (t) => new Date(t).toISOString().slice(0, 10);

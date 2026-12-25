@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { allSeoPages, projectSeoPage, staticSeoPages, STATIC_PAGES } from '@core/seo/pages';
 import { profileSchema } from '@core/content/types';
-import profileJson from '@content/site/profile.json';
+import { pagesSchema } from '@core/content/pageTypes';
+import pagesJson from '@content/content.yaml?part=pages';
+import profileJson from '@content/content.yaml?part=profile';
 import { loadExperience, loadProjects } from '../../helpers/content';
 
 const content = {
   profile: profileSchema.parse(profileJson),
   projects: loadProjects().map((p) => p.data),
   experience: loadExperience(),
+  pages: pagesSchema.parse(pagesJson),
 };
 
 describe('SEO pages', () => {
@@ -34,6 +37,8 @@ describe('SEO pages', () => {
     expect(s.home.description).toBe(content.profile.tagline);
     expect(s.home.card).toEqual({ eyebrow: '// Software Engineer', title: 'Harshvardhan Singh' });
     expect(s.experience.description).toContain('Orion Racing India');
+    expect(s.about.description).toContain('Harshvardhan Singh');
+    expect(pages.some((p) => /[{}]/.test(p.description))).toBe(false);
     const ecu = content.projects.find((p) => p.slug === 'six-layer-ecu')!;
     expect(projectSeoPage(ecu)).toMatchObject({
       title: ecu.title,

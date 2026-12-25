@@ -47,7 +47,7 @@ For e2e tests, install the browsers once: `npx playwright install chromium firef
 
 ```
 src/
-  content/   portable data (Markdown/JSON); no code
+  content/   all the site's words and facts, in content.yaml; no code
   design/    JSON tokens → generated CSS variables, global styles
   core/      framework-agnostic TS: the 3D city, behaviors, motion, utils (no astro/react imports; lint-enforced)
   ui/        city/ (React: the public site), and Astro components and layouts

@@ -1,4 +1,4 @@
-/** Schema of `src/content/site/city.json`: the wording and choices only the city UI needs. */
+/** Schema of `city` in `src/content/content.yaml`: the wording and choices only the city UI needs. */
 import { z } from '../zod';
 import { kebab } from './primitives';
 
@@ -9,7 +9,7 @@ const step = z.object({ place: text, title: text, text: text.optional() });
 export const citySchema = z.object({
   /** The three large figures. `from` + `value` must match a metric of that role. */
   stats: z.array(z.object({ from: kebab, value: text, label: text, short: text })).length(3),
-  /** Skills shown as tools, apart from the groups (names from skills.json). */
+  /** Skills shown as tools, apart from the groups (names from `skills`). */
   toolbelt: z.array(text),
   /** Skill name → shorter names for the helix, where the full one would not fit. */
   shortSkillNames: z.record(z.string(), z.array(text).min(1)),
@@ -58,7 +58,10 @@ export const citySchema = z.object({
     }),
     /** The strip at the end of the pages. */
     footer: z.object({ text, link: text }),
-    projectsPage: titled,
+    projectsPage: titled.extend({
+      /** What stands under the projects: a line and a button to About. */
+      more: z.object({ title: text, button: text, done: text }),
+    }),
     contactPage: titled,
   }),
 });

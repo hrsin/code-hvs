@@ -1,12 +1,13 @@
 // @vitest-environment node
-import profile from '../../../src/content/site/profile.json' with { type: 'json' };
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeInviteUrl, parseArgs, readSecret } from '../../../scripts/make-invite';
+import { readContent } from '../../../scripts/content';
 import { verifyInvite } from '@core/lab/auth';
 
+const { profile } = readContent();
 const SECRET = 'unit-test-lab-secret-0123456789-abcdef';
 
 describe('make-invite', () => {

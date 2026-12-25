@@ -17,7 +17,7 @@ import {
 } from '@core/content/selectors';
 import { achievementsSchema, projectSchema, socialsSchema } from '@core/content/types';
 import type { Experience, ProjectInput, Skills } from '@core/content/types';
-import achievementsJson from '@content/site/achievements.json';
+import achievementsJson from '@content/content.yaml?part=achievements';
 import { loadExperience, loadProjects } from '../../helpers/content';
 
 const mk = (p: Partial<ProjectInput> & { slug: string; order: number }) =>

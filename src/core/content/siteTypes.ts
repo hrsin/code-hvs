@@ -1,5 +1,5 @@
 /**
- * Schemas for the site-wide data files in `src/content/site/` (Brief §14).
+ * Schemas for the site-wide parts of `src/content/content.yaml` (Brief §14).
  * Framework-free; re-exported from `./types`.
  */
 import { z } from '../zod';
