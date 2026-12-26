@@ -9,7 +9,7 @@ import { runRollup } from '@core/analytics/rollup';
 import { sampleRecord } from '@core/analytics/sample';
 import { summarize } from '@core/analytics/summary';
 import { publicPages } from '@core/content/publicPages';
-import { getPublicProjects } from '@core/content/selectors';
+import { getDetailProjects, getPublicProjects } from '@core/content/selectors';
 import { analyticsStore } from './analyticsStore';
 import { loadContent } from './content';
 
@@ -25,15 +25,18 @@ export const parseRange = (asked: string | null): Range =>
 export const wantsSample = (url: URL): boolean =>
   import.meta.env.DEV && url.searchParams.get('sample') === '1';
 
-async function publicSlugs(): Promise<string[]> {
-  const content = await loadContent();
-  return getPublicProjects(content.projects).map((p) => p.slug);
+/** `pages` show even with no views; `known` adds unlisted projects, once viewed (ADR-121). */
+async function sitePageLists(): Promise<{ slugs: string[]; pages: string[]; known: string[] }> {
+  const { projects } = await loadContent();
+  const slugs = getPublicProjects(projects).map((p) => p.slug);
+  const detail = getDetailProjects(projects).map((p) => p.slug);
+  return { slugs, pages: publicPages(slugs), known: publicPages(detail) };
 }
 
 export async function loadDashboard(range: Range, sample: boolean): Promise<Loaded> {
   const now = Date.now();
   if (sample) {
-    const slugs = await publicSlugs();
+    const { slugs, pages, known } = await sitePageLists();
     const dashboard = buildDashboard({
       now,
       range,
@@ -41,7 +44,8 @@ export async function loadDashboard(range: Range, sample: boolean): Promise<Load
       months: [],
       cohorts: [],
       lastClosedWeek: null,
-      pages: publicPages(slugs),
+      pages,
+      known,
     });
     return { state: 'ready', dashboard, sample: true };
   }
@@ -58,12 +62,12 @@ export async function loadDashboard(range: Range, sample: boolean): Promise<Load
       dropped: await store.dropped(from, now + 1),
       returningVisitors: await store.returningVisitors(from, ids),
     });
-    const [weeks, months, cohorts, lastClosedWeek, slugs] = await Promise.all([
+    const [weeks, months, cohorts, lastClosedWeek, { pages, known }] = await Promise.all([
       store.weeks(),
       store.months(),
       store.cohorts(),
       store.lastClosedWeek(),
-      publicSlugs(),
+      sitePageLists(),
     ]);
     const dashboard = buildDashboard({
       now,
@@ -73,7 +77,8 @@ export async function loadDashboard(range: Range, sample: boolean): Promise<Load
       months,
       cohorts,
       lastClosedWeek,
-      pages: publicPages(slugs),
+      pages,
+      known,
     });
     return { state: 'ready', dashboard, sample: false };
   } catch (error) {

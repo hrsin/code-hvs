@@ -160,6 +160,9 @@ Optional: the site works without it; nothing is counted, the lab's Profiles and 
    `CRON_SECRET` (section 2), for Production and Preview.
 4. **Your computer.** Copy `DATABASE_URL` (Vercel → Storage → the database → **.env.local** tab)
    and the same `CRON_SECRET` into `.env.local`. `npm run private` should now show both as set.
+   `npm run dev` then reads the live figures in the lab but never writes your local visits
+   (ADR-121). To test the collector against the database, add `ANALYTICS_IN_DEV=1` to
+   `.env.local`, restart the dev server, and remove it again when you're done.
 5. **The tables.** Run `npm run db:setup` once. It prints `analytics, profile, hours and settings tables
    ready` and is safe to run again. If it fails with `ENOTFOUND` (your computer's DNS can't find
    Neon's address), run `npm run db:sql` instead, copy what it prints, and run it in Neon's

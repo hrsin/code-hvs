@@ -27,6 +27,8 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Local visits and made-up addresses stay out of the analytics (branch `claude/sweet-jepsen-162127`, ADR-121)
+- [ ] AH1 — `npm run dev` writes no visits to the live database; only real pages are counted, and missing pages still show under Problems — DONE (the merge commit that adds this line). Owner: review and merge.
 ### A worker shapes the skyline (branch `perf/geometry-worker`, ADR-122)
 - [ ] GW1 — Prototype: the skyline is planned and shaped in a Web Worker while the files download; the city shows 1.0 to 1.4 s sooner (emulated), byte for byte the same — DONE 4791bf1. Owner: try it on a real phone; review.
 
@@ -586,6 +588,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-26 | phase-11 | LT1 | DONE | Loading stages of the 3D city for real visitors, in the lab (ADR-120) | d868799
 2026-12-26 | phase-11 | GW1 | DONE | A worker shapes the skyline while the files download (ADR-122, prototype). Verify PASS (1016 unit tests); e2e city-scene, city-load and first-screen on chromium and pixel-7: 84 passed, 6 skipped; other projects and Lighthouse not run | 4791bf1
 2026-12-26 | phase-11 | fix | DONE | the time of day is remembered when it is chosen, not once the switch rests (up to 4 s in Safari); found by the Safari run on main (branch `fix/remember-time-of-day`) | this commit
+2026-12-26 | phase-11 | AH1 | DONE | The dev server writes no analytics unless ANALYTICS_IN_DEV=1; only real pages are counted and listed; missing pages are still reported (ADR-121). Written 2026-12-18 on `claude/sweet-jepsen-162127`, brought up to main now. | the merge commit that adds this line
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -846,6 +849,7 @@ Notes:
 ## Questions for owner
 - ~~Matrix key labels in capitals?~~ **Yes (2026-12-21).**
 - Neon-deck: `public/resume.pdf` is now neon-deck's copy, without the phone number. Keep it?
+- Analytics (ADR-121): the live database still holds the dev server's 4 views of `/tmp-analytics-preview` and 1 of `/` (same hour, 2026-12-18). They are hidden from the lab's lists now but still in that week's totals. Delete them, or leave them?
 One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
 
 **Deploy (blocks T3)**
