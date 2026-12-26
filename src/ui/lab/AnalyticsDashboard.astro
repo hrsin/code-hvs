@@ -48,7 +48,7 @@ const SPAN: Record<Range, string> = {
   all: 'since records began',
 };
 // Week-based cards always; the headline totals too when they are week-based (ADR-078 review).
-const weekCards = 'conversions, sources, engagement, pages, countries, devices and speed';
+const weekCards = 'conversions, sources, engagement, pages, countries and speed';
 const weekNote = totalsSince(d, range)
   ? `Page views, visits, ${weekCards}`
   : weekCards.charAt(0).toUpperCase() + weekCards.slice(1);

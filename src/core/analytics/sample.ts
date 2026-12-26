@@ -51,6 +51,11 @@ function sampleEvents(now: number, projects: string[], days: number): StoredEven
         ['phone', 38],
         ['tablet', 7],
       ] as const);
+      const screen = pick(r, [
+        ['laptop', 60],
+        ['large', 34],
+        [null, 6],
+      ] as const);
       const country = pick(r, [
         ['IN', 40],
         ['US', 18],
@@ -81,6 +86,7 @@ function sampleEvents(now: number, projects: string[], days: number): StoredEven
           w: device === 'phone' ? 390 : 1440,
           h: 860,
           ...(p === 0 ? { first: true as const } : {}),
+          ...(device === 'desktop' && screen ? { screenClass: screen } : {}),
           ...(p === 0 && src === 'resume' ? { utm: { source: 'resume' } } : {}),
           ...(p === 0 && src && src !== 'resume' ? { refHost: src } : {}),
         } as StoredEvent);
@@ -119,6 +125,8 @@ function sampleEvents(now: number, projects: string[], days: number): StoredEven
 
 /** How far back the made-up record goes: the six-month graph then starts with a gap. */
 export const SAMPLE_DAYS = 130;
+/** Weeks older than this have no visits by device, as if saved before those were counted. */
+const SAMPLE_DEVICE_DAYS = 60;
 
 /** The record as the store would hold it: this week, and every finished week before it. */
 export function sampleRecord(
@@ -141,9 +149,10 @@ export function sampleRecord(
   const weeks = [...byWeek]
     .filter(([start]) => start < thisWeek)
     .sort(([a], [b]) => a - b)
-    .map(([start, events]) => ({
-      weekStart: start,
-      summary: summaryOf(events, 1, new Date(start + DAY).toISOString().slice(0, 10)),
-    }));
+    .map(([start, events]) => {
+      const summary = summaryOf(events, 1, new Date(start + DAY).toISOString().slice(0, 10));
+      if (start < now - SAMPLE_DEVICE_DAYS * DAY) summary.visitDevices = {};
+      return { weekStart: start, summary };
+    });
   return { current: summaryOf(byWeek.get(thisWeek) ?? [], 0, ''), weeks };
 }

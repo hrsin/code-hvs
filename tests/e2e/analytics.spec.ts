@@ -42,6 +42,15 @@ test('first visit asks; Decline sticks, and no visitor ID is sent', async ({ pag
   expect(await page.evaluate(() => localStorage.getItem('hvs-visitor'))).toBeNull();
 });
 
+test('a page view carries the width of the screen, not of the window', async ({ page }) => {
+  const events = await collect(page);
+  await page.addInitScript(() =>
+    Object.defineProperty(window.screen, 'width', { value: 2560, configurable: true }),
+  );
+  await page.goto('/');
+  await expect.poll(() => events.find((e) => e.t === 'view')?.screen).toBe(2560);
+});
+
 test('Accept sends the visitor ID with each page view', async ({ page }) => {
   const events = await collect(page);
   await page.goto('/');

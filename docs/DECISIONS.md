@@ -1211,3 +1211,10 @@ Values the brief does not pin, chosen here:
 - **All three views come with the page** and share one grid cell, so nothing moves on a change. The new behavior `viewSelect` shows one and keeps the choice in the address (`?visits=5w`). Without JS the dropdown is a form that asks for the same address.
 - **Sample data** (`?sample=1`, `astro dev` only) is now 130 days in weeks, as the store would hold them, instead of one 30-day lump.
 - **Alternatives:** the graph following the range buttons (the owner wanted it apart); fetching each view (a wait, for a few numbers).
+
+### ADR-114: Visits by kind of device, with laptops estimated (2026-12-26)
+- **Decision (owner):** the Devices card is a bar chart of visits: phone, tablet, laptop, large screen, and computer for those with no screen size recorded. It follows the range buttons.
+- **The estimate:** browsers do not say laptop or PC. A page view now carries `screen.width` (optional, so pages already open still count); the server keeps only the class. From 1920 CSS px a computer is a large screen: laptops report 1280 to 1728 after their usual scaling, a full-HD monitor 1920. Wrong for a laptop used on a monitor, an unscaled full-HD laptop, a small or upright monitor, and an iPad that calls itself a Mac. The card says it is an estimate.
+- **Storage:** a new field in the summary's JSON, `visitDevices`, by day like the daily totals, so a range counts its exact days and the card can say from which day it counts. Older weeks read as empty: their `devices` figure counts page views and is never shown as visits. No table changes.
+- **`Device` is unchanged:** the heat map keys its clicks by it.
+- **Alternatives:** the window's width (says how the window is sized, not the screen); touch or battery signals (unreliable, and closer to fingerprinting).

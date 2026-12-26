@@ -77,7 +77,7 @@ export function dashboardCells(
       span: 3,
       md: 3,
       Comp: Devices,
-      props: { devices: d.top.devices },
+      props: { devices: d.visitDevices, visits: d.totals.visits },
     },
     {
       id: 'landings',

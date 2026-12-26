@@ -123,6 +123,33 @@ describe('AnalyticsDashboard', () => {
     expect(html).toMatch(/<noscript>\s*<button/);
   });
 
+  it('draws visits by device, says what is estimated, and from when it counts', async () => {
+    const card = (html: string) =>
+      html.split('data-id="devices"')[1]!.split('</article>')[0]!.replace(/\s+/g, ' ');
+    const html = card(await render(dashboardFixture()));
+    expect([...html.matchAll(/data-device="(\w+)"/g)].map((m) => m[1])).toEqual([
+      'phone',
+      'tablet',
+      'laptop',
+      'large',
+      'computer',
+    ]);
+    expect(html).toMatch(
+      /data-device="laptop"[\s\S]*?Laptop[\s\S]*?50[\s\S]*?39%[\s\S]*?--w:1\.000/,
+    );
+    expect(html).toContain('is an estimate');
+    expect(html).not.toContain('from 9 Dec');
+    const counts = { phone: 3, tablet: 0, laptop: 1, large: 0, computer: 0 };
+    const part = { counts, total: 4, since: '2026-12-09' };
+    expect(card(await render(dashboardFixture({ visitDevices: part })))).toContain(
+      'Counted from 9 Dec 2026, not the whole range.',
+    );
+    const none = { counts: { ...counts, phone: 0, laptop: 0 }, total: 0, since: null };
+    expect(card(await render(dashboardFixture({ visitDevices: none })))).toContain(
+      'The visits in this range were not counted by device.',
+    );
+  });
+
   it('says where speed scores and time per page start counting', async () => {
     const html = await render(dashboardFixture({ since: '2026-12-19' }));
     const speed = html.match(/<h2[^>]*>Speed<\/h2>[\s\S]*$/)?.[0] ?? '';
@@ -226,7 +253,7 @@ describe('AnalyticsDashboard', () => {
     const html = await render(empty, { range: '7d' });
     expect(html).toContain('No visits yet.');
     expect(html).toContain('No countries yet in this range.');
-    expect(html).toContain('No devices yet in this range.');
+    expect(html).toMatch(/Visits by device<\/h2>[\s\S]*?No visits yet in this range\./);
     expect(html).toContain('Not enough data yet');
     expect(html).toContain('No visits yet in this range.');
     expect(html).toContain('No scroll readings yet in this range.');

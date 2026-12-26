@@ -5,6 +5,7 @@
 import { campaignKey, channelOf } from './channels';
 import { projectSlug, type StoredEvent } from './events';
 import { mergeSummaries } from './mergeSummary';
+import { visitDevice } from './visitDevices';
 import { addSplit, vitalBucket, type Split, type Vital } from './vitals';
 
 /** Upper bounds (ms) of the speed buckets; a sixth bucket holds everything slower. */
@@ -28,6 +29,7 @@ export interface Summary {
   projects: Counts;
   countries: Counts;
   continents: Counts;
+  /** Page views by `Device`. For visits, see `visitDevices`. */
   devices: Counts;
   refs: Counts;
   emails: number;
@@ -57,6 +59,8 @@ export interface Summary {
   scroll: Record<string, number[]>;
   /** `kind|path` → page views that met it (one per view per kind). */
   errors: Counts;
+  /** UTC day → visits by `VisitDevice` (ADR-114). Empty in summaries saved before it. */
+  visitDevices: Record<string, Counts>;
 }
 
 export function emptySummary(): Summary {
@@ -91,6 +95,7 @@ export function emptySummary(): Summary {
     engaged: 0,
     scroll: {},
     errors: {},
+    visitDevices: {},
   };
 }
 
@@ -159,6 +164,7 @@ export function summarize(
           bump(s.channels, channelOf(e.utm, e.refHost));
           if (e.utm) bump(s.campaigns, campaignKey(e.utm));
           bump(s.landings, e.path);
+          bump((s.visitDevices[dayKey(e.at)] ??= {}), visitDevice(e.device, e.screenClass));
         }
         bump(s.pages, e.path);
         bump(s.projects, projectSlug(e.path));

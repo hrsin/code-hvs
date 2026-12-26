@@ -159,6 +159,7 @@ export function bootAnalytics(): void {
       innerWidth,
       innerHeight,
       firstLoad ? utmOf(location.search) : null,
+      screen.width,
     );
     // 404.astro marks itself, so a missing page is counted against the address asked for.
     if (document.querySelector('[data-not-found]')) sender.error('notfound');
