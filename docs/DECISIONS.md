@@ -1198,3 +1198,9 @@ Values the brief does not pin, chosen here:
 - **Result** (emulated Pixel 7 as in ADR-109, two runs): 85 shaders written instead of 137; that stage takes 2.6 to 2.8 s instead of 4.7 to 5.0, and the city shows after 14.0 to 14.4 s instead of 17.7 to 18.7 (part of it because the lead car is a simpler model). 30 fps instead of 15. Through WebGPU, one run in Edge: 15.2 s and 55 fps. Not tried on a real phone.
 - **Computers unchanged:** the text of every shader of `high` (212) and `low` (208), the geometry and the draws are the same as before.
 - **Alternatives:** the coat on every tier (it would load faster there too, but the owner wants computers as they are); building the shaders of the later sections after the city shows (ADR-090 did that; about another half second for the risk of a stutter in flight).
+
+### ADR-112: The city opens by night (2026-12-26)
+- **Decision (owner):** a visitor who has chosen nothing gets night, on every device. The order stays: the visitor's own choice, then the default saved in the lab, then night. Amends ADR-091 and ADR-096, where the last step was day.
+- **How:** the HTML itself is night (`DEFAULT_THEME`, `core/city/theme.ts`), so a slow or failed answer, no database and no JavaScript all give night. `bootTheme` puts a saved day on over it.
+- **While the answer is awaited** the page shows night's ground instead of the browser's white. A site whose saved default is day therefore starts from a dark ground, for 800 ms at most.
+- **Alternatives:** leaving the wait unpainted (a white flash before every night).

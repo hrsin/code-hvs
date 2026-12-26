@@ -63,6 +63,7 @@ test('the contact page ends with the small print alone, and Privacy opens', asyn
 });
 
 test('what stands on a plate keeps its colours when the time of day changes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'day'));
   await page.goto('/about');
   await expect(page.locator('.about__time canvas')).toBeVisible();
   const grain = (of: string) =>
@@ -75,13 +76,18 @@ test('what stands on a plate keeps its colours when the time of day changes', as
   expect(await grain('.about')).toBe(onPlate);
 });
 
-test("the map is drawn in the page's teal", async ({ page }) => {
-  await page.goto('/about');
-  const land = await page
-    .locator('.home-map')
-    .evaluate((el) => getComputedStyle(el).getPropertyValue('--map-land').trim());
-  expect(land).toBe('#5fa8a4');
-});
+for (const [theme, teal] of [
+  ['night', '#3f8f8f'],
+  ['day', '#5fa8a4'],
+] as const)
+  test(`the map is drawn in the page's teal by ${theme}`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('neon-deck:theme', t), theme);
+    await page.goto('/about');
+    const land = await page
+      .locator('.home-map')
+      .evaluate((el) => getComputedStyle(el).getPropertyValue('--map-land').trim());
+    expect(land).toBe(teal);
+  });
 
 test('a chosen category lights in its colour on the tree', async ({ page }) => {
   await page.goto('/skills');

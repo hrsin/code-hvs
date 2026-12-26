@@ -310,6 +310,7 @@ test("on a phone, a first visit's question leaves the form's button free", async
 test('by day the section one is in stands on a dark ground in the rail', async ({ context }) => {
   const page = await context.newPage(); // the fixture's own waits for the city in goto
   await beenHere(page);
+  await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'day'));
   await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: the rail is the same without it
   await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.ui')).toHaveClass(/is-ready/);
@@ -593,6 +594,7 @@ test('the projects card shows one project at work, and its numbers choose which'
   test.skip(isMobile, "phones use the gallery's own buttons");
   const page = await context.newPage(); // the fixture's own waits for the city in goto
   await beenHere(page);
+  await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'day'));
   await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: it has to work before the gallery is there
   await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
   const card = page.locator('#projects');

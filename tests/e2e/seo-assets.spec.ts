@@ -13,11 +13,11 @@ const PNG_MAGIC = '89504e470d0a1a0a';
 test('every page links the icons and the manifest, and colours the browser bar like itself', async ({
   page,
 }) => {
-  const [day, dark] = ['#eef2f5', '#05040a']; // the city opens by day (ADR-091)
+  const dark = '#05040a'; // the city opens by night (ADR-112)
   for (const [path, theme] of [
-    ['/', day],
-    ['/projects/six-layer-ecu', day],
-    ['/contact', day],
+    ['/', dark],
+    ['/projects/six-layer-ecu', dark],
+    ['/contact', dark],
     ['/no-such-page', dark],
   ] as const) {
     await page.goto(path);

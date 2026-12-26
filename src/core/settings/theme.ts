@@ -1,9 +1,9 @@
 /**
  * The site's default time of day (ADR-096): what /api/theme answers, and the lab form that saves it.
- * Framework-free. Anything that fails reads as day, the site's own default.
+ * Framework-free. Anything that fails reads as night, the site's own default (ADR-112).
  */
 import { scopeAllows, LAB_ROOT, type Scope } from '../lab/auth';
-import { parseTheme, type SiteTheme } from '../city/theme';
+import { DEFAULT_THEME, parseTheme, type SiteTheme } from '../city/theme';
 import type { SettingsStore } from './store';
 
 /** Fresh at the edge for a minute, then served while it is fetched again: a change arrives in minutes. */
@@ -18,15 +18,15 @@ export interface ThemeAnswer {
 const noTable = (error: unknown) => (error as { code?: unknown } | null)?.code === '42P01';
 
 export async function themeAnswer(store: SettingsStore | null): Promise<ThemeAnswer> {
-  const day = { theme: 'day' } as const;
-  if (!store) return { body: day, cache: THEME_CACHE };
+  const fallback = { theme: DEFAULT_THEME };
+  if (!store) return { body: fallback, cache: THEME_CACHE };
   try {
-    return { body: { theme: (await store.theme()) ?? 'day' }, cache: THEME_CACHE };
+    return { body: { theme: (await store.theme()) ?? DEFAULT_THEME }, cache: THEME_CACHE };
   } catch (error) {
-    if (noTable(error)) return { body: day, cache: THEME_CACHE };
+    if (noTable(error)) return { body: fallback, cache: THEME_CACHE };
     console.warn(`[settings] theme failed: ${(error as Error).name}`);
-    // Not cached: a passing fault must not replace a saved night at the edge.
-    return { body: day, cache: 'no-store' };
+    // Not cached: a passing fault must not replace a saved day at the edge.
+    return { body: fallback, cache: 'no-store' };
   }
 }
 
