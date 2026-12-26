@@ -67,7 +67,7 @@ Plan: `docs/superpowers/plans/2026-12-25-through-the-name.md`. The owner chose b
   - Left over: six pictures `public/stills/arrival-*.webp` that nothing shows any more.
   - Later, as a second plan: traces and standing words.
 - [x] N6 — `main` merged in: the headlines moved to `content.yaml`, and the decision is ADR-105, because `main` had used 104 — DONE (the commit that adds this line). PR 32 now goes into `main`.
-- [x] N7 — The first screen comes with the HTML, so a phone reads it at about 1.1 s instead of 4.2 s (ADR-106) — DONE (the commit that adds this line). Verify PASS (934 unit tests); e2e in five projects 1002 passed, 0 failed, 358 skipped; Lighthouse PASS on phone (98 to 100) and desktop. `/experience` and `/skills` still wait for the app.
+- [x] N7 — The first screen comes with the HTML, so a phone reads it at about 1.1 s instead of 4.2 s (ADR-106) — DONE (the commit that adds this line). Verify PASS (934 unit tests); e2e in five projects 1017 passed, 0 failed, 358 skipped; Lighthouse PASS on phone (98 to 100) and desktop. `/experience` and `/skills` still wait for the app.
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.

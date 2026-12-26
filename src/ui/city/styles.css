@@ -949,7 +949,7 @@ html[data-theme='day'] .field select {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
+    transition: none !important; /* not merely short: Safari now and then stays at the first moment of one */
   }
   .skill-group__names li {
     transition-delay: 0s !important;

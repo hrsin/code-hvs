@@ -6,16 +6,22 @@ import { face } from '../../src/core/city/opening/lettering';
 /** The app never comes. */
 const noApp = (page: Page) => page.route(/CityLayout[^/]*\.js/, (r) => r.abort());
 
-for (const [path, words] of [
+// `off`: a device without 3D, for which the app leaves some things out; the server cannot know
+for (const [path, words, quality, width] of [
   ['/projects', 'Things I’ve built'],
   ['/contact', 'Say hello'],
+  ['/contact', 'Say hello', 'off'],
+  ['/contact', 'Say hello', 'off', 1000],
+  ['/projects', 'Things I’ve built', 'off'],
   ['/projects/six-layer-ecu', /Mixed-Signal ECU/],
   ['/about', /I’m Harshvardhan Singh/],
-] as const)
-  test(`${path} can be read while the app is on its way, and stays put when it comes`, async ({
+] as [string, string | RegExp, string?, number?][])
+  test(`${path}${quality ? ` without 3D${width ? ` at ${width}px` : ''}` : ''} can be read while the app is on its way, and stays put when it comes`, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (width) await page.setViewportSize({ width, height: 800 });
+    if (quality) await page.addInitScript((q) => localStorage.setItem('hvs:quality', q), quality);
     let go = () => {};
     const held = new Promise<void>((done) => (go = done));
     await page.route(/CityLayout[^/]*\.js/, async (r) => {
@@ -39,7 +45,7 @@ for (const [path, words] of [
       .getByText(words)
       .first()
       .boundingBox())!;
-    const moved = [after.x - before.x, after.y - before.y].map(Math.abs);
+    const moved = (['x', 'y', 'height'] as const).map((k) => Math.abs(after[k] - before[k]));
     expect(Math.max(...moved), JSON.stringify({ before, after })).toBeLessThan(2);
   });
 

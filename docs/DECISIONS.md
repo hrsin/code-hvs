@@ -1148,5 +1148,7 @@ Values the brief does not pin, chosen here:
 - **Rules it brings:** what a page's components read while they load must work without a browser: `media()` for `matchMedia`, `globalThis.siteContent` for the content. `/experience` and `/skills` start further down About, so they have no first screen and still wait for the app.
 - **The name:** its letters are measured beforehand by `npm run nameplate`, to be run when the name changes. A unit test says so; without it the opening alone draws the name.
 - **Never see-through at first:** Chrome does not count text as shown if it was first painted at opacity 0. The wait for the site's default time of day uses `visibility`.
+- **With reduced motion nothing transitions** (`transition: none`, styles.css). It was 0.001 ms on every element before, and Safari's engine now and then stayed at the first moment of one: the page stayed blank until the app came (4 to 8 loads of 90, with the app held back; none of 240 since).
+- **Contact** has one layout with the mast and without it: the server cannot know whether there is 3D, and the words must not move.
 - **Lighthouse here:** `scripts/serve-build.ts` now compresses text as Vercel does. Before, it sent the main script at 330 KB instead of about 100, and the phone figures (6.5 s) were too high.
 - **Alternatives:** a smaller app only (the budget cannot be met that way: the text would still wait for it); React's hydration of the whole city (every part would have to work on the server).
