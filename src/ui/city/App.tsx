@@ -76,8 +76,15 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
   const activeRef = useRef(0);
   const tip = useRef<HTMLDivElement>(null);
   const length = useRef<HTMLDivElement>(null);
+  const lastFrame = useRef<FrameInfo | null>(null);
+
+  // Opened at a page's own address, the home page is not made until that page is left: nobody sees it, and a crawler
+  // would read it as part of the page (ADR-107). Settled while rendering, so it is there as soon as the page is not.
+  const [unseen, setUnseen] = useState(over);
+  if (unseen && !over) setUnseen(false);
 
   const onFrame = useCallback((f: FrameInfo) => {
+    lastFrame.current = f;
     f.opacities.forEach((o, i) => {
       const el = panels.current[i];
       if (!el) return;
@@ -147,6 +154,11 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
     document.documentElement.dataset.city = flat ? 'flat' : built ? 'ready' : 'loading';
   }, [flat, built]);
 
+  // the sections made only now take their places from the last picture, before they are painted
+  useLayoutEffect(() => {
+    if (!unseen && !flat && lastFrame.current) onFrame(lastFrame.current);
+  }, [unseen, flat, onFrame]);
+
   // Until the engine takes over, the page's own scrolling moves the sections.
   useEffect(() => {
     if (ready) return;
@@ -169,7 +181,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
 
   // Without the engine nothing reports where the reader is: watch the sections themselves.
   useEffect(() => {
-    if (!flat) return;
+    if (!flat || unseen) return;
     panels.current.forEach((el) => el?.removeAttribute('style'));
     const io = new IntersectionObserver(
       (entries) =>
@@ -182,7 +194,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
     );
     panels.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
-  }, [flat]);
+  }, [flat, unseen]);
 
   // The About, Projects and Contact pages stand over the city, in place of the site's own overlay.
   useEffect(() => {
@@ -196,12 +208,6 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
         document.querySelector<HTMLElement>('.metro__toggle')?.focus({ preventScroll: true });
     };
   }, [covered]);
-
-  // Opened at a page's own address, the sections under it wait until it is left: nobody sees them.
-  const [unseen, setUnseen] = useState(over);
-  useEffect(() => {
-    if (!over) setUnseen(false);
-  }, [over]);
 
   // a page opened over it ends the opening for good
   useEffect(() => {
@@ -268,7 +274,6 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
         <div
           className={`ui ${shown ? 'is-ready' : ''}`}
           data-arrival={active === 0 || undefined}
-          data-unseen={(unseen && over) || undefined}
           inert={over}
         >
           <div className="ui__scrim" />
@@ -321,13 +326,15 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
             ))}
           </nav>
 
-          <main inert={playing}>
-            <HeroPanel ready={shown} ref={(el) => void (panels.current[0] = el)} />
-            <AboutPanel ref={(el) => void (panels.current[1] = el)} />
-            <ProjectsPanel ref={(el) => void (panels.current[2] = el)} />
-            <SkillsPanel ref={(el) => void (panels.current[3] = el)} />
-            <ContactPanel ref={(el) => void (panels.current[4] = el)} />
-          </main>
+          {!unseen && (
+            <main inert={playing}>
+              <HeroPanel ready={shown} ref={(el) => void (panels.current[0] = el)} />
+              <AboutPanel ref={(el) => void (panels.current[1] = el)} />
+              <ProjectsPanel ref={(el) => void (panels.current[2] = el)} />
+              <SkillsPanel ref={(el) => void (panels.current[3] = el)} />
+              <ContactPanel ref={(el) => void (panels.current[4] = el)} />
+            </main>
+          )}
 
           <div ref={tip} className={`tip ${hover ? 'is-on' : ''}`} aria-hidden="true">
             <span className="tip__label">{hover?.label}</span>
@@ -350,19 +357,22 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
           )}
         </div>
 
-        <div inert={covered}>
-          <ProjectLayer />
-        </div>
+        {/* the page being read is the main one; the home page's own <main> is inert behind it, or not made */}
+        <div role={over ? 'main' : undefined}>
+          <div inert={covered}>
+            <ProjectLayer />
+          </div>
 
-        {page && (
-          <Suspense fallback={null}>
-            {page.id === 'about' && (
-              <AboutPage engine={engine} ready={ready} section={page.section} />
-            )}
-            {page.id === 'projects' && <ProjectsPage engine={engine} ready={ready} />}
-            {page.id === 'contact' && <ContactPage engine={engine} ready={ready} />}
-          </Suspense>
-        )}
+          {page && (
+            <Suspense fallback={null}>
+              {page.id === 'about' && (
+                <AboutPage engine={engine} ready={ready} section={page.section} />
+              )}
+              {page.id === 'projects' && <ProjectsPage engine={engine} ready={ready} />}
+              {page.id === 'contact' && <ContactPage engine={engine} ready={ready} />}
+            </Suspense>
+          )}
+        </div>
 
         {/* over the pages too: it is the way round the whole site */}
         {(shown || over) && <SiteMenu active={active} />}

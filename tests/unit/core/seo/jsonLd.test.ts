@@ -2,9 +2,25 @@
 // the schema.org properties we rely on, with absolute URLs and no invented fields.
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { creativeWorkJsonLd, jsonLdScript, personJsonLd } from '@core/seo/jsonLd';
+import {
+  creativeWorkJsonLd,
+  jsonLdScript,
+  personJsonLd,
+  profilePageJsonLd,
+  webSiteJsonLd,
+} from '@core/seo/jsonLd';
 import { getDetailProjects, isIndexable } from '@core/content/selectors';
-import { profileSchema, projectSchema, socialsSchema } from '@core/content/types';
+import {
+  achievementsSchema,
+  educationSchema,
+  profileSchema,
+  projectSchema,
+  skillsSchema,
+  socialsSchema,
+} from '@core/content/types';
+import achievementsJson from '@content/content.yaml?part=achievements';
+import educationJson from '@content/content.yaml?part=education';
+import skillsJson from '@content/content.yaml?part=skills';
 import profileJson from '@content/content.yaml?part=profile';
 import socialsJson from '@content/content.yaml?part=socials';
 import { loadProjects } from '../../helpers/content';
@@ -12,6 +28,11 @@ import { loadProjects } from '../../helpers/content';
 const SITE = 'https://code-hvs.com';
 const profile = profileSchema.parse(profileJson);
 const socials = socialsSchema.parse(socialsJson).items;
+const about = {
+  achievements: achievementsSchema.parse(achievementsJson).items,
+  education: educationSchema.parse(educationJson).items,
+  skills: skillsSchema.parse(skillsJson),
+};
 const absolute = z.url().startsWith(`${SITE}/`);
 const isoMonth = z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/);
 
@@ -25,7 +46,18 @@ const personShape = z
     description: z.string().min(1),
     email: z.string().startsWith('mailto:'),
     url: absolute,
-    address: z.object({ '@type': z.literal('PostalAddress'), addressLocality: z.string() }),
+    address: z
+      .object({
+        '@type': z.literal('PostalAddress'),
+        addressLocality: z.literal('Mumbai'),
+        addressCountry: z.literal('India'),
+      })
+      .strict(),
+    affiliation: z.array(
+      z.object({ '@type': z.literal('CollegeOrUniversity'), name: z.string().min(1) }).strict(),
+    ),
+    award: z.array(z.string().min(1)),
+    knowsAbout: z.array(z.string().min(1)).min(5),
     sameAs: z.array(z.url()).min(1),
   })
   .strict();
@@ -49,7 +81,7 @@ const workShape = z
   .strict();
 
 describe('personJsonLd', () => {
-  const person = personJsonLd(profile, socials, SITE);
+  const person = personJsonLd(profile, socials, SITE, about);
 
   it('satisfies the Person shape', () => {
     expect(personShape.safeParse(person).error).toBeUndefined();
@@ -61,6 +93,45 @@ describe('personJsonLd', () => {
       'https://www.linkedin.com/in/harshvsingh2027',
     ]);
     expect(person.name).toBe('Harshvardhan Singh');
+  });
+});
+
+describe('the owner in more detail', () => {
+  const person = personJsonLd(profile, socials, SITE, about);
+
+  it('says the job, the college and the award as the content does, and no more', () => {
+    expect(person.jobTitle).toBe('Software Engineer');
+    expect(person.affiliation).toEqual([
+      { '@type': 'CollegeOrUniversity', name: 'K J Somaiya College of Engineering' },
+    ]);
+    // finishing an event is an achievement, not an award
+    expect(person.award).toEqual(['Best Firmware Award, Formula Bharat 2026']);
+    expect(person.knowsAbout).toContain('Rust');
+    expect(person).not.toHaveProperty('image'); // there is no photo, and a stand-in is not allowed
+  });
+
+  it('About is the profile page of that person', () => {
+    const page = profilePageJsonLd(person, SITE);
+    expect(page).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      url: `${SITE}/about`,
+      mainEntity: { '@type': 'Person', '@id': `${SITE}/#person`, name: 'Harshvardhan Singh' },
+    });
+    expect(page.mainEntity).not.toHaveProperty('@context');
+  });
+
+  it('the site goes by the name of its owner', () => {
+    expect(webSiteJsonLd(profile, SITE)).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${SITE}/#website`,
+      name: 'Harshvardhan Singh',
+      alternateName: profile.domain,
+      url: `${SITE}/`,
+      inLanguage: 'en',
+      publisher: { '@id': `${SITE}/#person` },
+    });
   });
 });
 

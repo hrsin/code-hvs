@@ -10,7 +10,7 @@ import { closePage, follow, isSiteLink, kept, plainClick, type PageId } from '..
 interface Props {
   id: PageId;
   label: string;
-  /** the data-section to start at */
+  /** the part of the page shown, when it is not all of it */
   section?: string | undefined;
   engine: EngineHandle | null;
   ready: boolean;
@@ -21,21 +21,22 @@ interface Props {
 export function CityPage({ id, label, section, engine, ready, children }: Props) {
   const page = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
+  const was = useRef(section);
 
   const [there] = useState(() => served.now); // it was being read already: it does not fade in
 
   useScroller(page);
 
-  // start at the section asked for, or where the page was left
+  // start at the part the address names, or where the page was left
   useEffect(() => {
     const el = page.current!;
     // an address such as /experience#daq names one part of the page
     const part = /^#[a-z][a-z0-9-]*$/.test(location.hash) ? el.querySelector(location.hash) : null;
+    if (was.current !== section) kept[id] = 0; // from one part of the page to another, or to all of it
+    was.current = section;
     if (kept[id]) el.scrollTop = kept[id];
     else if (part) part.scrollIntoView({ block: 'start' });
-    else if (section)
-      el.querySelector(`[data-section="${section}"]`)?.scrollIntoView({ block: 'start' });
-    else el.scrollTop = 0; // from one part of the page to all of it
+    else el.scrollTop = 0;
   }, [id, section]);
 
   // The city is live behind the top of the page; past that it holds still under a deeper veil.

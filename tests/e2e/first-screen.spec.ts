@@ -71,7 +71,7 @@ test('words already read do not come in again when the app comes', async ({ page
   await expect(title).toHaveAttribute('data-seen', 'true');
   expect(await title.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   await expect(title.locator('div')).toHaveCount(0); // not split into letters that rise
-  await expect(page.locator('#hero')).toBeHidden(); // under the page, and nobody has seen it
+  await expect(page.locator('#hero')).toHaveCount(0); // under the page, and not made before it is left
   await page.getByRole('button', { name: 'Back to the city' }).click();
   await expect(page.locator('#hero')).toBeVisible();
 });

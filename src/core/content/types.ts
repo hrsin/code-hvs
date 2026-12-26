@@ -74,6 +74,8 @@ export const projectSchema = z.object({
   title: z.string().min(1),
   slug: kebab,
   summary: z.string().min(1),
+  /** Under a search result, where the summary is too long for one. */
+  searchDescription: z.string().min(1).optional(),
   role: z.string().min(1).optional(),
   period: periodSchema.optional(),
   category: z.array(z.enum(PROJECT_CATEGORIES)).min(1),

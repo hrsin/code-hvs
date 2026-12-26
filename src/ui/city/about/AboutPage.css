@@ -138,7 +138,8 @@ html[data-theme='day'] .about__veil {
 .about__section {
   padding: clamp(72px, 11vw, 144px) max(var(--edge), var(--tab)) 0 var(--edge);
 }
-.about__section h2 {
+.about__section h2,
+.about__section[data-section] h1 {
   margin-bottom: 28px;
   font-size: clamp(34px, 6vw, 80px);
   line-height: 1;

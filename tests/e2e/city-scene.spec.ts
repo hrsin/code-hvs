@@ -42,6 +42,17 @@ for (const [width, height] of [
     for (const b of boxes) expect(b.right).toBeLessThan(width * 0.57); // where its wing begins
   });
 
+test('the home page is there after a page opened by its address', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/contact?quality=low');
+  await expect(state(page)).toHaveAttribute('data-city', 'ready');
+  await expect(page.locator('.ui .panel')).toHaveCount(0); // not made until the page is left (ADR-107)
+  await page.getByRole('button', { name: 'Back to the city' }).click();
+  await expect(page.locator('#hero')).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
+  await expect(page.locator('#hero')).toBeVisible();
+  await expect(page.locator('#skills')).toBeHidden(); // only the section the city is at
+});
+
 test('flying takes the place of the page, and Escape gives it back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'not offered on a phone: see "on a touch device"');
   await page.setViewportSize({ width: 1440, height: 810 });

@@ -18,7 +18,7 @@ test('the city, a page and a project open and close without a reload', async ({ 
   await mark(page);
   await page.locator('#projects a[href="/projects"]').first().click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page).toHaveTitle(/^Projects · /);
+  await expect(page).toHaveTitle(/ Projects · /);
   await expect(h1(page)).toHaveAccessibleName(/Things I’ve built/);
 
   await page.locator('.about a[href="/projects/six-layer-ecu"]').first().click();
@@ -173,7 +173,7 @@ test("the pages over the city wear the city's lettering and signs", async ({ pag
     );
     await expect(page.locator('.about .action--liquid'), path).toHaveCount(0);
   }
-  await page.goto('/experience');
+  await page.goto('/about');
   await expect(page.locator('.about .sign')).toHaveCount(4); // the time, the roles, the helix, the stories
 });
 

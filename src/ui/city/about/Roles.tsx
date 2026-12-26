@@ -14,12 +14,12 @@ const DOWN = ROOF + experience.length * FLOOR; // the street
 const tone = (i: number) => ({ '--tone': css(HUES[i % HUES.length]!) }) as CSSProperties;
 
 /** One role in full, in its colour on the city's billboard. On a phone the work is folded away behind a button, unless a link led to this role. */
-function Entry({ role: r, at }: { role: Role; at: number }) {
+function Entry({ role: r, at, level }: { role: Role; at: number; level: number }) {
   const [open, setOpen] = useState(() => globalThis.location?.hash === `#${r.anchor}`);
   const work = `${r.anchor}-work`;
   return (
     <li id={r.anchor} data-open={open} style={tone(at)}>
-      <h3>{r.title}</h3>
+      <h3 aria-level={level}>{r.title}</h3>
       <p className="roles__where">
         {r.org}, <span>{r.when.replace(' — ', ' to ')}</span>
       </p>
@@ -52,8 +52,8 @@ function Entry({ role: r, at }: { role: Role; at: number }) {
   );
 }
 
-/** The roles, newest first, beside a tower with a floor for each: the lift goes where one reads, and lights it. */
-export function Roles() {
+/** The roles, newest first, beside a tower with a floor for each: the lift goes where one reads, and lights it. `level`: of their headings, for screen readers. */
+export function Roles({ level }: { level: number }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -127,7 +127,7 @@ export function Roles() {
       </div>
       <ol>
         {experience.map((r, i) => (
-          <Entry key={r.anchor} role={r} at={i} />
+          <Entry key={r.anchor} role={r} at={i} level={level} />
         ))}
       </ol>
     </div>

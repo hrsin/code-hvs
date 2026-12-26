@@ -259,9 +259,6 @@ a {
 .ui.is-ready {
   opacity: 1;
 }
-.ui[data-unseen] .panel {
-  visibility: hidden !important; /* each section sets its own, by how far off it is */
-}
 .ui [data-ui] {
   pointer-events: auto;
 }
