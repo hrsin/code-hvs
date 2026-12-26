@@ -1,5 +1,5 @@
 // GET /api/theme (ADR-096): the site's default time of day, for visitors who have not chosen one.
-// Public, read-only, cached at the edge for a minute. Without a database or the table: day.
+// Public, read-only, cached at the edge for a minute. Without a database or the table: night.
 import type { APIRoute } from 'astro';
 import { themeAnswer } from '@core/settings/theme';
 import { settingsStore } from '@ui/lib/analyticsStore';

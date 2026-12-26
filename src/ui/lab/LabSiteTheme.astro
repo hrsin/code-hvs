@@ -4,16 +4,16 @@
  * server checks every post. Guests see the value but get no control.
  */
 import LabCard from '@ui/lab/kit/LabCard.astro';
-import type { SiteTheme } from '@core/city/theme';
+import { DEFAULT_THEME, type SiteTheme } from '@core/city/theme';
 import { isOwner, themeNotice } from '@core/settings/theme';
 import { settingsStore } from '@ui/lib/analyticsStore';
 
 const store = settingsStore();
-let current: SiteTheme = 'day';
+let current: SiteTheme = DEFAULT_THEME;
 let failed = false;
 if (store) {
   try {
-    current = (await store.theme()) ?? 'day';
+    current = (await store.theme()) ?? DEFAULT_THEME;
   } catch (error) {
     failed = true;
     console.warn(`[settings] page failed: ${(error as Error).name}`);
@@ -41,13 +41,13 @@ const label = current === 'night' ? 'Night' : 'Day';
     )}
     {!store && (
       <p class="site-theme__note">
-        There is no database, so this can't be changed and the site opens by day. See
+        There is no database, so this can't be changed and the site opens by night. See
         docs/DEPLOY.md, section 9.
       </p>
     )}
     {failed && (
       <p class="site-theme__note">
-        The saved value couldn't be read, so the site opens by day. If this is new, run npm run
+        The saved value couldn't be read, so the site opens by night. If this is new, run npm run
         db:setup.
       </p>
     )}

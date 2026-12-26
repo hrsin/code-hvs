@@ -1,15 +1,17 @@
 ---
 /**
- * Traffic (ADR-079): page views over the range on the dot line, with the headline figures
- * beside it (visits, pages per visit, average visit) and the comparison with the window before.
- * Replaces the old Figures row and Views card; the wording rules (since, daily from) are theirs.
+ * Traffic (ADR-079, ADR-113): visits as one line, with its own dropdown (7 days, 5 weeks, 6
+ * months) inside the card. The page's range buttons do not move the line; the figures beside it do
+ * follow them, and say which period they cover. All three views come with the page, in one grid
+ * cell, so a change of view moves nothing. Without JS the dropdown is a form: `?visits=5w`.
  * Props: dashboard: Dashboard; range: Range.
  */
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import DotLine from '@ui/lab/kit/DotLine.astro';
 import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
 import { dayMonth, duration, percent, signedPercent } from '@core/analytics/display';
-import { isDaily, totalsSince } from '../query';
+import { VISIT_VIEWS, type VisitSeries, type VisitView } from '@core/analytics/visitSeries';
+import { totalsSince } from '../query';
 import type { Dashboard, Range } from '@core/analytics/dashboard';
 
 interface Props {
@@ -31,103 +33,202 @@ const BEFORE: Record<Range, string> = {
   '90d': 'the 90 days before',
   all: 'the 52 weeks before',
 };
-const daily = isDaily(d.series);
+const VIEWS: Record<VisitView, { name: string; unit: string }> = {
+  '7d': { name: 'Last 7 days', unit: 'Day' },
+  '5w': { name: 'Last 5 weeks', unit: 'Week' },
+  '6m': { name: 'Last 6 months', unit: 'Month' },
+};
+const q = Astro.url.searchParams;
+const shown = VISIT_VIEWS.find((v) => v === q.get('visits')) ?? '7d';
+const kept = ['range', 'pages', 'view', 'sample'].flatMap((k) => {
+  const v = q.get(k);
+  return v === null ? [] : [{ k, v }];
+});
+const recorded = VISIT_VIEWS.some((v) => d.visitGraphs[v].total !== null);
+const pointsOf = (s: VisitSeries) =>
+  s.points.map((p) => ({
+    label: p.partial ? `${p.label}, so far` : p.label,
+    short: p.short,
+    value: p.visits,
+    partial: p.partial,
+  }));
+
 const from = totalsSince(d, range);
 const span = from ? `since ${dayMonth(from, range === 'all')}` : IN[range];
-const points = d.series.map((p) => ({ label: p.label, value: p.views }));
-const change = d.change.views;
-const visitsChange = d.change.visits;
+const compared = d.change.views !== null || d.change.visits !== null;
+const change = (n: number | null) => (n === null ? null : signedPercent(n));
 const ppv = d.engagement.pagesPerVisit;
 const rate = d.retention.rate;
 const WHO = 'Come back: visitors who accepted the notice, seen again after their first week.';
-const legend = [
-  {
-    label: 'Visits',
-    value: nf.format(d.totals.visits),
-    change: visitsChange === null ? null : signedPercent(visitsChange),
-  },
-  { label: 'Come back', value: percent(rate) },
+const legend: { label: string; value: string; change?: string | null }[] = [
+  { label: 'Visits', value: nf.format(d.totals.visits), change: change(d.change.visits) },
+  { label: 'Page views', value: nf.format(d.totals.views), change: change(d.change.views) },
   { label: 'Pages per visit', value: ppv === null ? '–' : ppv.toFixed(1) },
   { label: 'Average visit', value: duration(d.totals.avgVisitMs) },
+  { label: 'Come back', value: percent(rate) },
 ];
 ---
 
-<LabCard title="Page views">
+<LabCard title="Visits">
   <GlassIcon slot="icon" name="chart" />
-  {change !== null && (
-    <span slot="actions" class="gw-badge" data-up={change >= 0 ? 'true' : 'false'}>
-      {signedPercent(change)} on {BEFORE[range]}
-    </span>
-  )}
-  {points.length === 0 ? (
-    <p class="an-empty">No page views yet in this range.</p>
-  ) : (
-    <>
-      <div class="tr-head">
-        <p class="gw-big">
-          <span class="lab-num" data-behavior="counter">
-            {nf.format(d.totals.views)}
-          </span>
-          <small>{span}</small>
-        </p>
-        <dl class="tr-legend">
-          {legend.map((l) => (
-            <div>
-              <dt>{l.label}</dt>
-              <dd class="lab-num">
-                {l.value}
-                {'change' in l && l.change && <small>{l.change}</small>}
-              </dd>
-            </div>
+  <div class="tr-card" data-behavior="viewSelect">
+    <div class="tr-graph">
+      <form class="tr-pick" method="get">
+        {kept.map(({ k, v }) => (
+          <input type="hidden" name={k} value={v} />
+        ))}
+        <label class="visually-hidden" for="visits-view">
+          Period of the visits graph
+        </label>
+        <select id="visits-view" name="visits" data-view-select disabled={!recorded}>
+          {VISIT_VIEWS.map((v) => (
+            <option value={v} selected={v === shown}>
+              {VIEWS[v].name}
+            </option>
           ))}
-        </dl>
-      </div>
-      {d.since && (
-        <p class="an-note">Daily from {dayMonth(d.since)}, so this range is drawn by week.</p>
+        </select>
+        <noscript>
+          <button class="lab-pill" type="submit">
+            Show
+          </button>
+        </noscript>
+      </form>
+      {recorded ? (
+        <div class="tr-views">
+          {VISIT_VIEWS.map((v) => {
+            const s = d.visitGraphs[v];
+            return (
+              <div class="tr-view" data-view-panel={v} hidden={v !== shown}>
+                <p class="gw-big">
+                  <span class="lab-num">{s.total === null ? '–' : nf.format(s.total)}</span>
+                  <small>
+                    {s.total === 1 ? 'visit' : 'visits'}
+                    {s.since
+                      ? ` since ${dayMonth(s.since)}, when daily counts began`
+                      : ` in the ${VIEWS[v].name.toLowerCase()}`}
+                  </small>
+                </p>
+                <DotLine
+                  points={pointsOf(s)}
+                  title={`Visits per ${VIEWS[v].unit.toLowerCase()}, ${VIEWS[v].name.toLowerCase()}`}
+                  column={VIEWS[v].unit}
+                />
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="an-empty">No visits yet.</p>
       )}
-      <DotLine
-        points={points}
-        title={daily ? 'Page views per day' : 'Page views per period'}
-        column={daily ? 'Day' : 'Period'}
-      />
-    </>
-  )}
+    </div>
+    <div class="tr-side">
+      <p class="tr-side__span">
+        <strong>{span.charAt(0).toUpperCase() + span.slice(1)}</strong>
+        <small>set by the buttons at the top</small>
+      </p>
+      <dl class="tr-legend">
+        {legend.map((l) => (
+          <div>
+            <dt>{l.label}</dt>
+            <dd class="lab-num">
+              {l.value}
+              {l.change && <small>{l.change}</small>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {compared && <p class="an-note">Changes are against {BEFORE[range]}.</p>}
+    </div>
+  </div>
   <p class="an-note">{rate === null ? `Not enough data yet to say who comes back. ${WHO}` : WHO}</p>
 </LabCard>
 
 <style>
-  .tr-head {
+  .tr-card {
+    display: grid;
+    gap: var(--space-5) var(--space-6);
+    margin-block-end: var(--space-4);
+  }
+  .tr-graph {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .tr-pick {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2);
+  }
+  .tr-pick select {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--lab-stage);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+  .tr-pick select:hover {
+    border-color: var(--lab-accent);
+  }
+  .tr-pick select:active {
+    background: var(--lab-card-raised);
+  }
+  .tr-pick select:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .tr-pick select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* One cell for all three: the card is as tall as the tallest, whichever is shown. */
+  .tr-views {
+    display: grid;
+  }
+  .tr-view {
+    display: grid;
+    align-content: space-between;
+    grid-area: 1 / 1;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .tr-view[hidden] {
+    display: grid !important; /* over the reset: it keeps its room, out of sight and of reach */
+    visibility: hidden;
+  }
+  .tr-side__span {
+    display: grid;
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .tr-side__span small {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .tr-side .an-note {
+    margin-block-start: var(--space-3);
   }
   .tr-legend {
     display: grid;
-    gap: var(--space-1);
+    gap: var(--space-2);
     margin: 0;
   }
   .tr-legend div {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-6);
-    font-size: var(--text-xs);
+    gap: var(--space-4);
+    font-size: var(--text-sm);
   }
   .tr-legend dt {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
     color: var(--color-text-muted);
-  }
-  .tr-legend dt::before {
-    content: '';
-    inline-size: 0.45rem;
-    block-size: 0.45rem;
-    border-radius: var(--radius-pill);
-    background: var(--lab-accent);
-    box-shadow: 0 0 6px var(--lab-accent);
   }
   .tr-legend dd {
     margin: 0;
@@ -137,5 +238,14 @@ const legend = [
     margin-inline-start: var(--space-2);
     color: var(--color-text-muted);
     font-size: var(--text-xs);
+  }
+  @container gcell (min-width: 38rem) {
+    .tr-card {
+      grid-template-columns: minmax(0, 1fr) 13rem;
+    }
+    .tr-side {
+      padding-inline-start: var(--space-6);
+      border-inline-start: 1px solid var(--color-border);
+    }
   }
 </style>

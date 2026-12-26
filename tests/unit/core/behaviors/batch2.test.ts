@@ -31,6 +31,7 @@ describe('registry defaults', () => {
       'glassLight',
       'modeSwap',
       'reorder',
+      'viewSelect',
     ];
     expect(names).toEqual(expected);
   });

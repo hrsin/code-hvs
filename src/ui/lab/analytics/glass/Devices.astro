@@ -1,107 +1,100 @@
 ---
 /**
- * Devices (ADR-079): the phone share as the headline (recruiters often open links on phones),
- * and the full split as one segmented bar with a legend. The bar is decorative.
- * Props: devices: [key, count][].
+ * Devices (ADR-079, ADR-114): the range's visits by kind of device, one bar each against the
+ * largest. The bars are decorative; the text says the numbers. Laptop or large screen is an
+ * estimate, and the card says so.
+ * Props: devices: VisitDevices; visits: number (all the range's visits, counted by device or not).
  */
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
-import { percent } from '@core/analytics/display';
+import { dayMonth, percent } from '@core/analytics/display';
+import { VISIT_DEVICE_NAMES, VISIT_DEVICES, type VisitDevices } from '@core/analytics/visitDevices';
 
 interface Props {
-  devices: [key: string, count: number][];
+  devices: VisitDevices;
+  visits: number;
 }
 
-const { devices } = Astro.props;
-const total = devices.reduce((n, [, x]) => n + x, 0);
-const share = (k: string) =>
-  total > 0 ? (devices.find(([d]) => d === k)?.[1] ?? 0) / total : null;
-const parts = (['phone', 'desktop', 'tablet'] as const).map((k) => ({
-  key: k,
-  label: k.charAt(0).toUpperCase() + k.slice(1),
-  share: share(k),
-}));
+const { devices: d, visits } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+const top = Math.max(...VISIT_DEVICES.map((k) => d.counts[k]));
 ---
 
-<LabCard title="Devices">
+<LabCard title="Visits by device">
   <GlassIcon slot="icon" name="devices" />
-  {total === 0 ? (
-    <p class="an-empty">No devices yet in this range.</p>
+  {d.total === 0 ? (
+    <p class="an-empty">
+      {visits > 0
+        ? 'The visits in this range were not counted by device.'
+        : 'No visits yet in this range.'}
+    </p>
   ) : (
     <>
-      <p class="gw-big">
-        <span class="lab-num" data-behavior="counter">
-          {percent(share('phone'))}
-        </span>
-        <small>on phones</small>
-      </p>
-      <div class="dv-bar" aria-hidden="true">
-        {parts
-          .filter((p) => (p.share ?? 0) > 0)
-          .map((p) => (
-            <span data-device={p.key} style={`--s:${p.share}`} />
-          ))}
-      </div>
-      <ul class="dv-legend">
-        {parts.map((p) => (
-          <li data-device={p.key}>
-            {p.label} <span class="lab-num">{percent(p.share)}</span>
+      <ul class="dv-list">
+        {VISIT_DEVICES.map((k) => (
+          <li class="dv-row" data-device={k}>
+            <span>{VISIT_DEVICE_NAMES[k]}</span>
+            <span class="dv-row__n lab-num">
+              {nf.format(d.counts[k])}
+              <span class="visually-hidden"> visits, </span>
+              <small>{percent(d.counts[k] / d.total)}</small>
+            </span>
+            <span class="dv-row__bar" aria-hidden="true">
+              {d.counts[k] > 0 && <span style={`--w:${(d.counts[k] / top).toFixed(3)}`} />}
+            </span>
           </li>
         ))}
       </ul>
+      {d.since && (
+        <p class="an-note dv-since">Counted from {dayMonth(d.since, true)}, not the whole range.</p>
+      )}
+      <p class="an-note">
+        Laptop or large screen is an estimate from the screen's width: a laptop on a monitor can
+        count as large. Computer: no screen size recorded.
+      </p>
     </>
   )}
 </LabCard>
 
 <style>
-  .dv-bar {
-    display: flex;
-    gap: var(--space-1);
-    block-size: 0.6rem;
-    margin-block: var(--space-4) var(--space-3);
-  }
-  .dv-bar span {
-    flex: var(--s) 1 0;
-    border-radius: var(--radius-pill);
-  }
-  [data-device='phone'] {
-    --tone: var(--lab-accent);
-  }
-  [data-device='desktop'] {
-    --tone: var(--lab-dot-dim);
-  }
-  [data-device='tablet'] {
-    --tone: var(--color-text-faint);
-  }
-  .dv-bar span {
-    background: var(--tone);
-  }
-  .dv-bar span[data-device='phone'] {
-    box-shadow: 0 0 10px var(--lab-glow);
-  }
-  .dv-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    margin: 0;
+  .dv-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
     padding: 0;
     list-style: none;
+  }
+  .dv-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .dv-row__n small {
+    display: inline-block;
+    min-inline-size: 2.5rem;
     color: var(--color-text-muted);
     font-size: var(--text-xs);
+    text-align: end;
   }
-  .dv-legend li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-  .dv-legend li::before {
-    content: '';
-    inline-size: 0.45rem;
-    block-size: 0.45rem;
+  .dv-row__bar {
+    position: relative;
+    grid-column: 1 / -1;
+    block-size: 0.5rem;
     border-radius: var(--radius-pill);
-    background: var(--tone);
+    background: var(--lab-dot-off);
   }
-  .dv-legend .lab-num {
-    color: var(--color-text);
+  .dv-row__bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: calc(var(--w) * 100%);
+    min-inline-size: 0.5rem;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--lab-dot-dim), var(--lab-accent));
+    box-shadow: 0 0 10px var(--lab-glow);
+  }
+  .dv-since {
+    margin-block-end: var(--space-2);
   }
 </style>

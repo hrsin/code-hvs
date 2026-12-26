@@ -19,6 +19,7 @@ import * as soundToggle from './soundToggle';
 import * as tilt from './tilt';
 import * as tooltip from './tooltip';
 import type { Behavior } from './types';
+import * as viewSelect from './viewSelect';
 
 export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   magnetic,
@@ -39,6 +40,7 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   glassLight,
   modeSwap,
   reorder,
+  viewSelect,
 ];
 
 export type BehaviorName =
@@ -59,7 +61,8 @@ export type BehaviorName =
   | 'filterGrid'
   | 'glassLight'
   | 'modeSwap'
-  | 'reorder';
+  | 'reorder'
+  | 'viewSelect';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));

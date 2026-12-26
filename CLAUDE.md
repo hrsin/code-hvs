@@ -59,7 +59,7 @@ A cinematic, 3D-first portfolio for **Harshvardhan Singh** (embedded systems, da
 - The 3D scene is **vanilla Three.js** in `src/core/scene/`, mounted through a tiny adapter. It exposes an imperative API (`mount`, `setWaypoint`, `setTheme`, `setQuality`, `on('objectClick')`, `dispose`).
 
 ## 4. UX & visual rules
-- The city opens by day and has a night mode, and every part of it must work in both (ADR-091); the other pages (lab, privacy, 404) are dark. Use only the palette tokens (Brief §5) and the city's own (`src/ui/city/styles.css`). Text contrast must meet WCAG AA (4.5:1 body, 3:1 large text and UI).
+- The city opens by night and has a day mode, and every part of it must work in both (ADR-112); the other pages (lab, privacy, 404) are dark. Use only the palette tokens (Brief §5) and the city's own (`src/ui/city/styles.css`). Text contrast must meet WCAG AA (4.5:1 body, 3:1 large text and UI).
 - Every interactive element has hover, focus-visible, active/pressed, disabled and loading states (where relevant), all with animation and all respecting `prefers-reduced-motion`.
 - Animations must never shift layout (CLS ≈ 0), block input or hide content from screen readers. The site must stay usable if WebGL is unavailable (static fallback).
 - The landing page is **concise**: short, accurate statements with links to the detail pages.

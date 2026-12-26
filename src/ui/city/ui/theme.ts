@@ -1,5 +1,12 @@
 import { useSyncExternalStore } from 'react';
-import { resolveMood, THEME_INK, THEME_KEY, themeOf, type CityMood } from '@core/city/theme';
+import {
+  DEFAULT_THEME,
+  resolveMood,
+  THEME_INK,
+  THEME_KEY,
+  themeOf,
+  type CityMood,
+} from '@core/city/theme';
 
 // The time of day (a first visit starts as the site's default, ADR-096), kept in localStorage. The city has three of
 // them; the page wears day or night (<html data-theme>, which the overlay's CSS reads), and at dusk it wears night.
@@ -11,7 +18,7 @@ const listen = (l: () => void) => {
 };
 
 const read = (): CityMood => {
-  if (typeof document === 'undefined') return 'day'; // the first screens made on the server
+  if (typeof document === 'undefined') return DEFAULT_THEME; // the first screens made on the server
   let chosen: string | null = null;
   try {
     chosen = localStorage.getItem(THEME_KEY);

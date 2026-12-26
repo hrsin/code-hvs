@@ -42,7 +42,14 @@ import signFont from '@fontsource/federo/files/federo-latin-400-normal.woff2?url
 import { CITY_CONTENT_ID } from '@core/city/contentTypes';
 import type { CityRoute } from '@core/city/routes';
 import { ARRIVED_KEY, bootArrival } from '@core/city/arrival';
-import { bootTheme, THEME_INK, THEME_KEY, THEME_URL, THEME_WAIT_MS } from '@core/city/theme';
+import {
+  bootTheme,
+  DEFAULT_THEME,
+  THEME_INK,
+  THEME_KEY,
+  THEME_URL,
+  THEME_WAIT_MS,
+} from '@core/city/theme';
 import { toCityContent } from '@core/content/cityContent';
 import type { Project } from '@core/content/types';
 import { jsonLdScript, type JsonLd } from '@core/seo/jsonLd';
@@ -72,7 +79,7 @@ const bootConfig = { key: THEME_KEY, url: THEME_URL, waitMs: THEME_WAIT_MS, ink:
 const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(${bootArrival.toString()})(window, ${JSON.stringify(ARRIVED_KEY)})`;
 ---
 
-<html lang="en" class="no-js" data-theme="day">
+<html lang="en" class="no-js" data-theme={DEFAULT_THEME}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -81,8 +88,8 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content={THEME_INK.day} />
-    {/* Before the first paint: JS is on, night if that was chosen or is the site's default, and whether the visit
+    <meta name="theme-color" content={THEME_INK[DEFAULT_THEME]} />
+    {/* Before the first paint: JS is on, day if that was chosen or is the site's default, and whether the visit
         begins with the opening. */}
     <script is:inline set:html={boot} />
     {/* the headings: the home page's own lettering, and the city's on the pages over it (ADR-104, ADR-105) */}

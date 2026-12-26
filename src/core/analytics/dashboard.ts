@@ -18,6 +18,8 @@ import { isPublicPath } from './events';
 import { weekStart } from './periods';
 import { retention, type Cohort } from './retention';
 import { emptySummary, mergeSummaries, type Summary } from './summary';
+import { visitsByDevice, type VisitDevices } from './visitDevices';
+import { visitGraphs, type VisitGraphs } from './visitSeries';
 import type { Split, Vital } from './vitals';
 
 export { RANGE_DAYS, RANGES, type Range } from './dashboardRange';
@@ -48,6 +50,10 @@ export interface Dashboard extends MoreFigures {
   totalsFrom: string | null;
   /** Days where the window has daily totals, else months and weeks; oldest first. */
   series: SeriesPoint[];
+  /** The visits graph's own views (ADR-113); the range does not change them. */
+  visitGraphs: VisitGraphs;
+  /** The range's visits by kind of device (ADR-114). `top.devices` counts page views. */
+  visitDevices: VisitDevices;
   /** Every public page plus any other viewed page, most viewed first. */
   pages: { path: string; views: number; avgMs: number | null }[];
   retention: { rate: number | null; weeks: { label: string; rate: number; total: number }[] };
@@ -138,6 +144,13 @@ export function buildDashboard(input: {
     since: daily.since,
     totalsFrom: firstPart < daily.firstKey ? firstPart : null,
     series: empty ? [] : daily.series,
+    visitGraphs: visitGraphs(days, input.now),
+    visitDevices: visitsByDevice({
+      byDay: s.visitDevices,
+      days,
+      first: input.range === 'all' ? null : daily.firstKey,
+      visits: counts === s ? s.visits : null,
+    }),
     pages: pageRows(s, input.pages),
     retention: {
       rate: kept.rate,

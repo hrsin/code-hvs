@@ -102,6 +102,20 @@ describe('createSender', () => {
     });
   });
 
+  it('sends the screen width as a whole number, and leaves out one the server would refuse', () => {
+    const s = sender();
+    for (const w of [1536.4, undefined, 0, Number.NaN, 30_000])
+      s.pageView('/', '', 1000, 800, null, w);
+    s.flush();
+    expect(sent[0]!.map((e) => (e as { screen?: number }).screen)).toEqual([
+      1536,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
   it('marks only the first view of a session as the start of a visit', () => {
     const s = sender();
     s.pageView('/', 'https://linkedin.com/', 1000, 800);
