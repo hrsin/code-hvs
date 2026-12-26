@@ -16,7 +16,7 @@
  *
  * `total` runs from the beginning of the visit to the end of `draw`. The stages of one load do
  * not overlap. `files` and `engine` each have two parts, because the renderer starts between two
- * downloads. A worker shapes the skyline during `files` (ADR-121); only a wait for it, if it is late,
+ * downloads. A worker shapes the skyline during `files` (ADR-122); only a wait for it, if it is late,
  * counts, as part of `build`. Medians over many loads still do not add up to the median total.
  */
 import { z } from '@core/zod';

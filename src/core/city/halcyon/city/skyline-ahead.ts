@@ -15,7 +15,7 @@ export interface Made {
 const PATIENCE = 1500;
 
 /**
- * Has a worker plan the skyline and build its shapes while the page fetches its files (ADR-121). The answer waits until it
+ * Has a worker plan the skyline and build its shapes while the page fetches its files (ADR-122). The answer waits until it
  * is asked for, and is null if there is no worker, it failed, or it is late: the caller then does the same work itself.
  */
 export function skylineAhead(order: Order): () => Promise<Made | null> {

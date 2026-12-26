@@ -1,5 +1,5 @@
 /**
- * The skyline a worker builds ahead of time (ADR-121). This file must not touch three.js: the
+ * The skyline a worker builds ahead of time (ADR-122). This file must not touch three.js: the
  * mock below makes any import of it fail, which is what keeps it out of the worker's download.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';

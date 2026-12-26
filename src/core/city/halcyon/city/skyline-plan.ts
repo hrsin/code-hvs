@@ -5,7 +5,7 @@ import { type Cap, type Kind, layout, LOWS, plainer, type Spot, TOWERS } from '.
 import { SKINS } from './skins';
 
 /*
- * What the skyline is made of, worked out without three.js, so that a worker can do it (skyline.worker.ts, ADR-121).
+ * What the skyline is made of, worked out without three.js, so that a worker can do it (skyline.worker.ts, ADR-122).
  * Everything comes from the seed: made here or there, it is the same to the last byte.
  */
 

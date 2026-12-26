@@ -1232,7 +1232,7 @@ Values the brief does not pin, chosen here:
 - **Card:** medians, from five loads for each device. Below that it says how many there are. Tablets are counted and exported, not drawn: too few, and between the two in strength.
 - **Alternatives:** storing medians (they do not merge); every load's figures (raw events go after each week, ADR-075); user timing marks (visible to other scripts, and no simpler).
 
-### ADR-121: A worker shapes the skyline while the files download (2026-12-26, branch `perf/geometry-worker`, prototype)
+### ADR-122: A worker shapes the skyline while the files download (2026-12-26, branch `perf/geometry-worker`, prototype)
 - **Why:** the page stands idle for up to 3 s while the city's files download, and only then works out the city. The owner asked for a prototype of a Web Worker, timed before and after.
 - **Decision:** `city/skyline.worker.ts` plans the skyline (`layout`, 0.55 s of an emulated phone's time) and builds the shape of each design (0.78 s) as soon as the camera's paths are known. The arrays are handed over, not copied. Everything comes from the seed, so the city is the same: the skyline's geometry, places and walkers' ground, and the avenue, plots and outskirts, are identical to the last byte on `phone` and `high`, built by the worker or by the page (compared by hash).
 - **If the worker is no help** (none, blocked, failed, or 1.5 s late once the files are there), the page does the same work itself, through the same functions.
