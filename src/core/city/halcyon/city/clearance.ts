@@ -1,6 +1,4 @@
-import { Vector3 } from 'three/webgpu';
-import type { Path } from '../camera/path';
-import { makePose } from '../camera/path-types';
+import type { Vector3 } from 'three/webgpu';
 import type { Cap } from './plan';
 /** A stop's view of its subject: nothing may rise into the wedge between the eye and the subject's lower edge. */
 export interface Sight {
@@ -16,22 +14,14 @@ export const SIGHTS: readonly Sight[] = [
   { eye: [40, 330, -640], to: [150, -760], low: 205, half: 118 },
   { eye: [-308.4, 469.6, -250], to: [0, -1500], low: 622, half: 165 },
 ];
-/** Metres kept free beside and below the camera, and the points where it flies. */
+/** Metres kept free beside and below the camera. */
 const BESIDE = 13;
 const BELOW = 15;
-export function sample(paths: readonly Path[], step = 5): Vector3[] {
-  const out: Vector3[] = [];
-  const p = makePose();
-  for (const q of paths) {
-    const n = Math.max(2, Math.ceil(q.length / step) * 2);
-    for (let i = 0; i <= n; i++) {
-      q.at((i / n) * q.duration, p);
-      if (!out.length || out[out.length - 1]!.distanceTo(p.pos) > step * 0.6) {
-        out.push(p.pos.clone());
-      }
-    }
-  }
-  return out;
+/** A point of the route. Not three.js's own, so that a worker can read it. */
+export interface Point {
+  x: number;
+  y: number;
+  z: number;
 }
 /** Distances from a place to the camera's route: on the map, and through the air. */
 export interface Gaps {
@@ -40,12 +30,15 @@ export interface Gaps {
   /** The point about 90 m before the camera is nearest: where a sign here is read from. */
   before(x: number, z: number): Vector3;
 }
-export const gaps = (route: readonly Vector3[]): Gaps => ({
-  flat: (x, z) => {
+export const flatTo =
+  (route: readonly Point[]): Gaps['flat'] =>
+  (x, z) => {
     let m = 1e12;
     for (const p of route) m = Math.min(m, (p.x - x) ** 2 + (p.z - z) ** 2);
     return Math.sqrt(m);
-  },
+  };
+export const gaps = (route: readonly Vector3[]): Gaps => ({
+  flat: flatTo(route),
   full: (x, y, z) => {
     let m = 1e12;
     for (const p of route) m = Math.min(m, (p.x - x) ** 2 + (p.y - y) ** 2 + (p.z - z) ** 2);
@@ -64,7 +57,7 @@ export const gaps = (route: readonly Vector3[]): Gaps => ({
     return route[Math.max(0, k - 18)]!;
   },
 });
-export function clearance(route: readonly Vector3[]): Cap {
+export function clearance(route: readonly Point[]): Cap {
   return (x, z, r) => {
     let top = 1e9;
     const wide = (r + BESIDE) ** 2;

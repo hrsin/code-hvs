@@ -8,6 +8,7 @@ import { areaAt, type Kind, LOWS, type Spot, TOWERS } from '../../city/plan';
 import type { Gaps } from '../../city/clearance';
 import type { Rng } from '../../engine/rng';
 import { Kit } from '../../city/kit';
+import { geometries } from '../../city/kit-geometry';
 import { type Cloth, Cloths } from './cloth';
 import { flats } from '../../city/lows';
 import { hotel, warehouse } from '../../city/lows3';
@@ -105,7 +106,7 @@ export class Dressing {
     this.bin.push(neon, sheets, flags, this.lifts);
     this.group.add(neon.group, sheets.mesh, flags.mesh, this.lifts.mesh);
     yield;
-    for (const [b, g] of k.build()) {
+    for (const [b, g] of geometries(k)) {
       const q = new Mesh(g, m[b]);
       q.frustumCulled = false;
       q.receiveShadow = true;

@@ -1,6 +1,10 @@
 /** Small seeded generator (mulberry32), so the city is identical on every visit. */
 export class Rng {
   constructor(private s: number) {}
+  /** Where it stands: `new Rng(state)` goes on from here. */
+  get state(): number {
+    return this.s | 0;
+  }
   next(): number {
     let t = (this.s += 0x6d2b79f5);
     t = Math.imul(t ^ (t >>> 15), t | 1);
