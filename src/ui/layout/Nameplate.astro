@@ -1,0 +1,86 @@
+---
+/**
+ * The owner's name in the mist, from the server's first paint on (ADR-106): where the opening will draw it, and as faint
+ * as it begins there. The sums are those of `@core/city/opening/lockup`, in CSS, with the letters measured beforehand
+ * (`npm run nameplate`). Only a first visit shows it (`data-arrive`). The app takes it away with the mist.
+ */
+import { GAP, nameWords, TALL } from '@core/city/opening/lockup';
+import measured from '@ui/city/nameplate.json';
+
+const { name } = Astro.props as { name: string };
+const lay = (tall: boolean) => {
+  const rows = nameWords(name, tall).map((word) => measured.find((m) => m.word === word));
+  if (!rows.every((r) => r !== undefined)) return []; // a new name: the opening alone draws it until it is measured
+  const all = rows.reduce((sum, r) => sum + 1 / r.width, 0);
+  return rows.map((r) => ({
+    ...r,
+    style: `--w:${r.width};--cap:${r.cap};--foot:${r.foot};--high:${(TALL / r.width / all) * 100}`,
+  }));
+};
+const shapes = [
+  { shape: 'wide', rows: lay(false) },
+  { shape: 'tall', rows: lay(true) },
+];
+---
+
+{shapes.map(({ shape, rows }) => (
+  <div class={`nameplate nameplate--${shape}`} style={`--gap:${GAP * 100}`}>
+    {rows.map((r) => (
+      <span style={r.style}>
+        <b>{r.word}</b>
+      </span>
+    ))}
+  </div>
+))}
+
+<style is:global>
+  /* the headlines' face again, but unseen until it is here: another one first would make the name jump */
+  @font-face {
+    font-family: 'Archivo Name';
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-display: block;
+    src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
+      format('woff2-variations');
+  }
+  .mist--first {
+    container-type: size;
+  }
+  .nameplate {
+    display: none;
+    position: absolute;
+    inset: -3cqh 0 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--gap) * 1cqh);
+    color: var(--opening-fill);
+    opacity: 0.2; /* as the opening begins */
+  }
+  .nameplate span {
+    /* as wide as the page allows, or as high as its share of it */
+    --size: min(
+      (100cqw - 2 * max(18px, 5cqw)) / var(--w) * 100,
+      var(--high) * 1cqh / var(--cap) * 100
+    );
+    height: calc(var(--size) * var(--cap) / 100);
+    font: 900 expanded var(--size) / 1 'Archivo Name';
+    white-space: nowrap;
+  }
+  .nameplate b {
+    display: block;
+    font-weight: inherit;
+    margin-top: calc(var(--size) * (var(--cap) - var(--foot)) / 100);
+  }
+  html[data-arrive] .nameplate--wide {
+    display: flex;
+  }
+  @media (max-aspect-ratio: 799/1000) {
+    html[data-arrive] .nameplate--wide {
+      display: none;
+    }
+    html[data-arrive] .nameplate--tall {
+      display: flex;
+    }
+  }
+</style>

@@ -56,6 +56,19 @@
 - [x] C2 — Owner reviews, then merge — DONE (PR 30)
 - [ ] C3 — After `feat/halcyon-city` merges: move the home page's and the menu's labels into the file — TODO
 
+### Through the name (branch `feat/through-the-name`, on top of `feat/halcyon-city`)
+Plan: `docs/superpowers/plans/2026-12-25-through-the-name.md`. The owner chose brass, with teal as a switch.
+- [x] N1 — Fonts and the two accents — DONE (the commit that adds this line)
+- [x] N2 — Headlines, and words that act — DONE (the commit that adds this line)
+- [x] N3 — What each section says, and where — DONE (the same commit)
+- [x] N4 — The opening — DONE (the commit that adds this line)
+- [x] N5 — Proof, and a fresh review with its findings — DONE (the commit that adds this line). Verify PASS (922 unit tests); e2e in all five projects 962 passed, 0 failed, 358 skipped; Lighthouse desktop PASS; the four flights as quick as on `feat/halcyon-city` (within 0.4 ms a frame).
+  - Not tried: Safari and Firefox on real machines, a real phone (the owner).
+  - Left over: six pictures `public/stills/arrival-*.webp` that nothing shows any more.
+  - Later, as a second plan: traces and standing words.
+- [x] N6 — `main` merged in: the headlines moved to `content.yaml`, and the decision is ADR-105, because `main` had used 104 — DONE (the commit that adds this line). PR 32 now goes into `main`.
+- [x] N7 — The first screen comes with the HTML, so a phone reads it at about 1.1 s instead of 4.2 s (ADR-106) — DONE (the commit that adds this line). Verify PASS (934 unit tests); e2e in five projects 1017 passed, 0 failed, 358 skipped; Lighthouse PASS on phone (98 to 100) and desktop. `/experience` and `/skills` still wait for the app.
+
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.
 - Job 5, the résumé, is on the branch `claude/resume-rebuild`.
@@ -539,6 +552,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-25 12:30 | phase-11 | — | DONE | Branch `feat/halcyon-city` (ADR-097, not merged): the Halcyon city in place of the neon-deck one, a trial the owner asked for. Verify PASS; e2e on chromium passes, the other browsers in the commit message. A real phone was not tried | see branch
 2026-12-25 14:40 | phase-11 | — | DONE | Branch `feat/halcyon-city` (ADR-098, not merged): the rest of Halcyon's page: free flight, photo mode, dusk, the way in through the clouds, skill categories, sensors, idle controls, the section in the address, a still per section. Verify PASS (897 unit tests); e2e in the commit message. A real phone and a gamepad were not tried | see branch
 2026-12-25 | feat/single-content-file | C1 | DONE | One content file (ADR-100); verify PASS (938); public build compared with main's, same words on every page; e2e chromium, 12 content-related specs: 93 passed; scene specs and other browsers not run | 5948ffa
+2026-12-26 00:40 | phase-11 | N1–N5 | DONE | Branch `feat/through-the-name` (ADR-105, on `feat/halcyon-city`, not pushed): the opening through the name, large headlines, brass with teal as a switch. Verify PASS; e2e in five projects 962 passed; Lighthouse desktop PASS, phone misses LCP as Halcyon does. | the commit that adds this line
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

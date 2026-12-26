@@ -7,21 +7,12 @@ const STOPS = ['hero', 'experience', 'projects', 'skills', 'contact'] as const;
 
 /**
  * The city as a picture: of the section being read, at the visitor's time of day. Under the page until the city is
- * built (`under`), or in its place. `arriving`: the first one is taken above the clouds, where the way in begins.
+ * built (`under`), or in its place.
  */
-export function Still({
-  at,
-  under = false,
-  arriving = false,
-}: {
-  at: number;
-  under?: boolean;
-  arriving?: boolean;
-}) {
+export function Still({ at, under = false }: { at: number; under?: boolean }) {
   const mood = useMood();
   const [shape] = useState(() => (hasFinePointer() ? 'wide' : 'tall'));
-  const stop = arriving && at === 0 ? 'arrival' : STOPS[at]!;
-  const url = `/stills/${stop}-${mood}-${shape}.webp`;
+  const url = `/stills/${STOPS[at]!}-${mood}-${shape}.webp`;
   // the one on show and the one before it: the new one fades in over the old, once it is there
   const [shown, setShown] = useState([url]);
   useEffect(() => {

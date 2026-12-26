@@ -23,7 +23,7 @@
 }
 
 /* the projects' colours are for dark screens: by day, deep enough to read on a pale page */
-:global([data-mode='day']) :is(.page, .next) {
+:global(html[data-theme='day']) :is(.page, .next) {
   --accent: color-mix(in oklab, var(--hue) 62%, #000);
 }
 
@@ -141,6 +141,11 @@
   gap: clamp(40px, 7vh, 76px);
   padding-block: clamp(40px, 6vh, 64px) 56px;
   animation: rise 0.8s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* made on the server, or taking the place of that: it is on the screen already */
+:is(:global(#first) .page, .page[data-there]) :is(.facts, .story) {
+  animation: none;
 }
 
 @keyframes beside {

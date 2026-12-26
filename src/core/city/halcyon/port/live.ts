@@ -75,6 +75,7 @@ export interface EngineHandle extends Pick<
   | 'jumpTo'
   | 'stats'
   | 'setCovered'
+  | 'setBack'
   | 'setMood'
   | 'setDay'
   | 'fly'
@@ -159,6 +160,7 @@ export async function createEngine(
     jumpTo: (T) => city.jumpTo(T),
     stats: () => city.stats(),
     setCovered: (v) => city.setCovered(v),
+    setBack: (m) => city.setBack(m),
     setMood: (m, i) => city.setMood(m, i),
     setDay: (d, i) => city.setDay(d, i),
     projects: {

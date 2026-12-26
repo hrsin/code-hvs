@@ -11,6 +11,7 @@ const listen = (l: () => void) => {
 };
 
 const read = (): CityMood => {
+  if (typeof document === 'undefined') return 'day'; // the first screens made on the server
   let chosen: string | null = null;
   try {
     chosen = localStorage.getItem(THEME_KEY);
@@ -22,6 +23,7 @@ const read = (): CityMood => {
 let mood = read();
 
 const show = () => {
+  if (typeof document === 'undefined') return;
   const theme = themeOf(mood);
   Object.assign(document.documentElement.dataset, { theme, mood });
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_INK[theme]);
@@ -51,5 +53,5 @@ export function saveMood(next: CityMood): void {
   }
 }
 
-export const useDay = () => useSyncExternalStore(listen, isDay);
-export const useMood = () => useSyncExternalStore(listen, currentMood);
+export const useDay = () => useSyncExternalStore(listen, isDay, isDay);
+export const useMood = () => useSyncExternalStore(listen, currentMood, currentMood);

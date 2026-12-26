@@ -17,11 +17,15 @@ export const citySchema = z.object({
   experienceCard: z.enum(['cards', 'timeline']),
   copy: z.object({
     panels: z.object({
-      experience: text,
-      projects: text,
-      skills: text,
       contact: text,
       contactLede: text,
+    }),
+    /** The home page's headlines, a line to an entry. */
+    headlines: z.object({
+      experience: z.array(text).min(1),
+      projects: z.array(text).min(1),
+      skills: z.array(text).min(1),
+      contact: z.array(text).min(1),
     }),
     selectedWork: text,
     about: z.object({

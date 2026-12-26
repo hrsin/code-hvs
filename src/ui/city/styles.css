@@ -51,7 +51,20 @@
   --ring: var(--sign-accent); /* round what has the focus, on the open page */
   --sign-lit: 30%; /* how much the lines light the glass: by night, at dusk and (not at all) by day */
   --sign-ease: 0.3s var(--ease);
+  /* the home page's own (ADR-105): its lettering, and its accent, brass or teal (<html data-brand>) */
+  --type-head: 'Archivo Variable', 'Arial Black', sans-serif;
+  --type-body: 'Instrument Sans Variable', system-ui, sans-serif;
+  --brand: #eebf62;
+  --brand-deep: #6d4600; /* as text on the pale mist of day */
+  --brand-fill: #91610f; /* the opening's letters, by day */
+  --brand-line: #b9822c; /* the plates' unlit metal, by day */
   color-scheme: dark;
+}
+html[data-brand='teal'] {
+  --brand: #8adfd6;
+  --brand-deep: #00565c;
+  --brand-fill: #006a70;
+  --brand-line: #3f918c;
 }
 
 /* Day: dark ink on frosted glass, and the neon accents deepened until they read on it. */
@@ -95,7 +108,6 @@ html[data-mood='dusk'] {
 .about,
 .sc-root,
 .plain,
-.loader,
 .on-sign,
 .sign,
 .sign-action,
@@ -107,6 +119,22 @@ html[data-mood='dusk'] {
   --lime: var(--sign-accent);
   --print: var(--sign-accent);
   font-synthesis-weight: none; /* the lettering has one weight */
+}
+/* the home page: the same signs in its own lettering and accent. The pages over the city and the menu keep the city's. */
+.ui {
+  --sans: var(--type-body);
+  --mono: var(--type-body);
+  --sign-face: var(--type-body);
+  --sign-gold: var(--brand);
+  --sign-line: var(--brand);
+  --sign-accent: var(--brand);
+  --ring: var(--brand);
+  font-family: var(--sans);
+}
+html[data-theme='day'] .ui {
+  --sign-line: var(--brand-line);
+  --sign-accent: var(--brand-deep);
+  --ring: var(--brand-deep);
 }
 html:not([data-theme='day']) :is(.ui, .about, .sc-root) {
   --paper: var(--sign-cream);
@@ -169,7 +197,7 @@ html[data-theme-wait] {
   background: none;
 }
 html[data-theme-wait] body {
-  opacity: 0;
+  visibility: hidden; /* not see-through: Chrome never counts as shown what it first painted that way */
 }
 body {
   margin: 0;
@@ -230,6 +258,9 @@ a {
 }
 .ui.is-ready {
   opacity: 1;
+}
+.ui[data-unseen] .panel {
+  visibility: hidden !important; /* each section sets its own, by how far off it is */
 }
 .ui [data-ui] {
   pointer-events: auto;
@@ -444,73 +475,6 @@ html[data-theme='day'] .rail__fill {
   opacity: 0;
   visibility: hidden;
   will-change: opacity, transform;
-}
-.panel--right {
-  --print: var(--lime);
-  left: auto;
-  right: max(var(--pad), var(--tab));
-}
-
-/* The number and the heading stand straight on the city: light, with a shadow of their own, by day too. */
-.panel__head {
-  flex: none;
-  width: max-content;
-  max-width: min(760px, 50vw);
-  margin-bottom: 22px;
-}
-.panel--right .panel__head {
-  max-width: 100%;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 14px;
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--paper-70);
-}
-html[data-theme='day'] .eyebrow {
-  font-weight: 500;
-}
-.eyebrow__index {
-  color: var(--cyan);
-}
-.panel--right .eyebrow__index {
-  color: var(--lime);
-}
-.eyebrow__rule {
-  width: 28px;
-  height: 1px;
-  background: var(--paper-30);
-}
-.panel__title {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: clamp(30px, min(3.9vw, 6.4vh), 56px);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-  text-shadow: 0 2px 26px rgba(3, 4, 12, 0.75);
-}
-html[data-theme='day'] .panel__head {
-  --paper: #fff;
-  --paper-70: rgba(255, 255, 255, 0.92);
-  --paper-30: rgba(255, 255, 255, 0.6);
-  --cyan: var(--sign-gold);
-  --lime: var(--sign-gold);
-  --print: var(--cyan);
-  color: var(--paper);
-}
-html[data-theme='day'] .ui .panel__head,
-html[data-theme='day'] .ui .panel__head :is(h2, p, span) {
-  text-shadow:
-    0 1px 3px rgba(5, 12, 20, 0.6),
-    0 2px 22px rgba(5, 12, 20, 0.75);
 }
 .panel__lede {
   margin: 0 0 18px;
@@ -938,77 +902,6 @@ html[data-theme='day'] .field select {
   color: rgba(247, 244, 238, 0.76);
 }
 
-/* ---------- loader ---------- */
-.loader {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: 26px var(--pad);
-  background: var(--ink);
-  transition:
-    opacity 1.2s var(--ease),
-    visibility 1.2s;
-}
-.loader.is-done {
-  opacity: 0;
-  visibility: hidden;
-}
-.loader__top {
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--paper-50);
-}
-.loader__frame {
-  place-self: center;
-  position: relative;
-  padding: 22px 34px;
-  border: 1px solid var(--paper-12);
-}
-.loader__title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(30px, 5vw, 64px);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.loader__bar {
-  position: absolute;
-  left: -1px;
-  right: -1px;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--cyan), var(--magenta));
-  box-shadow: 0 0 14px var(--cyan);
-  transform-origin: left;
-  transition: transform 0.5s var(--ease);
-}
-.loader__bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-family: var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-}
-.loader__count {
-  font-family: var(--display);
-  font-size: 42px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-.loader__label {
-  font-size: 11px;
-  color: var(--paper-50);
-}
-.loader.is-error .loader__label {
-  color: var(--magenta);
-}
-
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   :root {
@@ -1029,8 +922,7 @@ html[data-theme='day'] .field select {
   .hud {
     display: none;
   }
-  .panel,
-  .panel--right {
+  .panel {
     left: 12px;
     right: 12px;
     top: auto;
@@ -1039,28 +931,6 @@ html[data-theme='day'] .field select {
     max-height: 60vh;
     max-height: 60svh; /* the visible height, with mobile browser bars shown */
     transform: translate3d(0, calc(var(--enter) * 26px), 0);
-  }
-  .panel__head,
-  .panel--right .panel__head {
-    max-width: 100%;
-    margin-bottom: 0;
-    padding: 0 6px 14px;
-  }
-  /* here the heading lies over the section's hologram or cards, not beside them */
-  .panel__head::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -70px -12px 0;
-    background: linear-gradient(transparent, rgba(5, 4, 10, 0.82) 45%);
-    pointer-events: none;
-  }
-  .panel__head {
-    position: relative;
-    isolation: isolate;
-  }
-  .panel:not(.panel--hero) .panel__head {
-    width: 100%;
   }
   /* narrower: the name goes on two short lines beside the mark */
   .brand {
@@ -1079,7 +949,7 @@ html[data-theme='day'] .field select {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
+    transition: none !important; /* not merely short: Safari now and then stays at the first moment of one */
   }
   .skill-group__names li {
     transition-delay: 0s !important;

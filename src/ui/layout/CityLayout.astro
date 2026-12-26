@@ -3,7 +3,8 @@
  * CityLayout: the document of every public page. The city (React, `@ui/city`) runs in `#city` and
  * takes over the whole page; what the server sends is
  * - the head: SEO, icons, theme colour, fonts;
- * - a loading screen, the first thing to paint, which the app replaces with its own;
+ * - the city as mist, the first thing to paint, out of which the opening or the page comes (ADR-105);
+ * - a page's first screen, made from the app's own components (ADR-106), to read until the app is there;
  * - the page's content as plain HTML (PlainPage), for crawlers, for readers without JavaScript,
  *   and for when the app fails to start;
  * - the content as JSON, which `@core/city/readContent` reads.
@@ -13,6 +14,8 @@
  * - route: CityRoute       (what this address shows)
  * - project?: Project      (the project, on its own page)
  */
+import '@fontsource-variable/archivo/wdth.css'; // the home page's headlines and its text (ADR-105)
+import '@fontsource-variable/instrument-sans/index.css';
 import '@fontsource/ibm-plex-sans/300.css';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
@@ -22,13 +25,19 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@ui/city/styles.css';
 import '@ui/city/hero.css';
+import '@ui/city/mist.css';
+import '@ui/city/ui/opening.css';
 import '@ui/city/flat.css';
 import '@ui/city/live.css';
+import '@ui/city/skills.css';
 import '@ui/city/ui/scrollbar.css';
 import '@ui/city/ui/sign/sign.css'; // the question about return visits is a sign too
 // Here, not with the pages that use them: those load later, and their own rules must come last.
 import '@ui/city/about/shared/theme.css';
 import '@ui/city/about/AboutPage.css';
+import headFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import lightFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-300-normal.woff2?url';
+import textFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 import signFont from '@fontsource/federo/files/federo-latin-400-normal.woff2?url';
 import { CITY_CONTENT_ID } from '@core/city/contentTypes';
 import type { CityRoute } from '@core/city/routes';
@@ -39,6 +48,7 @@ import type { Project } from '@core/content/types';
 import { jsonLdScript, type JsonLd } from '@core/seo/jsonLd';
 import { loadContent } from '@ui/lib/content';
 import ConsentBar from './ConsentBar.astro';
+import Nameplate from './Nameplate.astro';
 import PlainPage from './PlainPage.astro';
 import SEO from './SEO.astro';
 
@@ -55,6 +65,9 @@ interface Props {
 
 const { route, project, ...seo } = Astro.props;
 const content = toCityContent({ ...(await loadContent()), own: project });
+(globalThis as { siteContent?: unknown }).siteContent ??= content; // before the city's modules load
+const { firstScreen } = await import('@ui/city/firstScreen');
+const first = firstScreen(route);
 const bootConfig = { key: THEME_KEY, url: THEME_URL, waitMs: THEME_WAIT_MS, ink: THEME_INK };
 const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(${bootArrival.toString()})(window, ${JSON.stringify(ARRIVED_KEY)})`;
 ---
@@ -70,27 +83,43 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content={THEME_INK.day} />
     {/* Before the first paint: JS is on, night if that was chosen or is the site's default, and whether the visit
-        begins above the clouds. */}
+        begins with the opening. */}
     <script is:inline set:html={boot} />
-    {/* the headings are in the city's lettering (ADR-099, ADR-104) */}
-    <link rel="preload" href={signFont} as="font" type="font/woff2" crossorigin />
+    {/* the headings: the home page's own lettering, and the city's on the pages over it (ADR-104, ADR-105) */}
+    <link
+      rel="preload"
+      href={route.page === 'home' ? headFont : signFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {first && (
+      <link
+        rel="preload"
+        href={route.page === 'project' ? lightFont : textFont}
+        as="font"
+        type="font/woff2"
+        crossorigin
+      />
+    )}
     <SEO {...seo} />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
     <div id="city">
-      <div class="loader loader--first" aria-hidden="true">
-        <div class="loader__top">{content.identity.role} · Portfolio</div>
-        <div class="loader__frame">
-          <span class="loader__title">{content.identity.name}</span>
-          <span class="loader__bar" style="transform: scaleX(0)"></span>
-        </div>
-        <div class="loader__bottom">
-          <span class="loader__count">000</span>
-          <span class="loader__label">Booting</span>
-        </div>
+      <div class="mist mist--first" aria-hidden="true">
+        {route.page === 'home' && <Nameplate name={content.identity.name} />}
       </div>
     </div>
+    {first && <div id="first" set:html={first} />}
+    {/* what is pressed before the app is there is done once it is (main.tsx, handOver) */}
+    {first && <script is:inline>
+      document.getElementById('first').addEventListener('click', (e) => {
+        const all = [...e.currentTarget.querySelectorAll('button, input')];
+        const at = all.indexOf(e.target.closest('button, input'));
+        if (at >= 0) e.currentTarget.dataset.pressed = at;
+      });
+    </script>}
     <PlainPage route={route} content={content} />
     <ConsentBar sign />
     <script

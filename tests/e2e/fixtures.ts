@@ -14,6 +14,7 @@ import { addLabSession } from './lab';
 export async function pageReady(page: Page, timeout = 10_000): Promise<void> {
   await page.waitForFunction(
     () => {
+      if (document.getElementById('first')) return false; // the server's first screen: the app is on its way
       const city = document.documentElement.dataset.city;
       if (document.getElementById('city')) return city === 'ready' || city === 'flat';
       return !document.querySelector('[data-loader]');
@@ -39,6 +40,10 @@ export async function drawn(page: Page): Promise<void> {
       await new Promise(requestAnimationFrame);
   });
 }
+
+/** Not this tab's first visit: the page is there at once, without the opening (ADR-105). */
+export const beenHere = (page: Page): Promise<unknown> =>
+  page.addInitScript(() => sessionStorage.setItem('hvs:arrived', '1'));
 
 /**
  * `sceneQuality`: specs run with the 3D city off (`hvs:quality` = off), so parallel workers
@@ -70,10 +75,10 @@ export const test = base.extend<{
           options,
         );
     }
+    await beenHere(page);
     await page.addInitScript((quality) => {
       try {
         sessionStorage.setItem('hvs:booted', '1');
-        sessionStorage.setItem('hvs:arrived', '1'); // the way in through the clouds would take minutes in software
         if (quality === 'off') localStorage.setItem('hvs:quality', 'off');
       } catch {
         // ignore: the full loader still finishes within 6s

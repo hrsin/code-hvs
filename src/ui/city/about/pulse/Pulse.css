@@ -11,6 +11,18 @@
   font-family: var(--sans);
   cursor: pointer;
 }
+/* its height until it is measured: two half years under one another, or the whole year in a row */
+.pulse__days {
+  container-type: inline-size;
+}
+.pulse canvas:not([style]) {
+  height: calc(54px + 100cqw * 14 / 27);
+}
+@container (min-width: 520px) {
+  .pulse canvas:not([style]) {
+    height: calc(20px + 100cqw * 7 / 53);
+  }
+}
 .pulse__kinds {
   justify-self: center;
   width: min(100%, 320px);

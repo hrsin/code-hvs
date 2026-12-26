@@ -6,13 +6,14 @@ import { buildKey, KEY_H, keyWidth, LABEL_PX, labelWidth } from './build';
 import { drawKey, INK, sdKey, type Key, type Palette } from './key';
 import { cl } from './math';
 import { PRESS_LOCK, settled } from './timeline';
+import { media } from '@core/city/media';
 
 /** px the canvas reaches past its button on each side */
 export const MARGIN = 24;
 /** the key is drawn at 60 px tall and shown scaled down whole, at about 40 */
 export const KEY_SCALE = 0.66;
 /** prefers-reduced-motion, read live */
-export const still = matchMedia('(prefers-reduced-motion: reduce)');
+export const still = media('(prefers-reduced-motion: reduce)');
 
 /** the width inside an element's padding: the room a child has */
 const contentWidth = (el: HTMLElement | null) => {

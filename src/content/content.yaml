@@ -96,13 +96,16 @@ city:
   # The home page's roles: cards (one each) or timeline (one card for all).
   experienceCard: cards
   copy:
-    # HOME PAGE: the heading of each section
+    # HOME PAGE: what the contact form says at its top
     panels:
-      experience: Real-time systems, data tools and team leadership.
-      projects: Five projects, from a circuit board to a desktop app.
-      skills: Skills and tools.
       contact: Get in touch.
       contactLede: Write to me about a role or a project. I reply by email.
+    # HOME PAGE: the large headline of each section. A line to an entry; each fills its column by itself.
+    headlines:
+      experience: ['Three years,', 'three roles,', one team]
+      projects: [Things, I’ve built]
+      skills: [Skills and tools]
+      contact: [Say hello]
     selectedWork: Selected work
     # ABOUT PAGE, from top to bottom
     about:

@@ -1,9 +1,10 @@
 import { forwardRef, useRef } from 'react';
 import { copy, projects, type Project } from '@core/city/content';
+import { Headline } from '../type/Headline';
 import { Print, Roll, type PrintHandle } from '../type/Words';
 import { useArrived } from '../type/effects';
 import { follow, plainClick, PROJECTS_PAGE } from './pages';
-import { Head, Panel, Plate, Quiet } from './Panel';
+import { Panel, Plate } from './Panel';
 import { ProjectDemo } from './ProjectDemo';
 import { ProjectPlate } from './ProjectPlate';
 import { useEngine, useFlat } from './scene';
@@ -64,31 +65,35 @@ function Card({ project: p, index }: { project: Project; index: number }) {
 export const ProjectsPanel = forwardRef<HTMLElement>(function ProjectsPanel(_, ref) {
   const flat = useFlat();
   const engine = useEngine();
+  const title = (
+    <Headline as="h2" lines={copy.headlines.projects} max={[0.12, 0.075]} act="stack" />
+  );
   if (engine && !flat)
     return (
-      <Panel ref={ref} at={2} id="projects" label="Projects">
-        <Quiet title={copy.panels.projects} />
+      <Panel ref={ref} at={2} id="projects" label="Projects" slim>
         <ul className="visually-hidden">
           {projects.map((p) => (
             <li key={p.id}>{[p.title, p.text, p.metric].filter(Boolean).join('. ')}</li>
           ))}
         </ul>
-        <ProjectPlate />
+        <ProjectPlate title={title} />
       </Panel>
     );
   return (
-    <Panel ref={ref} at={2} id="projects" label="Projects">
-      <Head index="02" label="Projects" title={copy.panels.projects} />
+    <Panel ref={ref} at={2} id="projects" label="Projects" slim>
       <Plate action={<SignAction href={PROJECTS_PAGE} label="All projects" />}>
-        {flat ? (
-          <ul className="cards">
-            {projects.map((p, i) => (
-              <Card key={p.id} project={p} index={i} />
-            ))}
-          </ul>
-        ) : (
-          <ProjectDemo />
-        )}
+        {title}
+        <div className="panel__more">
+          {flat ? (
+            <ul className="cards">
+              {projects.map((p, i) => (
+                <Card key={p.id} project={p} index={i} />
+              ))}
+            </ul>
+          ) : (
+            <ProjectDemo />
+          )}
+        </div>
       </Plate>
     </Panel>
   );

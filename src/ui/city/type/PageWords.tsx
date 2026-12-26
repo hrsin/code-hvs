@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, type CSSProperties } from 'react';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { css, hash, readColors } from '@core/city/about/shared/color';
-import { clamp01, fill, onPageScroll, still, useSeen } from './effects';
+import { clamp01, fill, onPageScroll, still, useSeen, useServed } from './effects';
 import './pageWords.css';
 
 // The moving words of the pages over the city (About, Projects). Each plays once, as it comes into view.
@@ -14,9 +14,10 @@ type Tag = 'h1' | 'h2' | 'h3' | 'p';
 /** A heading whose letters rise from behind the edge of their line. */
 export function Rise({ as: As = 'h2', text }: { as?: Tag; text: string }) {
   const el = useRef<HTMLHeadingElement & HTMLParagraphElement>(null);
+  const there = useServed(el);
   const seen = useSeen(el);
   useEffect(() => {
-    if (!seen || still.matches) return;
+    if (!seen || there || still.matches) return;
     let split: SplitText | undefined;
     let gone = false;
     void document.fonts.ready.then(() => {
@@ -39,9 +40,9 @@ export function Rise({ as: As = 'h2', text }: { as?: Tag; text: string }) {
       if (split) gsap.killTweensOf(split.chars);
       split?.revert();
     };
-  }, [seen]);
+  }, [seen, there]);
   return (
-    <As ref={el} className="waits" data-seen={seen}>
+    <As ref={el} className="waits" data-seen={seen || there}>
       {text}
     </As>
   );
@@ -50,9 +51,10 @@ export function Rise({ as: As = 'h2', text }: { as?: Tag; text: string }) {
 /** A paragraph that comes in softly, line by line, and is then left alone. */
 export function Soft({ text, className = '' }: { text: string; className?: string }) {
   const el = useRef<HTMLParagraphElement>(null);
+  const there = useServed(el);
   const seen = useSeen(el);
   useEffect(() => {
-    if (!seen || still.matches) return;
+    if (!seen || there || still.matches) return;
     let split: SplitText | undefined;
     let gone = false;
     void document.fonts.ready.then(() => {
@@ -72,9 +74,9 @@ export function Soft({ text, className = '' }: { text: string; className?: strin
       if (split) gsap.killTweensOf(split.lines);
       split?.revert();
     };
-  }, [seen]);
+  }, [seen, there]);
   return (
-    <p ref={el} className={`waits ${className}`} data-seen={seen}>
+    <p ref={el} className={`waits ${className}`} data-seen={seen || there}>
       {text}
     </p>
   );
@@ -87,9 +89,10 @@ const LIGHT_WAIT = 700;
 /** A statement that lights up word by word, by itself, once it is in view. */
 export function Statement({ text }: { text: string }) {
   const el = useRef<HTMLParagraphElement>(null);
+  const there = useServed(el);
   const seen = useSeen(el);
   useEffect(() => {
-    if (still.matches) return;
+    if (there || still.matches) return;
     const words = el.current!.querySelectorAll('span');
     fill(words, 0);
     if (!seen) return;
@@ -102,7 +105,7 @@ export function Statement({ text }: { text: string }) {
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [seen]);
+  }, [seen, there]);
   return (
     <p ref={el} className="statement">
       {text.split(' ').map((w, i) => (

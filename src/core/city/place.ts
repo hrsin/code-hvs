@@ -19,18 +19,6 @@ export const EDGE = 12;
 /** Never past the far end; and if there is no room at all, at the near one. */
 const within = (v: number, end: number) => Math.max(EDGE, Math.min(v, end));
 
-/** Centred under the spot, with its top at the spot's foot. */
-export function platePlace(
-  spot: Spot,
-  size: { w: number; h: number },
-  view: View,
-): { left: number; top: number } {
-  return {
-    left: within(spot.x + spot.w / 2 - size.w / 2, view.w - view.tab - size.w),
-    top: within(spot.y + spot.h, view.h - EDGE - size.h),
-  };
-}
-
 /** The form's width at its narrowest and at its widest, and what it leaves to the list of sections on its left. */
 const FORM = { least: 332, most: 440, list: 84 };
 

@@ -77,6 +77,8 @@ export interface EngineHandle {
   setDay(d: number, instant?: boolean): void;
   /** A page lies over the scene: hold the last frame, but let a change of mood finish. */
   setCovered(on: boolean): void;
+  /** Stands the camera this many metres behind its place; 0 gives it back. */
+  setBack(metres: number): void;
   /** Turns the workshop's arc by whole panels, or to one project. */
   projects: {
     step(by: number): void;

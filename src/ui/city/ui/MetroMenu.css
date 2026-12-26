@@ -6,11 +6,11 @@
   --row: clamp(74px, 15vh, 120px);
   position: fixed;
   inset: 0 var(--scroller, 0px) 0 0; /* --scroller: the open page's own scrollbar (scroller.ts) */
-  z-index: 8; /* over the panels and the showcase, under the loader */
+  z-index: 8; /* over the panels and the showcase, under the opening */
   pointer-events: none;
 }
 html.about-open .metro {
-  z-index: 12; /* over the page, which is over the loader */
+  z-index: 12; /* over the page */
 }
 
 /* ---------- the glass: a strip down the window's edge, the tab on it, and the open panel ---------- */

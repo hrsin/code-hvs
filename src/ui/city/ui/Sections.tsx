@@ -1,9 +1,10 @@
 import { forwardRef, type CSSProperties } from 'react';
 import { copy, experience, experienceCard, identity, skills, toolbelt } from '@core/city/content';
-import { HeroName } from '../type/HeroName';
+import { Figures } from '../type/Figures';
+import { Headline } from '../type/Headline';
 import { Typed } from '../type/Words';
 import { useArrived } from '../type/effects';
-import { Head, Panel, Plate, Quiet, useSlim } from './Panel';
+import { Panel, Plate } from './Panel';
 import { RoleCards } from './RoleCards';
 import { ABOUT } from './pages';
 import { useEngine, useFlat } from './scene';
@@ -24,6 +25,9 @@ function FlyKey() {
   return <SignAction label="Fly the city" onClick={() => engine.fly()} />;
 }
 
+/** a word to a line, as in the opening */
+const NAME = identity.name.split(' ');
+
 function HeroWords() {
   const flat = useFlat();
   const on = useArrived();
@@ -32,7 +36,7 @@ function HeroWords() {
       <p className="hero__kicker">
         <span className="dot" /> <Typed text={identity.location} play={on} delay={200} pace={40} />
       </p>
-      <HeroName name={identity.name} play={on} />
+      <Headline as="h1" lines={NAME} max={[0.2, 0.105]} />
       <div className="hero__rest">
         <p className="hero__role">
           <Typed text={identity.role} play={on} delay={1150} pace={15} />
@@ -83,33 +87,28 @@ function Timeline() {
   );
 }
 
-/** The billboard tells the roles where it fits; elsewhere the page does. */
+/** The billboard tells the roles; the page adds a figure from each. Without the city it tells the roles too. */
 export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
-  const slim = useSlim();
-  const engine = useEngine();
-  const more = <SignAction href="/experience" label="Full history" />;
-  if (slim)
-    return (
-      <Panel ref={ref} at={1} id="about" label="Experience" slim>
-        <Sign className="say" data-ui>
-          <h2 className="say__words">{copy.panels.experience}</h2>
-          {more}
-        </Sign>
+  const flat = useFlat();
+  return (
+    <Panel ref={ref} at={1} id="about" label="Experience" slim>
+      <Plate
+        {...(flat ? { region: 'Roles' } : {})}
+        action={<SignAction href="/experience" label="Full history" />}
+      >
+        <Headline as="h2" lines={copy.headlines.experience} max={[0.12, 0.075]} />
+        <Figures />
+        {flat && (
+          <div className="panel__more">
+            {experienceCard === 'cards' ? <RoleCards /> : <Timeline />}
+          </div>
+        )}
+      </Plate>
+      {!flat && (
         <div className="visually-hidden">
           <Timeline />
         </div>
-      </Panel>
-    );
-  return (
-    <Panel ref={ref} at={1} id="about" label="Experience" slim>
-      {engine ? (
-        <Quiet title={copy.panels.experience} />
-      ) : (
-        <Head index="01" label="Experience" title={copy.panels.experience} />
       )}
-      <Plate region="Roles" action={more}>
-        {experienceCard === 'cards' ? <RoleCards /> : <Timeline />}
-      </Plate>
     </Panel>
   );
 });
@@ -134,47 +133,47 @@ function SkillList() {
   );
 }
 
-/** The tree shows the skills where it fits; elsewhere the page lists them too. */
+const Belt = () =>
+  toolbelt.map((t) => (
+    <li key={t} className="tag">
+      {t}
+    </li>
+  ));
+
+/** The tree shows the skills; the page adds the way to light one category of them. Without the city it lists them. */
 export const SkillsPanel = forwardRef<HTMLElement>(function SkillsPanel(_, ref) {
-  const slim = useSlim();
-  const engine = useEngine();
-  const more = <SignAction href="/skills" label="All skills" />;
-  if (slim)
+  const flat = useFlat();
+  const title = <Headline as="h2" lines={copy.headlines.skills} max={[0.12, 0.075]} />;
+  const more = <SignAction href="/skills" label="All skills" quiet={!flat} />;
+  if (flat)
     return (
-      <Panel ref={ref} at={3} id="skills" side="right" label="Skills" slim>
-        <Quiet title={copy.panels.skills} />
-        <div className="skill-signs" data-ui>
-          <SkillPicks />
-          {more}
-        </div>
-        <div className="visually-hidden">
-          <SkillList />
-          <ul>
-            {toolbelt.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </div>
+      <Panel ref={ref} at={3} id="skills" label="Skills" slim>
+        <Plate region="Skills and tools" action={more}>
+          {title}
+          <div className="panel__more">
+            <SkillList />
+            <ul className="tags tags--belt">
+              <Belt />
+            </ul>
+          </div>
+        </Plate>
       </Panel>
     );
   return (
-    <Panel ref={ref} at={3} id="skills" side="right" label="Skills" slim>
-      {engine ? (
-        <Quiet title={copy.panels.skills} />
-      ) : (
-        <Head index="03" label="Skills" title={copy.panels.skills} />
-      )}
-      <Plate region="Skills and tools" action={more}>
-        <SkillPicks />
-        <SkillList />
-        <div className="tags tags--belt">
-          {toolbelt.map((t) => (
-            <span key={t} className="tag">
-              {t}
-            </span>
-          ))}
+    <Panel ref={ref} at={3} id="skills" label="Skills" slim>
+      <Sign className="strip" data-ui>
+        {title}
+        <div className="skill-signs">
+          <SkillPicks />
+          {more}
         </div>
-      </Plate>
+      </Sign>
+      <div className="visually-hidden">
+        <SkillList />
+        <ul>
+          <Belt />
+        </ul>
+      </div>
     </Panel>
   );
 });

@@ -10,9 +10,10 @@ import {
 import { copy, identity } from '@core/city/content';
 import { EDGE, panePlace, type Spot } from '@core/city/place';
 import { hasFinePointer } from '@core/utils/media';
+import { Headline } from '../type/Headline';
 import { Scramble, type PrintHandle } from '../type/Words';
 import { ContactForm, type FormSignals } from './ContactForm';
-import { Head, Panel, Plate, useSlim } from './Panel';
+import { Panel, Plate, useSlim } from './Panel';
 import { useFlat, useSceneFrame } from './scene';
 import { Sign } from './sign/Sign';
 import { SignAction } from './sign/SignAction';
@@ -150,12 +151,13 @@ export const ContactPanel = forwardRef<HTMLElement>(function ContactPanel(_, ref
     turn(false);
   };
 
+  const title = <Headline as="h2" lines={copy.headlines.contact} max={[0.12, 0.075]} act="wave" />;
+
   return (
-    <Panel ref={ref} at={4} id="contact" label="Contact" slim={!open}>
-      {flat && <Head index="04" label="Contact" title={copy.panels.contact} />}
-      <Sign ref={plate} className="say contact__plate" hidden={shown} data-ui>
+    <Panel ref={ref} at={4} id="contact" label="Contact" slim>
+      <Sign ref={plate} className="contact__plate" hidden={shown} data-ui>
         <div>
-          <h2 className="say__words">{copy.panels.contact}</h2>
+          {title}
           <Email />
           <div className="links">
             <Elsewhere />
@@ -165,7 +167,9 @@ export const ContactPanel = forwardRef<HTMLElement>(function ContactPanel(_, ref
       </Sign>
       <div className="contact__hold" onKeyDown={onKeyDown}>
         <Plate ref={pane} className="contact__pane" hidden={!shown}>
-          {!flat && (
+          {flat ? (
+            title
+          ) : (
             <div className="contact__top">
               <h2 className="say__words" tabIndex={-1}>
                 {copy.panels.contact}

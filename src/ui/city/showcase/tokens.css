@@ -10,7 +10,7 @@
   --font-sans: var(--sans);
   --font-mono: var(--mono);
 }
-.sc-root[data-mode='day'] {
+html[data-theme='day'] .sc-root {
   --page: #efe9dd;
   --text: #16202a;
   --line: rgb(58 44 20 / 0.24);

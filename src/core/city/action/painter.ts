@@ -1,3 +1,4 @@
+import { media } from '@core/city/media';
 // One WebGL context for each button design, however many buttons use it: every button is drawn there in turn and
 // copied into its own 2D canvas. (Browsers allow only a few contexts, and the city, map and helix need theirs.)
 
@@ -70,7 +71,7 @@ function create(fragment: string): Painter | null {
   };
 }
 
-export const still = matchMedia('(prefers-reduced-motion: reduce)');
+export const still = media('(prefers-reduced-motion: reduce)');
 
 /**
  * Keeps a button's canvas sized (`bleed` px wider than the button on each side) and calls `frame` while it can be

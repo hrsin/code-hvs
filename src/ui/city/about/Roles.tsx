@@ -15,7 +15,7 @@ const tone = (i: number) => ({ '--tone': css(HUES[i % HUES.length]!) }) as CSSPr
 
 /** One role in full, in its colour on the city's billboard. On a phone the work is folded away behind a button, unless a link led to this role. */
 function Entry({ role: r, at }: { role: Role; at: number }) {
-  const [open, setOpen] = useState(() => location.hash === `#${r.anchor}`);
+  const [open, setOpen] = useState(() => globalThis.location?.hash === `#${r.anchor}`);
   const work = `${r.anchor}-work`;
   return (
     <li id={r.anchor} data-open={open} style={tone(at)}>

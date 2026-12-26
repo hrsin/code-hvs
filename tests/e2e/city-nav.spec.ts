@@ -87,15 +87,72 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
-test("the home page's buttons are signs in the city's lettering", async ({ page }) => {
+test("the home page's buttons are signs", async ({ page }) => {
   await page.goto('/');
   const about = page.locator('#hero').getByRole('link', { name: 'About me' });
   await expect(about).toHaveClass(/sign-action/);
-  await expect(about).toHaveCSS('font-family', /Federo/);
+  await expect(about).toHaveCSS('font-family', /^"?Instrument Sans/);
   await expect(page.locator('.ui .keyed')).toHaveCount(0);
   await about.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/about$/);
+});
+
+test('the home page has its own lettering, in brass or in teal', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const loaded = await page.evaluate(() =>
+    [...document.fonts]
+      .filter((f) => f.status === 'loaded')
+      .map((f) => f.family.replaceAll('"', '')),
+  );
+  expect(loaded).toContain('Instrument Sans Variable');
+  await expect(page.locator('.hero__tagline')).toHaveCSS('font-family', /^"?Instrument Sans/);
+  const sign = page.locator('#hero .sign-action').first();
+  const light = () => sign.evaluate((el) => getComputedStyle(el).getPropertyValue('--sign-gold'));
+  expect(await light()).toBe('#eebf62');
+  await page.evaluate(() => (document.documentElement.dataset.brand = 'teal'));
+  expect(await light()).toBe('#8adfd6');
+});
+
+test('each section has its large headline, read as one line', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // their widths once they have opened
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  // the letters of the site, and not Vietnamese ones too
+  const files = await page.evaluate(() =>
+    performance.getEntriesByType('resource').flatMap((r) => /archivo[^/]*woff2/.exec(r.name) ?? []),
+  );
+  expect(new Set(files).size, files.join()).toBe(1);
+  for (const [id, name] of [
+    ['about', 'Three years, three roles, one team'],
+    ['projects', 'Things I’ve built'],
+    ['skills', 'Skills and tools'],
+    ['contact', 'Say hello'],
+  ] as const) {
+    const title = page.locator(`#${id}`).getByRole('heading', { level: 2 });
+    await expect(title, id).toHaveAccessibleName(name);
+    await expect(title, id).toHaveCSS('font-family', /^"?Archivo/);
+    // every line as wide as its column, or as tall as it may be: never wider
+    const over = await title.evaluate((h) =>
+      [...h.querySelectorAll<HTMLElement>('.headline__line')].map(
+        (l) => l.offsetWidth - h.clientWidth,
+      ),
+    );
+    expect(over.length, id).toBeGreaterThan(0);
+    for (const o of over) expect(o, id).toBeLessThanOrEqual(1);
+  }
+  // the name too, in its capitals
+  const name = await page.locator('#hero .headline').evaluate((h) => ({
+    room: h.clientWidth,
+    lines: [...h.querySelectorAll<HTMLElement>('.headline__line')].map((l) => l.offsetWidth),
+  }));
+  expect(Math.max(...name.lines)).toBeLessThanOrEqual(name.room + 1);
+  expect(Math.max(...name.lines)).toBeGreaterThan(name.room * 0.9);
+  const figures = page.locator('#about .figure');
+  await expect(figures).toHaveCount(3); // newest role first, as on the billboard
+  for (const [i, text] of [/^20x/, /^190\+/, /^40%/].entries())
+    await expect(figures.nth(i).locator('dd .visually-hidden')).toHaveText(text);
 });
 
 test("a page's button makes one step in the history", async ({ page }) => {
@@ -258,10 +315,11 @@ test.describe('without JavaScript', () => {
       ['/contact', /code\.hvs@gmail\.com/],
     ] as const) {
       await page.goto(`${baseURL}${path}`);
-      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('#plain h1')).toBeVisible();
+      await expect(page.locator('#first')).toBeHidden(); // the app's own look, and nothing to run it
       await expect(page.locator('#plain')).toContainText(text);
       await expect(page.locator('#plain a[href="/contact"]').first()).toBeAttached();
-      await expect(page.locator('.loader')).toBeHidden();
+      await expect(page.locator('.opening')).toHaveCount(0);
     }
     await context.close();
   });

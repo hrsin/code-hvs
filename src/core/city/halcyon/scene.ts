@@ -316,6 +316,9 @@ export async function build(
     },
     setMood: (m, instant) => world.setMood(m, instant),
     setDay: (d, instant) => world.setMood(d >= 0.5 ? 'day' : 'night', instant),
+    setBack: (m) => {
+      rig.back = m;
+    },
     setCovered: (v) => {
       covered = v;
       scroll!.covered = v;

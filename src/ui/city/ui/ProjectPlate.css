@@ -1,51 +1,31 @@
-/* The plate goes where the scene says (usePlace.ts), so its section is the whole page and lets the pointer through. */
-html[data-city='ready'] #projects:has(.project-plate) {
-  inset: 0;
-  width: auto;
-  max-height: none;
-  transform: none;
-}
-.project-plate {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px 16px;
-  width: max-content;
-  max-width: calc(100% - 24px); /* of the section, so without the scroll bar */
-  padding: 14px 20px;
-}
-/* not before the scene has said where */
-.project-plate:not([data-placed]) {
-  visibility: hidden;
-}
+/* Beside the city's panels, in the lower left with the other sections (live.css). */
 .project-plate__turn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  margin-top: 18px;
 }
 .project-plate__turn .sign-action {
+  flex: none;
   min-width: 44px;
   padding: 0 0 3px;
-  font-size: 26px;
+  font-size: 24px;
+}
+.project-plate__name {
+  flex: 1;
+  margin: 0 0 0 6px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 .project-plate__count {
-  min-width: 6ch;
-  font-family: var(--mono);
-  font-size: 14px;
-  text-align: center;
-  color: color-mix(in srgb, var(--tone) 70%, var(--sign-cream));
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--paper-70);
 }
-@media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  .project-plate {
-    flex-wrap: wrap;
-    justify-content: center;
-    width: min(100% - 24px, 480px);
-    padding: 14px;
-  }
-  .project-plate__turn {
-    flex: 1;
-    justify-content: center;
-  }
+.project-plate__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
 }

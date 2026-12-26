@@ -3,7 +3,8 @@
  * given plenty of time. What it looks like is checked by eye; these check that it starts, moves
  * with the page, gives way to the still picture, and keeps clear of data savers.
  */
-import { CITY_TEST, drawn, expect, heading, test, type Page } from './fixtures';
+import sharp from 'sharp';
+import { beenHere, CITY_TEST, drawn, expect, heading, test, type Page } from './fixtures';
 import { trackErrors } from './helpers/integrity';
 
 test.use({ sceneQuality: 'auto', viewport: { width: 900, height: 600 } });
@@ -32,7 +33,7 @@ for (const [width, height] of [
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height });
     await page.goto('/?quality=low');
-    const words = page.locator('.hero__word');
+    const words = page.locator('#hero .headline__line');
     await expect(words).toHaveCount(2);
     const boxes = await words.evaluateAll((els) =>
       els.map((e) => e.getBoundingClientRect()).map(({ top, right }) => ({ top, right })),
@@ -43,16 +44,16 @@ for (const [width, height] of [
 
 test('flying takes the place of the page, and Escape gives it back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'not offered on a phone: see "on a touch device"');
+  await page.setViewportSize({ width: 1440, height: 810 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = trackErrors(page);
   await page.goto('/?quality=low#skills');
   await expect(page.locator('#skills')).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
 
-  // the tree is the heading: the page's own is only for those who cannot see it
-  await expect(page.locator('#skills h2')).toHaveClass(/visually-hidden/);
-  await expect(page.locator('#skills').getByRole('heading', { level: 2 })).toHaveText(
-    'Skills and tools.',
-  );
+  // a strip along the foot, so that the tree keeps its signs
+  await expect(page.locator('#skills').getByRole('heading', { level: 2 })).toBeVisible();
+  const strip = (await page.locator('#skills .sign').first().boundingBox())!;
+  if (page.viewportSize()!.width >= 1280) expect(strip.height).toBeLessThanOrEqual(90);
   await expect(page.locator('#skills').getByRole('link', { name: 'All skills' })).toBeVisible();
 
   // one category of the skills, and all of them again
@@ -80,29 +81,20 @@ for (const [width, height] of [
   [1280, 800],
   [1920, 1080],
 ] as const)
-  test(`the projects plate stands under the front panel at ${width}px`, async ({ page }) => {
+  test(`the projects plate stands clear of the front panel at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height });
-    // watch for a plate that shows before the scene has said where it stands
-    await page.addInitScript(() => {
-      const look = () => {
-        const el = document.querySelector<HTMLElement>('.project-plate');
-        if (el && !el.style.transform && getComputedStyle(el).visibility === 'visible')
-          document.documentElement.dataset.flashed = 'true';
-      };
-      new MutationObserver(look).observe(document, { subtree: true, childList: true });
-    });
     await page.goto('/?quality=low#projects');
     const section = page.locator('#projects');
     await expect(section).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
     const plate = section.locator('.project-plate');
     // drawn in software, a frame can take seconds: the first one with the plate in it has to come
-    const foot = () => section.evaluate((el) => parseFloat(el.style.getPropertyValue('--spot-y')));
-    await expect
-      .poll(async () => (await plate.boundingBox())!.y - (await foot()), { timeout: 90_000 })
-      .toBeGreaterThan(0);
+    const spot = (k: string) =>
+      section.evaluate((el, k) => parseFloat(el.style.getPropertyValue(`--spot-${k}`)), k);
+    await expect.poll(() => spot('w'), { timeout: 90_000 }).toBeGreaterThan(0);
+    const box = (await plate.boundingBox())!;
+    expect(box.x + box.width <= (await spot('x')) || box.y >= (await spot('y'))).toBe(true);
     await expect(section.locator('.demo')).toHaveCount(0);
-    await expect(page.locator('html')).not.toHaveAttribute('data-flashed');
 
     // pressed quickly, everything ends on the project that ends in front
     const next = section.getByRole('button', { name: 'Next project' });
@@ -165,20 +157,15 @@ test.describe('the picture itself', () => {
     });
     // The share of the picture that is fully white. Drawn at the city's own resolution and scaled up, thin strokes got
     // lost and the rest were grey: 0.09. Drawn at every pixel of the screen: 0.15.
-    const white = await page.evaluate(async (data) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${data}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = img.width;
-      c.height = img.height;
-      const x = c.getContext('2d')!;
-      x.drawImage(img, 0, 0);
-      const d = x.getImageData(0, 0, c.width, c.height).data;
-      let n = 0;
-      for (let i = 0; i < d.length; i += 4) if (Math.min(d[i]!, d[i + 1]!, d[i + 2]!) >= 195) n++;
-      return n / (d.length / 4);
-    }, png.toString('base64'));
+    // Counted here and not in the page, which is busy drawing the city: without a graphics card that took minutes.
+    const { data, info } = await sharp(png)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let n = 0;
+    for (let i = 0; i < data.length; i += info.channels)
+      if (Math.min(data[i]!, data[i + 1]!, data[i + 2]!) >= 195) n++;
+    const white = n / (info.width * info.height);
     expect(white).toBeGreaterThan(0.115);
   });
 });
@@ -263,6 +250,7 @@ test('what is typed while the city is being built is still there afterwards', as
   context,
 }) => {
   const page = await context.newPage(); // the fixture's own waits for the city in goto
+  await beenHere(page);
   let release = () => {};
   const held = new Promise<void>((r) => (release = r));
   await page.route(/\/Engine\.[^/]*\.js/, async (route) => {
@@ -284,6 +272,7 @@ test('what is typed while the city is being built is still there afterwards', as
 
 test("on a phone, a first visit's question leaves the form's button free", async ({ context }) => {
   const page = await context.newPage(); // the fixture's own waits for the city in goto
+  await beenHere(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: the layout is the same without it
   await page.goto('/?quality=phone', { waitUntil: 'domcontentloaded' });
@@ -309,6 +298,7 @@ test("on a phone, a first visit's question leaves the form's button free", async
 
 test('by day the section one is in stands on a dark ground in the rail', async ({ context }) => {
   const page = await context.newPage(); // the fixture's own waits for the city in goto
+  await beenHere(page);
   await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: the rail is the same without it
   await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.ui')).toHaveClass(/is-ready/);
@@ -318,6 +308,33 @@ test('by day the section one is in stands on a dark ground in the rail', async (
   const ground = await here.evaluate((el) => getComputedStyle(el, '::after').backgroundColor);
   expect(ground).toBe('rgba(6, 20, 24, 0.86)');
 });
+
+for (const [width, height] of [
+  [844, 390],
+  [1024, 768],
+  [1280, 600],
+] as const)
+  test(`the plates hold what is on them at ${width} x ${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height });
+    await page.goto('/?quality=low');
+    await page.getByRole('button', { name: 'Decline' }).click();
+    for (const id of ['about', 'projects', 'contact']) {
+      const section = page.locator(`#${id}`);
+      await page.evaluate((id) => (location.hash = id), id);
+      await expect(section).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
+      const plate = (await section.locator('.sign:visible').first().boundingBox())!;
+      expect(plate.y, id).toBeGreaterThanOrEqual(0);
+      expect(plate.y + plate.height, id).toBeLessThanOrEqual(height);
+      // nothing wider than the room there is for it
+      const over = await section.evaluate((el) =>
+        [...el.querySelectorAll<HTMLElement>('.figure, .project-plate__turn, .panel__glass')]
+          .filter((e) => e.offsetWidth && e.scrollWidth > e.clientWidth + 1)
+          .map((e) => `${e.className} ${e.scrollWidth} > ${e.clientWidth}`),
+      );
+      expect(over, id).toEqual([]);
+    }
+  });
 
 test('on a phone held sideways the skills stay in one line under the tree', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -330,6 +347,127 @@ test('on a phone held sideways the skills stay in one line under the tree', asyn
   const last = strip.getByRole('link', { name: 'All skills' });
   await last.focus(); // out of sight to the right, and brought into view
   await expect(last).toBeInViewport({ ratio: 0.9 });
+});
+
+test.describe('the opening, on a first visit', () => {
+  // the fixture's own page has been here before, and waits for the city in goto
+  const hold = async (page: Page) => {
+    let release = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(/\/Engine\.[^/]*\.js/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    return release;
+  };
+  const opening = (page: Page) => page.locator('.opening');
+
+  test('a slow city does not keep the visitor, nor move them when it comes', async ({
+    context,
+  }) => {
+    const page = await context.newPage();
+    const errors = trackErrors(page);
+    const release = await hold(page);
+    await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+    await expect(opening(page)).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Building the city' })).toBeVisible();
+    await expect(heading(page)).toHaveAccessibleName('Harshvardhan Singh'); // there from the start
+    await expect(opening(page)).toHaveCount(0, { timeout: 11_000 });
+    await expect(page.locator('#hero')).toHaveAttribute('data-on', 'true');
+    await expect(page.locator('.ui')).toHaveClass(/is-ready/);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true');
+    release();
+    await expect(state(page)).toHaveAttribute('data-city', 'ready', { timeout: CITY_TEST });
+    await drawn(page);
+    await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true');
+    expect(errors).toEqual([]);
+  });
+
+  test('a wheel, a key and the button each end it at once', async ({ context, isMobile }) => {
+    for (const on of ['wheel', 'key', 'Skip'] as const) {
+      if (on === 'wheel' && isMobile) continue; // a phone has none
+      const page = await context.newPage(); // a tab of its own: a first visit again
+      await hold(page);
+      await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+      await expect(opening(page)).toBeVisible();
+      if (on === 'wheel') await page.mouse.wheel(0, 100);
+      if (on === 'key') await page.keyboard.press('ArrowDown');
+      if (on === 'Skip') await page.getByRole('button', { name: 'Skip' }).click();
+      await expect(opening(page), on).toHaveCount(0, { timeout: 500 });
+      await page.close();
+    }
+  });
+
+  test('a key that ends it does nothing else, and one alone does nothing', async ({
+    context,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+    const page = await context.newPage();
+    await hold(page);
+    await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+    await expect(opening(page)).toBeVisible();
+    await page.evaluate(() =>
+      addEventListener('keydown', (e) => (document.documentElement.dataset.heard = e.key)),
+    );
+    await page.keyboard.press('Control'); // silences a screen reader, and is no wish to get on
+    await expect(opening(page)).toBeVisible();
+    await expect(state(page)).toHaveAttribute('data-heard', 'Control');
+    await page.keyboard.press('3'); // the city would fly to Skills
+    await expect(opening(page)).toHaveCount(0, { timeout: 500 });
+    await expect(state(page)).toHaveAttribute('data-heard', 'Control');
+    await page.keyboard.press('3'); // from now on it is the page's
+    await expect(state(page)).toHaveAttribute('data-heard', '3');
+  });
+
+  test('a tap ends it too, and a page opened meanwhile ends it for good', async ({ context }) => {
+    const page = await context.newPage();
+    await hold(page);
+    await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+    await expect(opening(page)).toBeVisible();
+    await page.mouse.click(200, 200);
+    await expect(opening(page)).toHaveCount(0, { timeout: 500 });
+    await expect(page).toHaveURL(/quality=low$/); // it opened nothing behind it
+
+    const other = await context.newPage();
+    await hold(other);
+    await other.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+    await expect(opening(other)).toBeVisible();
+    const go = (path: string) =>
+      other.evaluate((p) => {
+        history.pushState(null, '', p);
+        dispatchEvent(new PopStateEvent('popstate'));
+      }, path);
+    await go('/about');
+    await expect(opening(other)).toHaveCount(0);
+    await go('/');
+    await expect(other.locator('.ui')).toHaveClass(/is-ready/);
+    await expect(opening(other)).toHaveCount(0);
+  });
+
+  test('it plays once in a tab, and never where less motion is asked for or a section is', async ({
+    context,
+  }) => {
+    const page = await context.newPage();
+    await hold(page);
+    await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+    await expect(opening(page)).toBeVisible();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.ui')).toHaveClass(/is-ready/);
+    await expect(opening(page)).toHaveCount(0);
+    for (const [path, reducedMotion] of [
+      ['/?quality=low', 'reduce'],
+      ['/?quality=low#skills', 'no-preference'],
+    ] as const) {
+      const other = await context.newPage();
+      await hold(other);
+      await other.emulateMedia({ reducedMotion });
+      await other.goto(path, { waitUntil: 'domcontentloaded' });
+      await expect(other.locator('.ui'), path).toHaveClass(/is-ready/);
+      await expect(opening(other), path).toHaveCount(0);
+    }
+  });
 });
 
 test('a lost graphics context leaves a readable page', async ({ page }) => {
@@ -357,6 +495,7 @@ test.describe('the wheel', () => {
     isMobile,
   }) => {
     test.skip(isMobile, 'a phone has no wheel');
+    test.setTimeout(600_000); // 3.8 to 5.7 minutes on GitHub's runners, and on a slow one the flight was three quarters done at 6
     await page.goto('/?quality=low');
     await expect(page.locator('html')).toHaveAttribute('data-city', 'ready', { timeout: 60_000 });
     await page.mouse.move(240, 40); // off the cards
@@ -378,7 +517,7 @@ test.describe('the wheel', () => {
     expect(await at()).toBeLessThan(0.25); // only as far as it was turned
     await turn(3);
     // the five turns alone come to less than a quarter of the way
-    await expect.poll(at, { timeout: 240_000 }).toBeGreaterThan(0.9);
+    await expect.poll(at, { timeout: 480_000 }).toBeGreaterThan(0.9);
     expect(await at()).toBeLessThan(1.25); // one section, not two
     // the page moves with the flight, which takes minutes when it is drawn without a graphics card
   });
@@ -390,6 +529,7 @@ test('the projects card shows one project at work, and its numbers choose which'
 }) => {
   test.skip(isMobile, "phones use the gallery's own buttons");
   const page = await context.newPage(); // the fixture's own waits for the city in goto
+  await beenHere(page);
   await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: it has to work before the gallery is there
   await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
   const card = page.locator('#projects');
@@ -431,6 +571,7 @@ test.describe('on a touch device', () => {
     context,
   }) => {
     const page = await context.newPage(); // the fixture's own waits for the city in goto
+    await beenHere(page);
     const asked: string[] = [];
     page.on('request', (r) => asked.push(r.url()));
     // The engine waits until this test has looked round: the build is quick on a computer with a graphics card.
@@ -444,7 +585,7 @@ test.describe('on a touch device', () => {
     await page.goto('/?quality=phone');
 
     await expect(page.locator('.ui')).toHaveClass(/is-ready/);
-    await expect(page.locator('.loader')).toBeHidden();
+    await expect(page.locator('.opening')).toHaveCount(0);
     await expect(heading(page)).toBeVisible();
     await expect(state(page)).toHaveAttribute('data-city', 'loading');
     await expect(page.locator('.stage')).toHaveCSS('opacity', '0');

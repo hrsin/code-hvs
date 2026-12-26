@@ -16,3 +16,4 @@ prompts/
 CLAUDE.md
 00-HOW-TO-USE.md
 .lighthouseci/
+src/ui/city/mist.css

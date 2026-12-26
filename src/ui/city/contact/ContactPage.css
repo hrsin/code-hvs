@@ -1,7 +1,9 @@
+/* The words, the mast, the form. The words stand the same without the mast (no 3D), which the server cannot know when it
+   makes the first screen (ADR-106); the form then takes its room. */
 .write {
   display: grid;
-  grid-template-columns: 5fr 6fr;
-  gap: 48px clamp(40px, 6vw, 88px);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr);
+  gap: 24px clamp(16px, 2.4vw, 40px);
   align-items: center;
   min-height: 100vh;
   min-height: 100svh;
@@ -10,7 +12,7 @@
 }
 .write h1 {
   margin-bottom: 24px;
-  font-size: clamp(40px, 6.2vw, 88px);
+  font-size: clamp(40px, 4.6vw, 72px);
   line-height: 1;
 }
 .about__section .write__email {
@@ -20,15 +22,11 @@
   font-size: clamp(20px, 2vw, 28px);
 }
 .write__plate {
+  grid-column: -2;
   padding: clamp(24px, 3vw, 40px);
 }
-/* the mast stands between the two; where three don't fit side by side, under the words */
-.write:has(.write__mast) {
-  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr);
-  gap: 24px clamp(16px, 2.4vw, 40px);
-}
-.write:has(.write__mast) h1 {
-  font-size: clamp(40px, 4.6vw, 72px);
+.write:not(:has(.write__mast)) .write__plate {
+  grid-column: 2 / -1;
 }
 .write__mast {
   height: min(74vh, 680px);
@@ -44,8 +42,9 @@
 .write__mast canvas:active {
   cursor: grabbing;
 }
+/* where three don't fit side by side, the mast under the words */
 @media (max-width: 1180px) {
-  .write:has(.write__mast) {
+  .write {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
@@ -53,20 +52,21 @@
     grid-column: 1;
     height: min(46vh, 420px);
   }
-  .write:has(.write__mast) .write__plate {
+  .write .write__plate,
+  .write:not(:has(.write__mast)) .write__plate {
     grid-area: 1 / 2 / 3 / 3;
   }
 }
 @media (max-width: 860px) {
-  .write,
-  .write:has(.write__mast) {
+  .write {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
   .write__mast {
     height: 320px;
   }
-  .write:has(.write__mast) .write__plate {
+  .write .write__plate,
+  .write:not(:has(.write__mast)) .write__plate {
     grid-area: auto;
   }
 }

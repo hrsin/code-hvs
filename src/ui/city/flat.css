@@ -22,15 +22,14 @@ html[data-theme='day'] .still {
   }
 }
 
-/* All but the strongest devices: the city's own view, under the page until the city is built. The page's scrim is
+/* The city's own view, under the page until the city is built. The page's scrim is
    over it. */
 html .still--under.still {
   height: 100vh;
   height: 100lvh;
-  background: var(--ink) var(--still) center / cover no-repeat;
-}
-html[data-theme='day'] .still--under.still {
-  background-image: var(--still);
+  background:
+    var(--still) center / cover no-repeat,
+    var(--mist-view) center / cover no-repeat; /* until the picture is there */
 }
 .still--under + .stage {
   opacity: 0;
@@ -39,29 +38,6 @@ html[data-theme='day'] .still--under.still {
 html[data-city='ready'] .still--under + .stage {
   opacity: 1;
 }
-/* the first of those pictures behind the server's loading screen, so it is there before the script is */
-@media not all and (hover: hover) and (pointer: fine) {
-  .loader--first {
-    --still: url('/stills/hero-day-tall.webp');
-    background: var(--ink) var(--still) center / cover no-repeat;
-  }
-  html[data-theme='night'] .loader--first {
-    --still: url('/stills/hero-night-tall.webp');
-  }
-  html[data-mood='dusk'] .loader--first {
-    --still: url('/stills/hero-dusk-tall.webp');
-  }
-  html[data-arrive] .loader--first {
-    --still: url('/stills/arrival-day-tall.webp');
-  }
-  html[data-arrive][data-theme='night'] .loader--first {
-    --still: url('/stills/arrival-night-tall.webp');
-  }
-  html[data-arrive][data-mood='dusk'] .loader--first {
-    --still: url('/stills/arrival-dusk-tall.webp');
-  }
-}
-
 html[data-city='flat'] {
   scroll-padding-top: 72px;
 }
@@ -110,27 +86,6 @@ html[data-city='flat'] .ui .panel [data-ui],
 html[data-city='flat'] .ui .panel .print {
   pointer-events: auto;
 }
-html[data-city='flat'] .panel__head {
-  width: auto;
-  max-width: 100%;
-}
-
-/* by day the headings are over the pale picture, not the dark street the flight passes: dark ink again */
-html[data-city='flat'][data-theme='day'] .panel__head {
-  --paper: #101a28;
-  --paper-70: rgba(16, 26, 40, 0.82);
-  --paper-30: rgba(16, 26, 40, 0.42);
-  --cyan: #3a2405; /* the accent, deep enough for the busiest of the stills */
-  --lime: #3a2405;
-}
-html[data-city='flat'][data-theme='day'] .ui .panel__head,
-html[data-city='flat'][data-theme='day'] .ui .panel__head :is(h2, p, span) {
-  text-shadow: none;
-}
-html[data-city='flat'][data-theme='day'] .panel__head::before {
-  background: linear-gradient(transparent, rgba(var(--scrim-rgb), 0.82) 45%);
-}
-
 /* ---------- the plain page ---------- */
 .plain {
   max-width: 760px;
@@ -155,15 +110,15 @@ html[data-city='flat'][data-theme='day'] .panel__head::before {
   padding: 0;
   list-style: none;
 }
-/* With JS it waits behind the loading screen; if the app has not started by then, it shows after all. */
+/* With JS it waits behind the mist; if the app has not started by then, it shows after all. */
 html:not(.no-js) .plain {
   visibility: hidden;
   animation: plain-in 0s 12s forwards;
 }
-html:not(.no-js) .loader--first {
+html:not(.no-js) .mist--first {
   animation: first-out 0s 12s forwards;
 }
-html.no-js .loader--first {
+html.no-js :is(.mist--first, #first) {
   display: none;
 }
 @keyframes plain-in {
@@ -178,7 +133,7 @@ html.no-js .loader--first {
 }
 @media (prefers-reduced-motion: reduce) {
   /* styles.css cuts every animation short; these two are only a delay */
-  html:not(.no-js) :is(.plain, .loader--first) {
+  html:not(.no-js) :is(.plain, .mist--first) {
     animation-duration: 0s !important;
   }
 }
