@@ -51,6 +51,7 @@ test('leaving a page opened by its address brings the home page, ready to use', 
   await page.goto('/projects/six-layer-ecu');
   await page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/\/(#.*)?$/);
+  await expect(page.locator('.sc-root h1')).toHaveCount(0); // it takes a moment to close
   await expect(heading(page)).toHaveAccessibleName('Harshvardhan Singh');
   await expect(page.locator('.ui .panel')).toHaveCount(5);
   await expect(page.getByRole('main')).toHaveCount(1);
