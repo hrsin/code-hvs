@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Local visits and made-up addresses stay out of the analytics (branch `claude/sweet-jepsen-162127`, ADR-121)
+- [ ] AH1 — `npm run dev` writes no visits to the live database; only real pages are counted, and missing pages still show under Problems — DONE (the merge commit that adds this line). Owner: review and merge.
+
 ### Where the loading time goes (branch `claude/loving-hopper-26fnac`, ADR-120)
 - [ ] LT1 — "What takes time to load" on the lab's Site health side: real visitors' loading stages, phones beside computers — DONE d868799. Owner: review; merge after the night-mode and graphs branch.
 
@@ -582,6 +585,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-26 | claude/serene-shannon-fepdlz | G4 | DONE | The 3D city tests get 10 minutes, as the wheel's has: on a slow GitHub runner two were cut off at 6 while still at work, on main too. Verify PASS (983) | this commit
 2026-12-26 | phase-11 | LT1 | DONE | Loading stages of the 3D city for real visitors, in the lab (ADR-120) | d868799
 2026-12-26 | phase-11 | fix | DONE | the time of day is remembered when it is chosen, not once the switch rests (up to 4 s in Safari); found by the Safari run on main (branch `fix/remember-time-of-day`) | this commit
+2026-12-26 | phase-11 | AH1 | DONE | The dev server writes no analytics unless ANALYTICS_IN_DEV=1; only real pages are counted and listed; missing pages are still reported (ADR-121). Written 2026-12-18 on `claude/sweet-jepsen-162127`, brought up to main now. | the merge commit that adds this line
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -842,6 +846,7 @@ Notes:
 ## Questions for owner
 - ~~Matrix key labels in capitals?~~ **Yes (2026-12-21).**
 - Neon-deck: `public/resume.pdf` is now neon-deck's copy, without the phone number. Keep it?
+- Analytics (ADR-121): the live database still holds the dev server's 4 views of `/tmp-analytics-preview` and 1 of `/` (same hour, 2026-12-18). They are hidden from the lab's lists now but still in that week's totals. Delete them, or leave them?
 One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
 
 **Deploy (blocks T3)**

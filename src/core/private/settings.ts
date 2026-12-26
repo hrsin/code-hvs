@@ -26,6 +26,8 @@ export const PRIVATE_SETTINGS = {
   DATABASE_URL: null,
   /** Protects the daily analytics rollup route. */
   CRON_SECRET: null,
+  /** `1` lets `astro dev` write analytics events to that database (ADR-121); off by default. */
+  ANALYTICS_IN_DEV: null,
   /** Optional, for lab profiles (ADR-076): GitHub's own limit instead of the shared one. */
   GITHUB_TOKEN: null,
 } as const satisfies Record<string, string | null>;
@@ -41,7 +43,7 @@ export interface PrivateSettings {
   contact: { apiKey: Value; to: Value; from: Value; force: Value };
   lab: { password: Value; secret: Value; user: Value; passwordHash: Value };
   google: { email: Value; clientId: Value; clientSecret: Value };
-  analytics: { databaseUrl: Value; cronSecret: Value };
+  analytics: { databaseUrl: Value; cronSecret: Value; inDev: Value };
   profiles: { githubToken: Value };
 }
 
@@ -69,7 +71,11 @@ export function readPrivate(lookUp: (name: PrivateName) => Value): PrivateSettin
       clientId: get('GOOGLE_CLIENT_ID'),
       clientSecret: get('GOOGLE_CLIENT_SECRET'),
     },
-    analytics: { databaseUrl: get('DATABASE_URL'), cronSecret: get('CRON_SECRET') },
+    analytics: {
+      databaseUrl: get('DATABASE_URL'),
+      cronSecret: get('CRON_SECRET'),
+      inDev: get('ANALYTICS_IN_DEV'),
+    },
     profiles: { githubToken: get('GITHUB_TOKEN') },
   };
 }

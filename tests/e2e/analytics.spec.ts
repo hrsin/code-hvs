@@ -114,6 +114,23 @@ test('the lab sends nothing and never asks', async ({ page }) => {
   expect(events).toEqual([]);
 });
 
+test('the 404 page reports a missing page with its view, in one batch (ADR-121)', async ({
+  page,
+}) => {
+  const batches: Event[][] = [];
+  await page.route('**/api/collect', async (route) => {
+    const body = route.request().postData();
+    if (body) batches.push((JSON.parse(body) as { events: Event[] }).events);
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto('/no-such-page');
+  await expect.poll(() => batches.length).toBeGreaterThan(0);
+  // The collector keeps the view of an unknown address only when this report comes with it.
+  const view = batches[0]!.find((e) => e.t === 'view');
+  expect(view).toMatchObject({ path: '/no-such-page' });
+  expect(batches[0]).toContainEqual({ t: 'error', view: view!.view, kind: 'notfound' });
+});
+
 test('the contact links on / and the classic footer lead to /privacy', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#contact a[href="/privacy"]', { hasText: 'Privacy' })).toHaveCount(1);
