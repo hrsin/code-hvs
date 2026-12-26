@@ -569,6 +569,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-26 | phase-11 | PC1 | DONE | phones build a smaller city: 29 s to 18 s, 7.5 to 15 fps (emulated) | 8d4fa5c
 2026-12-26 | phase-11 | PC2 | DONE | the opening on touch devices: 10.7 s to 2.5 s (emulated) | 9bed2b8
 2026-12-26 | phase-11 | PC3 | DONE | fewer shaders on phones: 18 s to 14 s, 15 to 30 fps (emulated) | d20ef69
+2026-12-26 | phase-11 | fix | DONE | the About page's sign test no longer races the map, whose hidden card is a sign too; test only (branch `fix/about-sign-test`) | this commit
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
