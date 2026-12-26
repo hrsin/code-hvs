@@ -3,6 +3,7 @@ import { css } from '@core/city/halcyon/city/marks/billboard-plan';
 import { SKILL_HUES } from '@core/city/halcyon/city/marks/skill-hues';
 import { markOf, type Look } from '@core/city/about/helix/renderer';
 import { expect, it } from 'vitest';
+import { loadSkills } from '../../helpers/content';
 
 it("has a colour for every category of the skills' tree, and brings no three.js", () => {
   expect(SKILL_HUES).toHaveLength(5);
@@ -26,8 +27,5 @@ it('gives a chosen category its own colour, and the mark to anything else', () =
 });
 
 it("has a colour for each of the site's own categories", () => {
-  const file = JSON.parse(readFileSync('src/content/skills/skills.json', 'utf8')) as {
-    groups: unknown[];
-  };
-  expect(file.groups).toHaveLength(SKILL_HUES.length);
+  expect(loadSkills().groups).toHaveLength(SKILL_HUES.length);
 });

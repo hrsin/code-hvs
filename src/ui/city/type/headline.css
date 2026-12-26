@@ -1,4 +1,4 @@
-/* The home page's headlines (ADR-104): Archivo at its heaviest and widest. Headline.tsx gives each line its --size. */
+/* The home page's headlines (ADR-105): Archivo at its heaviest and widest. Headline.tsx gives each line its --size. */
 .headline {
   margin: 0;
   font-family: var(--type-head);

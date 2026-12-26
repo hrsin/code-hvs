@@ -132,42 +132,46 @@ for (const [width, height] of [
       .toBe(true);
   });
 
-test("the words on the front project's panel are whole", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/?quality=low#projects');
-  await expect(page.locator('.project-plate')).toBeVisible({ timeout: 180_000 });
-  await drawn(page); // the picture gathers over several frames
-  const spot = await page.locator('#projects').evaluate((el) => {
-    const read = (k: string) => parseFloat(el.style.getPropertyValue(`--spot-${k}`));
-    return { x: read('x'), y: read('y'), w: read('w') };
+test.describe('the picture itself', () => {
+  test.use({ everyPixel: true });
+
+  test("the words on the front project's panel are whole", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?quality=low#projects');
+    await expect(page.locator('.project-plate')).toBeVisible({ timeout: 180_000 });
+    await drawn(page); // the picture gathers over several frames
+    const spot = await page.locator('#projects').evaluate((el) => {
+      const read = (k: string) => parseFloat(el.style.getPropertyValue(`--spot-${k}`));
+      return { x: read('x'), y: read('y'), w: read('w') };
+    });
+    const tall = spot.w * (3.4 / 2.7);
+    const png = await page.screenshot({
+      clip: {
+        x: spot.x + spot.w * 0.06,
+        y: spot.y - tall * 0.84,
+        width: spot.w * 0.88,
+        height: tall * 0.2,
+      },
+    });
+    // The share of the picture that is fully white. Drawn at the city's own resolution and scaled up, thin strokes got
+    // lost and the rest were grey: 0.09. Drawn at every pixel of the screen: 0.15.
+    const white = await page.evaluate(async (data) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const x = c.getContext('2d')!;
+      x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (Math.min(d[i]!, d[i + 1]!, d[i + 2]!) >= 195) n++;
+      return n / (d.length / 4);
+    }, png.toString('base64'));
+    expect(white).toBeGreaterThan(0.115);
   });
-  const tall = spot.w * (3.4 / 2.7);
-  const png = await page.screenshot({
-    clip: {
-      x: spot.x + spot.w * 0.06,
-      y: spot.y - tall * 0.84,
-      width: spot.w * 0.88,
-      height: tall * 0.2,
-    },
-  });
-  // The share of the picture that is fully white. Drawn at the city's own resolution and scaled up, thin strokes got
-  // lost and the rest were grey: 0.09. Drawn at every pixel of the screen: 0.15.
-  const white = await page.evaluate(async (data) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${data}`;
-    await img.decode();
-    const c = document.createElement('canvas');
-    c.width = img.width;
-    c.height = img.height;
-    const x = c.getContext('2d')!;
-    x.drawImage(img, 0, 0);
-    const d = x.getImageData(0, 0, c.width, c.height).data;
-    let n = 0;
-    for (let i = 0; i < d.length; i += 4) if (Math.min(d[i]!, d[i + 1]!, d[i + 2]!) >= 195) n++;
-    return n / (d.length / 4);
-  }, png.toString('base64'));
-  expect(white).toBeGreaterThan(0.115);
 });
 
 test('the form hangs in the window, holds still while in use, and can all be reached', async ({
@@ -486,35 +490,40 @@ test('a lost graphics context leaves a readable page', async ({ page }) => {
   await expect(page.locator('#contact form')).toBeVisible();
 });
 
-test('three small turns of the wheel fly to the next section, two do not', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, 'a phone has no wheel');
-  await page.goto('/?quality=low');
-  await expect(page.locator('html')).toHaveAttribute('data-city', 'ready', { timeout: 60_000 });
-  await page.mouse.move(640, 60); // off the cards
-  // sent together: without a graphics card the page takes seconds over each, but they happen at once
-  const turn = (n: number) =>
-    Promise.all(Array.from({ length: n }, () => page.mouse.wheel(0, 100)));
-  // How far the page is, in sections. Not to the px: on a slow machine a turn from before the flight can still
-  // be applied after it, and leaves the page a little past the section's stop.
-  const at = () =>
-    page.evaluate(() => {
-      const [first, second] = [...document.querySelectorAll('.scroll-space__stop')].map(
-        (s) => s.getBoundingClientRect().top,
-      );
-      return -first! / (second! - first!);
-    });
-  await turn(2);
-  await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(0.03); // both handled: the city leans that way. A CI runner took 23 s
-  await page.waitForTimeout(1500); // longer than two turns may lie apart
-  expect(await at()).toBeLessThan(0.25); // only as far as it was turned
-  await turn(3);
-  // the five turns alone come to less than a quarter of the way
-  await expect.poll(at, { timeout: 240_000 }).toBeGreaterThan(0.9);
-  expect(await at()).toBeLessThan(1.25); // one section, not two
-  // the page moves with the flight, which takes minutes when it is drawn without a graphics card
+test.describe('the wheel', () => {
+  // At a quarter of the resolution the browser would tell the page of four turns for each. A small window is quick too.
+  test.use({ everyPixel: true, viewport: { width: 480, height: 300 } });
+
+  test('three small turns of the wheel fly to the next section, two do not', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone has no wheel');
+    await page.goto('/?quality=low');
+    await expect(page.locator('html')).toHaveAttribute('data-city', 'ready', { timeout: 60_000 });
+    await page.mouse.move(240, 40); // off the cards
+    // sent together: without a graphics card the page takes seconds over each, but they happen at once
+    const turn = (n: number) =>
+      Promise.all(Array.from({ length: n }, () => page.mouse.wheel(0, 100)));
+    // How far the page is, in sections. Not to the px: on a slow machine a turn from before the flight can still
+    // be applied after it, and leaves the page a little past the section's stop.
+    const at = () =>
+      page.evaluate(() => {
+        const [first, second] = [...document.querySelectorAll('.scroll-space__stop')].map(
+          (s) => s.getBoundingClientRect().top,
+        );
+        return -first! / (second! - first!);
+      });
+    await turn(2);
+    await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(0.03); // both handled: the city leans that way. A CI runner took 23 s
+    await page.waitForTimeout(1500); // longer than two turns may lie apart
+    expect(await at()).toBeLessThan(0.25); // only as far as it was turned
+    await turn(3);
+    // the five turns alone come to less than a quarter of the way
+    await expect.poll(at, { timeout: 240_000 }).toBeGreaterThan(0.9);
+    expect(await at()).toBeLessThan(1.25); // one section, not two
+    // the page moves with the flight, which takes minutes when it is drawn without a graphics card
+  });
 });
 
 test('the projects card shows one project at work, and its numbers choose which', async ({

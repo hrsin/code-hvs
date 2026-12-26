@@ -51,7 +51,7 @@ type Props = {
 };
 
 /**
- * A first visit begins in mist, in the colours of the city's own view (ADR-104). The owner's name fills as the city
+ * A first visit begins in mist, in the colours of the city's own view (ADR-105). The owner's name fills as the city
  * loads, turns to clear glass, and the visitor flies through it. Any key, wheel or touch ends it at once.
  */
 export function Opening({ progress, ready, onBack, onOver }: Props) {

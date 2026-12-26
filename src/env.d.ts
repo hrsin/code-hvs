@@ -7,3 +7,9 @@ declare namespace App {
     flags?: import('@core/flags').FlagReader;
   }
 }
+
+/** One part of the content file, not yet validated (scripts/content.ts). */
+declare module '@content/content.yaml?part=*' {
+  const part: unknown;
+  export default part;
+}

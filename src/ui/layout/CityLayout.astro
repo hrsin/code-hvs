@@ -3,7 +3,7 @@
  * CityLayout: the document of every public page. The city (React, `@ui/city`) runs in `#city` and
  * takes over the whole page; what the server sends is
  * - the head: SEO, icons, theme colour, fonts;
- * - the city as mist, the first thing to paint, out of which the opening or the page comes (ADR-104);
+ * - the city as mist, the first thing to paint, out of which the opening or the page comes (ADR-105);
  * - the page's content as plain HTML (PlainPage), for crawlers, for readers without JavaScript,
  *   and for when the app fails to start;
  * - the content as JSON, which `@core/city/readContent` reads.
@@ -13,7 +13,7 @@
  * - route: CityRoute       (what this address shows)
  * - project?: Project      (the project, on its own page)
  */
-import '@fontsource-variable/archivo/wdth.css'; // the home page's headlines and its text (ADR-104)
+import '@fontsource-variable/archivo/wdth.css'; // the home page's headlines and its text (ADR-105)
 import '@fontsource-variable/instrument-sans/index.css';
 import '@fontsource/ibm-plex-sans/300.css';
 import '@fontsource/ibm-plex-sans/400.css';
@@ -78,7 +78,7 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
     {/* Before the first paint: JS is on, night if that was chosen or is the site's default, and whether the visit
         begins with the opening. */}
     <script is:inline set:html={boot} />
-    {/* the headings: the home page's own lettering, and the city's on the pages over it (ADR-100, ADR-104) */}
+    {/* the headings: the home page's own lettering, and the city's on the pages over it (ADR-104, ADR-105) */}
     <link
       rel="preload"
       href={route.page === 'home' ? headFont : signFont}

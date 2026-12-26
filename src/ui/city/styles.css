@@ -51,7 +51,7 @@
   --ring: var(--sign-accent); /* round what has the focus, on the open page */
   --sign-lit: 30%; /* how much the lines light the glass: by night, at dusk and (not at all) by day */
   --sign-ease: 0.3s var(--ease);
-  /* the home page's own (ADR-104): its lettering, and its accent, brass or teal (<html data-brand>) */
+  /* the home page's own (ADR-105): its lettering, and its accent, brass or teal (<html data-brand>) */
   --type-head: 'Archivo Variable', 'Arial Black', sans-serif;
   --type-body: 'Instrument Sans Variable', system-ui, sans-serif;
   --brand: #eebf62;
@@ -103,7 +103,7 @@ html[data-theme='day'] {
 html[data-mood='dusk'] {
   --sign-lit: 16%;
 }
-/* The site wears the city's lettering and colours (ADR-099, ADR-100). The names on the left are older than that. */
+/* The site wears the city's lettering and colours (ADR-099, ADR-104). The names on the left are older than that. */
 .ui,
 .about,
 .sc-root,

@@ -1,5 +1,5 @@
 /**
- * The opening (ADR-104): the city stands behind mist, the owner's name in it turns to clear glass, and the visitor
+ * The opening (ADR-105): the city stands behind mist, the owner's name in it turns to clear glass, and the visitor
  * flies through the stem of an I. This is its timing alone, in ms from the moment it opens.
  */
 export interface Moment {

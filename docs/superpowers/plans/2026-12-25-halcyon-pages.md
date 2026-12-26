@@ -112,9 +112,9 @@ test("the pages over the city wear the city's lettering and signs", async ({ pag
 - [ ] **Step 5: Buttons and lettering.** "Back to the city" is a `SignAction back`, keeping its `ref`, `aria-label` and shorter label under 620 px. Both `Action`s become `SignAction`s with their labels. Headings lose their bold weights and negative letter spacing. Federo runs narrower than Chakra Petch: keep the sizes, check that nothing wraps worse. Picker segments: teal, gold when chosen.
 - [ ] **Step 6: The foot** is `--sign-glass` with a 1 px gold line above, cream text, in all moods.
 - [ ] **Step 7: Preload** Federo on every page, not only the home page.
-- [ ] **Step 8: ADR-100** in `DECISIONS.md`: the decision, the alternatives, and the owner's four calls. It ends the violet of the pages and the Ferrofluid buttons (ADR-082) there.
+- [ ] **Step 8: ADR-104** in `DECISIONS.md`: the decision, the alternatives, and the owner's four calls. It ends the violet of the pages and the Ferrofluid buttons (ADR-082) there.
 - [ ] **Step 9: Run** the new test, `city-nav`, `about-page`, `responsive`, `a11y`, `contrast`. Expected: PASS, except contrast on parts later tasks recolour; list any such failure in the ledger by name and clear it in its task.
-- [ ] **Step 10: Commit** `feat(city): the pages over the city wear its signs (ADR-100)`.
+- [ ] **Step 10: Commit** `feat(city): the pages over the city wear its signs (ADR-104)`.
 
 ### Task 3: The menu and the scroll bar
 

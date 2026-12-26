@@ -16,7 +16,7 @@ file for three targets, and a working proof sits in [`examples/vanilla-port/`](.
 
 | Layer | Path | Port | Notes |
 |---|---|---|---|
-| Content | `src/content/**` (Markdown + JSON) | **Copy as is** | Data only. Validate it with the zod schemas in `src/core/content/types.ts` and `siteTypes.ts`. |
+| Content | `src/content/**` (one YAML file, plus generated data) | **Copy as is** | Data only. Validate it with the zod schemas in `src/core/content/types.ts` and `siteTypes.ts`. |
 | Design tokens | `src/design/tokens/*.json` → `src/design/generated/tokens.{css,ts}` | **Copy as is** | `node scripts/build-tokens.ts` regenerates them. Import `tokens.css` once, globally. |
 | Global CSS | `src/design/styles/**` | **Copy as is** | Reset, typography and utilities. Everything is `var(--token)`. |
 | Core logic | `src/core/**` + `tests/unit/core/**` | **Copy as is** | Framework-free TypeScript: the city's engine, behaviors, motion, nav, cursor, flags, lab auth/gate, contact (schema, providers, rate limit), SEO, AI client. Its unit tests come along too. It needs two path aliases (`@core`, `@design`) and a bundler that provides `import.meta.env` (or `isDev` reads `false`). |
@@ -47,7 +47,7 @@ file for three targets, and a working proof sits in [`examples/vanilla-port/`](.
    move focus to the `h1` and announce the title in a live region.
 5. **Reduced motion:** `core/motion/reducedMotion.ts` is the single source. Behaviors and the
    scene check it themselves.
-6. **Flags:** `core/flags.ts` `createFlagReader()` reads `flags.json` and `PUBLIC_FLAG_*`. The
+6. **Flags:** `core/flags.ts` `createFlagReader()` reads the content file's `flags` and `PUBLIC_FLAG_*`. The
    adapter writes `data-flags` on `<html>` for CSS.
 
 ## 3. Recipes
@@ -98,8 +98,9 @@ export function useBehaviors(ref: RefObject<HTMLElement | null>, deps: unknown[]
 - **Transitions:** use the View Transitions API (`document.startViewTransition` around
   `router.push`) or Framer Motion `AnimatePresence`. Then call
   `createTransitionController(...)`'s `leave()` / `enter()` to keep the overlay wipe, or drop it.
-- **Content:** `lib/content.ts` reads `src/content/projects/*.md` and passes the front matter
-  through `projectSchema`. The selectors in `core/content/selectors.ts`
+- **Content:** `src/content/content.yaml` holds everything. `scripts/content.ts` has a Vite plugin
+  (`import x from '@content/content.yaml?part=<name>'`) and `readContent()` for Node; `lib/content.ts`
+  passes the parts through the schemas. The selectors in `core/content/selectors.ts`
   (`getPublicProjects`, `getFeaturedProjects`, …) take plain arrays, so they port unchanged.
   Render the Markdown with `remark` / `rehype`, and port the two plugins in
   `src/ui/lib/markdownPlugins.ts` (TODO-owner lines, Mermaid via pre-rendered SVGs).
@@ -107,7 +108,7 @@ export function useBehaviors(ref: RefObject<HTMLElement | null>, deps: unknown[]
   If `verdict.allow` is false, `NextResponse.redirect(verdict.location)`, else `next()`; then set
   `LAB_HEADERS` on the response. `src/middleware.ts` shows the whole flow, flag overrides included.
 - **Env:** `RESEND_API_KEY` and friends stay server-only (no `NEXT_PUBLIC_` prefix). Flags become
-  `NEXT_PUBLIC_FLAG_*`, or keep reading `flags.json`.
+  `NEXT_PUBLIC_FLAG_*`, or keep reading the content file's `flags`.
 
 ### SvelteKit
 | Astro | SvelteKit |

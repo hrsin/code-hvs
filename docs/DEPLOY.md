@@ -45,7 +45,7 @@ to be entered in both places. `OWNER_PHONE` is your own record: don't add it to 
 | `DATABASE_URL` | optional | The analytics database (section 9). Set by Vercel when you connect Neon. Without it the site sends visits nowhere and `/lab/analytics` says it isn't set up. |
 | `CRON_SECRET` | with analytics | 16+ random characters. Vercel's daily schedule sends it to `/api/analytics/rollup`, which refuses anything else (section 9). |
 | `GITHUB_TOKEN` | optional | A GitHub fine-grained token with no permissions, for the lab's GitHub profile: its own rate limit instead of the one Vercel's servers share (section 9). |
-| `PUBLIC_FLAG_<NAME>` | optional | Build-time feature-flag overrides, e.g. `PUBLIC_FLAG_AI_CHAT=true` (the camel-case name `aiChat` becomes `AI_CHAT`). These **are** bundled into the browser. The defaults live in `src/content/site/flags.json`. |
+| `PUBLIC_FLAG_<NAME>` | optional | Build-time feature-flag overrides, e.g. `PUBLIC_FLAG_AI_CHAT=true` (the camel-case name `aiChat` becomes `AI_CHAT`). These **are** bundled into the browser. The defaults live in `src/content/site/content.yaml`. |
 
 Never set `CONTACT_PROVIDER` on Vercel. It only exists so the e2e tests log messages instead of
 sending them.
@@ -55,7 +55,7 @@ rebuild by itself.
 
 ## 3. Domain: `code-hvs.com` with `www` → apex
 > **Not in use (2026-12-22).** The owner chose to stay on `code-hvs.vercel.app` and has not bought the domain. To
-> move to one later: follow this section, then change `domain` in `src/content/site/profile.json` and deploy.
+> move to one later: follow this section, then change `profile.domain` in `src/content/content.yaml` and deploy.
 
 1. Go to **Project → Settings → Domains**. Add `code-hvs.com`, then add `www.code-hvs.com` and choose
    **Redirect to code-hvs.com** (308).
@@ -75,7 +75,7 @@ rebuild by itself.
 3. Wait until both domains show **Valid Configuration**. Vercel issues the TLS certificate on its
    own.
 
-The site's canonical address is `domain` in `src/content/site/profile.json` (`astro.config.mjs` reads it): sitemap,
+The site's canonical address is `profile.domain` in `src/content/content.yaml` (`astro.config.mjs` reads it): sitemap,
 canonical links and OG URLs.
 
 ## 4. Resend: send from your own domain (optional, recommended)

@@ -92,7 +92,7 @@ export interface Reader {
 }
 type TitledText = { title: string; text: string };
 
-/** The site's own wording (`src/content/site/city.json`). */
+/** The site's own wording (`city.copy` in `src/content/content.yaml`). */
 export interface CityCopy {
   panels: {
     contact: string;
@@ -111,7 +111,7 @@ export interface CityCopy {
     map: { label: string; steps: Step[]; pins: Pin[] };
   };
   footer: { text: string; link: string };
-  projectsPage: TitledText;
+  projectsPage: TitledText & { more: { title: string; button: string } };
   contactPage: TitledText;
 }
 

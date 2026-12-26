@@ -19,7 +19,7 @@ test in the same commit.
 |---|---|
 | add or remove a role | `tests/unit/content/experience.test.ts` (the list of role anchors) |
 | change the five resume projects' visibility or featured state, or add a lab project | `tests/unit/content/projects.test.ts` |
-| change a flag's default in `flags.json` | `tests/unit/content/site.test.ts` |
+| change a flag's default in `content.yaml` | `tests/unit/content/site.test.ts` |
 | add a behavior to the defaults | `tests/unit/core/behaviors/batch2.test.ts` (registry list) |
 
 ---
@@ -33,14 +33,13 @@ npm run build; npm run preview -- --port 4322   # the production build, served t
 *Tested: the dev server started and served `/`.*
 
 ## Add, edit or hide a project
-- **Add:** copy `src/content/projects/six-layer-ecu.md` to `<slug>.md`. The file name must equal
-  `slug`, and `order` must be a number no other project uses (`lab-sample` already has 99). Keep
-  the five `##` headings. If skills were used, add the slug to their `usedIn` in
-  `src/content/skills/skills.json`.
-- **Edit:** change the Markdown. Lines starting `TODO(owner):` show highlighted in dev and are
+- **Add:** in `src/content/content.yaml`, copy an entry under `projects`. `slug` and `order` must be ones no other project uses (`lab-sample` already has 99). Keep
+  the five `##` headings. If skills were used, add the slug to their `usedIn` under
+  `skills` in the same file.
+- **Edit:** change the entry; `body` is its write-up, in Markdown. Lines starting `TODO(owner):` show highlighted in dev and are
   hidden in production.
 - **Hide:** set `visibility: unlisted` (reachable by link, noindex, not listed) or `lab` (only
-  behind the lab login). Then **remove the slug from every `usedIn` in `skills.json`**: skills may
+  behind the lab login). Then **remove the slug from every `usedIn` under `skills`**: skills may
   only point at public projects, and verify fails until you do.
 - **Check:** `npm run verify`.
 
@@ -50,18 +49,18 @@ flagged the stale `usedIn` until it was removed. A duplicate `order` failed veri
 
 ## Choose how a project appears in the city
 Every public project is on the orbiting cards and the Projects page, sorted by `order`. Its card is
-the `card:` block in its front matter (fields in `src/content/README.md`). **Check:** `npm run verify`
+the `card:` block of its entry in `src/content/content.yaml` (fields in `src/content/README.md`). **Check:** `npm run verify`
 (it fails if a public project has no card).
 
 ## Add a job
-Copy `src/content/experience/lead.json` to `<anchor>.json`. Every name in its `skills` must exist
-in `skills.json`, and that skill's `usedIn` must list the new anchor. Add the anchor to
+In `src/content/content.yaml`, copy an entry under `experience`. Every name in its `skills` must exist
+under `skills`, and that skill's `usedIn` must list the new anchor. Add the anchor to
 `tests/unit/content/experience.test.ts`. **Check:** `npm run verify`.
 *Tested: a trial role with a new skill linked in both directions passed the integrity test.*
 
 ## Add a skill
-In `src/content/skills/skills.json`, add `{ "name": "…", "usedIn": ["<public-project-slug>",
-"<role-anchor>"] }` to a group's `items`. `usedIn` may be empty. **Check:** `npm run verify`
+In `src/content/content.yaml`, under `skills`, add `- name: …` to a group's `items`, with
+`usedIn: [<public-project-slug>, <role-anchor>]` on the next line. `usedIn` may be empty. **Check:** `npm run verify`
 (the integrity test checks both directions).
 *Tested together with the job above.*
 
@@ -110,20 +109,20 @@ flagged the new name until it was listed.*
 ## Change the 3D city
 See "Changing things" in [`docs/SCENE.md`](SCENE.md#changing-things). If the first view changes, run
 `npm run dev` and, in another terminal, `npm run capture:stills`. Then `npm run mist`: the opening's mist is made from
-those pictures (ADR-104).
+those pictures (ADR-105).
 
 ## Change the home page's accent, headlines or opening
 - **Accent:** brass is the default. For teal, add `data-brand="teal"` to `<html>` in `src/ui/layout/CityLayout.astro`.
   Their colours are `--brand…` at the top of `src/ui/city/styles.css`. The city's own signs stay gold.
-- **Headlines:** `copy.headlines` in `src/content/site/city.json`, a line to an entry. Each line fills its column by itself.
+- **Headlines:** `city.copy.headlines` in `src/content/content.yaml`, a line to an entry. Each line fills its column by itself.
 - **The three figures:** `stats` in the same file. The way each comes in is `HOW` in `src/ui/city/type/Figures.tsx`.
 - **Opening:** its timing is `src/core/city/opening/sheet.ts`; how long it waits for the city is `PATIENCE` in
   `src/ui/city/ui/Opening.tsx`. To see it again, open the site in a new tab.
 - **Check:** `npm run verify`, then `npm run test:e2e -- city-nav city-scene contrast`.
 
 ## Change the city's words
-Headings, button-side copy, the three headline numbers and the tool belt are in
-`src/content/site/city.json`. **Check:** `npm run verify`.
+Headings, button-side copy, the three headline numbers and the tool belt are under
+`city` in `src/content/content.yaml`. **Check:** `npm run verify`.
 
 ## Add a lab project and send a reviewer an invite
 1. Add a project as above with `visibility: lab` (and a unique `order`). It renders only at
@@ -143,7 +142,7 @@ Headings, button-side copy, the three headline numbers and the tool belt are in
 redirected to the login on `/lab` (outside its scope).*
 
 ## Toggle a feature flag
-- **Default for everyone:** set `true`/`false` in `src/content/site/flags.json`, then update
+- **Default for everyone:** set `true`/`false` under `flags` in `src/content/content.yaml`, then update
   `tests/unit/content/site.test.ts`.
 - **Per deployment:** set `PUBLIC_FLAG_<NAME>` in Vercel (e.g. `PUBLIC_FLAG_AI_CHAT=true`) and
   redeploy.
@@ -154,12 +153,12 @@ Flags: `aiChat`, `sceneThemeSwitcher`, `soundFx`, `labTeaser`, `webgpu`, `gyro`.
 flagged the changed default.*
 
 ## Update the resume PDF
-Replace `public/resume.pdf` (keep the name: the nav, footer, contact page and `profile.json` link
+Replace `public/resume.pdf` (keep the name: the nav, footer, contact page and `profile` in `content.yaml` link
 to `/resume.pdf`). If the resume's **facts** changed, update `src/content/**` to match. That's
 the source of truth for the site, so don't invent anything the PDF doesn't say. Keep a copy in
 `docs/source/resume.pdf`. The repository is public, so leave your phone number out of both. **Check:** `npm run verify`; the footer e2e spec checks that `/resume.pdf`
 returns 200.
-*Tested: the path is referenced in `nav.json` and `profile.json`, and the footer e2e spec
+*Tested: the path is referenced in `content.yaml`, and the footer e2e spec
 requests it.*
 
 ## Tell apart where visitors come from (UTM tags)

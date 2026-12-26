@@ -124,4 +124,4 @@ Between steps 2 and 7 some details will not match yet; nothing is broken in the 
 
 ## Left to the builder
 
-The exact teal and stone within the contrast limits, spacing, line weights and file names. Recorded as ADR-100.
+The exact teal and stone within the contrast limits, spacing, line weights and file names. Recorded as ADR-104.

@@ -19,10 +19,12 @@ const workflow = parse(readFileSync(`${ROOT}/.github/workflows/ci.yml`, 'utf8'))
   >;
 };
 
+type Job = { project: string; browser: string; tests: string };
+
 /** Pull the two JSON literals out of the `fromJSON(pr && '[…]' || '[…]')` matrix expression. */
 function matrices(): {
-  pr: { project: string; browser: string }[];
-  main: { project: string; browser: string }[];
+  pr: Job[];
+  main: Job[];
 } {
   const include = workflow.jobs.e2e?.strategy?.matrix.include ?? '';
   const literals = [...include.matchAll(/'(\[.*?\])'/g)].map((m) => JSON.parse(m[1]!));
@@ -40,15 +42,24 @@ describe('ci.yml', () => {
   });
 
   it('runs chromium only on pull requests', () => {
-    expect(matrices().pr.map((m) => m.project)).toEqual(['chromium']);
+    expect(new Set(matrices().pr.map((m) => m.project))).toEqual(new Set(['chromium']));
   });
 
   it('runs every Playwright project on main, installing the right engine', () => {
     const { main } = matrices();
     expect(playwrightProjects.length).toBeGreaterThan(0);
-    expect(main.map((m) => m.project).sort()).toEqual([...playwrightProjects].sort());
+    expect([...new Set(main.map((m) => m.project))].sort()).toEqual([...playwrightProjects].sort());
     const engine: Record<string, string> = { 'iphone-14': 'webkit', 'pixel-7': 'chromium' };
     for (const { project, browser } of main) expect(browser).toBe(engine[project] ?? project);
+  });
+
+  it('leaves no test out where a project is split over several jobs', () => {
+    const split = [1, 2, 3, 4].map((i) => `city-scene --shard=${i}/4`);
+    for (const jobs of Object.values(matrices()))
+      for (const project of new Set(jobs.map((j) => j.project))) {
+        const tests = jobs.filter((j) => j.project === project).map((j) => j.tests);
+        expect([[''], [...split, '--grep-invert=city-scene']]).toContainEqual(tests);
+      }
   });
 
   it('pins every action to a major version and reads Node from .nvmrc', () => {

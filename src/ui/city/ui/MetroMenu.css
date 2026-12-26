@@ -1,4 +1,4 @@
-/* A station sign of the city (ADR-100): dark at every time of day, its words and light from .on-sign (styles.css). */
+/* A station sign of the city (ADR-104): dark at every time of day, its words and light from .on-sign (styles.css). */
 .metro {
   --rim: color-mix(in srgb, var(--sign-line) 70%, transparent);
   --chip: var(--sign-enamel);

@@ -13,6 +13,7 @@ import type {
 import { homeTitle, formatTitle } from '../seo/meta';
 import { staticSeoPages } from '../seo/pages';
 import type { CityData } from './cityTypes';
+import type { PagesCopy } from './pageTypes';
 import { markdownSections } from './markdownSections';
 import { formatPeriod, getFields, getPublicProjects, getTimeline, projectHref } from './selectors';
 import type { Achievement, Education, Experience, Profile, Project, Skills, Social } from './types';
@@ -28,6 +29,7 @@ export interface CityInput {
   experience: readonly Experience[];
   skills: Skills;
   city: CityData;
+  pages: PagesCopy;
   /** The project whose own page this is: listed there even when it is unlisted elsewhere. */
   own?: Project | undefined;
 }
@@ -95,7 +97,7 @@ function stats(city: CityData, experience: readonly Experience[]): CityContent['
   return city.stats.map(({ from, value, label, short }) => {
     const role = experience.find((r) => r.anchor === from);
     if (!role?.metrics.some((m) => m.value === value))
-      throw new Error(`city.json: "${value}" is not a metric of the role "${from}"`);
+      throw new Error(`content.yaml, city: "${value}" is not a metric of the role "${from}"`);
     return { value, label, short };
   });
 }
@@ -104,7 +106,7 @@ export function toCityContent(input: CityInput): CityContent {
   const { profile, city, skills } = input;
   const known = new Set(skills.groups.flatMap((g) => g.items.map((i) => i.name)));
   for (const name of [...city.toolbelt, ...Object.keys(city.shortSkillNames)])
-    if (!known.has(name)) throw new Error(`city.json: no skill is called "${name}"`);
+    if (!known.has(name)) throw new Error(`content.yaml, city: no skill is called "${name}"`);
   const tools = new Set(city.toolbelt);
   const groups: SkillGroup[] = skills.groups.map((g) => ({
     title: g.label,

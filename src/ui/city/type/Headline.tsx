@@ -30,7 +30,7 @@ type Props = {
   act?: Extract<Act, 'stack' | 'wave'>;
 };
 
-/** A large headline (ADR-104). Each line fills the column, and opens from narrow to wide as its section arrives. */
+/** A large headline (ADR-105). Each line fills the column, and opens from narrow to wide as its section arrives. */
 export function Headline({ as: As, lines, max, act }: Props) {
   const el = useRef<HTMLHeadingElement>(null);
   const on = useArrived();

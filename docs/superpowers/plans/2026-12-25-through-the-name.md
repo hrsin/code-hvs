@@ -26,14 +26,14 @@
 | 1 | Which accent visitors see | Brass. Teal is one attribute away, and a test covers both |
 | 2 | The way in through the clouds (ADR-098) | The name replaces it on a first visit. Its code stays, switched off |
 | 3 | Federo in what the home page adds (ADR-099) | Replaced by Archivo and Instrument Sans. The city's own signs keep Federo |
-| 4 | The detail pages and the menu (ADR-100) | Unchanged for now, so they stay in Federo |
+| 4 | The detail pages and the menu (ADR-104) | Unchanged for now, so they stay in Federo |
 | 5 | Three figures at Experience (20x, 190+, 40%) | Shown under the headline. ADR-099 says a fact is shown once, and the billboard's text has two of them |
 
 ## Global Constraints
 
 - Work in a new worktree on `feat/through-the-name`, cut from `feat/halcyon-city`, or from `main` once pull request #31 is merged. Never edit in `D:/explore/code-hvs-halcyon`.
 - `CLAUDE.md` applies: a PROGRESS entry before and after each task, and `npm run verify` before each commit.
-- New dependencies, exactly two, recorded in ADR-104: `@fontsource-variable/archivo` (its `wdth.css`, 92 KB for Latin) and `@fontsource-variable/instrument-sans` (its `index.css`, 29 KB for Latin).
+- New dependencies, exactly two, recorded in ADR-105: `@fontsource-variable/archivo` (its `wdth.css`, 92 KB for Latin) and `@fontsource-variable/instrument-sans` (its `index.css`, 29 KB for Latin).
 - Archivo: weight 900, width 125, tracking -0.035em, for headlines and figures only. Instrument Sans for everything else the home page adds.
 - Colours, as custom properties in `src/ui/city/styles.css`:
 
@@ -104,7 +104,7 @@ test('the home page has its own lettering and either accent', async ({ page }) =
 - [ ] **Step 3:** Run `npm run build && npx playwright test city-nav -g "either accent"`. Expected: FAIL.
 - [ ] **Step 4:** Install the packages, import their CSS in `CityLayout.astro`, and preload `archivo-latin-wdth-normal.woff2` in place of Federo's file. Map `--sans`, `--sign-face` and `--sign-gold` to the new properties inside `.ui` only.
 - [ ] **Step 5:** Run the test again. Expected: PASS.
-- [ ] **Step 6:** Write ADR-104: the decision, the two dependencies, and what it changes in ADR-098 and ADR-099. Commit `feat(city): Archivo, Instrument Sans and two accents for the home page (ADR-104)`.
+- [ ] **Step 6:** Write ADR-105: the decision, the two dependencies, and what it changes in ADR-098 and ADR-099. Commit `feat(city): Archivo, Instrument Sans and two accents for the home page (ADR-105)`.
 
 ### Task 2: The headline, and words that act
 

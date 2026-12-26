@@ -3,6 +3,7 @@
  * once it is ready to use, so tests never race a loading screen.
  */
 import { test as base, expect, type Page } from '@playwright/test';
+import { HAS_CARD } from './card';
 import { addLabSession } from './lab';
 
 /**
@@ -39,7 +40,7 @@ export async function drawn(page: Page): Promise<void> {
   });
 }
 
-/** Not this tab's first visit: the page is there at once, without the opening (ADR-104). */
+/** Not this tab's first visit: the page is there at once, without the opening (ADR-105). */
 export const beenHere = (page: Page): Promise<unknown> =>
   page.addInitScript(() => sessionStorage.setItem('hvs:arrived', '1'));
 
@@ -48,8 +49,17 @@ export const beenHere = (page: Page): Promise<unknown> =>
  * rendering software WebGL (SwiftShader) don't starve each other. Specs of the 3D city opt in with `test.use({ sceneQuality: 'auto' })`.
  * `labSession`: off by default, so the gate is exercised as a stranger sees it.
  */
-export const test = base.extend<{ sceneQuality: 'off' | 'auto'; labSession: boolean }>({
+export const test = base.extend<{
+  sceneQuality: 'off' | 'auto';
+  labSession: boolean;
+  everyPixel: boolean;
+}>({
   sceneQuality: ['off', { option: true }],
+  /** For a test of the city's picture itself, or of the wheel: the page's full resolution in software too. */
+  everyPixel: [false, { option: true }],
+  /** In software the city is drawn at a quarter of the page's resolution. The page's own layout stays as it is. */
+  deviceScaleFactor: async ({ sceneQuality, everyPixel, deviceScaleFactor }, use) =>
+    use(sceneQuality === 'auto' && !everyPixel && !HAS_CARD ? 0.25 : deviceScaleFactor),
   /** Specs that open `/lab/**` opt in: the context gets a signed owner session (tests/e2e/lab.ts). */
   labSession: [false, { option: true }],
   page: async ({ page, sceneQuality, labSession, baseURL, browserName }, use) => {

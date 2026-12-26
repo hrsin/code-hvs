@@ -13,7 +13,7 @@
   white-space: nowrap;
 }
 
-/* While there is a city, running or as a picture of itself, a section is one plate in the lower left (ADR-104). */
+/* While there is a city, running or as a picture of itself, a section is one plate in the lower left (ADR-105). */
 @media (min-width: 761px) and (min-aspect-ratio: 9/10) {
   html:not([data-city='flat']) .panel--slim {
     top: auto;

@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from '../../motion/reducedMotion';
 
 /**
- * A few words that act out what they say (ADR-104): letters that stack up, a word that waves, a figure that is fast,
+ * A few words that act out what they say (ADR-105): letters that stack up, a word that waves, a figure that is fast,
  * one that is counted, and one that loses a part of itself. `stack` and `wave` move the <i> elements in it, a letter each.
  */
 export type Act = 'stack' | 'wave' | 'fast' | 'count' | 'fewer';
