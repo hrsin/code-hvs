@@ -197,6 +197,12 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
     };
   }, [covered]);
 
+  // Opened at a page's own address, the sections under it wait until it is left: nobody sees them.
+  const [unseen, setUnseen] = useState(over);
+  useEffect(() => {
+    if (!over) setUnseen(false);
+  }, [over]);
+
   // a page opened over it ends the opening for good
   useEffect(() => {
     if (!over || !opening) return;
@@ -262,6 +268,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
         <div
           className={`ui ${shown ? 'is-ready' : ''}`}
           data-arrival={active === 0 || undefined}
+          data-unseen={(unseen && over) || undefined}
           inert={over}
         >
           <div className="ui__scrim" />

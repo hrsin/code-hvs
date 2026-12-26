@@ -1,17 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ARRIVED_KEY } from '@core/city/arrival';
 import { identity } from '@core/city/content';
+import { face, measureWith } from '@core/city/opening/lettering';
 import { lockup, type Row } from '@core/city/opening/lockup';
 import { BACK, openingAt } from '@core/city/opening/sheet';
 import { SignAction } from './sign/SignAction';
 import './opening.css';
+import { media } from '@core/city/media';
 
 /** ms a visitor waits for the city at most: then the name opens onto the picture of it, and the city comes later */
 const PATIENCE = 6500;
-/** the face, with its widest letters */
-const face = (size: number) =>
-  `900 expanded ${size}px 'Archivo Variable', 'Arial Black', sans-serif`;
-const slim = matchMedia('(max-width: 760px), (max-aspect-ratio: 9/10)');
+const slim = media('(max-width: 760px), (max-aspect-ratio: 9/10)');
 /** keys that do nothing alone */
 const LONE = new Set(['Control', 'Shift', 'Alt', 'Meta', 'CapsLock']);
 /** the letter one flies through: it has a stem without a hole in it */
@@ -24,11 +23,7 @@ interface Name {
 }
 
 function layName(pen: CanvasRenderingContext2D, w: number, h: number): Name {
-  const measure = (word: string) => {
-    pen.font = face(100);
-    const m = pen.measureText(word);
-    return { width: m.width, cap: m.actualBoundingBoxAscent };
-  };
+  const measure = measureWith(pen);
   const rows = lockup(identity.name, w, h, measure);
   const row = rows.findLast((r) => r.word.includes(WAY)) ?? rows.at(-1)!;
   const before = measure(row.word.slice(0, Math.max(0, row.word.indexOf(WAY)))).width;
@@ -68,7 +63,10 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
   // over the page from its first moment, not one paint later
   useLayoutEffect(() => {
     document.documentElement.dataset.opening = '';
-    return () => void delete document.documentElement.dataset.opening;
+    return () => {
+      delete document.documentElement.dataset.opening;
+      delete document.documentElement.dataset.arrive;
+    };
   }, []);
 
   useEffect(() => {
@@ -201,7 +199,7 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
     };
 
     size();
-    raf = requestAnimationFrame(frame);
+    frame(performance.now()); // at once: the name stands in the mist already (Nameplate.astro)
     void document.fonts.load(face(100), 'A').then(size, () => {}); // the Latin letters' file alone
     // Whoever wants to get on, gets on. The key is spent on that: behind the mist it would fly the city, or start the car.
     const key = (e: KeyboardEvent) => {

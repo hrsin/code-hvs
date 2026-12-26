@@ -315,7 +315,8 @@ test.describe('without JavaScript', () => {
       ['/contact', /code\.hvs@gmail\.com/],
     ] as const) {
       await page.goto(`${baseURL}${path}`);
-      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('#plain h1')).toBeVisible();
+      await expect(page.locator('#first')).toBeHidden(); // the app's own look, and nothing to run it
       await expect(page.locator('#plain')).toContainText(text);
       await expect(page.locator('#plain a[href="/contact"]').first()).toBeAttached();
       await expect(page.locator('.opening')).toHaveCount(0);

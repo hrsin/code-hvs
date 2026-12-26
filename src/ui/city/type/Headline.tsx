@@ -3,6 +3,7 @@ import { fitLines } from '@core/city/type/fit';
 import { playAct, type Act } from '@core/city/type/acts';
 import { useArrived } from './effects';
 import './headline.css';
+import { media } from '@core/city/media';
 
 /** as headline.css sets it, at 100px */
 const FACE = "900 expanded 100px 'Archivo Variable', 'Arial Black', sans-serif";
@@ -18,7 +19,7 @@ function widthOf(line: string, apart: boolean): number {
   return parts.reduce((sum, p) => sum + pen.measureText(p).width, line.length * TRACKING);
 }
 
-const narrow = matchMedia('(max-width: 760px), (max-aspect-ratio: 9/10)');
+const narrow = media('(max-width: 760px), (max-aspect-ratio: 9/10)');
 
 type Props = {
   as: 'h1' | 'h2';
@@ -46,7 +47,12 @@ export function Headline({ as: As, lines, max, act }: Props) {
       if (gone || !h.clientWidth) return; // shut away: fitted when it is shown
       const capitals = getComputedStyle(h).textTransform === 'uppercase';
       widths ??= lines.map((l) => widthOf(capitals ? l.toUpperCase() : l, !!act));
-      const sizes = fitLines(widths, h.clientWidth, innerHeight * (narrow.matches ? small : wide));
+      // a hair less than there is: some systems set the letters a little wider in the page than on the canvas
+      const sizes = fitLines(
+        widths,
+        h.clientWidth * 0.995,
+        innerHeight * (narrow.matches ? small : wide),
+      );
       rows.forEach((r, i) => r.style.setProperty('--size', `${sizes[i]!.toFixed(2)}px`));
     };
     fit();

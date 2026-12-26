@@ -1140,3 +1140,13 @@ Values the brief does not pin, chosen here:
 - **In the background** a tab neither builds the city nor plays the opening until it is looked at.
 - **Names:** the accent is `--brand`; `--accent` already means the tone of a sign.
 - **Alternatives:** a flat sheet of colour for the opening (stood against the scene instead of leading into it); lime, cream and soft lime accents; the headlines on blocks of colour (foreign to the city's signs).
+
+### ADR-106: The first screen comes with the HTML (2026-12-26, on the branch `feat/through-the-name`, not merged)
+- **Why:** on a phone nothing could be read until the whole app was there: 4.1 to 4.3 s in Lighthouse, where 2.5 s is allowed. The mist alone came at 1.1 s.
+- **Decision:** the server sends what is seen first. A page over the city is made from the app's own components (`src/ui/city/firstScreen.tsx`, `renderToString` while the site is built), so it stands where the app will put it. Home has the owner's name in the mist (`src/ui/layout/Nameplate.astro`), where the opening will draw it. Now: 1.1 to 1.2 s.
+- **Handing over:** the app (`main.tsx`) starts once that has been painted, and takes it away when its own page stands. What was being read does not come in again (`served`, `type/effects.ts`): no fade, no letters that rise. The scroll position is kept. So are the keyboard's place and a button pressed too early, which does its work then (an inline script in `CityLayout.astro`, allowed by its hash in `vercel.json`). The contact form waits for the app (`inert`), or what is typed would be lost.
+- **Rules it brings:** what a page's components read while they load must work without a browser: `media()` for `matchMedia`, `globalThis.siteContent` for the content. `/experience` and `/skills` start further down About, so they have no first screen and still wait for the app.
+- **The name:** its letters are measured beforehand by `npm run nameplate`, to be run when the name changes. A unit test says so; without it the opening alone draws the name.
+- **Never see-through at first:** Chrome does not count text as shown if it was first painted at opacity 0. The wait for the site's default time of day uses `visibility`.
+- **Lighthouse here:** `scripts/serve-build.ts` now compresses text as Vercel does. Before, it sent the main script at 330 KB instead of about 100, and the phone figures (6.5 s) were too high.
+- **Alternatives:** a smaller app only (the budget cannot be met that way: the text would still wait for it); React's hydration of the whole city (every part would have to work on the server).

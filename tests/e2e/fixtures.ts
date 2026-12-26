@@ -14,6 +14,7 @@ import { addLabSession } from './lab';
 export async function pageReady(page: Page, timeout = 10_000): Promise<void> {
   await page.waitForFunction(
     () => {
+      if (document.getElementById('first')) return false; // the server's first screen: the app is on its way
       const city = document.documentElement.dataset.city;
       if (document.getElementById('city')) return city === 'ready' || city === 'flat';
       return !document.querySelector('[data-loader]');

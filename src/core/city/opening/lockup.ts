@@ -9,20 +9,23 @@ export interface Row {
 export type Measure = (word: string) => { width: number; cap: number };
 
 /** The share of the page the letters may take, and of its height between two rows. */
-const TALL = 0.74;
-const GAP = 0.032;
+export const TALL = 0.74;
+export const GAP = 0.032;
 /** A long first name is cut in two on a phone, or the whole would be small. */
 const CUT = { over: 8, at: 5 };
 
-/** The name in capitals, row under row in the middle of the page, each as wide as the page allows. */
-export function lockup(name: string, w: number, h: number, measure: Measure): Row[] {
-  const tall = w / h < 0.8;
-  const words = name
+/** The name in capitals, a word to a row; `tall`: for a phone. */
+export const nameWords = (name: string, tall: boolean): string[] =>
+  name
     .toUpperCase()
     .split(' ')
     .flatMap((word) =>
       tall && word.length > CUT.over ? [word.slice(0, CUT.at), word.slice(CUT.at)] : [word],
     );
+
+/** The name in capitals, row under row in the middle of the page, each as wide as the page allows. */
+export function lockup(name: string, w: number, h: number, measure: Measure): Row[] {
+  const words = nameWords(name, w / h < 0.8);
   const wide = w - 2 * Math.max(18, w * 0.05);
   // beside a long word a short one stands larger: it may have more of the height
   const letters = words.map((word) => measure(word));

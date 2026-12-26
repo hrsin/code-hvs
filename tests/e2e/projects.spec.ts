@@ -120,15 +120,17 @@ test('every project can be reached by name from the keyboard', async ({ page }) 
 test('a project reached by name before the page has settled still comes round', async ({
   page,
 }) => {
+  // The first frame it can be reached in: a hidden page (it waits a moment for the site's time of day) holds no focus.
   await page.addInitScript(() => {
-    new MutationObserver((_, watch) => {
+    const reach = () => {
       const link = document.querySelector<HTMLElement>(
         '.wall__names a[href$="/lap-analysis-toolchain"]',
       );
-      if (!link) return;
-      watch.disconnect();
-      link.focus();
-    }).observe(document, { childList: true, subtree: true });
+      const hidden = document.documentElement?.hasAttribute('data-theme-wait');
+      if (link && !hidden) link.focus();
+      if (!link || document.activeElement !== link) requestAnimationFrame(reach);
+    };
+    reach();
   });
   await page.goto('/projects');
   await expect(now(page)).toHaveText('Lap Analysis');

@@ -4,6 +4,7 @@
  * takes over the whole page; what the server sends is
  * - the head: SEO, icons, theme colour, fonts;
  * - the city as mist, the first thing to paint, out of which the opening or the page comes (ADR-105);
+ * - a page's first screen, made from the app's own components (ADR-106), to read until the app is there;
  * - the page's content as plain HTML (PlainPage), for crawlers, for readers without JavaScript,
  *   and for when the app fails to start;
  * - the content as JSON, which `@core/city/readContent` reads.
@@ -35,6 +36,8 @@ import '@ui/city/ui/sign/sign.css'; // the question about return visits is a sig
 import '@ui/city/about/shared/theme.css';
 import '@ui/city/about/AboutPage.css';
 import headFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import lightFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-300-normal.woff2?url';
+import textFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 import signFont from '@fontsource/federo/files/federo-latin-400-normal.woff2?url';
 import { CITY_CONTENT_ID } from '@core/city/contentTypes';
 import type { CityRoute } from '@core/city/routes';
@@ -45,6 +48,7 @@ import type { Project } from '@core/content/types';
 import { jsonLdScript, type JsonLd } from '@core/seo/jsonLd';
 import { loadContent } from '@ui/lib/content';
 import ConsentBar from './ConsentBar.astro';
+import Nameplate from './Nameplate.astro';
 import PlainPage from './PlainPage.astro';
 import SEO from './SEO.astro';
 
@@ -61,6 +65,9 @@ interface Props {
 
 const { route, project, ...seo } = Astro.props;
 const content = toCityContent({ ...(await loadContent()), own: project });
+(globalThis as { siteContent?: unknown }).siteContent ??= content; // before the city's modules load
+const { firstScreen } = await import('@ui/city/firstScreen');
+const first = firstScreen(route);
 const bootConfig = { key: THEME_KEY, url: THEME_URL, waitMs: THEME_WAIT_MS, ink: THEME_INK };
 const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(${bootArrival.toString()})(window, ${JSON.stringify(ARRIVED_KEY)})`;
 ---
@@ -86,13 +93,33 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
       type="font/woff2"
       crossorigin
     />
+    {first && (
+      <link
+        rel="preload"
+        href={route.page === 'project' ? lightFont : textFont}
+        as="font"
+        type="font/woff2"
+        crossorigin
+      />
+    )}
     <SEO {...seo} />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
     <div id="city">
-      <div class="mist mist--first" aria-hidden="true"></div>
+      <div class="mist mist--first" aria-hidden="true">
+        {route.page === 'home' && <Nameplate name={content.identity.name} />}
+      </div>
     </div>
+    {first && <div id="first" set:html={first} />}
+    {/* what is pressed before the app is there is done once it is (main.tsx, handOver) */}
+    {first && <script is:inline>
+      document.getElementById('first').addEventListener('click', (e) => {
+        const all = [...e.currentTarget.querySelectorAll('button, input')];
+        const at = all.indexOf(e.target.closest('button, input'));
+        if (at >= 0) e.currentTarget.dataset.pressed = at;
+      });
+    </script>}
     <PlainPage route={route} content={content} />
     <ConsentBar sign />
     <script

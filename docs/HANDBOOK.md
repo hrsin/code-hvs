@@ -119,6 +119,7 @@ those pictures (ADR-105).
 - **Opening:** its timing is `src/core/city/opening/sheet.ts`; how long it waits for the city is `PATIENCE` in
   `src/ui/city/ui/Opening.tsx`. To see it again, open the site in a new tab.
 - **Check:** `npm run verify`, then `npm run test:e2e -- city-nav city-scene contrast`.
+- **Your name:** after changing it in `content.yaml`, run `npm run nameplate`, which measures its letters for the first paint (ADR-106).
 
 ## Change the city's words
 Headings, button-side copy, the three headline numbers and the tool belt are under

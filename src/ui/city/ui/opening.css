@@ -57,6 +57,6 @@ html[data-theme='night'] .opening__foot {
   opacity: 0;
 }
 /* the question about return visits waits its turn */
-html[data-opening] .consent {
+html:is([data-arrive], [data-opening]) .consent {
   visibility: hidden;
 }

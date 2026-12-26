@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { memory, takeOpening } from '@core/city/projects/memory';
 import { PROJECTS } from '@core/city/showcase/content';
 import { Screen } from '../../projects/Screen';
@@ -8,7 +8,7 @@ import { Sign } from '../../ui/sign/Sign';
 import { SignAction } from '../../ui/sign/SignAction';
 import { Soft } from '../../type/PageWords';
 import { Print, Roll } from '../../type/Words';
-import { useSeen } from '../../type/effects';
+import { served, useSeen } from '../../type/effects';
 import styles from './ProjectPage.module.css';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,6 +62,7 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
   const back = useRef<HTMLButtonElement>(null);
   const screen = useRef<HTMLCanvasElement>(null);
   const fromList = useRef(false);
+  const [there] = useState(() => served.now); // it was being read already: nothing in it comes in again
   const originRef = useRef(origin);
   const closedRef = useRef(onClosed);
   useEffect(() => {
@@ -181,6 +182,7 @@ export function ProjectPage({ index, closing, origin, onClose, onShow, onClosed 
     <div
       ref={page}
       className={`${styles.page} ${closing ? styles.closing : ''}`}
+      data-there={there || undefined}
       style={{ '--hue': project.accent } as CSSProperties}
       role="dialog"
       aria-label={d.title}

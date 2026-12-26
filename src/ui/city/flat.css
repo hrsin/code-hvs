@@ -118,7 +118,7 @@ html:not(.no-js) .plain {
 html:not(.no-js) .mist--first {
   animation: first-out 0s 12s forwards;
 }
-html.no-js .mist--first {
+html.no-js :is(.mist--first, #first) {
   display: none;
 }
 @keyframes plain-in {

@@ -197,7 +197,7 @@ html[data-theme-wait] {
   background: none;
 }
 html[data-theme-wait] body {
-  opacity: 0;
+  visibility: hidden; /* not see-through: Chrome never counts as shown what it first painted that way */
 }
 body {
   margin: 0;
@@ -258,6 +258,9 @@ a {
 }
 .ui.is-ready {
   opacity: 1;
+}
+.ui[data-unseen] .panel {
+  visibility: hidden !important; /* each section sets its own, by how far off it is */
 }
 .ui [data-ui] {
   pointer-events: auto;

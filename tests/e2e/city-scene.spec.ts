@@ -3,6 +3,7 @@
  * given plenty of time. What it looks like is checked by eye; these check that it starts, moves
  * with the page, gives way to the still picture, and keeps clear of data savers.
  */
+import sharp from 'sharp';
 import { beenHere, CITY_TEST, drawn, expect, heading, test, type Page } from './fixtures';
 import { trackErrors } from './helpers/integrity';
 
@@ -156,20 +157,15 @@ test.describe('the picture itself', () => {
     });
     // The share of the picture that is fully white. Drawn at the city's own resolution and scaled up, thin strokes got
     // lost and the rest were grey: 0.09. Drawn at every pixel of the screen: 0.15.
-    const white = await page.evaluate(async (data) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${data}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = img.width;
-      c.height = img.height;
-      const x = c.getContext('2d')!;
-      x.drawImage(img, 0, 0);
-      const d = x.getImageData(0, 0, c.width, c.height).data;
-      let n = 0;
-      for (let i = 0; i < d.length; i += 4) if (Math.min(d[i]!, d[i + 1]!, d[i + 2]!) >= 195) n++;
-      return n / (d.length / 4);
-    }, png.toString('base64'));
+    // Counted here and not in the page, which is busy drawing the city: without a graphics card that took minutes.
+    const { data, info } = await sharp(png)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let n = 0;
+    for (let i = 0; i < data.length; i += info.channels)
+      if (Math.min(data[i]!, data[i + 1]!, data[i + 2]!) >= 195) n++;
+    const white = n / (info.width * info.height);
     expect(white).toBeGreaterThan(0.115);
   });
 });

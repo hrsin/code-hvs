@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { EngineHandle } from '@core/city/engine/Engine';
 import { DaySwitch } from '../../ui/DaySwitch';
 import { SignAction } from '../../ui/sign/SignAction';
+import { served } from '../../type/effects';
 import { PageFoot } from './PageFoot';
 import { useScroller } from '../../ui/scroller';
 import { closePage, follow, isSiteLink, kept, plainClick, type PageId } from '../../ui/pages';
@@ -20,6 +21,8 @@ interface Props {
 export function CityPage({ id, label, section, engine, ready, children }: Props) {
   const page = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
+
+  const [there] = useState(() => served.now); // it was being read already: it does not fade in
 
   useScroller(page);
 
@@ -74,6 +77,7 @@ export function CityPage({ id, label, section, engine, ready, children }: Props)
       aria-label={label}
       data-ui
       data-city={ready}
+      data-there={there || undefined}
       onClick={(e) => {
         // the site's own links go through one door, so that "back" returns here
         if (e.defaultPrevented) return; // a sign's link has gone through it already

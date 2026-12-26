@@ -1,9 +1,18 @@
-import { useContext, useEffect, useRef, useState, createContext, type RefObject } from 'react';
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  createContext,
+  type RefObject,
+} from 'react';
+import { media } from '@core/city/media';
 
 // What the moving words share: when to play, and the effects that write straight to an element.
 // The components are in Words.tsx (the city) and PageWords.tsx (the pages over it). See docs/text-motion.md.
 
-export const still = matchMedia('(prefers-reduced-motion: reduce)');
+export const still = media('(prefers-reduced-motion: reduce)');
 export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 export const ramp = (a: number, b: number, v: number) => {
   const k = clamp01((v - a) / (b - a));
@@ -13,6 +22,18 @@ export const ramp = (a: number, b: number, v: number) => {
 /** True while the section the words stand in is on screen: they play when it turns true, and reset when it turns false. */
 export const Arrived = createContext(false);
 export const useArrived = () => useContext(Arrived);
+
+/** The page's first screen came with the HTML (ADR-106): what stands in it stays as it is when the app takes over. */
+export const served = { now: false };
+
+/** True for words the visitor was reading before the app came: they do not come in again. */
+export function useServed(ref: RefObject<HTMLElement | null>): boolean {
+  const [there, setThere] = useState(false);
+  useLayoutEffect(() => {
+    if (served.now && ref.current!.getBoundingClientRect().top < innerHeight) setThere(true);
+  }, [ref]);
+  return there;
+}
 
 /** True once the element has come into view. */
 export function useSeen(ref: RefObject<HTMLElement | null>, margin = '0px 0px -10% 0px'): boolean {

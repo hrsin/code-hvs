@@ -72,7 +72,7 @@ test('a visitor who is in a field before the page has settled stays there', asyn
   // The moment the form is in the page: ahead of what the page does once it is drawn.
   await page.addInitScript(() => {
     new MutationObserver((_, watch) => {
-      const name = document.querySelector<HTMLInputElement>('.about form [name="name"]');
+      const name = document.querySelector<HTMLInputElement>('#city .about form [name="name"]');
       if (!name) return;
       watch.disconnect();
       name.focus();
