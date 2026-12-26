@@ -495,6 +495,7 @@ test.describe('the wheel', () => {
     isMobile,
   }) => {
     test.skip(isMobile, 'a phone has no wheel');
+    test.setTimeout(600_000); // 3.8 to 5.7 minutes on GitHub's runners, and on a slow one the flight was three quarters done at 6
     await page.goto('/?quality=low');
     await expect(page.locator('html')).toHaveAttribute('data-city', 'ready', { timeout: 60_000 });
     await page.mouse.move(240, 40); // off the cards
@@ -516,7 +517,7 @@ test.describe('the wheel', () => {
     expect(await at()).toBeLessThan(0.25); // only as far as it was turned
     await turn(3);
     // the five turns alone come to less than a quarter of the way
-    await expect.poll(at, { timeout: 240_000 }).toBeGreaterThan(0.9);
+    await expect.poll(at, { timeout: 480_000 }).toBeGreaterThan(0.9);
     expect(await at()).toBeLessThan(1.25); // one section, not two
     // the page moves with the flight, which takes minutes when it is drawn without a graphics card
   });
