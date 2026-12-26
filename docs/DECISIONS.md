@@ -1218,3 +1218,16 @@ Values the brief does not pin, chosen here:
 - **Storage:** a new field in the summary's JSON, `visitDevices`, by day like the daily totals, so a range counts its exact days and the card can say from which day it counts. Older weeks read as empty: their `devices` figure counts page views and is never shown as visits. No table changes.
 - **`Device` is unchanged:** the heat map keys its clicks by it.
 - **Alternatives:** the window's width (says how the window is sized, not the screen); touch or battery signals (unreliable, and closer to fingerprinting).
+
+### ADR-120: Where the loading time goes, for real visitors (2026-12-26, branch `claude/loving-hopper-26fnac`)
+- **Why:** the owner wants the loading stages that ADR-109 to ADR-111 were measured by as a graph in the lab, from real visits only, phones beside computers. The emulated results are not in it.
+- **What is measured:** eight stages, the time until the city is on screen, and the frame rate. Their exact starts and ends are the table in `core/analytics/cityEvent.ts`. In the engine as it is, each stage begins where the one before ends: downloads are awaited before building starts. So the stages of one load do not overlap and do add up. Medians over many loads do not, and the card says so. If downloads ever run beside building, that table and the card's note must change.
+- **Cost to the visitor:** clock readings between steps that were there already, and a counter in the loop. No new wait for the graphics card and no draw. The end of the last stage is the `world.settled()` the scene always had.
+- **"On screen"** is when the graphics card has finished the first picture. On a computer the opening (ADR-105) may still lie over it.
+- **Frame rate:** 4 s after the city shows, over 4 s, counting only ticks in which the city was drawn. A page over the city starts it again.
+- **What counts as a load:** a full load of `/` with 3D. The other pages build the city out of sight. A page hidden at any time before the city appears sends nothing. Hidden or left after that, the load counts without a frame rate. No WebGL, the still picture and a failed build send nothing.
+- **"Left before the city appeared"** is counted apart, from the moment the 3D engine is asked for. It is a lower limit: on phones, switching away usually hides the page first, and that counts as nothing.
+- **Layers:** the scene only calls `timed` and `paced` (`EngineCallbacks`). `ui/lib/cityLoad.ts` passes them on, and `analytics.ts` sends them through the sender it has, so Do Not Track, Global Privacy Control, the owner's flag and the bot rule apply unchanged. One new event, `city`; at most one is counted for each page view.
+- **Storage:** `Summary.city`, histograms per device: 24 buckets to each power of ten from 10 ms to 62 s, each 10% wide, so a median is out by at most that. The edges must never change. No database change; older summaries read as empty.
+- **Card:** medians, from five loads for each device. Below that it says how many there are. Tablets are counted and exported, not drawn: too few, and between the two in strength.
+- **Alternatives:** storing medians (they do not merge); every load's figures (raw events go after each week, ADR-075); user timing marks (visible to other scripts, and no simpler).

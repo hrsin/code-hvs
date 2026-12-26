@@ -13,6 +13,8 @@ import {
   type Range,
   type SeriesPoint,
 } from './dashboardRange';
+import { cityFigures, type CityFigures } from './cityFigures';
+import { mergeCity, type CityLoads } from './cityLoads';
 import { moreFigures, type MoreFigures } from './dashboardMore';
 import { isPublicPath } from './events';
 import { weekStart } from './periods';
@@ -64,6 +66,8 @@ export interface Dashboard extends MoreFigures {
   heatmapPages: string[];
   /** Click cells by `path|device`, for the heat map. */
   clicks: Summary['clicks'];
+  /** How the 3D city loaded, phones beside computers (ADR-120). */
+  city: CityFigures;
   dropped: number;
   empty: boolean;
 }
@@ -177,6 +181,14 @@ export function buildDashboard(input: {
       .filter(isPublicPath)
       .sort(),
     clicks: s.clicks,
+    // Its first day comes from everything stored: when counting began does not depend on the range.
+    city: cityFigures(
+      s.city,
+      [...input.months, ...input.weeks].reduce<CityLoads>(
+        (acc, p) => mergeCity(acc, p.summary.city),
+        input.current.city,
+      ),
+    ),
     dropped: s.dropped,
     empty,
     // Week-based, like the figures above, so a conversion rate never mixes day and week counts.

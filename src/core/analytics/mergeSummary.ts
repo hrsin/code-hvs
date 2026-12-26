@@ -1,4 +1,5 @@
 /** Adds two summaries; every figure sums, so a month is the sum of its weeks (ADR-075). */
+import { mergeCity } from './cityLoads';
 import type { Summary, VitalSplits } from './summary';
 import { addSplit, type Split } from './vitals';
 
@@ -98,5 +99,6 @@ export function mergeSummaries(a: Summary, b: Summary): Summary {
     scroll: mergeRows(a.scroll, b.scroll),
     errors: addCounts(a.errors, b.errors),
     visitDevices: mergeCounts(a.visitDevices, b.visitDevices),
+    city: mergeCity(a.city, b.city),
   };
 }

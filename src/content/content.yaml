@@ -764,6 +764,9 @@ pages:
           - >-
             Which projects are viewed, how fast pages load, and how quickly they respond.
           - >-
+            How long each part of the 3D city takes to load, how smoothly it runs, and whether a
+            visitor left before it appeared.
+          - >-
             The kind of device (phone, tablet or computer), the window size, the country and
             continent. The width of the screen is used to estimate the kind of computer (a laptop or
             a large screen); the width itself is not kept.

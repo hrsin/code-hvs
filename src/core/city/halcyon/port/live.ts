@@ -8,6 +8,7 @@ import type { Spot } from '../../place';
 import type { MoodName } from '../engine/moods';
 import type { Tier } from '../engine/quality';
 import type { PlayInfo } from '../play-types';
+import type { EngineTimings } from '../engine/timings';
 import type { SceneContent, SectionId as Own } from '../sections';
 import { readSections, SECTION_IDS, TOTAL, type SectionId } from './timeline';
 
@@ -52,6 +53,10 @@ export interface EngineCallbacks {
   play?(i: PlayInfo): void;
   /** New: a hidden sensor was found: how many so far, which one, and how many there are. */
   found?(count: number, which: number, all: number): void;
+  /** New: once, when the city shows: how long each stage of building it took. */
+  timed?(t: EngineTimings): void;
+  /** New: once, some seconds later: frames a second over a short steady window. */
+  paced?(fps: number): void;
 }
 export interface EngineOptions {
   tier: Exclude<Tier, 'off'>;
@@ -142,6 +147,8 @@ export async function createEngine(
       sectionChange: (id, i) => cb.sectionChange?.(theirs(id), i),
       play: (i) => cb.play?.(i),
       found: (n, i, all) => cb.found?.(n, i, all),
+      timed: (t) => cb.timed?.(t),
+      paced: (n) => cb.paced?.(n),
       // a card fades with its own flight here, so its visibility comes from the engine and not from the scroll alone
       frame: (f) => {
         opacities.fill(0);
