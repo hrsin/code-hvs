@@ -293,14 +293,14 @@ test('a first visit is by night; the switch goes on to day, then dusk, and is re
   expect(await kept()).toBeNull();
   const time = page.getByRole('slider', { name: 'Time of day' });
   await time.click();
+  expect(await kept()).toBe('day'); // at once: the page may be left before the switch comes to rest
   await expect(theme).toHaveAttribute('data-theme', 'day');
-  await expect.poll(kept).toBe('day');
   await page.goto('/about');
   await expect(theme).toHaveAttribute('data-theme', 'day');
   await page.getByRole('dialog').getByRole('slider', { name: 'Time of day' }).click();
+  expect(await kept()).toBe('dusk');
   await expect(theme).toHaveAttribute('data-mood', 'dusk');
   await expect(theme).toHaveAttribute('data-theme', 'night'); // dusk wears the night's colours
-  await expect.poll(kept).toBe('dusk');
 });
 
 test.describe('without JavaScript', () => {

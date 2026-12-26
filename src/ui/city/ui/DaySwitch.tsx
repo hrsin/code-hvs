@@ -5,7 +5,7 @@ import { currentMood, saveMood, setMood } from './theme';
 
 /**
  * The time of day, in the header: day, dusk or night. The city and the overlay change over when the switch is halfway
- * there; the choice is remembered once it rests.
+ * there; the choice is remembered at once.
  */
 export function DaySwitch({ engine }: { engine: EngineHandle | null }) {
   const [initial] = useState(currentMood);
