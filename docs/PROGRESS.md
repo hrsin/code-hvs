@@ -575,6 +575,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-26 | phase-11 | PC2 | DONE | the opening on touch devices: 10.7 s to 2.5 s (emulated) | 9bed2b8
 2026-12-26 | phase-11 | PC3 | DONE | fewer shaders on phones: 18 s to 14 s, 15 to 30 fps (emulated) | d20ef69
 2026-12-26 | claude/serene-shannon-fepdlz | G1–G3 | DONE | Night by default (ADR-112), visits graph with its own periods (ADR-113), visits by device (ADR-114), on main with PRs 33 and 34. Verify PASS (983 unit tests); e2e on chromium and pixel-7 pass without the 3D file; Firefox, WebKit and Lighthouse not run. Next: the owner reviews the PR, and switches a Day default saved at /lab/ui to Night | the three commits of the PR
+2026-12-26 | claude/serene-shannon-fepdlz | G4 | DONE | The 3D city tests get 10 minutes, as the wheel's has: on a slow GitHub runner two were cut off at 6 while still at work, on main too. Verify PASS (983) | this commit
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
