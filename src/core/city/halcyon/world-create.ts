@@ -177,6 +177,7 @@ export async function createWorld(
     await pace.rest();
   }
   cars.forEach((c) => scene.add(c.group));
+  mark('built');
   const sunMap = new SunMap(r);
   const sun = new Sun(scene, sunMap, ...o.quality.shadow);
   const sky = new Sky(r, scene);

@@ -3,6 +3,7 @@
  * the visitor's choice, and batches events for `/api/collect`. Storage may throw (privacy modes):
  * that counts as "nothing stored", never as an error on the page.
  */
+import { cityFields, type CityReading } from './cityEvent';
 import type { ActKind, ClientEvent, ErrorKind } from './events';
 
 export const CONSENT_KEY = 'hvs-analytics-consent';
@@ -83,6 +84,8 @@ export interface Sender {
   act(kind: ActKind): void;
   /** A problem with this page view; each kind at most once per view. */
   error(kind: ErrorKind): void;
+  /** How the 3D city loaded, or that the visitor left first (ADR-120); sent at once. */
+  city(reading: CityReading): void;
   leave(visibleMs: number, vitals?: { inp?: number; cls?: number }, scroll?: number): void;
   flush(): void;
 }
@@ -143,6 +146,11 @@ export function createSender(deps: {
       if (!view || errors.has(kind)) return;
       errors.add(kind);
       push({ t: 'error', view, kind });
+    },
+    city(reading) {
+      if (!view) return;
+      push({ t: 'city', view, ...cityFields(reading) });
+      flush();
     },
     leave(visibleMs, vitals, scroll) {
       if (!view) return;

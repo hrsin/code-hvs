@@ -6,6 +6,7 @@ import Pages from '../Pages.astro';
 import Ranked from '../Ranked.astro';
 import Retention from '../Retention.astro';
 import Speed from '../Speed.astro';
+import CityLoad from './CityLoad.astro';
 import Clicks from './Clicks.astro';
 import Conversions from './Conversions.astro';
 import Devices from './Devices.astro';
@@ -177,6 +178,14 @@ export function dashboardCells(
       md: 6,
       Comp: Speed,
       props: { vitals: d.vitals, noLcp: d.noLcp, since: d.since, withYear: range === 'all' },
+    },
+    {
+      id: 'cityload',
+      label: 'What takes time to load',
+      span: 12,
+      md: 6,
+      Comp: CityLoad,
+      props: { city: d.city },
     },
     {
       id: 'clicks',

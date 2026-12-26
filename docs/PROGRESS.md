@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Where the loading time goes (branch `claude/loving-hopper-26fnac`, ADR-120)
+- [ ] LT1 — "What takes time to load" on the lab's Site health side: real visitors' loading stages, phones beside computers — IN PROGRESS (2026-12-26 14:20 UTC).
+
 ### A lighter city for phones (branch `perf/phone-city`, on top of `feat/search-metadata`, ADR-109)
 - [ ] PC1 — On phones the city shows after about 18 s instead of 29 (emulated Pixel 7) and runs twice as fast; computers unchanged — DONE 8d4fa5c. Owner: try it on a real phone; review and merge after `feat/search-metadata`.
 - [ ] PC2 — On touch devices the opening is over after about 2.5 s instead of 10.7 (branch `perf/short-opening`, on top, ADR-110) — DONE 9bed2b8. Owner: review and merge after PC1.

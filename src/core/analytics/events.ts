@@ -4,6 +4,7 @@
  * reduces the referrer to its host. It never keeps the IP or the user agent.
  */
 import { z } from '@core/zod';
+import { cityEvent } from './cityEvent';
 import { continentOf } from './continents';
 
 export const MAX_BATCH = 50;
@@ -72,6 +73,7 @@ const schema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('speed'), view: id, ttfb: ms, lcp: ms.optional() }),
   z.strictObject({ t: z.literal('act'), view: id, kind: z.enum(ACT_KINDS) }),
   z.strictObject({ t: z.literal('error'), view: id, kind: z.enum(ERROR_KINDS) }),
+  cityEvent,
 ]);
 
 export type ClientEvent = z.infer<typeof schema>;

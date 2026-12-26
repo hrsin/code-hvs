@@ -1,8 +1,9 @@
 /**
  * Reads a stored summary of any age. Weeks saved before v2 lack `days`, `pageTime`, `vitals`
  * and `noLcp`; before v3 (ADR-079) `acts`, `channels`, `campaigns`, `landings`, `engaged`,
- * `scroll` and `errors`. Every missing or malformed field falls back to the empty value.
+ * `scroll` and `errors`; before ADR-120 `city`. Every missing or malformed field falls back to the empty value.
  */
+import { readCity } from './cityLoads';
 import type { Summary } from './summary';
 import { addSplit, type Split, type Vital } from './vitals';
 
@@ -67,5 +68,6 @@ export function readSummary(raw: unknown): Summary {
       Array.from({ length: 5 }, (_, i) => num(Array.isArray(x) ? x[i] : 0)),
     ),
     errors: counts(r.errors),
+    city: readCity(r.city),
   };
 }

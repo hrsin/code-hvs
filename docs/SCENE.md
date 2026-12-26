@@ -37,6 +37,7 @@ src/core/city/content.ts         the content the city reads (see below)
 const city = await createEngine(canvas, { tier: 'high', auto: true }, {
   progress(p, label) {}, ready() {} /* the opening view; the rest follows, ADR-090 */, frame(f) {}, hover(h) {},
   error(e) {},          // also a lost WebGL context: show the page without 3D
+  timed(t) {}, paced(fps) {}, // once each: the loading stages, then a steady frame rate (ADR-120)
 }, abortSignal);
 city.scrollToSection('projects'); city.jumpTo(T);
 city.setDay(1);          // ease to day; setDay(1, true) cuts

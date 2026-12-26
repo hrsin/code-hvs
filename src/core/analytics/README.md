@@ -22,3 +22,8 @@ The site's own visit counter (ADR-075), framework-free. The rules here are the p
 | `csv.ts`           | The analytics as CSV rows for the lab export, with formula-safe cells (ADR-080).                                  |
 | `sample.ts`        | Seeded made-up visits for `?sample=1` in `astro dev` only (ADR-079).                                              |
 | `client.ts`        | Browser rules: when to send, the visitor's choice, the owner flag, the batching sender.                           |
+| `cityEvent.ts`     | One load of the 3D city as the browser reports it: every stage's exact start and end, and the bounds (ADR-120).   |
+| `cityLoad.ts`      | Decides what a load reports: timings, "left before it appeared", or nothing (hidden tab, no 3D).                  |
+| `cityLoads.ts`     | City loads in a summary: fixed histogram buckets by device, merging, reading old summaries.                       |
+| `cityFigures.ts`   | Medians for the lab card and the CSV; null below `MIN_LOADS` readings.                                            |
+| `sampleCity.ts`    | Made-up city loads for the sample data.                                                                           |

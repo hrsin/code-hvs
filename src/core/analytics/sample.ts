@@ -5,6 +5,7 @@
  * through `summarize`, so every figure obeys the same rules as real ones.
  */
 import { ACT_KINDS, type StoredEvent } from './events';
+import { sampleCity } from './sampleCity';
 import { emptySummary, summarize, type Summary } from './summary';
 
 const DAY = 86_400_000;
@@ -113,6 +114,7 @@ export function sampleSummary(now: number, projects: string[], days = 30): Summa
       }
     }
   }
+  events.push(...sampleCity(events, seeded(120)));
   if (events.length === 0) return emptySummary();
   return summarize(events, {
     emails: 4,
