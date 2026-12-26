@@ -38,6 +38,8 @@ export const achievementSchema = z.object({
   event: z.string().min(1).optional(),
   year: z.number().int().min(1900).max(2100).optional(),
   description: z.string().min(1),
+  /** A prize, and not only a result: search engines are told of it as one. */
+  award: z.boolean().default(false),
   /** A shorter telling for the city's narrow panels. */
   short: z.object({ title: z.string().min(1), text: z.string().min(1) }).optional(),
   metrics: z.array(metricSchema).default([]),

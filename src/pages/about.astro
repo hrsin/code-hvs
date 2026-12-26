@@ -1,10 +1,15 @@
 ---
 // Who I am, over the city.
+import { personJsonLd, profilePageJsonLd } from '@core/seo/jsonLd';
 import { staticSeoPages } from '@core/seo/pages';
 import CityLayout from '@ui/layout/CityLayout.astro';
 import { loadContent } from '@ui/lib/content';
 
-const seo = staticSeoPages(await loadContent()).about;
+const content = await loadContent();
+const { profile, socials } = content;
+const seo = staticSeoPages(content).about;
+const address = Astro.site ?? `https://${profile.domain}`;
+const person = personJsonLd(profile, socials, address, content);
 ---
 
-<CityLayout route={{ page: 'about' }} {...seo} />
+<CityLayout route={{ page: 'about' }} {...seo} jsonLd={[profilePageJsonLd(person, address)]} />

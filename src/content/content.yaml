@@ -481,6 +481,10 @@ projects:
       A secure React/Electron desktop platform with a PostgreSQL backend for multi-stage pipeline
       management, using the Google Gemini LLM to parse job postings and resumes for AI-driven market
       skill analysis.
+    # what a search result shows, where the summary is too long for one
+    searchDescription: >-
+      A desktop job tracker built with React, Electron and PostgreSQL. It uses Google Gemini to parse
+      job postings and resumes and to analyze the skills they ask for.
     category: [web, ai, agentic]
     stack: [React, Electron, PostgreSQL, Google Gemini]
     metrics: []
@@ -656,6 +660,7 @@ skills:
 # ================================================================================================
 achievements:
   - id: best-firmware
+    award: true # listed as an award for search engines; leave out for other results
     title: Best Firmware Award
     event: Formula Bharat 2026
     year: 2026
@@ -703,28 +708,43 @@ education:
 pages:
   # The tab title, the description under a search result, and the small line on link previews.
   # {name} is your name, {orgs} the teams you have worked with.
+  # Search engines cut off a title after about 65 characters (your name is added to it) and a
+  # description after about 165.
   search:
-    about:
-      title: About
+    # The home page's title is your name, the first part of your title and your city.
+    home:
       description: >-
-        Who {name} is: roles, skills, awards and education, and how to get in touch.
+        {name} is a software engineer in Mumbai, India, building embedded and real-time systems,
+        data pipelines, AI tools and web apps.
+    about:
+      title: 'About: Roles, Awards and Education'
+      description: >-
+        Meet {name}, a software engineer and final-year B.Tech student at K J Somaiya College of
+        Engineering, Mumbai: roles, skills, awards and education.
       label: // profile
     projects:
-      title: Projects
+      title: Embedded, Data, AI and Web Projects
       description: >-
-        Software, data, AI, web and hardware projects: what was built, how, and what it achieved.
+        Projects by {name}: a 6-layer STM32 ECU, LiDAR and stereo-vision perception, Python lap
+        analysis, an AI job tracker and a team website.
       label: // index
     experience:
-      title: Experience
-      description: Roles at {orgs}, with awards and education.
+      title: Experience at {orgs}
+      description: >-
+        Three years at {orgs}: battery management firmware, a CAN data system with 190+ channels,
+        and leading the embedded systems and driverless team.
       label: // timeline
     skills:
-      title: Skills
-      description: Skill groups, each linked to the projects and roles where it was used.
+      title: 'Skills: Python, C/C++, STM32 and CAN'
+      description: >-
+        What {name} works with: Python, C/C++, Rust, STM32 firmware, RTOS, PCB design, CAN bus,
+        PyTorch, RAG, React and TypeScript.
       label: // stack
     contact:
       title: Contact
-      description: 'Get in touch with {name}: jobs, collaborations and projects.'
+      description: >-
+        Get in touch with {name}, a software engineer in Mumbai, about a role, a collaboration or a
+        project. Use the form or send an email.
       label: // open channel
   # What this page promises is what the code does (src/core/analytics): change both together.
   privacy:

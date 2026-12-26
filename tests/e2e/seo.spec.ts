@@ -91,17 +91,34 @@ test('every page has a unique title, description, canonical and a real OG image'
   }
 });
 
-test('JSON-LD: a Person on the home page, a CreativeWork on each project', async ({ page }) => {
+test('JSON-LD: the Person and the site on the home page, the profile on About, a CreativeWork on each project', async ({
+  page,
+}) => {
   const ld = async () =>
     page
       .locator('script[type="application/ld+json"]')
       .evaluateAll((els) => els.map((e) => JSON.parse(e.textContent!)));
   await page.goto('/');
-  const [person] = await ld();
+  const [person, website] = await ld();
+  expect(website).toMatchObject({
+    '@type': 'WebSite',
+    name: 'Harshvardhan Singh',
+    url: `${SITE}/`,
+  });
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+    'content',
+    'Harshvardhan Singh',
+  );
   expect(person).toMatchObject({
     '@type': 'Person',
     name: 'Harshvardhan Singh',
     sameAs: ['https://github.com/hrsin', 'https://www.linkedin.com/in/harshvsingh2027'],
+  });
+  await page.goto('/about');
+  const [about] = await ld();
+  expect(about).toMatchObject({
+    '@type': 'ProfilePage',
+    mainEntity: { '@id': `${SITE}/#person`, name: 'Harshvardhan Singh' },
   });
   await page.goto('/projects/six-layer-ecu');
   const [work] = await ld();

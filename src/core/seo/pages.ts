@@ -6,7 +6,7 @@
 import { getDetailProjects, getTimeline } from '../content/selectors';
 import type { PagesCopy, SearchCopy } from '../content/pageTypes';
 import type { Experience, Profile, Project } from '../content/types';
-import { ogImagePath, projectOgKey } from './meta';
+import { ogImagePath, projectOgKey, shortRole } from './meta';
 
 export interface SeoPage {
   /** OG image key (`home`, `projects`, `project/<slug>`…). */
@@ -31,19 +31,20 @@ export const STATIC_PAGES = [
 export type StaticPageKey = (typeof STATIC_PAGES)[number];
 
 interface SeoContent {
-  profile: Pick<Profile, 'name' | 'title' | 'tagline'>;
+  profile: Pick<Profile, 'name' | 'title'>;
   projects: readonly Project[];
   experience: readonly Experience[];
   pages: Pick<PagesCopy, 'search'>;
 }
 
-/** Titles and descriptions are `pages.search` in the content file; the home page's are the profile's. */
+/** Titles and descriptions are `pages.search` in the content file; the home page's title is the profile's. */
 export function staticSeoPages(content: SeoContent): Record<StaticPageKey, SeoPage> {
   const { profile, pages } = content;
   const orgs = [...new Set(getTimeline(content.experience).map((r) => r.org))].join(', ');
   const fill = (s: string) => s.replaceAll('{name}', profile.name).replaceAll('{orgs}', orgs);
-  const page = (key: keyof SearchCopy): SeoPage => {
-    const { title, description, label } = pages.search[key];
+  const page = (key: Exclude<keyof SearchCopy, 'home'>): SeoPage => {
+    const { description, label } = pages.search[key];
+    const title = fill(pages.search[key].title);
     return {
       key,
       path: `/${key}`,
@@ -58,9 +59,9 @@ export function staticSeoPages(content: SeoContent): Record<StaticPageKey, SeoPa
       key: 'home',
       path: '/',
       title: undefined,
-      description: profile.tagline,
+      description: fill(pages.search.home.description),
       image: ogImagePath('home'),
-      card: { eyebrow: `// ${profile.title.split(/\s+[—–-]\s+/)[0]}`, title: profile.name },
+      card: { eyebrow: `// ${shortRole(profile.title)}`, title: profile.name },
     },
     about: page('about'),
     projects: page('projects'),
@@ -76,7 +77,7 @@ export function projectSeoPage(project: Project): SeoPage {
     key,
     path: `/projects/${project.slug}`,
     title: project.title,
-    description: project.summary,
+    description: project.searchDescription ?? project.summary,
     image: ogImagePath(key),
     card: { eyebrow: '// project', title: project.title, tags: project.stack.slice(0, 4) },
   };

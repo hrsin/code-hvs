@@ -1159,3 +1159,11 @@ Values the brief does not pin, chosen here:
 - **How:** the sections, made late, take their places from the last frame before they are painted. `follow` renders at once (`flushSync`) when it goes home, so the section it flies to is there. Going from the home page to a page keeps the home page, inert, as before: only a direct visit is what a crawler makes.
 - **Heading levels:** in a part shown alone they move up one through `aria-level`; tags and looks stay.
 - **Alternatives:** canonical links from both to `/about` (gives up two addresses that answer real searches); server-side rendering of the whole app (ADR-106 says why not).
+
+### ADR-108: Titles, descriptions and profile data for search (2026-12-26, branch `feat/search-metadata`)
+- **Decision (owner):** each title says what its page holds ("Skills: Python, C/C++, STM32 and CAN"), and each description fits a search result. The words are in `pages.search` in the content file; a unit test holds titles to 65 characters, name included, and descriptions to 165. Technologies are named, sectors are not (fix list, item 15).
+- **Home page:** its title gains the city, from the profile. Its description is now its own (`pages.search.home`): the tagline does not say who "I" is.
+- **Profile data:** About is a `ProfilePage` (Google lists such pages as a valid use) about the `Person`, who now has a college, an award and skills. `jobTitle` is the first part of the title, and the city and country are apart. A `WebSite` on the home page, and `og:site_name`, name the site after its owner instead of its address.
+- **Only what is so:** `award: true` marks a prize among the achievements, so finishing an event is not passed off as one. `affiliation`, not `alumniOf`: the degree is not finished. No `image`: there is no photo, and Google asks for no stand-in.
+- **Projects:** `searchDescription` (optional) stands in for a summary that is too long. Only Verse has one.
+- **Not done:** `llms.txt`, which Google says it ignores.

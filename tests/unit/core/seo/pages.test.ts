@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allSeoPages, projectSeoPage, staticSeoPages, STATIC_PAGES } from '@core/seo/pages';
+import { formatTitle, homeTitle } from '@core/seo/meta';
 import { profileSchema } from '@core/content/types';
 import { pagesSchema } from '@core/content/pageTypes';
 import pagesJson from '@content/content.yaml?part=pages';
@@ -31,14 +32,22 @@ describe('SEO pages', () => {
     expect(pages.every((p) => p.description.length >= 20)).toBe(true);
   });
 
+  // about what a search result has room for; longer is cut off mid-sentence
+  it.each(pages.map((p) => [p.path, p] as const))('%s fits a search result', (path, p) => {
+    const title = formatTitle(p.title, homeTitle(content.profile));
+    expect(title.length, title).toBeLessThanOrEqual(65);
+    expect(p.description.length, p.description).toBeLessThanOrEqual(165);
+    if (path !== '/contact') expect(p.title ?? title).not.toMatch(/^\w+$/); // says more than "Skills"
+  });
+
   it('use content for their copy', () => {
     const s = staticSeoPages(content);
     expect(s.home.title).toBeUndefined();
-    expect(s.home.description).toBe(content.profile.tagline);
+    expect(s.home.description).toMatch(/^Harshvardhan Singh is a software engineer in Mumbai/);
     expect(s.home.card).toEqual({ eyebrow: '// Software Engineer', title: 'Harshvardhan Singh' });
     expect(s.experience.description).toContain('Orion Racing India');
     expect(s.about.description).toContain('Harshvardhan Singh');
-    expect(pages.some((p) => /[{}]/.test(p.description))).toBe(false);
+    expect(pages.some((p) => /[{}]/.test(`${p.title} ${p.description}`))).toBe(false);
     const ecu = content.projects.find((p) => p.slug === 'six-layer-ecu')!;
     expect(projectSeoPage(ecu)).toMatchObject({
       title: ecu.title,

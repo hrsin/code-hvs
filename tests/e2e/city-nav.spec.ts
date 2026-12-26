@@ -18,7 +18,7 @@ test('the city, a page and a project open and close without a reload', async ({ 
   await mark(page);
   await page.locator('#projects a[href="/projects"]').first().click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page).toHaveTitle(/^Projects · /);
+  await expect(page).toHaveTitle(/ Projects · /);
   await expect(h1(page)).toHaveAccessibleName(/Things I’ve built/);
 
   await page.locator('.about a[href="/projects/six-layer-ecu"]').first().click();

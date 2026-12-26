@@ -8,6 +8,8 @@ const page = z.object({ title: text, description: text, label: text });
 export const pagesSchema = z.object({
   /** What search engines and shared links show. `{name}` and `{orgs}` are filled in. */
   search: z.object({
+    /** Its title is made from the profile (homeTitle). */
+    home: z.object({ description: text }),
     about: page,
     projects: page,
     experience: page,

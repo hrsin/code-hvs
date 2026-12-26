@@ -1,20 +1,39 @@
 /**
- * Structured data (Brief §15): a schema.org `Person` for the owner and a `CreativeWork` per
- * project, built from content only (no invented facts). `jsonLdScript` serialises for a
+ * Structured data (Brief §15): a schema.org `Person` for the owner, whose `ProfilePage` is About, the
+ * `WebSite`, and a `CreativeWork` per project, built from content only (no invented facts). `jsonLdScript` serialises for a
  * `<script type="application/ld+json">` without letting content close the tag.
  */
-import type { Profile, Project, Social } from '../content/types';
+import type { Achievement, Education, Profile, Project, Skills, Social } from '../content/types';
+import { shortRole } from './meta';
 
 export type JsonLd = Record<string, unknown> & { '@context'?: string; '@type': string };
 
 const CONTEXT = 'https://schema.org';
 const personId = (site: string | URL) => new URL('/#person', site).href;
 
+/** What the content says about the owner beyond the profile. */
+export interface PersonDetail {
+  achievements: readonly Achievement[];
+  education: readonly Education[];
+  skills: Pick<Skills, 'groups'>;
+}
+
+/** "Mumbai, India": the city, and the country when there is one. */
+function address(location: string) {
+  const [city, country] = location.split(',').map((s) => s.trim());
+  return {
+    '@type': 'PostalAddress',
+    addressLocality: city,
+    ...(country ? { addressCountry: country } : {}),
+  };
+}
+
 /** `sameAs` lists the owner's profiles elsewhere (link socials only; the email is a property). */
 export function personJsonLd(
   profile: Pick<Profile, 'name' | 'title' | 'email' | 'location' | 'tagline'>,
   socials: readonly Social[],
   site: string | URL,
+  { achievements, education, skills }: PersonDetail,
 ): JsonLd {
   const sameAs = socials.flatMap((s) => (s.type === 'link' ? [s.url] : []));
   return {
@@ -22,14 +41,43 @@ export function personJsonLd(
     '@type': 'Person',
     '@id': personId(site),
     name: profile.name,
-    jobTitle: profile.title,
+    jobTitle: shortRole(profile.title),
     description: profile.tagline,
     email: `mailto:${profile.email}`,
     url: new URL('/', site).href,
-    ...(profile.location
-      ? { address: { '@type': 'PostalAddress', addressLocality: profile.location } }
-      : {}),
+    ...(profile.location ? { address: address(profile.location) } : {}),
+    // not `alumniOf`: that is for a school one has left
+    affiliation: education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.institution })),
+    award: achievements
+      .filter((a) => a.award)
+      .map((a) => [a.title, a.event].filter(Boolean).join(', ')),
+    // without what is in brackets: "Python (Tkinter, data pipelines)"
+    knowsAbout: skills.groups.flatMap((g) => g.items.map((i) => i.name.replace(/\s*\(.*\)$/, ''))),
     sameAs,
+  };
+}
+
+/** About, as the page about `person`. */
+export function profilePageJsonLd(person: JsonLd, site: string | URL): JsonLd {
+  const url = new URL('/about', site).href;
+  const { '@context': _, ...mainEntity } = person;
+  return { '@context': CONTEXT, '@type': 'ProfilePage', '@id': `${url}#profile`, url, mainEntity };
+}
+
+/** Names the site in search results, in place of its address. */
+export function webSiteJsonLd(
+  profile: Pick<Profile, 'name' | 'domain'>,
+  site: string | URL,
+): JsonLd {
+  return {
+    '@context': CONTEXT,
+    '@type': 'WebSite',
+    '@id': new URL('/#website', site).href,
+    name: profile.name,
+    alternateName: profile.domain,
+    url: new URL('/', site).href,
+    inLanguage: 'en',
+    publisher: { '@id': personId(site) },
   };
 }
 

@@ -120,8 +120,8 @@ describe('toCityContent', () => {
   });
 
   it('has a title for every page', () => {
-    expect(content.titles['/']).toBe('Harshvardhan Singh · Software Engineer');
+    expect(content.titles['/']).toBe('Harshvardhan Singh · Software Engineer, Mumbai');
     expect(content.titles['/projects/six-layer-ecu']).toMatch(/^Custom 6-Layer/);
-    expect(content.titles['/about']).toBe('About · Harshvardhan Singh');
+    expect(content.titles['/about']).toMatch(/^About: .+ · Harshvardhan Singh$/);
   });
 });
