@@ -6,7 +6,7 @@
 import { buildDashboard, RANGES, type Dashboard, type Range } from '@core/analytics/dashboard';
 import { weekStart } from '@core/analytics/periods';
 import { runRollup } from '@core/analytics/rollup';
-import { sampleSummary } from '@core/analytics/sample';
+import { sampleRecord } from '@core/analytics/sample';
 import { summarize } from '@core/analytics/summary';
 import { publicPages } from '@core/content/publicPages';
 import { getPublicProjects } from '@core/content/selectors';
@@ -37,8 +37,7 @@ export async function loadDashboard(range: Range, sample: boolean): Promise<Load
     const dashboard = buildDashboard({
       now,
       range,
-      current: sampleSummary(now, slugs, range === '7d' ? 7 : 30),
-      weeks: [],
+      ...sampleRecord(now, slugs),
       months: [],
       cohorts: [],
       lastClosedWeek: null,

@@ -14,7 +14,7 @@ test.describe('as the owner', () => {
   test('shows the current value and says there is no database', async ({ page }) => {
     await page.goto('/lab/ui');
     const card = page.locator('#site-theme');
-    await expect(card).toContainText('Now: Day');
+    await expect(card).toContainText('Now: Night');
     await expect(card).toContainText('There is no database');
     await expect(card.getByLabel('Default view')).toBeDisabled();
     await expect(card.getByRole('button', { name: 'Save default' })).toBeDisabled();

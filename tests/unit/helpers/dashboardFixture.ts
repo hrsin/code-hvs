@@ -3,6 +3,7 @@
  * buildDashboard, so each test can flip exactly one field.
  */
 import type { Dashboard } from '@core/analytics/dashboard';
+import { visitGraphs } from '@core/analytics/visitSeries';
 
 const days = Array.from({ length: 30 }, (_, i) => {
   const d = new Date(Date.UTC(2026, 10, 19 + i));
@@ -18,6 +19,15 @@ export function dashboardFixture(over: Partial<Dashboard> = {}): Dashboard {
     since: null,
     totalsFrom: null,
     series: days,
+    visitGraphs: visitGraphs(
+      Object.fromEntries(days.map((d) => [d.key, { ...d, emails: 0 }])),
+      Date.UTC(2026, 11, 18, 12),
+    ),
+    visitDevices: {
+      counts: { phone: 45, tablet: 6, laptop: 50, large: 25, computer: 2 },
+      total: 128,
+      since: null,
+    },
     pages: [
       { path: '/', views: 182, avgMs: 41_000 },
       { path: '/about', views: 96, avgMs: 65_000 },

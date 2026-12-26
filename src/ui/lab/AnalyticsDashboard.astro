@@ -1,7 +1,7 @@
 ---
 /**
  * AnalyticsDashboard (ADR-075, redesigned in ADR-079): the site's visits as glass widgets on a
- * dot grid, in two sides. Audience: page views, conversions, sources, engagement, devices,
+ * dot grid, in two sides. Audience: visits, conversions, sources, engagement, devices,
  * landing pages, countries and plain-language notes. Site health: Core Web Vitals, problems
  * (404s, script errors), scroll depth, projects, pages, come-back weeks, referrers, speed detail
  * and the click heat map. Both sides are rendered; the one not asked for is hidden, and the
@@ -48,7 +48,7 @@ const SPAN: Record<Range, string> = {
   all: 'since records began',
 };
 // Week-based cards always; the headline totals too when they are week-based (ADR-078 review).
-const weekCards = 'conversions, sources, engagement, pages, countries, devices and speed';
+const weekCards = 'conversions, sources, engagement, pages, countries and speed';
 const weekNote = totalsSince(d, range)
   ? `Page views, visits, ${weekCards}`
   : weekCards.charAt(0).toUpperCase() + weekCards.slice(1);

@@ -30,6 +30,8 @@ export interface LineBox {
   width: number;
   height: number;
   pad: number;
+  /** Room beside the first and last points, when it differs from `pad` (labels under them). */
+  padX?: number;
   cols: number;
   rows: number;
 }
@@ -50,7 +52,7 @@ export interface LineGeometry {
 const round = (n: number) => Math.round(n * 10) / 10;
 
 /** Runs of consecutive recorded points; a lone point gets a zero-length stroke, drawn as a dot. */
-function pathOf(points: readonly (XY | null)[]): string {
+export function pathOf(points: readonly (XY | null)[]): string {
   const runs: XY[][] = [[]];
   for (const p of points) {
     if (p) runs[runs.length - 1]!.push(p);
@@ -68,10 +70,11 @@ function pathOf(points: readonly (XY | null)[]): string {
 
 export function lineGeometry(values: readonly (number | null)[], box: LineBox): LineGeometry {
   const { width: w, height: h, pad, cols, rows } = box;
+  const side = box.padX ?? pad;
   const max = maxOf(values);
   const span = h - 2 * pad;
   const n = values.length;
-  const xAt = (i: number) => (n < 2 ? w / 2 : pad + (i * (w - 2 * pad)) / (n - 1));
+  const xAt = (i: number) => (n < 2 ? w / 2 : side + (i * (w - 2 * side)) / (n - 1));
   const yAt = (v: number) => (max === 0 ? h - pad : h - pad - (safe(v) / max) * span);
   const points = values.map((v, i): XY | null =>
     v === null || !Number.isFinite(v) ? null : [round(xAt(i)), round(yAt(v))],
@@ -80,8 +83,9 @@ export function lineGeometry(values: readonly (number | null)[], box: LineBox): 
   // The line's height at x, by straight interpolation; Infinity (nothing under) in a gap.
   const lineY = (x: number): number => {
     if (n === 1) return points[0]?.[1] ?? Infinity;
-    const step = (w - 2 * pad) / (n - 1);
-    const i = Math.max(0, Math.min(n - 2, Math.floor((x - pad) / step)));
+    if (x < side || x > w - side) return Infinity; // beside the line, nothing is under it
+    const step = (w - 2 * side) / (n - 1);
+    const i = Math.max(0, Math.min(n - 2, Math.floor((x - side) / step)));
     const a = points[i];
     const b = points[i + 1];
     const t = Math.max(0, Math.min(1, (x - xAt(i)) / step));

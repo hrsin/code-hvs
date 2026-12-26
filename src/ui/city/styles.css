@@ -192,10 +192,8 @@ html[data-theme='day'] .ui *::before {
 html {
   background: var(--ink);
 }
-/* a first visit, before the site's default time of day is known (ADR-096): paint neither */
-html[data-theme-wait] {
-  background: none;
-}
+/* a first visit, before the site's default time of day is known (ADR-096): the ground alone,
+   which is night's, so the page never flashes light before a night (ADR-112) */
 html[data-theme-wait] body {
   visibility: hidden; /* not see-through: Chrome never counts as shown what it first painted that way */
 }

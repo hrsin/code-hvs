@@ -26,7 +26,7 @@ test.describe('signed in', () => {
     await expect(page.getByRole('heading', { name: 'Your own visits', level: 2 })).toBeVisible();
     // No data, no figures: no range pills and no cards that would show zeros as facts.
     await expect(page.getByRole('group', { name: 'Time range' })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Page views' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Visits', exact: true })).toHaveCount(0);
   });
 
   test('the page is on the lab shell, with Analytics current in the menu', async ({ page }) => {

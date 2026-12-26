@@ -29,8 +29,11 @@ export async function pageReady(page: Page, timeout = 10_000): Promise<void> {
  * (shader compiles and the reflections drawn at start-up); on a real graphics card it is seconds.
  */
 export const CITY_START = 180_000;
-/** For a test that starts the city and then uses it. */
-export const CITY_TEST = 360_000;
+/**
+ * For a test that starts the city and then uses it. GitHub's runners differ in speed by about half: the longest
+ * of these take 4 to 5 minutes on a quick one, and were cut off at 6 on a slow one while still at work.
+ */
+export const CITY_TEST = 600_000;
 
 /** Until the city has drawn a few more frames: seconds each in software, a moment on a graphics card. */
 export async function drawn(page: Page): Promise<void> {
