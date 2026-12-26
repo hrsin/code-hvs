@@ -1152,3 +1152,10 @@ Values the brief does not pin, chosen here:
 - **Contact** has one layout with the mast and without it: the server cannot know whether there is 3D, and the words must not move.
 - **Lighthouse here:** `scripts/serve-build.ts` now compresses text as Vercel does. Before, it sent the main script at 330 KB instead of about 100, and the phone figures (6.5 s) were too high.
 - **Alternatives:** a smaller app only (the budget cannot be met that way: the text would still wait for it); React's hydration of the whole city (every part would have to work on the server).
+
+### ADR-107: Each address shows only its own page (2026-12-26, branch `fix/page-structure`)
+- **Why:** once the app had started, every page over the city also held the whole home page: its h1 and five sections came first, inert, and the page itself stood outside `<main>`. Google indexes the page as it is after its scripts have run, so all addresses looked alike. `/experience` and `/skills` were both all of About, scrolled down.
+- **Decision (owner):** a page opened by its address does not make the home page until it is left (`unseen`, `App.tsx`). The open page is the main landmark. `/experience` and `/skills` show only their part of About, under their own h1; `/about` still has everything.
+- **How:** the sections, made late, take their places from the last frame before they are painted. `follow` renders at once (`flushSync`) when it goes home, so the section it flies to is there. Going from the home page to a page keeps the home page, inert, as before: only a direct visit is what a crawler makes.
+- **Heading levels:** in a part shown alone they move up one through `aria-level`; tags and looks stay.
+- **Alternatives:** canonical links from both to `/about` (gives up two addresses that answer real searches); server-side rendering of the whole app (ADR-106 says why not).

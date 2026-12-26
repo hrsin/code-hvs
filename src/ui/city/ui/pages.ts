@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import type { Section } from '@core/city/content';
 import type { EngineHandle } from '@core/city/engine/Engine';
 import { SECTION_IDS, sectionAnchor, TOTAL } from '@core/city/engine/timeline';
@@ -29,7 +30,7 @@ export function useCityRoute(): CityRoute {
   return useMemo(() => parseRoute(path) ?? { page: 'home' }, [path]);
 }
 /** The page standing over the city, if any (a project's page is the showcase's). */
-export function usePage(): { id: PageId; section?: string } | null {
+export function usePage(): { id: PageId; section?: 'experience' | 'skills' } | null {
   const route = useCityRoute();
   return useMemo(
     () =>
@@ -67,7 +68,7 @@ export function follow(href: string, engine: EngineHandle | null): void {
   if (route.page === 'home') {
     if (location.pathname !== '/') {
       history.pushState(MARK, '', '/');
-      tell();
+      flushSync(tell); // the section flown to may not have been made yet (App.tsx, `unseen`)
     }
     return fly((hash ?? 'hero') as Section['id'], engine);
   }

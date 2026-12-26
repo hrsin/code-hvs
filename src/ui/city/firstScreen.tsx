@@ -12,7 +12,7 @@ const nothing = () => {};
 
 /**
  * A page as the app will draw it, made on the server (ADR-106): it can be read while the app is on its way. Empty for the
- * home page, which begins in the mist, and for an address that starts further down a page.
+ * home page, which begins in the mist, and for a part of About, which may start further down (/experience#bms).
  */
 export function firstScreen(route: CityRoute): string {
   const page = { engine: null, ready: false };

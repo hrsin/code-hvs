@@ -7,8 +7,8 @@ const HEADINGS: Record<(typeof CITY_ROUTES)[number], RegExp> = {
   '/about': /I’m Harshvardhan Singh, a software engineer/,
   '/projects': /Things I’ve built/,
   '/projects/six-layer-ecu': /Custom 6-Layer Mixed-Signal ECU/,
-  '/experience': /I’m Harshvardhan Singh, a software engineer/,
-  '/skills': /I’m Harshvardhan Singh, a software engineer/,
+  '/experience': /Three years, three roles, one team/,
+  '/skills': /What I’m good at/,
   '/contact': /Say hello/,
 };
 

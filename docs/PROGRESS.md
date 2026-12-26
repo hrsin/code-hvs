@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Each page shows only its own content (branch `fix/page-structure`, ADR-107)
+- [ ] PS1 — A page opened by its address no longer carries the home page; Experience and Skills are pages of their own — IN PROGRESS @ 2026-12-26
+
 ### The home page in Halcyon's own style (branch `feat/halcyon-city`)
 - [x] H1 — Design and plan: `docs/superpowers/specs/2026-12-25-halcyon-page-design.md`, `docs/superpowers/plans/2026-12-25-halcyon-page.md` (both approved).
 - [x] H2 — Task 1, sign plates and buttons — DONE (the commit that adds this line)
