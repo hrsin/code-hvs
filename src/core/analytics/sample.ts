@@ -5,7 +5,8 @@
  * through `summarize`, so every figure obeys the same rules as real ones.
  */
 import { ACT_KINDS, type StoredEvent } from './events';
-import { emptySummary, summarize, type Summary } from './summary';
+import { weekStart } from './periods';
+import { summarize, type Summary } from './summary';
 
 const DAY = 86_400_000;
 
@@ -28,8 +29,8 @@ const pick = <T>(r: () => number, items: readonly [T, number][]): T => {
   return items[items.length - 1]![0];
 };
 
-/** One summary per day of the last `days`, oldest first, as stored weeks would add up. */
-export function sampleSummary(now: number, projects: string[], days = 30): Summary {
+/** The visits of the last `days`, oldest first. */
+function sampleEvents(now: number, projects: string[], days: number): StoredEvent[] {
   const r = seeded(2026);
   const events: StoredEvent[] = [];
   const pages: [string, number][] = [
@@ -113,11 +114,36 @@ export function sampleSummary(now: number, projects: string[], days = 30): Summa
       }
     }
   }
-  if (events.length === 0) return emptySummary();
-  return summarize(events, {
-    emails: 4,
-    emailDays: { [new Date(now - 3 * DAY).toISOString().slice(0, 10)]: 4 },
-    dropped: 0,
-    returningVisitors: new Set(),
-  });
+  return events;
+}
+
+/** How far back the made-up record goes: the six-month graph then starts with a gap. */
+export const SAMPLE_DAYS = 130;
+
+/** The record as the store would hold it: this week, and every finished week before it. */
+export function sampleRecord(
+  now: number,
+  projects: string[],
+): { current: Summary; weeks: { weekStart: number; summary: Summary }[] } {
+  const byWeek = new Map<number, StoredEvent[]>();
+  for (const e of sampleEvents(now, projects, SAMPLE_DAYS)) {
+    const start = weekStart(e.at);
+    byWeek.set(start, [...(byWeek.get(start) ?? []), e]);
+  }
+  const summaryOf = (events: StoredEvent[], emails: number, day: string) =>
+    summarize(events, {
+      emails,
+      emailDays: emails ? { [day]: emails } : {},
+      dropped: 0,
+      returningVisitors: new Set(),
+    });
+  const thisWeek = weekStart(now);
+  const weeks = [...byWeek]
+    .filter(([start]) => start < thisWeek)
+    .sort(([a], [b]) => a - b)
+    .map(([start, events]) => ({
+      weekStart: start,
+      summary: summaryOf(events, 1, new Date(start + DAY).toISOString().slice(0, 10)),
+    }));
+  return { current: summaryOf(byWeek.get(thisWeek) ?? [], 0, ''), weeks };
 }

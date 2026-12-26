@@ -18,6 +18,7 @@ import { isPublicPath } from './events';
 import { weekStart } from './periods';
 import { retention, type Cohort } from './retention';
 import { emptySummary, mergeSummaries, type Summary } from './summary';
+import { visitGraphs, type VisitGraphs } from './visitSeries';
 import type { Split, Vital } from './vitals';
 
 export { RANGE_DAYS, RANGES, type Range } from './dashboardRange';
@@ -48,6 +49,8 @@ export interface Dashboard extends MoreFigures {
   totalsFrom: string | null;
   /** Days where the window has daily totals, else months and weeks; oldest first. */
   series: SeriesPoint[];
+  /** The visits graph's own views (ADR-113); the range does not change them. */
+  visitGraphs: VisitGraphs;
   /** Every public page plus any other viewed page, most viewed first. */
   pages: { path: string; views: number; avgMs: number | null }[];
   retention: { rate: number | null; weeks: { label: string; rate: number; total: number }[] };
@@ -138,6 +141,7 @@ export function buildDashboard(input: {
     since: daily.since,
     totalsFrom: firstPart < daily.firstKey ? firstPart : null,
     series: empty ? [] : daily.series,
+    visitGraphs: visitGraphs(days, input.now),
     pages: pageRows(s, input.pages),
     retention: {
       rate: kept.rate,

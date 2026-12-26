@@ -82,7 +82,7 @@ Plan: `docs/superpowers/plans/2026-12-25-through-the-name.md`. The owner chose b
 
 ### Night by default, and two lab graphs (branch `claude/serene-shannon-fepdlz`)
 - [ ] G1 — Night is the default for everyone (ADR-112) — DONE (the commit that adds this line)
-- [ ] G2 — Visits graph with its own dropdown (ADR-113) — TODO
+- [ ] G2 — Visits graph with its own dropdown (ADR-113) — DONE (the commit that adds this line)
 - [ ] G3 — Visits by device (ADR-114) — TODO
 
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)

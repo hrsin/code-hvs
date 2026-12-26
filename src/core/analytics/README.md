@@ -17,6 +17,7 @@ The site's own visit counter (ADR-075), framework-free. The rules here are the p
 | `collect.ts`       | `handleCollect`: size, rate and daily caps, bots, unknown views; never a 5xx.                                     |
 | `rollup.ts`        | `runRollup`: closes finished weeks (summary written, raw deleted) and finished months (weeks merged).             |
 | `dashboard.ts`     | `buildDashboard` and `heatmapCells` for the lab page.                                                             |
+| `visitSeries.ts`   | The visits graph's 7 days, 5 weeks and 6 months, from the daily totals; gaps are null (ADR-113).                  |
 | `dashboardMore.ts` | Conversions, sources, landings, engagement, scroll and errors for the dashboard (ADR-079).                        |
 | `insights.ts`      | The dashboard's plain-language notes: fixed rules over the figures (ADR-079).                                     |
 | `csv.ts`           | The analytics as CSV rows for the lab export, with formula-safe cells (ADR-080).                                  |

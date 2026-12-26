@@ -6,23 +6,37 @@
  * live region says the same value (a region that was hidden when written to may stay silent).
  * The visually hidden table is the text equivalent.
  * A null value was not recorded: the line breaks there (never drawn as 0) and the table says "–".
- * Props: points: { label: string; value: number | null }[]; title: string (caption and SVG
+ * Points with a `short` label get it under the line, with their value: a graph to read without a
+ * pointer. A last point that is `partial` (its period is not over) is reached by a dashed line.
+ * Props: points: { label: string; value: number | null; short?: string; partial?: boolean }[]; title: string (caption and SVG
  *        name); column?: string (the table's first heading, default "Period").
  */
-import { lineGeometry } from '@core/lab/kit';
+import { lineGeometry, pathOf } from '@core/lab/kit';
 
 interface Props {
-  points: { label: string; value: number | null }[];
+  points: { label: string; value: number | null; short?: string; partial?: boolean }[];
   title: string;
   column?: string;
 }
 
 const { points, title, column = 'Period' } = Astro.props;
-const BOX = { width: 900, height: 220, pad: 10, cols: 60, rows: 14 };
+const ticks = points.length > 0 && points.every((p) => p.short !== undefined);
+const BOX = {
+  width: 900,
+  height: 220,
+  pad: 10,
+  cols: 60,
+  rows: 14,
+  // Each labelled point stands in the middle of its own column.
+  ...(ticks ? { padX: 450 / points.length } : {}),
+};
 const geo = lineGeometry(
   points.map((p) => p.value),
   BOX,
 );
+const open = points[points.length - 1]?.partial ? geo.points.length - 1 : null;
+const solid = open === null ? geo.path : pathOf(geo.points.slice(0, open));
+const dashed = open === null ? '' : pathOf(geo.points.slice(Math.max(0, open - 1)));
 const fmt = (n: number | null) =>
   n !== null && Number.isFinite(n) ? n.toLocaleString('en-GB') : '–';
 // Shares of the viewBox for the tooltip; y is null in a gap (no marker is drawn there).
@@ -52,12 +66,30 @@ const data = points.map((p, i) => {
         {geo.dots.map((d) => (
           <circle cx={d.x} cy={d.y} r={d.under ? 2.1 : 1.5} class:list={['dot', { on: d.under }]} />
         ))}
-        <path class="line" d={geo.path} />
+        {solid && <path class="line" d={solid} />}
+        {dashed && <path class="line line--open" d={dashed} />}
+        {ticks &&
+          geo.points.map((p, i) =>
+            p ? (
+              <circle class:list={['at', { open: i === open }]} cx={p[0]} cy={p[1]} r="6" />
+            ) : null,
+          )}
         <circle class="mark" r="5" cx="0" cy="0" visibility="hidden" data-dotline-mark />
       </svg>
       <div class="lab-dotline__tip" aria-hidden="true" hidden data-dotline-tip />
       <p class="visually-hidden" aria-live="polite" data-dotline-live></p>
     </div>
+  )}
+  {ticks && (
+    <ol class="ticks" style={`--n:${points.length}`} aria-hidden="true">
+      {points.map((p) => (
+        <li>
+          <b class="lab-num">{fmt(p.value)}</b>
+          {p.short}
+          {p.partial && <span>so far</span>}
+        </li>
+      ))}
+    </ol>
   )}
   <table class="visually-hidden">
     <caption>{title}</caption>
@@ -114,6 +146,36 @@ const data = points.map((p, i) => {
     stroke-linejoin: round;
     stroke-linecap: round;
     filter: drop-shadow(var(--glow-primary-tight));
+  }
+  .line--open {
+    stroke-dasharray: 2 9;
+  }
+  .at {
+    fill: var(--lab-accent);
+  }
+  .at.open {
+    fill: var(--lab-stage);
+    stroke: var(--lab-accent);
+    stroke-width: 2.5;
+  }
+  .ticks {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+    text-align: center;
+  }
+  .ticks b,
+  .ticks span {
+    display: block;
+  }
+  .ticks b {
+    color: var(--color-text);
+    font-size: var(--text-sm);
   }
   .mark {
     fill: var(--lab-stage);

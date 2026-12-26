@@ -72,13 +72,55 @@ describe('AnalyticsDashboard', () => {
     expect(off).not.toContain('days before');
     expect(off).not.toContain('+14%');
     const on = await render(dashboardFixture());
-    expect(on).toContain('+8% on the 30 days before');
+    expect(on).toContain('Changes are against the 30 days before.');
+    expect(on).toMatch(/Page views<\/dt>[\s\S]*?412[\s\S]*?<small[^>]*>\+8%<\/small>/);
     expect(on).toMatch(/<small[^>]*>\+14%<\/small>/);
   });
 
-  it('notes where the daily chart starts', async () => {
-    const html = await render(dashboardFixture({ since: '2026-12-19' }));
-    expect(html).toContain('Daily from 19 Dec');
+  it('draws visits in three views, shows one, and offers them in a labelled dropdown', async () => {
+    const html = await render(dashboardFixture());
+    expect(html).toMatch(/<label[^>]*for="visits-view"[^>]*>\s*Period of the visits graph/);
+    expect(html).toMatch(/<select[^>]*id="visits-view"[^>]*name="visits"/);
+    for (const name of ['Last 7 days', 'Last 5 weeks', 'Last 6 months'])
+      expect(html).toContain(name);
+    const panel = (v: string) =>
+      html.split(`data-view-panel="${v}"`)[1]!.split('</figure>')[0]!.replace(/\s+/g, ' ');
+    expect(panel('7d')).not.toMatch(/^[^>]*hidden/);
+    expect(panel('5w')).toMatch(/^[^>]*hidden/);
+    expect(panel('6m')).toMatch(/^[^>]*hidden/);
+    const rows = (v: string) =>
+      [...panel(v).matchAll(/<th scope="row"[^>]*>(.*?)<\/th> ?<td[^>]*>(.*?)<\/td>/g)].map((m) => [
+        m[1]!.trim(),
+        m[2]!.trim(),
+      ]);
+    expect(rows('7d')).toHaveLength(7);
+    expect(rows('7d')[6]![0]).toBe('Fri 18 Dec, so far');
+    expect(rows('5w')).toHaveLength(5);
+    expect(rows('5w')[4]![0]).toBe('Week of 14 Dec, so far');
+    // recorded from 19 Nov: the months before are gaps, not zeros
+    expect(rows('6m').map(([l, v]) => [l, v === '–'])).toEqual([
+      ['Jul 2026', true],
+      ['Aug 2026', true],
+      ['Sep 2026', true],
+      ['Oct 2026', true],
+      ['Nov 2026', false],
+      ['Dec 2026, so far', false],
+    ]);
+    expect(panel('6m')).toContain('since 19 Nov, when daily counts began');
+    expect(panel('7d')).toContain('in the last 7 days');
+  });
+
+  it('without JavaScript, ?visits= picks the view and the form keeps the range', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(AnalyticsDashboard, {
+      props: { dashboard: dashboardFixture(), range: '90d' },
+      request: new Request('https://code-hvs.com/lab/analytics?range=90d&visits=6m'),
+    });
+    expect(html).toMatch(/data-view-panel="7d"[^>]*hidden/);
+    expect(html).toMatch(/data-view-panel="6m"(?![^>]*hidden)/);
+    expect(html).toMatch(/<option value="6m" selected/);
+    expect(html).toContain('<input type="hidden" name="range" value="90d"');
+    expect(html).toMatch(/<noscript>\s*<button/);
   });
 
   it('says where speed scores and time per page start counting', async () => {
@@ -107,16 +149,16 @@ describe('AnalyticsDashboard', () => {
       ],
     });
     const html = await render(weekly);
-    expect(html).toContain('since 7 Dec');
-    expect(html).not.toContain('in 30 days');
+    expect(html).toContain('Since 7 Dec');
+    expect(html).not.toContain('In 30 days');
     const note = html.match(/data-totals-from[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
     expect(note).toMatch(/Page views, visits, conversions/);
   });
 
   it('with a daily series covering the window, keeps "in 30 days" and leaves visits out of the note', async () => {
     const html = await render(dashboardFixture({ totalsFrom: '2026-12-07' }));
-    expect(html).toContain('in 30 days');
-    expect(html).not.toContain('since 7 Dec');
+    expect(html).toContain('In 30 days');
+    expect(html).not.toContain('Since 7 Dec');
     const note = html.match(/data-totals-from[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
     expect(note).toContain('pages');
     expect(note).not.toMatch(/visits/);
@@ -182,7 +224,7 @@ describe('AnalyticsDashboard', () => {
       pages: [],
     });
     const html = await render(empty, { range: '7d' });
-    expect(html).toContain('No page views yet in this range.');
+    expect(html).toContain('No visits yet.');
     expect(html).toContain('No countries yet in this range.');
     expect(html).toContain('No devices yet in this range.');
     expect(html).toContain('Not enough data yet');

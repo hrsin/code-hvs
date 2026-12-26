@@ -1204,3 +1204,10 @@ Values the brief does not pin, chosen here:
 - **How:** the HTML itself is night (`DEFAULT_THEME`, `core/city/theme.ts`), so a slow or failed answer, no database and no JavaScript all give night. `bootTheme` puts a saved day on over it.
 - **While the answer is awaited** the page shows night's ground instead of the browser's white. A site whose saved default is day therefore starts from a dark ground, for 800 ms at most.
 - **Alternatives:** leaving the wait unpainted (a white flash before every night).
+
+### ADR-113: The visits graph has its own periods (2026-12-26)
+- **Decision (owner):** the "Page views" card is "Visits": one line of visits, with a dropdown inside the card (7 days, 5 weeks, 6 months). It moves only the line. The range buttons at the top keep every other figure, also those beside the line, which say which period they cover.
+- **Buckets** (`core/analytics/visitSeries.ts`) come from the stored daily totals, in UTC: days, ISO weeks, calendar months, each view ending with the current one, which is drawn dashed and called "so far". A period from before daily counting began is a gap, and the total says since when it counts.
+- **All three views come with the page** and share one grid cell, so nothing moves on a change. The new behavior `viewSelect` shows one and keeps the choice in the address (`?visits=5w`). Without JS the dropdown is a form that asks for the same address.
+- **Sample data** (`?sample=1`, `astro dev` only) is now 130 days in weeks, as the store would hold them, instead of one 30-day lump.
+- **Alternatives:** the graph following the range buttons (the owner wanted it apart); fetching each view (a wait, for a few numbers).
