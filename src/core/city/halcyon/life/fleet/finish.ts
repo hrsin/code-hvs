@@ -33,7 +33,11 @@ export interface Source {
   paint: N;
   second: N;
   neon: N;
-  shape: Shape;
+  /** The model, where a material has only one; or its marks as they come with the copies (coat.ts). */
+  shape?: Shape;
+  seams?: readonly N[];
+  wear?: N;
+  flash?: N;
   scans: Texture;
   glow: GlowGrid;
 }
@@ -51,13 +55,15 @@ export interface Finish {
  */
 export function finishes(s: Source): Record<Part, Finish> {
   const { p, scans } = s;
-  const lines = uniformArray([...s.shape.seams, ...Array(6).fill(99)].slice(0, 6), 'float');
-  const wear = uniform(s.shape.wear);
+  const lines = s.seams
+    ? null
+    : uniformArray([...s.shape!.seams, ...Array(6).fill(99)].slice(0, 6), 'float');
+  const wear = s.wear ?? uniform(s.shape!.wear);
   const px = max(fwidth(p.z), 0.002).toVar();
   let gap: N = float(9);
   let passed: N = float(0);
   for (let i = 0; i < 6; i++) {
-    const z = lines.element(int(i));
+    const z = lines ? lines.element(int(i)) : s.seams![i]!;
     gap = min(gap, abs(p.z.sub(z)));
     passed = passed.add(step(z, p.z));
   }
@@ -107,9 +113,9 @@ export function finishes(s: Source): Record<Part, Finish> {
     light: c.mul(k).mul(U.lamps.mul(0.88).add(0.12)),
     shade,
   });
-  const accent = s.shape.flash
-    ? mix(vec3(1, 0.05, 0.04), vec3(0.06, 0.2, 1), step(0, sin(U.time.mul(8)).mul(sign(p.x))))
-    : s.neon;
+  const police = (): N =>
+    mix(vec3(1, 0.05, 0.04), vec3(0.06, 0.2, 1), step(0, sin(U.time.mul(8)).mul(sign(p.x))));
+  const accent = s.flash ? mix(s.neon, police(), s.flash) : s.shape!.flash ? police() : s.neon;
   return {
     paint: enamel(s.paint),
     second: enamel(s.second),

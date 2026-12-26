@@ -6,12 +6,15 @@ import {
   Group,
   type Material,
   Mesh,
+  type MeshStandardNodeMaterial,
   type Object3D,
   type SpriteNodeMaterial,
   type Texture,
   Vector3,
 } from 'three/webgpu';
 import { Swarm } from '../life/swarm';
+import { FLEET } from '../life/fleet';
+import { coatMaterial } from '../life/fleet/coat';
 import { People } from '../life/people';
 import { Skyline } from './skyline';
 import { Avenue, FLOOR } from './avenue';
@@ -25,10 +28,11 @@ import { Wisps } from '../life/wisps';
 import type { Emitter, GlowGrid } from '../engine/glow';
 import { type Cap, TOWERS } from './plan';
 import type { Gaps } from './clearance';
+import type { Quality } from '../engine/quality';
 import { Rng, SEED } from '../engine/rng';
 import { dome, sunburst } from './designs';
 import { SKINS } from './skins';
-import type { Post } from '../life/walks';
+import type { Crowd, Post } from '../life/walks';
 import { ground, street } from './street';
 import { skyBridge } from './bridge';
 import { halos } from '../life/halos';
@@ -62,6 +66,8 @@ export class Block {
   private then = 0;
   wisps!: Wisps;
   private bin: { dispose(): void }[] = [];
+  /** The one paint of a phone's vehicles. */
+  readonly coat: MeshStandardNodeMaterial | null = null;
   triangles = 0;
   emitters: Emitter[] = [];
   constructor(
@@ -71,7 +77,10 @@ export class Block {
     private scans: Texture,
     private cap: Cap,
     private away: Gaps,
-  ) {}
+    private q: Quality,
+  ) {
+    if (q.route) this.bin.push((this.coat = coatMaterial(glow, scans)));
+  }
   /** Builds the city piece by piece. Each `true` is a chapter for the progress bar; the other stops only let the page answer. */
   *build(): Generator<true | void> {
     const { near, far, glow, scans, cap, away } = this;
@@ -89,7 +98,7 @@ export class Block {
         steps: 5,
         mast: true,
         rng: rng.fork(1),
-        lod: 0,
+        lod: this.q.route ? 1 : 0,
       },
       86,
       76,
@@ -108,7 +117,7 @@ export class Block {
         steps: 2,
         mast: true,
         rng: rng.fork(2),
-        lod: 0,
+        lod: this.q.route ? 1 : 0,
       },
       82,
       182,
@@ -131,7 +140,7 @@ export class Block {
     skyBridge(s, -56, 56, 150, -725, 14, 18, glowAt);
     this.put(s, near);
     yield true;
-    this.skyline = new Skyline(far, rng.fork(5), cap);
+    this.skyline = new Skyline(far, rng.fork(5), cap, away, this.q);
     yield;
     yield* this.skyline.raise();
     yield true;
@@ -141,6 +150,7 @@ export class Block {
       rng.fork(11),
       this.skyline.lows.filter((l) => l.x === 0).map((l) => l.z),
       glowAt,
+      this.q.near,
     );
     yield true;
     const h2 = halos(glowAt, [0.5, 0.3, 0.13], 5);
@@ -148,7 +158,13 @@ export class Block {
     this.bin.push(h2.material as SpriteNodeMaterial);
     this.group.add(this.skyline.group, this.avenue.group);
     yield true;
-    const plots = new Plots(far, rng.fork(12), this.skyline.towers, this.skyline.open);
+    const plots = new Plots(
+      far,
+      rng.fork(12),
+      this.skyline.towers,
+      this.skyline.open,
+      this.q.route ? away : null,
+    );
     yield true;
     yield true;
     const rest = new Outskirts(far, rng.fork(13), this.skyline.towers, cap);
@@ -177,7 +193,14 @@ export class Block {
       this.skyline.triangles + this.avenue.triangles + plots.triangles + rest.triangles;
     yield true;
     const dress = new Dressing();
-    yield* dress.build(near, [...CORNER_SIGNS, ...STATION_SIGNS], this.skyline, away, rng.fork(16));
+    yield* dress.build(
+      near,
+      [...CORNER_SIGNS, ...STATION_SIGNS],
+      this.skyline,
+      away,
+      rng.fork(16),
+      this.q.signs,
+    );
     this.dressing = dress;
     this.group.add(dress.group);
     this.emitters.push(...dress.emitters);
@@ -188,24 +211,33 @@ export class Block {
       }
     }
     yield true;
-    this.swarm = new Swarm(cityLanes(), glow, scans, 31);
-    yield true;
-    this.people = new People(
-      crowds(rng.fork(15), this.skyline.towers, this.skyline.feet(), away.flat, [
-        ...posts,
-        ...this.avenue.posts,
-      ]),
+    this.swarm = new Swarm(
+      cityLanes().map((l) => ({ ...l, count: Math.ceil(l.count * this.q.cars) })),
       glow,
-      8,
+      scans,
+      31,
+      FLEET.slice(0, this.q.models),
+      this.coat,
     );
     yield true;
-    this.aloft = new Aloft(near, this.skyline.towers, away, glow, scans, rng.fork(17));
+    const out = crowds(rng.fork(15), this.skyline.towers, this.skyline.feet(), away.flat, [
+      ...posts,
+      ...this.avenue.posts,
+    ]);
+    // a crowd is drawn up to its reach: one farther from the route than that is never seen
+    const met = (c: Crowd): boolean =>
+      [...c.standing, ...c.loops.map((l) => ({ x: (l.x0 + l.x1) / 2, z: (l.z0 + l.z1) / 2 }))].some(
+        (p) => away.flat(p.x, p.z) < c.reach + 80,
+      );
+    this.people = new People(this.q.route ? out.filter(met) : out, glow, 8, this.q.route);
+    yield true;
+    this.aloft = new Aloft(near, this.skyline.towers, away, glow, scans, rng.fork(17), this.coat);
     this.group.add(this.aloft.group);
     this.rain = new Rain(rng.fork(18));
     this.group.add(this.rain.mesh);
     yield true;
     const lanes = rng.fork(9);
-    this.threads = new Threads(threads(lanes), lanes, glow, scans);
+    this.threads = new Threads(threads(lanes), lanes, glow, scans, this.q.models, this.q.route);
     this.group.add(this.threads.mesh, this.threads.lamps);
     const pick = rng.fork(10);
     const vents = plumes(pick, this.skyline.lows);

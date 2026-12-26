@@ -57,14 +57,19 @@ export class Sun {
     const L = (
       this.csm as unknown as { lights: { shadow: { autoUpdate: boolean; needsUpdate: boolean } }[] }
     ).lights;
-    for (const [i, every] of [
-      [1, 2],
-      [2, 4],
-    ] as const) {
+    // a phone has one cascade, and draws it every second frame
+    const turns =
+      L.length > 1
+        ? ([
+            [1, 2],
+            [2, 4],
+          ] as const)
+        : ([[0, 2]] as const);
+    for (const [i, every] of turns) {
       const s = L[i]?.shadow;
       if (!s) continue;
       s.autoUpdate = frame < 8 || this.fresh > 0;
-      if (frame % every === i - 1) s.needsUpdate = true;
+      if (frame % every === Math.max(0, i - 1)) s.needsUpdate = true;
     }
     if (this.fresh > 0) this.fresh--;
   }

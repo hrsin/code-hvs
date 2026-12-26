@@ -3,13 +3,12 @@ import { ARRIVED_KEY } from '@core/city/arrival';
 import { identity } from '@core/city/content';
 import { face, measureWith } from '@core/city/opening/lettering';
 import { lockup, type Row } from '@core/city/opening/lockup';
-import { BACK, openingAt } from '@core/city/opening/sheet';
+import { BACK, openingAt, TEMPO, TEMPO_TOUCH } from '@core/city/opening/sheet';
+import { hasFinePointer } from '@core/utils/media';
 import { SignAction } from './sign/SignAction';
 import './opening.css';
 import { media } from '@core/city/media';
 
-/** ms a visitor waits for the city at most: then the name opens onto the picture of it, and the city comes later */
-const PATIENCE = 6500;
 const slim = media('(max-width: 760px), (max-aspect-ratio: 9/10)');
 /** keys that do nothing alone */
 const LONE = new Set(['Control', 'Shift', 'Alt', 'Meta', 'CapsLock']);
@@ -48,11 +47,13 @@ type Props = {
 /**
  * A first visit begins in mist, in the colours of the city's own view (ADR-105). The owner's name fills as the city
  * loads, turns to clear glass, and the visitor flies through it. Any key, wheel or touch ends it at once.
+ * On touch devices it does not wait for the city, and is over in about a second (ADR-110).
  */
 export function Opening({ progress, ready, onBack, onOver }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const now = useRef({ progress, ready, onBack, onOver });
   now.current = { progress, ready, onBack, onOver };
+  const [quick] = useState(() => !hasFinePointer()); // over before anyone could press Skip
   const skip = useRef(() => {});
   const [gone, setGone] = useState(false); // the words and the button leave as the name opens
 
@@ -91,6 +92,7 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
     let last = 0;
     let back = BACK;
     let over = false;
+    const { wait, length } = quick ? TEMPO_TOUCH : TEMPO;
 
     const size = () => {
       w = innerWidth;
@@ -142,13 +144,14 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
       raf = requestAnimationFrame(frame);
       began ||= last ||= t;
       const { progress, ready, onBack } = now.current;
-      const m = openingAt(opened ? t - opened : 0, slim.matches);
+      const m = openingAt(opened ? t - opened : 0, slim.matches, length);
       back = m.back;
       onBack(back);
       if (m.over) return end();
 
       // as quick on every screen, however many pictures it shows in a second
-      shown += ((ready ? 1 : progress) - shown) * (1 - Math.exp((last - t) / 210));
+      if (quick) shown = Math.min(1, (t - began) / wait);
+      else shown += ((ready ? 1 : progress) - shown) * (1 - Math.exp((last - t) / 210));
       last = t;
       const colour = read('--opening-fill');
       pen.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -168,7 +171,7 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
         pen.clip();
         each('fillText');
         pen.restore();
-        if ((ready && shown > 0.985) || t - began > PATIENCE) {
+        if ((ready && shown > 0.985) || t - began >= wait) {
           opened = t;
           cv.style.background = 'none';
           setGone(true);
@@ -226,14 +229,18 @@ export function Opening({ progress, ready, onBack, onOver }: Props) {
       removeEventListener('wheel', end);
       removeEventListener('touchmove', end);
     };
-  }, []);
+  }, [quick]);
 
   return (
     <div className="opening" data-gone={gone || undefined}>
       <canvas ref={canvas} aria-hidden="true" onPointerDown={() => skip.current()} />
       <div className="opening__foot" inert={gone}>
-        <p role="status">{said}</p>
-        <SignAction label="Skip" name="Skip the opening" onClick={() => skip.current()} />
+        <p role="status" className={quick ? 'visually-hidden' : undefined}>
+          {said}
+        </p>
+        {!quick && (
+          <SignAction label="Skip" name="Skip the opening" onClick={() => skip.current()} />
+        )}
       </div>
     </div>
   );

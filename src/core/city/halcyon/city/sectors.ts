@@ -19,6 +19,10 @@ export interface Sector {
   id: number;
   box: Box3;
   near: BundleGroup;
+  /** Whether its detail was built at all. */
+  built: boolean;
+  /** Holds the tower that frames the opening view. */
+  framing: boolean;
   close: boolean;
   towers: Spot[];
   lows: Spot[];

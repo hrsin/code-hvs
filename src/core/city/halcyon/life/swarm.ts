@@ -18,6 +18,7 @@ import { T } from '../engine/tsl';
 import { airFade, lightOnly, U } from '../engine/air';
 import type { GlowGrid } from '../engine/glow';
 import { FLEET, type Type } from './fleet';
+import { Herd } from './fleet/coat';
 import { byKind, finishes } from './fleet/finish';
 import { merged } from './fleet/maker';
 import type { Detail } from './fleet/parts';
@@ -75,7 +76,7 @@ const HOLD = 20;
 /** Points in the table made of each lane. */
 const STEPS = 512;
 interface Batch {
-  mesh: InstancedMesh;
+  mesh: InstancedMesh | Herd;
   who: Car[];
   paints: InstancedBufferAttribute[];
 }
@@ -102,7 +103,14 @@ export class Swarm {
   private H: InstancedBufferAttribute;
   private B: InstancedBufferAttribute;
 
-  constructor(lanes: readonly Lane[], glow: GlowGrid, scans: Texture, seed: number) {
+  constructor(
+    lanes: readonly Lane[],
+    glow: GlowGrid,
+    scans: Texture,
+    seed: number,
+    private fleet: readonly Type[] = FLEET,
+    private coat: MeshStandardNodeMaterial | null = null,
+  ) {
     const r = new Rng(seed);
     this.len = lanes.map((l) => l.curve.getLength());
     this.tables = lanes.map(({ curve }) => {
@@ -122,8 +130,8 @@ export class Swarm {
       for (let i = 0; i < L.count; i++) {
         s += r.chance(0.16) ? r.range(3, 7) : r.range(0.7, 1.7);
         // never the same vehicle twice running
-        let type = drawType(r, FLEET, L.speed === 0);
-        for (let k = 0; type === last && k < 6; k++) type = drawType(r, FLEET, L.speed === 0);
+        let type = drawType(r, fleet, L.speed === 0);
+        for (let k = 0; type === last && k < 6; k++) type = drawType(r, fleet, L.speed === 0);
         last = type;
         this.cars.push({
           lane,
@@ -140,7 +148,7 @@ export class Swarm {
       }
       for (const c of this.cars.slice(from)) c.s /= s + 1;
     });
-    FLEET.forEach((type, i) => {
+    fleet.forEach((type, i) => {
       const most = this.cars.filter((c) => c.type === i).length;
       this.near.push(this.batch(type, most, 1, glow, scans));
       this.light.push(this.batch(type, most, 2, glow, scans));
@@ -158,15 +166,16 @@ export class Swarm {
   }
 
   private paint(r: Rng, type: number): Car['livery'] {
-    const [a, b, c] = r.pick(FLEET[type]!.liveries);
+    const [a, b, c] = r.pick(this.fleet[type]!.liveries);
     const v = r.range(0.82, 1.15);
     return [a.map((x) => x * v), b, c];
   }
 
   private batch(type: Type, most: number, lod: Detail, glow: GlowGrid, scans: Texture): Batch {
     const shape = type.build(lod);
-    const g = merged(shape);
     const n = Math.max(1, most);
+    const herd = this.coat && new Herd(shape, this.coat, n);
+    const g = herd ? herd.mesh.geometry : merged(shape);
     const paints = ['aPaint', 'aSecond', 'aNeon'].map((k) => {
       const a = new InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(
         DynamicDrawUsage,
@@ -174,6 +183,14 @@ export class Swarm {
       g.setAttribute(k, a);
       return a;
     });
+    if (herd) {
+      herd.mesh.castShadow = lod === 1;
+      herd.mesh.name = type.name;
+      this.mesh.add(herd.mesh);
+      if (lod === 1) this.reach.push(shape.length / 2);
+      this.bin.push(herd);
+      return { mesh: herd, who: [], paints };
+    }
     const of = (k: string) => varying(attribute(k, 'vec3'));
     const m = new MeshStandardNodeMaterial();
     const f = byKind(

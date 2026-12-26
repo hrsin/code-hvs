@@ -1,5 +1,7 @@
 import { pixelRatio, type Scans, World, type WorldOptions } from './world';
 import {
+  DoubleSide,
+  type Material,
   type Object3D,
   PerspectiveCamera,
   Scene,
@@ -57,11 +59,11 @@ async function renderer(canvas: HTMLCanvasElement, o: WorldOptions): Promise<Web
 }
 
 /** The five materials the city is drawn with: `near` for what is built in place, `far` for buildings drawn many times over. */
-function materials(picture: Scans, screens: Texture) {
+function materials(picture: Scans, screens: Texture, coarse: boolean) {
   // materials read the scans through one node, so a sharper set can take their place later
   const lens = T.texture!(picture);
   const scans = lens as unknown as Scans;
-  const glow = new GlowGrid();
+  const glow = coarse ? new GlowGrid(32, 24, 32) : new GlowGrid();
   const shared = { scans, reliefs: reliefTexture(), glow };
   const tint = T.attribute!('aTint', 'vec3');
   const lamp = lampMaterial(screens);
@@ -82,6 +84,18 @@ function materials(picture: Scans, screens: Texture) {
     leaf: placed(leafMaterial(glow), stir),
   };
   return { lens, scans, glow, shared, near, far };
+}
+
+/**
+ * Clear things seen from both sides are drawn twice, back and front, with a shader for each. Ours are single sheets, where
+ * the order shows nothing, so a phone draws them once (ADR-111).
+ */
+function onePass(root: Object3D): void {
+  root.traverse((o) => {
+    for (const m of [(o as { material?: Material | Material[] }).material ?? []].flat()) {
+      if (m.transparent && m.side === DoubleSide) m.forceSinglePass = true;
+    }
+  });
 }
 
 /** Puts everything on the canvas together, piece by piece, so that the page can answer in between. */
@@ -126,9 +140,9 @@ export async function createWorld(
   await o.pause();
   screens.colorSpace = SRGBColorSpace;
   screens.anisotropy = 4;
-  const { lens, scans, glow, shared, near, far } = materials(picture, screens);
+  const { lens, scans, glow, shared, near, far } = materials(picture, screens, o.quality.route);
   const route = sample(paths);
-  const block = new Block(near, far, glow, scans, clearance(route), gaps(route));
+  const block = new Block(near, far, glow, scans, clearance(route), gaps(route), o.quality);
   {
     let n = 0;
     for (const chapter of block.build()) {
@@ -158,7 +172,8 @@ export async function createWorld(
     ['razor', 'KE 07·31'],
     ['duster', 'TX 42·16'],
   ] as const) {
-    cars.push(new Vehicle(kind, plate, shared, glow));
+    if (o.quality.route && cars.length) break; // the others are never seen from the route
+    cars.push(new Vehicle(kind, plate, shared, glow, undefined, block.coat));
     await pace.rest();
   }
   cars.forEach((c) => scene.add(c.group));
@@ -195,12 +210,14 @@ export async function createWorld(
   mark('sky');
   o.progress(1, 'Painting the sky');
   await o.pause();
+  const front = together([land.tree.skills, land.ledger.board, land.deck.panels.sharp]);
   const post = new Post(r, scene, cam, sunMap, sky.noise, {
-    front: together([land.tree.skills, land.ledger.board, land.deck.panels.sharp]),
+    front,
     gi,
     scale: o.scale,
     blur: o.blur,
     debug: o.debug,
+    plain: o.quality.route,
   });
   post.exposure.value = M.exposure;
   const w = new World(
@@ -237,6 +254,7 @@ export async function createWorld(
     w.picker,
   );
   scene.add(w.finds.group);
+  if (o.quality.route) for (const part of [scene, front.front]) onePass(part);
   Object.assign(w.marks, marks);
   w.lensOf = { node: lens, now: picture };
   return w;

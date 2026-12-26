@@ -372,16 +372,21 @@ test.describe('the opening, on a first visit', () => {
     return release;
   };
   const opening = (page: Page) => page.locator('.opening');
+  const TOO_QUICK =
+    'on a touch device it is over in about a second (ADR-110): see the last test here';
 
   test('a slow city does not keep the visitor, nor move them when it comes', async ({
     context,
+    isMobile,
   }) => {
     const page = await context.newPage();
     const errors = trackErrors(page);
     const release = await hold(page);
     await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
-    await expect(opening(page)).toBeVisible();
-    await expect(page.getByRole('status').filter({ hasText: 'Building the city' })).toBeVisible();
+    if (!isMobile) {
+      await expect(opening(page)).toBeVisible();
+      await expect(page.getByRole('status').filter({ hasText: 'Building the city' })).toBeVisible();
+    }
     await expect(heading(page)).toHaveAccessibleName('Harshvardhan Singh'); // there from the start
     await expect(opening(page)).toHaveCount(0, { timeout: 11_000 });
     await expect(page.locator('#hero')).toHaveAttribute('data-on', 'true');
@@ -396,8 +401,8 @@ test.describe('the opening, on a first visit', () => {
   });
 
   test('a wheel, a key and the button each end it at once', async ({ context, isMobile }) => {
+    test.skip(isMobile, TOO_QUICK);
     for (const on of ['wheel', 'key', 'Skip'] as const) {
-      if (on === 'wheel' && isMobile) continue; // a phone has none
       const page = await context.newPage(); // a tab of its own: a first visit again
       await hold(page);
       await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
@@ -432,7 +437,11 @@ test.describe('the opening, on a first visit', () => {
     await expect(state(page)).toHaveAttribute('data-heard', '3');
   });
 
-  test('a tap ends it too, and a page opened meanwhile ends it for good', async ({ context }) => {
+  test('a click ends it too, and a page opened meanwhile ends it for good', async ({
+    context,
+    isMobile,
+  }) => {
+    test.skip(isMobile, TOO_QUICK);
     const page = await context.newPage();
     await hold(page);
     await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
@@ -459,11 +468,13 @@ test.describe('the opening, on a first visit', () => {
 
   test('it plays once in a tab, and never where less motion is asked for or a section is', async ({
     context,
+    isMobile,
   }) => {
     const page = await context.newPage();
     await hold(page);
     await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
-    await expect(opening(page)).toBeVisible();
+    if (isMobile) await expect(page.locator('.ui')).toHaveClass(/is-ready/);
+    else await expect(opening(page)).toBeVisible();
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('.ui')).toHaveClass(/is-ready/);
     await expect(opening(page)).toHaveCount(0);
@@ -478,6 +489,47 @@ test.describe('the opening, on a first visit', () => {
       await expect(other.locator('.ui'), path).toHaveClass(/is-ready/);
       await expect(opening(other), path).toHaveCount(0);
     }
+  });
+
+  test('on a touch device it plays, but does not wait for the city', async ({
+    browser,
+    browserName,
+  }) => {
+    test.skip(browserName === 'firefox', 'Firefox has no phone emulation');
+    const context = await browser.newContext({
+      viewport: { width: 412, height: 839 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      const times: number[] = ((window as Window & { opened?: number[] }).opened = []);
+      const look = () => {
+        const on = 'opening' in document.documentElement.dataset;
+        if (on === (times.length === 0)) times.push(performance.now());
+      };
+      new MutationObserver(look).observe(document, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-opening'],
+      });
+    });
+    const release = await hold(page); // no city at all until the end of the test
+    await page.goto('/?quality=phone', { waitUntil: 'domcontentloaded' });
+    await expect
+      .poll(() => page.evaluate(() => (window as Window & { opened?: number[] }).opened!.length))
+      .toBe(2);
+    const [from, to] = await page.evaluate(
+      () => (window as Window & { opened?: number[] }).opened!,
+    );
+    expect(to! - from!).toBeGreaterThan(900); // it was seen
+    expect(to! - from!).toBeLessThan(3000); // 1.1 s, and room for a slow test machine
+    await expect(opening(page)).toHaveCount(0);
+    await expect(page.locator('.ui')).toHaveClass(/is-ready/);
+    await expect(state(page)).toHaveAttribute('data-city', 'loading');
+    await expect(heading(page)).toBeVisible();
+    release();
+    await context.close();
   });
 });
 

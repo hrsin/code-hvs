@@ -13,17 +13,17 @@ import {
   Mesh,
   Vector3,
 } from 'three/webgpu';
-import { type Cap, type Kind, layout, LOWS, type Spot, TOWERS } from './plan';
+import { type Cap, type Kind, layout, LOWS, plainer, type Spot, TOWERS } from './plan';
 import { type Bucket, Kit } from './kit';
 import type { Rng } from '../engine/rng';
+import type { Quality } from '../engine/quality';
+import type { Gaps } from './clearance';
 import { FOLDED } from '../engine/placed';
 import { SKINS } from './skins';
 import type { Standing } from './walls';
 import type { Sector, Band, Part, Tint, Foot } from './sectors';
 
-/** Metres at which a sector changes between real piers with roof clutter and plain silhouettes, with a gap so it cannot flicker. */
-const NEAR = 320;
-
+/** Metres past the near distance (Quality.near) at which a sector goes back to its silhouettes: a gap, so it cannot flicker. */
 const HOLD = 40;
 
 /** Size of a sector along the canyon and across it. */
@@ -31,8 +31,12 @@ const DEPTH = 212;
 
 const WIDTH = 215;
 
-/** Silhouettes are drawn in long bands of city, one mesh to a design: a few hundred draws instead of thousands. */
-const BAND = 1250;
+/** The tower at the left edge of the opening view, large in it: always in detail from there, whatever the near distance. */
+const FRAME = { x: -91, z: 811 };
+const FRAMING = 340;
+
+/** Metres from the route past which nobody on it can see a walker, nor what they walk round. */
+const WALKERS = 420;
 
 /** Every building the plan asks for. Near ones come in sectors with full detail, the rest in bands of silhouettes; both are recorded once and replayed. */
 export class Skyline {
@@ -56,8 +60,14 @@ export class Skyline {
     private mats: Record<Bucket, Material>,
     private rng: Rng,
     cap: Cap,
+    private away: Gaps,
+    private q: Pick<Quality, 'near' | 'route' | 'band' | 'plain'>,
   ) {
     const plan = layout(rng.fork(1), cap);
+    if (q.plain) {
+      plan.towers = plainer(plan.towers, TOWERS);
+      plan.lows = plainer(plan.lows, LOWS);
+    }
     this.towers = plan.towers;
     this.lows = plan.lows;
     this.open = plan.open;
@@ -72,6 +82,8 @@ export class Skyline {
             id: grid.size + 1,
             box: new Box3(),
             near: new BundleGroup(),
+            built: false,
+            framing: false,
             close: false,
             towers: [],
             lows: [],
@@ -82,7 +94,7 @@ export class Skyline {
     };
     const bands = new Map<number, Band>();
     const of = (s: Spot): Band => {
-      const k = Math.floor(s.z / BAND);
+      const k = this.q.band === Infinity ? 0 : Math.floor(s.z / this.q.band);
       let b = bands.get(k);
       if (!b) {
         bands.set(k, (b = { box: new Box3(), group: new BundleGroup(), towers: [], lows: [] }));
@@ -118,6 +130,9 @@ export class Skyline {
   *raise(): Generator<void> {
     for (const q of this.sectors) {
       q.near.visible = false;
+      if (!this.reached(q)) continue;
+      q.built = true;
+      q.framing = q.towers.some((s) => Math.hypot(s.x - FRAME.x, s.z - FRAME.z) < 34);
       this.group.add(q.near);
       yield* this.fill(q, q.near, 1);
     }
@@ -125,6 +140,12 @@ export class Skyline {
       this.group.add(b.group);
       yield* this.fill(b, b.group, 2);
     }
+  }
+
+  /** Whether the camera, on its route, ever comes near enough to a sector to see its detail. */
+  private reached(q: Sector): boolean {
+    const far = this.q.near + HOLD + 60; // a building reaches some way out from its middle
+    return !this.q.route || [...q.towers, ...q.lows].some((s) => this.away.flat(s.x, s.z) < far);
   }
 
   private *fill(
@@ -214,6 +235,7 @@ export class Skyline {
       const mesh = new Mesh(own, this.mats[bucket]);
       // a recorded bundle replays whatever was visible when it was made, so nothing inside may be culled on its own
       mesh.frustumCulled = false;
+      mesh.matrixAutoUpdate = false; // it never moves, and there are thousands
       // silhouettes leave shadows to the sun map
       mesh.castShadow = lod === 1 && bucket !== 'lamp';
       mesh.receiveShadow = bucket !== 'lamp';
@@ -231,7 +253,8 @@ export class Skyline {
         [this.lows, LOWS, 100],
       ] as const
     ).flatMap(([list, kinds, id0]) =>
-      list.map((s) => {
+      list.flatMap((s) => {
+        if (this.q.route && this.away.flat(s.x, s.z) > WALKERS) return [];
         let f = cache.get(id0 + s.kind);
         if (!f) {
           let w = 0;
@@ -295,12 +318,15 @@ export class Skyline {
   update(cam: Camera): void {
     this.view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(this.view, cam.coordinateSystem, cam.reversedDepth);
+    const { near } = this.q;
     for (const s of this.sectors) {
+      if (!s.built) continue; // its silhouettes are all there is
       const d = s.box.distanceToPoint(cam.position);
-      s.close = d < (s.close ? NEAR + HOLD : NEAR);
+      const from = s.framing ? FRAMING : near;
+      s.close = d < (s.close ? from + HOLD : from);
       s.near.visible =
         (s.close && (d < 260 || this.frustum.intersectsBox(s.box))) ||
-        (this.warm !== null && s.box.distanceToPoint(this.warm) < NEAR);
+        (this.warm !== null && s.box.distanceToPoint(this.warm) < near);
       FOLDED[s.id] = s.close ? 1 : 0;
     }
     for (const b of this.bands) b.group.visible = this.frustum.intersectsBox(b.box);

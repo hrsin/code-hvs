@@ -33,6 +33,7 @@ export class Dressing {
     city: { towers: readonly Spot[]; lows: readonly Spot[] },
     gap: Gaps,
     rng: Rng,
+    most = Infinity,
   ): Generator<void> {
     const k = new Kit();
     const boards: Poster[] = [];
@@ -87,9 +88,14 @@ export class Dressing {
     }
     line(k, cloth, -84, 94.4, 84, 0, rng);
     line(k, cloth, -84, 94.4, 87.5, 0.06, rng);
+    // fewer signs: the ones the visitor passes closest to stay
+    if (more.length > most) {
+      const far = (s: SignSpec): number => gap.full(s.x, s.y, s.z);
+      more.sort((a, b) => far(a) - far(b)).length = most;
+    }
     this.placed = { boards, signs: more, cloths: cloth.length };
     yield;
-    const neon = yield* buildSigns([...signs, ...more], m.solid);
+    const neon = yield* buildSigns([...signs, ...more], m.solid, most < Infinity);
     const sheets = new Boards(boards);
     yield;
     const flags = new Cloths(cloth);

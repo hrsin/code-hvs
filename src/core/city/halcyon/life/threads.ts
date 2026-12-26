@@ -2,6 +2,7 @@ import { FLEET, type Type } from './fleet';
 import {
   AdditiveBlending,
   type BufferAttribute,
+  type BufferGeometry,
   DataTexture,
   FloatType,
   Group,
@@ -21,6 +22,7 @@ import { drawType } from './swarm';
 import { type N, T } from '../engine/tsl';
 import { merged } from './fleet/maker';
 import { airFade, lightOnly, U } from '../engine/air';
+import { mark, marked } from './fleet/coat';
 import { byKind, finishes } from './fleet/finish';
 import { type Thread, POINTS } from './thread-plan';
 
@@ -63,14 +65,22 @@ export class Threads {
   private map: DataTexture;
   private bin: { dispose(): void }[] = [];
 
-  constructor(list: readonly Thread[], rng: Rng, glow: GlowGrid, scans: Texture) {
+  constructor(
+    list: readonly Thread[],
+    rng: Rng,
+    glow: GlowGrid,
+    scans: Texture,
+    models = Infinity,
+    private shared = false,
+  ) {
+    const kinds = KINDS.slice(0, models);
     const data = new Float32Array(POINTS * list.length * 4);
     list.forEach((l, j) => l.points.forEach((p, i) => data.set([...p, 0], (j * POINTS + i) * 4)));
     this.map = new DataTexture(data, POINTS, list.length, RGBAFormat, FloatType);
     this.map.minFilter = this.map.magFilter = NearestFilter;
     this.map.needsUpdate = true;
     this.bin.push(this.map);
-    const runs: number[][] = KINDS.map(() => []);
+    const runs: number[][] = kinds.map(() => []);
     const lights: number[] = [];
     // convoys nose to tail, then ordinary traffic, then a gap with perhaps one straggler in it
     let convoy = 0;
@@ -99,8 +109,8 @@ export class Threads {
       }
       for (let i = 0; i < l.cars; i++) {
         // buses and freight take up more of the lane, so they get room in front and behind
-        const type = drawType(rng, KINDS);
-        const room = KINDS[type]!.parks ? 0 : 0.5;
+        const type = drawType(rng, kinds);
+        const room = kinds[type]!.parks ? 0 : 0.5;
         s += spacing() + room;
         at.push([s, type]);
         s += room;
@@ -118,7 +128,7 @@ export class Threads {
       }
       return rows.flat();
     });
-    KINDS.forEach((t, i) => this.kind(t, mixed[i]!, rng, glow, scans));
+    kinds.forEach((t, i) => this.kind(t, mixed[i]!, rng, glow, scans));
     const all = new Float32Array([...mixed.flat(), ...lights]);
     this.count = all.length / 4;
     const rank = new Float32Array([
@@ -167,7 +177,16 @@ export class Threads {
     ['aPaint', 'aSecond', 'aNeon'].forEach((k, i) =>
       g.setAttribute(k, new InstancedBufferAttribute(cols[i]!, 3)),
     );
+    if (this.shared) {
+      mark(g, shape, n);
+      if (this.coat) {
+        this.hang(type, g, src, this.coat);
+        return;
+      }
+    }
     const m = new MeshStandardNodeMaterial();
+    this.coat = m;
+    this.bin.push(m);
     const r = attribute('aRun', 'vec4');
     const of = (k: string) => varying(attribute(k, 'vec3'));
     const put = (time: N): N => {
@@ -197,7 +216,7 @@ export class Threads {
         paint: of('aPaint'),
         second: of('aSecond'),
         neon: of('aNeon'),
-        shape,
+        ...(this.shared ? marked() : { shape }),
         scans,
         glow,
       }),
@@ -209,11 +228,20 @@ export class Threads {
     m.metalnessNode = f.metal;
     m.emissiveNode = f.light;
     m.aoNode = f.shade;
+    this.hang(type, g, src, m);
+  }
+  private coat: MeshStandardNodeMaterial | null = null;
+  private hang(
+    type: Type,
+    g: BufferGeometry,
+    src: BufferGeometry,
+    m: MeshStandardNodeMaterial,
+  ): void {
     const mesh = new Mesh(g, m);
     mesh.frustumCulled = false;
     mesh.name = type.name;
     this.mesh.add(mesh);
-    this.bin.push(g, src, m);
+    this.bin.push(g, src);
   }
 
   private share = T.uniform!(1);

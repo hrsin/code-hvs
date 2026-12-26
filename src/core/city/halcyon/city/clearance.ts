@@ -67,8 +67,9 @@ export const gaps = (route: readonly Vector3[]): Gaps => ({
 export function clearance(route: readonly Vector3[]): Cap {
   return (x, z, r) => {
     let top = 1e9;
+    const wide = (r + BESIDE) ** 2;
     for (const p of route) {
-      if (Math.hypot(p.x - x, p.z - z) < r + BESIDE) top = Math.min(top, p.y - BELOW);
+      if ((p.x - x) ** 2 + (p.z - z) ** 2 < wide) top = Math.min(top, p.y - BELOW);
     }
     for (const s of SIGHTS) {
       const dx = s.to[0] - s.eye[0];

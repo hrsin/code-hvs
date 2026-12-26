@@ -1167,3 +1167,34 @@ Values the brief does not pin, chosen here:
 - **Only what is so:** `award: true` marks a prize among the achievements, so finishing an event is not passed off as one. `affiliation`, not `alumniOf`: the degree is not finished. No `image`: there is no photo, and Google asks for no stand-in.
 - **Projects:** `searchDescription` (optional) stands in for a summary that is too long. Only Verse has one.
 - **Not done:** `llms.txt`, which Google says it ignores.
+
+### ADR-109: A lighter city for phones (2026-12-26)
+- **Why:** the owner found phones still slow. On an emulated Pixel 7 (4 times slower processor, 10 Mbps, WebGL 2 drawn through OpenGL) the city took about 29 s to show, 70% of it shaders and building in script, and then ran at 7.5 fps with some 1,750 draws a frame. The `phone` tier thinned the traffic and the picture, but built the same city as a computer: 8,400 meshes of near detail in 444 sectors, though a phone never leaves the camera's route (ADR-102).
+- **Decision (owner: cut buildings, signs and shaders on phones; computers as they were):** new fields of `Quality` (`engine/quality.ts`). Every tier but `phone` has the values it always had (`WHOLE`).
+  - `route`: near detail stands only where the route comes close to it, and crowds only where they can be seen from it. The two cars, the gates and the limit that only free flight shows are not built or not warmed up.
+  - `near`: detail from 170 m instead of 320. The tower that frames the opening view keeps 340 (`FRAME` in `skyline.ts`).
+  - `band`: all silhouettes in one band, one draw to a design. `plain`: each design in one stone, 44 shapes instead of 60; every building keeps its place and height.
+  - `signs`: the 16 neon signs nearest the route, of 51, with coarser tubes. `models` and `cars`: four models of vehicle instead of ten, half the cars.
+  - One shadow cascade of 120 m, drawn every second frame; the city's sun map does the rest. A light grid of half the size. Loading frames take at least five materials each: a slow phone used to be given the smallest ones, so it had the most frames.
+- **For every tier, with the same result:** a vertex's values are pushed one by one, buildings no longer work out a matrix each frame, and the route's clearance compares squares.
+- **Result** (same phone, two runs): the city shows after 17.7 to 17.8 s instead of 26.7 to 29.2, and runs at 15 fps instead of 7.5, with 480 to 690 draws instead of 1,090 to 1,755. Not tried on a real phone.
+- **Computers unchanged:** the static geometry (every vertex and every building's place), the inventory and the draws of `high` and `low` are the same as before, compared by hash.
+- **Trade-offs:** on phones a few domes are green instead of gold, and buildings between 170 and 320 m have painted windows. `?quality=phone` on a computer still flies, over a city that is plain away from the route.
+- **Alternatives:** fewer buildings (the gaps show, and they are cheap once drawn together); no 3D on phones (the owner wants it); one merged mesh for each sector (fewer draws yet, but more memory and longer building).
+
+### ADR-110: On touch devices the opening does not wait for the city (2026-12-26)
+- **Decision (owner):** shorten the opening of ADR-105 on phones. There the name stood for 6.5 s and opened for 2.7 s, always the longest it may, because a phone needs far longer than that for the city. The page behind it was ready all along.
+- **Now, on touch devices:** the name fills in 0.2 s, whatever the city is doing, and the same way through it takes 0.9 s (`TEMPO_TOUCH`, `opening/sheet.ts`). It opens onto the still picture, and the city fades in when it is built. The server's first paint has shown the name before that. No Skip button: it would be gone before a finger reached it. A swipe still ends it.
+- **Computers** keep the opening as it was.
+- **Alternatives:** no opening on phones (the owner likes it, and it costs a second); waiting for the still picture (a slow connection would be back to seconds; the mist lies under the page until then).
+
+### ADR-111: Fewer shaders on phones: one paint for every vehicle (2026-12-26)
+- **Why:** after ADR-109 the phone tier still spent about 5 of its 18 s on shaders, nearly all of it three.js writing them in script, not the graphics card compiling them. The most went to vehicles: every model, distance, train and airship had a material of its own, though they differ only in six panel seams, the wear and a flashing light.
+- **Decision (owner: cut more shaders):** on the `phone` tier (`Quality.route`) only:
+  - **One coat** (`life/fleet/coat.ts`): those differences come as data with each copy, and `Herd` places the copies from plain attributes, because three.js's `InstancedMesh` describes its shader afresh for every mesh. The lead car wears it too, in one piece, without clear coat, riders and number plate. Distant traffic has one material for its four models.
+  - Clear two-sided sheets are drawn once (`forceSinglePass`); three.js draws them back and front, with a shader for each.
+  - No picture of the surfaces' directions, which only the contact shadows of the stronger tiers read. One cloth for near and far walkers.
+- **Limits to keep:** eight vertex buffers to a mesh (WebGPU) and sixteen attributes. `Herd` uses all eight; `coat.test.ts` counts them.
+- **Result** (emulated Pixel 7 as in ADR-109, two runs): 85 shaders written instead of 137; that stage takes 2.6 to 2.8 s instead of 4.7 to 5.0, and the city shows after 14.0 to 14.4 s instead of 17.7 to 18.7 (part of it because the lead car is a simpler model). 30 fps instead of 15. Through WebGPU, one run in Edge: 15.2 s and 55 fps. Not tried on a real phone.
+- **Computers unchanged:** the text of every shader of `high` (212) and `low` (208), the geometry and the draws are the same as before.
+- **Alternatives:** the coat on every tier (it would load faster there too, but the owner wants computers as they are); building the shaders of the later sections after the city shows (ADR-090 did that; about another half second for the risk of a stutter in flight).

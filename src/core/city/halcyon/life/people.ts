@@ -43,11 +43,13 @@ export class People {
     readonly crowds: readonly Crowd[],
     private glow: GlowGrid,
     seed: number,
+    plain = false,
   ) {
     this.mats = [
       peopleMaterial(this.glow, this.bin, true),
       peopleMaterial(this.glow, this.bin, false),
     ];
+    if (plain) this.mats[0] = this.mats[1]!; // on a phone the plain cloth does for those close by too
     const r = new Rng(seed);
     for (const c of crowds) this.area(c, r);
   }
