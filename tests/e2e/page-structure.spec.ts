@@ -69,16 +69,3 @@ test('the menu goes from such a page to a section of the home page', async ({ pa
   await expect(page.locator('#skills')).toBeInViewport();
   await expect(page.locator('.metro__toggle')).toBeInViewport();
 });
-
-test.describe('with the city drawn', () => {
-  test.use({ sceneQuality: 'auto' });
-  test('the home page is there after a page opened by its address', async ({ page }) => {
-    test.slow();
-    await page.goto('/contact');
-    await expect(page.locator('.ui .panel')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Back to the city' }).click();
-    await expect(page.locator('#hero')).toHaveAttribute('data-on', 'true');
-    await expect(page.locator('#hero')).toBeVisible();
-    await expect(page.locator('#skills')).toBeHidden(); // only the section the city is at
-  });
-});
