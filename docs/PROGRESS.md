@@ -83,6 +83,11 @@ Plan: `docs/superpowers/plans/2026-12-25-through-the-name.md`. The owner chose b
 - [x] N6 — `main` merged in: the headlines moved to `content.yaml`, and the decision is ADR-105, because `main` had used 104 — DONE (the commit that adds this line). PR 32 now goes into `main`.
 - [x] N7 — The first screen comes with the HTML, so a phone reads it at about 1.1 s instead of 4.2 s (ADR-106) — DONE (the commit that adds this line). Verify PASS (934 unit tests); e2e in five projects 1017 passed, 0 failed, 358 skipped; Lighthouse PASS on phone (98 to 100) and desktop. `/experience` and `/skills` still wait for the app.
 
+### Night by default, and two lab graphs (branch `claude/serene-shannon-fepdlz`)
+- [ ] G1 — Night is the default for everyone (ADR-112) — DONE (the commit that adds this line)
+- [ ] G2 — Visits graph with its own dropdown (ADR-113) — DONE (the commit that adds this line)
+- [ ] G3 — Visits by device (ADR-114) — DONE (the commit that adds this line)
+
 ### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
 - [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.
 - Job 5, the résumé, is on the branch `claude/resume-rebuild`.
@@ -572,6 +577,9 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-26 | phase-11 | PC1 | DONE | phones build a smaller city: 29 s to 18 s, 7.5 to 15 fps (emulated) | 8d4fa5c
 2026-12-26 | phase-11 | PC2 | DONE | the opening on touch devices: 10.7 s to 2.5 s (emulated) | 9bed2b8
 2026-12-26 | phase-11 | PC3 | DONE | fewer shaders on phones: 18 s to 14 s, 15 to 30 fps (emulated) | d20ef69
+2026-12-26 | phase-11 | fix | DONE | the About page's sign test no longer races the map, whose hidden card is a sign too; test only (branch `fix/about-sign-test`) | this commit
+2026-12-26 | claude/serene-shannon-fepdlz | G1–G3 | DONE | Night by default (ADR-112), visits graph with its own periods (ADR-113), visits by device (ADR-114), on main with PRs 33 and 34. Verify PASS (983 unit tests); e2e on chromium and pixel-7 pass without the 3D file; Firefox, WebKit and Lighthouse not run. Next: the owner reviews the PR, and switches a Day default saved at /lab/ui to Night | the three commits of the PR
+2026-12-26 | claude/serene-shannon-fepdlz | G4 | DONE | The 3D city tests get 10 minutes, as the wheel's has: on a slow GitHub runner two were cut off at 6 while still at work, on main too. Verify PASS (983) | this commit
 2026-12-26 | phase-11 | LT1 | DONE | Loading stages of the 3D city for real visitors, in the lab (ADR-120) | d868799
 
 ## Phase exit reports

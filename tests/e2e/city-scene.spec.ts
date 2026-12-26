@@ -310,6 +310,7 @@ test("on a phone, a first visit's question leaves the form's button free", async
 test('by day the section one is in stands on a dark ground in the rail', async ({ context }) => {
   const page = await context.newPage(); // the fixture's own waits for the city in goto
   await beenHere(page);
+  await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'day'));
   await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: the rail is the same without it
   await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.ui')).toHaveClass(/is-ready/);
@@ -593,6 +594,7 @@ test('the projects card shows one project at work, and its numbers choose which'
   test.skip(isMobile, "phones use the gallery's own buttons");
   const page = await context.newPage(); // the fixture's own waits for the city in goto
   await beenHere(page);
+  await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'day'));
   await page.route(/\/Engine\.[^/]*\.js/, () => {}); // never answered: it has to work before the gallery is there
   await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
   const card = page.locator('#projects');
@@ -616,10 +618,11 @@ test('with 3D off, neither the engine nor its textures are downloaded', async ({
   await expect(state(page)).toHaveAttribute('data-city', 'flat');
   await page.waitForTimeout(500);
   expect(asked.filter((u) => /\/halcyon\/|\/Engine\./.test(u))).toEqual([]);
-  expect(asked.some((u) => /\/stills\/hero-day-(wide|tall)\.webp/.test(u))).toBe(true); // tall on phones
+  expect(asked.some((u) => /\/stills\/hero-night-(wide|tall)\.webp/.test(u))).toBe(true); // tall on phones
   // and the picture goes along with the reader
   await page.locator('#skills').scrollIntoViewIfNeeded();
-  await expect.poll(() => asked.some((u) => /\/stills\/skills-day-/.test(u))).toBe(true);
+  await expect.poll(() => asked.some((u) => /\/stills\/skills-night-/.test(u))).toBe(true);
+  expect(asked.filter((u) => /\/stills\/\w+-day-/.test(u))).toEqual([]); // night is the default (ADR-112)
 });
 
 test.describe('on a touch device', () => {
@@ -673,7 +676,7 @@ test.describe('on a touch device', () => {
     await drawn(page);
     await expect(state(page)).toHaveAttribute('data-play', 'scroll');
     expect(asked.filter((u) => /\/halcyon\/tex\/scans-(512|1024)/.test(u))).toEqual([]);
-    expect(asked.some((u) => u.includes('/stills/hero-day-tall.webp'))).toBe(true);
+    expect(asked.some((u) => u.includes('/stills/hero-night-tall.webp'))).toBe(true);
     expect(errors).toEqual([]);
   });
 });

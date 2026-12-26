@@ -34,7 +34,7 @@ export function dashboardCells(
   const audience: Cell[] = [
     {
       id: 'traffic',
-      label: 'Page views',
+      label: 'Visits',
       span: 8,
       md: 6,
       Comp: Traffic,
@@ -78,7 +78,7 @@ export function dashboardCells(
       span: 3,
       md: 3,
       Comp: Devices,
-      props: { devices: d.top.devices },
+      props: { devices: d.visitDevices, visits: d.totals.visits },
     },
     {
       id: 'landings',

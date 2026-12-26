@@ -174,7 +174,9 @@ test("the pages over the city wear the city's lettering and signs", async ({ pag
     await expect(page.locator('.about .action--liquid'), path).toHaveCount(0);
   }
   await page.goto('/about');
-  await expect(page.locator('.about .sign')).toHaveCount(4); // the time, the roles, the helix, the stories
+  // the time, the roles, the helix, the stories; not the map's own card, which comes once the map has loaded
+  await expect(page.locator('.home-map__card')).toBeAttached();
+  await expect(page.locator('.about .sign:not(.home-map__card)')).toHaveCount(4);
 });
 
 test('the experience section has a card for every role: title, team and dates', async ({
@@ -281,24 +283,24 @@ test('the menu goes from page to page, and back to the city', async ({ page }) =
   expect(await kept(page)).toBe(true);
 });
 
-test('a first visit is by day; the switch goes on to dusk, then night, and is remembered', async ({
+test('a first visit is by night; the switch goes on to day, then dusk, and is remembered', async ({
   page,
 }) => {
   const theme = page.locator('html');
   await page.goto('/');
-  await expect(theme).toHaveAttribute('data-theme', 'day');
-  expect(await page.evaluate(() => localStorage.getItem('neon-deck:theme'))).toBeNull();
+  await expect(theme).toHaveAttribute('data-theme', 'night');
+  const kept = () => page.evaluate(() => localStorage.getItem('neon-deck:theme'));
+  expect(await kept()).toBeNull();
   const time = page.getByRole('slider', { name: 'Time of day' });
   await time.click();
+  await expect(theme).toHaveAttribute('data-theme', 'day');
+  await expect.poll(kept).toBe('day');
+  await page.goto('/about');
+  await expect(theme).toHaveAttribute('data-theme', 'day');
+  await page.getByRole('dialog').getByRole('slider', { name: 'Time of day' }).click();
   await expect(theme).toHaveAttribute('data-mood', 'dusk');
   await expect(theme).toHaveAttribute('data-theme', 'night'); // dusk wears the night's colours
-  await time.click();
-  await expect(theme).toHaveAttribute('data-mood', 'night');
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('neon-deck:theme')))
-    .toBe('night');
-  await page.goto('/about');
-  await expect(theme).toHaveAttribute('data-theme', 'night');
+  await expect.poll(kept).toBe('dusk');
 });
 
 test.describe('without JavaScript', () => {

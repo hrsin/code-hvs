@@ -11,6 +11,13 @@ function addCounts(a: Counts, b: Counts): Counts {
   return out;
 }
 
+function mergeCounts(a: Record<string, Counts>, b: Record<string, Counts>): Record<string, Counts> {
+  const out: Record<string, Counts> = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)]))
+    out[k] = addCounts(a[k] ?? {}, b[k] ?? {});
+  return out;
+}
+
 function mergeDays(a: Summary['days'], b: Summary['days']): Summary['days'] {
   const out: Summary['days'] = {};
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
@@ -60,10 +67,6 @@ export function mergeSummaries(a: Summary, b: Summary): Summary {
     const y = b.speed[k] ?? [0, 0, 0, 0, 0, 0];
     speed[k] = x.map((n, i) => n + (y[i] ?? 0));
   }
-  const clicks: Record<string, Counts> = {};
-  for (const k of new Set([...Object.keys(a.clicks), ...Object.keys(b.clicks)])) {
-    clicks[k] = addCounts(a.clicks[k] ?? {}, b.clicks[k] ?? {});
-  }
   return {
     views: a.views + b.views,
     visits: a.visits + b.visits,
@@ -78,7 +81,7 @@ export function mergeSummaries(a: Summary, b: Summary): Summary {
     refs: addCounts(a.refs, b.refs),
     emails: a.emails + b.emails,
     speed,
-    clicks,
+    clicks: mergeCounts(a.clicks, b.clicks),
     dropped: a.dropped + b.dropped,
     days: mergeDays(a.days, b.days),
     pageTime: mergePageTime(a.pageTime, b.pageTime),
@@ -95,6 +98,7 @@ export function mergeSummaries(a: Summary, b: Summary): Summary {
     engaged: a.engaged + b.engaged,
     scroll: mergeRows(a.scroll, b.scroll),
     errors: addCounts(a.errors, b.errors),
+    visitDevices: mergeCounts(a.visitDevices, b.visitDevices),
     city: mergeCity(a.city, b.city),
   };
 }

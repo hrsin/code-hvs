@@ -85,6 +85,23 @@ describe('lab kit', () => {
     expect(html).not.toContain('NaN');
   });
 
+  it('DotLine labels its points under the line, and dashes the way to an unfinished one', async () => {
+    const container = await AstroContainer.create();
+    const points = [
+      { label: 'Oct 2026', short: 'Oct', value: null },
+      { label: 'Nov 2026', short: 'Nov', value: 6 },
+      { label: 'Dec 2026, so far', short: 'Dec', value: 2, partial: true },
+    ];
+    const html = await container.renderToString(DotLine, { props: { points, title: 'Visits' } });
+    expect(html).toMatch(/<path class="line"[^>]*d="M450 10 h0"/); // November, in its own column
+    expect(html).toMatch(/<path class="line line--open"[^>]*d="M450 10 L750 /);
+    const ticks = html.match(/<ol class="ticks"[^>]*aria-hidden="true"[\s\S]*?<\/ol>/)?.[0] ?? '';
+    expect(count(ticks, /<li/g)).toBe(3);
+    expect(ticks).toContain('–');
+    expect(count(ticks, /so far/g)).toBe(1);
+    expect(html).not.toContain('NaN');
+  });
+
   it('DotLine names its first column "Period" unless told', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(DotLine, {

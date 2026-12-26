@@ -767,8 +767,9 @@ pages:
             How long each part of the 3D city takes to load, how smoothly it runs, and whether a
             visitor left before it appeared.
           - >-
-            The kind of device (phone, tablet or desktop), the window size, the country and
-            continent.
+            The kind of device (phone, tablet or computer), the window size, the country and
+            continent. The width of the screen is used to estimate the kind of computer (a laptop or
+            a large screen); the width itself is not kept.
           - >-
             The name of the site a visitor came from, such as linkedin.com, and the campaign tags in
             the link that brought them (utm_source, utm_medium, utm_campaign).

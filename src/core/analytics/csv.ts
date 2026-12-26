@@ -7,10 +7,18 @@
 import { channelName } from './channels';
 import { cityRows } from './cityFigures';
 import type { Dashboard, Range } from './dashboard';
+import { VISIT_DEVICES } from './visitDevices';
+import type { VisitView } from './visitSeries';
 import type { Split } from './vitals';
 
 export type Row = [section: string, item: string, metric: string, value: string | number | null];
 
+/** The visits graph's three views; an item is the period's first day. */
+const GRAPHS: [VisitView, string][] = [
+  ['7d', 'visits_7_days'],
+  ['5w', 'visits_5_weeks'],
+  ['6m', 'visits_6_months'],
+];
 const HEADER: Row = ['section', 'item', 'metric', 'value'];
 
 /** One cell, quoted when it needs to be, and never a formula. */
@@ -41,6 +49,7 @@ export function dashboardRows(d: Dashboard, meta: { range: Range; generatedAt: s
     ['meta', 'export', 'range', meta.range],
     ['meta', 'export', 'generated_at', meta.generatedAt],
     ['meta', 'export', 'week_based_from', d.totalsFrom],
+    ['meta', 'export', 'visits_by_device_from', d.visitDevices.since],
     ['summary', 'all', 'page_views', d.totals.views],
     ['summary', 'all', 'visits', d.totals.visits],
     ['summary', 'all', 'avg_visit_ms', d.totals.avgVisitMs],
@@ -57,6 +66,11 @@ export function dashboardRows(d: Dashboard, meta: { range: Range; generatedAt: s
   for (const p of d.series) {
     rows.push(['series', p.key, 'page_views', p.views], ['series', p.key, 'visits', p.visits]);
   }
+  for (const [view, section] of GRAPHS)
+    for (const p of d.visitGraphs[view].points)
+      rows.push([section, p.key, p.partial ? 'visits_so_far' : 'visits', p.visits]);
+  for (const k of VISIT_DEVICES)
+    rows.push(['visits_by_device', k, 'visits', d.visitDevices.counts[k]]);
   const c = d.conversions;
   for (const k of [
     'messages',

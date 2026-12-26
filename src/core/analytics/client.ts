@@ -6,6 +6,9 @@
 import { cityFields, type CityReading } from './cityEvent';
 import type { ActKind, ClientEvent, ErrorKind } from './events';
 
+/** The server's limit (`MAX_SCREEN`); not imported, so the browser is not sent the schema. */
+const MAX_SCREEN = 20_000;
+
 export const CONSENT_KEY = 'hvs-analytics-consent';
 export const VISITOR_KEY = 'hvs-visitor';
 /** `'1'`: the owner's browser, never counted. `'off'`: the owner chose to be counted. */
@@ -77,7 +80,15 @@ export function utmOf(search: string): Utm | null {
 }
 
 export interface Sender {
-  pageView(path: string, ref: string, w: number, h: number, utm?: Utm | null): void;
+  /** `screen`: the screen's width, to tell a laptop from a large screen (ADR-114). */
+  pageView(
+    path: string,
+    ref: string,
+    w: number,
+    h: number,
+    utm?: Utm | null,
+    screen?: number,
+  ): void;
   click(x: number, y: number): void;
   speed(ttfb: number, lcp?: number): void;
   /** A conversion or outbound click; sent at once, as the page may be about to go. */
@@ -112,7 +123,7 @@ export function createSender(deps: {
   };
 
   return {
-    pageView(path, ref, w, h, utm) {
+    pageView(path, ref, w, h, utm, screen) {
       view = deps.makeId();
       errors = new Set();
       const first = read(deps.session, SESSION_KEY) !== '1';
@@ -124,6 +135,8 @@ export function createSender(deps: {
         path,
         w: whole(w),
         h: whole(h),
+        // A width the server would refuse is left out: it would lose the whole batch.
+        ...(screen && screen > 0 && screen <= MAX_SCREEN ? { screen: whole(screen) } : {}),
         ...(ref ? { ref: ref.slice(0, 500) } : {}),
         ...(first ? { first: true as const } : {}),
         ...(visitor ? { visitor } : {}),
