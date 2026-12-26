@@ -14,6 +14,7 @@ import { T } from '../engine/tsl';
 import { U } from '../engine/air';
 import { finish } from '../engine/pace';
 import { Kit, type P3 } from '../city/kit';
+import { geometries } from '../city/kit-geometry';
 import { glyph } from './letters';
 import { rod, tube } from './loft';
 const { attribute, varying, vec3, float, floor, mix, sin, step, fract, dot, normalView, abs } = T;
@@ -238,7 +239,7 @@ export function* buildSigns(
   const group = new Group();
   const own: BufferGeometry[] = [glass];
   group.add(new Mesh(glass, m));
-  for (const [, g] of k.build()) {
+  for (const [, g] of geometries(k)) {
     const b = new Mesh(g, metals);
     b.castShadow = b.receiveShadow = true;
     group.add(b);

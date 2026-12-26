@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### A worker shapes the skyline (branch `perf/geometry-worker`, ADR-121)
+- [ ] GW1 — Prototype: the skyline is planned and shaped in a Web Worker while the files download; the city shows 1.0 to 1.4 s sooner (emulated), byte for byte the same — IN PROGRESS @ 2026-12-26. Owner: try it on a real phone; review.
+
 ### Where the loading time goes (branch `claude/loving-hopper-26fnac`, ADR-120)
 - [ ] LT1 — "What takes time to load" on the lab's Site health side: real visitors' loading stages, phones beside computers — DONE d868799. Owner: review; merge after the night-mode and graphs branch.
 

@@ -1231,3 +1231,20 @@ Values the brief does not pin, chosen here:
 - **Storage:** `Summary.city`, histograms per device: 24 buckets to each power of ten from 10 ms to 62 s, each 10% wide, so a median is out by at most that. The edges must never change. No database change; older summaries read as empty.
 - **Card:** medians, from five loads for each device. Below that it says how many there are. Tablets are counted and exported, not drawn: too few, and between the two in strength.
 - **Alternatives:** storing medians (they do not merge); every load's figures (raw events go after each week, ADR-075); user timing marks (visible to other scripts, and no simpler).
+
+### ADR-121: A worker shapes the skyline while the files download (2026-12-26, branch `perf/geometry-worker`, prototype)
+- **Why:** the page stands idle for up to 3 s while the city's files download, and only then works out the city. The owner asked for a prototype of a Web Worker, timed before and after.
+- **Decision:** `city/skyline.worker.ts` plans the skyline (`layout`, 0.55 s of an emulated phone's time) and builds the shape of each design (0.78 s) as soon as the camera's paths are known. The arrays are handed over, not copied. Everything comes from the seed, so the city is the same: the skyline's geometry, places and walkers' ground, and the avenue, plots and outskirts, are identical to the last byte on `phone` and `high`, built by the worker or by the page (compared by hash).
+- **If the worker is no help** (none, blocked, failed, or 1.5 s late once the files are there), the page does the same work itself, through the same functions.
+- **No three.js in the worker:** `Kit` now ends in plain arrays (`pack`), and `kit-geometry.ts` makes them geometry (`geometries(kit)` replaces `kit.build()`). The worker is 27 KB compressed; a test fails if anything it imports pulls in three.js.
+- **Result** (emulated Pixel 7, 4 times slower processor, RTX 5060 laptop, runs with the shaders already cached). Browsers cannot slow a worker, so its answer was held back by the same factor:
+
+| | City shows, before | Now | Build stage, before | Now |
+|---|---|---|---|---|
+| Phone, 10 Mbps | 14.1 to 14.2 s | 12.8 s | 4.8 to 5.0 s | 3.6 s |
+| Phone, 200 Mbps | 10.7 to 10.8 s | 9.7 to 9.8 s | 4.7 s | 3.8 s |
+| `high`, 3 times slower, 20 Mbps | 15.9 s | 14.5 to 14.7 s | 5.1 to 5.2 s | 4.0 to 4.1 s |
+
+- **What it does not do:** the longest single freeze is the same (about 0.4 s): it is not in this work. Time blocked in all falls by 6 to 12%. Not tried on a real phone.
+- **What is left on the page:** the landmarks (1.5 s on the phone) and signs (0.6 s) are tied to three.js objects and canvases. The clouds' noise (0.27 s, `cloudNoise`) is pure arithmetic and could go next.
+- **Alternatives:** shapes stored as a file (nothing to work out, but megabytes to download and a build step to keep in step); drawing the whole scene from a worker with OffscreenCanvas (would move the shaders too, but the scene reads the page throughout); Rust or WebAssembly (the same idle time does the job without a second language).

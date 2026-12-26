@@ -14,6 +14,7 @@ import type { Post } from '../life/walks';
 import type { Mats } from './block';
 import type { Rng } from '../engine/rng';
 import { type Bucket, Kit, type P3 } from './kit';
+import { geometries } from './kit-geometry';
 import { repeat } from './repeat';
 import { bush, tree } from './parts';
 import { R, HERALD_Z, shelter, kiosk, plaza } from './avenue-parts';
@@ -78,7 +79,7 @@ export class Avenue {
           own.push(...this.piece(k, kind, full, i).map((p) => ({ ...p, z: p.z + z })));
           back();
         });
-        shapes.set(`${name} ${full}`, { parts: [...k.build()], n: k.triangles, posts: own });
+        shapes.set(`${name} ${full}`, { parts: [...geometries(k)], n: k.triangles, posts: own });
       }
     };
     make('five', ['trees', 'stop', 'trees', 'crossing', 'trees']);
@@ -153,7 +154,7 @@ export class Avenue {
     plaza(this.rng, p, halos);
     const b = new BundleGroup();
     this.triangles += p.triangles;
-    for (const [k, g] of p.build()) {
+    for (const [k, g] of geometries(p)) {
       const q = new Mesh(g, near[k]);
       q.frustumCulled = false;
       q.castShadow = q.receiveShadow = k !== 'lamp';
