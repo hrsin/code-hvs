@@ -581,6 +581,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-26 | claude/serene-shannon-fepdlz | G1–G3 | DONE | Night by default (ADR-112), visits graph with its own periods (ADR-113), visits by device (ADR-114), on main with PRs 33 and 34. Verify PASS (983 unit tests); e2e on chromium and pixel-7 pass without the 3D file; Firefox, WebKit and Lighthouse not run. Next: the owner reviews the PR, and switches a Day default saved at /lab/ui to Night | the three commits of the PR
 2026-12-26 | claude/serene-shannon-fepdlz | G4 | DONE | The 3D city tests get 10 minutes, as the wheel's has: on a slow GitHub runner two were cut off at 6 while still at work, on main too. Verify PASS (983) | this commit
 2026-12-26 | phase-11 | LT1 | DONE | Loading stages of the 3D city for real visitors, in the lab (ADR-120) | d868799
+2026-12-26 | phase-11 | fix | DONE | the time of day is remembered when it is chosen, not once the switch rests (up to 4 s in Safari); found by the Safari run on main (branch `fix/remember-time-of-day`) | this commit
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
