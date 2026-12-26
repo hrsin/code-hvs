@@ -1,4 +1,4 @@
-import { BACK, openingAt, OPENING_MS } from '@core/city/opening/sheet';
+import { BACK, openingAt, OPENING_MS, TEMPO, TEMPO_TOUCH } from '@core/city/opening/sheet';
 import { expect, it } from 'vitest';
 
 it('starts as mist with a full name', () =>
@@ -24,4 +24,13 @@ it('only ever goes forward', () => {
     expect(now.mist).toBeLessThanOrEqual(last.mist);
     last = now;
   }
+});
+it('goes the same way in less time on a touch device', () => {
+  const { length } = TEMPO_TOUCH;
+  for (const share of [0, 0.3, 0.6, 0.9, 1])
+    expect(openingAt(share * length, true, length)).toEqual(openingAt(share * OPENING_MS, true));
+});
+it('keeps a phone little more than a second, and a computer as long as before', () => {
+  expect(TEMPO_TOUCH.wait + TEMPO_TOUCH.length).toBeLessThan(1200);
+  expect(TEMPO).toEqual({ wait: 6500, length: 2700 });
 });

@@ -3,6 +3,7 @@
 
 /* for those who cannot see the city: said, not shown */
 .ui .visually-hidden,
+.opening .visually-hidden,
 .sc-root .visually-hidden {
   position: absolute;
   width: 1px;

@@ -19,6 +19,14 @@ export const BACK = 190;
 const CLEAR = 700;
 const GO = 800;
 export const OPENING_MS = 2700;
+/** `wait`: ms the name stands at most, for the city to come; then it opens onto the picture of it. `length`: ms of the way through it. */
+export interface Tempo {
+  wait: number;
+  length: number;
+}
+export const TEMPO: Tempo = { wait: 6500, length: OPENING_MS };
+/** On a phone the city takes far longer than anyone would wait, so the name does not stand for it: the page comes first (ADR-110). */
+export const TEMPO_TOUCH: Tempo = { wait: 200, length: 900 };
 /** the camera comes forward from here, and arrives a little after the mist has gone */
 const FORWARD = [500, 3200] as const;
 /** the share of the way in which the mist goes */
@@ -30,7 +38,8 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export function openingAt(ms: number, narrow: boolean): Moment {
+export function openingAt(at: number, narrow: boolean, length = OPENING_MS): Moment {
+  const ms = (at * OPENING_MS) / length;
   const way = clamp((ms - GO) / (OPENING_MS - GO));
   return {
     fill: 1 - smooth(0, CLEAR, ms),

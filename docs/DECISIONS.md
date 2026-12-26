@@ -1181,3 +1181,9 @@ Values the brief does not pin, chosen here:
 - **Computers unchanged:** the static geometry (every vertex and every building's place), the inventory and the draws of `high` and `low` are the same as before, compared by hash.
 - **Trade-offs:** on phones a few domes are green instead of gold, and buildings between 170 and 320 m have painted windows. `?quality=phone` on a computer still flies, over a city that is plain away from the route.
 - **Alternatives:** fewer buildings (the gaps show, and they are cheap once drawn together); no 3D on phones (the owner wants it); one merged mesh for each sector (fewer draws yet, but more memory and longer building).
+
+### ADR-110: On touch devices the opening does not wait for the city (2026-12-26)
+- **Decision (owner):** shorten the opening of ADR-105 on phones. There the name stood for 6.5 s and opened for 2.7 s, always the longest it may, because a phone needs far longer than that for the city. The page behind it was ready all along.
+- **Now, on touch devices:** the name fills in 0.2 s, whatever the city is doing, and the same way through it takes 0.9 s (`TEMPO_TOUCH`, `opening/sheet.ts`). It opens onto the still picture, and the city fades in when it is built. The server's first paint has shown the name before that. No Skip button: it would be gone before a finger reached it. A swipe still ends it.
+- **Computers** keep the opening as it was.
+- **Alternatives:** no opening on phones (the owner likes it, and it costs a second); waiting for the still picture (a slow connection would be back to seconds; the mist lies under the page until then).
