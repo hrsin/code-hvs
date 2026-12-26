@@ -102,7 +102,13 @@ export class Swarm {
   private H: InstancedBufferAttribute;
   private B: InstancedBufferAttribute;
 
-  constructor(lanes: readonly Lane[], glow: GlowGrid, scans: Texture, seed: number) {
+  constructor(
+    lanes: readonly Lane[],
+    glow: GlowGrid,
+    scans: Texture,
+    seed: number,
+    private fleet: readonly Type[] = FLEET,
+  ) {
     const r = new Rng(seed);
     this.len = lanes.map((l) => l.curve.getLength());
     this.tables = lanes.map(({ curve }) => {
@@ -122,8 +128,8 @@ export class Swarm {
       for (let i = 0; i < L.count; i++) {
         s += r.chance(0.16) ? r.range(3, 7) : r.range(0.7, 1.7);
         // never the same vehicle twice running
-        let type = drawType(r, FLEET, L.speed === 0);
-        for (let k = 0; type === last && k < 6; k++) type = drawType(r, FLEET, L.speed === 0);
+        let type = drawType(r, fleet, L.speed === 0);
+        for (let k = 0; type === last && k < 6; k++) type = drawType(r, fleet, L.speed === 0);
         last = type;
         this.cars.push({
           lane,
@@ -140,7 +146,7 @@ export class Swarm {
       }
       for (const c of this.cars.slice(from)) c.s /= s + 1;
     });
-    FLEET.forEach((type, i) => {
+    fleet.forEach((type, i) => {
       const most = this.cars.filter((c) => c.type === i).length;
       this.near.push(this.batch(type, most, 1, glow, scans));
       this.light.push(this.batch(type, most, 2, glow, scans));
@@ -158,7 +164,7 @@ export class Swarm {
   }
 
   private paint(r: Rng, type: number): Car['livery'] {
-    const [a, b, c] = r.pick(FLEET[type]!.liveries);
+    const [a, b, c] = r.pick(this.fleet[type]!.liveries);
     const v = r.range(0.82, 1.15);
     return [a.map((x) => x * v), b, c];
   }

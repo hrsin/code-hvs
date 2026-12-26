@@ -27,7 +27,7 @@ const SOUTH = 1690;
 
 const NORTH = -2760;
 
-/** Metres at which a stretch changes between full street furniture and plain shapes. */
+/** Metres at which a stretch changes between full street furniture and plain shapes, at most. */
 const NEAR = 240;
 
 const HOLD = 40;
@@ -52,6 +52,7 @@ export class Avenue {
   private bin: { dispose(): void }[] = [];
   private view = new Matrix4();
   private frustum = new Frustum();
+  private readonly near: number;
 
   constructor(
     far: Mats,
@@ -59,7 +60,9 @@ export class Avenue {
     private rng: Rng,
     halls: readonly number[],
     halos: P3[],
+    detail: number,
   ) {
+    this.near = Math.min(NEAR, detail);
     // five lamps to a module, so the whole canyon is a few dozen draws; single pieces fill what is left over
     const shapes = new Map<
       string,
@@ -235,7 +238,7 @@ export class Avenue {
     for (const s of this.stretches) {
       const d = s.box.distanceToPoint(cam.position);
       const seen = this.frustum.intersectsBox(s.box);
-      s.close = d < (s.close ? NEAR + HOLD : NEAR);
+      s.close = d < (s.close ? this.near + HOLD : this.near);
       s.near.visible = (s.close && seen) || this.warm;
       s.far.visible = !s.close && seen;
     }

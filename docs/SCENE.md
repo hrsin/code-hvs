@@ -68,6 +68,11 @@ off). Every tier but high shows the page at once over a still, and the city fade
 `?quality=high|medium|low|phone|off` overrides it, holds it there (only the phone's resolution still moves) and is
 remembered (`localStorage['hvs:quality']`); `?quality=auto` forgets it.
 
+**On phones the city itself is smaller** (`route` and the fields after it in `halcyon/engine/quality.ts`, ADR-109): near detail
+only along the camera's route, one band of silhouettes, one stone to a design, fewer neon signs and models of vehicle, one
+shadow cascade. What is new in the scene should ask whether a phone needs it: each material costs a slow phone about 30 ms
+of loading, and each mesh is drawn two or three times a frame.
+
 ## Without 3D
 
 `html[data-city="flat"]` (no WebGL2, no graphics card, a lost context, an engine error, or `?quality=off`): the same

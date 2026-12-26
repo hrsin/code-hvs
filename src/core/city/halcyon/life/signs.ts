@@ -29,7 +29,13 @@ export interface SignSpec {
   flicker?: number;
 }
 /** Adds one sign. Neon with a body: bronze tray, enamel face, bent glass tubes on little stand-offs. Colour stays in the core instead of burning to white. */
-function sign(k: Kit, s: SignSpec, out: BufferGeometry[], made: Neon[]): Emitter[] {
+function sign(
+  k: Kit,
+  s: SignSpec,
+  out: BufferGeometry[],
+  made: Neon[],
+  coarse: boolean,
+): Emitter[] {
   const id = numbers++;
   const back = k.at(s.x, s.y, s.z, s.turn);
   const tubes: BufferGeometry[] = [];
@@ -95,7 +101,11 @@ function sign(k: Kit, s: SignSpec, out: BufferGeometry[], made: Neon[]): Emitter
             ([x, y]) => [(ox + x * H * 0.96 + o) * side, oy + y * H + o * 0.35, front * side] as P3,
           );
           const sharp = st.length < 7;
-          tubes.push(sharp ? polyline(p, r) : tube(p, r, st.length * 3, false, 7));
+          tubes.push(
+            sharp
+              ? polyline(p, r)
+              : tube(p, r, st.length * (coarse ? 1 : 3), false, coarse ? 4 : 7),
+          );
           if (off > 0) {
             for (const j of [0, st.length - 1]) {
               k.box(
@@ -171,13 +181,17 @@ export interface Signs {
   signs: Neon[];
   dispose(): void;
 }
-export function* buildSigns(list: readonly SignSpec[], metals: Material): Generator<void, Signs> {
+export function* buildSigns(
+  list: readonly SignSpec[],
+  metals: Material,
+  coarse = false,
+): Generator<void, Signs> {
   const k = new Kit();
   const tubes: BufferGeometry[] = [];
   const signs: Neon[] = [];
   const emitters: Emitter[] = [];
   for (const s of list) {
-    emitters.push(...sign(k, s, tubes, signs));
+    emitters.push(...sign(k, s, tubes, signs, coarse));
     yield;
   }
   const glass = mergeGeometries(tubes)!;

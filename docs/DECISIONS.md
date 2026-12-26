@@ -1167,3 +1167,17 @@ Values the brief does not pin, chosen here:
 - **Only what is so:** `award: true` marks a prize among the achievements, so finishing an event is not passed off as one. `affiliation`, not `alumniOf`: the degree is not finished. No `image`: there is no photo, and Google asks for no stand-in.
 - **Projects:** `searchDescription` (optional) stands in for a summary that is too long. Only Verse has one.
 - **Not done:** `llms.txt`, which Google says it ignores.
+
+### ADR-109: A lighter city for phones (2026-12-26)
+- **Why:** the owner found phones still slow. On an emulated Pixel 7 (4 times slower processor, 10 Mbps, WebGL 2 drawn through OpenGL) the city took about 29 s to show, 70% of it shaders and building in script, and then ran at 7.5 fps with some 1,750 draws a frame. The `phone` tier thinned the traffic and the picture, but built the same city as a computer: 8,400 meshes of near detail in 444 sectors, though a phone never leaves the camera's route (ADR-102).
+- **Decision (owner: cut buildings, signs and shaders on phones; computers as they were):** new fields of `Quality` (`engine/quality.ts`). Every tier but `phone` has the values it always had (`WHOLE`).
+  - `route`: near detail stands only where the route comes close to it, and crowds only where they can be seen from it. The two cars, the gates and the limit that only free flight shows are not built or not warmed up.
+  - `near`: detail from 170 m instead of 320. The tower that frames the opening view keeps 340 (`FRAME` in `skyline.ts`).
+  - `band`: all silhouettes in one band, one draw to a design. `plain`: each design in one stone, 44 shapes instead of 60; every building keeps its place and height.
+  - `signs`: the 16 neon signs nearest the route, of 51, with coarser tubes. `models` and `cars`: four models of vehicle instead of ten, half the cars.
+  - One shadow cascade of 120 m, drawn every second frame; the city's sun map does the rest. A light grid of half the size. Loading frames take at least five materials each: a slow phone used to be given the smallest ones, so it had the most frames.
+- **For every tier, with the same result:** a vertex's values are pushed one by one, buildings no longer work out a matrix each frame, and the route's clearance compares squares.
+- **Result** (same phone, two runs): the city shows after 17.7 to 17.8 s instead of 26.7 to 29.2, and runs at 15 fps instead of 7.5, with 480 to 690 draws instead of 1,090 to 1,755. Not tried on a real phone.
+- **Computers unchanged:** the static geometry (every vertex and every building's place), the inventory and the draws of `high` and `low` are the same as before, compared by hash.
+- **Trade-offs:** on phones a few domes are green instead of gold, and buildings between 170 and 320 m have painted windows. `?quality=phone` on a computer still flies, over a city that is plain away from the route.
+- **Alternatives:** fewer buildings (the gaps show, and they are cheap once drawn together); no 3D on phones (the owner wants it); one merged mesh for each sector (fewer draws yet, but more memory and longer building).

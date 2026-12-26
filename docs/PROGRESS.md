@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### A lighter city for phones (branch `perf/phone-city`, on top of `feat/search-metadata`, ADR-109)
+- [ ] PC1 — On phones the city shows after about 18 s instead of 29 (emulated Pixel 7) and runs twice as fast; computers unchanged — IN PROGRESS (2026-12-26): browser tests running.
+
 ### Search titles, descriptions and profile data (branch `feat/search-metadata`, on top of `fix/page-structure`, ADR-108)
 - [ ] SM1 — Titles and descriptions say what each page holds; ProfilePage and WebSite data — DONE (the commit that adds this line). Owner: review and merge after `fix/page-structure`.
 

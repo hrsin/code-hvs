@@ -45,6 +45,7 @@ export function repeat(
     own.setAttribute('aSize', new InterleavedBufferAttribute(each, 3, 7));
     const q = new Mesh(own, m[bucket]);
     q.frustumCulled = false;
+    q.matrixAutoUpdate = false; // the copies' places are in the buffer
     q.receiveShadow = bucket !== 'lamp';
     q.renderOrder = order;
     into.add(q);

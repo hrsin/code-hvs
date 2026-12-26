@@ -15,7 +15,31 @@ export interface Quality {
   traffic: number;
   people: number;
   rain: number;
+  /** Metres within which buildings have real piers and roofs, and streets their trees. */
+  near: number;
+  /** That detail stands only along the camera's own route, and nothing is built or warmed up that only free flight shows (ADR-109). */
+  route: boolean;
+  /** Metres of city whose silhouettes are drawn together: longer means fewer draws, but more drawn behind the camera. */
+  band: number;
+  /** Most neon signs hung on the buildings, those nearest the route first. */
+  signs: number;
+  /** How many models of vehicle fly (life/fleet): each needs shaders of its own. */
+  models: number;
+  /** Share of the cars in the canyon. */
+  cars: number;
+  /** Each design of building in one stone instead of two or three. */
+  plain: boolean;
 }
+/** What every tier but the phone's builds: the whole city, for whoever flies through it. */
+const WHOLE = {
+  near: 320,
+  route: false,
+  band: 1250,
+  signs: Infinity,
+  models: Infinity,
+  cars: 1,
+  plain: false,
+} as const;
 export const TIERS: Record<Exclude<Tier, 'off'>, Quality> = {
   high: {
     pixels: 3.7,
@@ -28,6 +52,7 @@ export const TIERS: Record<Exclude<Tier, 'off'>, Quality> = {
     traffic: 1,
     people: 1,
     rain: 1,
+    ...WHOLE,
   },
   medium: {
     pixels: 2.4,
@@ -40,6 +65,7 @@ export const TIERS: Record<Exclude<Tier, 'off'>, Quality> = {
     traffic: 0.75,
     people: 0.75,
     rain: 0.7,
+    ...WHOLE,
   },
   low: {
     pixels: 1.6,
@@ -52,18 +78,26 @@ export const TIERS: Record<Exclude<Tier, 'off'>, Quality> = {
     traffic: 0.5,
     people: 0.5,
     rain: 0.5,
+    ...WHOLE,
   },
   phone: {
     pixels: 1.1,
     scale: 0.67,
     gi: 'none',
-    shadow: [1024, 2, 200],
+    shadow: [1024, 1, 120],
     scans: 256,
     sharp: 0,
     blur: false,
     traffic: 0.35,
     people: 0.35,
     rain: 0.35,
+    near: 170,
+    route: true,
+    band: Infinity,
+    signs: 16,
+    models: 4,
+    cars: 0.5,
+    plain: true,
   },
 };
 const KEY = 'halcyon:quality';

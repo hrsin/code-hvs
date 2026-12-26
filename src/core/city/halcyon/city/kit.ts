@@ -70,9 +70,9 @@ export class Kit {
     b.pos.push(p[0] * c + p[2] * s + this.ox, p[1] + this.oy, -p[0] * s + p[2] * c + this.oz);
     b.nor.push(n[0] * c + n[2] * s, n[1], -n[0] * s + n[2] * c);
     b.uv.push(u, v);
-    b.cell.push(...cell);
+    b.cell.push(cell[0], cell[1], cell[2], cell[3]); // one by one: spreading them took a tenth of the city's building time
     b.info.push(drip, base, ao, lamps);
-    b.aux.push(...aux);
+    b.aux.push(aux[0], aux[1], aux[2], aux[3]);
     return b.n++;
   }
   /** A flat or bent four-sided face: bottom left, bottom right, top right, top left as seen from outside. `n` may differ per side for smooth curves. */

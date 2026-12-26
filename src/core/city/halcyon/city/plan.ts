@@ -122,6 +122,29 @@ export const LOWS: Kind[] = [
   G(hotel, 'leafy', 'gold', 40, 78, false, 40),
   G(station, 'pale', 'gold', 40, 56, false, 46),
 ];
+/** For each kind the first one of the same design, whatever part of the city it comes from. */
+const firsts = (kinds: readonly Kind[]): number[] =>
+  kinds.map((K) => kinds.findIndex((o) => o.f === K.f));
+
+/**
+ * The same buildings in the same places, but each design in one stone: a quarter fewer shapes to make and to draw, and the skyline
+ * keeps its outline. A building keeps its height in metres, so it still clears the camera's route.
+ */
+export function plainer(list: readonly Spot[], kinds: readonly Kind[]): Spot[] {
+  const first = firsts(kinds);
+  return list.map((s) => {
+    const kind = first[s.kind]!;
+    const was = kinds[s.kind]!;
+    const now = kinds[kind]!;
+    return {
+      ...s,
+      kind,
+      sy: (s.sy * was.h) / now.h,
+      sx: Math.min(s.sx, (s.sx * Math.max(was.w, was.d)) / Math.max(now.w, now.d)),
+    };
+  });
+}
+
 /** Which part of the city a place belongs to. Neighbours mix over several blocks, so no border shows. */
 export function areaAt(x: number, z: number, roll: number): Area {
   const wave = 60 * Math.sin(z / 260 + 1) + 40 * Math.sin(x / 190 + z / 340);

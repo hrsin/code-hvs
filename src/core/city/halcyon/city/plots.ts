@@ -2,15 +2,25 @@ import { Wide } from './wide';
 import type { Mats } from './block';
 import type { Rng } from '../engine/rng';
 import type { Spot } from './plan';
+import type { Gaps } from './clearance';
 import { Kit } from './kit';
 import { bush } from './parts';
 
 /** Half the width of a city block. */
 export const H = 43;
 
+/** Metres at which a phone's trees, kerbs and paint begin. */
+const CLOSE = 260;
+
 /** A paved block round the foot of every tower, with street trees and corner lamps; parks and squares where there is none. What is left between them reads as streets. */
 export class Plots extends Wide {
-  constructor(m: Mats, rng: Rng, towers: readonly Spot[], open: readonly Spot[]) {
+  constructor(
+    m: Mats,
+    rng: Rng,
+    towers: readonly Spot[],
+    open: readonly Spot[],
+    route: Gaps | null,
+  ) {
     super();
     const plain: Kit[] = [];
     const shapes = [0, 1, 2].map((i) => {
@@ -37,7 +47,9 @@ export class Plots extends Wide {
       ...open.map((t, i) => at(t, i + 5, 1 + (i % 2))),
     ];
     this.spread(plain, all, m, 1500, 12);
-    this.spread(shapes, all, m, 400, 34, 430);
+    // on the phone only where the route comes near enough to see them
+    const seen = route ? all.filter((c) => route.flat(c.x, c.z) < CLOSE) : all;
+    this.spread(shapes, seen, m, 400, 34, route ? CLOSE : 430);
   }
   private base(k: Kit, p: Kit, r: Rng): void {
     p.box('pavers', 0, -0.3, 0, H * 2, 0.42, H * 2, {}, 'bnsew');

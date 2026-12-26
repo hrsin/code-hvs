@@ -272,7 +272,14 @@ export class World {
   /** Hidden loading frames, each with a small share of the city (engine/shares.ts). */
   parts(frame: () => void, even?: number): Generator<Share> {
     const { group, core } = this.block;
-    return shares(frame, this.scene, [group, this.marksOf.group], core, even);
+    return shares(
+      frame,
+      this.scene,
+      [group, this.marksOf.group],
+      core,
+      even,
+      this.quality.route ? 5 : 1,
+    );
   }
   /** Draws, for one hidden frame, what the first flight will need. */
   warm(on: boolean): void {
@@ -280,7 +287,7 @@ export class World {
     this.block.avenue.warm = on;
     this.block.swarm.warm(on);
     this.block.people.warm = this.block.rain.warm = on;
-    this.gates.group.visible = this.edge.group.visible = on;
+    this.gates.group.visible = this.edge.group.visible = on && !this.quality.route;
     this.finds.warm(on);
     this.marksOf.warm = this.marksOf.tree.skills.warm = this.marksOf.ledger.board.warm = on;
     this.marksOf.deck.panels.warm = on;

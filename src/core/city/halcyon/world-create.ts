@@ -57,11 +57,11 @@ async function renderer(canvas: HTMLCanvasElement, o: WorldOptions): Promise<Web
 }
 
 /** The five materials the city is drawn with: `near` for what is built in place, `far` for buildings drawn many times over. */
-function materials(picture: Scans, screens: Texture) {
+function materials(picture: Scans, screens: Texture, coarse: boolean) {
   // materials read the scans through one node, so a sharper set can take their place later
   const lens = T.texture!(picture);
   const scans = lens as unknown as Scans;
-  const glow = new GlowGrid();
+  const glow = coarse ? new GlowGrid(32, 24, 32) : new GlowGrid();
   const shared = { scans, reliefs: reliefTexture(), glow };
   const tint = T.attribute!('aTint', 'vec3');
   const lamp = lampMaterial(screens);
@@ -126,9 +126,9 @@ export async function createWorld(
   await o.pause();
   screens.colorSpace = SRGBColorSpace;
   screens.anisotropy = 4;
-  const { lens, scans, glow, shared, near, far } = materials(picture, screens);
+  const { lens, scans, glow, shared, near, far } = materials(picture, screens, o.quality.route);
   const route = sample(paths);
-  const block = new Block(near, far, glow, scans, clearance(route), gaps(route));
+  const block = new Block(near, far, glow, scans, clearance(route), gaps(route), o.quality);
   {
     let n = 0;
     for (const chapter of block.build()) {
@@ -158,6 +158,7 @@ export async function createWorld(
     ['razor', 'KE 07·31'],
     ['duster', 'TX 42·16'],
   ] as const) {
+    if (o.quality.route && cars.length) break; // the others are never seen from the route
     cars.push(new Vehicle(kind, plate, shared, glow));
     await pace.rest();
   }

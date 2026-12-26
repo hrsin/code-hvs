@@ -94,7 +94,7 @@ export async function build(
     within: 0,
   });
   rig.calm = still;
-  cars[1]!.group.visible = cars[2]!.group.visible = false;
+  for (const c of cars.slice(1)) c.group.visible = false;
   const spacer = o.spacer ?? sheet('scroll', '');
   const veil =
     o.veil ??
