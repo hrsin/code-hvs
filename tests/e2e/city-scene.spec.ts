@@ -618,10 +618,11 @@ test('with 3D off, neither the engine nor its textures are downloaded', async ({
   await expect(state(page)).toHaveAttribute('data-city', 'flat');
   await page.waitForTimeout(500);
   expect(asked.filter((u) => /\/halcyon\/|\/Engine\./.test(u))).toEqual([]);
-  expect(asked.some((u) => /\/stills\/hero-day-(wide|tall)\.webp/.test(u))).toBe(true); // tall on phones
+  expect(asked.some((u) => /\/stills\/hero-night-(wide|tall)\.webp/.test(u))).toBe(true); // tall on phones
   // and the picture goes along with the reader
   await page.locator('#skills').scrollIntoViewIfNeeded();
-  await expect.poll(() => asked.some((u) => /\/stills\/skills-day-/.test(u))).toBe(true);
+  await expect.poll(() => asked.some((u) => /\/stills\/skills-night-/.test(u))).toBe(true);
+  expect(asked.filter((u) => /\/stills\/\w+-day-/.test(u))).toEqual([]); // night is the default (ADR-112)
 });
 
 test.describe('on a touch device', () => {
@@ -675,7 +676,7 @@ test.describe('on a touch device', () => {
     await drawn(page);
     await expect(state(page)).toHaveAttribute('data-play', 'scroll');
     expect(asked.filter((u) => /\/halcyon\/tex\/scans-(512|1024)/.test(u))).toEqual([]);
-    expect(asked.some((u) => u.includes('/stills/hero-day-tall.webp'))).toBe(true);
+    expect(asked.some((u) => u.includes('/stills/hero-night-tall.webp'))).toBe(true);
     expect(errors).toEqual([]);
   });
 });
