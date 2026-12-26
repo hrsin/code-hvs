@@ -18,6 +18,7 @@ import { T } from '../engine/tsl';
 import { airFade, lightOnly, U } from '../engine/air';
 import type { GlowGrid } from '../engine/glow';
 import { FLEET, type Type } from './fleet';
+import { Herd } from './fleet/coat';
 import { byKind, finishes } from './fleet/finish';
 import { merged } from './fleet/maker';
 import type { Detail } from './fleet/parts';
@@ -75,7 +76,7 @@ const HOLD = 20;
 /** Points in the table made of each lane. */
 const STEPS = 512;
 interface Batch {
-  mesh: InstancedMesh;
+  mesh: InstancedMesh | Herd;
   who: Car[];
   paints: InstancedBufferAttribute[];
 }
@@ -108,6 +109,7 @@ export class Swarm {
     scans: Texture,
     seed: number,
     private fleet: readonly Type[] = FLEET,
+    private coat: MeshStandardNodeMaterial | null = null,
   ) {
     const r = new Rng(seed);
     this.len = lanes.map((l) => l.curve.getLength());
@@ -171,8 +173,9 @@ export class Swarm {
 
   private batch(type: Type, most: number, lod: Detail, glow: GlowGrid, scans: Texture): Batch {
     const shape = type.build(lod);
-    const g = merged(shape);
     const n = Math.max(1, most);
+    const herd = this.coat && new Herd(shape, this.coat, n);
+    const g = herd ? herd.mesh.geometry : merged(shape);
     const paints = ['aPaint', 'aSecond', 'aNeon'].map((k) => {
       const a = new InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(
         DynamicDrawUsage,
@@ -180,6 +183,14 @@ export class Swarm {
       g.setAttribute(k, a);
       return a;
     });
+    if (herd) {
+      herd.mesh.castShadow = lod === 1;
+      herd.mesh.name = type.name;
+      this.mesh.add(herd.mesh);
+      if (lod === 1) this.reach.push(shape.length / 2);
+      this.bin.push(herd);
+      return { mesh: herd, who: [], paints };
+    }
     const of = (k: string) => varying(attribute(k, 'vec3'));
     const m = new MeshStandardNodeMaterial();
     const f = byKind(

@@ -66,6 +66,8 @@ export interface PostOptions {
   gi: 'ssgi' | 'gtao' | 'none';
   scale: number;
   blur: boolean;
+  /** Leaves out the picture of which way each surface faces, which only `gi` reads: less for every shader to write. */
+  plain?: boolean;
 }
 
 /** Lens and finish. Order matters: light in linear HDR first, history next, lens, then one tone map and grade at the end. */
@@ -97,9 +99,10 @@ export class Post {
     this.pipe.outputColorTransform = false;
     const p = pass(scene, camera, { samples: 0 });
     this.scenePass = p;
+    const flat = o.plain && o.gi === 'none';
     const targets = mrt({
       output,
-      normal: packNormalToRGB(normalView),
+      ...(flat ? {} : { normal: packNormalToRGB(normalView) }),
       velocity,
       ...(o.gi === 'ssgi' ? { albedo: vec4(diffuseColor.rgb, 1) } : {}),
     });
@@ -110,7 +113,7 @@ export class Post {
     p.setResolutionScale(o.scale);
     const beauty = p.getTextureNode('output');
     const depth = p.getTextureNode('depth');
-    const nTex = p.getTextureNode('normal');
+    const nTex = flat ? beauty : p.getTextureNode('normal');
     const vel = p.getTextureNode('velocity');
     const normals = sample((q: N) => unpackRGBToNormal(nTex.sample(q)));
     const inv = uniform(camera.projectionMatrixInverse);

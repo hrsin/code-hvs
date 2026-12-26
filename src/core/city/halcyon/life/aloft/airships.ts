@@ -1,5 +1,5 @@
 import type { Livery } from '../fleet';
-import { Group, type Mesh, type Texture } from 'three/webgpu';
+import { Group, type Mesh, type MeshStandardNodeMaterial, type Texture } from 'three/webgpu';
 import { Movers } from '../fleet/mover';
 import type { GlowGrid } from '../../engine/glow';
 import { liner } from './liner';
@@ -77,8 +77,8 @@ export const courseAt = (c: Course, t: number): { x: number; z: number; yaw: num
 export class Airships {
   readonly group = new Group();
   private ships: Movers[];
-  constructor(glow: GlowGrid, scans: Texture) {
-    this.ships = COURSES.map((c) => new Movers(liner(c.name), [c.livery], glow, scans));
+  constructor(glow: GlowGrid, scans: Texture, coat: MeshStandardNodeMaterial | null = null) {
+    this.ships = COURSES.map((c) => new Movers(liner(c.name), [c.livery], glow, scans, coat));
     for (const s of this.ships) {
       s.mesh.castShadow = false;
       this.group.add(s.mesh);

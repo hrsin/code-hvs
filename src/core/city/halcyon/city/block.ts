@@ -6,6 +6,7 @@ import {
   Group,
   type Material,
   Mesh,
+  type MeshStandardNodeMaterial,
   type Object3D,
   type SpriteNodeMaterial,
   type Texture,
@@ -13,6 +14,7 @@ import {
 } from 'three/webgpu';
 import { Swarm } from '../life/swarm';
 import { FLEET } from '../life/fleet';
+import { coatMaterial } from '../life/fleet/coat';
 import { People } from '../life/people';
 import { Skyline } from './skyline';
 import { Avenue, FLOOR } from './avenue';
@@ -64,6 +66,8 @@ export class Block {
   private then = 0;
   wisps!: Wisps;
   private bin: { dispose(): void }[] = [];
+  /** The one paint of a phone's vehicles. */
+  readonly coat: MeshStandardNodeMaterial | null = null;
   triangles = 0;
   emitters: Emitter[] = [];
   constructor(
@@ -74,7 +78,9 @@ export class Block {
     private cap: Cap,
     private away: Gaps,
     private q: Quality,
-  ) {}
+  ) {
+    if (q.route) this.bin.push((this.coat = coatMaterial(glow, scans)));
+  }
   /** Builds the city piece by piece. Each `true` is a chapter for the progress bar; the other stops only let the page answer. */
   *build(): Generator<true | void> {
     const { near, far, glow, scans, cap, away } = this;
@@ -211,6 +217,7 @@ export class Block {
       scans,
       31,
       FLEET.slice(0, this.q.models),
+      this.coat,
     );
     yield true;
     const out = crowds(rng.fork(15), this.skyline.towers, this.skyline.feet(), away.flat, [
@@ -222,15 +229,15 @@ export class Block {
       [...c.standing, ...c.loops.map((l) => ({ x: (l.x0 + l.x1) / 2, z: (l.z0 + l.z1) / 2 }))].some(
         (p) => away.flat(p.x, p.z) < c.reach + 80,
       );
-    this.people = new People(this.q.route ? out.filter(met) : out, glow, 8);
+    this.people = new People(this.q.route ? out.filter(met) : out, glow, 8, this.q.route);
     yield true;
-    this.aloft = new Aloft(near, this.skyline.towers, away, glow, scans, rng.fork(17));
+    this.aloft = new Aloft(near, this.skyline.towers, away, glow, scans, rng.fork(17), this.coat);
     this.group.add(this.aloft.group);
     this.rain = new Rain(rng.fork(18));
     this.group.add(this.rain.mesh);
     yield true;
     const lanes = rng.fork(9);
-    this.threads = new Threads(threads(lanes), lanes, glow, scans, this.q.models);
+    this.threads = new Threads(threads(lanes), lanes, glow, scans, this.q.models, this.q.route);
     this.group.add(this.threads.mesh, this.threads.lamps);
     const pick = rng.fork(10);
     const vents = plumes(pick, this.skyline.lows);

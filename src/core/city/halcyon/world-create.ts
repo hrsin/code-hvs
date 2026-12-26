@@ -1,5 +1,7 @@
 import { pixelRatio, type Scans, World, type WorldOptions } from './world';
 import {
+  DoubleSide,
+  type Material,
   type Object3D,
   PerspectiveCamera,
   Scene,
@@ -84,6 +86,18 @@ function materials(picture: Scans, screens: Texture, coarse: boolean) {
   return { lens, scans, glow, shared, near, far };
 }
 
+/**
+ * Clear things seen from both sides are drawn twice, back and front, with a shader for each. Ours are single sheets, where
+ * the order shows nothing, so a phone draws them once (ADR-111).
+ */
+function onePass(root: Object3D): void {
+  root.traverse((o) => {
+    for (const m of [(o as { material?: Material | Material[] }).material ?? []].flat()) {
+      if (m.transparent && m.side === DoubleSide) m.forceSinglePass = true;
+    }
+  });
+}
+
 /** Puts everything on the canvas together, piece by piece, so that the page can answer in between. */
 export async function createWorld(
   canvas: HTMLCanvasElement,
@@ -159,7 +173,7 @@ export async function createWorld(
     ['duster', 'TX 42·16'],
   ] as const) {
     if (o.quality.route && cars.length) break; // the others are never seen from the route
-    cars.push(new Vehicle(kind, plate, shared, glow));
+    cars.push(new Vehicle(kind, plate, shared, glow, undefined, block.coat));
     await pace.rest();
   }
   cars.forEach((c) => scene.add(c.group));
@@ -196,12 +210,14 @@ export async function createWorld(
   mark('sky');
   o.progress(1, 'Painting the sky');
   await o.pause();
+  const front = together([land.tree.skills, land.ledger.board, land.deck.panels.sharp]);
   const post = new Post(r, scene, cam, sunMap, sky.noise, {
-    front: together([land.tree.skills, land.ledger.board, land.deck.panels.sharp]),
+    front,
     gi,
     scale: o.scale,
     blur: o.blur,
     debug: o.debug,
+    plain: o.quality.route,
   });
   post.exposure.value = M.exposure;
   const w = new World(
@@ -238,6 +254,7 @@ export async function createWorld(
     w.picker,
   );
   scene.add(w.finds.group);
+  if (o.quality.route) for (const part of [scene, front.front]) onePass(part);
   Object.assign(w.marks, marks);
   w.lensOf = { node: lens, now: picture };
   return w;

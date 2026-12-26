@@ -1187,3 +1187,14 @@ Values the brief does not pin, chosen here:
 - **Now, on touch devices:** the name fills in 0.2 s, whatever the city is doing, and the same way through it takes 0.9 s (`TEMPO_TOUCH`, `opening/sheet.ts`). It opens onto the still picture, and the city fades in when it is built. The server's first paint has shown the name before that. No Skip button: it would be gone before a finger reached it. A swipe still ends it.
 - **Computers** keep the opening as it was.
 - **Alternatives:** no opening on phones (the owner likes it, and it costs a second); waiting for the still picture (a slow connection would be back to seconds; the mist lies under the page until then).
+
+### ADR-111: Fewer shaders on phones: one paint for every vehicle (2026-12-26)
+- **Why:** after ADR-109 the phone tier still spent about 5 of its 18 s on shaders, nearly all of it three.js writing them in script, not the graphics card compiling them. The most went to vehicles: every model, distance, train and airship had a material of its own, though they differ only in six panel seams, the wear and a flashing light.
+- **Decision (owner: cut more shaders):** on the `phone` tier (`Quality.route`) only:
+  - **One coat** (`life/fleet/coat.ts`): those differences come as data with each copy, and `Herd` places the copies from plain attributes, because three.js's `InstancedMesh` describes its shader afresh for every mesh. The lead car wears it too, in one piece, without clear coat, riders and number plate. Distant traffic has one material for its four models.
+  - Clear two-sided sheets are drawn once (`forceSinglePass`); three.js draws them back and front, with a shader for each.
+  - No picture of the surfaces' directions, which only the contact shadows of the stronger tiers read. One cloth for near and far walkers.
+- **Limits to keep:** eight vertex buffers to a mesh (WebGPU) and sixteen attributes. `Herd` uses all eight; `coat.test.ts` counts them.
+- **Result** (emulated Pixel 7 as in ADR-109, two runs): 85 shaders written instead of 137; that stage takes 2.6 to 2.8 s instead of 4.7 to 5.0, and the city shows after 14.0 to 14.4 s instead of 17.7 to 18.7 (part of it because the lead car is a simpler model). 30 fps instead of 15. Through WebGPU, one run in Edge: 15.2 s and 55 fps. Not tried on a real phone.
+- **Computers unchanged:** the text of every shader of `high` (212) and `low` (208), the geometry and the draws are the same as before.
+- **Alternatives:** the coat on every tier (it would load faster there too, but the owner wants computers as they are); building the shaders of the later sections after the city shows (ADR-090 did that; about another half second for the risk of a stutter in flight).

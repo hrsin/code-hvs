@@ -4,6 +4,7 @@ import {
   Color,
   DoubleSide,
   Group,
+  Matrix4,
   Mesh,
   MeshPhysicalNodeMaterial,
   MeshStandardNodeMaterial,
@@ -19,7 +20,8 @@ import type { GlowGrid } from '../engine/glow';
 import type { Shared } from '../engine/solid';
 import { typeNamed, type Livery } from './fleet';
 import { finishes } from './fleet/finish';
-import type { Lamp, Part } from './fleet/parts';
+import { dressed, Herd } from './fleet/coat';
+import type { Lamp, Part, Shape } from './fleet/parts';
 const {
   vec3,
   float,
@@ -42,9 +44,26 @@ export class Vehicle {
   readonly thrust = uniform(0);
   private own: { dispose(): void }[] = [];
 
-  constructor(name: string, plate: string, { scans }: Shared, glow: GlowGrid, livery?: Livery) {
+  constructor(
+    name: string,
+    plate: string,
+    { scans }: Shared,
+    glow: GlowGrid,
+    livery?: Livery,
+    coat: MeshStandardNodeMaterial | null = null,
+  ) {
     const type = typeNamed(name);
-    const shape = type.build(0);
+    const shape = type.build(coat ? 1 : 0);
+    if (coat) {
+      // one piece under the shared paint: no clear coat, riders or number plate, too small to miss on a phone
+      const herd = dressed(new Herd(shape, coat, 1), [livery ?? type.liveries[0]!]);
+      herd.setMatrixAt(0, new Matrix4());
+      herd.mesh.castShadow = true;
+      this.body.add(herd.mesh);
+      this.own.push(herd);
+      this.lit(shape);
+      return;
+    }
     const [a, b, c] = (livery ?? type.liveries[0]!).map((v) => uniform(new Color(...v)));
     const f = finishes({
       p: positionLocal,
@@ -76,6 +95,10 @@ export class Vehicle {
       this.own.push(g, m);
     }
     if (shape.plate) this.plate(plate, ...shape.plate);
+    this.lit(shape);
+  }
+
+  private lit(shape: Shape): void {
     this.halos(shape.heads, [1.1, 0.74, 0.38]);
     this.halos(shape.tails, [1.0, 0.07, 0.03]);
     this.group.add(this.body);

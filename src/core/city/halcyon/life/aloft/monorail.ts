@@ -1,6 +1,13 @@
 import type { SignSpec } from '../signs';
 import type { Livery } from '../fleet';
-import { BundleGroup, Group, Mesh, type Texture, Vector3 } from 'three/webgpu';
+import {
+  BundleGroup,
+  Group,
+  Mesh,
+  type MeshStandardNodeMaterial,
+  type Texture,
+  Vector3,
+} from 'three/webgpu';
 import { Movers } from '../fleet/mover';
 import type { Mats } from '../../city/block';
 import type { GlowGrid } from '../../engine/glow';
@@ -62,13 +69,25 @@ export class Monorail {
   private ends: Movers;
   private middles: Movers;
   private bin: { dispose(): void }[] = [];
-  constructor(near: Mats, glow: GlowGrid, scans: Texture) {
-    this.ends = new Movers(carriage(true), Array<Livery>(TRAINS * 2).fill(LIVERY), glow, scans);
+  constructor(
+    near: Mats,
+    glow: GlowGrid,
+    scans: Texture,
+    coat: MeshStandardNodeMaterial | null = null,
+  ) {
+    this.ends = new Movers(
+      carriage(true),
+      Array<Livery>(TRAINS * 2).fill(LIVERY),
+      glow,
+      scans,
+      coat,
+    );
     this.middles = new Movers(
       carriage(false),
       Array<Livery>(TRAINS * (CARS - 2)).fill(LIVERY),
       glow,
       scans,
+      coat,
     );
     const k = new Kit();
     const still = new BundleGroup();
