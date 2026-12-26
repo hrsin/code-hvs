@@ -1,0 +1,31 @@
+/* Beside the city's panels, in the lower left with the other sections (live.css). */
+.project-plate__turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.project-plate__turn .sign-action {
+  flex: none;
+  min-width: 44px;
+  padding: 0 0 3px;
+  font-size: 24px;
+}
+.project-plate__name {
+  flex: 1;
+  margin: 0 0 0 6px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.project-plate__count {
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--paper-70);
+}
+.project-plate__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}

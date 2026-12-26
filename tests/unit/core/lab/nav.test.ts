@@ -17,8 +17,6 @@ describe('labNav', () => {
       '/lab/hours',
       '/lab/ui',
       '/lab/embed',
-      '/lab/agents',
-      '/lab/ml',
     ]);
   });
   it('marks exactly one current item for a page', () => {

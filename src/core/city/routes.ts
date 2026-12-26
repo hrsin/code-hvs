@@ -1,6 +1,6 @@
 /**
  * The city's addresses. `/` is the city itself; every other address is a page that stands over
- * it. `/experience` and `/skills` are parts of the About page with addresses of their own.
+ * it. `/experience` and `/skills` each show one part of the About page, as a page of its own.
  */
 export type PageId = 'about' | 'projects' | 'contact';
 export type CityRoute =

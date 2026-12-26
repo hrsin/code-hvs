@@ -5,15 +5,39 @@
   inset: 0;
   z-index: 0;
   background:
-    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)),
-    var(--ink) url('/stills/city-night.webp') center / cover no-repeat;
+    linear-gradient(rgba(var(--scrim-rgb), 0.64), rgba(var(--scrim-rgb), 0.88)),
+    var(--ink) var(--still) center / cover no-repeat;
 }
 html[data-theme='day'] .still {
   background-image:
-    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)),
-    url('/stills/city-day.webp');
+    linear-gradient(rgba(var(--scrim-rgb), 0.5), rgba(var(--scrim-rgb), 0.8)), var(--still);
+}
+/* another section, or another time of day (Still.tsx) */
+.still--next {
+  animation: still-in 0.6s var(--ease);
+}
+@keyframes still-in {
+  from {
+    opacity: 0;
+  }
 }
 
+/* The city's own view, under the page until the city is built. The page's scrim is
+   over it. */
+html .still--under.still {
+  height: 100vh;
+  height: 100lvh;
+  background:
+    var(--still) center / cover no-repeat,
+    var(--mist-view) center / cover no-repeat; /* until the picture is there */
+}
+.still--under + .stage {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+}
+html[data-city='ready'] .still--under + .stage {
+  opacity: 1;
+}
 html[data-city='flat'] {
   scroll-padding-top: 72px;
 }
@@ -62,27 +86,6 @@ html[data-city='flat'] .ui .panel [data-ui],
 html[data-city='flat'] .ui .panel .print {
   pointer-events: auto;
 }
-html[data-city='flat'] .panel__head {
-  width: auto;
-  max-width: 100%;
-}
-
-/* by day the headings are over the pale picture, not the dark street the flight passes: dark ink again */
-html[data-city='flat'][data-theme='day'] .panel__head {
-  --paper: #101a28;
-  --paper-70: rgba(16, 26, 40, 0.82);
-  --paper-30: rgba(16, 26, 40, 0.42);
-  --cyan: #00434c;
-  --lime: #3f6600;
-}
-html[data-city='flat'][data-theme='day'] .ui .panel__head,
-html[data-city='flat'][data-theme='day'] .ui .panel__head :is(h2, p, span) {
-  text-shadow: none;
-}
-html[data-city='flat'][data-theme='day'] .panel__head::before {
-  background: linear-gradient(transparent, rgba(var(--scrim-rgb), 0.82) 45%);
-}
-
 /* ---------- the plain page ---------- */
 .plain {
   max-width: 760px;
@@ -107,15 +110,15 @@ html[data-city='flat'][data-theme='day'] .panel__head::before {
   padding: 0;
   list-style: none;
 }
-/* With JS it waits behind the loading screen; if the app has not started by then, it shows after all. */
+/* With JS it waits behind the mist; if the app has not started by then, it shows after all. */
 html:not(.no-js) .plain {
   visibility: hidden;
   animation: plain-in 0s 12s forwards;
 }
-html:not(.no-js) .loader--first {
+html:not(.no-js) .mist--first {
   animation: first-out 0s 12s forwards;
 }
-html.no-js .loader--first {
+html.no-js :is(.mist--first, #first) {
   display: none;
 }
 @keyframes plain-in {
@@ -130,7 +133,7 @@ html.no-js .loader--first {
 }
 @media (prefers-reduced-motion: reduce) {
   /* styles.css cuts every animation short; these two are only a delay */
-  html:not(.no-js) :is(.plain, .loader--first) {
+  html:not(.no-js) :is(.plain, .mist--first) {
     animation-duration: 0s !important;
   }
 }

@@ -1,0 +1,237 @@
+<!doctype html>
+<!--
+  Source of public/resume.pdf. Edit here, then run `npm run resume`.
+  Facts come from docs/source/resume.pdf (the record, never edited) and src/content/**: add nothing
+  that is in neither. The fonts are read from node_modules, so run `npm ci` first.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Harshvardhan Singh — Résumé</title>
+    <style>
+      @font-face {
+        font-family: 'Resume Sans';
+        font-weight: 400;
+        src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Resume Sans';
+        font-weight: 400;
+        font-style: italic;
+        src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-italic.woff2');
+      }
+      @font-face {
+        font-family: 'Resume Sans';
+        font-weight: 600;
+        src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Resume Sans';
+        font-weight: 700;
+        src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2');
+      }
+
+      :root {
+        --ink: #16181d;
+        --accent: #1f3a68;
+      }
+      @page {
+        size: A4;
+        margin: 11mm 14mm;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        color: var(--ink);
+        background: #fff;
+        font: 400 9.2pt/1.37 'Resume Sans', sans-serif;
+        /* Ligatures can break words apart when a tracking system extracts the text. */
+        font-variant-ligatures: none;
+      }
+      /* On screen only: show the sheet as it will print. */
+      @media screen {
+        body {
+          width: 210mm;
+          padding: 11mm 14mm;
+        }
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      header {
+        text-align: center;
+        padding-bottom: 5pt;
+        border-bottom: 1.2pt solid var(--accent);
+      }
+      h1 {
+        color: var(--accent);
+        font-size: 19pt;
+        line-height: 1.2;
+      }
+      .title {
+        font-size: 10.2pt;
+        font-style: italic;
+      }
+      .contact {
+        margin-top: 2pt;
+        font-size: 8.8pt;
+      }
+      h2 {
+        margin: 7pt 0 3pt;
+        padding-bottom: 1pt;
+        border-bottom: 0.6pt solid #9aa3b2;
+        color: var(--accent);
+        font-size: 10pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        break-after: avoid;
+      }
+      h3 {
+        font-size: 9.4pt;
+        font-weight: 600;
+      }
+      h3 span {
+        font-weight: 400;
+      }
+      /* Title on the left, dates at the right edge. */
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12pt;
+      }
+      .date {
+        flex: none;
+        font-size: 8.8pt;
+        font-style: italic;
+      }
+      .entry + .entry {
+        margin-top: 4.5pt;
+      }
+      ul {
+        padding-left: 13pt;
+      }
+      li {
+        margin-top: 1pt;
+        padding-left: 1pt;
+      }
+      strong {
+        font-weight: 600;
+      }
+      .summary {
+        margin-top: 6pt;
+      }
+      .skills p + p {
+        margin-top: 1pt;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Harshvardhan Singh</h1>
+      <p class="title">Software Engineer — Systems, Data Processing &amp; Performance Optimization</p>
+      <p class="contact">
+        <a href="mailto:code.hvs@gmail.com">code.hvs@gmail.com</a> | Mumbai, India |
+        <a href="https://github.com/hrsin">github.com/hrsin</a> |
+        <a href="https://linkedin.com/in/harshvsingh2027">linkedin.com/in/harshvsingh2027</a> |
+        <a href="https://code-hvs.vercel.app">code-hvs.vercel.app</a>
+      </p>
+    </header>
+
+    <p class="summary">
+      Software engineer building reliable, performance-oriented systems where hardware meets
+      software: on a Formula Student electric car, from battery firmware through data acquisition to
+      driverless perception. Interested in scalable infrastructure, machine learning and
+      data-intensive applications.
+    </p>
+
+    <section>
+      <h2>Skills</h2>
+      <div class="skills">
+        <p><strong>Software:</strong> Python (Tkinter, data pipelines), Rust, C/C++, Git, Linux &amp; Shell Scripting, React, JavaScript, Node.js, Flutter, Dart</p>
+        <p><strong>Embedded &amp; Firmware:</strong> RTOS, STM32CubeIDE, Arduino, SPI/I2C/UART, Mixed-Signal Multi-Layer PCB Design, Altium</p>
+        <p><strong>Data &amp; Networking:</strong> CAN Bus / DBC (Vector CANalyzer, CANdb++), asammdf GUI, ROS, SQL</p>
+        <p><strong>AI/ML:</strong> PyTorch, NumPy, Pandas, scikit-learn, Data Analysis &amp; Visualization, RAG, Docker, ML fundamentals</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+
+      <div class="entry">
+        <div class="row">
+          <h3>Lead, Embedded Systems &amp; Driverless Team <span>— Orion Racing India</span></h3>
+          <p class="date">Mar 2025 – Sept 2026</p>
+        </div>
+        <ul>
+          <li>Delivered <strong>20x faster processing</strong> and <strong>8x faster inter-node data transfer</strong> by consolidating 5+ 2-layer PCBs into one 6-layer mixed-signal PCB, migrating from Arduino Mega to STM32H753 and integrating CAN FD, USB FS, 2.4 GHz and LoRa.</li>
+          <li>Fused MRS1000 LiDAR and stereo-vision camera data into a real-time perception pipeline for the team's first driverless prototype.</li>
+          <li>Architected the sensing, control and communication pipeline for the team's 4th and 5th Formula Student EV prototype, coordinating <strong>5+ engineering sub-teams</strong>.</li>
+          <li>Reduced cross-team integration issues across the EV prototype's custom ECU and embedded software stack by standardizing ECU hardware–firmware interfaces and integration reviews.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="row">
+          <h3>Senior Data Acquisition Engineer <span>— Orion Racing India</span></h3>
+          <p class="date">Apr 2024 – Jan 2025</p>
+        </div>
+        <ul>
+          <li>Enabled real-time capture of <strong>190+ sensor channels at 100% uptime</strong> across all FSA 2024 competition days by designing and deploying the vehicle's complete CAN-based DAQ architecture.</li>
+          <li>Cut lap analysis time <strong>3x</strong> with automated Python data-filtering, decoding and performance-evaluation pipelines used by the vehicle dynamics team.</li>
+          <li>Reduced post-session data prep time by <strong>~60%</strong> by configuring the data logger and writing custom DBC files that translate raw CAN frames into physical values.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="row">
+          <h3>Senior BMS Firmware Engineer <span>— Orion Racing India</span></h3>
+          <p class="date">Sept 2023 – Apr 2024</p>
+        </div>
+        <ul>
+          <li>Reduced cell faults by <strong>40%</strong> and increased average run time by <strong>25%</strong> with state-estimation and thermal-protection firmware for the vehicle's master/slave battery management system.</li>
+          <li>Achieved full compliance with Formula Student rules and passed Technical Inspection at Formula Student Austria with BMS monitoring firmware for cell voltage, temperature and HV battery parameters.</li>
+          <li>Cut BMS debugging turnaround by <strong>2.5x</strong> for the electrical and mechanical sub-teams with a Python/Tkinter GUI that decodes CAN-logged data into live voltage, temperature and pack-current visualizations.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <div class="entry">
+        <h3><a href="https://www.orionracingindia.com/">Orion Racing India</a> Website <span>| React, Node.js, JavaScript, Vercel</span></h3>
+        <ul>
+          <li>Developed and deployed a responsive React team website on Vercel to showcase engineering projects, support recruitment and strengthen sponsor visibility.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <h3>Verse – Personal Job Tracker <span>| React, Electron, PostgreSQL, Google Gemini</span></h3>
+        <ul>
+          <li>Designed a secure desktop platform for multi-stage pipeline management, using the Google Gemini LLM to parse complex job postings and user resumes for AI-driven market skill analysis.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="row">
+        <h3>K J Somaiya College of Engineering, Mumbai</h3>
+        <p class="date">Aug 2023 – Aug 2027</p>
+      </div>
+      <p>B.Tech, Electronics and Computer Programming — CGPA: 8.98 / 10 (through Semester 6)</p>
+      <p>Honors in Data Science &amp; Machine Learning</p>
+    </section>
+
+    <section>
+      <h2>Achievements</h2>
+      <ul>
+        <li><strong>Best Firmware Award, Formula Bharat 2026</strong>, recognizing overall embedded systems and firmware engineering excellence among 40+ national EV teams.</li>
+        <li>Led Orion Racing India's Software team at Formula Student Austria 2024, one of only <strong>2 Indian teams</strong> (out of 60+ international entries) to qualify for and complete the Endurance Event, a first for an Indian EV team; directly supported it with visualization and analysis tooling used throughout the competition.</li>
+      </ul>
+    </section>
+  </body>
+</html>

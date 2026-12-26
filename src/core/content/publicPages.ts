@@ -1,7 +1,7 @@
 /**
  * Every page a visitor can open on the public site: the fixed routes plus one per project page.
  * The lab's analytics lists them all, so a page nobody opened still shows, with 0. The same list
- * decides which paths analytics counts at all (ADR-079): a 404 or a forged path is not a page.
+ * decides which paths analytics counts at all (ADR-121): a dev-only or forged path is not a page.
  */
 import { projectHref } from './selectors';
 

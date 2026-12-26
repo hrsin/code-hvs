@@ -14,9 +14,14 @@ import {
   type SeriesPoint,
 } from './dashboardRange';
 import { knownPage } from '@core/content/publicPages';
+import { cityFigures, type CityFigures } from './cityFigures';
+import { mergeCity, type CityLoads } from './cityLoads';
+import { moreFigures, type MoreFigures } from './dashboardMore';
 import { weekStart } from './periods';
 import { retention, type Cohort } from './retention';
 import { emptySummary, mergeSummaries, type Summary } from './summary';
+import { visitsByDevice, type VisitDevices } from './visitDevices';
+import { visitGraphs, type VisitGraphs } from './visitSeries';
 import type { Split, Vital } from './vitals';
 
 export { RANGE_DAYS, RANGES, type Range } from './dashboardRange';
@@ -27,7 +32,8 @@ type VitalRows = {
   pages: { path: string; split: Split }[];
 };
 
-export interface Dashboard {
+/** Conversions, sources, engagement, scroll and errors (ADR-079) are in MoreFigures. */
+export interface Dashboard extends MoreFigures {
   totals: {
     views: number;
     visits: number;
@@ -46,6 +52,10 @@ export interface Dashboard {
   totalsFrom: string | null;
   /** Days where the window has daily totals, else months and weeks; oldest first. */
   series: SeriesPoint[];
+  /** The visits graph's own views (ADR-113); the range does not change them. */
+  visitGraphs: VisitGraphs;
+  /** The range's visits by kind of device (ADR-114). `top.devices` counts page views. */
+  visitDevices: VisitDevices;
   /** Every listed page, plus any other real page that was viewed, most viewed first. */
   pages: { path: string; views: number; avgMs: number | null }[];
   retention: { rate: number | null; weeks: { label: string; rate: number; total: number }[] };
@@ -56,6 +66,8 @@ export interface Dashboard {
   heatmapPages: string[];
   /** Click cells by `path|device`, for the heat map. */
   clicks: Summary['clicks'];
+  /** How the 3D city loaded, phones beside computers (ADR-120). */
+  city: CityFigures;
   dropped: number;
   empty: boolean;
 }
@@ -83,7 +95,7 @@ function vitalRows(v: Summary['vitals'][Vital], known: ReadonlySet<string>): Vit
 }
 
 /**
- * Listed pages always show; another stored path shows only when it is a real page (ADR-079), so
+ * Listed pages always show; another stored path shows only when it is a real page (ADR-121), so
  * a 404 or a dev-only page already in the database never reaches the list or the heat map.
  * `/about/` is counted as `/about`.
  */
@@ -118,7 +130,7 @@ export function buildDashboard(input: {
   lastClosedWeek: number | null;
   /** Pages listed even with no views. */
   pages: string[];
-  /** Every real page (ADR-079); defaults to `pages`. Nothing else is shown. */
+  /** Every real page (ADR-121); defaults to `pages`. Nothing else is shown. */
   known?: readonly string[];
 }): Dashboard {
   const known = new Set([...input.pages, ...(input.known ?? [])]);
@@ -156,6 +168,13 @@ export function buildDashboard(input: {
     since: daily.since,
     totalsFrom: firstPart < daily.firstKey ? firstPart : null,
     series: empty ? [] : daily.series,
+    visitGraphs: visitGraphs(days, input.now),
+    visitDevices: visitsByDevice({
+      byDay: s.visitDevices,
+      days,
+      first: input.range === 'all' ? null : daily.firstKey,
+      visits: counts === s ? s.visits : null,
+    }),
     pages: pageRows(s, input.pages, known),
     retention: {
       rate: kept.rate,
@@ -182,8 +201,18 @@ export function buildDashboard(input: {
       .filter((path) => known.has(path))
       .sort(),
     clicks: s.clicks,
+    // Its first day comes from everything stored: when counting began does not depend on the range.
+    city: cityFigures(
+      s.city,
+      [...input.months, ...input.weeks].reduce<CityLoads>(
+        (acc, p) => mergeCity(acc, p.summary.city),
+        input.current.city,
+      ),
+    ),
     dropped: s.dropped,
     empty,
+    // Week-based, like the figures above, so a conversion rate never mixes day and week counts.
+    ...moreFigures(s, s.emails),
   };
 }
 

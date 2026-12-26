@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { floorAt } from '@core/city/about/lift';
 import { experience } from '@core/city/content';
+import type { Role } from '@core/city/contentTypes';
+import { css, HUES } from '@core/city/halcyon/city/marks/billboard-plan';
 import { Room } from './Rooms';
 import './Roles.css';
 
@@ -9,14 +11,55 @@ const ROOF = 66;
 const CAR = 58;
 const DOWN = ROOF + experience.length * FLOOR; // the street
 
-/** The roles, newest first, beside a tower with a floor for each: the lift goes where one reads, and lights it. */
-export function Roles() {
+const tone = (i: number) => ({ '--tone': css(HUES[i % HUES.length]!) }) as CSSProperties;
+
+/** One role in full, in its colour on the city's billboard. On a phone the work is folded away behind a button, unless a link led to this role. */
+function Entry({ role: r, at, level }: { role: Role; at: number; level: number }) {
+  const [open, setOpen] = useState(() => globalThis.location?.hash === `#${r.anchor}`);
+  const work = `${r.anchor}-work`;
+  return (
+    <li id={r.anchor} data-open={open} style={tone(at)}>
+      <h3 aria-level={level}>{r.title}</h3>
+      <p className="roles__where">
+        {r.org}, <span>{r.when.replace(' — ', ' to ')}</span>
+      </p>
+      <button
+        type="button"
+        className="roles__more"
+        aria-expanded={open}
+        aria-controls={work}
+        aria-label={`What I did as ${r.title}`}
+        onClick={() => setOpen(!open)}
+      >
+        What I did
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      <div id={work} className="roles__work">
+        <ul className="roles__points">
+          {r.work.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+        <ul className="roles__skills" aria-label="Skills">
+          {r.tags.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </li>
+  );
+}
+
+/** The roles, newest first, beside a tower with a floor for each: the lift goes where one reads, and lights it. `level`: of their headings, for screen readers. */
+export function Roles({ level }: { level: number }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = root.current!;
     const page = el.closest<HTMLElement>('.about')!;
-    const items = [...el.querySelectorAll('li')];
+    const items = [...el.querySelectorAll('ol > li')];
     const floors = [...el.querySelectorAll('.tower__floor')];
     const car = el.querySelector('.tower__car')!;
     const cable = el.querySelector('.tower__cable')!;
@@ -63,6 +106,7 @@ export function Roles() {
             <g
               key={r.anchor}
               className="tower__floor"
+              style={tone(i)}
               transform={`translate(0 ${ROOF + i * FLOOR})`}
             >
               <rect className="tower__light" x="20" width="262" height={FLOOR} />
@@ -82,14 +126,8 @@ export function Roles() {
         </svg>
       </div>
       <ol>
-        {experience.map((r) => (
-          <li key={r.anchor} id={r.anchor}>
-            <h3>{r.title}</h3>
-            <p className="roles__where">
-              {r.org}, <span>{r.when.replace(' — ', ' to ')}</span>
-            </p>
-            <p>{r.text}</p>
-          </li>
+        {experience.map((r, i) => (
+          <Entry key={r.anchor} role={r} at={i} level={level} />
         ))}
       </ol>
     </div>

@@ -1,4 +1,4 @@
-/** Schema of `src/content/site/city.json`: the wording and choices only the city UI needs. */
+/** Schema of `city` in `src/content/content.yaml`: the wording and choices only the city UI needs. */
 import { z } from '../zod';
 import { kebab } from './primitives';
 
@@ -9,21 +9,27 @@ const step = z.object({ place: text, title: text, text: text.optional() });
 export const citySchema = z.object({
   /** The three large figures. `from` + `value` must match a metric of that role. */
   stats: z.array(z.object({ from: kebab, value: text, label: text, short: text })).length(3),
-  /** Skills shown as tools, apart from the groups (names from skills.json). */
+  /** Skills shown as tools, apart from the groups (names from `skills`). */
   toolbelt: z.array(text),
   /** Skill name → shorter names for the helix, where the full one would not fit. */
   shortSkillNames: z.record(z.string(), z.array(text).min(1)),
+  /** The home page's Experience section: a card per role, or one card with a timeline of them. */
+  experienceCard: z.enum(['cards', 'timeline']),
   copy: z.object({
     panels: z.object({
-      experience: text,
-      projects: text,
-      skills: text,
       contact: text,
       contactLede: text,
     }),
+    /** The home page's headlines, a line to an entry. */
+    headlines: z.object({
+      experience: z.array(text).min(1),
+      projects: z.array(text).min(1),
+      skills: z.array(text).min(1),
+      contact: z.array(text).min(1),
+    }),
     selectedWork: text,
     about: z.object({
-      intro: titled.extend({ story: text }),
+      intro: z.object({ text, story: text }),
       experienceTitle: text,
       strengths: z.object({ title: text, items: z.array(titled).min(1), hint: text }),
       activity: z.object({ github: titled, hours: titled, hint: text }),
@@ -54,7 +60,12 @@ export const citySchema = z.object({
           .min(1),
       }),
     }),
-    projectsPage: titled,
+    /** The strip at the end of the pages. */
+    footer: z.object({ text, link: text }),
+    projectsPage: titled.extend({
+      /** What stands under the projects: a line and a button to About. */
+      more: z.object({ title: text, button: text }),
+    }),
     contactPage: titled,
   }),
 });

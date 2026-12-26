@@ -3,17 +3,18 @@
  * HTTP. Signs with LAB_SECRET from the environment or `.env.local`; prints only the URL.
  *
  *   node scripts/make-invite.ts --days 7 --scope /lab/projects/foo [--scope /lab/ui]
- *                               [--base https://code-hvs.com]
+ *                               [--base https://example.com]   (default: the site's own address)
  *
  * The invite opens only the given scope paths (and below), for at most 30 days; the session
  * it becomes lasts at most 7 days and never outlives the invite.
  */
 import { pathToFileURL } from 'node:url';
 import { INVITE_MAX_MS, isScopePath, MIN_SECRET_LENGTH, signInvite } from '../src/core/lab/auth.ts';
+import { readContent } from './content.ts';
 import { readPrivateFile } from './envFile.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DEFAULT_BASE = 'https://code-hvs.com';
+const DEFAULT_BASE = `https://${readContent().profile.domain}`;
 
 export interface InviteArgs {
   days: number;
@@ -41,7 +42,7 @@ export function parseArgs(argv: readonly string[]): InviteArgs {
   const bad = args.scope.find((s) => !isScopePath(s));
   if (bad) throw new Error(`--scope ${bad} is not a path under /lab (e.g. /lab/projects/foo)`);
   if (!/^https?:\/\/[^/]+$/.test(args.base)) {
-    throw new Error('--base must be an origin like https://code-hvs.com');
+    throw new Error('--base must be an origin like https://example.com');
   }
   return args;
 }

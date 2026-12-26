@@ -13,7 +13,7 @@ export const RANGE_DAYS: Record<Range, number> = { '7d': 7, '30d': 30, '90d': 90
 
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
-type Day = Summary['days'][string];
+export type Day = Summary['days'][string];
 /** `start`: the first moment the summary covers (month or week start). */
 export type Part = { key: string; label: string; start: number; summary: Summary };
 export type SeriesPoint = { key: string; label: string; views: number; visits: number };
@@ -36,7 +36,7 @@ export function weekLabel(weekStartMs: number): string {
   return `Week of ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 }
 /** `Dec 2026`. */
-const monthLabel = (key: string): string => {
+export const monthLabel = (key: string): string => {
   const d = new Date(monthStartOfKey(key));
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 };

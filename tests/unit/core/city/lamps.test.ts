@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { board, lamps, span } from '@core/city/card/lamps';
-import city from '../../../../src/content/site/city.json';
+import { citySchema } from '@core/content/cityTypes';
+import cityJson from '@content/content.yaml?part=city';
+
+const city = citySchema.parse(cityJson);
 
 describe('the figure in lamps', () => {
   it('can draw every figure the site shows', () => {

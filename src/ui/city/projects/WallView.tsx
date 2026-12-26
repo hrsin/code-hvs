@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { memory, openFrom } from '@core/city/projects/memory';
 import { goesRound } from '@core/city/projects/room';
 import { createWall, type Wall } from '@core/city/projects/wall';
@@ -7,6 +7,7 @@ import { still } from '../type/effects';
 import { follow } from '../ui/pages';
 import { useEngine } from '../ui/scene';
 import { isDay, useDay } from '../ui/theme';
+import { SignAction } from '../ui/sign/SignAction';
 
 const first = (shown: readonly Project[]) => shown.find((p) => p.slug === memory.slug) ?? shown[0]!;
 
@@ -22,7 +23,8 @@ export function WallView({ shown }: { shown: readonly Project[] }) {
     latest.current = { shown, engine };
   });
 
-  useEffect(() => {
+  // before the page shows: a project reached by name at once must find the wall there
+  useLayoutEffect(() => {
     const cv = canvas.current!;
     const page = cv.closest('.about');
     const made = createWall(cv, {
@@ -72,37 +74,34 @@ export function WallView({ shown }: { shown: readonly Project[] }) {
     >
       <canvas ref={canvas} className="wall__screens" aria-hidden="true" />
       <div className="wall__caption">
-        <button
-          type="button"
+        <SignAction
           className="wall__step"
-          aria-label="Previous project"
+          label="‹"
+          name="Previous project"
+          tone={current.accent}
           disabled={ends && at <= 0}
           onClick={() => wall.current?.step(-1)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </button>
+        />
         <div className="wall__now">
           <div key={current.slug} aria-live="polite">
             <h2>{current.name}</h2>
             <p>{current.tagline}</p>
           </div>
-          <a className="works__open" href={`/projects/${current.slug}`} onClick={open}>
-            Open project
-          </a>
+          <SignAction
+            href={`/projects/${current.slug}`}
+            label="Open project"
+            tone={current.accent}
+            onGo={open}
+          />
         </div>
-        <button
-          type="button"
+        <SignAction
           className="wall__step"
-          aria-label="Next project"
+          label="›"
+          name="Next project"
+          tone={current.accent}
           disabled={ends && at >= shown.length - 1}
           onClick={() => wall.current?.step(1)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
+        />
       </div>
       {/* the screens are a picture: these are the same projects by name, and reaching one brings its screen round */}
       <ul className="wall__names visually-hidden">

@@ -1,0 +1,13 @@
+---
+/**
+ * ResetLayout (ADR-080, ADR-081): puts every sortable container on the page back in its default
+ * order and forgets the saved one; also holds the polite live region the `reorder` behavior
+ * writes to ("Conversions moved to place 2 of 8"). One per page.
+ */
+import './sortable.css';
+---
+
+<button class="lab-reset" type="button" data-reorder-reset>
+  Reset layout
+</button>
+<p class="visually-hidden" aria-live="polite" data-reorder-status></p>

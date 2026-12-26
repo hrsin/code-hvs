@@ -31,14 +31,16 @@ if (tier === 'off') fallBack('off, or not supported here');
 else {
   addCityContent(); // the engine's modules read it when they load
   const { createEngine } = await import('@core/city/engine/Engine');
+  const { sceneContent } = await import('@core/city/halcyon/port/content');
+  const { CONTENT } = await import('@core/city/readContent');
   const { TOTAL } = await import('@core/city/engine/timeline');
   // The page's scroll is the camera's timeline: give it the length.
-  document.querySelector<HTMLElement>('[data-scene-scroll]')!.style.height =
-    `${(TOTAL + 1) * 100}vh`;
+  const spacer = document.querySelector<HTMLElement>('[data-scene-scroll]')!;
+  spacer.style.height = `${(TOTAL + 1) * 100}vh`;
   try {
     const engine = await createEngine(
       canvas,
-      { tier, auto },
+      { tier, auto, content: sceneContent(CONTENT), spacer, base: '/halcyon/' },
       {
         progress: (p, label) => say(`${label} ${Math.round(p * 100)}%`),
         error: (e) => fallBack(e.message),

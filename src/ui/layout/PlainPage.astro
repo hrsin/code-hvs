@@ -23,7 +23,7 @@ const heading = {
       ? copy.about.experienceTitle
       : part === 'skills'
         ? copy.about.strengths.title
-        : copy.about.intro.title,
+        : `About ${identity.name}`,
   projects: copy.projectsPage.title,
   contact: copy.contactPage.title,
   project: project ? project.detail.title : '',

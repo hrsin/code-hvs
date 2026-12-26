@@ -76,7 +76,7 @@ describe('buildDashboard', () => {
     ]);
   });
 
-  it('leaves out stored paths the site has no page for (ADR-079)', () => {
+  it('leaves out stored paths the site has no page for (ADR-121)', () => {
     const d = buildDashboard({
       ...base,
       pages: ['/'],

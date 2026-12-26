@@ -96,7 +96,7 @@ function buildGeometry(polys: number[][][]) {
       });
     }
     const shape = new THREE.Shape(outer);
-    shape.holes = holes.map((h) => new THREE.Path(h));
+    shape.holes.push(...holes.map((h) => new THREE.Path(h)));
     return shape;
   });
   const block = new THREE.ExtrudeGeometry(shapes, {
@@ -189,7 +189,7 @@ export class MapScene {
     this.scene.add(
       this.sun,
       this.sun.target,
-      new THREE.HemisphereLight('#ffffff', day ? '#b9c6d2' : '#3a3a5c', day ? 2 : 1.4),
+      new THREE.HemisphereLight('#ffffff', day ? '#b9c6d2' : '#1d3440', day ? 2 : 1.4),
     );
 
     // The sea only catches shadows; its colour is the page background behind the canvas.

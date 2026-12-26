@@ -5,7 +5,7 @@ import { fields, inField, memory, openFrom, type View } from '@core/city/project
 import { PROJECTS } from '@core/city/showcase/content';
 import { CityPage } from '../about/shared/CityPage';
 import { Rise, Soft } from '../type/PageWords';
-import { Action } from '../ui/Action';
+import { SignAction } from '../ui/sign/SignAction';
 import { ABOUT, plainClick } from '../ui/pages';
 import { Grid } from './Grid';
 import { WallView } from './WallView';
@@ -49,7 +49,7 @@ export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; r
                     checked={field === name}
                     onChange={() => setField((memory.field = name))}
                   />
-                  <span>
+                  <span className="sign-action">
                     {name} <small>{count}</small>
                   </span>
                 </label>
@@ -65,7 +65,7 @@ export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; r
                     checked={view === id}
                     onChange={() => setView((memory.view = id))}
                   />
-                  <span>{label}</span>
+                  <span className="sign-action">{label}</span>
                 </label>
               ))}
             </fieldset>
@@ -74,8 +74,8 @@ export function ProjectsPage({ engine, ready }: { engine: EngineHandle | null; r
         {view === 'wall' ? <WallView shown={shown} /> : <Grid shown={shown} />}
       </div>
       <section className="about__section about__contact works__more">
-        <Rise text="Want to know who built them?" />
-        <Action href={ABOUT} label="Get to know me" done="Come on in" />
+        <Rise text={words.more.title} />
+        <SignAction href={ABOUT} label={words.more.button} />
       </section>
     </CityPage>
   );

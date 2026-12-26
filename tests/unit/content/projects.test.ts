@@ -1,4 +1,4 @@
-// Validates every project file against the schema and the phase 03 content rules.
+// Validates every project against the schema and the phase 03 content rules.
 import { describe, expect, it } from 'vitest';
 import { loadProjects } from '../helpers/content';
 
@@ -13,10 +13,6 @@ const RESUME_SLUGS = [
 const SECTIONS = ['Problem', 'Approach', 'Architecture', 'Results', 'What I learned'];
 
 describe('project content', () => {
-  it('every file validates and its slug matches its filename', () => {
-    for (const p of projects) expect(p.file.endsWith(`/${p.data.slug}.md`), p.file).toBe(true);
-  });
-
   it('the five resume projects are public, featured and have a card', () => {
     // Other projects may be added (see src/content/README.md); these five must stay.
     for (const slug of RESUME_SLUGS) {

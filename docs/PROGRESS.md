@@ -5,11 +5,11 @@
 
 ## Current state
 - **Current phase:** 11-deploy-and-porting-docs
-- **Current task:** the owner's fix list (`docs/FIX-LIST.md`). Step 0, the neon-deck sync, is merged (PR #2). Quick fixes 4, 12, 14, 9 and 7a are merged (PR #3). Item 15 (wording, PR #4) and look and feel (1, 3, 8, 2, 11, 7b, PR #5) are merged. Item 13 (projects page, ADR-071) is DONE on branch `feat/projects-page`, not pushed. Next: 6, then 5a, 5b, 5c, then 10. On main: T3 BLOCKED on the owner's Vercel env vars; T7 waits for T3 (CI is green)
+- **Current task:** the owner's fix list (`docs/FIX-LIST.md`) is fully built and merged: every item is ticked; the last branch, the lab redesign (ADR-078), is merged as PR #12 (0bdeebb). What remains is the owner's setup in Vercel and Neon, then T3 and T7. T3 is BLOCKED on the owner's Vercel env vars; T7 waits for T3.
 - **Status:** BLOCKED   <!-- NOT STARTED | IN PROGRESS | BLOCKED | PHASE COMPLETE -->
-- **Next step (precise):** (0) Fix list: items 5c, then 10. 5b is built (branch `feat/lab-analytics`); the owner adds Neon and CRON_SECRET in Vercel and runs `npm run db:setup` (DEPLOY.md §9). 5a is built; the owner sets LAB_USER, LAB_PASSWORD_HASH and, for Google, the three Google names in Vercel. On 2026-12-17 the Vercel project had no environment variables at all, and code-hvs.com did not resolve. (1) CI is green on all five projects (run 48022726554, a03bfa2); phase 10 is tagged. (2) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (3) T7 wrap-up.
-- **Last verify result:** PASS (2026-12-17, projects page: 496 unit tests; e2e on chromium and pixel-7 all pass, 3 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
-- **Last commit:** (squash commit)
+- **Next step (precise):** (0) Owner setup, so the built lab parts work live: 5a: set LAB_USER and LAB_PASSWORD_HASH in Vercel and, for Google, create the keys and set the three Google names (DEPLOY.md §8). 5b: add Neon and CRON_SECRET in Vercel and run `npm run db:setup` (DEPLOY.md §9). 10: run `npm run db:sql` in Neon's SQL Editor, then enter hours at `/lab/hours`. 5c: add the profiles in the lab once the database is up. (1) T3: the owner ticks Production on RESEND_API_KEY, CONTACT_TO_EMAIL, LAB_PASSWORD and LAB_SECRET (32+ chars) and redeploys; then re-smoke the lab login, a scoped invite, `/lab/embed`, and one contact send (owner OK'd); check Vercel → Settings → Git sends deployment events so `lhci` runs. (2) T7 wrap-up. (3) Open: the phone number is still in git history; removing it needs a history rewrite and the owner's explicit yes.
+- **Last verify result:** PASS (2026-12-26, branch `claude/loving-hopper-26fnac`: 986 unit tests; e2e city-scene and city-load on chromium and pixel-7, and the analytics, a11y, seo, contact and shell specs on chromium pass, 6 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-26, branch `perf/phone-shaders`: 959 unit tests; e2e city-scene, first-screen, contact and shell on chromium and pixel-7: 104 passed, 6 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-26, branch `perf/short-opening`: 955 unit tests; e2e city-scene, first-screen, contact and shell on chromium and pixel-7: 104 passed, 6 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-26, branch `perf/phone-city`: 953 unit tests; e2e city-scene, contact and shell on chromium and pixel-7: 82 passed, 4 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-26, branch `feat/search-metadata`: 948 unit tests; e2e on chromium, pixel-7, webkit and firefox for the specs it touches: 317 passed, 3 skipped; Lighthouse not run). Before: PASS (2026-12-26, branch `fix/page-structure`: 934 unit tests; e2e: all of chromium and pixel-7 pass, 7 skipped; webkit, firefox and iphone-14 on the specs it touches; Lighthouse not run). Before: PASS (2026-12-22, branch `feat/day-default`: 892 unit tests; e2e on chromium and pixel-7 pass, 3 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-22, branch `perf/staged-loading`: 892 unit tests; e2e on chromium and pixel-7 353 passed, 3 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-22, branch `perf/mid-gpu`: 890 unit tests; e2e on chromium and pixel-7 351 passed, 3 skipped; other projects and Lighthouse not run). Before: PASS (2026-12-20, branch `feat/lab-analytics-widgets`: 860 unit tests; e2e analytics, lab-analytics and a11y on chromium pass; other projects and Lighthouse not run). Before: PASS (2026-12-17, projects page: 496 unit tests; e2e on chromium and pixel-7 all pass, 3 skipped; Firefox, WebKit and Lighthouse not run). Before: (2026-12-15, neon-deck branch: 450 unit tests; e2e on all five projects 515 passed, the one Firefox timeout then fixed and re-run green; Lighthouse not run)
+- **Last commit:** 0bdeebb (Merge PR #12, feat/lab-redesign)
 
 ## Phase overview
 | # | Phase | Status | Tag |
@@ -27,6 +27,144 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Local visits and made-up addresses stay out of the analytics (branch `claude/sweet-jepsen-162127`, ADR-121)
+- [ ] AH1 — `npm run dev` writes no visits to the live database; only real pages are counted, and missing pages still show under Problems — DONE (the merge commit that adds this line). Owner: review and merge.
+
+### Where the loading time goes (branch `claude/loving-hopper-26fnac`, ADR-120)
+- [ ] LT1 — "What takes time to load" on the lab's Site health side: real visitors' loading stages, phones beside computers — DONE d868799. Owner: review; merge after the night-mode and graphs branch.
+
+### A lighter city for phones (branch `perf/phone-city`, on top of `feat/search-metadata`, ADR-109)
+- [ ] PC1 — On phones the city shows after about 18 s instead of 29 (emulated Pixel 7) and runs twice as fast; computers unchanged — DONE 8d4fa5c. Owner: try it on a real phone; review and merge after `feat/search-metadata`.
+- [ ] PC2 — On touch devices the opening is over after about 2.5 s instead of 10.7 (branch `perf/short-opening`, on top, ADR-110) — DONE 9bed2b8. Owner: review and merge after PC1.
+- [ ] PC3 — On phones one paint for every vehicle: 85 shaders instead of 137, the city after about 14 s instead of 18 (branch `perf/phone-shaders`, on top, ADR-111) — DONE d20ef69. Owner: try it on a real phone; review and merge after PC2.
+
+### Search titles, descriptions and profile data (branch `feat/search-metadata`, on top of `fix/page-structure`, ADR-108)
+- [ ] SM1 — Titles and descriptions say what each page holds; ProfilePage and WebSite data — DONE (the commit that adds this line). Owner: review and merge after `fix/page-structure`.
+
+### Each page shows only its own content (branch `fix/page-structure`, ADR-107)
+- [ ] PS1 — A page opened by its address no longer carries the home page; Experience and Skills are pages of their own — DONE 4b171a9. Owner: review and merge.
+
+### The home page in Halcyon's own style (branch `feat/halcyon-city`)
+- [x] H1 — Design and plan: `docs/superpowers/specs/2026-12-25-halcyon-page-design.md`, `docs/superpowers/plans/2026-12-25-halcyon-page.md` (both approved).
+- [x] H2 — Task 1, sign plates and buttons — DONE (the commit that adds this line)
+- [x] H3 — Task 2, the arrival — DONE (the commit that adds this line)
+- [x] H4 — Task 3, Experience and Skills — DONE (the commit that adds this line)
+- [x] H5 — Task 4, the projects plate — DONE (the commit that adds this line)
+- [x] H6 — Task 5, the contact form in the window — DONE (the commit that adds this line)
+- [x] H7 — Task 6, light, sway and the whole check — DONE (the commit that adds this line)
+- [x] H8 — A fresh review of the branch, and its findings — DONE (the commit that adds this line)
+- [x] H9 — The detail pages and the menu: design and plan (`docs/superpowers/…/2026-12-25-halcyon-pages*.md`), both approved
+- [x] H10 — Task 1, a project's picture brings its own size — DONE (the commit that adds this line)
+- [x] H11 — Task 2, the pages' shared look — DONE (the commit that adds this line)
+- [x] H12 — Task 3, the menu and the scroll bar — DONE (the commit that adds this line)
+- [x] H13 — Task 4, About's map and year — DONE (the commit that adds this line)
+- [x] H14 — Task 5, Experience and Skills — DONE (the commit that adds this line)
+- [x] H15 — Task 6, the projects and their pages — DONE (the commit that adds this line)
+- [x] H16 — Task 7, Contact and the whole check — DONE (the commit that adds this line)
+- [x] H17 — Firefox and WebKit, a fresh review, and its findings — DONE (the commit that adds this line).
+- [x] H18 — The small points left over from both reviews — DONE (the commit that adds this line).
+- [x] H19 — The words on the projects' panels are drawn at every pixel of the screen, like the skills' and the billboard's — DONE (the commit that adds this line).
+- [x] H20 — A better place for the contact form: the owner chose the small plate from mockups (ADR-101) — DONE (the commit that adds this line).
+- [x] H21 — The contact plate has the GitHub, LinkedIn and résumé links; no flying or photographing on phones (ADR-102: to be worked on later); the local 3D tests are quicker (ADR-103) — DONE (the commit that adds this line).
+- [x] H22 — `main` with its one content file merged in; the pages' ADR-100 is now ADR-104, because `main` had used the number. PR 31: merge once its checks pass — DONE (the commit that adds this line).
+
+### One content file (branch `feat/single-content-file`, ADR-100)
+- [x] C1 — All content in `src/content/content.yaml`, checked with line numbers — DONE 5948ffa
+- [x] C2 — Owner reviews, then merge — DONE (PR 30)
+- [ ] C3 — After `feat/halcyon-city` merges: move the home page's and the menu's labels into the file — TODO
+
+### Through the name (branch `feat/through-the-name`, on top of `feat/halcyon-city`)
+Plan: `docs/superpowers/plans/2026-12-25-through-the-name.md`. The owner chose brass, with teal as a switch.
+- [x] N1 — Fonts and the two accents — DONE (the commit that adds this line)
+- [x] N2 — Headlines, and words that act — DONE (the commit that adds this line)
+- [x] N3 — What each section says, and where — DONE (the same commit)
+- [x] N4 — The opening — DONE (the commit that adds this line)
+- [x] N5 — Proof, and a fresh review with its findings — DONE (the commit that adds this line). Verify PASS (922 unit tests); e2e in all five projects 962 passed, 0 failed, 358 skipped; Lighthouse desktop PASS; the four flights as quick as on `feat/halcyon-city` (within 0.4 ms a frame).
+  - Not tried: Safari and Firefox on real machines, a real phone (the owner).
+  - Left over: six pictures `public/stills/arrival-*.webp` that nothing shows any more.
+  - Later, as a second plan: traces and standing words.
+- [x] N6 — `main` merged in: the headlines moved to `content.yaml`, and the decision is ADR-105, because `main` had used 104 — DONE (the commit that adds this line). PR 32 now goes into `main`.
+- [x] N7 — The first screen comes with the HTML, so a phone reads it at about 1.1 s instead of 4.2 s (ADR-106) — DONE (the commit that adds this line). Verify PASS (934 unit tests); e2e in five projects 1017 passed, 0 failed, 358 skipped; Lighthouse PASS on phone (98 to 100) and desktop. `/experience` and `/skills` still wait for the app.
+
+### Night by default, and two lab graphs (branch `claude/serene-shannon-fepdlz`)
+- [ ] G1 — Night is the default for everyone (ADR-112) — DONE (the commit that adds this line)
+- [ ] G2 — Visits graph with its own dropdown (ADR-113) — DONE (the commit that adds this line)
+- [ ] G3 — Visits by device (ADR-114) — DONE (the commit that adds this line)
+
+### Owner's list, job 6: the default view, day or night (branch `claude/lab-default-theme`, on top of `feat/scroll-feel`, ADR-096)
+- [ ] X5 — A dropdown on /lab/ui sets whether the site opens by day or by night — DONE (the commit that adds this line). Owner: run `npm run db:setup`, then review and merge.
+- Job 5, the résumé, is on the branch `claude/resume-rebuild`.
+
+### Owner's list, job 2: the About page and the footer strip (on top of job 4, ADR-095)
+- [x] X4 — One first screen, a pinned map, a strip at the end of the pages — DONE (the commit that adds this line)
+
+### Owner's list, job 4: scrolling and the matrix button (branch `feat/scroll-feel`, on top of `feat/project-demo`, ADR-094)
+- [x] X3 — Small scrolls add up; larger dots — DONE 9fa07a0
+
+### Owner's list, job 3: the Projects section (branch `feat/project-demo`, on top of `fix/experience-section`, ADR-093)
+- [ ] X2 — A live demo beside the gallery instead of the list — DONE c5e525d
+
+### Owner's list, job 1: the experience section and the brush (branch `fix/experience-section`, ADR-092)
+- [ ] X1 — Short home cards, full roles on About, four bugs — DONE f89920f
+
+### Day by default and the scroll bar (branch `feat/day-default`, ADR-091)
+- [ ] D2 — A first visit is by day; the scroll bar follows day and night — DONE 6310655
+- [ ] D3 — A start by day loads in two stages, as by night — DONE afd6fd6
+
+### Staged loading (branch `perf/staged-loading`, ADR-090)
+- [ ] L1 — The opening view first, the other sections behind it — DONE 4d4d442, merged as PR #22 (00fbba0)
+
+### Experience card chips (branch `fix/role-card-chips`)
+- [ ] EXP4 — The home cards' skill chips stretch after a visit to /experience — DONE ffb9a50
+
+### Input lost as a page opens (branch `fix/contact-input`, ADR-088)
+- [x] F1 — A page opening must not take the focus from a field already in use — DONE 3e95356
+- [ ] F2 — Owner reviews, then merge — TODO
+
+### WebKit e2e on main (branch `fix/webkit-e2e`, ADR-089)
+- [x] W1 — Find and fix what fails in the `webkit` and `iphone-14` jobs — DONE e7ce0b8
+- [ ] W2 — Owner reviews, then merge; the full WebKit jobs run on main — TODO
+
+### Mid-range graphics cards (branch `perf/mid-gpu`, ADR-087)
+- [ ] R1 — Smooth, sharp and quick to open on cards like the RTX 3050 — DONE 3816e8f
+- [ ] R2 — Merged as PR #21 (5c64e5b); owner: a friend with an RTX 3050 tries it — TODO
+
+### Site address (branch `fix/site-address`, ADR-086)
+- [ ] D1 — Use code-hvs.vercel.app everywhere, set once in profile.json — DONE fa463ee
+- [ ] D2 — Owner: the resume PDF still lists code-hvs.com — TODO
+
+### Phone tier (branch `feat/phone-tier`, ADR-085)
+- [ ] P1 — A `phone` quality tier: no models, photos or lens passes; 2x with edge smoothing; resolution follows the frame rate — DONE 54f5842
+- [ ] P2 — On touch devices the page is usable at once over a still of the same view; the 3D fades in; day reflections are made later — DONE 7d87916
+- [ ] P3 — Owner tries it on a real phone, then PR and merge — TODO
+
+### Lab analytics, round two (branch `feat/lab-analytics-widgets`, ADR-079)
+- [x] A1 — Collect conversions (link kinds), UTM channels, landings, engagement, scroll depth, 404s and script errors; summaries, dashboard figures, rule-based notes, privacy page — DONE 1e7f1f1
+- [x] A2 — Glass dashboard: Audience / Site health sides, pointer light and tilt, in-place swap, container-query columns, dev-only `?sample=1` — DONE a107fe2
+- [x] A3 — Owner review round 1: Conversions beside Sources, movable cards (`reorder`), hideable sidebar, refresh and CSV export (ADR-080) — DONE 698bd11
+- [x] A4 — Owner reviews the branch, then PR and merge — DONE (PR #13, ced3a63; contrast probe fixed in 65d178e)
+
+### Lab glass, lab-wide (branch `feat/lab-glass`, ADR-081)
+- [x] G1 — Remove the mock Agents and ML pages; the whole lab on the glass stage; icons, Hours columns, movable profile cards — DONE 998729a
+- [x] G2 — Owner reviews the branch, then PR and merge — DONE (PR #14, 5f12ee1)
+
+### Matrix button (branch `feat/matrix-button`, ADR-082)
+- [x] M1 — Replace the flap-board buttons (Action, contact send) with the matrix key in the Ferro look — DONE (this commit)
+- [x] M1b — Owner review: faster click; a link's press plays 2.5×, page changes after ~0.6–0.8 s — DONE (this commit)
+- [x] M1c — Owner review: label unreadable; capitals, five-dot capitals, two-line fit, fuller dots — DONE (this commit)
+- [x] M1d — Owner review: bigger, bolder label; cell-coverage dots, letter spacing, glow — DONE (this commit)
+- [x] M1e — Owner: copy the reference exactly; Inter 600, 96 px pill, 6 px pitch, original sampling, uniform scaling — DONE (this commit)
+- [x] M1f — Owner: dot labels in capitals — DONE (this commit)
+- [x] M1g — Owner: smaller key (0.6 scale) and one- or two-word labels — DONE (this commit)
+- [x] M1h — Owner: matrix key on the home page only, flap board restored elsewhere; hover rain at reference size — DONE (this commit)
+- [x] M1i — Owner: Ferrofluid button back on About and Projects; matrix key stays on the home page — DONE (this commit)
+- [x] M1j — Owner: contact form Send is Ferrofluid too; flap board removed — DONE (this commit)
+- [x] M1k — Owner: matrix labels in a 5 × 7 dot font, uniform letters — DONE (this commit)
+- [x] M1l — Owner: matrix key smaller, label centred, glow strand round the rim — DONE (this commit)
+- [x] M1m — Owner: finer dot grid, smaller letters; small letters in the dot font, labels as written — DONE (this commit)
+- [x] M1n — Owner: matrix key inverted, white pill and black dots — DONE (this commit)
+- [ ] M2 — Owner reviews the branch, then PR and merge — TODO
+
 ### Neon-deck UI (branch `feat/neon-deck-ui`, ADR-056…060)
 - [x] N1 — Replace the public site's UI with neon-deck; keep addresses, content files, contact sender and lab — DONE (squash commit)
 - [x] N2 — Owner reviews the branch, then merge, which deploys — DONE 9c9f819
@@ -394,7 +532,59 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-18 | fix list | 5b | DONE | lab analytics: own collector, Neon store, weekly/monthly rollup, return-visit notice, /privacy, /lab/analytics with heat map (ADR-075); owner adds Neon + CRON_SECRET (DEPLOY.md §9) | see git log
 2026-12-18 | fix list | 5c | DONE | lab profiles: GitHub + LeetCode readers, by-hand profiles, daily snapshots in the Neon database, /lab/profiles with add/edit/remove/enter/update now (ADR-076); appears once the database from 5b is set up | see git log
 2026-12-18 | fix list | 10 | DONE | daily hours: /lab/hours (day form, last 14 days, kinds), hour tables in the Neon database, public cached /api/activity, About chart merges it live and falls back to GitHub (ADR-077); owner runs `npm run db:sql` in Neon's SQL Editor | see git log
+2026-12-18 | fix list | 5a/5b/5c + lab redesign | DONE | lab on a left-menu shell with a dot-chart kit; analytics rebuilt (ranges, daily figures, least visited, retention, time per page, LCP/INP/CLS by region and page from the own collector); sign-in method in the menu, guests see none; Stack Overflow, Codeforces and dev.to readers (ADR-078); merged as PR #12 (0bdeebb)
+2026-12-19 | fix list | all | DONE | every fix-list item ticked and merged to main; PROGRESS current state refreshed; remaining: owner setup (Vercel, Neon), T3, T7
+2026-12-20 | lab analytics | A1, A2 | DONE | owner asked for a clearer analytics page from a priority list; added conversions, channels (UTM), landings, engagement, scroll depth, errors and a two-sided glass dashboard (ADR-079); verify PASS (860 unit); e2e analytics, lab-analytics, a11y on chromium pass | 1e7f1f1, a107fe2
+2026-12-20 | lab analytics | A3 | DONE | owner review: Conversions beside Sources, movable cards (reorder, cookie, server-rendered), hideable sidebar, refresh + CSV export (ADR-080); verify PASS (869 unit); e2e lab-home, lab-analytics, analytics, a11y on chromium pass | 698bd11
+2026-12-20 | lab glass | G1 | DONE | owner asked for the rest of the lab to match analytics and for Agents/ML to go; glass stage lab-wide, mock Agents and ML removed, icons, Hours columns, movable profile cards (ADR-081); verify PASS (861 unit); e2e lab, a11y, routes on chromium pass | 998729a
 2026-12-18 | fix list | 5a/5b/5c + lab redesign | DONE | lab on a left-menu shell with a dot-chart kit; analytics rebuilt (ranges, daily figures, least visited, retention, time per page, LCP/INP/CLS by region and page from the own collector); sign-in method in the menu, guests see none; Stack Overflow, Codeforces and dev.to readers (ADR-078); branch feat/lab-redesign
+2026-12-21 12:20 | city | M1 | DONE | matrix key replaces flap boards; verify PASS (836 unit), city-nav e2e chromium 11/11 | (this commit)
+2026-12-21 12:40 | city | M1b | DONE | faster link press (RATE 2.5, HOLD 0.12); verify PASS (836 unit) | (this commit)
+2026-12-21 12:35 | city | M1c | DONE | legible dot label (capitals, two lines, 72px key); verify PASS (837 unit) | (this commit)
+2026-12-21 12:50 | city | M1d | DONE | bigger, bolder dot label; verify PASS (837 unit) | (this commit)
+2026-12-21 13:05 | city | M1e | DONE | key copied exactly from the reference (Inter added, ADR-082); verify PASS | (this commit)
+2026-12-21 13:15 | city | M1f | DONE | dot labels in capitals; verify PASS | (this commit)
+2026-12-21 13:25 | city | M1g | DONE | key scaled 0.6, short labels; verify PASS, city-nav + contact e2e chromium 19/19 | (this commit)
+2026-12-21 13:45 | city | M1h | DONE | matrix key home-only, flaps restored elsewhere, rain at reference size | (this commit)
+2026-12-21 14:05 | city | M1i | DONE | Ferrofluid restored off the home page; verify PASS; city-nav+contact e2e pass; contrast e2e fails 9-10/20 with or without this change (text over the scene, dev server reused) | (this commit)
+2026-12-21 14:20 | city | M1j | DONE | Ferrofluid Send on the contact form; verify PASS (837 unit); city-nav + contact e2e chromium 19/19 | (this commit)
+2026-12-21 14:40 | city | M1k | DONE | matrix key labels in a 5x7 dot font; verify PASS; city-nav e2e chromium | (this commit)
+2026-12-21 15:00 | city | M1l | DONE | key 72px drawn at 0.55, label centred, rim strand; verify PASS; city-nav e2e | (this commit)
+2026-12-21 15:20 | city | M1m | DONE | 4px dot grid, lowercase dot letters; verify PASS; city-nav e2e | (this commit)
+2026-12-21 15:40 | city | M1n | DONE | INK palette (white key, black dots); verify PASS; city-nav e2e | (this commit)
+2026-12-21 16:30 | city | MOB1 | DONE | mobile home: 55vh scroll unit + snap stops at section anchors, two-line brand name, contact card fits 390x780 (inner scroll at 360x640); verify PASS (870 tests) | aa9dc06
+2026-12-21 21:45 | city | EXP1 | DONE | home Experience card: roles only on a lit rail, figures board + awards/education removed, Role.tags; ADR-083; verify PASS (871); city-nav e2e chromium + pixel-7 | 9586a42
+2026-12-21 22:10 | city | EXP2 | DONE | Experience billboard: figures removed, roles on a rail; verify PASS (871) | a713f4c
+2026-12-22 12:36 | city | EXP3 | DONE | Experience as horizontal cards on the rail, sideways swipe on phones; `experienceCard` in city.json switches back to the timeline card; ADR-084; verify PASS (871); e2e city-nav, responsive, a11y, contrast, smoke on chromium + pixel-7 (126 passed, 2 skipped) | 8dec7b7
+2026-12-22 13:20 | city | P1, P2 | DONE | phone tier (ADR-085): emulated Pixel 7 at 4x slower CPU, 10 Mbps: usable at 2.0 s (was 14.5 s), city at 8.5 s, 1.85 MB (was 7.3), 2x with MSAA (was 1.25x); verify PASS (879); e2e city-scene (6), and city-nav, responsive, contrast, a11y, smoke, projects, contact on chromium + pixel-7 (151 passed, 3 skipped); no real phone, Firefox or WebKit run; next: P3, the owner tries it on a phone | 54f5842, 7d87916
+2026-12-22 14:20 | seo | D1 | DONE | address is code-hvs.vercel.app everywhere, from `domain` in profile.json (ADR-086); robots.txt is a route; verify PASS (879); e2e seo, seo-assets, security-headers, contact, smoke on chromium pass | fa463ee
+2026-12-22 | perf/mid-gpu | R1 | DONE | Mid-range cards: governor, lighter medium, early page (ADR-087) | 3816e8f
+2026-12-22 | fix/role-card-chips | EXP4 | DONE | Two components shared the class `roles`; the home cards are `role-cards` now | ffb9a50
+2026-12-22 | perf/staged-loading | L1 | DONE | City built in two stages (ADR-090); verify PASS (892); e2e chromium + pixel-7 353 passed, 3 skipped; next: owner decides on push and PR | 4d4d442
+2026-12-22 14:45 | e2e | W1 | DONE | WebKit e2e (ADR-089): string beacon, sized key canvas, wall eases in real time; verify PASS (879); analytics, projects, responsive specs: iphone-14 x3, chromium, firefox, pixel-7 pass; webkit x3 59 passed, 1 keyboard-focus failure that passes 8/8 with one worker; Windows only, unexplained: contact.spec focus/fill failures with parallel WebKit workers, also on untouched main | e7ce0b8
+2026-12-22 15:30 | city | F1 | DONE | a page that opens no longer takes the focus from a field in use (ADR-088); verify PASS (879); contact webkit x6 54/54; contact + projects iphone-14 x3, chromium (also city-nav, a11y, smoke), firefox, pixel-7 (also city-nav) pass; projects.spec:7 still fails at times on webkit until ADR-089's wall fix (PR #19) is in | 3e95356
+2026-12-22 | feat/day-default | D2 | DONE | Day by default, scroll bar by day and night (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped (the browser-bar colour test updated and re-run); next: owner decides on push and PR | 6310655
+2026-12-22 | feat/day-default | D3 | DONE | Day starts in two stages (ADR-091); verify PASS (892); e2e chromium + pixel-7 pass, 3 skipped; next: owner decides on push and PR | afd6fd6
+2026-12-22 | fix/experience-section | X1 | DONE | Owner's list, job 1 (ADR-092); verify PASS (895); e2e chromium + pixel-7 pass; next: job 2, the About page | f89920f
+2026-12-22 | feat/project-demo | X2 | DONE | Owner's list, job 3 (ADR-093); verify PASS (902); e2e chromium + pixel-7: 365 passed, 5 skipped; next: job 4, scrolling and the matrix button | c5e525d
+2026-12-23 | feat/scroll-feel | X3 | DONE | Owner's list, job 4 (ADR-094); verify PASS (912); e2e chromium + pixel-7: 366 passed, 6 skipped; one simulated touchpad swipe in 10 still changed section; not tried on a real touchpad or phone | 9fa07a0
+2026-12-23 | feat/scroll-feel | X4 | DONE | Owner's list, job 2 and the footer strip (ADR-095); verify PASS (912); e2e chromium + pixel-7: 373 passed, 1 failed (a new test, under the consent bar; fixed, its file rerun: passed); next: job 5 (résumé source file) and job 6 (lab dropdown), both waiting for the owner | this commit
+2026-12-23 | feat/scroll-feel | X3 | FIX | CI's e2e failed on the new wheel test: the runner needed up to 23 s to apply the turns; the test now waits for them and measures in sections, not px; still fails with the count broken on purpose; the scrolling itself is unchanged | this commit
+2026-12-23 | claude/lab-default-theme | X5 | DONE | Owner's list, job 6 (ADR-096); verify PASS (926); e2e chromium + pixel-7: 390 passed, 6 skipped; owner: `npm run db:setup` | this commit
+2026-12-25 12:30 | phase-11 | — | DONE | Branch `feat/halcyon-city` (ADR-097, not merged): the Halcyon city in place of the neon-deck one, a trial the owner asked for. Verify PASS; e2e on chromium passes, the other browsers in the commit message. A real phone was not tried | see branch
+2026-12-25 14:40 | phase-11 | — | DONE | Branch `feat/halcyon-city` (ADR-098, not merged): the rest of Halcyon's page: free flight, photo mode, dusk, the way in through the clouds, skill categories, sensors, idle controls, the section in the address, a still per section. Verify PASS (897 unit tests); e2e in the commit message. A real phone and a gamepad were not tried | see branch
+2026-12-25 | feat/single-content-file | C1 | DONE | One content file (ADR-100); verify PASS (938); public build compared with main's, same words on every page; e2e chromium, 12 content-related specs: 93 passed; scene specs and other browsers not run | 5948ffa
+2026-12-26 | fix/page-structure | PS1 | DONE | A page opened by its address no longer carries the home page, and is the main landmark; Experience and Skills show only their part (ADR-107); verify PASS (934); e2e chromium + pixel-7 all, webkit/firefox/iphone-14 the specs it touches | 4b171a9
+2026-12-26 | feat/search-metadata | SM1 | DONE | Specific titles and descriptions, ProfilePage and WebSite data, a fuller Person (ADR-108); verify PASS (948) | this commit
+2026-12-26 00:40 | phase-11 | N1–N5 | DONE | Branch `feat/through-the-name` (ADR-105, on `feat/halcyon-city`, not pushed): the opening through the name, large headlines, brass with teal as a switch. Verify PASS; e2e in five projects 962 passed; Lighthouse desktop PASS, phone misses LCP as Halcyon does. | the commit that adds this line
+2026-12-26 | phase-11 | PC1 | DONE | phones build a smaller city: 29 s to 18 s, 7.5 to 15 fps (emulated) | 8d4fa5c
+2026-12-26 | phase-11 | PC2 | DONE | the opening on touch devices: 10.7 s to 2.5 s (emulated) | 9bed2b8
+2026-12-26 | phase-11 | PC3 | DONE | fewer shaders on phones: 18 s to 14 s, 15 to 30 fps (emulated) | d20ef69
+2026-12-26 | phase-11 | fix | DONE | the About page's sign test no longer races the map, whose hidden card is a sign too; test only (branch `fix/about-sign-test`) | this commit
+2026-12-26 | claude/serene-shannon-fepdlz | G1–G3 | DONE | Night by default (ADR-112), visits graph with its own periods (ADR-113), visits by device (ADR-114), on main with PRs 33 and 34. Verify PASS (983 unit tests); e2e on chromium and pixel-7 pass without the 3D file; Firefox, WebKit and Lighthouse not run. Next: the owner reviews the PR, and switches a Day default saved at /lab/ui to Night | the three commits of the PR
+2026-12-26 | claude/serene-shannon-fepdlz | G4 | DONE | The 3D city tests get 10 minutes, as the wheel's has: on a slow GitHub runner two were cut off at 6 while still at work, on main too. Verify PASS (983) | this commit
+2026-12-26 | phase-11 | LT1 | DONE | Loading stages of the 3D city for real visitors, in the lab (ADR-120) | d868799
+2026-12-26 | phase-11 | AH1 | DONE | The dev server writes no analytics unless ANALYTICS_IN_DEV=1; only real pages are counted and listed; missing pages are still reported (ADR-121). Written 2026-12-18 on `claude/sweet-jepsen-162127`, brought up to main now. | the merge commit that adds this line
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -653,14 +843,15 @@ Notes:
 - **Project gallery** (Brief §3/§10): build when the owner supplies photos/plots/screenshots (owner OK 2026-12-05; AUDIT B3.3/B10.2).
 
 ## Questions for owner
+- ~~Matrix key labels in capitals?~~ **Yes (2026-12-21).**
 - Neon-deck: `public/resume.pdf` is now neon-deck's copy, without the phone number. Keep it?
-- Analytics (ADR-079): the live database still holds the dev server's 4 views of `/tmp-analytics-preview` and 1 of `/` (same hour, 2026-12-18). They are hidden from the lab's lists now but still in that week's totals. Delete them, or leave them?
+- Analytics (ADR-121): the live database still holds the dev server's 4 views of `/tmp-analytics-preview` and 1 of `/` (same hour, 2026-12-18). They are hidden from the lab's lists now but still in that week's totals. Delete them, or leave them?
 One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
 
 **Deploy (blocks T3)**
 - [ ] Import `hrsin/code-hvs` in Vercel and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `LAB_PASSWORD`, `LAB_SECRET` (docs/DEPLOY.md §1–2). Send Claude the preview URL.
 - [ ] Preview access for smoke tests and CI Lighthouse: create the Protection Bypass for Automation secret and add it to GitHub as `VERCEL_AUTOMATION_BYPASS_SECRET` (DEPLOY.md §5), or turn preview protection off.
-- [ ] Pick a DNS setup for code-hvs.com: Vercel nameservers (simplest), or A/CNAME records at the registrar (DEPLOY.md §3). Is the domain bought?
+- [ ] (Not for now: the owner stays on code-hvs.vercel.app, 2026-12-22.) Pick a DNS setup for code-hvs.com: Vercel nameservers (simplest), or A/CNAME records at the registrar (DEPLOY.md §3). Is the domain bought?
 - [ ] Optional: verify code-hvs.com in Resend and set `CONTACT_FROM_EMAIL`. Without it, mail only reaches the Resend account owner's inbox (DEPLOY.md §4).
 - [ ] After the first preview: sign in to `/lab` and check that `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`; verified locally only, ADR-037).
 
@@ -684,4 +875,3 @@ One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answere
 - ~~Social icons: generic glyphs or official marks?~~ **Generic glyphs (2026-12-02)**, ADR-009.
 - ~~GitHub remote: name/visibility?~~ **`code-hvs`, created 2026-12-07; made public 2026-12-08 for CI minutes and runner size.**
 - ~~Resend key ready?~~ **Yes (2026-12-07).** DNS provider: not chosen yet (see above).
-2026-12-18 | fix list | analytics hygiene | DONE | `astro dev` no longer writes analytics to the live database unless ANALYTICS_IN_DEV=1; only real pages are counted (collector) and listed (lab Pages, click map, speed by page); the 404 page sends nothing (ADR-079); rows already written by the dev server left for the owner to decide | see git log

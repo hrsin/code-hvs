@@ -1,4 +1,4 @@
-// The words on the About page (src/content/site/city.json).
+// The words on the About page (city.copy.about in src/content/content.yaml).
 import { copy } from '../content';
 
 export type { Reader } from '../contentTypes';

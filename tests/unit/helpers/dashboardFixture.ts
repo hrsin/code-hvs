@@ -2,7 +2,9 @@
  * A realistic `Dashboard` for rendering tests (lab redesign task 8). Built by hand, not by
  * buildDashboard, so each test can flip exactly one field.
  */
+import { cityFigures } from '@core/analytics/cityFigures';
 import type { Dashboard } from '@core/analytics/dashboard';
+import { visitGraphs } from '@core/analytics/visitSeries';
 
 const days = Array.from({ length: 30 }, (_, i) => {
   const d = new Date(Date.UTC(2026, 10, 19 + i));
@@ -18,6 +20,15 @@ export function dashboardFixture(over: Partial<Dashboard> = {}): Dashboard {
     since: null,
     totalsFrom: null,
     series: days,
+    visitGraphs: visitGraphs(
+      Object.fromEntries(days.map((d) => [d.key, { ...d, emails: 0 }])),
+      Date.UTC(2026, 11, 18, 12),
+    ),
+    visitDevices: {
+      counts: { phone: 45, tablet: 6, laptop: 50, large: 25, computer: 2 },
+      total: 128,
+      since: null,
+    },
     pages: [
       { path: '/', views: 182, avgMs: 41_000 },
       { path: '/about', views: 96, avgMs: 65_000 },
@@ -80,6 +91,36 @@ export function dashboardFixture(over: Partial<Dashboard> = {}): Dashboard {
     clicks: { '/|desktop': { '3,4': 2 }, '/about|phone': { '1,1': 1 } },
     dropped: 0,
     empty: false,
+    conversions: {
+      messages: 3,
+      resume: 9,
+      email: 4,
+      linkedin: 7,
+      github: 5,
+      demo: 2,
+      repo: 6,
+      out: 1,
+      contacts: 16,
+      rate: 0.125,
+    },
+    sources: {
+      channels: [
+        ['linkedin', 52],
+        ['direct', 40],
+        ['github', 21],
+        ['search', 15],
+      ],
+      campaigns: [['resume', 9]],
+      visits: 128,
+    },
+    landings: [
+      ['/', 70],
+      ['/projects/six-layer-ecu', 30],
+    ],
+    engagement: { rate: 0.62, pagesPerVisit: 3.2 },
+    scroll: [{ path: '/projects/six-layer-ecu', readings: 20, reached: [0.9, 0.7, 0.4, 0.25] }],
+    errors: { notFound: [['/old-link', 4]], js: [], total: 4 },
+    city: cityFigures({}, {}),
     ...over,
   };
 }

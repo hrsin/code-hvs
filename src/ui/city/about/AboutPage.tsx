@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { awards, education, identity, stats, type Credit } from '@core/city/content';
 import type { EngineHandle } from '@core/city/engine/Engine';
-import { Action } from '../ui/Action';
+import { Sign } from '../ui/sign/Sign';
+import { SignAction } from '../ui/sign/SignAction';
 import { CONTACT, isSiteLink } from '../ui/pages';
 import { useDay } from '../ui/theme';
 import {
@@ -79,14 +80,26 @@ function Near({ className, children }: { className: string; children: ReactNode 
   );
 }
 
-function Credits({ id, title, rows }: { id: string; title: string; rows: Credit[] }) {
+function Credits({
+  id,
+  title,
+  rows,
+  level,
+}: {
+  id: string;
+  title: string;
+  rows: Credit[];
+  level: number;
+}) {
   return (
     <div id={id}>
-      <h3 className="about__label">{title}</h3>
+      <h3 className="about__label" aria-level={level}>
+        {title}
+      </h3>
       <ul className="about__credits">
         {rows.map((r) => (
           <li key={r.title}>
-            <h4>{r.title}</h4>
+            <h4 aria-level={level + 1}>{r.title}</h4>
             <p className="about__when">{r.when}</p>
             <p>{r.text}</p>
           </li>
@@ -99,7 +112,10 @@ function Credits({ id, title, rows }: { id: string; title: string; rows: Credit[
 const external = (href: string) =>
   isSiteLink(href) ? {} : { target: '_blank', rel: 'noreferrer' };
 
-/** Who I am, where I'm based, what I've done, what I'm good at, and what each kind of reader should know. */
+/**
+ * Who I am, where I'm based, what I've done, what I'm good at, and what each kind of reader should know. With a
+ * `section`, only that part, under its own heading: /experience and /skills (ADR-107).
+ */
 export function AboutPage({
   engine,
   ready,
@@ -107,125 +123,138 @@ export function AboutPage({
 }: {
   engine: EngineHandle | null;
   ready: boolean;
-  section?: string | undefined;
+  section?: 'experience' | 'skills' | undefined;
 }) {
+  const level = section ? 2 : 3; // a part shown alone has the h1, so what is under it moves up one
   const day = useDay();
   const theme = day ? 'day' : 'night'; // a key for what reads its colours once, when it is built
   const live = useActivity();
   const words = wordsFor(live.hours.length > 0);
   const updated = date(live.to, { day: 'numeric', month: 'long', year: 'numeric' });
-  // the chart and the moving heading are rebuilt when recorded hours arrive
+  // the chart and its heading are rebuilt when recorded hours arrive
   const liveKey = `${live.to}|${live.categories.map((c) => c.id).join(',')}`;
 
   return (
     <CityPage
       id="about"
-      label={`About ${identity.name}`}
+      label={
+        section === 'experience'
+          ? experienceTitle
+          : section === 'skills'
+            ? strengths.title
+            : `About ${identity.name}`
+      }
       section={section}
       engine={engine}
       ready={ready}
     >
-      <section className="about__section about__intro">
-        <Rise as="h1" text={intro.title} />
-        <div className="about__lede">
-          <Soft text={intro.text} />
-          <p className="about__links">
-            {identity.links.map((l) => (
-              <a key={l.href} href={l.href} {...external(l.href)}>
-                {l.label}
-              </a>
-            ))}
-            <a href={`mailto:${identity.email}`}>Email</a>
-          </p>
-        </div>
-      </section>
-
-      <section className="about__section about__story">
-        <Statement text={intro.story} />
-      </section>
-
-      <Near className="about__map">
-        <HomeMap key={theme} steps={steps} homeLabel={homeLabel} pins={pins} day={day} />
-      </Near>
-      <p className="about__source">
-        Boundaries: <a href="https://github.com/datameet/maps">DataMeet</a>, simplified (
-        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>). Mumbai and Navi Mumbai
-        wards: <a href="https://github.com/datameet/Municipal_Spatial_Data">DataMeet</a>, simplified
-        (<a href="https://creativecommons.org/licenses/by-sa/2.5/in/">CC BY-SA</a>).
-      </p>
-
-      <section className="about__section" data-section="experience">
-        <Rise text={experienceTitle} />
-        <dl className="about__stats">
-          {stats.map((s) => (
-            <div key={s.label}>
-              <dt>{s.label}</dt>
-              <dd>
-                <Gather text={s.value} />
-              </dd>
+      {!section && (
+        <>
+          <section className="about__section about__intro">
+            <div className="about__lede">
+              <Rise as="h1" text={intro.text} />
+              <Statement text={intro.story} />
+              <p className="about__links">
+                {identity.links.map((l) => (
+                  <a key={l.href} href={l.href} {...external(l.href)}>
+                    {l.label}
+                  </a>
+                ))}
+                <a href={`mailto:${identity.email}`}>Email</a>
+              </p>
             </div>
-          ))}
-        </dl>
-        <div className="about__plate about__roles">
-          <Roles key={theme} />
-        </div>
-        <div className="about__pair">
-          <Credits id="achievements" title="Awards" rows={awards} />
-          <Credits id="education" title="Education" rows={education} />
-        </div>
-      </section>
+            <Sign className="about__time">
+              <h2 key={`t${liveKey}`}>{words.title}</h2>
+              <Near className="about__pulse">
+                <Pulse key={`${theme}|${liveKey}`} activity={live} />
+              </Near>
+              <p className="about__hint">
+                {words.text} {activity.hint} Updated {updated}.
+              </p>
+            </Sign>
+          </section>
 
-      <section className="about__section about__split" data-section="skills">
-        <div>
-          <Rise text={strengths.title} />
-          <ul className="about__strengths">
-            {strengths.items.map((s) => (
-              <li key={s.title}>
-                <h3>{s.title}</h3>
-                <Soft text={s.text} />
-              </li>
-            ))}
-          </ul>
-          <p className="about__hint">{strengths.hint}</p>
-        </div>
-        <Near className="about__plate about__helix">
-          <SkillStrands key={theme} groups={groups} day={day} />
-        </Near>
-      </section>
-
-      <section className="about__section about__split about__split--wide">
-        <div>
-          <Rise key={`t${liveKey}`} text={words.title} />
-          <Soft key={`s${liveKey}`} text={words.text} />
-          <p className="about__hint">
-            {activity.hint} Updated {updated}.
+          <Near className="about__map">
+            <HomeMap key={theme} steps={steps} homeLabel={homeLabel} pins={pins} day={day} />
+          </Near>
+          <p className="about__source">
+            Boundaries: <a href="https://github.com/datameet/maps">DataMeet</a>, simplified (
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>). Mumbai and Navi
+            Mumbai wards: <a href="https://github.com/datameet/Municipal_Spatial_Data">DataMeet</a>,
+            simplified (<a href="https://creativecommons.org/licenses/by-sa/2.5/in/">CC BY-SA</a>).
           </p>
-        </div>
-        <Near className="about__plate about__pulse">
-          <Pulse key={`${theme}|${liveKey}`} activity={live} />
-        </Near>
-      </section>
+        </>
+      )}
 
-      <section className="about__section">
-        <Rise text={goodToKnow.title} />
-        <ul className="about__plate about__readers">
-          {goodToKnow.readers.map((r) => (
-            <li key={r.who}>
-              <h3>{r.who}</h3>
-              <Soft text={r.text} />
-              <a href={r.link.href} {...external(r.link.href)}>
-                {r.link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {section !== 'skills' && (
+        <section className="about__section" data-section="experience">
+          <Rise as={section ? 'h1' : 'h2'} text={experienceTitle} />
+          <dl className="about__stats">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <dt>{s.label}</dt>
+                <dd>
+                  <Gather text={s.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <Sign className="about__roles">
+            <Roles key={theme} level={level} />
+          </Sign>
+          <div className="about__pair">
+            <Credits id="achievements" title="Awards" rows={awards} level={level} />
+            <Credits id="education" title="Education" rows={education} level={level} />
+          </div>
+        </section>
+      )}
+
+      {section !== 'experience' && (
+        <section className="about__section about__split" data-section="skills">
+          <div>
+            <Rise as={section ? 'h1' : 'h2'} text={strengths.title} />
+            <ul className="about__strengths">
+              {strengths.items.map((s) => (
+                <li key={s.title}>
+                  <h3 aria-level={level}>{s.title}</h3>
+                  <Soft text={s.text} />
+                </li>
+              ))}
+            </ul>
+            <p className="about__hint">{strengths.hint}</p>
+          </div>
+          <Sign className="about__helix">
+            <Near className="about__helix-box">
+              <SkillStrands groups={groups} />
+            </Near>
+          </Sign>
+        </section>
+      )}
+
+      {!section && (
+        <section className="about__section">
+          <Rise text={goodToKnow.title} />
+          <Sign className="about__stories">
+            <ul className="about__readers">
+              {goodToKnow.readers.map((r) => (
+                <li key={r.who}>
+                  <h3>{r.who}</h3>
+                  <Soft text={r.text} />
+                  <a href={r.link.href} {...external(r.link.href)}>
+                    {r.link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Sign>
+        </section>
+      )}
 
       <section className="about__section about__contact">
         <Rise text={contact.title} />
         <Soft text={contact.text} />
         <div className="about__write">
-          <Action href={CONTACT} label={contact.button} done={contact.done} />
+          <SignAction href={CONTACT} label={contact.button} />
         </div>
         <a className="about__email" href={`mailto:${identity.email}`}>
           {identity.email}

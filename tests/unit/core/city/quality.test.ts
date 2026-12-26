@@ -1,16 +1,15 @@
 import {
-  createFpsProbe,
   detectTier,
-  downgrade,
+  isMidGpu,
   isWeakGpu,
   QUALITY_STORAGE_KEY,
   readOverride,
   resolveTier,
 } from '@core/city/quality';
-import { TIERS } from '@core/city/engine/quality';
+import { TIERS } from '@core/city/halcyon/engine/quality';
 import { describe, expect, it } from 'vitest';
 
-const desktop = { webgl2: true, cores: 12, memory: 8, gpu: 'ANGLE (NVIDIA GeForce RTX 3060)' };
+const desktop = { webgl2: true, cores: 12, memory: 8, gpu: 'ANGLE (NVIDIA GeForce RTX 4070)' };
 
 describe('detectTier', () => {
   it('desktop with a discrete GPU → high', () => {
@@ -48,8 +47,14 @@ describe('detectTier', () => {
     expect(detectTier({ ...desktop, memory: 4 })).toBe('medium');
   });
 
-  it('touch devices and reduced motion cap at medium', () => {
-    expect(detectTier({ ...desktop, touch: true })).toBe('medium');
+  it('touch devices get the phone tier, however weak or strong', () => {
+    expect(detectTier({ ...desktop, touch: true })).toBe('phone');
+    expect(detectTier({ ...desktop, touch: true, cores: 2, saveData: true })).toBe('phone');
+    expect(detectTier({ ...desktop, touch: true, gpu: 'Adreno (TM) 506' })).toBe('phone');
+    expect(detectTier({ ...desktop, touch: true, webgl2: false })).toBe('off');
+  });
+
+  it('reduced motion caps at medium', () => {
     expect(detectTier({ ...desktop, reducedMotion: true })).toBe('medium');
   });
 
@@ -68,23 +73,50 @@ describe('detectTier', () => {
     expect(isWeakGpu('Apple M2')).toBe(false);
     expect(isWeakGpu('Intel(R) Iris(R) Xe Graphics')).toBe(false);
     expect(isWeakGpu(undefined)).toBe(false);
+    expect(
+      isWeakGpu('ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)'),
+    ).toBe(true);
+  });
+
+  it('entry-level and integrated graphics start at medium, stronger cards at high', () => {
+    const angle = (maker: string, card: string) =>
+      `ANGLE (${maker}, ${card} (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)`;
+    for (const gpu of [
+      angle('NVIDIA', 'NVIDIA GeForce RTX 3050 Laptop GPU'),
+      angle('NVIDIA', 'NVIDIA GeForce RTX 2050'),
+      angle('NVIDIA', 'NVIDIA GeForce GTX 1650'),
+      angle('NVIDIA', 'NVIDIA GeForce MX450'),
+      angle('AMD', 'AMD Radeon RX 6500 XT'),
+      angle('AMD', 'AMD Radeon RX 580'),
+      angle('AMD', 'AMD Radeon(TM) Graphics'),
+      angle('AMD', 'AMD Radeon 780M Graphics'),
+      angle('Intel', 'Intel(R) Iris(R) Xe Graphics'),
+      angle('Intel', 'Intel(R) Arc(TM) A370M Graphics'),
+    ]) {
+      expect(isMidGpu(gpu), gpu).toBe(true);
+      expect(detectTier({ ...desktop, gpu }), gpu).toBe('medium');
+    }
+    for (const gpu of [
+      angle('NVIDIA', 'NVIDIA GeForce RTX 5060 Laptop GPU'),
+      angle('NVIDIA', 'NVIDIA GeForce RTX 3060'),
+      angle('AMD', 'AMD Radeon RX 6800 XT'),
+      angle('AMD', 'AMD Radeon RX 7900 XTX'),
+      'Apple M2',
+      'NVIDIA GeForce GTX 980, or similar', // Firefox, for any newer card
+    ])
+      expect(detectTier({ ...desktop, gpu }), gpu).toBe('high');
   });
 });
 
 describe('tier config', () => {
-  it('never draws more on a lower tier (world parts allocate for high)', () => {
-    const { high, medium, low } = TIERS;
-    for (const key of ['dpr', 'rain', 'flyers', 'cars', 'people'] as const) {
+  it('never draws more on a lower tier', () => {
+    const { high, medium, low, phone } = TIERS;
+    for (const key of ['pixels', 'scans', 'traffic', 'people', 'rain'] as const) {
       expect(medium[key], key).toBeLessThanOrEqual(high[key]);
       expect(low[key], key).toBeLessThanOrEqual(medium[key]);
+      expect(phone[key], key).toBeLessThanOrEqual(low[key]);
     }
-    expect([high.bloom, medium.bloom, low.bloom]).toEqual([true, true, false]);
-  });
-
-  it('downgrades one step and never automatically to off', () => {
-    expect(downgrade('high')).toBe('medium');
-    expect(downgrade('medium')).toBe('low');
-    expect(downgrade('low')).toBe('low');
+    expect([low.sharp, phone.sharp]).toEqual([0, 0]); // the largest files are for the two upper tiers only
   });
 });
 
@@ -131,33 +163,5 @@ describe('readOverride', () => {
     expect(readOverride('?quality=medium', throwing)).toBe('medium');
     expect(readOverride('', throwing)).toBeNull();
     expect(readOverride('?quality=high', null)).toBe('high');
-  });
-});
-
-describe('FPS probe', () => {
-  const run = (fps: number, seconds: number) => {
-    const probe = createFpsProbe();
-    let v: string = 'pending';
-    for (let i = 0; i < fps * seconds; i++) v = probe.feed(1 / fps);
-    return v;
-  };
-
-  it('stays pending until warm-up + 2 s have elapsed', () => {
-    expect(run(60, 2)).toBe('pending');
-  });
-
-  it('60 fps passes; 30 fps downgrades; 45 is the threshold', () => {
-    expect(run(60, 3)).toBe('ok');
-    expect(run(30, 3)).toBe('downgrade');
-    expect(run(46, 3)).toBe('ok');
-    expect(run(44, 3)).toBe('downgrade');
-  });
-
-  it('ignores paused frames (dt = 0) and keeps its verdict', () => {
-    const probe = createFpsProbe();
-    for (let i = 0; i < 1000; i++) probe.feed(0);
-    expect(probe.feed(0)).toBe('pending');
-    for (let i = 0; i < 200; i++) probe.feed(1 / 20);
-    expect(probe.feed(1 / 120)).toBe('downgrade');
   });
 });

@@ -1,6 +1,7 @@
 ---
 // /lab (phase 09 T4, lab redesign Task 7): the lab overview, behind the gate, on LabLayout. Lab
-// projects, tools, the AI/agent slots, sub-project builds and the flag panel. Logout lives in the
+// projects, tools and the flag panel (the mock Agents and ML slots went in ADR-081; the AI
+// terminal is its aiChat row in the flag panel). Logout lives in the
 // menu. Analytics, Profiles and Hours are reached from the menu alone (the overview never
 // repeats a menu link the menu already gives); the tiles left are the ones with something to
 // say beyond their name. Brief §12.
@@ -8,6 +9,7 @@ import ProjectCard from '@ui/components/ProjectCard.astro';
 import LabFlags from '@ui/lab/LabFlags.astro';
 import LabLayout from '@ui/lab/LabLayout.astro';
 import LabTiles from '@ui/lab/LabTiles.astro';
+import type { GlassIconName } from '@ui/lab/kit/GlassIcon.astro';
 import { loadContent } from '@ui/lib/content';
 import { flagsFor } from '@ui/lib/flags';
 import { getLabProjects, labProjectHref } from '@core/content/selectors';
@@ -18,24 +20,16 @@ export const prerender = false;
 const { projects } = await loadContent();
 const lab = getLabProjects(projects);
 
-const tools = [
-  { title: 'UI lab', text: 'Every component, variant and state.', href: '/lab/ui' },
+const tools: { title: string; text: string; href: string; icon: GlassIconName }[] = [
+  { title: 'UI lab', text: 'Every component, variant and state.', href: '/lab/ui', icon: 'spark' },
   {
     title: 'Embed template',
     text: 'How a sub-project mounts: Astro page or a sandboxed static build.',
     href: '/lab/embed',
+    icon: 'door',
   },
 ];
 const flagReader = flagsFor(Astro.locals);
-const ai = [
-  { title: 'Agents', text: 'Tool-call traces as an animated timeline.', href: '/lab/agents' },
-  { title: 'ML', text: 'In-browser inference: a lap-time predictor (mock).', href: '/lab/ml' },
-  {
-    title: 'AI terminal',
-    text: 'Chat with the site, behind the aiChat flag. Preview it with the flag panel below.',
-    status: flagReader.isEnabled('aiChat') ? 'aiChat on' : 'aiChat off',
-  },
-];
 const flags = Object.entries(flagReader.resolved).map(([name, f]) => ({
   name,
   ...f,
@@ -66,13 +60,6 @@ const flags = Object.entries(flagReader.resolved).map(([name, f]) => ({
         Tools
       </h2>
       <LabTiles items={tools} />
-    </section>
-
-    <section id="lab-ai" aria-labelledby="lab-ai-title">
-      <h2 class="lab-home__title" id="lab-ai-title">
-        AI and agents
-      </h2>
-      <LabTiles items={ai} />
     </section>
 
     <section id="lab-flags" aria-labelledby="lab-flags-title">

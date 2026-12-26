@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "name": "Hero to Experience",
+ "mood": null,
+ "loop": false,
+ "keys": [
+  {
+   "t": 0,
+   "pos": [
+    -10,
+    352,
+    1180
+   ],
+   "look": {
+    "point": [
+     0,
+     470,
+     -1500
+    ]
+   },
+   "fov": 42,
+   "roll": 0,
+   "shift": 0.12,
+   "ease": "smooth"
+  },
+  {
+   "t": 2.1,
+   "pos": [
+    8,
+    312,
+    1040
+   ],
+   "fov": 49,
+   "roll": 0,
+   "shift": 0,
+   "ease": "smooth"
+  },
+  {
+   "t": 3.2,
+   "pos": [
+    3,
+    276,
+    900
+   ],
+   "look": {
+    "point": [
+     66,
+     251,
+     636
+    ]
+   },
+   "fov": 48,
+   "roll": 0,
+   "shift": 0.06,
+   "ease": "smooth"
+  },
+  {
+   "t": 4.0,
+   "pos": [
+    -3,
+    258,
+    800
+   ],
+   "fov": 45,
+   "roll": 0,
+   "shift": 0.13,
+   "ease": "smooth"
+  },
+  {
+   "t": 6.0,
+   "pos": [
+    2,
+    251.5,
+    711
+   ],
+   "look": {
+    "point": [
+     66,
+     251,
+     636
+    ]
+   },
+   "fov": 46,
+   "roll": 0,
+   "shift": 0.19,
+   "ease": "smooth"
+  }
+ ]
+}

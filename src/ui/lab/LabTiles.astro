@@ -4,9 +4,10 @@
  * stretched title link); a tile without one is a placeholder slot and says so with its status.
  *
  * Props
- * - items: { title, text, href?, status? }[]
+ * - items: { title, text, href?, status?, icon? }[]   (icon: a GlassIcon name, ADR-081)
  * - titleLevel?: 2 | 3   (default 3)
  */
+import GlassIcon, { type GlassIconName } from './kit/GlassIcon.astro';
 import LabCard from './kit/LabCard.astro';
 
 interface LabTile {
@@ -14,6 +15,7 @@ interface LabTile {
   text: string;
   href?: string;
   status?: string;
+  icon?: GlassIconName;
 }
 
 interface Props {
@@ -28,6 +30,7 @@ const { items, titleLevel = 3 } = Astro.props;
   {items.map((t) => (
     <li>
       <LabCard title={t.title} level={titleLevel} href={t.href}>
+        {t.icon && <GlassIcon slot="icon" name={t.icon} />}
         <p class="lab-tiles__text">{t.text}</p>
         {t.status && <p class="lab-tiles__status">{t.status}</p>}
       </LabCard>

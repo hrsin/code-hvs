@@ -7,6 +7,7 @@ import LabButtons from '@ui/lab/LabButtons.astro';
 import LabComponents from '@ui/lab/LabComponents.astro';
 import LabLayout from '@ui/lab/LabLayout.astro';
 import LabOverlays from '@ui/lab/LabOverlays.astro';
+import LabSiteTheme from '@ui/lab/LabSiteTheme.astro';
 
 const toc = [
   ['customize', 'Customization'],
@@ -24,6 +25,7 @@ export const prerender = false;
 ---
 
 <LabLayout title="UI lab" intro="Every component, variant and state." wide>
+  <LabSiteTheme />
   <p class="ui-note">
     Edit <code>button.css</code> → all change. Add props → one changes.
   </p>

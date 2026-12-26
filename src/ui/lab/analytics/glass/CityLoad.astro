@@ -1,0 +1,314 @@
+---
+/**
+ * CityLoad (ADR-120): where the loading time of the 3D city goes for real visitors, phones beside
+ * computers. Every figure is a median. The slowest stage comes first, each with a plain bar for
+ * phones and a striped one for computers, on one scale. The bars are decorative: a visually
+ * hidden table says the same. Tablets are counted, but left out of the bars.
+ * Props: city: Dashboard['city'].
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
+import { loadTime, MIN_LOADS } from '@core/analytics/cityFigures';
+import { dayMonth } from '@core/analytics/display';
+import type { Stage } from '@core/analytics/cityEvent';
+import type { Dashboard } from '@core/analytics/dashboard';
+
+interface Props {
+  city: Dashboard['city'];
+}
+
+const { city } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+const STAGE: Record<Stage, { name: string; what: string }> = {
+  paint: { name: 'First paint', what: 'from opening the address to the first thing on screen' },
+  app: { name: 'Page app start', what: 'from first paint until the page asks for the 3D engine' },
+  engine: {
+    name: '3D engine download and start',
+    what: "the engine's code arriving, and its renderer starting",
+  },
+  files: {
+    name: 'Downloading city files',
+    what: 'camera paths, surfaces, models, screens and lettering',
+  },
+  build: {
+    name: 'Building the city',
+    what: 'towers, signs, streets, landmarks and vehicles, once the files are there',
+  },
+  sky: { name: 'Sky, sun shadow and lighting', what: 'from the last vehicle to the lights ready' },
+  shaders: { name: 'Preparing shaders', what: 'building every shader and trying it out of sight' },
+  draw: {
+    name: 'First real draw',
+    what: 'from the shaders ready until the first picture is finished',
+  },
+};
+const devices = (
+  [
+    ['phone', 'Phone'],
+    ['desktop', 'Computer'],
+  ] as const
+).map(([key, label]) => {
+  const d = city.devices[key];
+  return { key, label, ...d, enough: d.loads >= MIN_LOADS };
+});
+const shown = devices.filter((d) => d.enough);
+const longest = Math.max(1, ...city.ranked.flatMap((s) => shown.map((d) => d.stages[s] ?? 0)));
+const tablets = city.devices.tablet;
+const any = [...devices, tablets].some((d) => d.loads + d.left > 0);
+const began = city.since && `Counting began on ${dayMonth(city.since, true)}.`;
+const loads = (n: number) => `${nf.format(n)} ${n === 1 ? 'load' : 'loads'}`;
+---
+
+<LabCard title="What takes time to load">
+  <GlassIcon slot="icon" name="pulse" />
+  <span slot="actions" class="gw-badge">
+    Medians
+  </span>
+  {!any ? (
+    <p class="an-empty" data-city-empty>
+      {began
+        ? `No loads of the 3D city measured in this range. ${began}`
+        : 'No loads of the 3D city measured yet. Counting begins with the first visitor who opens the home page.'}
+    </p>
+  ) : (
+    <>
+      <dl class="cl-heads">
+        {devices.map((d) => (
+          <div data-device={d.key}>
+            <dt>
+              <span class="cl-key" aria-hidden="true" />
+              {d.label}
+            </dt>
+            {d.enough ? (
+              <dd class="gw-big">
+                <span class="lab-num">{loadTime(d.total)}</span>
+                <small>until the city is on screen</small>
+              </dd>
+            ) : (
+              <dd class="cl-few" data-city-few>
+                Too few loads yet: {d.loads} of the {MIN_LOADS} needed.
+              </dd>
+            )}
+            <dd class="cl-facts">
+              {d.enough &&
+                (d.fps === null ? 'Frame rate not recorded yet · ' : `${d.fps} frames a second · `)}
+              {loads(d.loads)} measured
+              {d.left > 0 && ` · ${nf.format(d.left)} left before the city appeared`}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {shown.length > 0 && (
+        <>
+          <ol class="cl-stages" aria-hidden="true">
+            {city.ranked.map((s) => (
+              <li data-stage={s}>
+                <span class="cl-stages__name">{STAGE[s].name}</span>
+                <span class="cl-bars">
+                  {shown.map((d) => (
+                    <span class="cl-row" data-device={d.key}>
+                      <span class="cl-track">
+                        {d.stages[s] !== null && (
+                          <span
+                            class="cl-bar"
+                            style={`--w:${((d.stages[s] ?? 0) / longest).toFixed(4)}`}
+                          />
+                        )}
+                      </span>
+                      <span class="lab-num">{loadTime(d.stages[s])}</span>
+                    </span>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ol>
+          {/* the box is hidden, not the table: a table grows past the 1px it is given */}
+          <div class="visually-hidden">
+            <table>
+              <caption>Median time of each loading stage, slowest first</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Stage</th>
+                  {shown.map((d) => (
+                    <th scope="col">{d.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {city.ranked.map((s) => (
+                  <tr>
+                    <th scope="row">{STAGE[s].name}</th>
+                    {shown.map((d) => (
+                      <td>{d.stages[s] === null ? 'not recorded' : loadTime(d.stages[s])}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      <p class="an-note">
+        Half of the loads were quicker than the median, half slower. The stages run one after
+        another, but their medians need not add up to the total.{' '}
+        {tablets.loads + tablets.left > 0
+          ? `Tablets are left out of the bars (${loads(tablets.loads)} measured).`
+          : 'Tablets are left out of the bars.'}{' '}
+        Loads in a hidden tab are not counted. Kept by whole week. {began}
+      </p>
+      <details class="cl-help">
+        <summary>What each stage measures</summary>
+        <dl>
+          {Object.values(STAGE).map((s) => (
+            <div>
+              <dt>{s.name}</dt>
+              <dd>{s.what}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </>
+  )}
+</LabCard>
+
+<style>
+  [data-device='phone'] {
+    --tone: var(--color-amber);
+    --fill: var(--tone);
+  }
+  /* Told apart by its stripes too, not by its colour alone. */
+  [data-device='desktop'] {
+    --tone: var(--color-primary);
+    --fill: repeating-linear-gradient(
+      135deg,
+      var(--tone) 0 3px,
+      color-mix(in srgb, var(--tone) 30%, transparent) 3px 6px
+    );
+  }
+  .cl-heads {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-4) var(--space-6);
+    margin: 0 0 var(--space-5);
+  }
+  .cl-heads dt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-end: var(--space-2);
+    font-size: var(--text-sm);
+  }
+  .cl-heads dd {
+    margin: 0;
+  }
+  .cl-key {
+    inline-size: var(--space-5);
+    block-size: var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+  }
+  .cl-few {
+    font-size: var(--text-sm);
+  }
+  .cl-heads .cl-facts {
+    margin-block-start: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .cl-stages {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+  .cl-stages li {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+  .cl-bars {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .cl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5rem;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .cl-row .lab-num {
+    text-align: end;
+    white-space: nowrap;
+  }
+  .cl-track {
+    block-size: 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--lab-dot-off);
+  }
+  .cl-bar {
+    display: block;
+    inline-size: max(2px, calc(var(--w) * 100%));
+    block-size: 100%;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--fill);
+    transform-origin: left;
+    animation: cl-grow var(--dur-slow) var(--ease-out) both;
+  }
+  @keyframes cl-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .cl-help {
+    margin-block-start: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .cl-help summary {
+    inline-size: fit-content;
+    padding-block: var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .cl-help summary:is(:hover, :active) {
+    color: var(--color-text);
+  }
+  .cl-help summary:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .cl-help dl {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+  }
+  .cl-help dt {
+    color: var(--color-text);
+  }
+  .cl-help dd {
+    margin: 0;
+  }
+  @container gcell (min-width: 40rem) {
+    .cl-stages li {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-4);
+    }
+    .cl-help dl > div {
+      display: grid;
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cl-bar {
+      animation: none;
+    }
+    .cl-help summary {
+      transition: none;
+    }
+  }
+</style>

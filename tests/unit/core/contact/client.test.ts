@@ -56,13 +56,13 @@ describe('mailtoHref', () => {
     expect(url.protocol).toBe('mailto:');
     expect(url.pathname).toBe('me@example.test');
     const q = new URLSearchParams(href.split('?')[1]!.replace(/\+/g, '%2B'));
-    expect(q.get('subject')).toBe('Collaboration (via code-hvs.com)');
+    expect(q.get('subject')).toBe('Collaboration (via your portfolio)');
     expect(q.get('body')).toBe('Hi & thanks\nline two\n\n— Ada');
   });
 
   it('falls back to a generic subject and no body', () => {
     expect(mailtoHref('me@example.test')).toBe(
-      'mailto:me@example.test?subject=Hello%20(via%20code-hvs.com)',
+      'mailto:me@example.test?subject=Hello%20(via%20your%20portfolio)',
     );
   });
 });

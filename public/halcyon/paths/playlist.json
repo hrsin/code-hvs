@@ -1,0 +1,11 @@
+{
+ "version": 1,
+ "paths": [
+  "arrival",
+  "hero-experience",
+  "experience-projects",
+  "projects-skills",
+  "skills-contact"
+ ],
+ "between": "cut"
+}

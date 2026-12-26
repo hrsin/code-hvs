@@ -8,15 +8,28 @@
  * lab) sends nothing.
  */
 import '@design/generated/tokens.css';
+
+interface Props {
+  /** as one of the city's signs (ADR-099), on its pages; the other pages keep the design system's look */
+  sign?: boolean;
+}
+const { sign = false } = Astro.props;
+const answer = ['consent__btn', sign && 'sign-action'];
 ---
 
-<div class="consent" role="region" aria-label="Analytics choice" data-consent-bar hidden>
+<div
+  class:list={['consent', sign && 'sign']}
+  role="region"
+  aria-label="Analytics choice"
+  data-consent-bar
+  hidden
+>
   <p class="consent__text">Count my return visits?</p>
   <div class="consent__actions">
-    <button type="button" class="consent__btn" data-consent="yes">
+    <button type="button" class:list={answer} data-consent="yes">
       Accept
     </button>
-    <button type="button" class="consent__btn" data-consent="no">
+    <button type="button" class:list={answer} data-consent="no">
       Decline
     </button>
     <a class="consent__link" href="/privacy">
@@ -97,6 +110,37 @@ import '@design/generated/tokens.css';
   }
   .consent__link:hover {
     color: var(--color-text);
+  }
+  /* the plate and the buttons are ui/city/ui/sign/sign.css's; only what would cover them has to go */
+  .consent.sign {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--sign-cream);
+    font-family: var(--sans);
+    font-size: 15px;
+  }
+  .consent__btn.sign-action {
+    padding: 2px 20px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--sign-cream);
+    font-family: var(--sign-face);
+    font-size: 18px;
+    transition: color 0.3s;
+  }
+  .consent__btn.sign-action:is(:hover, :focus-visible) {
+    color: var(--sign-gold);
+  }
+  .consent__btn.sign-action:focus-visible,
+  .sign .consent__link:focus-visible {
+    outline-color: var(--sign-gold);
+  }
+  .sign .consent__link {
+    color: var(--paper-70);
   }
   @keyframes consent-in {
     from {

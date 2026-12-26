@@ -2,11 +2,14 @@
 import * as counter from './counter';
 import * as cursorLabel from './cursorLabel';
 import * as filterGrid from './filterGrid';
+import * as glassLight from './glassLight';
 import * as glitch from './glitch';
 import * as magnetic from './magnetic';
 import * as modal from './modal';
+import * as modeSwap from './modeSwap';
 import * as parallax from './parallax';
 import { registerBehavior } from './registry';
+import * as reorder from './reorder';
 import * as reveal from './reveal';
 import * as ripple from './ripple';
 import * as scramble from './scramble';
@@ -16,6 +19,7 @@ import * as soundToggle from './soundToggle';
 import * as tilt from './tilt';
 import * as tooltip from './tooltip';
 import type { Behavior } from './types';
+import * as viewSelect from './viewSelect';
 
 export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   magnetic,
@@ -33,6 +37,10 @@ export const DEFAULT_BEHAVIORS: readonly Behavior[] = [
   modal,
   scrollTo,
   filterGrid,
+  glassLight,
+  modeSwap,
+  reorder,
+  viewSelect,
 ];
 
 export type BehaviorName =
@@ -50,7 +58,11 @@ export type BehaviorName =
   | 'tooltip'
   | 'modal'
   | 'scrollTo'
-  | 'filterGrid';
+  | 'filterGrid'
+  | 'glassLight'
+  | 'modeSwap'
+  | 'reorder'
+  | 'viewSelect';
 
 export function registerDefaultBehaviors(): void {
   DEFAULT_BEHAVIORS.forEach((b) => registerBehavior(b));

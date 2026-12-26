@@ -1,0 +1,132 @@
+---
+/**
+ * Sources (ADR-079): visits by channel, each as a glowing bar with its share, and the tagged
+ * links (UTM) that brought visits. Bars are decorative; the text gives every number.
+ * Props: sources: MoreFigures['sources'].
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
+import { channelName } from '@core/analytics/channels';
+import { percent } from '@core/analytics/display';
+import type { MoreFigures } from '@core/analytics/dashboardMore';
+
+interface Props {
+  sources: MoreFigures['sources'];
+}
+
+const { sources: s } = Astro.props;
+const nf = new Intl.NumberFormat('en-GB');
+const top = s.channels[0]?.[1] ?? 0;
+---
+
+<LabCard title="Where visits come from">
+  <GlassIcon slot="icon" name="route" />
+  {s.channels.length === 0 ? (
+    <p class="an-empty">No visits yet in this range.</p>
+  ) : (
+    <>
+      <ol class="src-list">
+        {s.channels.map(([key, n]) => (
+          <li class="src-row" data-channel={key}>
+            <span class="src-row__name">{channelName(key)}</span>
+            <span class="src-row__bar" aria-hidden="true">
+              <span style={`--w:${top > 0 ? (n / top).toFixed(3) : 0}`} />
+            </span>
+            <span class="src-row__n lab-num">
+              {nf.format(n)}
+              <small>{percent(n / s.visits)}</small>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {s.campaigns.length > 0 && (
+        <p class="an-note src-tags">
+          Tagged links:{' '}
+          {s.campaigns.map(([key, n], i) => (
+            <span>
+              <code>{key}</code> {nf.format(n)}
+              {i < s.campaigns.length - 1 ? ' · ' : ''}
+            </span>
+          ))}
+        </p>
+      )}
+    </>
+  )}
+  <p class="an-note">
+    One channel per visit. Tag shared links: <code>?utm_source=resume</code>
+  </p>
+</LabCard>
+
+<style>
+  .src-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+  .src-row {
+    display: grid;
+    grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .src-row__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .src-row__bar {
+    position: relative;
+    block-size: 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--lab-dot-off);
+  }
+  .src-row__bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: calc(var(--w) * 100%);
+    min-inline-size: 0.5rem;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--lab-dot-dim), var(--lab-accent));
+    box-shadow: 0 0 10px var(--lab-glow);
+    transform-origin: left;
+    animation: src-grow var(--dur-cinematic) var(--ease-out) both;
+  }
+  @keyframes src-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .src-row__n {
+    min-inline-size: 4.5rem;
+    text-align: end;
+  }
+  @container gcell (max-width: 22rem) {
+    .src-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .src-row__bar {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+  .src-row__n small {
+    margin-inline-start: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .src-tags {
+    margin-block-end: var(--space-2);
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .src-row__bar span {
+      animation: none;
+    }
+  }
+</style>

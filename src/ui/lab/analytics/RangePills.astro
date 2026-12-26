@@ -1,18 +1,19 @@
 ---
 /**
  * RangePills: the analytics page's time ranges, as links that keep the Pages card's order.
- * Props: range: Range (the one shown); order: PageOrder.
+ * Props: range: Range (the one shown); order: PageOrder; view?: View (default 'audience').
  */
 import PillGroup from '@ui/lab/kit/PillGroup.astro';
 import { RANGES, type Range } from '@core/analytics/dashboard';
-import { pageQuery, type PageOrder } from './query';
+import { pageQuery, type PageOrder, type View } from './query';
 
 interface Props {
   range: Range;
   order: PageOrder;
+  view?: View;
 }
 
-const { range, order } = Astro.props;
+const { range, order, view = 'audience' } = Astro.props;
 const LABEL: Record<Range, string> = {
   '7d': '7 days',
   '30d': '30 days',
@@ -21,7 +22,7 @@ const LABEL: Record<Range, string> = {
 };
 const items = RANGES.map((r) => ({
   label: LABEL[r],
-  href: pageQuery(r, order),
+  href: pageQuery(r, order, view),
   current: r === range,
 }));
 ---

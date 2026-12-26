@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react';
-import { HIDDEN, print, scramble, still, useRunning } from './effects';
+import { HIDDEN, print, scramble, served, still, useRunning } from './effects';
 import './words.css';
 
 export interface PrintHandle {
@@ -29,6 +29,7 @@ export function Print({ text, play, cell, delay = 0, ref }: PrintProps) {
   };
 
   useLayoutEffect(() => {
+    if (play && served.now) return; // being read already
     if (play) words().forEach((el, i) => run(el, 560, delay + i * 85));
     else if (!still.matches) words().forEach((el) => (el.style.clipPath = HIDDEN));
     const all = running.current;

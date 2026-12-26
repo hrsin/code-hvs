@@ -28,6 +28,10 @@ describe('registry defaults', () => {
       'modal',
       'scrollTo',
       'filterGrid',
+      'glassLight',
+      'modeSwap',
+      'reorder',
+      'viewSelect',
     ];
     expect(names).toEqual(expected);
   });

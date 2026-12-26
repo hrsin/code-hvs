@@ -1,0 +1,150 @@
+{
+ "version": 1,
+ "name": "Experience to Projects",
+ "mood": null,
+ "loop": false,
+ "keys": [
+  {
+   "t": 0,
+   "pos": [
+    2,
+    251.5,
+    711
+   ],
+   "look": {
+    "point": [
+     66,
+     251,
+     636
+    ]
+   },
+   "fov": 46,
+   "roll": 0,
+   "shift": 0.19,
+   "ease": "smooth"
+  },
+  {
+   "t": 2.1,
+   "pos": [
+    -20,
+    238,
+    612
+   ],
+   "look": {
+    "ahead": 1.0
+   },
+   "fov": 52,
+   "roll": 0,
+   "shift": 0,
+   "ease": "smooth"
+  },
+  {
+   "t": 3.4,
+   "pos": [
+    -6,
+    186,
+    438
+   ],
+   "look": {
+    "ahead": 0.9
+   },
+   "fov": 56,
+   "roll": 0,
+   "shift": 0,
+   "ease": "smooth"
+  },
+  {
+   "t": 4.6,
+   "pos": [
+    6,
+    150,
+    240
+   ],
+   "fov": 56,
+   "roll": 0,
+   "shift": 0,
+   "ease": "smooth"
+  },
+  {
+   "t": 5.5,
+   "pos": [
+    34,
+    137,
+    142
+   ],
+   "fov": 56,
+   "roll": 0,
+   "shift": 0,
+   "ease": "smooth"
+  },
+  {
+   "t": 6.5,
+   "pos": [
+    98,
+    126,
+    125
+   ],
+   "look": {
+    "point": [
+     260,
+     97.1,
+     120
+    ]
+   },
+   "fov": 52,
+   "roll": 0,
+   "shift": 0.04,
+   "ease": "smooth"
+  },
+  {
+   "t": 7.5,
+   "pos": [
+    176,
+    114,
+    137
+   ],
+   "fov": 48,
+   "roll": 0,
+   "shift": 0.1,
+   "ease": "smooth"
+  },
+  {
+   "t": 8.4,
+   "pos": [
+    226,
+    103.5,
+    139.2
+   ],
+   "look": {
+    "point": [
+     260,
+     97.1,
+     120
+    ]
+   },
+   "fov": 44,
+   "roll": 0,
+   "shift": 0.14,
+   "ease": "smooth"
+  },
+  {
+   "t": 10.4,
+   "pos": [
+    253.4,
+    97.7,
+    124.6
+   ],
+   "look": {
+    "point": [
+     260,
+     97.1,
+     120
+    ]
+   },
+   "fov": 40,
+   "roll": 0,
+   "shift": 0.18,
+   "ease": "smooth"
+  }
+ ]
+}

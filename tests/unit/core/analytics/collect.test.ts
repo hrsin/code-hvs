@@ -99,19 +99,39 @@ describe('handleCollect', () => {
     expect(await stored()).toHaveLength(2);
   });
 
-  it('drops views of pages the site does not have, with what belongs to them (ADR-079)', async () => {
+  it('drops views of pages the site does not have, with what belongs to them (ADR-121)', async () => {
     const { send, stored } = setup();
-    const ghost = { ...view, view: 'v404', path: '/tmp-analytics-preview' };
-    const ghostClick = { ...click, view: 'v404' };
+    const ghost = { ...view, view: 'ghost', path: '/tmp-analytics-preview' };
+    const ghostClick = { ...click, view: 'ghost' };
     expect(await send({ events: [ghost, ghostClick] })).toEqual({ status: 204 });
     expect(await stored()).toEqual([]);
     // A real page in the same batch is still kept.
     expect(await send({ events: [ghost, ghostClick, view, click] })).toEqual({ status: 204 });
     expect((await stored()).map((r) => r.view)).toEqual(['v1', 'v1']);
     // A later event for the dropped view has no view to belong to, as before.
-    expect(await send({ events: [{ t: 'leave', view: 'v404', ms: 1000 }] })).toEqual({
+    expect(await send({ events: [{ t: 'leave', view: 'ghost', ms: 1000 }] })).toEqual({
       status: 400,
     });
+  });
+
+  it('keeps a missing page that the 404 page reported, and what it sends later (ADR-121)', async () => {
+    const { send, stored } = setup();
+    const gone = { ...view, view: 'v404', path: '/old-link' };
+    const report = { t: 'error', view: 'v404', kind: 'notfound' };
+    expect(await send({ events: [gone, report] })).toEqual({ status: 204 });
+    expect(await send({ events: [{ t: 'leave', view: 'v404', ms: 1000 }] })).toEqual({
+      status: 204,
+    });
+    expect(await stored()).toMatchObject([
+      { t: 'view', path: '/old-link' },
+      { t: 'error', kind: 'notfound' },
+      { t: 'leave' },
+    ]);
+    // Another problem, or another view's report, does not make a page of an unknown path.
+    const other = { ...view, view: 'v2', path: '/dev-only' };
+    await send({ events: [other, { ...report, view: 'v2', kind: 'js' }] });
+    await send({ events: [other, { ...report }] });
+    expect((await stored()).filter((r) => r.view === 'v2')).toEqual([]);
   });
 
   it('stores a real page under one spelling', async () => {

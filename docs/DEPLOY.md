@@ -45,7 +45,7 @@ to be entered in both places. `OWNER_PHONE` is your own record: don't add it to 
 | `DATABASE_URL` | optional | The analytics database (section 9). Set by Vercel when you connect Neon. Without it the site sends visits nowhere and `/lab/analytics` says it isn't set up. |
 | `CRON_SECRET` | with analytics | 16+ random characters. Vercel's daily schedule sends it to `/api/analytics/rollup`, which refuses anything else (section 9). |
 | `GITHUB_TOKEN` | optional | A GitHub fine-grained token with no permissions, for the lab's GitHub profile: its own rate limit instead of the one Vercel's servers share (section 9). |
-| `PUBLIC_FLAG_<NAME>` | optional | Build-time feature-flag overrides, e.g. `PUBLIC_FLAG_AI_CHAT=true` (the camel-case name `aiChat` becomes `AI_CHAT`). These **are** bundled into the browser. The defaults live in `src/content/site/flags.json`. |
+| `PUBLIC_FLAG_<NAME>` | optional | Build-time feature-flag overrides, e.g. `PUBLIC_FLAG_AI_CHAT=true` (the camel-case name `aiChat` becomes `AI_CHAT`). These **are** bundled into the browser. The defaults live in `src/content/site/content.yaml`. |
 
 Never set `CONTACT_PROVIDER` on Vercel. It only exists so the e2e tests log messages instead of
 sending them.
@@ -54,6 +54,9 @@ After you change a variable, redeploy. Go to **Deployments → ⋯ → Redeploy*
 rebuild by itself.
 
 ## 3. Domain: `code-hvs.com` with `www` → apex
+> **Not in use (2026-12-22).** The owner chose to stay on `code-hvs.vercel.app` and has not bought the domain. To
+> move to one later: follow this section, then change `profile.domain` in `src/content/content.yaml` and deploy.
+
 1. Go to **Project → Settings → Domains**. Add `code-hvs.com`, then add `www.code-hvs.com` and choose
    **Redirect to code-hvs.com** (308).
 2. Point DNS at Vercel. Use **one** of these:
@@ -72,7 +75,7 @@ rebuild by itself.
 3. Wait until both domains show **Valid Configuration**. Vercel issues the TLS certificate on its
    own.
 
-The site already treats `https://code-hvs.com` as canonical (`astro.config.mjs` `site`): sitemap,
+The site's canonical address is `profile.domain` in `src/content/content.yaml` (`astro.config.mjs` reads it): sitemap,
 canonical links and OG URLs.
 
 ## 4. Resend: send from your own domain (optional, recommended)
@@ -99,8 +102,8 @@ production.
 
 ## 6. Check a deploy
 ```sh
-curl -sI https://code-hvs.com/ | grep -iE "content-security|strict-transport|x-content-type|permissions-policy|referrer"
-curl -sI https://code-hvs.com/lab        # 302 to /lab/login, X-Robots-Tag: noindex
+curl -sI https://code-hvs.vercel.app/ | grep -iE "content-security|strict-transport|x-content-type|permissions-policy|referrer"
+curl -sI https://code-hvs.vercel.app/lab        # 302 to /lab/login, X-Robots-Tag: noindex
 ```
 Then open the site and check that the console is free of CSP errors. Send yourself a message
 through `/contact`, and sign in at `/lab/login`.
@@ -158,9 +161,9 @@ Optional: the site works without it; nothing is counted, the lab's Profiles and 
 4. **Your computer.** Copy `DATABASE_URL` (Vercel → Storage → the database → **.env.local** tab)
    and the same `CRON_SECRET` into `.env.local`. `npm run private` should now show both as set.
    `npm run dev` then reads the live figures in the lab but never writes your local visits
-   (ADR-079). To test the collector against the database, add `ANALYTICS_IN_DEV=1` to
+   (ADR-121). To test the collector against the database, add `ANALYTICS_IN_DEV=1` to
    `.env.local`, restart the dev server, and remove it again when you're done.
-5. **The tables.** Run `npm run db:setup` once. It prints `analytics, profile and hours tables
+5. **The tables.** Run `npm run db:setup` once. It prints `analytics, profile, hours and settings tables
    ready` and is safe to run again. If it fails with `ENOTFOUND` (your computer's DNS can't find
    Neon's address), run `npm run db:sql` instead, copy what it prints, and run it in Neon's
    **SQL Editor** (Vercel → Storage → the database → **Open in Neon**). It is also safe to run again.
@@ -187,6 +190,13 @@ Optional: the site works without it; nothing is counted, the lab's Profiles and 
    New profile sites: in `/lab/profiles`, add Stack Overflow with your numeric user id (the number in
    your profile address, `stackoverflow.com/users/<id>/…`), Codeforces with your handle, and dev.to
    with your username.
+
+**The site's default view (ADR-096).** `/lab/ui` can set whether the site opens by day or by night. It
+needs the `site_settings` table: after deploying this, run `npm run db:setup` once more (or
+`npm run db:sql` in Neon's SQL Editor). Until then the site opens by night and saving in the lab says
+it could not. A change reaches visitors within a few minutes; anyone who has used the day and night
+switch keeps their own choice.
+
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:

@@ -3,6 +3,7 @@ import { memory } from '@core/city/projects/memory';
 import type { Project } from '@core/city/showcase/content';
 import { Gather } from '../type/PageWords';
 import { Screen } from './Screen';
+import '../ui/sign/sign.css';
 
 /** The projects as large pictures in two columns, the first across both when they are odd in number. */
 export function Grid({ shown }: { shown: readonly Project[] }) {
@@ -11,10 +12,10 @@ export function Grid({ shown }: { shown: readonly Project[] }) {
       {shown.map((p, i) => (
         <a
           key={p.slug}
-          className="work"
+          className="work sign"
           data-wide={i === 0 && shown.length % 2 === 1}
           href={`/projects/${p.slug}`}
-          style={{ '--hue': p.accent } as CSSProperties}
+          style={{ '--hue': p.accent, '--tone': p.accent } as CSSProperties}
           onClick={() => {
             memory.slug = p.slug;
           }}

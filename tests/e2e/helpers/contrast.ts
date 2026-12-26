@@ -78,7 +78,10 @@ async function collectRuns(page: Page, root: string, skip: string): Promise<Run[
                 ),
               )
               .every((top) => {
-                const bar = top?.closest('button, a, header, .tower'); // .tower: the roles pass under it on a phone
+                // .tower: the roles pass under it on a phone. [data-consent-bar]: the first-visit
+                // question sits fixed over the page bottom, and its own letters would read as the
+                // background of whatever scrolls under it (ratios near 1:1 since ADR-075).
+                const bar = top?.closest('button, a, header, .tower, [data-consent-bar]');
                 return !bar || bar.contains(el);
               }),
           )

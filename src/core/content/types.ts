@@ -51,6 +51,8 @@ export const cardSchema = z.object({
   tagline: z.string().min(1).max(100),
   tags: z.array(z.string().min(1)).min(1),
   visual: z.enum(CARD_VISUALS),
+  /** What its moving drawing shows, in a short sentence (the tagline when absent). */
+  demo: z.string().min(1).max(80).optional(),
   /** Different for each project. */
   accent: z.string().regex(/^#[0-9a-f]{6}$/, 'must be #rrggbb in lower case'),
 });
@@ -67,11 +69,13 @@ export const periodSchema = z
   });
 export type Period = z.infer<typeof periodSchema>;
 
-/** Project Markdown front matter (Brief §14). The Markdown body holds the sections. */
+/** One project (Brief §14). Its Markdown `body` holds the sections (projectFileSchema). */
 export const projectSchema = z.object({
   title: z.string().min(1),
   slug: kebab,
   summary: z.string().min(1),
+  /** Under a search result, where the summary is too long for one. */
+  searchDescription: z.string().min(1).optional(),
   role: z.string().min(1).optional(),
   period: periodSchema.optional(),
   category: z.array(z.enum(PROJECT_CATEGORIES)).min(1),
@@ -93,10 +97,12 @@ export const projectSchema = z.object({
   /** Required for every project with a page in the city (checked by cityContent). */
   card: cardSchema.optional(),
 });
+/** The projects as the content file lists them: `body` is the write-up, in Markdown. */
+export const projectFileSchema = z.array(projectSchema.extend({ body: z.string().min(1) })).min(1);
 export type Project = z.infer<typeof projectSchema>;
 export type ProjectInput = z.input<typeof projectSchema>;
 
-/** One role (experience/*.json). `anchor` becomes `/experience#<anchor>`. */
+/** One role. `anchor` becomes `/experience#<anchor>`. */
 export const experienceSchema = z.object({
   org: z.string().min(1),
   role: z.string().min(1),
@@ -109,9 +115,10 @@ export const experienceSchema = z.object({
   /** One-line key results for the landing page; the first is shown by default. */
   highlights: z.array(z.string().min(1)).min(1),
   metrics: z.array(metricSchema).default([]),
-  /** Skill names (must match an item in skills.json). */
+  /** Skill names (must match an item of `skills`). */
   skills: z.array(z.string().min(1)).default([]),
 });
+export const experienceListSchema = z.array(experienceSchema).min(1);
 export type Experience = z.infer<typeof experienceSchema>;
 
 export const skillItemSchema = z.object({

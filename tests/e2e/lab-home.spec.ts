@@ -37,10 +37,7 @@ test.describe('signed out', () => {
 });
 
 test.describe('signed in', () => {
-  test('home lists lab projects, tools, AI slots and flags; logout works', async ({
-    page,
-    baseURL,
-  }) => {
+  test('home lists lab projects, tools and flags; logout works', async ({ page, baseURL }) => {
     await addLabSession(page.context(), baseURL!);
     await page.goto('/lab');
     await expect(page.locator('h1')).toHaveText('Lab');
@@ -56,7 +53,7 @@ test.describe('signed in', () => {
     ]) {
       await expect(tools.getByRole('link', { name })).toHaveAttribute('href', href);
     }
-    await expect(page.locator('#lab-ai')).toContainText('Agents');
+    await expect(page.locator('#lab-ai')).toHaveCount(0); // mock AI slots removed (ADR-081)
     await expect(page.locator('#lab-flags tbody tr')).not.toHaveCount(0);
     await expect(page.locator('#lab-flags')).toContainText('aiChat');
 
@@ -67,6 +64,26 @@ test.describe('signed in', () => {
     await page.waitForURL('**/lab/login');
     await page.goto('/lab');
     expect(new URL(page.url()).pathname).toBe('/lab/login');
+  });
+
+  test('the sidebar hides to the left, stays hidden on reload and comes back', async ({
+    page,
+    baseURL,
+  }) => {
+    await addLabSession(page.context(), baseURL!);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab');
+    const nav = page.locator('nav[aria-label="Lab"]');
+    const show = page.getByRole('button', { name: 'Show sidebar' });
+    await expect(show).toBeHidden();
+    await page.getByRole('button', { name: 'Hide sidebar' }).click();
+    await expect(nav).toBeHidden();
+    await expect(show).toBeFocused();
+    await page.reload();
+    await expect(nav).toBeHidden(); // rendered hidden by the server: no flash
+    await page.getByRole('button', { name: 'Show sidebar' }).click();
+    await expect(nav).toBeVisible();
+    await expect(show).toBeHidden();
   });
 
   test('the lab menu shows at 1280px and folds behind "Menu" at 360px', async ({

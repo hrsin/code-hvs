@@ -1,21 +1,24 @@
 .home-map {
-  /* violet like everything drawn on the page, and home is the marked place; HomeMap.tsx hands these to three.js */
-  --map-land: #8d74d6;
-  --map-land-far: #3d2f6e;
-  --map-state: #7a5cd0;
+  /* teal like everything drawn on the page, and home is the marked place; HomeMap.tsx hands these to three.js */
+  --map-land: #3f8f8f;
+  --map-land-far: #17454a;
+  --map-state: #2f7a7c;
   --map-home: var(--mark);
   --map-home-edge: color-mix(in srgb, var(--mark) 84%, var(--grain));
-  --map-border: #1a1036;
+  --map-border: #06262a;
 
   position: relative;
+  height: calc(100vh + 3 * var(--turn));
   color: var(--paper);
 }
 
 html[data-theme='day'] .home-map {
-  --map-land: #9480d2;
-  --map-land-far: #ab9ddb;
-  --map-state: #7455c4;
-  --map-border: #5d46a0;
+  --map-land: #5fa8a4;
+  --map-land-far: #a9cdc9;
+  --map-state: #2c7f80;
+  --map-border: #0f4d52;
+  --map-home: #d9a24a; /* the mark is too deep a brown for a whole city */
+  --map-home-edge: #b9822c;
 }
 
 .home-map__stage {
@@ -62,7 +65,7 @@ html[data-theme='day'] .home-map {
   left: -1px;
   width: 2px;
   height: 64px;
-  background: var(--paper);
+  background: var(--sign-accent);
 }
 
 .home-map__pin::after {
@@ -73,7 +76,7 @@ html[data-theme='day'] .home-map {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--sign-accent);
   animation: home-map-pulse 2.4s ease-out infinite;
 }
 
@@ -82,11 +85,11 @@ html[data-theme='day'] .home-map {
   bottom: 64px;
   left: -1px;
   padding: 5px 12px 4px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 1rem;
+  background: var(--sign-glass);
+  border: 1px solid var(--sign-line);
+  color: var(--sign-cream);
+  font-size: 1.125rem;
   font-family: var(--display);
-  font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -135,42 +138,44 @@ html[data-theme='day'] .home-map {
   width: 210px;
 }
 
-/* The cards scroll over the pinned map. */
-.home-map__steps {
-  position: relative;
-  margin-top: -100vh;
-  margin-top: -100svh;
-  pointer-events: none;
-}
-
-.home-map__step {
-  display: flex;
-  align-items: center;
-  min-height: 160vh;
-  padding-left: var(--edge);
-}
-
-.home-map__step:first-child,
-.home-map__step:last-child {
-  min-height: 100vh;
-  min-height: 100svh;
-}
-
 .home-map__card {
-  width: min(25rem, 30vw);
-  pointer-events: auto;
+  display: none;
 }
 
-.home-map__card h3 {
+/* The words of all three places stand in one spot; the one in question shows. */
+.home-map__steps {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: var(--edge);
+  display: grid;
+  align-items: center;
+  width: min(25rem, 30vw);
+  transform: translateY(-50%);
+}
+.home-map__step {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+.home-map__step[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.6s;
+  transition-delay: 0.2s;
+}
+.home-map__step h3 {
   margin: 0 0 0.4em;
   font-family: var(--display);
   font-size: clamp(28px, 3vw, 44px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.08;
   text-wrap: balance;
 }
-
-.home-map__card p {
+.home-map__step p {
   margin: 0;
   color: var(--paper-70);
   font-size: 17px;
@@ -179,47 +184,66 @@ html[data-theme='day'] .home-map {
 }
 
 @media (max-width: 799px) {
-  .home-map__step {
-    align-items: flex-end;
-    padding: 0 max(var(--edge), var(--tab)) 84px var(--edge);
-  }
-
-  /* Taller than the screen by 60vh, so lift the card to where the other two sit. */
-  .home-map__step:nth-child(2) {
-    padding-bottom: calc(30vh + 84px);
-  }
-
-  .home-map__card {
-    width: 100%;
+  /* on a plate, over the map; without the map there is neither (below) */
+  .home-map:not([data-map='off']) .home-map__steps {
+    --paper: var(--sign-cream);
+    --paper-70: rgb(247 244 238 / 0.82);
+    top: auto;
+    bottom: 84px;
+    width: calc(100% - var(--edge) - max(var(--edge), var(--tab)));
     padding: 20px;
-    background: linear-gradient(160deg, var(--plate-top), var(--plate));
-    clip-path: var(--cut-corners);
+    color: var(--paper);
+    transform: none;
   }
-
-  .home-map__card h3 {
+  .home-map:not([data-map='off']) .home-map__card {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
+  }
+  .home-map__step h3 {
     font-size: 1.875rem;
   }
-
-  .home-map__card p {
-    font-size: 1.0625rem;
-  }
-
   .home-map__picker {
     width: 168px;
   }
-
   .home-map__scale {
     right: 20px;
     bottom: 20px;
   }
 }
 
+/* without WebGL there is nothing to stay put for */
+.home-map[data-map='off'] {
+  height: auto;
+}
 .home-map[data-map='off'] .home-map__stage {
-  visibility: hidden;
+  position: static;
+  height: auto;
+}
+.home-map[data-map='off'] :is(canvas, .home-map__pin, .home-map__scale, .home-map__picker) {
+  display: none;
+}
+.home-map[data-map='off'] .home-map__steps {
+  position: static;
+  gap: 32px;
+  width: auto;
+  padding: 72px var(--edge) 0;
+  background: none;
+  transform: none;
+}
+.home-map[data-map='off'] .home-map__step {
+  grid-area: auto;
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-map__pin::after {
     animation: none;
+  }
+  .home-map__step {
+    transition: none;
+    transform: none;
   }
 }

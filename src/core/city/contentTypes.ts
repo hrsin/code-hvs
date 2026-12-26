@@ -43,6 +43,8 @@ export interface CardProject {
       }
     | undefined;
   visual: Visual;
+  /** what the moving drawing of it shows */
+  demo?: string | undefined;
   /** #rrggbb, different for each project (palette.ts looks colours up by it). */
   accent: string;
   tags: string[];
@@ -57,6 +59,10 @@ export interface Role {
   title: string;
   org: string;
   text: string;
+  /** What was done, a full sentence each: for the About page. */
+  work: string[];
+  /** The role's skills, each without its bracketed detail: short enough for a tag. */
+  tags: string[];
 }
 export interface Credit {
   when: string;
@@ -86,18 +92,17 @@ export interface Reader {
 }
 type TitledText = { title: string; text: string };
 
-/** The site's own wording (`src/content/site/city.json`). */
+/** The site's own wording (`city.copy` in `src/content/content.yaml`). */
 export interface CityCopy {
   panels: {
-    experience: string;
-    projects: string;
-    skills: string;
     contact: string;
     contactLede: string;
   };
+  /** The home page's headlines, a line to an entry. */
+  headlines: { experience: string[]; projects: string[]; skills: string[]; contact: string[] };
   selectedWork: string;
   about: {
-    intro: TitledText & { story: string };
+    intro: { text: string; story: string };
     experienceTitle: string;
     strengths: { title: string; items: TitledText[]; hint: string };
     activity: { github: TitledText; hours: TitledText; hint: string };
@@ -105,7 +110,8 @@ export interface CityCopy {
     contact: TitledText & { button: string; done: string };
     map: { label: string; steps: Step[]; pins: Pin[] };
   };
-  projectsPage: TitledText;
+  footer: { text: string; link: string };
+  projectsPage: TitledText & { more: { title: string; button: string } };
   contactPage: TitledText;
 }
 
@@ -119,12 +125,16 @@ export interface CityContent {
     links: { label: string; href: string }[];
   };
   experience: Role[];
+  /** How the home page shows them: a card per role, or one card with a timeline. */
+  experienceCard: 'cards' | 'timeline';
   /** `short` is the figure's name on the switch that shows it. */
   stats: { value: string; label: string; short: string }[];
   awards: Credit[];
   education: Credit[];
   projects: CardProject[];
   skills: SkillGroup[];
+  /** The same groups with the tool belt's skills left in: the city's own signs. */
+  allSkills: SkillGroup[];
   toolbelt: string[];
   /** Names short enough to stand beside a strand of the helix. */
   helix: { title: string; skills: { name: string }[] }[];

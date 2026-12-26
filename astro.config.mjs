@@ -5,12 +5,14 @@ import vercel from '@astrojs/vercel';
 import { defineConfig, envField } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidPlugin, todoOwnerPlugin } from './src/ui/lib/markdownPlugins.ts';
+import { contentPlugin, readContent } from './scripts/content.ts';
 import { onMissingDiagram, readDiagram } from './scripts/diagrams.ts';
 import { hiddenProjectSlugs } from './scripts/seo.ts';
 import { PRIVATE_NAMES } from './src/core/private/settings.ts';
 import { canonicalUrl, sitemapAllows } from './src/core/seo/meta.ts';
 
-const SITE = 'https://code-hvs.com';
+// The site's address has one home, `domain` in the profile: canonical links, sitemap, robots.txt and cards follow it.
+const SITE = `https://${readContent().profile.domain}`;
 // `astro dev` shows owner TODOs and unrendered diagrams; build/preview ship the quiet versions.
 const HIDDEN_PROJECTS = hiddenProjectSlugs();
 const MODE = process.argv.includes('dev') ? 'dev' : 'prod';
@@ -47,6 +49,7 @@ export default defineConfig({
     }),
   },
   vite: {
+    plugins: [contentPlugin()],
     build: {
       // Never inline a processed <script> into the HTML: the CSP allows inline scripts by hash
       // only (ADR-054), and an on-demand lab page can't be hashed at build time. Nor a font: the CSP

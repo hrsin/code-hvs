@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-// What is in the tower's rooms: a drawing for each role, by its anchor in src/content/experience, 262 by 170.
+// What is in the tower's rooms: a drawing for each role, by its anchor in `experience` in src/content/content.yaml, 262 by 170.
 
 /** Five boards that come together into one stack, over a long table with five chairs. */
 const BOARDS: [x: number, y: number][] = [

@@ -4,11 +4,13 @@
  */
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { contentPlugin } from '../../scripts/content.ts';
 
 const src = (dir: string) => fileURLToPath(new URL(`../../src/${dir}`, import.meta.url));
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
+  plugins: [contentPlugin()],
   resolve: {
     alias: { '@core': src('core'), '@design': src('design'), '@content': src('content') },
   },

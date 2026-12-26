@@ -13,6 +13,7 @@ import type {
 import { homeTitle, formatTitle } from '../seo/meta';
 import { staticSeoPages } from '../seo/pages';
 import type { CityData } from './cityTypes';
+import type { PagesCopy } from './pageTypes';
 import { markdownSections } from './markdownSections';
 import { formatPeriod, getFields, getPublicProjects, getTimeline, projectHref } from './selectors';
 import type { Achievement, Education, Experience, Profile, Project, Skills, Social } from './types';
@@ -28,11 +29,15 @@ export interface CityInput {
   experience: readonly Experience[];
   skills: Skills;
   city: CityData;
+  pages: PagesCopy;
   /** The project whose own page this is: listed there even when it is unlisted elsewhere. */
   own?: Project | undefined;
 }
 
 const OVERVIEW = 'Approach';
+/** "Python (Tkinter, data pipelines)" → "Python": the brackets are for the full page. */
+export const tag = (skill: string): string => skill.replace(/\s*\([^)]*\)\s*$/, '').trim();
+
 /** The city's own style of dates: `Apr 2024 — Sep 2026`. */
 const when = (p: { start: string; end?: string | undefined }): string =>
   formatPeriod(p.end === undefined ? { start: p.start } : { start: p.start, end: p.end })
@@ -73,6 +78,7 @@ export function toCardProject(project: Project, markdown: string): CardProject {
     fields: getFields(project),
     accent: card.accent,
     visual: { type: card.visual } as Visual,
+    demo: card.demo,
     stat: stat(project),
     detail: {
       title: project.title,
@@ -91,7 +97,7 @@ function stats(city: CityData, experience: readonly Experience[]): CityContent['
   return city.stats.map(({ from, value, label, short }) => {
     const role = experience.find((r) => r.anchor === from);
     if (!role?.metrics.some((m) => m.value === value))
-      throw new Error(`city.json: "${value}" is not a metric of the role "${from}"`);
+      throw new Error(`content.yaml, city: "${value}" is not a metric of the role "${from}"`);
     return { value, label, short };
   });
 }
@@ -100,11 +106,17 @@ export function toCityContent(input: CityInput): CityContent {
   const { profile, city, skills } = input;
   const known = new Set(skills.groups.flatMap((g) => g.items.map((i) => i.name)));
   for (const name of [...city.toolbelt, ...Object.keys(city.shortSkillNames)])
-    if (!known.has(name)) throw new Error(`city.json: no skill is called "${name}"`);
+    if (!known.has(name)) throw new Error(`content.yaml, city: no skill is called "${name}"`);
   const tools = new Set(city.toolbelt);
   const groups: SkillGroup[] = skills.groups.map((g) => ({
     title: g.label,
     items: g.items.filter((i) => !tools.has(i.name)).map(({ name }) => ({ name })),
+  }));
+
+  // the city hangs up every skill in its own group, the tool belt's too
+  const allSkills: SkillGroup[] = skills.groups.map((g) => ({
+    title: g.label,
+    items: g.items.map(({ name }) => ({ name })),
   }));
 
   const listed = getPublicProjects(input.projects);
@@ -135,7 +147,10 @@ export function toCityContent(input: CityInput): CityContent {
       title: r.role,
       org: r.org,
       text: r.summary ?? r.bullets.join(' '),
+      work: r.bullets,
+      tags: r.skills.map(tag),
     })),
+    experienceCard: city.experienceCard,
     stats: stats(city, input.experience),
     awards: input.achievements.map((a): Credit => ({
       when: a.year ? String(a.year) : '',
@@ -155,6 +170,7 @@ export function toCityContent(input: CityInput): CityContent {
     })),
     projects: projects.map((p) => toCardProject(p, input.bodies[p.slug] ?? '')),
     skills: groups,
+    allSkills,
     toolbelt: city.toolbelt,
     helix: groups.map((g) => ({
       title: g.title,

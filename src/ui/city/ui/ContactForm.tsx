@@ -10,7 +10,7 @@ import {
   validateField,
   type ContactField,
 } from '@core/contact/schema';
-import { Flaps } from './Flaps';
+import './sign/sign.css';
 
 type Values = Record<ContactField, string>;
 type Errors = Partial<Record<ContactField, string>>;
@@ -31,8 +31,6 @@ const BUTTON: Record<Phase, string> = {
   sent: 'Message sent',
   failed: 'Try again',
 };
-/** the board's word while the button is pointed at */
-const AIM = 'To my inbox';
 
 /**
  * The contact form, in the city's last section and on the contact page. It posts to /api/contact; whatever goes
@@ -47,8 +45,6 @@ export function ContactForm({ signals }: { signals?: FormSignals }) {
   const [errors, setErrors] = useState<Errors>({});
   const [phase, setPhase] = useState<Phase>('idle');
   const [status, setStatus] = useState('');
-  const [aimed, setAimed] = useState(false);
-
   useEffect(() => void (shown.current = performance.now()), []);
 
   useEffect(() => {
@@ -184,20 +180,8 @@ export function ContactForm({ signals }: { signals?: FormSignals }) {
         <label htmlFor={`${id}-website`}>Website</label>
         <input ref={trap} id={`${id}-website`} name={HONEYPOT} tabIndex={-1} autoComplete="off" />
       </div>
-      <button
-        className="flapped form__send"
-        type="submit"
-        aria-label={BUTTON[phase]}
-        aria-disabled={phase === 'sending'}
-        onPointerEnter={() => setAimed(true)}
-        onPointerLeave={() => setAimed(false)}
-        onFocus={(e) => setAimed(e.currentTarget.matches(':focus-visible'))}
-        onBlur={() => setAimed(false)}
-      >
-        <Flaps
-          texts={[...Object.values(BUTTON), AIM]}
-          show={aimed && phase === 'idle' ? AIM : BUTTON[phase]}
-        />
+      <button className="sign-action form__send" type="submit" aria-disabled={phase === 'sending'}>
+        {BUTTON[phase]}
       </button>
       <p className="form__status" role="status" data-phase={phase}>
         {status}

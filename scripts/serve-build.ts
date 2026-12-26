@@ -14,6 +14,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { extname, join, normalize, sep } from 'node:path';
 import { Readable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
 const OUT = join(process.cwd(), '.vercel/output');
 const STATIC = join(OUT, 'static');
@@ -80,17 +81,42 @@ function loadFunction(dest: string): Promise<Handler> {
   return fn;
 }
 
+/** Text goes out compressed, as on Vercel: Lighthouse measures what a visitor downloads. Null: as it is. */
+export function compressed(
+  body: Buffer,
+  type: string,
+  accept: string | undefined,
+): { encoding: 'br' | 'gzip'; body: Buffer } | null {
+  if (!accept || body.length < 1024) return null;
+  if (!/^text\/|javascript|json|xml|svg|wasm|gltf/.test(type)) return null;
+  if (/\bbr\b/.test(accept)) {
+    const params = { [constants.BROTLI_PARAM_QUALITY]: 5 }; // a CDN compresses as it goes, not at the best level
+    return { encoding: 'br', body: brotliCompressSync(body, { params }) };
+  }
+  return /\bgzip\b/.test(accept) ? { encoding: 'gzip', body: gzipSync(body) } : null;
+}
+
+/** Each file once: a build does not change while it is served. */
+const packed = new Map<string, ReturnType<typeof compressed>>();
+
 function sendFile(
+  req: IncomingMessage,
   res: ServerResponse,
   file: string,
   status: number,
   headers: Record<string, string>,
 ) {
+  const type = TYPES[extname(file)] ?? 'application/octet-stream';
+  const accept = req.headers['accept-encoding'] as string | undefined;
+  const key = `${accept} ${file} ${statSync(file).mtimeMs}`;
+  if (!packed.has(key)) packed.set(key, compressed(readFileSync(file), type, accept));
+  const small = packed.get(key);
   res.writeHead(status, {
-    'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
+    'Content-Type': type,
+    ...(small ? { 'Content-Encoding': small.encoding, Vary: 'Accept-Encoding' } : {}),
     ...headers,
   });
-  res.end(readFileSync(file));
+  res.end(small?.body ?? readFileSync(file));
 }
 
 async function callFunction(
@@ -130,7 +156,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, routes: Route[]
     if (route.handle === 'filesystem') {
       const file = staticFile(STATIC, pathname);
       if (file && (req.method === 'GET' || req.method === 'HEAD'))
-        return sendFile(res, file, 200, headers);
+        return sendFile(req, res, file, 200, headers);
       continue;
     }
     if (!route.src || !new RegExp(route.src).test(pathname)) continue;
@@ -140,7 +166,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, routes: Route[]
     const dest = route.dest ?? pathname;
     if (dest.startsWith('/')) {
       const file = staticFile(STATIC, dest);
-      if (file) return sendFile(res, file, route.status ?? 200, headers);
+      if (file) return sendFile(req, res, file, route.status ?? 200, headers);
     } else {
       return callFunction(dest, req, res, headers);
     }

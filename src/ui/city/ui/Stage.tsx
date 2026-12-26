@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type { EngineCallbacks, EngineHandle, EngineOptions } from '@core/city/engine/Engine';
+import { cityLoad, showsCity } from '@ui/lib/cityLoad';
 
 // Thin React adapter: owns the canvas, builds the engine once, disposes it on unmount.
 // Callbacks are read through a ref so re-renders never rebuild the world.
@@ -8,6 +9,8 @@ export function Stage(props: {
   options: EngineOptions;
   callbacks: EngineCallbacks;
   onEngine(e: EngineHandle | null): void;
+  /** What gives the page its length: the city measures it out itself. On the page before this mounts. */
+  spacer: RefObject<HTMLElement | null>;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const cbs = useRef(props.callbacks);
@@ -16,6 +19,7 @@ export function Stage(props: {
   onEngine.current = props.onEngine;
 
   const options = useRef(props.options); // read once, when the city is built
+  const spacer = useRef(props.spacer);
 
   useEffect(() => {
     const el = canvas.current;
@@ -27,13 +31,48 @@ export function Stage(props: {
       ready: () => cbs.current.ready?.(),
       frame: (f) => cbs.current.frame?.(f),
       hover: (h) => cbs.current.hover?.(h),
-      error: (e) => cbs.current.error?.(e),
+      error: (e) => {
+        cityLoad.fail();
+        cbs.current.error?.(e);
+      },
+      openProject: (slug) => cbs.current.openProject?.(slug),
+      sectionChange: (id, i) => cbs.current.sectionChange?.(id, i),
+      play: (i) => cbs.current.play?.(i),
+      found: (n, i, all) => cbs.current.found?.(n, i, all),
+      timed: (t) => {
+        cityLoad.timed(t);
+        cbs.current.timed?.(t);
+      },
+      paced: (n) => {
+        cityLoad.paced(n);
+        cbs.current.paced?.(n);
+      },
     };
+    // Not for a tab in the background: a city takes much of a computer, and may never be looked at.
+    const seen = new Promise<void>((go) => {
+      const look = () => {
+        if (document.hidden) return;
+        document.removeEventListener('visibilitychange', look);
+        go();
+      };
+      document.addEventListener('visibilitychange', look, { signal: ctrl.signal });
+      look();
+    });
     // Loaded on its own, so the page around it doesn't wait for it (and goes without it when there is no 3D).
-    import('@core/city/engine/Engine')
+    seen
+      .then(() => {
+        if (showsCity(location.pathname)) cityLoad.begin(performance.now());
+        return import('@core/city/engine/Engine');
+      })
       .then(({ createEngine }) => {
         ctrl.signal.throwIfAborted();
-        return createEngine(el, options.current, proxy, ctrl.signal);
+        const length = spacer.current.current;
+        return createEngine(
+          el,
+          { ...options.current, ...(length ? { spacer: length } : {}) },
+          proxy,
+          ctrl.signal,
+        );
       })
       .then((e) => {
         if (ctrl.signal.aborted) {
@@ -44,6 +83,7 @@ export function Stage(props: {
         onEngine.current(e);
       })
       .catch((err: unknown) => {
+        cityLoad.fail();
         if (err instanceof DOMException && err.name === 'AbortError') return;
         cbs.current.error?.(err instanceof Error ? err : new Error(String(err)));
       });

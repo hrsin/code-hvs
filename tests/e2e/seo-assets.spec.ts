@@ -2,13 +2,24 @@
  * Icons, web manifest, theme colour, robots and the 404 (phase 10 T6, ADR-046). Everything here is
  * generated from the tokens and content at build time; these checks read what ships.
  */
+import { readContent } from '../../scripts/content';
 import { expect, test } from './fixtures';
+
+const { profile } = readContent();
 
 const pngSize = (buf: Buffer) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
 const PNG_MAGIC = '89504e470d0a1a0a';
 
-test('every page links the icons, the manifest and theme-color #05040A', async ({ page }) => {
-  for (const path of ['/', '/projects/six-layer-ecu', '/contact', '/no-such-page']) {
+test('every page links the icons and the manifest, and colours the browser bar like itself', async ({
+  page,
+}) => {
+  const dark = '#05040a'; // the city opens by night (ADR-112)
+  for (const [path, theme] of [
+    ['/', dark],
+    ['/projects/six-layer-ecu', dark],
+    ['/contact', dark],
+    ['/no-such-page', dark],
+  ] as const) {
     await page.goto(path);
     const head = await page.evaluate(() => {
       const attr = (sel: string, a: string) => document.querySelector(sel)?.getAttribute(a);
@@ -21,7 +32,7 @@ test('every page links the icons, the manifest and theme-color #05040A', async (
       };
     });
     expect(head, path).toEqual({
-      theme: '#05040a',
+      theme,
       manifest: '/manifest.webmanifest',
       svg: '/favicon.svg',
       ico: '/favicon.ico',
@@ -86,7 +97,7 @@ test('robots.txt: the lab and the API are disallowed; the sitemap is announced',
   expect(robots).toMatch(/^User-agent: \*$/m);
   expect(robots).toMatch(/^Disallow: \/lab$/m);
   expect(robots).toMatch(/^Disallow: \/api\/$/m);
-  expect(robots).toMatch(/^Sitemap: https:\/\/code-hvs\.com\/sitemap-index\.xml$/m);
+  expect(robots.split('\n')).toContain(`Sitemap: https://${profile.domain}/sitemap-index.xml`);
   expect(robots).not.toMatch(/placeholder/i);
 });
 

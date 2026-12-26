@@ -3,7 +3,11 @@
  * the visitor's choice, and batches events for `/api/collect`. Storage may throw (privacy modes):
  * that counts as "nothing stored", never as an error on the page.
  */
-import type { ClientEvent } from './events';
+import { cityFields, type CityReading } from './cityEvent';
+import type { ActKind, ClientEvent, ErrorKind } from './events';
+
+/** The server's limit (`MAX_SCREEN`); not imported, so the browser is not sent the schema. */
+const MAX_SCREEN = 20_000;
 
 export const CONSENT_KEY = 'hvs-analytics-consent';
 export const VISITOR_KEY = 'hvs-visitor';
@@ -35,10 +39,7 @@ export function shouldTrack(env: {
   dnt: boolean;
   gpc: boolean;
   storage: Storage;
-  /** The page says it isn't one of the site's pages: the 404 (ADR-079). */
-  notAPage?: boolean;
 }): boolean {
-  if (env.notAPage) return false;
   if (env.path === '/lab' || env.path.startsWith('/lab/')) return false;
   if (new URLSearchParams(env.search).get('heatmap') === '1') return false;
   if (env.dnt || env.gpc) return false;
@@ -62,11 +63,41 @@ const round4 = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 10_000) /
 const shift4 = (v: number) => Math.round(Math.min(10, Math.max(0, v)) * 10_000) / 10_000;
 const whole = (v: number) => Math.max(0, Math.round(v));
 
+export type Utm = { source: string; medium?: string; campaign?: string };
+
+/** `utm_source`, `utm_medium` and `utm_campaign` from a query string; null without a source. */
+export function utmOf(search: string): Utm | null {
+  const q = new URLSearchParams(search);
+  const clean = (k: string) => {
+    const v = q.get(k)?.trim().slice(0, 64);
+    return v && /^[\w .+-]+$/.test(v) ? v : undefined;
+  };
+  const source = clean('utm_source');
+  if (!source) return null;
+  const medium = clean('utm_medium');
+  const campaign = clean('utm_campaign');
+  return { source, ...(medium ? { medium } : {}), ...(campaign ? { campaign } : {}) };
+}
+
 export interface Sender {
-  pageView(path: string, ref: string, w: number, h: number): void;
+  /** `screen`: the screen's width, to tell a laptop from a large screen (ADR-114). */
+  pageView(
+    path: string,
+    ref: string,
+    w: number,
+    h: number,
+    utm?: Utm | null,
+    screen?: number,
+  ): void;
   click(x: number, y: number): void;
   speed(ttfb: number, lcp?: number): void;
-  leave(visibleMs: number, vitals?: { inp?: number; cls?: number }): void;
+  /** A conversion or outbound click; sent at once, as the page may be about to go. */
+  act(kind: ActKind): void;
+  /** A problem with this page view; each kind at most once per view. */
+  error(kind: ErrorKind): void;
+  /** How the 3D city loaded, or that the visitor left first (ADR-120); sent at once. */
+  city(reading: CityReading): void;
+  leave(visibleMs: number, vitals?: { inp?: number; cls?: number }, scroll?: number): void;
   flush(): void;
 }
 
@@ -78,6 +109,7 @@ export function createSender(deps: {
 }): Sender {
   let queue: ClientEvent[] = [];
   let view: string | null = null;
+  let errors = new Set<ErrorKind>();
 
   const flush = () => {
     if (queue.length === 0) return;
@@ -91,8 +123,9 @@ export function createSender(deps: {
   };
 
   return {
-    pageView(path, ref, w, h) {
+    pageView(path, ref, w, h, utm, screen) {
       view = deps.makeId();
+      errors = new Set();
       const first = read(deps.session, SESSION_KEY) !== '1';
       if (first) write(deps.session, SESSION_KEY, '1');
       const visitor = consentOf(deps.storage) === 'yes' ? read(deps.storage, VISITOR_KEY) : null;
@@ -102,9 +135,13 @@ export function createSender(deps: {
         path,
         w: whole(w),
         h: whole(h),
+        // A width the server would refuse is left out: it would lose the whole batch.
+        ...(screen && screen > 0 && screen <= MAX_SCREEN ? { screen: whole(screen) } : {}),
         ...(ref ? { ref: ref.slice(0, 500) } : {}),
         ...(first ? { first: true as const } : {}),
         ...(visitor ? { visitor } : {}),
+        // Tags describe how the visit began, so only its first view carries them.
+        ...(first && utm ? { utm } : {}),
       });
     },
     click(x, y) {
@@ -113,7 +150,22 @@ export function createSender(deps: {
     speed(ttfb, lcp) {
       if (view) push({ t: 'speed', view, ttfb: whole(ttfb), ...(lcp ? { lcp: whole(lcp) } : {}) });
     },
-    leave(visibleMs, vitals) {
+    act(kind) {
+      if (!view) return;
+      push({ t: 'act', view, kind });
+      flush();
+    },
+    error(kind) {
+      if (!view || errors.has(kind)) return;
+      errors.add(kind);
+      push({ t: 'error', view, kind });
+    },
+    city(reading) {
+      if (!view) return;
+      push({ t: 'city', view, ...cityFields(reading) });
+      flush();
+    },
+    leave(visibleMs, vitals, scroll) {
       if (!view) return;
       const inp = vitals?.inp;
       const cls = vitals?.cls;
@@ -123,6 +175,7 @@ export function createSender(deps: {
         ms: whole(visibleMs),
         ...(inp !== undefined && Number.isFinite(inp) ? { inp: whole(inp) } : {}),
         ...(cls !== undefined && Number.isFinite(cls) ? { cls: shift4(cls) } : {}),
+        ...(scroll !== undefined && Number.isFinite(scroll) ? { scroll: round4(scroll) } : {}),
       });
       view = null; // one leave per view, however often leaving is reported
       flush();

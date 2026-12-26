@@ -1,0 +1,31 @@
+---
+/**
+ * Grip (ADR-080, ADR-081): the handle the `reorder` behavior drags a card by. Put it first inside
+ * each `[data-id]` item of a sortable container (the item needs `position: relative`). Arrow
+ * keys on it move the card one place.
+ * Props: name: string (what the card is, for the button's label).
+ */
+import './sortable.css';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<button
+  class="lab-grip"
+  type="button"
+  data-reorder-handle
+  aria-label={`Move ${name}: drag, or use the arrow keys`}
+>
+  <svg viewBox="0 0 24 8" width="24" height="8" aria-hidden="true" focusable="false">
+    {[3, 9, 15, 21].map((x) => (
+      <>
+        <circle cx={x} cy="2" r="1.4" />
+        <circle cx={x} cy="6" r="1.4" />
+      </>
+    ))}
+  </svg>
+</button>

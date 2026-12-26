@@ -6,23 +6,24 @@
  * Time per page began with the daily totals, so a range reaching back before them says where
  * the average time is counted from.
  * Props: pages: Dashboard['pages'] (most viewed first); range: Range; order: PageOrder;
- * since?: string | null (`YYYY-MM-DD`).
+ * since?: string | null (`YYYY-MM-DD`); view?: View (kept in the order links).
  */
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import PillGroup from '@ui/lab/kit/PillGroup.astro';
 import DotRows from './DotRows.astro';
 import { dayMonth, duration } from '@core/analytics/display';
 import type { Dashboard, Range } from '@core/analytics/dashboard';
-import { pageQuery, type PageOrder } from './query';
+import { pageQuery, type PageOrder, type View } from './query';
 
 interface Props {
   pages: Dashboard['pages'];
   range: Range;
   order: PageOrder;
   since?: string | null | undefined;
+  view?: View;
 }
 
-const { pages, range, order, since = null } = Astro.props;
+const { pages, range, order, since = null, view = 'audience' } = Astro.props;
 const listed = order === 'least' ? [...pages].reverse() : pages;
 const rows = listed.map((p) => ({
   key: p.path,
@@ -31,10 +32,14 @@ const rows = listed.map((p) => ({
   extra: duration(p.avgMs),
 }));
 const orders = [
-  { label: 'Most visited', href: `${pageQuery(range, 'most')}#pages`, current: order === 'most' },
+  {
+    label: 'Most visited',
+    href: `${pageQuery(range, 'most', view)}#pages`,
+    current: order === 'most',
+  },
   {
     label: 'Least visited',
-    href: `${pageQuery(range, 'least')}#pages`,
+    href: `${pageQuery(range, 'least', view)}#pages`,
     current: order === 'least',
   },
 ];

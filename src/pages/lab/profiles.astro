@@ -1,11 +1,16 @@
 ---
 // /lab/profiles (ADR-076): the owner's GitHub, LeetCode and by-hand numbers over time, behind the
 // lab gate. The three starting profiles are added on the first visit to an empty table.
-// On LabLayout (lab redesign Task 7): kit cards, restyled rather than redesigned.
+// On LabLayout (lab redesign Task 7): kit cards, restyled rather than redesigned. Glass cards the
+// owner can drag into any order, kept in the lab_layout_profiles cookie (ADR-081).
 import LabLayout from '@ui/lab/LabLayout.astro';
 import LabCard from '@ui/lab/kit/LabCard.astro';
 import ProfileCard from '@ui/lab/ProfileCard.astro';
 import ProfileForm from '@ui/lab/ProfileForm.astro';
+import Grip from '@ui/lab/kit/Grip.astro';
+import ResetLayout from '@ui/lab/kit/ResetLayout.astro';
+import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
+import { applyOrder, layoutCookie, parseOrder } from '@core/behaviors/reorderOrder';
 import { profileCards, type Card } from '@core/profiles/cards';
 import { SEED_PROFILES } from '@core/profiles/forms';
 import { profileStore } from '@ui/lib/analyticsStore';
@@ -15,6 +20,8 @@ export const prerender = false;
 const store = profileStore();
 let failed = false;
 let cards: Card[] = [];
+let defaults = '';
+const idOf = (c: Card) => `p${c.profile.id}`;
 if (store) {
   try {
     await store.seedIfEmpty(SEED_PROFILES);
@@ -23,6 +30,11 @@ if (store) {
       await Promise.all(profiles.map(async (p) => [p.id, await store.snapshots(p.id)] as const)),
     );
     cards = profileCards(profiles, snaps, Date.now());
+    defaults = cards.map(idOf).join(',');
+    // The owner's order (ADR-081): rendered by the server, so nothing jumps after load.
+    const byId = new Map(cards.map((c) => [idOf(c), c]));
+    const saved = parseOrder(Astro.cookies.get(layoutCookie('profiles'))?.value);
+    cards = applyOrder([...byId.keys()], saved).map((id) => byId.get(id)!);
   } catch (error) {
     failed = true;
     console.warn(`[profiles] page failed: ${(error as Error).name}`);
@@ -34,6 +46,11 @@ if (store) {
   title="Profiles"
   intro="GitHub, LeetCode and anything you add, day by day. Automatic profiles update every night."
 >
+  {cards.length > 1 && (
+    <div slot="actions">
+      <ResetLayout />
+    </div>
+  )}
   <div class="profiles">
     {!store && (
       <LabCard>
@@ -48,9 +65,18 @@ if (store) {
       </LabCard>
     )}
     {cards.length > 0 && (
-      <div class="profiles__grid" id="profiles-list">
+      <div
+        class="profiles__grid"
+        id="profiles-list"
+        data-behavior="reorder"
+        data-behavior-opts={JSON.stringify({ reorder: { panel: 'profiles' } })}
+        data-default-order={defaults}
+      >
         {cards.map((card) => (
-          <ProfileCard card={card} />
+          <div class="profiles__item" data-id={idOf(card)} data-label={card.profile.name}>
+            <Grip name={card.profile.name} />
+            <ProfileCard card={card} />
+          </div>
         ))}
       </div>
     )}
@@ -58,6 +84,7 @@ if (store) {
     {store && !failed && (
       <section id="profiles-add">
         <LabCard title="Add profile">
+          <GlassIcon slot="icon" name="users" />
           <p class="profiles__note profiles__note--gap">
             GitHub and LeetCode update by themselves. Any other site is by hand: name its numbers
             once, then enter them whenever you like.
@@ -80,6 +107,10 @@ if (store) {
   }
   .profiles__note--gap {
     margin-block-end: var(--space-4);
+  }
+  .profiles__item {
+    position: relative;
+    display: grid;
   }
   .profiles__grid {
     display: grid;

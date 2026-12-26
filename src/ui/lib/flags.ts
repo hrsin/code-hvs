@@ -1,6 +1,6 @@
 /**
- * Flags adapter (ADR-038). `buildFlags` is flags.json plus `PUBLIC_FLAG_*` overrides, fixed at
- * build time; it is safe in browser scripts (no `astro:content`, no zod; flags.json is validated
+ * Flags adapter (ADR-038). `buildFlags` is the content file's flags plus `PUBLIC_FLAG_*` overrides, fixed at
+ * build time; it is safe in browser scripts (no `astro:content`, no zod; they are validated
  * by the content loader at build). Pages rendered per request read `flagsFor(Astro.locals)`,
  * which adds the owner's `lab_flags` overrides once the middleware has verified the session.
  */
@@ -11,7 +11,7 @@ import {
   type FlagReader,
   type Flags,
 } from '@core/flags';
-import flagsJson from '@content/site/flags.json';
+import flagsJson from '@content/content.yaml?part=flags';
 
 export const buildFlags: FlagReader = createFlagReader(
   resolveFlags({ defaults: flagsJson as Flags, env: envOverrides(import.meta.env) }),

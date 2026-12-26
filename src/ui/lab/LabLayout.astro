@@ -8,6 +8,8 @@
  * - An invited guest gets the same stage and page header with no menu, no Google status and no
  *   sign-in method: none of it is rendered, so none of it reaches their HTML. A top bar with
  *   the brand link gives them the way back to the site.
+ * Every page sits on the glass stage (kit/stage.css, ADR-081): a dot grid and two orbs behind
+ * it, frosted cards, and the glassLight behavior lighting the grid and each card's rim.
  * Props: title: string (h1 and document title); intro?: string (one line under it);
  *        wide?: boolean (no max width: charts and tables).
  * Slots: default (the page), `actions` (beside the title: a PillGroup, a button).
@@ -16,6 +18,7 @@ import BaseLayout from '@ui/layout/BaseLayout.astro';
 import LabNav from './LabNav.astro';
 import LabBrand from './kit/LabBrand.astro';
 import './kit/lab.css';
+import './kit/stage.css';
 import { googleReady } from '@core/lab/google';
 import { isOwnerScope, labNav, signInLine } from '@core/lab/nav';
 import { site } from '@ui/lib/content';
@@ -38,19 +41,58 @@ const menu = owner
     }
   : null;
 const hasActions = Astro.slots.has('actions');
+// The menu's hidden state (ADR-080), from the cookie LabNav's hide button sets.
+const collapsed = menu !== null && Astro.cookies.get('lab_nav')?.value === 'collapsed';
+const lightOpts = JSON.stringify({
+  glassLight: { max: 3, cards: '.lab-card, .profile, .lab-figure' },
+});
 ---
 
 <BaseLayout title={title} description="Private sandbox." noindex chrome={false}>
   {menu ? (
-    <LabNav slot="aside" {...menu} name={site.profile.name} />
+    <LabNav slot="aside" {...menu} name={site.profile.name} collapsed={collapsed} />
   ) : (
     <div slot="aside" class="lab-topbar">
       <LabBrand />
     </div>
   )}
-  <div class="lab-light" aria-hidden="true"></div>
-  <div class:list={['lab-page', { 'lab-page--guest': !menu, 'lab-page--wide': wide }]}>
+  <div
+    class:list={['lab-page', { 'lab-page--guest': !menu, 'lab-page--wide': wide }]}
+    data-behavior="glassLight"
+    data-behavior-opts={lightOpts}
+  >
+    <div class="lab-stage" aria-hidden="true">
+      <span class="lab-stage__orb lab-stage__orb--a"></span>
+      <span class="lab-stage__orb lab-stage__orb--b"></span>
+    </div>
     <header class="lab-head">
+      {menu && (
+        <button
+          class="lab-head__open"
+          type="button"
+          aria-label="Show sidebar"
+          aria-controls="lab-side"
+          aria-expanded={collapsed ? 'false' : 'true'}
+          data-lab-nav-toggle
+          data-lab-nav-open
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+            <path d="M9 4v16M13.5 10l2 2-2 2" />
+          </svg>
+        </button>
+      )}
       <div class="lab-head__text">
         <h1 class="lab-head__title">{title}</h1>
         {intro && <p class="lab-head__intro">{intro}</p>}
@@ -66,14 +108,6 @@ const hasActions = Astro.slots.has('actions');
 </BaseLayout>
 
 <style>
-  /* One soft light on the stage, behind the page (inside <main>'s own stacking context). */
-  .lab-light {
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-local-below);
-    pointer-events: none;
-    background: radial-gradient(60rem 40rem at 70% -10%, var(--lab-glow), transparent 60%);
-  }
   .lab-page {
     width: 100%;
     max-width: var(--size-container);

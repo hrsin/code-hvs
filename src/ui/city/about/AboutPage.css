@@ -2,28 +2,22 @@
 .about {
   --edge: max(clamp(20px, 4vw, 48px), calc((100% - 1120px) / 2));
   --bar: 60px;
-  --cut: 22px; /* the site's panels */
-  --cut-corners: polygon(
-    0 0,
-    calc(100% - var(--cut)) 0,
-    100% var(--cut),
-    100% 100%,
-    var(--cut) 100%,
-    0 calc(100% - var(--cut))
-  );
   --deep: 0; /* 0 at the top of the page … 1 past the intro */
 
   position: fixed;
   inset: 0;
-  z-index: 11; /* over the loader too: a shared link doesn't wait for the city */
+  z-index: 11; /* over the city's own layers */
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-color: var(--paper-30) transparent;
   color: var(--paper);
   font-size: 16px;
   font-weight: 400;
   line-height: 1.65;
   animation: about-in 0.45s var(--ease);
+}
+.about[data-there],
+#first .about {
+  animation: none;
 }
 @keyframes about-in {
   from {
@@ -31,36 +25,35 @@
   }
 }
 /* one scrollbar: the page's own */
-html.about-open {
+html:is(.about-open, .work-open),
+html:not(.no-js):has(#first) {
   scrollbar-width: none;
 }
 /* the site's overlay gives way; the city itself stays, and so does the menu */
-html.about-open :is(.ui, .sc-root, .loader) {
+html.about-open :is(.ui, .sc-root) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s;
-}
-
-/* a project opened by its address doesn't wait for the city either */
-html.work-open .loader {
-  visibility: hidden;
 }
 
 /* What lies between the city and the words. Until the city is ready (or without WebGL) it is the city's sky instead. */
 .about__veil {
   position: fixed;
   z-index: -1;
-  inset: 0;
+  inset: 0 var(--scroller, 0px) 0 0; /* beside the page's scrollbar: it would be drawn over it (scroller.ts) */
   backdrop-filter: blur(calc(1px + var(--deep) * 4px));
   background: rgb(var(--veil) / calc(0.42 + var(--deep) * 0.16));
 }
 .about {
-  --veil: 10 5 24;
-  --sky: linear-gradient(#150b2e, #3a1748 46%, #5c2638 78%, #120a20);
+  --veil: 6 14 20;
+  --sky: linear-gradient(#0a1626, #14283f 60%, #1c3a55);
+}
+html[data-mood='dusk'] .about {
+  --sky: linear-gradient(#1d3040, #6a4a4a 68%, #b9774a);
 }
 html[data-theme='day'] .about {
-  --veil: 236 241 249;
-  --sky: linear-gradient(#a9c9e4, #dfe7ee 60%, #efe9e0);
+  --veil: 236 239 238;
+  --sky: linear-gradient(#8fb9d6, #d6e2e6 60%, #eae6dc);
 }
 html[data-theme='day'] .about__veil {
   background: rgb(var(--veil) / calc(0.66 + var(--deep) * 0.08));
@@ -86,7 +79,7 @@ html[data-theme='day'] .about__veil {
 }
 .about :is(h1, h2, h3, h4) {
   font-family: var(--display);
-  font-weight: 600;
+  font-weight: 400;
   text-wrap: balance;
 }
 .about p {
@@ -125,28 +118,9 @@ html[data-theme='day'] .about__veil {
 .about__bar > * {
   pointer-events: auto;
 }
-.about__back {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px 0 10px;
-  border: 1px solid var(--line);
-  background: var(--chip);
-  backdrop-filter: blur(12px);
-  font-size: 14px;
-  font-weight: 500;
-  transition: border-color 0.2s;
-}
-.about__back:hover {
-  border-color: var(--mark);
-}
-.about__back svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
+.about .about__back {
+  padding: 2px 18px 2px 12px;
+  font-size: 18px;
 }
 
 @media (max-width: 620px) {
@@ -164,11 +138,11 @@ html[data-theme='day'] .about__veil {
 .about__section {
   padding: clamp(72px, 11vw, 144px) max(var(--edge), var(--tab)) 0 var(--edge);
 }
-.about__section h2 {
+.about__section h2,
+.about__section[data-section] h1 {
   margin-bottom: 28px;
   font-size: clamp(34px, 6vw, 80px);
   line-height: 1;
-  letter-spacing: -0.015em;
 }
 .about__section p {
   max-width: 62ch;
@@ -185,24 +159,48 @@ html[data-theme='day'] .about__veil {
   font-size: 14px;
 }
 
+/* who I am, and beside it where the time goes: one screen on a laptop */
 .about__intro {
   display: grid;
-  grid-template-columns: 7fr 5fr;
-  gap: 40px clamp(40px, 6vw, 88px);
-  align-items: end;
-  min-height: min(82vh, 820px);
-  padding-top: calc(var(--bar) + 40px);
-  padding-bottom: clamp(48px, 8vh, 96px);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 40px clamp(32px, 4vw, 64px);
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: calc(var(--bar) + 24px);
+  padding-bottom: 32px;
 }
 .about__intro h1 {
-  font-size: clamp(40px, 6.2vw, 88px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.015em;
+  font-size: clamp(26px, 2.7vw, 42px);
+  font-weight: 400;
+  line-height: 1.12;
+  text-wrap: pretty;
+}
+.about .about__intro .statement {
+  max-width: 34em;
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-weight: 400;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 .about__lede {
   display: grid;
-  gap: 16px;
+  gap: clamp(16px, 2.6vh, 28px);
+}
+.about__time {
+  container-type: inline-size;
+  padding: 24px clamp(16px, 2vw, 28px) 20px;
+}
+.about__time h2 {
+  margin-bottom: 16px;
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.2;
+}
+.about__section .about__time .about__hint {
+  max-width: none;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .about__section .about__links {
   display: flex;
@@ -213,13 +211,14 @@ html[data-theme='day'] .about__veil {
   font-weight: 500;
 }
 
-.about__story {
-  padding-top: clamp(40px, 8vh, 96px);
-  padding-bottom: clamp(96px, 24vh, 240px);
-}
-
+/* a screen that stays put, and three turns of scrolling through its three places (HomeMap) */
 .about__map {
-  min-height: 360vh; /* the map's own length, so nothing below it jumps when it loads */
+  --turn: min(44vh, 320px); /* about three notches of a wheel, or a swipe */
+  min-height: calc(100vh + 3 * var(--turn)); /* so nothing below it jumps when it loads */
+}
+/* without WebGL nothing stays put, so there is nothing to hold room for (HomeMap.css) */
+.about__map:has(.home-map[data-map='off']) {
+  min-height: 0;
 }
 .about .about__source {
   padding: 12px var(--edge) 0;
@@ -245,11 +244,22 @@ html[data-theme='day'] .about__veil {
   font-size: clamp(64px, 10vw, 132px);
   line-height: 0.95;
 }
+/* the figures are gold, as the city's own largest letters are */
+.about__stats {
+  --grain-deep: #8a6020;
+  --grain: #eebf62;
+  --grain-lit: #fff3d6;
+}
+html[data-theme='day'] .about__stats {
+  --grain-deep: #6b430c;
+  --grain: #9a6a1c;
+  --grain-lit: #3a2405;
+}
 /* figures made of grain */
 .grain-figure {
   width: fit-content;
   font-family: var(--display);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 0.95;
   color: transparent;
   background:
@@ -292,13 +302,6 @@ html[data-theme='day'] .about__veil {
   gap: 48px clamp(40px, 5vw, 72px);
   align-items: center;
 }
-.about__split--wide {
-  grid-template-columns: 4fr 8fr;
-}
-/* a narrow column */
-.about__split--wide h2 {
-  font-size: clamp(34px, 4.2vw, 56px);
-}
 .about__split > * {
   min-width: 0;
 }
@@ -312,33 +315,28 @@ html[data-theme='day'] .about__veil {
   font-size: 20px;
   line-height: 1.25;
 }
-/* the site's glass panel */
-.about__plate {
-  position: relative;
-  background: linear-gradient(160deg, var(--plate-top), var(--plate));
-  border: 1px solid var(--line);
-  clip-path: var(--cut-corners);
-}
-.about__plate::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 64px;
-  height: 2px;
-  background: var(--grain);
+.about__helix-box {
+  height: 100%;
 }
 .about__helix {
   height: min(680px, 84vh);
   min-height: 480px;
   padding: 16px 0;
 }
+/* the chart's own height, so that nothing moves when it loads: two half years, or one year where they fit */
 .about__pulse {
-  min-height: 400px;
-  padding: 32px clamp(20px, 3vw, 40px) 20px;
+  min-height: calc(52cqw + 258px);
+}
+@container (min-width: 520px) {
+  .about__pulse {
+    min-height: calc(13.2cqw + 228px);
+  }
 }
 
 /* ---------- good to know, contact ---------- */
+.about__stories {
+  padding: 0;
+}
 .about__readers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -372,20 +370,16 @@ html[data-theme='day'] .about__veil {
   font-family: var(--display);
   font-size: clamp(22px, 5.6vw, 72px);
   text-decoration-thickness: 2px;
-  letter-spacing: -0.015em;
-  font-weight: 600;
 }
 
 @media (max-width: 860px) {
   .about__intro,
   .about__split,
-  .about__split--wide,
   .about__pair {
     grid-template-columns: minmax(0, 1fr);
   }
   .about__intro {
-    align-content: end;
-    min-height: 88vh;
+    padding-top: calc(var(--bar) + 40px);
   }
   .about__readers {
     grid-template-columns: 1fr;

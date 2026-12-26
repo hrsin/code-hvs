@@ -16,9 +16,9 @@ test('the city, a page and a project open and close without a reload', async ({ 
   const errors = trackErrors(page);
   await page.goto('/');
   await mark(page);
-  await page.getByRole('link', { name: 'See all my projects' }).click();
+  await page.locator('#projects a[href="/projects"]').first().click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page).toHaveTitle(/^Projects · /);
+  await expect(page).toHaveTitle(/ Projects · /);
   await expect(h1(page)).toHaveAccessibleName(/Things I’ve built/);
 
   await page.locator('.about a[href="/projects/six-layer-ecu"]').first().click();
@@ -58,6 +58,17 @@ test("the old site's addresses still open the right part", async ({ page }) => {
   }
 });
 
+test('the menu is a dark sign by day too, lit in gold', async ({ page }) => {
+  await page.goto('/about');
+  await page.locator('.metro__toggle').click();
+  const station = page.locator('.metro__station', { hasText: 'Projects' });
+  await expect(station).toHaveCSS('font-family', /Federo/);
+  await expect(station).toHaveCSS('text-transform', 'none');
+  await station.focus();
+  await expect(station).toHaveCSS('color', 'rgb(238, 191, 98)');
+  await expect(page.locator('.metro__board')).toHaveCSS('color', 'rgb(255, 179, 71)');
+});
+
 test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await page.goto('/');
   const toggle = page.locator('.metro__toggle');
@@ -76,17 +87,151 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('the roles show their titles, and one at a time opens on a click', async ({ page }) => {
+test("the home page's buttons are signs", async ({ page }) => {
+  await page.goto('/');
+  const about = page.locator('#hero').getByRole('link', { name: 'About me' });
+  await expect(about).toHaveClass(/sign-action/);
+  await expect(about).toHaveCSS('font-family', /^"?Instrument Sans/);
+  await expect(page.locator('.ui .keyed')).toHaveCount(0);
+  await about.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/about$/);
+});
+
+test('the home page has its own lettering, in brass or in teal', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const loaded = await page.evaluate(() =>
+    [...document.fonts]
+      .filter((f) => f.status === 'loaded')
+      .map((f) => f.family.replaceAll('"', '')),
+  );
+  expect(loaded).toContain('Instrument Sans Variable');
+  await expect(page.locator('.hero__tagline')).toHaveCSS('font-family', /^"?Instrument Sans/);
+  const sign = page.locator('#hero .sign-action').first();
+  const light = () => sign.evaluate((el) => getComputedStyle(el).getPropertyValue('--sign-gold'));
+  expect(await light()).toBe('#eebf62');
+  await page.evaluate(() => (document.documentElement.dataset.brand = 'teal'));
+  expect(await light()).toBe('#8adfd6');
+});
+
+test('each section has its large headline, read as one line', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // their widths once they have opened
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  // the letters of the site, and not Vietnamese ones too
+  const files = await page.evaluate(() =>
+    performance.getEntriesByType('resource').flatMap((r) => /archivo[^/]*woff2/.exec(r.name) ?? []),
+  );
+  expect(new Set(files).size, files.join()).toBe(1);
+  for (const [id, name] of [
+    ['about', 'Three years, three roles, one team'],
+    ['projects', 'Things I’ve built'],
+    ['skills', 'Skills and tools'],
+    ['contact', 'Say hello'],
+  ] as const) {
+    const title = page.locator(`#${id}`).getByRole('heading', { level: 2 });
+    await expect(title, id).toHaveAccessibleName(name);
+    await expect(title, id).toHaveCSS('font-family', /^"?Archivo/);
+    // every line as wide as its column, or as tall as it may be: never wider
+    const over = await title.evaluate((h) =>
+      [...h.querySelectorAll<HTMLElement>('.headline__line')].map(
+        (l) => l.offsetWidth - h.clientWidth,
+      ),
+    );
+    expect(over.length, id).toBeGreaterThan(0);
+    for (const o of over) expect(o, id).toBeLessThanOrEqual(1);
+  }
+  // the name too, in its capitals
+  const name = await page.locator('#hero .headline').evaluate((h) => ({
+    room: h.clientWidth,
+    lines: [...h.querySelectorAll<HTMLElement>('.headline__line')].map((l) => l.offsetWidth),
+  }));
+  expect(Math.max(...name.lines)).toBeLessThanOrEqual(name.room + 1);
+  expect(Math.max(...name.lines)).toBeGreaterThan(name.room * 0.9);
+  const figures = page.locator('#about .figure');
+  await expect(figures).toHaveCount(3); // newest role first, as on the billboard
+  for (const [i, text] of [/^20x/, /^190\+/, /^40%/].entries())
+    await expect(figures.nth(i).locator('dd .visually-hidden')).toHaveText(text);
+});
+
+test("a page's button makes one step in the history", async ({ page }) => {
+  await page.goto('/projects');
+  await page.getByRole('link', { name: 'Get to know me' }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/projects$/);
+});
+
+test("the pages over the city wear the city's lettering and signs", async ({ page }) => {
+  for (const path of ['/about', '/projects', '/contact']) {
+    await page.goto(path);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.locator('h1'), path).toHaveCSS('font-family', /Federo/);
+    await expect(dialog.getByRole('button', { name: 'Back to the city' }), path).toHaveClass(
+      /sign-action/,
+    );
+    await expect(page.locator('.about .action--liquid'), path).toHaveCount(0);
+  }
+  await page.goto('/about');
+  // the time, the roles, the helix, the stories; not the map's own card, which comes once the map has loaded
+  await expect(page.locator('.home-map__card')).toBeAttached();
+  await expect(page.locator('.about .sign:not(.home-map__card)')).toHaveCount(4);
+});
+
+test('the experience section has a card for every role: title, team and dates', async ({
+  page,
+}) => {
   await page.goto('/#about');
-  const roles = page.locator('#about .timeline__title button');
-  await expect(page.locator('#about [aria-expanded="true"]')).toHaveCount(0);
-  await roles.nth(0).click();
-  await expect(roles.nth(0)).toHaveAttribute('aria-expanded', 'true');
-  await roles.nth(1).click();
-  await expect(page.locator('#about [aria-expanded="true"]')).toHaveCount(1);
-  await expect(page.locator('#role-1 .timeline__when')).toBeVisible();
-  await roles.nth(1).click();
-  await expect(page.locator('#about [aria-expanded="true"]')).toHaveCount(0);
+  const roles = page.locator('#about .role');
+  await expect(roles).toHaveCount(3);
+  await expect(roles.first()).toHaveText(
+    /^Lead, Embedded Systems & Driverless TeamMar 2025 — Sep 2026Orion Racing India$/,
+  );
+  // apart, not edge to edge
+  const boxes = await roles.evaluateAll((els) =>
+    els.map((el) => [(el as HTMLElement).offsetTop, (el as HTMLElement).offsetHeight] as const),
+  );
+  for (const [i, [top]] of boxes.entries())
+    if (i) expect(top - boxes[i - 1]![0] - boxes[i - 1]![1]).toBeGreaterThanOrEqual(8);
+});
+
+test('the experience button opens the experience page, not what stands behind it', async ({
+  page,
+}) => {
+  await page.goto('/#about');
+  await page.getByRole('button', { name: 'Decline' }).click(); // on a phone the question lies over it
+  await page.locator('#about').getByRole('link', { name: 'Full history' }).click();
+  await expect(page).toHaveURL(/\/experience$/);
+});
+
+test('a role tells the whole of its work, behind a button on phones', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/experience');
+  const bms = page.locator('.about .roles #bms');
+  const work = bms.getByText(/Tkinter GUI/);
+  if (isMobile) {
+    await expect(work).toBeHidden();
+    const more = bms.getByRole('button', { name: 'What I did as Senior BMS Firmware Engineer' });
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+  }
+  await expect(work).toBeVisible();
+});
+
+test('the home cards keep their shape after a visit to the experience page', async ({ page }) => {
+  // that page's styles stay loaded, and once stretched the cards to the height of its roles
+  await page.goto('/experience');
+  await expect(page.locator('.about .roles li').first()).toBeAttached();
+  await page.getByRole('button', { name: 'Back to the city' }).click();
+  await expect(page).toHaveURL(/\/(#.*)?$/);
+  const heights = await page
+    .locator('#about .role')
+    .evaluateAll((els) => els.map((el) => (el as HTMLElement).offsetHeight));
+  expect(heights).toHaveLength(3);
+  expect(Math.max(...heights)).toBeLessThan(150);
 });
 
 test('the menu is on every page, and Escape closes only the menu', async ({ page }) => {
@@ -138,12 +283,24 @@ test('the menu goes from page to page, and back to the city', async ({ page }) =
   expect(await kept(page)).toBe(true);
 });
 
-test('day or night is remembered', async ({ page }) => {
+test('a first visit is by night; the switch goes on to day, then dusk, and is remembered', async ({
+  page,
+}) => {
+  const theme = page.locator('html');
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
-  await page.evaluate(() => localStorage.setItem('neon-deck:theme', 'day'));
+  await expect(theme).toHaveAttribute('data-theme', 'night');
+  const kept = () => page.evaluate(() => localStorage.getItem('neon-deck:theme'));
+  expect(await kept()).toBeNull();
+  const time = page.getByRole('slider', { name: 'Time of day' });
+  await time.click();
+  await expect(theme).toHaveAttribute('data-theme', 'day');
+  await expect.poll(kept).toBe('day');
   await page.goto('/about');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'day');
+  await expect(theme).toHaveAttribute('data-theme', 'day');
+  await page.getByRole('dialog').getByRole('slider', { name: 'Time of day' }).click();
+  await expect(theme).toHaveAttribute('data-mood', 'dusk');
+  await expect(theme).toHaveAttribute('data-theme', 'night'); // dusk wears the night's colours
+  await expect.poll(kept).toBe('dusk');
 });
 
 test.describe('without JavaScript', () => {
@@ -160,21 +317,14 @@ test.describe('without JavaScript', () => {
       ['/contact', /code\.hvs@gmail\.com/],
     ] as const) {
       await page.goto(`${baseURL}${path}`);
-      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('#plain h1')).toBeVisible();
+      await expect(page.locator('#first')).toBeHidden(); // the app's own look, and nothing to run it
       await expect(page.locator('#plain')).toContainText(text);
       await expect(page.locator('#plain a[href="/contact"]').first()).toBeAttached();
-      await expect(page.locator('.loader')).toBeHidden();
+      await expect(page.locator('.opening')).toHaveCount(0);
     }
     await context.close();
   });
-});
-
-test('the key figures change with the capsule', async ({ page }) => {
-  await page.goto('/');
-  const figures = page.locator('#about .figures');
-  await expect(figures.locator('.figures__label')).toHaveText('faster ECU processing');
-  await figures.getByRole('radio', { name: /^190\+/ }).check({ force: true });
-  await expect(figures.locator('.figures__label')).toHaveText('sensor channels at 100% uptime');
 });
 
 test('the contact form says what is wrong, field by field', async ({ page }) => {
@@ -185,4 +335,22 @@ test('the contact form says what is wrong, field by field', async ({ page }) => 
   await expect(form.locator('[name=name]')).not.toHaveAttribute('aria-invalid', 'true');
   await expect(form.locator('[name=email]')).toBeFocused();
   await expect(form.locator('[aria-invalid=true]')).toHaveCount(3);
+});
+
+test("the question about return visits is one of the city's signs, both answers alike", async ({
+  page,
+}) => {
+  await page.goto('/');
+  const bar = page.getByRole('region', { name: 'Analytics choice' });
+  await expect(bar).toHaveClass(/sign/);
+  const look = (name: string) =>
+    bar.getByRole('button', { name }).evaluate((el) => {
+      const { color, fontFamily, fontSize, minHeight } = getComputedStyle(el);
+      return { color, fontFamily, fontSize, minHeight };
+    });
+  const accept = await look('Accept');
+  expect(accept.fontFamily).toMatch(/Federo/);
+  expect(await look('Decline')).toEqual(accept);
+  await page.goto('/privacy'); // that page has its own shell
+  await expect(page.getByRole('region', { name: 'Analytics choice' })).not.toHaveClass(/sign/);
 });

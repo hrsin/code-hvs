@@ -8,6 +8,8 @@ import { createNeonHoursStore } from '@core/hours/neonStore';
 import type { HoursStore } from '@core/hours/store';
 import { createNeonProfileStore } from '@core/profiles/neonStore';
 import type { ProfileStore } from '@core/profiles/store';
+import { createNeonSettingsStore } from '@core/settings/neonStore';
+import type { SettingsStore } from '@core/settings/store';
 import { privateSettings } from './private';
 
 let cached: { url: string; store: Store } | null = null;
@@ -37,4 +39,14 @@ export function hoursStore(): HoursStore | null {
   if (!url) return null;
   if (cachedHours?.url !== url) cachedHours = { url, store: createNeonHoursStore(url) };
   return cachedHours.store;
+}
+
+let cachedSettings: { url: string; store: SettingsStore } | null = null;
+
+/** The site settings store (ADR-096): the same database, or none when it isn't set up. */
+export function settingsStore(): SettingsStore | null {
+  const url = privateSettings().analytics.databaseUrl?.trim();
+  if (!url) return null;
+  if (cachedSettings?.url !== url) cachedSettings = { url, store: createNeonSettingsStore(url) };
+  return cachedSettings.store;
 }

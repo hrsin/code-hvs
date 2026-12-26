@@ -42,6 +42,15 @@ test('first visit asks; Decline sticks, and no visitor ID is sent', async ({ pag
   expect(await page.evaluate(() => localStorage.getItem('hvs-visitor'))).toBeNull();
 });
 
+test('a page view carries the width of the screen, not of the window', async ({ page }) => {
+  const events = await collect(page);
+  await page.addInitScript(() =>
+    Object.defineProperty(window.screen, 'width', { value: 2560, configurable: true }),
+  );
+  await page.goto('/');
+  await expect.poll(() => events.find((e) => e.t === 'view')?.screen).toBe(2560);
+});
+
 test('Accept sends the visitor ID with each page view', async ({ page }) => {
   const events = await collect(page);
   await page.goto('/');
@@ -105,6 +114,23 @@ test('the lab sends nothing and never asks', async ({ page }) => {
   expect(events).toEqual([]);
 });
 
+test('the 404 page reports a missing page with its view, in one batch (ADR-121)', async ({
+  page,
+}) => {
+  const batches: Event[][] = [];
+  await page.route('**/api/collect', async (route) => {
+    const body = route.request().postData();
+    if (body) batches.push((JSON.parse(body) as { events: Event[] }).events);
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto('/no-such-page');
+  await expect.poll(() => batches.length).toBeGreaterThan(0);
+  // The collector keeps the view of an unknown address only when this report comes with it.
+  const view = batches[0]!.find((e) => e.t === 'view');
+  expect(view).toMatchObject({ path: '/no-such-page' });
+  expect(batches[0]).toContainEqual({ t: 'error', view: view!.view, kind: 'notfound' });
+});
+
 test('the contact links on / and the classic footer lead to /privacy', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#contact a[href="/privacy"]', { hasText: 'Privacy' })).toHaveCount(1);
@@ -114,11 +140,18 @@ test('the contact links on / and the classic footer lead to /privacy', async ({ 
   ).toHaveAttribute('href', '/privacy');
 });
 
-test('/privacy shows the choice and switches it, also after a page swap', async ({ page }) => {
+test('/privacy shows the choice and switches it, also after a page swap', async ({
+  page,
+  browserName,
+  isMobile,
+}) => {
+  test.skip(
+    browserName === 'webkit' && process.platform === 'win32' && !isMobile,
+    "Playwright's Windows WebKit crashes in the view transition of this page swap (ADR-089)",
+  );
   await collect(page);
   await page.goto('/no-such-page');
-  // The 404 page has no notice (ADR-079), so make the choice Decline would.
-  await page.evaluate(() => localStorage.setItem('hvs-analytics-consent', 'no'));
+  await bar(page).getByRole('button', { name: 'Decline' }).click();
   await page.evaluate(() => ((window as { stay?: boolean }).stay = true));
   await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
   await expect(page).toHaveURL(/\/privacy$/);
@@ -134,16 +167,4 @@ test('/privacy shows the choice and switches it, also after a page swap', async 
   await page.reload();
   await expect(state).toHaveText('Not counting return visits');
   await expect(bar(page)).toBeHidden();
-});
-
-test('the 404 page sends nothing (ADR-079)', async ({ page }) => {
-  const events = await collect(page);
-  await page.goto('/no-such-page');
-  await expect(page.getByRole('heading', { name: 'Signal lost' })).toBeVisible();
-  await expect(bar(page)).toBeHidden();
-  await flush(page);
-  await page.goto('/');
-  await flush(page);
-  await expect.poll(() => events.some((e) => e.t === 'view' && e.path === '/')).toBe(true);
-  expect(events.some((e) => e.t === 'view' && e.path === '/no-such-page')).toBe(false);
 });

@@ -69,6 +69,10 @@
   transform: translate(-50%, var(--to));
   transition: transform calc(0.8s + var(--i) * 0.16s) cubic-bezier(0.2, 0.85, 0.25, 1);
 }
+/* made on the server: the figures as they are, not as they begin */
+#first .roll__strip {
+  transform: translate(-50%, var(--to));
+}
 @media (prefers-reduced-motion: reduce) {
   .roll__row .roll__strip {
     transform: translate(-50%, var(--to));

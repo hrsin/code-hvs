@@ -1,0 +1,143 @@
+/*
+ * The analytics dashboard's layout (ADR-079, ADR-080): its bar, its two sides on a 12 / 6 / 1
+ * column grid, the swap and the reorder states, and shared widget parts. The glass itself (dot
+ * grid, orbs, frosted cards, rim light) is the whole lab's, in kit/stage.css (ADR-081).
+ * Imported by AnalyticsDashboard only.
+ */
+.gstage {
+  position: relative;
+  isolation: isolate;
+  /* Columns follow the stage's own width: the lab menu takes part of the viewport. */
+  container: gstage / inline-size;
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* The top bar: what the range adds up to, and the side switch. */
+.gbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+}
+
+.gbar__lede {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.gbar__lede strong {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+/* The two sides: 12 columns on a wide stage, 6 on a medium one, 1 on a narrow one. */
+.gpanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.gpanel[hidden] {
+  display: none;
+}
+
+.gcell {
+  position: relative;
+  grid-column: 1 / -1;
+  min-width: 0;
+  /* Widgets size their insides to their cell (Conversions' rings, Sources' rows). */
+  container: gcell / inline-size;
+  transition:
+    opacity var(--dur-base) var(--ease-out) var(--d, 0ms),
+    filter var(--dur-base) var(--ease-out) var(--d, 0ms),
+    translate var(--dur-base) var(--ease-out) var(--d, 0ms);
+}
+
+.gpanel.is-leaving > .gcell,
+.gpanel.is-entering > .gcell {
+  opacity: 0;
+  filter: blur(10px);
+  translate: 0 var(--space-2);
+}
+
+/* Mixed widths leave no holes when cards move (ADR-080; the grip is kit/sortable.css). */
+.gpanel {
+  grid-auto-flow: row dense;
+}
+
+.gbar__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.gstage .lab-card {
+  block-size: 100%;
+}
+
+/* Shared widget parts. */
+.gw-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.gw-big .lab-num {
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+}
+
+.gw-big small {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.gw-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--lab-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lab-accent) 35%, transparent);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.gw-badge[data-up='false'] {
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger) 35%, transparent);
+}
+
+@container gstage (min-width: 40rem) {
+  .gpanel {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .gcell {
+    grid-column: span var(--span-md, 3);
+  }
+}
+
+@container gstage (min-width: 68rem) {
+  .gpanel {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .gcell {
+    grid-column: span var(--span, 4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gcell {
+    transition: none;
+  }
+}

@@ -1,0 +1,62 @@
+/* The city as mist (ADR-105): the server's first paint, what lies under the still picture until that is there, and the
+   opening. The picture is --mist-view (mist.css). */
+:root {
+  --mist: 232 240 246;
+  --mist-veil: 0.5;
+  --opening-fill: var(--brand-fill);
+}
+html[data-theme='night'] {
+  --mist: 12 20 44;
+  --mist-veil: 0.42;
+  --opening-fill: var(--brand);
+}
+html[data-mood='dusk'] {
+  --mist: 46 32 48;
+}
+.mist,
+.opening canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(rgb(var(--mist) / var(--mist-veil)), rgb(var(--mist) / var(--mist-veil))),
+    var(--mist-view) center / cover no-repeat,
+    rgb(var(--mist));
+}
+/* over all of the page but the question about return visits */
+.opening {
+  --sign-gold: var(--brand);
+  --sign-line: var(--brand-line);
+  --sign-face: var(--type-body);
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+.opening__foot {
+  position: absolute;
+  inset: auto var(--pad) clamp(18px, 4vh, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--type-body);
+  font-weight: 600;
+  color: #0b1a20;
+  transition: opacity 0.4s;
+}
+html[data-theme='night'] .opening__foot {
+  color: var(--sign-cream);
+}
+.opening__foot p {
+  margin: 0;
+}
+.opening .sign-action {
+  font-size: 17px;
+}
+.opening[data-gone] .opening__foot {
+  opacity: 0;
+}
+/* the question about return visits waits its turn */
+html:is([data-arrive], [data-opening]) .consent {
+  visibility: hidden;
+}

@@ -1,0 +1,84 @@
+import type { BundleGroup, Object3D, WebGPURenderer } from 'three/webgpu';
+interface PassData {
+  currentPass?: { executeBundles?(b: unknown[]): void };
+  currentSets: unknown;
+}
+interface Backend {
+  isWebGPUBackend?: boolean;
+  get(o: unknown): PassData & { bundleGPU?: unknown };
+  addBundle(context: unknown, bundle: unknown): void;
+}
+
+/**
+ * three.js 0.188 collects render bundles and runs them when the pass ends, after everything else. Recorded buildings were
+ * therefore painted over steam, lamp glows and canopy glass, which leave no depth behind to protect them. This runs each bundle where it was asked for.
+ * Check whether it is still needed whenever three.js is updated: `addBundle` in WebGPUBackend.js.
+ */
+export function runBundlesInOrder(r: WebGPURenderer): void {
+  const b = r.backend as unknown as Backend;
+  if (!b.isWebGPUBackend) return;
+  const later = b.addBundle.bind(b);
+  b.addBundle = (context, bundle) => {
+    const data = b.get(context);
+    const gpu = b.get(bundle).bundleGPU;
+    if (!gpu || !data.currentPass?.executeBundles) {
+      later(context, bundle);
+      return;
+    }
+    data.currentPass.executeBundles([gpu]);
+    // running a bundle clears the pass's pipeline and buffers, so the backend must not think they are still set
+    data.currentSets = { attributes: {}, bindingGroups: [], pipeline: null, index: null };
+  };
+}
+
+interface RenderObject {
+  material: { uuid: string };
+}
+interface BundleData {
+  renderObjects?: RenderObject[];
+  version?: number;
+  trimmed?: RenderObject[];
+  seen?: number;
+}
+interface Internals {
+  _renderBundle(b: { bundleGroup: object; camera: object }, scene: object, lights: object): void;
+  _bundles: { get(g: object, c: object, ctx: unknown): object };
+  _currentRenderContext: unknown;
+}
+
+/**
+ * A replayed bundle still walks through every object in it to refresh uniforms: about 25 microseconds each, which was most of the
+ * skyline's processor time. Nothing in our bundles moves, and what does change (camera, fog, time) sits in buffers shared per material,
+ * so refreshing one object of each material is enough. Bundles are left alone for a few frames first, while their shaders settle.
+ */
+export function refreshBundlesLightly(r: WebGPURenderer): void {
+  const b = r.backend as unknown as Backend;
+  const q = r as unknown as Internals;
+  if (!b.isWebGPUBackend) return;
+  const full = q._renderBundle.bind(r);
+  q._renderBundle = (bundle, scene, lights) => {
+    const data = b.get(
+      q._bundles.get(bundle.bundleGroup, bundle.camera, q._currentRenderContext),
+    ) as unknown as BundleData;
+    const list = data.renderObjects;
+    if (list && list !== data.trimmed) {
+      data.seen = (data.seen ?? 0) + 1;
+      if (data.seen > 6) {
+        const one = new Map<string, RenderObject>();
+        for (const o of list) if (!one.has(o.material.uuid)) one.set(o.material.uuid, o);
+        data.trimmed = data.renderObjects = [...one.values()];
+        data.seen = 0;
+      }
+    }
+    full(bundle, scene, lights);
+  };
+}
+
+/** Every recorded group in a scene. After a shared texture changes each must be recorded again, a few to a frame, so that nothing stutters. */
+export function bundlesOf(root: Object3D): BundleGroup[] {
+  const out: BundleGroup[] = [];
+  root.traverse((o) => {
+    if ((o as BundleGroup).isBundleGroup) out.push(o as BundleGroup);
+  });
+  return out;
+}

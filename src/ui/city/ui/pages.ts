@@ -1,6 +1,8 @@
 import { useMemo, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import type { Section } from '@core/city/content';
 import type { EngineHandle } from '@core/city/engine/Engine';
+import { SECTION_IDS, sectionAnchor, TOTAL } from '@core/city/engine/timeline';
 import { parseRoute, type CityRoute, type PageId } from '@core/city/routes';
 
 // Moving between the site's addresses without reloading, so the city is built once. The addresses are real: the
@@ -28,7 +30,7 @@ export function useCityRoute(): CityRoute {
   return useMemo(() => parseRoute(path) ?? { page: 'home' }, [path]);
 }
 /** The page standing over the city, if any (a project's page is the showcase's). */
-export function usePage(): { id: PageId; section?: string } | null {
+export function usePage(): { id: PageId; section?: 'experience' | 'skills' } | null {
   const route = useCityRoute();
   return useMemo(
     () =>
@@ -39,11 +41,19 @@ export function usePage(): { id: PageId; section?: string } | null {
   );
 }
 
+/** Where a section rests on the page's scroll while the city is still being built. */
+export function scrollToStop(id: Section['id'], behavior: ScrollBehavior): void {
+  const way = document.documentElement.scrollHeight - innerHeight;
+  scrollTo({ top: (sectionAnchor(SECTION_IDS.indexOf(id)) / TOTAL) * way, behavior });
+}
+
 /** To a section of the city: a flight, or a scroll when the city isn't running. */
 export function fly(id: Section['id'], engine: EngineHandle | null): void {
   if (engine) return engine.scrollToSection(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.getElementById(id)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  const behavior = calm ? 'auto' : 'smooth';
+  if (document.documentElement.dataset.city === 'loading') return scrollToStop(id, behavior);
+  document.getElementById(id)?.scrollIntoView({ behavior });
 }
 
 /** Is this one of the addresses `follow` can open without a reload? */
@@ -58,7 +68,7 @@ export function follow(href: string, engine: EngineHandle | null): void {
   if (route.page === 'home') {
     if (location.pathname !== '/') {
       history.pushState(MARK, '', '/');
-      tell();
+      flushSync(tell); // the section flown to may not have been made yet (App.tsx, `unseen`)
     }
     return fly((hash ?? 'hero') as Section['id'], engine);
   }

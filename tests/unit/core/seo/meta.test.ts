@@ -20,6 +20,9 @@ describe('titles', () => {
       homeTitle({ name: 'Harshvardhan Singh', title: 'Software Engineer — Systems, Data' }),
     ).toBe('Harshvardhan Singh · Software Engineer');
     expect(homeTitle({ name: 'A', title: 'Engineer' })).toBe('A · Engineer');
+    expect(homeTitle({ name: 'A', title: 'Engineer — B', location: 'Pune, India' })).toBe(
+      'A · Engineer, Pune',
+    );
   });
 });
 

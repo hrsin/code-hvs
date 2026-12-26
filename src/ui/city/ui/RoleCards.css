@@ -1,0 +1,47 @@
+/* The roles as rows of one plate, for where the city's billboard is not there or does not fit. Its other form, with a
+   timeline, is `.timeline` in styles.css; `experienceCard` in src/content/content.yaml chooses. */
+.roles-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.role {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 18px;
+  align-items: baseline;
+  padding-left: 14px;
+  border-left: 2px solid var(--tone);
+}
+.role p,
+.role__title {
+  margin: 0;
+}
+.role__title {
+  font-family: var(--display);
+  font-size: 20px;
+  line-height: 1.2;
+}
+.role__when,
+.role__org {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.role__when {
+  color: color-mix(in srgb, var(--tone) 78%, var(--sign-cream));
+}
+.role__org {
+  grid-column: 1 / -1;
+  color: var(--paper-70);
+}
+/* the dates under the title: beside it there is no room */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .role {
+    grid-template-columns: 1fr;
+  }
+  .role__title {
+    font-size: 18px;
+  }
+}

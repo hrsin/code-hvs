@@ -1,6 +1,6 @@
 // POST /api/collect (ADR-075): analytics events from the site's own pages. The rules live in
 // core/analytics/collect; this reads the request. The browser never waits on the answer.
-// Under `astro dev` it writes nothing unless ANALYTICS_IN_DEV=1 (ADR-079).
+// Under `astro dev` it writes nothing unless ANALYTICS_IN_DEV=1 (ADR-121).
 import type { APIRoute } from 'astro';
 import { ANALYTICS_RATE_LIMIT, handleCollect } from '@core/analytics/collect';
 import { collectsEvents } from '@core/analytics/devGuard';

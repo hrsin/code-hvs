@@ -15,10 +15,14 @@ export function formatTitle(
   return t ? template.replace('%s', t) : home;
 }
 
-/** The home page's title: the name and the first part of the professional title. */
-export function homeTitle(profile: { name: string; title: string }): string {
-  const role = profile.title.split(/\s+[—–-]\s+/)[0]?.trim();
-  return role ? `${profile.name} · ${role}` : profile.name;
+/** `"Software Engineer — Systems, Data"` → `"Software Engineer"`. */
+export const shortRole = (title: string): string => title.split(/\s+[—–-]\s+/)[0]!.trim();
+
+/** The home page's title: the name, the first part of the professional title and, if known, the city. */
+export function homeTitle(profile: { name: string; title: string; location?: string | undefined }) {
+  const about = [shortRole(profile.title), profile.location?.split(',')[0]?.trim()];
+  const rest = about.filter(Boolean).join(', ');
+  return rest ? `${profile.name} · ${rest}` : profile.name;
 }
 
 /** Absolute canonical URL; trailing slashes dropped (except the root), query and hash removed. */

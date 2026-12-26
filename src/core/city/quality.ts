@@ -1,12 +1,12 @@
 /**
- * Which quality the city starts at, the `?quality=` / localStorage override, and the FPS probe
- * that steps it down. What each tier draws is in engine/quality.ts. Detection is split into
- * `readSignals` (touches the browser) and `detectTier` (pure, tested).
+ * Which quality the city starts at, and the `?quality=` / localStorage override. What each tier draws, and
+ * how the city lowers it by the frame rate, is in halcyon/engine (quality.ts, governor.ts). Detection is split into `readSignals` (touches the browser) and `detectTier`
+ * (pure, tested).
  */
 import type { Tier } from './engine/quality';
 
 /** `off`: no 3D, the sections over a still picture of the city. */
-export const QUALITY_TIERS = ['high', 'medium', 'low', 'off'] as const;
+export const QUALITY_TIERS = ['high', 'medium', 'low', 'phone', 'off'] as const;
 export type QualityTier = Tier | 'off';
 
 export interface DeviceSignals {
@@ -26,7 +26,14 @@ const SOFTWARE_GPU = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 /** Integrated graphics that cannot hold 45 fps with bloom. */
 const WEAK_GPU =
-  /intel\(r\) (hd|uhd) graphics (2|3|4|5)\d{2}\b|intel hd graphics|mali-[4t]\d|adreno \(tm\) [1-5]\d{2}\b|powervr|videocore/i;
+  /intel(\(r\))? u?hd graphics|mali-[4t]\d|adreno \(tm\) [1-5]\d{2}\b|powervr|videocore/i;
+
+/**
+ * Cards that run the city well, but not at `high`: entry and older GeForce and Radeon, and the better integrated
+ * ones. Firefox names a stand-in for every newer card ("GeForce GTX 980, or similar"), which says nothing.
+ */
+const MID_GPU =
+  /rtx (20|30|40|50)50\b|gtx \d{3,4}\b|geforce mx ?\d|quadro|(rtx a|t)\d{3,4}\b|radeon rx [4-5]\d{2}\b|radeon rx (5[3-5]|6[3-5]|7[3-5])\d0|radeon(\(tm\))?( \d{3}m| pro| vega \d+)?( graphics)?( \(|,|\)|$)|iris|intel(\(r\))? (arc|graphics)/i;
 
 export function isSoftwareGpu(gpu: string | undefined): boolean {
   return !!gpu && SOFTWARE_GPU.test(gpu);
@@ -36,21 +43,22 @@ export function isWeakGpu(gpu: string | undefined): boolean {
   return !!gpu && WEAK_GPU.test(gpu);
 }
 
+export function isMidGpu(gpu: string | undefined): boolean {
+  return !!gpu && !/or similar/i.test(gpu) && MID_GPU.test(gpu);
+}
+
 export function detectTier(s: DeviceSignals): QualityTier {
   if (!s.webgl2 || isSoftwareGpu(s.gpu)) return 'off';
+  // Phones and tablets: a small, very dense screen, a slow link and a tiled GPU. A tier of their own.
+  if (s.touch) return 'phone';
   if (s.saveData || isWeakGpu(s.gpu)) return 'low';
   const cores = s.cores ?? 4;
   // Safari and Firefox don't say: judge them by the rest, and let the FPS probe correct it.
   const memory = s.memory ?? 8;
   if (cores <= 2 || memory <= 2) return 'low';
   // Reduced motion caps at medium: fewer particles and no chromatic aberration.
-  if (cores <= 4 || memory <= 4 || s.touch || s.reducedMotion) return 'medium';
+  if (cores <= 4 || memory <= 4 || s.reducedMotion || isMidGpu(s.gpu)) return 'medium';
   return 'high';
-}
-
-/** One step down. `low` is the floor for automatic changes: only an explicit choice turns 3D off. */
-export function downgrade(tier: Tier): Tier {
-  return tier === 'high' ? 'medium' : 'low';
 }
 
 export const QUALITY_STORAGE_KEY = 'hvs:quality';
@@ -60,7 +68,7 @@ function isTier(v: string | null | undefined): v is QualityTier {
 }
 
 /**
- * `?quality=high|medium|low|off` wins and is remembered; `?quality=auto` forgets it. Otherwise
+ * `?quality=high|medium|low|phone|off` wins and is remembered; `?quality=auto` forgets it. Otherwise
  * the remembered value applies. Storage may throw (privacy modes), which means "no override".
  */
 export function readOverride(
@@ -82,31 +90,6 @@ export function readOverride(
   } catch {
     return isTier(param) ? param : null;
   }
-}
-
-export interface FpsProbe {
-  /** Feed each frame's delta (s). Returns the verdict once the window has elapsed. */
-  feed(dt: number): 'pending' | 'ok' | 'downgrade';
-}
-
-/** Average FPS over `window` seconds after `warmup` seconds (shader compiles, first uploads). */
-export function createFpsProbe({ window = 2, warmup = 0.5, minFps = 45 } = {}): FpsProbe {
-  let time = 0;
-  let frames = 0;
-  let verdict: 'pending' | 'ok' | 'downgrade' = 'pending';
-  return {
-    feed(dt) {
-      if (verdict !== 'pending' || dt <= 0) return verdict;
-      if (warmup > 0) {
-        warmup -= dt;
-        return verdict;
-      }
-      time += dt;
-      frames += 1;
-      if (time >= window) verdict = frames / time < minFps ? 'downgrade' : 'ok';
-      return verdict;
-    },
-  };
 }
 
 export interface TierDecision {

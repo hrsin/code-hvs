@@ -9,12 +9,12 @@ import {
   profileSchema,
   socialsSchema,
 } from '@core/content/types';
-import profileJson from '@content/site/profile.json';
-import socialsJson from '@content/site/socials.json';
-import achievementsJson from '@content/site/achievements.json';
-import educationJson from '@content/site/education.json';
-import navJson from '@content/site/nav.json';
-import flagsJson from '@content/site/flags.json';
+import profileJson from '@content/content.yaml?part=profile';
+import socialsJson from '@content/content.yaml?part=socials';
+import achievementsJson from '@content/content.yaml?part=achievements';
+import educationJson from '@content/content.yaml?part=education';
+import navJson from '@content/content.yaml?part=nav';
+import flagsJson from '@content/content.yaml?part=flags';
 
 describe('site data', () => {
   it('profile matches the resume', () => {
@@ -23,7 +23,7 @@ describe('site data', () => {
     expect(p.location).toBe('Mumbai, India');
     expect(p.email).toBe('code.hvs@gmail.com');
     expect(p._verify).toBeUndefined(); // confirmed by the owner 2026-12-04
-    expect(p.domain).toBe('code-hvs.com');
+    expect(p.domain).toBe('code-hvs.vercel.app');
   });
 
   it('socials: GitHub hrsin, LinkedIn harshvsingh2027, email from profile', () => {

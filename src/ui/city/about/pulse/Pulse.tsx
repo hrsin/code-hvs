@@ -3,8 +3,9 @@ import { css, hash, mix, readColors } from '@core/city/about/shared/color';
 import { Picker } from '../shared/Picker';
 import type { Activity, Day } from '@core/city/about/pulse/activity';
 import './Pulse.css';
+import { media } from '@core/city/media';
 
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+const still = media('(prefers-reduced-motion: reduce)');
 const HEAD = 20; // room for the month names
 const GAP = 14; // between the two half years
 
@@ -186,10 +187,10 @@ export function Pulse({ activity }: { activity: Activity }) {
           />
         </div>
       )}
-      <div ref={box}>
+      <div ref={box} className="pulse__days">
         <canvas
           ref={canvas}
-          style={{ height }}
+          style={grid ? { height } : undefined}
           tabIndex={0}
           role="img"
           aria-label={`${category.name} by day. Arrow keys move between days.`}

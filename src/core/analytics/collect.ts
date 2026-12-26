@@ -32,7 +32,7 @@ export interface CollectInput {
 export interface CollectDeps {
   store: Store | null;
   limiter: RateLimiter;
-  /** The site's real pages (`publicPages`); a view of any other path is dropped (ADR-079). */
+  /** The site's real pages (`publicPages`). See `countedEvents` for any other path (ADR-121). */
   pages: ReadonlySet<string>;
   now: number;
   cap?: number;
@@ -48,7 +48,7 @@ export async function handleCollect(
   if (!deps.limiter.check(input.ip).allowed) return { status: 429 };
   const parsed = parseBatch(input.body);
   if (!parsed) return { status: 400 };
-  const events = onRealPages(parsed, deps.pages);
+  const events = countedEvents(parsed, deps.pages);
   if (events.length === 0) return { status: 204 };
 
   // Every click, leave or timing must belong to a page view, in this batch or an earlier one.
@@ -81,13 +81,18 @@ export async function handleCollect(
 }
 
 /**
- * Keeps views of real pages, under one spelling, and drops views of anything else (a 404, a
- * dev-only page, a forged path) with whatever in the batch belongs to them (ADR-079). Quietly:
- * the 404 page sends nothing itself, so only a forged or stale client gets here.
+ * Keeps views of real pages, under one spelling, and drops views of anything else (a dev-only
+ * page, a forged path) with whatever in the batch belongs to them (ADR-121). A missing page is
+ * kept when the 404 page reported it in the same batch: the lab lists those as problems.
  */
-function onRealPages(events: ClientEvent[], pages: ReadonlySet<string>): ClientEvent[] {
+function countedEvents(events: ClientEvent[], pages: ReadonlySet<string>): ClientEvent[] {
+  const missing = new Set(
+    events.flatMap((e) => (e.t === 'error' && e.kind === 'notfound' ? [e.view] : [])),
+  );
   const dropped = new Set(
-    events.flatMap((e) => (e.t === 'view' && knownPage(e.path, pages) === null ? [e.view] : [])),
+    events.flatMap((e) =>
+      e.t === 'view' && knownPage(e.path, pages) === null && !missing.has(e.view) ? [e.view] : [],
+    ),
   );
   return events
     .filter((e) => !dropped.has(e.view))

@@ -2,6 +2,9 @@
 .waits[data-seen='false'] {
   opacity: 0;
 }
+#first :is(.waits, .gather .grain-figure) {
+  opacity: 1; /* made on the server, for nobody has seen it */
+}
 .rise__line-mask {
   /* room for what hangs below a tight line */
   margin-bottom: -0.2em;
@@ -11,9 +14,8 @@
 .about .statement {
   max-width: 24em;
   color: var(--paper);
-  font-family: var(--display);
   font-size: clamp(28px, 4.4vw, 60px);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.14;
   text-wrap: balance;
 }

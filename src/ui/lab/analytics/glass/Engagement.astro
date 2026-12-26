@@ -1,0 +1,75 @@
+---
+/**
+ * Engagement (ADR-079): the share of page views that stayed on screen 10 s or more, on a track
+ * with a glowing thumb, and the average time per page beside it. The track is decorative.
+ * Props: rate: number | null; avgPageMs: number | null.
+ */
+import LabCard from '@ui/lab/kit/LabCard.astro';
+import GlassIcon from '@ui/lab/kit/GlassIcon.astro';
+import { duration, percent } from '@core/analytics/display';
+
+interface Props {
+  rate: number | null;
+  avgPageMs: number | null;
+}
+
+const { rate, avgPageMs } = Astro.props;
+---
+
+<LabCard title="Engagement">
+  <GlassIcon slot="icon" name="pulse" />
+  <p class="gw-big">
+    <span class="lab-num" data-behavior="counter">
+      {percent(rate)}
+    </span>
+    <small>engaged page views</small>
+  </p>
+  <div class="en-track" aria-hidden="true" style={`--at:${rate ?? 0}`}>
+    <span class="en-track__fill"></span>
+    {rate !== null && <span class="en-track__thumb"></span>}
+  </div>
+  <p class="en-scale an-note" aria-hidden="true">
+    <span>0%</span>
+    <span>100%</span>
+  </p>
+  <p class="an-note">
+    On screen 10 s or more. Per page: <strong class="lab-num">{duration(avgPageMs)}</strong>
+  </p>
+</LabCard>
+
+<style>
+  .en-track {
+    position: relative;
+    block-size: 0.6rem;
+    margin-block: var(--space-4) var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--lab-dot-off);
+  }
+  .en-track__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: calc(var(--at) * 100%);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--lab-dot-dim), var(--lab-accent));
+  }
+  .en-track__thumb {
+    position: absolute;
+    inset-block: -0.35rem;
+    inset-inline-start: calc(var(--at) * 100%);
+    inline-size: 2rem;
+    translate: -50% 0;
+    border: 1px solid color-mix(in srgb, var(--color-text) 40%, transparent);
+    border-radius: var(--radius-pill);
+    background: var(--lab-accent);
+    box-shadow: 0 0 14px var(--lab-accent);
+  }
+  .en-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-block-end: var(--space-2);
+  }
+  strong {
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
+  }
+</style>

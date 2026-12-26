@@ -8,6 +8,8 @@ Status: **plan only** (phase 09 T8). Today every AI surface is a mock behind the
 | Agent timeline (`/lab/agents`)      | `agentRunSchema` (`core/ai/agentRun.ts`)                                      | `src/lab/agents/sample-run.json`              | Recorded real runs, same schema (§6)                             |
 | In-browser ML (`/lab/ml`)           | `load(url) → { predict, dispose, mock }` (`core/ai/inference.ts`)             | `mock:lap-time` formula                       | ONNX model via ONNX Runtime Web (§7)                             |
 
+> **2026-12-20 (ADR-081):** the mock agent timeline (`/lab/agents`) and lap-time predictor (`/lab/ml`) were removed from the lab, with `core/ai/agentRun.ts` and `core/ai/inference.ts`. Their rows and §6–§7 stay as the plan if they come back; the code is in git history (before ADR-081).
+
 Non-negotiables carried from the project rules:
 - **Never invent facts.** The assistant answers only from `src/content/**`, cites the page each fact came from, and says "I don't know" otherwise.
 - **No secrets in the repo or the client.** Model and vector-store keys are server-side `astro:env` secrets, in `.env.local` and on Vercel. They are documented in `.env.example` when they are added.
@@ -19,14 +21,14 @@ Non-negotiables carried from the project rules:
 
 A script `scripts/build-rag-index.ts` runs in `prebuild` once the feature is real. It reads the same sources the site renders, so the assistant can never know more than the site shows:
 
-| Source                                            | Chunk                                                                          | Citation (`href`)               |
+| Part of `content.yaml`                            | Chunk                                                                          | Citation (`href`)               |
 | ------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------- |
-| `projects/*.md` (`visibility: public` only)       | Front matter summary (title, role, stack, metrics) + one chunk per `##` section | `/projects/<slug>` (`#<section-id>` when the page has heading ids) |
-| `experience/*.json`                               | One chunk per role: org, role, period, bullets, metrics                        | `/experience#<anchor>`          |
-| `site/achievements.json`                          | One chunk per achievement                                                      | `/experience#achievements`      |
-| `site/education.json`                             | One chunk                                                                      | `/experience#education`         |
-| `site/profile.json`                               | Name, title, summary, location (no phone)                                      | `/`                             |
-| `skills/skills.json`                              | One chunk per group, with each skill's "used in" pages                         | `/skills`                       |
+| `projects` (`visibility: public` only)            | Summary (title, role, stack, metrics) + one chunk per `##` section | `/projects/<slug>` (`#<section-id>` when the page has heading ids) |
+| `experience`                                      | One chunk per role: org, role, period, bullets, metrics                        | `/experience#<anchor>`          |
+| `achievements`                                    | One chunk per achievement                                                      | `/experience#achievements`      |
+| `education`                                       | One chunk                                                                      | `/experience#education`         |
+| `profile`                                         | Name, title, summary, location (no phone)                                      | `/`                             |
+| `skills`                                          | One chunk per group, with each skill's "used in" pages                         | `/skills`                       |
 
 Rules:
 - Reuse `core/content/selectors` (`getPublicProjects`) so `unlisted`, `lab` and `TODO(owner)` lines never enter the index. Strip `TODO(owner)` the same way the site does in production.

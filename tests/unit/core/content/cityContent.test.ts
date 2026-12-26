@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { toCityContent } from '@core/content/cityContent';
+import { tag, toCityContent } from '@core/content/cityContent';
 import { markdownSections } from '@core/content/markdownSections';
 import { citySchema } from '@core/content/cityTypes';
+import { pagesSchema } from '@core/content/pageTypes';
 import {
   achievementsSchema,
   educationSchema,
   profileSchema,
   socialsSchema,
 } from '@core/content/types';
-import cityJson from '@content/site/city.json';
-import profileJson from '@content/site/profile.json';
-import socialsJson from '@content/site/socials.json';
-import achievementsJson from '@content/site/achievements.json';
-import educationJson from '@content/site/education.json';
+import cityJson from '@content/content.yaml?part=city';
+import pagesJson from '@content/content.yaml?part=pages';
+import profileJson from '@content/content.yaml?part=profile';
+import socialsJson from '@content/content.yaml?part=socials';
+import achievementsJson from '@content/content.yaml?part=achievements';
+import educationJson from '@content/content.yaml?part=education';
 import { loadExperience, loadProjects, loadSkills } from '../../helpers/content';
 
 const loaded = loadProjects();
@@ -26,6 +28,7 @@ const input = {
   experience: loadExperience(),
   skills: loadSkills(),
   city: citySchema.parse(cityJson),
+  pages: pagesSchema.parse(pagesJson),
 };
 const content = toCityContent(input);
 
@@ -82,6 +85,13 @@ describe('toCityContent', () => {
     expect(content.stats.map((s) => s.value)).toEqual(['20x', '190+', '40%']);
   });
 
+  it("tags each role with its skills, without the brackets' detail", () => {
+    expect(tag('Python (Tkinter, data pipelines)')).toBe('Python');
+    expect(tag('CAN Bus / DBC (Vector CANalyzer, CANdb++)')).toBe('CAN Bus / DBC');
+    expect(tag('Arduino')).toBe('Arduino');
+    for (const r of content.experience) expect(r.tags.length).toBeGreaterThan(0);
+  });
+
   it('refuses a figure that is not in the role it cites', () => {
     const city = {
       ...input.city,
@@ -94,6 +104,8 @@ describe('toCityContent', () => {
     const panel = content.skills.flatMap((g) => g.items.map((i) => i.name));
     const all = input.skills.groups.flatMap((g) => g.items.map((i) => i.name));
     expect([...panel, ...content.toolbelt].sort()).toEqual([...all].sort());
+    // the city's own signs leave none out
+    expect(content.allSkills.flatMap((g) => g.items.map((i) => i.name))).toEqual(all);
   });
 
   it('keeps private details and unanswered questions out of the page', () => {
@@ -108,8 +120,8 @@ describe('toCityContent', () => {
   });
 
   it('has a title for every page', () => {
-    expect(content.titles['/']).toBe('Harshvardhan Singh · Software Engineer');
+    expect(content.titles['/']).toBe('Harshvardhan Singh · Software Engineer, Mumbai');
     expect(content.titles['/projects/six-layer-ecu']).toMatch(/^Custom 6-Layer/);
-    expect(content.titles['/about']).toBe('About · Harshvardhan Singh');
+    expect(content.titles['/about']).toMatch(/^About: .+ · Harshvardhan Singh$/);
   });
 });

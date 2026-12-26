@@ -26,7 +26,7 @@ export const PRIVATE_SETTINGS = {
   DATABASE_URL: null,
   /** Protects the daily analytics rollup route. */
   CRON_SECRET: null,
-  /** `1` lets `astro dev` write analytics events to that database (ADR-079); off by default. */
+  /** `1` lets `astro dev` write analytics events to that database (ADR-121); off by default. */
   ANALYTICS_IN_DEV: null,
   /** Optional, for lab profiles (ADR-076): GitHub's own limit instead of the shared one. */
   GITHUB_TOKEN: null,

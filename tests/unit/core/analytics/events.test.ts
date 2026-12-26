@@ -96,6 +96,29 @@ describe('helpers', () => {
     expect(deviceClass(1440, CHROME)).toBe('desktop');
   });
 
+  it('keeps the class of a computer screen, never its width', () => {
+    const ctx = { now: 0, country: null, host: 'x', userAgent: CHROME };
+    const kept = (screen: number | undefined, userAgent = CHROME) =>
+      cleanEvent({ ...view, ...(screen === undefined ? {} : { screen }) } as ClientEvent, {
+        ...ctx,
+        userAgent,
+      }) as Record<string, unknown>;
+    expect(kept(1536)).toMatchObject({ device: 'desktop', screenClass: 'laptop' });
+    expect(kept(2560)).toMatchObject({ device: 'desktop', screenClass: 'large' });
+    for (const e of [kept(1536), kept(undefined), kept(390, IPHONE)])
+      expect(e).not.toHaveProperty('screen');
+    // an older open page, a width of 0 and a phone: no class
+    for (const e of [kept(undefined), kept(0), kept(390, IPHONE)])
+      expect(e).not.toHaveProperty('screenClass');
+  });
+
+  it('takes a view with or without a screen width, and refuses a mad one', () => {
+    expect(parseBatch(batch([view]))).toHaveLength(1);
+    expect(parseBatch(batch([{ ...view, screen: 1920 }]))).toHaveLength(1);
+    for (const screen of [-1, 1.5, 20_001, '1920'])
+      expect(parseBatch(batch([{ ...view, screen }]))).toBeNull();
+  });
+
   it('maps countries to continents', () => {
     expect(continentOf('IN')).toBe('AS');
     expect(continentOf('de')).toBe('EU');

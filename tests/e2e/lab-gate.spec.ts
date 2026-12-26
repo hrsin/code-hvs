@@ -4,7 +4,7 @@
  * is refused and cleared, and every lab response is noindex / private no-store / no-referrer.
  * Login itself arrives in T3; here the session cookie is signed with the test secret.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readContent } from '../../scripts/content';
 import { test as plain, expect, type APIRequestContext } from '@playwright/test';
 import {
   addLabSession,
@@ -171,15 +171,10 @@ plain.describe('security review (T9)', () => {
 });
 
 plain.describe('invited guests (lab redesign)', () => {
-  /** The first project file marked `visibility: lab`, found the way the site's content does. */
   const firstLabSlug = (): string => {
-    const dir = 'src/content/projects';
-    const file = readdirSync(dir)
-      .filter((f) => f.endsWith('.md') && f !== 'README.md')
-      .sort()
-      .find((f) => /^visibility:\s*lab\s*$/m.test(readFileSync(`${dir}/${f}`, 'utf8')));
-    if (!file) throw new Error('no lab project in src/content/projects');
-    return file.replace(/\.md$/, '');
+    const project = readContent().projects.find((p) => p.visibility === 'lab');
+    if (!project) throw new Error('no lab project in src/content/content.yaml');
+    return project.slug;
   };
 
   plain('the project page HTML has no menu and no sign-in details', async ({ request }) => {

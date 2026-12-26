@@ -45,6 +45,7 @@ export default defineConfig(
       '.lighthouseci/',
       '.claude/worktrees/',
       '.worktrees/',
+      'docs/superpowers/specs/', // mockups, kept as they were shown
     ],
   },
   js.configs.recommended,
