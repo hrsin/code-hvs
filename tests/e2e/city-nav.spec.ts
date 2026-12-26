@@ -174,7 +174,9 @@ test("the pages over the city wear the city's lettering and signs", async ({ pag
     await expect(page.locator('.about .action--liquid'), path).toHaveCount(0);
   }
   await page.goto('/about');
-  await expect(page.locator('.about .sign')).toHaveCount(4); // the time, the roles, the helix, the stories
+  // the time, the roles, the helix, the stories; not the map's own card, which comes once the map has loaded
+  await expect(page.locator('.home-map__card')).toBeAttached();
+  await expect(page.locator('.about .sign:not(.home-map__card)')).toHaveCount(4);
 });
 
 test('the experience section has a card for every role: title, team and dates', async ({
