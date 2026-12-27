@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { refreshBundlesLightly } from '@core/city/halcyon/engine/bundles';
 import { Preparer, type Recorded, type Way } from '@core/city/halcyon/engine/prepare';
 
+const PLAIN = {};
+
 /** Records and replays as three.js does: one recording for each group and camera. */
 class Fake {
   readonly drawn: BundleGroup[] = [];
@@ -36,7 +38,10 @@ class Fake {
     if (this._bundleNeedsUpdate(b.bundleGroup, d)) {
       this.recorded.push(b.bundleGroup);
       d.version = b.bundleGroup.version;
-      d.renderObjects = b.bundleGroup.children.map((c) => ({ material: (c as Mesh).material }));
+      d.renderObjects = b.bundleGroup.children.map((c) => ({
+        material: (c as Mesh).material,
+        getNodeBuilderState: () => (c.userData.shader as object | undefined) ?? PLAIN,
+      }));
     }
     this.backend.addBundle({}, b);
   }
@@ -190,7 +195,7 @@ describe('preparing the city ahead', () => {
 });
 
 describe('refreshing a recording lightly', () => {
-  it('keeps one object of each material, also after it was recorded again', () => {
+  it('keeps one object of each material and shader, also after it was recorded again', () => {
     const fake = new Fake();
     refreshBundlesLightly(fake as unknown as WebGPURenderer);
     const b = block(0, 9);
@@ -207,10 +212,12 @@ describe('refreshing a recording lightly', () => {
     expect(held()).toBe(9);
     run(8);
     expect(held()).toBe(2);
+    // of the first material, one mesh carries more than the rest and so has a shader of its own
+    b.groups[0]!.children[4]!.userData.shader = {};
     b.groups[0]!.needsUpdate = true;
     run(3);
     expect(held()).toBe(9);
     run(8);
-    expect(held()).toBe(2);
+    expect(held()).toBe(3);
   });
 });

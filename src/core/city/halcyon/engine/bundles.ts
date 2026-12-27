@@ -33,6 +33,8 @@ export function runBundlesInOrder(r: WebGPURenderer): void {
 
 interface RenderObject {
   material: { uuid: string };
+  /** The shader it is drawn with. One material has several if its meshes differ in what they carry. */
+  getNodeBuilderState(): object;
 }
 interface BundleData {
   renderObjects?: RenderObject[];
@@ -47,10 +49,20 @@ interface Internals {
   _currentRenderContext: unknown;
 }
 
+function onePerShader(list: readonly RenderObject[]): RenderObject[] {
+  const known = new Map<object, Set<string>>();
+  return list.filter((o) => {
+    const shader = o.getNodeBuilderState();
+    const of = known.get(shader) ?? new Set<string>();
+    known.set(shader, of);
+    return !of.has(o.material.uuid) && of.add(o.material.uuid);
+  });
+}
+
 /**
  * A replayed bundle still walks through every object in it to refresh uniforms: about 25 microseconds each, which was most of the
  * skyline's processor time. Nothing in our bundles moves, and what does change (camera, fog, time) sits in buffers shared per material,
- * so refreshing one object of each material is enough. Bundles are left alone for a few frames first, while their shaders settle,
+ * so refreshing one object of each material is enough, or one for each shader where a material has several. Bundles are left alone for a few frames first, while their shaders settle,
  * and again after every new recording: three.js fills the same list anew, and it would otherwise stay whole for good.
  */
 export function refreshBundlesLightly(r: WebGPURenderer): void {
@@ -69,9 +81,7 @@ export function refreshBundlesLightly(r: WebGPURenderer): void {
     } else if (list && data.seen !== -1) {
       data.seen = (data.seen ?? 0) + 1;
       if (data.seen > 6) {
-        const one = new Map<string, RenderObject>();
-        for (const o of list) if (!one.has(o.material.uuid)) one.set(o.material.uuid, o);
-        data.renderObjects = [...one.values()];
+        data.renderObjects = onePerShader(list);
         data.seen = -1;
       }
     }
