@@ -109,8 +109,8 @@ body:has(.consent:not([hidden])) .play {
   translate: -50% 0;
   /* a load of a moment shows nothing */
   transition:
-    opacity var(--sign-ease) 0.15s,
-    visibility 0s 0.15s;
+    opacity var(--sign-ease) var(--dur-fast),
+    visibility 0s var(--dur-fast);
 }
 .fetch[data-on='false'] {
   opacity: 0;
@@ -132,7 +132,7 @@ body:has(.consent:not([hidden])) .play {
   height: 100%;
   background: var(--sign-gold);
   transform-origin: 0 50%;
-  transition: scale 0.2s linear;
+  transition: scale var(--dur-fast) linear;
 }
 .fetch .chip {
   padding: 0 16px;
