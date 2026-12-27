@@ -119,10 +119,19 @@ export class World {
     this.ahead = new Preparer(this.r, way, this.cam);
     this.ahead.watch(this.recorded());
   }
+  /** More of the city has been built. */
+  grown(): void {
+    this.ahead?.watch(this.recorded());
+  }
   private recorded(): Recorded[] {
     return [...this.block.recorded(), ...this.marksOf.recorded()];
   }
 
+  private waiting: (() => void)[] = [];
+  /** Resolves once another frame has been drawn. */
+  drawn(): Promise<void> {
+    return new Promise((f) => this.waiting.push(f));
+  }
   /** Moves the clock and draws. `pose` places the camera and the lead vehicles for the new moment. */
   frame(dt: number, pose: (time: number, dt: number) => void): void {
     const real = dt;
@@ -146,6 +155,7 @@ export class World {
     this.ahead?.before();
     this.post.render(this.time);
     this.ahead?.after();
+    this.waiting.splice(0).forEach((f) => f());
     if (this.shoot && --this.shoot.left <= 0) {
       const { take } = this.shoot;
       this.shoot = null;
@@ -298,13 +308,12 @@ export class World {
       this.quality.route ? 5 : 1,
     );
   }
-  /** Draws, for one hidden frame, what the first flight will need. */
+  /** Draws, for one hidden frame, what the page's route will need. */
   warm(on: boolean): void {
     this.block.skyline.warm = on ? new Vector3(-10, 352, 1180) : null;
     this.block.avenue.warm = on;
     this.block.swarm.warm(on);
     this.block.people.warm = this.block.rain.warm = on;
-    this.gates.group.visible = this.edge.group.visible = on && !this.quality.route;
     this.finds.warm(on);
     this.marksOf.warm = this.marksOf.tree.skills.warm = this.marksOf.ledger.board.warm = on;
     this.marksOf.deck.panels.warm = on;

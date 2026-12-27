@@ -172,6 +172,7 @@ export async function build(
     const deck = world.marksOf.deck;
     deck.watched = !!(scroll?.resting || bench.at !== null) && pose.section === 2;
     hands?.update(world.time, dt);
+    play?.waits(covered);
     if (world.ahead) world.ahead.loose = !!(play?.active || bench.place);
     world.frame(dt, bench.place ?? (play?.active ? play.place.bind(play) : route));
     if (play?.active) world.word = 0;
@@ -344,6 +345,7 @@ export async function build(
     setCovered: (v) => {
       covered = v;
       scroll!.covered = v;
+      play!.waits(v); // no more frames are drawn, so nobody else would look
     },
     fly: () => {
       if (intro >= 0) {

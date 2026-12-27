@@ -148,6 +148,10 @@ export class People {
       }
     }
   }
+  /** The figures that only free flight shows. */
+  get beyond(): Mesh[] {
+    return [];
+  }
   /** Shows everything for one hidden frame, so the shaders are ready. */
   warm = false;
   private view = new Matrix4();

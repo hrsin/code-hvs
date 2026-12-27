@@ -8,10 +8,10 @@ const SLOW = 60;
 /** Largest share, in new materials. Some kinds of material come in rows and cost a tenth of a second each. */
 const MOST = 7;
 
-/** Hides an object by force: the city's own updates decide in every frame what is visible, and must not bring it back. Returns the way back. */
-function hide(o: Object3D): () => void {
+/** Shows or hides an object by force: the city's own updates decide in every frame what is visible, and must not undo it. Returns the way back. */
+export function force(o: Object3D, visible: boolean): () => void {
   const was = o.visible;
-  Object.defineProperty(o, 'visible', { configurable: true, get: () => false, set: () => {} });
+  Object.defineProperty(o, 'visible', { configurable: true, get: () => visible, set: () => {} });
   return () => {
     delete (o as { visible?: boolean }).visible;
     o.visible = was;
@@ -65,7 +65,7 @@ export function* shares(
   const whole = cost.reduce((a, b) => a + b, 0);
   let took = 0;
   const only = (mine: Set<Object3D>): void => {
-    const back = all.filter((o) => !mine.has(o)).map(hide);
+    const back = all.filter((o) => !mine.has(o)).map((o) => force(o, false));
     const from = performance.now();
     core.needsUpdate = true; // recorded anew, or it would replay the share before
     try {

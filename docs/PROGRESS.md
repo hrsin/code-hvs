@@ -29,8 +29,8 @@
 ## Task board (current phase)
 ### The city's loading in two parts on computers (branch `claude/relaxed-planck-mswayn`, ADR-123)
 - [x] SL1 — Blocks are recorded a few to a frame before they come into view — DONE 3e4269a
-- [ ] SL2 — The first load builds and warms up only what the scroll route shows — IN PROGRESS (2026-12-27)
-- [ ] SL3 — What only free flight shows is loaded when the visitor asks to fly
+- [ ] SL2 — The first load builds and warms up only what the scroll route shows
+- [ ] SL3 — What only free flight shows is loaded when the visitor asks to fly — IN PROGRESS (2026-12-27)
 ### Local visits and made-up addresses stay out of the analytics (branch `claude/sweet-jepsen-162127`, ADR-121)
 - [ ] AH1 — `npm run dev` writes no visits to the live database; only real pages are counted, and missing pages still show under Problems — DONE (the merge commit that adds this line). Owner: review and merge.
 ### A worker shapes the skyline (branch `perf/geometry-worker`, ADR-122)

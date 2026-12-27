@@ -97,6 +97,10 @@ export class Walls {
       if (list.length) this.wide.push({ s: new Solid(list) });
     }
   }
+  /** How many pieces `prepare` sorts, at most. */
+  get solids(): number {
+    return this.wide.length + this.shapes.size;
+  }
   /** Sorts everything, a piece at a time. Whatever has not had its turn when something comes near sorts itself then. */
   *prepare(): Generator<void> {
     for (const w of this.wide) {

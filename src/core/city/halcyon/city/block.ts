@@ -31,6 +31,7 @@ import { Wisps } from '../life/wisps';
 import type { Emitter, GlowGrid } from '../engine/glow';
 import { type Cap, TOWERS } from './plan';
 import type { Gaps } from './clearance';
+import type { Job } from './later';
 import type { Recorded } from '../engine/prepare';
 import type { Quality } from '../engine/quality';
 import { Rng, SEED } from '../engine/rng';
@@ -269,6 +270,10 @@ export class Block {
     this.group.add(this.people.group, this.swarm.mesh, this.swarm.heads, this.swarm.tails);
     yield;
     yield* glow.bake(V(-120, -4, -160), V(160, 190, 260), this.emitters);
+  }
+  /** What is still to be built: all that only free flight shows. */
+  later(): Job[] {
+    return [];
   }
   /** What a flying car or camera may not enter. */
   walls(more: readonly Object3D[]): Walls {
