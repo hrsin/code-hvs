@@ -1259,3 +1259,29 @@ Values the brief does not pin, chosen here:
 - **What it does not do:** the longest single freeze is the same (about 0.4 s): it is not in this work. Time blocked in all falls by 6 to 12%. Not tried on a real phone.
 - **What is left on the page:** the landmarks (1.5 s on the phone) and signs (0.6 s) are tied to three.js objects and canvases. The clouds' noise (0.27 s, `cloudNoise`) is pure arithmetic and could go next.
 - **Alternatives:** shapes stored as a file (nothing to work out, but megabytes to download and a build step to keep in step); drawing the whole scene from a worker with OffscreenCanvas (would move the shaders too, but the scene reads the page throughout); Rust or WebAssembly (the same idle time does the job without a second language).
+
+### ADR-123: The city's loading is split on computers (2026-12-27, branch `claude/relaxed-planck-mswayn`)
+- **Decision (owner):** on `high`, `medium` and `low` the city is (1) recorded ahead of the camera, (2) built first only as far as the page's scroll route shows it, and (3) completed when the visitor asks to fly. `phone` keeps what ADR-109 to ADR-111 gave it.
+
+**1. Blocks are recorded before they come into view** (`engine/ahead.ts`, `prepare.ts`, `quiet.ts`, `camera/way.ts`)
+- **Problem:** a recorded block (`BundleGroup`) was recorded, and its buffers made, in the frame it first came within range: up to 250 meshes and 327 buffers in one frame.
+- **What a recording belongs to** (three.js 0.188, `RenderBundles.js`, `StandardDrawingPipeline.js`): the group, the camera and the render context. The lens and each shadow cascade have a camera of their own, so a block needs one recording for each. A recording made with another camera or outside its pass is never used. The far cascades are drawn in every second and fourth frame.
+- **So** a block that comes next is made visible to the ordinary frame, in which every pass records it, but its recording is not run (`Quiet`): nothing of it is seen and it casts no shadow. It counts as ready once no pass had to record it for four frames in a row.
+- **What comes next:** the camera's paths are laid end to end on one line of seconds. A look along them, 3 ms a frame, notes from when to when each block is in the picture (with a lens a quarter wider and 20 m to spare). Blocks are taken by the seconds left until they can be seen: on in the direction of travel, after a turn (1 s more), and from each stop's landing (4 s more, 8 s in flight). A cut to a stop looks only from its landing, and may do three times as much while the page is dark.
+- **Budget:** 24 meshes or 2.5 ms of recording a frame, whichever comes first; the last piece may run over.
+- **Smaller blocks:** the skyline's sectors and bands of silhouettes are recorded in pieces of at most 32 meshes (`Quality.piece`; the largest had 125). All their materials are opaque, so the order in which they are drawn cannot show.
+- **The sharper textures** make every recording out of date at once, just before the first flight. They are now replaced a few to a frame: what is in the picture first, the rest from the far end of the way. The old textures are kept until the last is replaced.
+- **A mistake found on the way:** `refreshBundlesLightly` trimmed a recording to one object of each material only once. After the sharper textures every recording was new and stayed whole, so on `main` each frame refreshed about 1,270 objects instead of 180. Now it is trimmed after each recording.
+- **WebGL 2** has no such recordings in three.js, so nothing is prepared there.
+- **Counted** in software WebGPU, `high`, 1440 x 900, 30 frames a second on a made-up clock, flights to 2, 3, 4 and 5. Frames in which a recording was first drawn:
+
+| | `main` | Branch |
+|---|---|---|
+| Frames with something new, and of those with recording in the same frame | 153, 153 | 114, 42 |
+| Meshes recorded in them, and most in one | 5,929, 250 | 888, 39 |
+| Buffers made in them, and most in one | 9,046, 327 | 1,265, 109 |
+| Shaders and pipelines made in them | 0 | 0 |
+
+  What is left on the branch belongs to the first flight after the sharper textures; the flights to 3 and 5 record nothing.
+- **Not known:** what this does for the frame rate. It was counted without a graphics card. The freezes of 150 to 320 ms the owner saw have no explanation yet, and this does not claim to be one.
+- **Alternatives:** recording outside the frame with the same cameras (the render context and the lights belong to the pass); `compileAsync` (leaves out recorded groups and shadows); no recordings at all (every mesh is then drawn by the processor in every frame).

@@ -11,6 +11,7 @@ describe('the lighter city of the phone tier (ADR-109)', () => {
       expect(TIERS[tier], tier).toMatchObject({
         near: 320,
         route: false,
+        piece: 32,
         band: 1250,
         signs: Infinity,
         models: Infinity,
@@ -20,7 +21,8 @@ describe('the lighter city of the phone tier (ADR-109)', () => {
   });
 
   it('builds less for phones', () => {
-    const { near, route, signs, models, cars, plain, shadow } = TIERS.phone;
+    const { near, route, signs, models, cars, plain, shadow, piece } = TIERS.phone;
+    expect(piece).toBe(Infinity); // nothing is cut up: a phone has little to record
     expect({ route, plain }).toEqual({ route: true, plain: true });
     expect(near).toBeLessThan(320);
     expect(signs).toBeLessThan(51);

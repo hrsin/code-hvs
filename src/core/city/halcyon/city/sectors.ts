@@ -1,4 +1,4 @@
-import { Box3, type BufferGeometry, BundleGroup } from 'three/webgpu';
+import type { Box3, BufferGeometry, Group } from 'three/webgpu';
 import type { Spot } from './plan';
 import type { Bucket } from './kit';
 
@@ -18,7 +18,8 @@ export interface Foot {
 export interface Sector {
   id: number;
   box: Box3;
-  near: BundleGroup;
+  /** Its detail, in one or more recorded pieces. */
+  near: Group;
   /** Whether its detail was built at all. */
   built: boolean;
   /** Holds the tower that frames the opening view. */
@@ -30,7 +31,8 @@ export interface Sector {
 
 export interface Band {
   box: Box3;
-  group: BundleGroup;
+  /** Its silhouettes, in one or more recorded pieces. */
+  group: Group;
   towers: Spot[];
   lows: Spot[];
 }

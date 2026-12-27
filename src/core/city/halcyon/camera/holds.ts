@@ -15,6 +15,8 @@ export const starts: number[] = [];
   });
 }
 export const TOTAL = HOLD.reduce((a, b) => a + b, 0) + FLIGHT.reduce((a, b) => a + b, 0);
+/** Seconds of an incoming flight that are played after a cut: enough to glide in and land. */
+export const LANDING = 3.6;
 /** Where section `i` begins and ends, in screens. */
 export const holdRange = (i: number): [number, number] => [
   starts[i * 2]!,

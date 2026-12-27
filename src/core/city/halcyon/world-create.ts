@@ -248,6 +248,7 @@ export async function createWorld(
     herald,
     o.quality,
     new Picker(block.skyline.towers, block.skyline.lows),
+    o.bundles,
   );
   w.thin(o.quality.traffic, o.quality.people, o.quality.rain);
   w.scale = o.scale;

@@ -33,6 +33,7 @@ import { type Share, shares } from './engine/shares';
 import { files } from './engine/files';
 import { bundlesOf } from './engine/bundles';
 import { caughtUp } from './engine/pace';
+import { Preparer, type Recorded, type Way } from './engine/prepare';
 
 export interface WorldOptions {
   mood: MoodName;
@@ -107,7 +108,20 @@ export class World {
     readonly herald: Hologram,
     readonly quality: Quality,
     readonly picker: Picker,
+    private bundles: boolean,
   ) {}
+
+  /** Records what is about to come into view; null where nothing is recorded, or where the tier has little to record. */
+  ahead: Preparer | null = null;
+  /** Begins to prepare the city along the camera's way. Call once every shader is built. */
+  lookAhead(way: Way): void {
+    if (!this.modern || !this.bundles || this.quality.route) return;
+    this.ahead = new Preparer(this.r, way, this.cam);
+    this.ahead.watch(this.recorded());
+  }
+  private recorded(): Recorded[] {
+    return [...this.block.recorded(), ...this.marksOf.recorded()];
+  }
 
   /** Moves the clock and draws. `pose` places the camera and the lead vehicles for the new moment. */
   frame(dt: number, pose: (time: number, dt: number) => void): void {
@@ -129,7 +143,9 @@ export class World {
     this.block.update(this.time, this.cam);
     this.marksOf.update(this.time, this.cam);
     this.words.update(this.time, dt, this.cam.position, this.word, this.still);
+    this.ahead?.before();
     this.post.render(this.time);
+    this.ahead?.after();
     if (this.shoot && --this.shoot.left <= 0) {
       const { take } = this.shoot;
       this.shoot = null;
@@ -264,6 +280,7 @@ export class World {
     this.cam.aspect = innerWidth / innerHeight;
     this.cam.updateProjectionMatrix();
     this.sun.resize(this.cam);
+    this.ahead?.survey();
   }
   /** Whether shaders really are built side by side. WebGL 2 leaves most of the work to the first drawing of each. */
   get modern(): boolean {
@@ -314,11 +331,12 @@ export class World {
     this.old = l.now;
     l.node.value = l.now = next;
     this.stale = bundlesOf(this.scene);
+    if (this.ahead) this.ahead.renew(this.stale.splice(0));
   }
   private rerecord(): void {
     if (!this.old) return;
     for (const b of this.stale.splice(0, 3)) b.needsUpdate = true;
-    if (!this.stale.length) {
+    if (!this.stale.length && !this.ahead?.renewing) {
       const done = this.old;
       this.old = null;
       this.lensOf = null;

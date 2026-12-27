@@ -10,6 +10,7 @@ import {
 } from 'three/webgpu';
 import type { SceneContent as Content } from '../sections';
 import type { Mats } from './block';
+import type { Recorded } from '../engine/prepare';
 import type { Shared } from '../engine/solid';
 import { Deck } from './marks/deck';
 import { Ledger } from './marks/ledger';
@@ -24,6 +25,9 @@ export { DECK } from './marks/deck/plan';
 export { TREE } from './marks/tree';
 export { HERALD } from './marks/skyline';
 export { ROOM } from './marks/room';
+
+/** Metres within which a place is drawn even behind the camera, for its shadow. */
+const ROUND = 200;
 
 /** The places the visit is about, and two more for the skyline. Each lives in its own file under marks/. */
 export class Landmarks {
@@ -127,6 +131,12 @@ export class Landmarks {
     back();
   }
 
+  /** Every recorded part, and from where it is shown. */
+  *recorded(): Generator<Recorded> {
+    for (const { group, box, reach } of this.layers) {
+      yield { host: group, groups: [group], box, reach, round: ROUND };
+    }
+  }
   /** Draws everything for one frame, so that every shader is built during loading. */
   warm = false;
   update(t: number, cam: Camera): void {
@@ -135,7 +145,7 @@ export class Landmarks {
     for (const l of this.layers) {
       const d = l.box.distanceToPoint(cam.position);
       l.group.visible =
-        this.warm || (d < l.reach && (d < 200 || this.frustum.intersectsBox(l.box)));
+        this.warm || (d < l.reach && (d < ROUND || this.frustum.intersectsBox(l.box)));
     }
     this.deck.group.visible =
       this.warm ||

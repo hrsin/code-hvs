@@ -1,7 +1,19 @@
 import { SECTIONS } from '../sections';
-import { HOLD, holdRange, holdRest, TOTAL } from './holds';
-/** How much of an incoming flight is played after a cut, in seconds: enough to glide in and land. */
-const LANDING = 3.6;
+import { HOLD, holdRange, holdRest, LANDING, TOTAL } from './holds';
+/** The stop that a place on the timeline is in, or nearest to. */
+function nearest(T: number): number {
+  let best = 0;
+  let d = 1e9;
+  HOLD.forEach((_, i) => {
+    const [a, b] = holdRange(i);
+    const e = T < a ? a - T : T > b ? T - b : 0;
+    if (e < d) {
+      d = e;
+      best = i;
+    }
+  });
+  return best;
+}
 /**
  * Page scroll is the only state: the scroll bar, keys and pinch zoom work as on any page.
  * Three wheel notches, or two swipes, the same way within 1.2 s of each other fly to the next stop. One alone moves the page only inside its stop.
@@ -78,18 +90,15 @@ export class Scroller {
   }
   /** Which stop the page is in, or nearest to. */
   get section(): number {
-    let best = 0;
-    let d = 1e9;
-    HOLD.forEach((_, i) => {
-      const [a, b] = holdRange(i);
-      const e = this.T < a ? a - this.T : this.T > b ? this.T - b : 0;
-      if (e < d) {
-        d = e;
-        best = i;
-      }
-    });
-    return best;
+    return nearest(this.T);
   }
+  /** Which way the page moves, and the stop it is being cut to, or -1. */
+  get course(): { dir: 1 | -1; cut: number } {
+    const f = this.flight;
+    const d = f ? f.to - f.from : this.chase !== null ? this.chase - this.T : 1;
+    return { dir: d < 0 ? -1 : 1, cut: this.cutting };
+  }
+  private cutting = -1;
   get resting(): boolean {
     return !this.flight && !this.busy && this.inside();
   }
@@ -125,6 +134,7 @@ export class Scroller {
     if (this.still) this.T = T;
     else if (Math.abs(T - this.T) > 3.4) {
       this.busy = true;
+      this.cutting = nearest(T);
       void this.veil(() => {
         this.busy = false;
         this.write(T);
@@ -233,6 +243,7 @@ export class Scroller {
     }
     if (this.still) {
       this.flight = null;
+      this.cutting = i;
       void this.veil(() => this.write(holdRest(i)));
       this.onChange(i);
       return;
@@ -265,6 +276,7 @@ export class Scroller {
     }
     this.flight = null;
     this.busy = true;
+    this.cutting = i;
     void this.veil(() => {
       this.busy = false;
       this.land(i);
@@ -288,6 +300,7 @@ export class Scroller {
   /** Gives the page back after a flight, behind a dark moment: at exactly the place it was left, or landing at another stop. */
   resume(section: number, swap: () => void): void {
     this.busy = true;
+    this.cutting = section >= 0 ? section : this.section;
     void this.veil(() => {
       this.busy = this.paused = false;
       swap();
@@ -307,6 +320,7 @@ export class Scroller {
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     v.style.opacity = '1';
     await wait(320);
+    this.cutting = -1;
     swap();
     await wait(90);
     v.style.opacity = '0';

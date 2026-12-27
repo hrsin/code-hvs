@@ -12,6 +12,7 @@ import {
 } from 'three/webgpu';
 import type { Post } from '../life/walks';
 import type { Mats } from './block';
+import type { Recorded } from '../engine/prepare';
 import type { Rng } from '../engine/rng';
 import { type Bucket, Kit, type P3 } from './kit';
 import { geometries } from './kit-geometry';
@@ -231,6 +232,13 @@ export class Avenue {
     return posts;
   }
 
+  /** Everything here that comes and goes, and from where it is shown. */
+  *recorded(): Generator<Recorded> {
+    for (const { near, far, box } of this.stretches) {
+      yield { host: near, groups: [near], box, reach: this.near + HOLD, round: 0 };
+      yield { host: far, groups: [far], box, reach: Infinity, round: 0 };
+    }
+  }
   /** Draws every detailed stretch once, for the same reason as in the skyline. */
   warm = false;
   update(cam: Camera): void {

@@ -29,6 +29,8 @@ import {
   WALKERS,
 } from './skyline-plan';
 import type { Quality } from '../engine/quality';
+import { pieces } from '../engine/ahead';
+import type { Recorded } from '../engine/prepare';
 import type { Gaps } from './clearance';
 import { FOLDED } from '../engine/placed';
 import type { Standing } from './walls';
@@ -37,6 +39,11 @@ import type { Sector, Band, Part, Tint, Foot } from './sectors';
 /** The tower at the left edge of the opening view, large in it: always in detail from there, whatever the near distance. */
 const FRAME = { x: -91, z: 811 };
 const FRAMING = 340;
+
+/** Metres within which detail is shown even behind the camera: its shadow may still fall into view. */
+const ROUND = 260;
+
+const pieceOf = (g: Group): BundleGroup[] => g.children as BundleGroup[];
 
 /** Every building the plan asks for. Near ones come in sectors with full detail, the rest in bands of silhouettes; both are recorded once and replayed. */
 export class Skyline {
@@ -60,7 +67,7 @@ export class Skyline {
     private mats: Record<Bucket, Material>,
     private plan: CityPlan,
     private away: Gaps,
-    private q: Pick<Quality, 'near' | 'route' | 'band' | 'plain'>,
+    private q: Pick<Quality, 'near' | 'route' | 'band' | 'plain' | 'piece'>,
     /** Shapes a worker has built already. What is missing is built when it is asked for. */
     private ready: ReadonlyMap<string, Shape> = new Map(),
   ) {
@@ -77,7 +84,7 @@ export class Skyline {
           (q = {
             id: grid.size + 1,
             box: new Box3(),
-            near: new BundleGroup(),
+            near: new Group(),
             built: false,
             framing: false,
             close: false,
@@ -93,7 +100,7 @@ export class Skyline {
       const k = this.q.band === Infinity ? 0 : Math.floor(s.z / this.q.band);
       let b = bands.get(k);
       if (!b) {
-        bands.set(k, (b = { box: new Box3(), group: new BundleGroup(), towers: [], lows: [] }));
+        bands.set(k, (b = { box: new Box3(), group: new Group(), towers: [], lows: [] }));
       }
       return b;
     };
@@ -126,16 +133,38 @@ export class Skyline {
       q.framing = q.towers.some((s) => Math.hypot(s.x - FRAME.x, s.z - FRAME.z) < 34);
       this.group.add(q.near);
       yield* this.fill(q, q.near, 1);
+      this.cut(q.near);
     }
     for (const b of this.bands) {
       this.group.add(b.group);
       yield* this.fill(b, b.group, 2);
+      this.cut(b.group);
+    }
+  }
+
+  /** Puts meshes into recorded groups small enough to be recorded in one frame, in the order they had. */
+  private cut(whole: Group): void {
+    const all = [...whole.children];
+    whole.clear();
+    for (const own of pieces(all, this.q.piece)) {
+      if (own.length) whole.add(new BundleGroup().add(...own));
+    }
+  }
+  /** Everything here that is recorded, and from where it is shown. */
+  *recorded(): Generator<Recorded> {
+    for (const s of this.sectors) {
+      if (!s.built) continue;
+      const reach = (s.framing ? FRAMING : this.q.near) + HOLD;
+      yield { host: s.near, groups: pieceOf(s.near), box: s.box, reach, round: ROUND };
+    }
+    for (const { group, box } of this.bands) {
+      yield { host: group, groups: pieceOf(group), box, reach: Infinity, round: 0 };
     }
   }
 
   private *fill(
     q: { box: Box3; towers: Spot[]; lows: Spot[] },
-    into: BundleGroup,
+    into: Group,
     lod: Lod,
   ): Generator<void> {
     const p = new Vector3();
@@ -178,7 +207,7 @@ export class Skyline {
   private place(
     { parts, triangles }: { parts: Part[]; triangles: number },
     list: Spot[],
-    into: BundleGroup,
+    into: Group,
     lod: Lod,
   ): void {
     // tint, place, size and home sector of each building side by side in one buffer: a mesh may only read from eight
@@ -299,7 +328,7 @@ export class Skyline {
       const from = s.framing ? FRAMING : near;
       s.close = d < (s.close ? from + HOLD : from);
       s.near.visible =
-        (s.close && (d < 260 || this.frustum.intersectsBox(s.box))) ||
+        (s.close && (d < ROUND || this.frustum.intersectsBox(s.box))) ||
         (this.warm !== null && s.box.distanceToPoint(this.warm) < near);
       FOLDED[s.id] = s.close ? 1 : 0;
     }

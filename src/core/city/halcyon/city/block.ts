@@ -31,6 +31,7 @@ import { Wisps } from '../life/wisps';
 import type { Emitter, GlowGrid } from '../engine/glow';
 import { type Cap, TOWERS } from './plan';
 import type { Gaps } from './clearance';
+import type { Recorded } from '../engine/prepare';
 import type { Quality } from '../engine/quality';
 import { Rng, SEED } from '../engine/rng';
 import { dome, sunburst } from './designs';
@@ -276,6 +277,12 @@ export class Block {
       [this.core, this.avenue.group, this.aloft.group, this.dressing.group, ...more],
       new Set([this.near.lamp, this.near.leaf]),
     );
+  }
+  /** Everything that is recorded once and comes and goes as the camera moves. */
+  *recorded(): Generator<Recorded> {
+    yield* this.skyline.recorded();
+    yield* this.avenue.recorded();
+    for (const w of this.wide) yield* w.recorded();
   }
   private tower(m: Mats, f: Design, p: Params, x: number, z: number, turn: number): void {
     const k = new Kit();

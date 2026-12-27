@@ -19,6 +19,8 @@ export interface Quality {
   near: number;
   /** That detail stands only along the camera's own route, and nothing is built or warmed up that only free flight shows (ADR-109). */
   route: boolean;
+  /** Most meshes of the skyline recorded together, so that no block is too much for one frame (engine/prepare.ts). */
+  piece: number;
   /** Metres of city whose silhouettes are drawn together: longer means fewer draws, but more drawn behind the camera. */
   band: number;
   /** Most neon signs hung on the buildings, those nearest the route first. */
@@ -34,6 +36,7 @@ export interface Quality {
 const WHOLE = {
   near: 320,
   route: false,
+  piece: 32,
   band: 1250,
   signs: Infinity,
   models: Infinity,
@@ -93,6 +96,7 @@ export const TIERS: Record<Exclude<Tier, 'off'>, Quality> = {
     rain: 0.35,
     near: 170,
     route: true,
+    piece: Infinity,
     band: Infinity,
     signs: 16,
     models: 4,
