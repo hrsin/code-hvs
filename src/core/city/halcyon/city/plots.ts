@@ -3,6 +3,7 @@ import type { Mats } from './block';
 import type { Rng } from '../engine/rng';
 import type { Spot } from './plan';
 import type { Gaps } from './clearance';
+import type { Shown } from './later';
 import { Kit } from './kit';
 import { bush } from './parts';
 
@@ -20,6 +21,7 @@ export class Plots extends Wide {
     towers: readonly Spot[],
     open: readonly Spot[],
     route: Gaps | null,
+    shown?: Shown,
   ) {
     super();
     const plain: Kit[] = [];
@@ -49,7 +51,7 @@ export class Plots extends Wide {
     this.spread(plain, all, m, 1500, 12);
     // on the phone only where the route comes near enough to see them
     const seen = route ? all.filter((c) => route.flat(c.x, c.z) < CLOSE) : all;
-    this.spread(shapes, seen, m, 400, 34, route ? CLOSE : 430);
+    this.spread(shapes, seen, m, 400, 34, route ? CLOSE : 430, shown);
   }
   private base(k: Kit, p: Kit, r: Rng): void {
     p.box('pavers', 0, -0.3, 0, H * 2, 0.42, H * 2, {}, 'bnsew');

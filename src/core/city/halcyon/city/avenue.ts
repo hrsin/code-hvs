@@ -17,6 +17,7 @@ import type { Rng } from '../engine/rng';
 import { type Bucket, Kit, type P3 } from './kit';
 import { geometries } from './kit-geometry';
 import { repeat } from './repeat';
+import type { Job, Shown } from './later';
 import { bush, tree } from './parts';
 import { R, HERALD_Z, shelter, kiosk, plaza } from './avenue-parts';
 
@@ -39,6 +40,8 @@ type Kind = 'trees' | 'stop' | 'crossing' | 'hall';
 
 interface Stretch {
   box: Box3;
+  /** Whether its street furniture is there yet. */
+  built: boolean;
   near: BundleGroup;
   far: BundleGroup;
   close: boolean;
@@ -51,6 +54,8 @@ export class Avenue {
   /** Whatever stands in a walker's way. */
   readonly posts: Post[] = [];
   private stretches: Stretch[] = [];
+  /** Street furniture that the page's route never comes near enough to show. */
+  readonly later: Job[] = [];
   private bin: { dispose(): void }[] = [];
   private view = new Matrix4();
   private frustum = new Frustum();
@@ -63,6 +68,7 @@ export class Avenue {
     halls: readonly number[],
     halos: P3[],
     detail: number,
+    shown: Shown = () => true,
   ) {
     this.near = Math.min(NEAR, detail);
     // five lamps to a module, so the whole canyon is a few dozen draws; single pieces fill what is left over
@@ -125,7 +131,9 @@ export class Avenue {
         near: new BundleGroup(),
         far: new BundleGroup(),
         close: false,
+        built: false,
       };
+      const full: (() => void)[] = [];
       for (const name of ['five', 'hall', 'one']) {
         const own = run.filter((p) => p.name === name);
         if (!own.length) continue;
@@ -141,12 +149,20 @@ export class Avenue {
             this.posts.push({ x: p.x * e, z: c.z + p.z * e, r: p.r });
           }
         }
-        for (const full of [true, false]) {
-          const q = shapes.get(`${name} ${full}`)!;
+        const put = (q: { parts: [Bucket, BufferGeometry][]; n: number }, into: Group): void => {
           this.triangles += q.n * own.length;
-          this.bin.push(...repeat(q.parts, at, far, full ? s.near : s.far));
-        }
+          this.bin.push(...repeat(q.parts, at, far, into));
+        };
+        full.push(() => put(shapes.get(`${name} true`)!, s.near));
+        put(shapes.get(`${name} false`)!, s.far);
       }
+      const furnish = (): void => {
+        s.near.clear();
+        full.forEach((f) => f());
+        s.built = true;
+      };
+      if (shown(s.box, this.near + HOLD)) furnish();
+      else this.later.push(furnish);
       s.near.visible = false;
       this.group.add(s.near, s.far);
       this.stretches.push(s);
@@ -234,8 +250,8 @@ export class Avenue {
 
   /** Everything here that comes and goes, and from where it is shown. */
   *recorded(): Generator<Recorded> {
-    for (const { near, far, box } of this.stretches) {
-      yield { host: near, groups: [near], box, reach: this.near + HOLD, round: 0 };
+    for (const { near, far, box, built } of this.stretches) {
+      if (built) yield { host: near, groups: [near], box, reach: this.near + HOLD, round: 0 };
       yield { host: far, groups: [far], box, reach: Infinity, round: 0 };
     }
   }
@@ -247,7 +263,7 @@ export class Avenue {
     for (const s of this.stretches) {
       const d = s.box.distanceToPoint(cam.position);
       const seen = this.frustum.intersectsBox(s.box);
-      s.close = d < (s.close ? this.near + HOLD : this.near);
+      s.close = s.built && d < (s.close ? this.near + HOLD : this.near);
       s.near.visible = (s.close && seen) || this.warm;
       s.far.visible = !s.close && seen;
     }

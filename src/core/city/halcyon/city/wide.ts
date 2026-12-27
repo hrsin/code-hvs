@@ -13,6 +13,7 @@ import { type Bucket, Kit } from './kit';
 import { geometries } from './kit-geometry';
 import { type Copy, repeat } from './repeat';
 import type { Recorded } from '../engine/prepare';
+import type { Job, Shown } from './later';
 import type { Mats } from './block';
 
 /** Things spread over the whole map. Drawn in patches, so what lies behind the camera costs nothing. */
@@ -22,6 +23,8 @@ export abstract class Wide {
   readonly group = new Group();
   triangles = 0;
   protected bin: { dispose(): void }[] = [];
+  /** Patches that the page's route never comes near enough to show. */
+  readonly later: Job[] = [];
   private patches: { box: Box3; group: BundleGroup; reach: number }[] = [];
   private view = new Matrix4();
   private frustum = new Frustum();
@@ -33,6 +36,7 @@ export abstract class Wide {
     size: number,
     tall: number,
     reach = Infinity,
+    shown: Shown = () => true,
   ): [Bucket, BufferGeometry][][] {
     const built = shapes.map((k) => ({ parts: [...geometries(k)], n: k.triangles }));
     const cells = new Map<string, (Copy & { kind: number })[]>();
@@ -50,15 +54,20 @@ export abstract class Wide {
         box.expandByPoint(new Vector3(c.x - 60, 0, c.z - 60));
         box.expandByPoint(new Vector3(c.x + 60, tall, c.z + 60));
       }
-      built.forEach((s, i) => {
-        const own = list.filter((c) => c.kind === i);
-        if (own.length) {
-          this.triangles += s.n * own.length;
-          this.bin.push(...repeat(s.parts, own, m, group));
-        }
-      });
-      this.patches.push({ box, group, reach });
-      this.group.add(group);
+      const lay = (): void => {
+        group.clear();
+        built.forEach((s, i) => {
+          const own = list.filter((c) => c.kind === i);
+          if (own.length) {
+            this.triangles += s.n * own.length;
+            this.bin.push(...repeat(s.parts, own, m, group));
+          }
+        });
+        this.patches.push({ box, group, reach });
+        this.group.add(group);
+      };
+      if (shown(box, reach)) lay();
+      else this.later.push(lay);
     }
     return built.map((s) => s.parts);
   }

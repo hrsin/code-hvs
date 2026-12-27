@@ -29,6 +29,13 @@ export interface Sector {
   lows: Spot[];
 }
 
+/** Buildings that stand together, and the space they take up. */
+export interface Stock {
+  box: Box3;
+  towers: Spot[];
+  lows: Spot[];
+}
+
 export interface Band {
   box: Box3;
   /** Its silhouettes, in one or more recorded pieces. */
