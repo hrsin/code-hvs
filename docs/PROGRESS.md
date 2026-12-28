@@ -589,7 +589,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-26 | phase-11 | GW1 | DONE | A worker shapes the skyline while the files download (ADR-122, prototype). Verify PASS (1016 unit tests); e2e city-scene, city-load and first-screen on chromium and pixel-7: 84 passed, 6 skipped; other projects and Lighthouse not run | 4791bf1
 2026-12-26 | phase-11 | fix | DONE | the time of day is remembered when it is chosen, not once the switch rests (up to 4 s in Safari); found by the Safari run on main (branch `fix/remember-time-of-day`) | this commit
 2026-12-26 | phase-11 | AH1 | DONE | The dev server writes no analytics unless ANALYTICS_IN_DEV=1; only real pages are counted and listed; missing pages are still reported (ADR-121). Written 2026-12-18 on `claude/sweet-jepsen-162127`, brought up to main now. | the merge commit that adds this line
-2026-12-28 | phase-11 | FV1 | IN PROGRESS | Branch `feat/phone-city-video`: the skills tree fits a phone (ADR-124); a film of the city on phones, to try on a real one (ADR-123) | —
+2026-12-28 | phase-11 | FV1 | DONE | Branch `feat/phone-city-video`: the skills tree fits a phone (ADR-124); a film of the city on phones, to try on a real one (ADR-123, prototype). Verify's parts PASS (1035 unit tests); e2e city-scene, city-load, city-nav, first-screen and security-headers on chromium and pixel-7 pass, 6 skipped; other projects and Lighthouse not run. Next: the owner tries it on a phone and decides | df32224
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
