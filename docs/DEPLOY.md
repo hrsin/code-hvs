@@ -10,6 +10,10 @@ it against a real preview deploy.
 - `scripts/security-headers.ts` then copies the `headers` from `vercel.json` into
   `.vercel/output/config.json`. It also fails the build if an inline script isn't allowed by the
   CSP (see "Security headers" below).
+- On Vercel, `buildCommand` in `vercel.json` comes first (it overrides the dashboard's build command).
+  `scripts/city-films.ts` copies the phones' films of the city from the GitHub release
+  `city-film-1` into `public/city-video/`. If that fails, the log says so (`[city-films]`) and
+  phones get the live city (ADR-126).
 - Node version: `.nvmrc` for CI, and `engines` in `package.json` for Vercel.
 
 ## 1. Connect the repo

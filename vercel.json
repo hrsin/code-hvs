@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "if node scripts/city-films.ts; then export PUBLIC_CITY_FILM=1; fi; npm run build",
   "headers": [
     {
       "source": "/(.*)",
@@ -26,7 +27,7 @@
       "headers": [{ "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }]
     },
     {
-      "source": "/(models|textures|fonts|stills|halcyon)/(.*)",
+      "source": "/(models|textures|fonts|stills|halcyon|city-video)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
