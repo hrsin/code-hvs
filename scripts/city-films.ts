@@ -3,7 +3,7 @@
  * Vercel runs it first (`buildCommand` in vercel.json) and shows phones the film only if it succeeds: all six files,
  * each exactly the one named here. Otherwise the site is built with the live city.
  *
- * New recordings: publish them in a new release, then change RELEASE and the sums (`sha256sum public/city-video/*.mp4`).
+ * New recordings: docs/DEPLOY.md, "New films of the city".
  *
  * Usage: `node scripts/city-films.ts`. Files that are there already and right are kept.
  */
