@@ -1259,3 +1259,19 @@ Values the brief does not pin, chosen here:
 - **What it does not do:** the longest single freeze is the same (about 0.4 s): it is not in this work. Time blocked in all falls by 6 to 12%. Not tried on a real phone.
 - **What is left on the page:** the landmarks (1.5 s on the phone) and signs (0.6 s) are tied to three.js objects and canvases. The clouds' noise (0.27 s, `cloudNoise`) is pure arithmetic and could go next.
 - **Alternatives:** shapes stored as a file (nothing to work out, but megabytes to download and a build step to keep in step); drawing the whole scene from a worker with OffscreenCanvas (would move the shaders too, but the scene reads the page throughout); Rust or WebAssembly (the same idle time does the job without a second language).
+
+### ADR-123: A film of the city on phones, to try (2026-12-28, branch `feat/phone-city-video`, prototype)
+- **Why:** the owner wants to see on a real phone whether a recording can stand in for the 3D city there. It needs no 3D engine, shaders or textures: the emulated phone is ready in about 2 s on this computer.
+- **What it is:** the camera's whole path (five stops, four flights, 71.4 s), recorded from the scene itself at the `phone` tier, once for each time of day. 1080 by 1920, 60 frames a second, H.264 at 9 Mbps, a key frame each quarter second so that the page can seek in it.
+- **How it plays:** `core/city/film/engine.ts` has the interface of the 3D engine (`EngineHandle`, now with an optional `film: true`) and uses its own scroll logic (`camera/scroll.ts`). `timing.ts` maps the scroll to the film. A stop plays for 3.5 to 4.5 s, then stands. While pictures are missing, the flight waits.
+- **Where:** the `phone` tier, held upright, in a build made with `PUBLIC_CITY_FILM=1` and with the files in `public/city-video/`. `?film=off` shows the live city, to compare. Any other build shows the live city and never asks for a film, so the branch is safe to deploy.
+- **Not in git:** the films are 80 MB each (`public/city-video/` is ignored). They need a home (Vercel Blob, for one) and a smaller size before this could go live.
+- **What a film cannot do:** light one category of skills (its buttons are hidden), turn the arc of projects (the page's words change, the picture does not), be tapped, or move on while the visitor rests. A change to the scene or to the words in it needs a new recording.
+- **No loading times are reported** for it (ADR-120): it is not the 3D city.
+- **`camera/locate.ts`** is split from `camera/timeline.ts`, free of three.js. **`scripts/serve-build.ts`** answers `Range` requests for video: Safari plays none without.
+- **Alternatives:** a video for each flight (seams, more files); a picture sequence (several times the size); drawing the video on the canvas (costs a copy of each frame, shows the same).
+
+### ADR-124: The skills tree fits a phone (2026-12-28, branch `feat/phone-city-video`)
+- **Problem:** at Skills an upright phone cut off the inner signs and never showed the outer ones: 91 m from the trunk, in a picture about 100 m wide.
+- **Decision:** on the `phone` tier the signs hang two to a row (`tips(groups, slim)`), 40 m from the trunk, in 17 rows. On tall screens of any tier the camera stands up to 60 m further back at Skills (`pulled` in `camera/rig.ts`), eased in over the end of the flight there and out in the first seconds of the next. All 34 signs and nearly all of the crown are in the picture at 412 by 915. Wide screens are unchanged.
+- **Alternatives:** only moving the camera back (190 m, and letters of about 6 px); a wider lens (it is at its limit of 75 degrees, and bends the tower).
