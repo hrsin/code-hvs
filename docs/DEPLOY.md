@@ -202,6 +202,21 @@ it could not. A change reaches visitors within a few minutes; anyone who has use
 switch keeps their own choice.
 
 
+## 10. New films of the city
+Phones held upright show a recording, so a change to the city, or to the words in it, reaches them
+only with new films. You need Windows with Edge and a good graphics card, and about 1.6 GB free.
+1. `npm run dev` in one terminal. In another: `npm run film:record -- <folder outside the project>`.
+   For one time of day add `night`; to try a few seconds of it, `night 0-3`.
+2. `npm run film:shrink -- <the same folder>` writes the six films into `public/city-video/` and
+   prints their sums.
+3. Look at them: build with `PUBLIC_CITY_FILM=1`, `npm run preview`, and open it at a phone's size.
+4. Publish the six files in a **new** GitHub release (`city-film-2`, and so on). In
+   `scripts/city-films.ts` change `RELEASE` and paste the sums over those in `FILMS`. Merge.
+   Keep the old release: older builds, and a rollback that builds again, download from it.
+
+If a flight takes longer or shorter than before, recording stops and says so: change `FLIGHTS` in
+`src/core/city/film/timing.ts` first.
+
 ## Security headers
 `vercel.json` is the single source. Every route gets:
 
