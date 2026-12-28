@@ -159,7 +159,7 @@ export async function createWorld(
     }
   }
   const land = new Landmarks(near);
-  for (const _ of land.build(content, shared)) await pace.rest();
+  for (const _ of land.build(content, shared, o.quality.route)) await pace.rest();
   scene.add(block.group, land.group);
   mark('city');
   o.progress(0.8, 'Raising the towers');

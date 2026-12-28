@@ -85,6 +85,7 @@ export function limbs(
   groups: readonly SkillGroup[],
   face: number,
   trunk: (y: number) => number,
+  slim = false,
 ): void {
   const s = Math.sin(face);
   const c = Math.cos(face);
@@ -140,7 +141,7 @@ export function limbs(
       'lamp',
     );
   };
-  const all = tips(groups);
+  const all = tips(groups, slim);
   for (const t of all) {
     const e = Math.sign(t.x);
     const y = t.y;
