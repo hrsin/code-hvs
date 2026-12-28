@@ -69,8 +69,9 @@ export class Skills {
     private groups: readonly SkillGroup[],
     at: P3,
     face: number,
+    slim = false,
   ) {
-    this.list = tips(groups);
+    this.list = tips(groups, slim);
     this.level = groups.map(() => 1);
     this.open = uniformArray(this.level, 'float').setGroup(T.renderGroup);
     const faces = this.list.map((t) => layout(t.text));

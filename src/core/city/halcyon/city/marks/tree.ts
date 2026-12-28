@@ -27,7 +27,8 @@ export class CircuitTree {
   readonly group = new Group();
   readonly skills: Skills;
   private bin: { dispose(): void }[] = [];
-  constructor(k: Kit, c: Content) {
+  /** `slim`: the signs two to a row, for a phone. */
+  constructor(k: Kit, c: Content, slim = false) {
     const [X, , Z] = TREE.at;
     const back = k.at(X, 0, Z);
     const rng = new Rng(83);
@@ -84,10 +85,10 @@ export class CircuitTree {
       u();
     }
     TREE.branches.forEach((y, i) => branch(k, tracks, y, face, i, rng));
-    limbs(k, c.skills, face, trunk);
+    limbs(k, c.skills, face, trunk, slim);
     crown(k, tracks, H, rng);
     back();
-    this.skills = new Skills(c.skills, [X, 0, Z], face);
+    this.skills = new Skills(c.skills, [X, 0, Z], face, slim);
     this.group.add(this.skills.afar);
     const g = tracks.build();
     const m = this.gold();

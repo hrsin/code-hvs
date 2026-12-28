@@ -970,3 +970,13 @@ html[data-theme='day'] .field select {
     font-size: 16px;
   }
 }
+/* the city as a film, on phones: the picture covers the page as the canvas would */
+.film {
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+.film.is-on {
+  opacity: 1;
+}

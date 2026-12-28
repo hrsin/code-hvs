@@ -89,6 +89,8 @@ export interface EngineHandle extends Pick<
   | 'lens'
   | 'dispose'
 > {
+  /** True where the city is a film (../../film): nothing in it can be touched or changed. */
+  readonly film?: true;
   scrollToSection(id: SectionId): void;
   /** The arc of projects: turn it, ask which one is in front, and hear when that changes. */
   projects: Handle['projects'] & {

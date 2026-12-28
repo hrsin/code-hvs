@@ -679,4 +679,23 @@ test.describe('on a touch device', () => {
     expect(asked.some((u) => u.includes('/stills/hero-night-tall.webp'))).toBe(true);
     expect(errors).toEqual([]);
   });
+
+  test('one quick swipe up goes to the next section, and stays there', async ({ page }) => {
+    await page.goto('/?quality=phone');
+    await expect(state(page)).toHaveAttribute('data-city', 'ready', { timeout: CITY_TEST });
+    await expect(page.locator('#hero')).toHaveAttribute('data-on', 'true');
+    // Real touches: the browser scrolls and coasts by itself, which is what used to bring the page back.
+    const finger = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+      finger.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: y === undefined ? [] : [{ x: 200, y }],
+      });
+    await touch('touchStart', 650);
+    for (let y = 600; y >= 350; y -= 50) await touch('touchMove', y);
+    await touch('touchEnd');
+    await expect(page.locator('#about')).toHaveAttribute('data-on', 'true');
+    await page.waitForTimeout(2500);
+    await expect(page.locator('#about')).toHaveAttribute('data-on', 'true');
+  });
 });

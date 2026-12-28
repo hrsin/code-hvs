@@ -9,7 +9,7 @@
  * Local only: an incoming `x-forwarded-for` is passed through so tests can stand in for distinct
  * clients (rate limiting); on Vercel the platform sets that header itself.
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { Readable } from 'node:stream';
@@ -44,6 +44,7 @@ const TYPES: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
   '.glb': 'model/gltf-binary',
   '.ktx2': 'image/ktx2',
   '.wasm': 'application/wasm',
@@ -96,6 +97,37 @@ export function compressed(
   return /\bgzip\b/.test(accept) ? { encoding: 'gzip', body: gzipSync(body) } : null;
 }
 
+/** The part of a file a `Range` header asks for: Safari plays no video from a server that ignores it. Null: all of it. */
+export function rangeOf(header: string | undefined, size: number): [number, number] | null {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header ?? '');
+  if (!m || (!m[1] && !m[2])) return null;
+  const from = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const to = m[1] && m[2] ? Math.min(size - 1, Number(m[2])) : size - 1;
+  return from <= to ? [from, to] : null;
+}
+
+function sendVideo(
+  req: IncomingMessage,
+  res: ServerResponse,
+  file: string,
+  headers: Record<string, string>,
+) {
+  const size = statSync(file).size;
+  const part = rangeOf(req.headers.range, size);
+  const [start, end] = part ?? [0, size - 1];
+  res.writeHead(part ? 206 : 200, {
+    'Content-Type': 'video/mp4',
+    'Accept-Ranges': 'bytes',
+    'Content-Length': end - start + 1,
+    ...(part ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {}),
+    ...headers,
+  });
+  if (req.method === 'HEAD') return res.end();
+  const stream = createReadStream(file, { start, end });
+  res.on('close', () => stream.destroy()); // a player drops a request each time it seeks
+  return stream.pipe(res);
+}
+
 /** Each file once: a build does not change while it is served. */
 const packed = new Map<string, ReturnType<typeof compressed>>();
 
@@ -106,6 +138,7 @@ function sendFile(
   status: number,
   headers: Record<string, string>,
 ) {
+  if (extname(file) === '.mp4') return sendVideo(req, res, file, headers);
   const type = TYPES[extname(file)] ?? 'application/octet-stream';
   const accept = req.headers['accept-encoding'] as string | undefined;
   const key = `${accept} ${file} ${statSync(file).mtimeMs}`;
