@@ -1275,3 +1275,10 @@ Values the brief does not pin, chosen here:
 - **Problem:** at Skills an upright phone cut off the inner signs and never showed the outer ones: 91 m from the trunk, in a picture about 100 m wide.
 - **Decision:** on the `phone` tier the signs hang two to a row (`tips(groups, slim)`), 40 m from the trunk, in 17 rows. On tall screens of any tier the camera stands up to 60 m further back at Skills (`pulled` in `camera/rig.ts`), eased in over the end of the flight there and out in the first seconds of the next. All 34 signs and nearly all of the crown are in the picture at 412 by 915. Wide screens are unchanged.
 - **Alternatives:** only moving the camera back (190 m, and letters of about 6 px); a wider lens (it is at its limit of 75 degrees, and bends the tower).
+
+### ADR-125: On a phone one swipe is a section, and the browser no longer scrolls under it (2026-12-28, branch `feat/phone-city-video`)
+- **Problem (owner, on a real phone):** swiping up did not scroll the site. Measured with real touch input, in the film and in the live city alike: the browser scrolled the page and let it coast (up to 1100 px), then the scroller, which wanted two swipes, put it back to the start. The coasting also ended flights, so two quick swipes could finish at the start too.
+- **Decision:** `camera/swipe.ts` keeps an up or down swipe over the city from the browser and turns it into one flight, as soon as the finger has gone 40 px. A swipe during a flight does not end it; the other way turns back.
+- **Changes ADR-094** for fingers only: that asked for two swipes. With the page held still, a first swipe that does nothing looks broken. The wheel (three notches) and touchpads (two swipes) are as they were. To go back to two: the `1` in `this.gesture(dir, 1)`.
+- **Left to the browser:** taps, sideways swipes, pinches, a page that is zoomed in, a pull down at the very top (reload), dialogs, the menu, the time-of-day switch, and any card with more text to show that way.
+- **Alternatives:** `touch-action: none` on the page (also stops the cards and the pinch); keeping the browser's scroll and ignoring its coasting (iOS does not say when it ends).
