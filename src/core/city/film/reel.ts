@@ -1,5 +1,5 @@
 import type { CityMood } from '../theme';
-import { filmUrl } from './choose';
+import { filmSources } from './choose';
 import { steer } from './timing';
 
 /** ms in which one time of day turns into another */
@@ -33,7 +33,7 @@ export class Reel {
     v.disablePictureInPicture = true;
     v.setAttribute('aria-hidden', 'true');
     v.tabIndex = -1;
-    v.src = filmUrl(mood);
+    for (const s of filmSources(mood)) v.append(Object.assign(document.createElement('source'), s));
     (this.next ?? this.v ?? this.under).after(v);
     return v;
   }
@@ -45,7 +45,9 @@ export class Reel {
     return new Promise((ok, no) => {
       const o = { once: true, signal: this.stop.signal };
       v.addEventListener('loadeddata', () => ok(), o);
-      v.addEventListener('error', () => no(new Error('The film of the city did not load')), o);
+      // each source tells of its own failure; after the last there is nothing left to try
+      const last = v.lastElementChild!;
+      last.addEventListener('error', () => no(new Error('The film of the city did not load')), o);
       if (v.readyState >= 2) ok();
     });
   }
@@ -128,7 +130,7 @@ export class Reel {
     for (const v of [this.v, this.next]) {
       if (!v) continue;
       v.pause();
-      v.removeAttribute('src');
+      v.replaceChildren();
       v.load(); // gives the decoder back
       v.remove();
     }

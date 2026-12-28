@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { wantsFilm } from '@core/city/film/choose';
+import { filmSources, wantsFilm } from '@core/city/film/choose';
 import { filmAt, FLIGHTS, LENGTH, restRange, spotIn, steer } from '@core/city/film/timing';
 import { holdRange, holdRest } from '@core/city/halcyon/camera/holds';
 import { rangeOf } from '../../../../scripts/serve-build';
@@ -53,6 +53,14 @@ describe('the film of the city (ADR-123)', () => {
     expect(wantsFilm('phone', '?film=off', 412, 915)).toBe(false);
     expect(wantsFilm('phone', '', 915, 412)).toBe(false);
     expect(wantsFilm('high', '', 412, 915)).toBe(false);
+  });
+
+  it('offers the smaller, cleaner kind first, and one that every phone can play', () => {
+    const [first, last] = filmSources('dusk');
+    expect(first!.src).toBe('/city-video/dusk-hevc.mp4');
+    expect(first!.type).toContain('hvc1');
+    expect(last!.src).toBe('/city-video/dusk-avc.mp4');
+    expect(last!.type).toContain('avc1');
   });
 
   it('is sent in the parts a phone asks for', () => {
