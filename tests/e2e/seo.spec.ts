@@ -39,8 +39,31 @@ test('the sitemap lists the public pages only, in canonical form', async ({ requ
     ].sort(),
   );
   expect(urls.every((u) => u.startsWith(SITE))).toBe(true);
+  // the day each page last changed, not the day of the build: they are not all the same
+  const xml = await (await request.get('/sitemap-0.xml')).text();
+  const days = [...xml.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]!);
+  expect(days).toHaveLength(paths.length);
+  expect(new Set(days).size).toBeGreaterThan(1);
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toMatch(/Disallow: \/lab/);
+});
+
+test('/sitemap.xml leads to the sitemap', async ({ request }) => {
+  const res = await request.get('/sitemap.xml', { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(res.headers().location).toBe('/sitemap-index.xml');
+});
+
+test('the HTML of every page has one h1 and no heading twice', async ({ request }) => {
+  for (const url of await sitemapPaths(request)) {
+    const path = new URL(url).pathname;
+    const html = await (await request.get(path)).text();
+    expect(html.match(/<h1[\s>]/g), path).toHaveLength(1);
+    const headings = [...html.matchAll(/<h([1-6])[^>]*>(.*?)<\/h\1>/gs)].map((m) =>
+      m[2]!.replace(/<[^>]+>/g, '').trim(),
+    );
+    expect(new Set(headings).size, `${path}: ${headings.join(' | ')}`).toBe(headings.length);
+  }
 });
 
 test('every page has a unique title, description, canonical and a real OG image', async ({

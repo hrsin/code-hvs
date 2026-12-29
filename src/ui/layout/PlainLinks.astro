@@ -1,0 +1,21 @@
+---
+/** The links to every page as ordinary HTML, for a reader the app does not reach (see PlainPage). */
+const pages = [
+  ['/', 'Home'],
+  ['/about', 'About'],
+  ['/experience', 'Experience'],
+  ['/projects', 'Projects'],
+  ['/skills', 'Skills'],
+  ['/contact', 'Contact'],
+] as const;
+---
+
+<nav aria-label="Pages" {...Astro.props}>
+  <ul>
+    {pages.map(([href, label]) => (
+      <li>
+        <a href={href}>{label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

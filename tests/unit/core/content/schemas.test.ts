@@ -86,6 +86,7 @@ describe('skillsSchema', () => {
 describe('site schemas', () => {
   it('profile requires a valid email', () => {
     const base = {
+      brand: 'b',
       name: 'N',
       title: 'T',
       tagline: 'Tag',

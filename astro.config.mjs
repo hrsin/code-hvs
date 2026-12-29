@@ -7,7 +7,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidPlugin, todoOwnerPlugin } from './src/ui/lib/markdownPlugins.ts';
 import { contentPlugin, readContent } from './scripts/content.ts';
 import { onMissingDiagram, readDiagram } from './scripts/diagrams.ts';
-import { hiddenProjectSlugs } from './scripts/seo.ts';
+import { hiddenProjectSlugs, updatedDays } from './scripts/seo.ts';
 import { PRIVATE_NAMES } from './src/core/private/settings.ts';
 import { canonicalUrl, sitemapAllows } from './src/core/seo/meta.ts';
 
@@ -15,6 +15,7 @@ import { canonicalUrl, sitemapAllows } from './src/core/seo/meta.ts';
 const SITE = `https://${readContent().profile.domain}`;
 // `astro dev` shows owner TODOs and unrendered diagrams; build/preview ship the quiet versions.
 const HIDDEN_PROJECTS = hiddenProjectSlugs();
+const UPDATED = updatedDays();
 const MODE = process.argv.includes('dev') ? 'dev' : 'prod';
 // Static lab sub-project builds ship inside the function, served by the gated
 // /lab/builds/<name>/ route; never from public/, which the CDN serves ungated (ADR-035/037).
@@ -26,6 +27,8 @@ export default defineConfig({
   // Static by default; individual routes (api/contact, lab gate) opt into SSR with
   // `export const prerender = false`, served by the Vercel adapter.
   output: 'static',
+  // Some tools look only here for the sitemap.
+  redirects: { '/sitemap.xml': { status: 308, destination: '/sitemap-index.xml' } },
   adapter: vercel({ includeFiles: LAB_BUILD_FILES }),
   // Server-only secrets, read at request time (never inlined into a bundle). All optional: the
   // contact route picks its provider from what is set (ADR-030/031); the lab closes without its two
@@ -70,7 +73,12 @@ export default defineConfig({
       // Public pages only (Brief §12, §15): no lab, 404, API, OG images or non-public projects.
       filter: (page) => sitemapAllows(page, HIDDEN_PROJECTS),
       // Same URL form as each page's canonical link (no trailing slash).
-      serialize: (item) => ({ ...item, url: canonicalUrl(item.url, SITE) }),
+      // `lastmod` is the day in the content file, never the build's (ADR-131).
+      serialize: (item) => {
+        const url = canonicalUrl(item.url, SITE);
+        const lastmod = UPDATED.get(new URL(url).pathname);
+        return { ...item, url, ...(lastmod ? { lastmod } : {}) };
+      },
     }),
   ],
 });

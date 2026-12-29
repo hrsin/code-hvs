@@ -22,7 +22,8 @@ export const readContentFile = (file = CONTENT_FILE): ContentFile =>
 
 interface RawContent extends Record<ContentPart, unknown> {
   profile: { domain: string; email: string; name: string };
-  projects: { slug: string; visibility?: string; body: string }[];
+  projects: { slug: string; visibility?: string; body: string; updated?: string }[];
+  pages: { search: Record<string, { updated?: string }> };
 }
 /** The file's parts, not validated: for the few plain values scripts need. */
 export const readContent = (file?: string): RawContent => readContentFile(file).parts as RawContent;

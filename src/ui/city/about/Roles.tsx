@@ -19,9 +19,16 @@ function Entry({ role: r, at, level }: { role: Role; at: number; level: number }
   const work = `${r.anchor}-work`;
   return (
     <li id={r.anchor} data-open={open} style={tone(at)}>
-      <h3 aria-level={level}>{r.title}</h3>
+      {/* the heading names the company too; the eye finds it on the next line */}
+      <h3 aria-level={level}>
+        {r.title}
+        <span className="visually-hidden">, {r.org}</span>
+      </h3>
       <p className="roles__where">
-        {r.org}, <span>{r.when.replace(' — ', ' to ')}</span>
+        <span className="roles__org" aria-hidden="true">
+          {r.org},
+        </span>{' '}
+        <span>{r.when.replace(' — ', ' to ')}</span>
       </p>
       <button
         type="button"

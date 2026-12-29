@@ -148,6 +148,14 @@
   animation: none;
 }
 
+/* without JavaScript its picture is not drawn and its buttons do nothing: the links under the page lead on (flat.css) */
+:global(html.no-js #first) :is(.bar, .hero, .foot, .next) {
+  display: none;
+}
+:global(html.no-js #first) .page {
+  padding-bottom: 96px;
+}
+
 @keyframes beside {
   from {
     opacity: 0;

@@ -22,6 +22,8 @@
 # ================================================================================================
 profile:
   name: Harshvardhan Singh
+  # the name you go by online: beside your own on the home page and in the footers, and in the search data
+  brand: code-hvs
   title: Software Engineer — Systems, Data Processing & Performance Optimization
   # the sentence under your name on the home page
   tagline: >-
@@ -134,6 +136,8 @@ city:
             text: >-
               My Python pipelines filter, decode and evaluate data automatically, which made the
               team’s analysis 3x faster.
+        # The label before the tools (`toolbelt`, above), which the helix leaves out.
+        tools: Tools
         hint: Drag the helix to spin it, or pick a category on the bar below it.
       # {count} and {since} are filled in by the site.
       activity:
@@ -327,6 +331,7 @@ experience:
 projects:
   - title: Custom 6-Layer Mixed-Signal ECU
     slug: six-layer-ecu
+    updated: '2026-12-16'
     summary: >-
       Consolidated 5+ 2-layer PCBs into one 6-layer board, migrating Arduino Mega to STM32H753 for
       20x faster processing and 8x faster inter-node transfer.
@@ -382,6 +387,7 @@ projects:
 
   - title: Driverless Perception Pipeline
     slug: driverless-perception
+    updated: '2026-12-16'
     summary: >-
       Fused MRS1000 LiDAR and stereo-vision camera data into a real-time perception pipeline for the
       team's first driverless prototype.
@@ -428,6 +434,7 @@ projects:
 
   - title: Automated Lap-Analysis Toolchain
     slug: lap-analysis-toolchain
+    updated: '2026-12-16'
     summary: >-
       Built Python pipelines for automated data filtering, decoding, and performance evaluation,
       cutting lap analysis time by 3x.
@@ -477,6 +484,7 @@ projects:
 
   - title: Verse — Personal Job Tracker
     slug: verse-job-tracker
+    updated: '2026-12-16'
     summary: >-
       A secure React/Electron desktop platform with a PostgreSQL backend for multi-stage pipeline
       management, using the Google Gemini LLM to parse job postings and resumes for AI-driven market
@@ -525,6 +533,7 @@ projects:
 
   - title: Orion Racing India Website
     slug: orion-website
+    updated: '2026-12-16'
     summary: >-
       Developed and deployed a responsive team website to showcase engineering projects, support
       recruitment, and strengthen sponsor visibility.
@@ -710,37 +719,45 @@ pages:
   # {name} is your name, {orgs} the teams you have worked with.
   # Search engines cut off a title after about 65 characters (your name is added to it) and a
   # description after about 165.
+  # `updated` is the day the words on that page last changed, and tells search engines to look again.
+  # Set it when you change them, and only then. (A project has its own, under its slug.)
   search:
     # The home page's title is your name, the first part of your title and your city.
     home:
+      updated: '2026-12-29'
       description: >-
         {name} is a software engineer in Mumbai, India, building embedded and real-time systems,
         data pipelines, AI tools and web apps.
     about:
+      updated: '2026-12-29'
       title: 'About: Roles, Awards and Education'
       description: >-
         Meet {name}, a software engineer and final-year B.Tech student at K J Somaiya College of
         Engineering, Mumbai: roles, skills, awards and education.
       label: // profile
     projects:
+      updated: '2026-12-26'
       title: Embedded, Data, AI and Web Projects
       description: >-
         Projects by {name}: a 6-layer STM32 ECU, LiDAR and stereo-vision perception, Python lap
         analysis, an AI job tracker and a team website.
       label: // index
     experience:
+      updated: '2026-12-17'
       title: Experience at {orgs}
       description: >-
         Three years at {orgs}: battery management firmware, a CAN data system with 190+ channels,
         and leading the embedded systems and driverless team.
       label: // timeline
     skills:
+      updated: '2026-12-29'
       title: 'Skills: Python, C/C++, STM32 and CAN'
       description: >-
         What {name} works with: Python, C/C++, Rust, STM32 firmware, RTOS, PCB design, CAN bus,
         PyTorch, RAG, React and TypeScript.
       label: // stack
     contact:
+      updated: '2026-12-17'
       title: Contact
       description: >-
         Get in touch with {name}, a software engineer in Mumbai, about a role, a collaboration or a

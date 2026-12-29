@@ -31,7 +31,7 @@ export const citySchema = z.object({
     about: z.object({
       intro: z.object({ text, story: text }),
       experienceTitle: text,
-      strengths: z.object({ title: text, items: z.array(titled).min(1), hint: text }),
+      strengths: z.object({ title: text, items: z.array(titled).min(1), tools: text, hint: text }),
       activity: z.object({ github: titled, hours: titled, hint: text }),
       goodToKnow: z.object({
         title: text,

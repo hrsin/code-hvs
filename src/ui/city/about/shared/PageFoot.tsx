@@ -28,7 +28,7 @@ export function PageFoot({ short }: { short: boolean }) {
       <p className="foot__print">
         <a href="/privacy">Privacy</a>
         <span>
-          © {new Date().getFullYear()} {identity.name}
+          © {new Date().getFullYear()} {identity.brand} · {identity.name}
         </span>
       </p>
     </footer>

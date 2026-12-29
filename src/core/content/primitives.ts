@@ -1,6 +1,9 @@
 /** Small zod building blocks shared by the content schemas. Framework-free. */
 import { z } from '../zod';
 
+/** The day a page's words last changed; the sitemap's `lastmod`. */
+export const dayDate = z.iso.date('must be a date such as 2026-12-29');
+
 /** kebab-case id: used for slugs, anchors and ids so they are URL-safe. */
 export const kebab = z
   .string()

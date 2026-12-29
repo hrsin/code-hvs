@@ -312,14 +312,18 @@ test.describe('without JavaScript', () => {
     for (const [path, text] of [
       ['/', /fast, reliable software/],
       ['/about', /Senior Data Acquisition Engineer/],
+      ['/about', /scikit-learn/],
+      ['/about', /STM32CubeIDE/],
+      ['/skills', /scikit-learn/],
+      ['/experience', /Senior Data Acquisition Engineer/],
       ['/projects', /Custom 6-Layer Mixed-Signal ECU/],
       ['/projects/verse-job-tracker', /Verse/],
       ['/contact', /code\.hvs@gmail\.com/],
     ] as const) {
       await page.goto(`${baseURL}${path}`);
-      await expect(page.locator('#plain h1')).toBeVisible();
-      await expect(page.locator('#first')).toBeHidden(); // the app's own look, and nothing to run it
-      await expect(page.locator('#plain')).toContainText(text);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.getByRole('main').getByText(text).first()).toBeVisible();
       await expect(page.locator('#plain a[href="/contact"]').first()).toBeAttached();
       await expect(page.locator('.opening')).toHaveCount(0);
     }
