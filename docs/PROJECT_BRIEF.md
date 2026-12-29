@@ -1,6 +1,6 @@
 # PROJECT BRIEF: code-hvs.com portfolio
 
-> The single source of truth for **what** to build. `CLAUDE.md` says **how** to work. Phase prompts say **when**.
+> The single source of truth for **what** to build. `CLAUDE.md` says **how** to work. The phase prompts said **when**; they are in git history (ADR-129).
 > Section numbers (§) are referenced by the phase prompts. Don't renumber them.
 
 ---
@@ -326,7 +326,7 @@ Create the **slots and interfaces** now, behind flags, with no backend yet:
 /
 ├── CLAUDE.md
 ├── docs/  PROJECT_BRIEF.md PROGRESS.md DECISIONS.md PORTING.md FUTURE_AI.md source/
-├── prompts/                       # phase prompts (this kit)
+├── prompts/                       # build-from-scratch.md, the one prompt that rebuilds the site (ADR-129)
 ├── public/
 │   ├── fonts/ (if not via @fontsource)  models/ textures/  resume.pdf  scene-fallback.avif  og/
 ├── scripts/                       # build-tokens.ts, check-contrast.ts, optimize-assets.ts
