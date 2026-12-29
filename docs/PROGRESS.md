@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Faster checks, and a protected main (branch `ci/faster-checks`, ADR-130)
+- [ ] CI1 — The slow browser tests run in more jobs, Pixel 7 leaves out 69 repeats, Markdown-only PRs skip the browser tests, and one check stands for all — IN PROGRESS (2026-12-29).
+
 ### A faster way to Contact (branch `feat/faster-contact-flight`, ADR-128)
 - [ ] FV6 — Skills to Contact takes 11.8 s instead of 23.6, in the live city and in the phones' film — DONE 0dc7917. Owner: review and merge.
 

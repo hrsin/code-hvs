@@ -176,6 +176,10 @@ Tags are lowercased; `utm_campaign` shows under "Tagged links" as `source / camp
 link as a project demo that the page can't guess, give it `data-track="demo"` (ADR-079).
 
 ## What to do if CI fails
+`main` takes changes only through a pull request whose **all checks passed** check is green (ADR-130).
+That check only sums up the others: look at the one that failed. A PR that changes nothing but
+Markdown in `docs/`, `prompts/` or the root shows the browser tests as skipped, and that's expected.
+
 1. Open the run: GitHub → **Actions**, or `gh run list` then `gh run view <id> --log-failed`.
 2. **`verify` failed:** run `npm run verify` locally. It's the same command.
 3. **`e2e (<project>)` failed:** download the `playwright-report-<project>` artifact from the run
