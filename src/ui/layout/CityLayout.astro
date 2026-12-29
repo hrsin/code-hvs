@@ -5,8 +5,9 @@
  * - the head: SEO, icons, theme colour, fonts;
  * - the city as mist, the first thing to paint, out of which the opening or the page comes (ADR-105);
  * - a page's first screen, made from the app's own components (ADR-106), to read until the app is there;
- * - the page's content as plain HTML (PlainPage), for crawlers, for readers without JavaScript,
- *   and for when the app fails to start;
+ * - for crawlers, for readers without JavaScript, and for when the app fails to start: links to every page beside that
+ *   first screen, or, on a page without one, its content as plain HTML (PlainPage). Never both: a page has one h1
+ *   and says each thing once (ADR-131);
  * - the content as JSON, which `@core/city/readContent` reads.
  * Moving between pages inside the app uses the History API, so there is no ClientRouter here.
  *
@@ -56,6 +57,7 @@ import { jsonLdScript, type JsonLd } from '@core/seo/jsonLd';
 import { loadContent } from '@ui/lib/content';
 import ConsentBar from './ConsentBar.astro';
 import Nameplate from './Nameplate.astro';
+import PlainLinks from './PlainLinks.astro';
 import PlainPage from './PlainPage.astro';
 import SEO from './SEO.astro';
 
@@ -118,7 +120,7 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
         {route.page === 'home' && <Nameplate name={content.identity.name} />}
       </div>
     </div>
-    {first && <div id="first" set:html={first} />}
+    {first && <main id="first" set:html={first} />}
     {/* what is pressed before the app is there is done once it is (main.tsx, handOver) */}
     {first && <script is:inline>
       document.getElementById('first').addEventListener('click', (e) => {
@@ -127,7 +129,11 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
         if (at >= 0) e.currentTarget.dataset.pressed = at;
       });
     </script>}
-    <PlainPage route={route} content={content} />
+    {first ? (
+      <PlainLinks id="plain" class="plain-links" />
+    ) : (
+      <PlainPage route={route} content={content} />
+    )}
     <ConsentBar sign />
     <script
       is:inline

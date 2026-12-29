@@ -34,7 +34,7 @@
   color: var(--paper);
   font-weight: 500;
 }
-.roles__where span {
+.roles__where span:not(.roles__org) {
   color: var(--tone);
   white-space: nowrap;
 }

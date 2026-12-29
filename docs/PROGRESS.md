@@ -27,6 +27,10 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### One version of each page, the brand, and sitemap dates (branch `feat/about-and-sitemap`, ADR-131)
+- [ ] AS1 — The 8 pages the server draws no longer carry a second, plain version; "code-hvs" beside the name; `lastmod` and `/sitemap.xml` — DONE (the commit that adds this line). Owner asked for the merge (2026-12-29); brought up to `main` with PR #43, and Experience dated 2026-12-29 for its new wording.
+- [ ] AS2 — Move to `https://code-hvs.com` — TODO, waits for the owner to confirm it opens over https. Then: `profile.domain` in the content file and its test (`tests/unit/content/site.test.ts`), README.md, the address in `docs/source/resume.html` and a new PDF, DEPLOY.md §3 and §8 (Google callback).
+
 ### Faster checks, and a protected main (branch `ci/faster-checks`, ADR-130)
 - [ ] CI1 — The slow browser tests run in more jobs, Pixel 7 leaves out 69 repeats, Markdown-only PRs skip the browser tests, and one check stands for all — DONE 6180b0a. Owner: review and merge.
 

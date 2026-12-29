@@ -130,6 +130,7 @@ export function toCityContent(input: CityInput): CityContent {
   return {
     identity: {
       name: profile.name,
+      brand: profile.brand,
       role: profile.title,
       tagline: profile.tagline,
       location: profile.location,

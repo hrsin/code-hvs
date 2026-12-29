@@ -315,6 +315,9 @@ html[data-theme='day'] .about__stats {
   font-size: 20px;
   line-height: 1.25;
 }
+.about__section .about__tools {
+  margin-top: 24px;
+}
 .about__helix-box {
   height: 100%;
 }

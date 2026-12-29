@@ -34,7 +34,8 @@ function HeroWords() {
   return (
     <>
       <p className="hero__kicker">
-        <span className="dot" /> <Typed text={identity.location} play={on} delay={200} pace={40} />
+        <span className="dot" />{' '}
+        <Typed text={`${identity.brand} · ${identity.location}`} play={on} delay={200} pace={24} />
       </p>
       <Headline as="h1" lines={NAME} max={[0.2, 0.105]} />
       <div className="hero__rest">

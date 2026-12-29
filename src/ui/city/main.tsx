@@ -13,8 +13,8 @@ import { kept } from './ui/pages';
 import { currentMood, readDefault } from './ui/theme';
 
 /**
- * Starts the city in `root`, in place of the mist the server sent. `plain` is the same content as
- * ordinary HTML: it goes once the app has taken over, and stays if the app never does.
+ * Starts the city in `root`, in place of the mist the server sent. `plain` is what the server adds for a reader the app
+ * does not reach (PlainPage, PlainLinks): it goes once the app has taken over, and stays if the app never does.
  * No StrictMode: its double mount would build the whole city twice in development.
  */
 export async function mountCity(root: HTMLElement, plain: HTMLElement | null): Promise<void> {

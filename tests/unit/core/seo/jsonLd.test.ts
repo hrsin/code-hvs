@@ -42,6 +42,7 @@ const personShape = z
     '@type': z.literal('Person'),
     '@id': absolute,
     name: z.string().min(1),
+    alternateName: z.literal('code-hvs'),
     jobTitle: z.string().min(1),
     description: z.string().min(1),
     email: z.string().startsWith('mailto:'),
@@ -50,7 +51,7 @@ const personShape = z
       .object({
         '@type': z.literal('PostalAddress'),
         addressLocality: z.literal('Mumbai'),
-        addressCountry: z.literal('India'),
+        addressCountry: z.literal('IN'),
       })
       .strict(),
     affiliation: z.array(
@@ -119,6 +120,7 @@ describe('the owner in more detail', () => {
       mainEntity: { '@type': 'Person', '@id': `${SITE}/#person`, name: 'Harshvardhan Singh' },
     });
     expect(page.mainEntity).not.toHaveProperty('@context');
+    expect(page.mainEntity).not.toHaveProperty('description'); // About does not show the tagline
   });
 
   it('the site goes by the name of its owner', () => {
@@ -127,7 +129,7 @@ describe('the owner in more detail', () => {
       '@type': 'WebSite',
       '@id': `${SITE}/#website`,
       name: 'Harshvardhan Singh',
-      alternateName: profile.domain,
+      alternateName: 'code-hvs',
       url: `${SITE}/`,
       inLanguage: 'en',
       publisher: { '@id': `${SITE}/#person` },

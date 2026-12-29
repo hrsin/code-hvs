@@ -1,5 +1,13 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { awards, education, identity, stats, type Credit } from '@core/city/content';
+import {
+  awards,
+  education,
+  identity,
+  skills,
+  stats,
+  toolbelt,
+  type Credit,
+} from '@core/city/content';
 import type { EngineHandle } from '@core/city/engine/Engine';
 import { Sign } from '../ui/sign/Sign';
 import { SignAction } from '../ui/sign/SignAction';
@@ -53,8 +61,16 @@ class Contained extends Component<{ children: ReactNode }, { failed: boolean }> 
   }
 }
 
-/** Holds its place in the page, and mounts what is inside once it is about a screen away. */
-function Near({ className, children }: { className: string; children: ReactNode }) {
+/** Holds its place in the page, and mounts what is inside once it is about a screen away. `before`: what stands there until then. */
+function Near({
+  className,
+  before,
+  children,
+}: {
+  className: string;
+  before?: ReactNode;
+  children: ReactNode;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -71,14 +87,27 @@ function Near({ className, children }: { className: string; children: ReactNode 
   }, []);
   return (
     <div ref={box} className={className}>
-      {near && (
+      {near ? (
         <Contained>
-          <Suspense fallback={null}>{children}</Suspense>
+          <Suspense fallback={before}>{children}</Suspense>
         </Contained>
+      ) : (
+        before
       )}
     </div>
   );
 }
+
+/** The helix's skills in words, for whoever reads the page before it is drawn, or never sees it: search engines, no JavaScript. */
+const SkillNames = () => (
+  <ul className="skill-names visually-hidden" aria-label="All skills by category">
+    {skills.map((g) => (
+      <li key={g.title}>
+        <strong>{g.title}:</strong> {g.items.map((i) => i.name).join(', ')}
+      </li>
+    ))}
+  </ul>
+);
 
 function Credits({
   id,
@@ -221,10 +250,13 @@ export function AboutPage({
                 </li>
               ))}
             </ul>
+            <p className="about__tools">
+              {strengths.tools}: {toolbelt.join(', ')}
+            </p>
             <p className="about__hint">{strengths.hint}</p>
           </div>
           <Sign className="about__helix">
-            <Near className="about__helix-box">
+            <Near className="about__helix-box" before={<SkillNames />}>
               <SkillStrands groups={groups} />
             </Near>
           </Sign>

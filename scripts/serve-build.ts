@@ -196,6 +196,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, routes: Route[]
     // Lower-case names, so a function header of the same name replaces a route one (no dupes).
     for (const [k, v] of Object.entries(route.headers ?? {})) headers[k.toLowerCase()] = v;
     if (route.continue) continue;
+    if (headers.location && route.status && route.status >= 300 && route.status < 400)
+      return res.writeHead(route.status, headers).end();
     const dest = route.dest ?? pathname;
     if (dest.startsWith('/')) {
       const file = staticFile(STATIC, dest);

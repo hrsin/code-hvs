@@ -18,19 +18,22 @@ export interface PersonDetail {
   skills: Pick<Skills, 'groups'>;
 }
 
+/** schema.org asks for the two-letter code; a country not listed here goes in by name. */
+const COUNTRY_CODES: Readonly<Record<string, string>> = { India: 'IN' };
+
 /** "Mumbai, India": the city, and the country when there is one. */
 function address(location: string) {
   const [city, country] = location.split(',').map((s) => s.trim());
   return {
     '@type': 'PostalAddress',
     addressLocality: city,
-    ...(country ? { addressCountry: country } : {}),
+    ...(country ? { addressCountry: COUNTRY_CODES[country] ?? country } : {}),
   };
 }
 
 /** `sameAs` lists the owner's profiles elsewhere (link socials only; the email is a property). */
 export function personJsonLd(
-  profile: Pick<Profile, 'name' | 'title' | 'email' | 'location' | 'tagline'>,
+  profile: Pick<Profile, 'name' | 'brand' | 'title' | 'email' | 'location' | 'tagline'>,
   socials: readonly Social[],
   site: string | URL,
   { achievements, education, skills }: PersonDetail,
@@ -41,6 +44,7 @@ export function personJsonLd(
     '@type': 'Person',
     '@id': personId(site),
     name: profile.name,
+    alternateName: profile.brand,
     jobTitle: shortRole(profile.title),
     description: profile.tagline,
     email: `mailto:${profile.email}`,
@@ -60,13 +64,14 @@ export function personJsonLd(
 /** About, as the page about `person`. */
 export function profilePageJsonLd(person: JsonLd, site: string | URL): JsonLd {
   const url = new URL('/about', site).href;
-  const { '@context': _, ...mainEntity } = person;
+  // the tagline is on the home page, not on this one, and search data may only say what its page shows
+  const { '@context': _, description: __, ...mainEntity } = person;
   return { '@context': CONTEXT, '@type': 'ProfilePage', '@id': `${url}#profile`, url, mainEntity };
 }
 
 /** Names the site in search results, in place of its address. */
 export function webSiteJsonLd(
-  profile: Pick<Profile, 'name' | 'domain'>,
+  profile: Pick<Profile, 'name' | 'brand'>,
   site: string | URL,
 ): JsonLd {
   return {
@@ -74,7 +79,7 @@ export function webSiteJsonLd(
     '@type': 'WebSite',
     '@id': new URL('/#website', site).href,
     name: profile.name,
-    alternateName: profile.domain,
+    alternateName: profile.brand,
     url: new URL('/', site).href,
     inLanguage: 'en',
     publisher: { '@id': personId(site) },

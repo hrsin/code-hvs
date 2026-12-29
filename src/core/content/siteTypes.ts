@@ -8,6 +8,8 @@ import { FLAG_NAMES, type FlagName } from '../flags';
 
 export const profileSchema = z.object({
   name: z.string().min(1),
+  /** The handle that goes with the name: visible beside it, and its `alternateName` in the structured data. */
+  brand: z.string().min(1),
   title: z.string().min(1),
   /** One-line value prop for the hero (Brief §9). */
   tagline: z.string().min(1),
