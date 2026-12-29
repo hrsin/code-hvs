@@ -28,7 +28,7 @@
 
 ## Task board (current phase)
 ### One prompt that builds the site (branch `docs/one-build-prompt`, on top of `feat/faster-contact-flight`, ADR-129)
-- [ ] BP1 — `prompts/build-from-scratch.md` replaces the 13 prompts: the whole site, its rules and its data in one file — DONE (the commit that adds this line). Owner: review and merge. Not tried: a whole build from it.
+- [ ] BP1 — `prompts/build-from-scratch.md` replaces the 13 prompts: the whole site and its rules in one file, without personal data: it asks for that first — DONE (the commit that adds this line). Owner: review and merge. Not tried: a whole build from it.
 
 ### A faster way to Contact (branch `feat/faster-contact-flight`, ADR-128)
 - [ ] FV6 — Skills to Contact takes 11.8 s instead of 23.6, in the live city and in the phones' film — DONE 0dc7917. Owner: review and merge.

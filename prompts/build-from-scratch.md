@@ -1,8 +1,14 @@
-# Build the code-hvs portfolio from scratch
+# Build a portfolio that is a 3D city, from scratch
 
-**For the owner.** Put this file, alone, in an empty folder. Open Claude Code there in auto mode and send:
+**For the owner.** This file has everything about the site except **you**. To use it:
 
-> Build the site described in build-from-scratch.md, all of it, without stopping to ask me anything.
+1. Put it in an empty folder.
+2. Put what you have about yourself in a folder `owner/` beside it: a résumé, a list of projects, a finished `content.yaml`, notes. The checklist in 0.2 says what is needed.
+3. Open Claude Code there in auto mode and send:
+
+   > Build the site described in build-from-scratch.md, all of it. My data is in owner/.
+
+If something needed is missing, you are asked for it once, at the start. After that it builds to the end alone.
 
 If a session ends early, send in the same folder: `Continue the build in docs/BUILD.md from docs/PROGRESS.md.`
 
@@ -12,27 +18,101 @@ Everything below is written to the model that builds.
 
 # Part 0. How to work
 
-You are building a production website from an empty folder, alone, to the end. This file has every requirement, every decision and all the data. Read Parts 0 to 21 in full before writing code. The file is long: read it in slices. Do not read Appendix A line by line; a script unpacks it (0.3). Read only its `content.yaml`.
+You are building a production website from an empty folder. This file has every requirement and every decision. It has **no data about the owner**: getting that is your first step (0.1), and the only point where you may stop and ask. After it you work alone, to the end.
 
-## 0.1 Working without a supervisor
+Read Parts 0 to 21 in full before writing code. The file is long: read it in slices. Do not read Appendix A line by line; a script unpacks it (0.5). Read only its `content.template.yaml`.
 
-- **Never ask a question and never wait for approval.** Where this file is silent, choose what a careful senior engineer would, write one line about it in `docs/DECISIONS.md`, and go on.
+**"The owner"** is the person the site is about.
+
+## 0.1 First of all: the owner's data
+
+This prompt holds **no data about the owner**. The site is made of facts only they can give. So before you write any code:
+
+1. **Look for what is there.** Read the message that started you and everything attached to it, and list the folder this file is in, with an `owner/` folder if there is one. Data may come in any form: a `content.yaml`, a résumé as PDF or Word file, a LinkedIn export, a plain note. Read all of it.
+2. **Go through the checklist in 0.2** and mark each item *found*, *can be worked out*, or *missing*.
+3. **If every required item is found**, say so in one line and go on. Ask nothing.
+4. **If any required item is missing, stop and ask.** Send one message: first what you found, then the missing required items as a checklist to fill in, then the missing optional ones with what you will do without them. Name the forms you accept, and that attaching a résumé may answer most of it. Then end your turn and wait. Do not scaffold, install or build meanwhile.
+5. **When the answer comes**, check again. Ask once more only for required items still missing. "I have none" and "skip it" are answers: leave that part of the site out.
+6. In the same message ask about contradictions between sources (two dates for one role) and anything that looks private (rule 0.2.4). Do not come back with those later.
+
+After this step you work alone, to the end, with no more questions.
+
+**Never** fill a gap with a guess, an example, a sample person or placeholder text, and never look the owner up on the web to fill it. Reading public pages the owner linked is allowed only if they ask for it.
+
+## 0.2 Checklist: what the site needs from the owner
+
+### 0.2.1 Required
+
+- [ ] **Name**, as it should appear
+- [ ] **Professional title**, one line
+- [ ] **City and country**, to show publicly
+- [ ] **Public email address**
+- [ ] **Links:** GitHub, LinkedIn or others, at least one (label and address)
+- [ ] **Experience**, for each role: organisation, job title, start and end month (or "now"), what they did, results with numbers where there are any, skills used. Or "none"
+- [ ] **Projects**, at least one. For each: name, what it is, the problem, what they did, their part in it, technologies, results, links to a live site or code, and whether it is public, reachable by link only, or private (lab)
+- [ ] **Skills**, in groups or as one list
+- [ ] **Education**, for each: institution, place, degree, start and end month. Or "none"
+
+### 0.2.2 Optional, with what happens without it
+
+| Item | Without it |
+| --- | --- |
+| Résumé PDF to offer for download | made from the facts (`npm run resume`) |
+| Site address (domain) | `localhost` in dev; asked for in `DEPLOY.md`; see 2.3 |
+| Tagline, short summary, the story for About | written by you from the facts, plainly, in the first person |
+| Awards and results: title, event, year, what for | the part is left out |
+| Grade and honours in education | left out |
+| Three headline figures, each from a role or project | the strongest numbers in the facts; fewer than three if there are fewer |
+| Three things they are good at | drawn from their results |
+| A line for each kind of reader (hiring, working together, using what they build) | written from the facts |
+| Which skills are everyday tools | none are set apart |
+| Which skills were used in which project or role | only links the facts state |
+| Places for the About map: where they live, study or work, city level only | the one public city |
+| Own boundary data for the map (GeoJSON) | country outlines from Natural Earth (10.1) |
+| The showpiece on the turntable: something from their work, described or pictured | an original streamlined concept car (9.5) |
+| Project order, short names (20 characters), accent colours | by date, shortened, chosen by you |
+| Monogram | the initials |
+| Accent, gold or teal; default time of day | gold; night |
+| Lab: usernames on GitHub, LeetCode, Stack Overflow (number), Codeforces, dev.to; other numbers kept by hand | a GitHub profile if linked, else none |
+| Lab: kinds of time to record; time zone | Work, Study, Exercise, Reading, Rest; the time zone of their city |
+| Fields or wording to avoid, tone of voice | plain and factual |
+
+### 0.2.3 Not now: keys and secrets
+
+Never ask for these, and tell the owner not to paste them in the chat. The site is built and tested without them. They enter them in their own settings, as `DEPLOY.md` explains: Resend key, receiving inbox and sender; lab user ID, password hash and secret; Google sign-in keys and address; Neon database; cron secret; GitHub token; Vercel and domain.
+
+### 0.2.4 What stays private
+
+Phone numbers, home addresses, birth dates, identity numbers, and names of other people do not go on the site or into the repository, even if a file has them. If an attached résumé shows one, say so in your one message, and publish the generated résumé instead unless they answer that theirs may be public.
+
+### 0.2.5 Turning it into content
+
+- Save the attachments nowhere in the repository except a résumé approved for download. Add `owner/` to `.gitignore`.
+- If they gave a `content.yaml`, it wins over every other source. If its shape differs from the template, convert it and keep every fact and sentence.
+- Otherwise copy `docs/content.template.yaml` (Appendix A) to `src/content/content.yaml`, fill it, and remove what they do not have. Every value `REPLACE` must go: the content check fails while one is left.
+- Facts, numbers, dates and names exactly as given. You may shorten and correct grammar, not strengthen: "helped build" does not become "led".
+- What only the owner can know about a project's story (why, what they learned) stays as a `TODO(owner)` line (4.3), not a question in the chat.
+- List in `docs/PROGRESS.md` which texts you wrote yourself, so they can check them.
+
+## 0.3 Working without a supervisor
+
+- **Once the owner's data is complete, never ask a question and never wait for approval.** Where this file is silent, choose what a careful senior engineer would, write one line about it in `docs/DECISIONS.md`, and go on.
 - If two statements here conflict: security and privacy win, then accessibility, then content facts, then behaviour, then looks.
 - If a package version cannot be installed, take the nearest compatible one and note it. If an API differs from what is written here, read the installed package's own types and docs, and keep the behaviour.
 - If something cannot be done on this machine (no graphics card, no network, no browser for a test), do everything else, build the described fallback, and list it in the final report. Never fake a result, a test or a figure.
 - **Do not:** push to a remote, deploy, create accounts or databases, send real email, spend money, or put a real secret anywhere. The owner does those from `docs/DEPLOY.md`, which you write. The site must build, run and pass its tests with **no** secret set.
 - You may install the listed npm packages and Playwright's browsers, run local servers, and make local git commits.
 
-## 0.2 Surviving interruptions
+## 0.4 Surviving interruptions
 
 This is a long build and your context will be summarised or cut. So:
 
-- First action: `git init` if needed, then copy this file to `docs/BUILD.md`.
+- First action once the data is complete: `git init` if needed, copy this file to `docs/BUILD.md`, unpack (0.5), and write and commit `src/content/content.yaml`, so that the answers outlive this session. Never ask for them again.
 - Keep `docs/PROGRESS.md`: the milestones of Part 19 as a checklist, the one in progress, the exact next step, and what is unverified. Update it with every commit.
 - One commit for each finished step, in Conventional Commits form. A commit must pass `npm run verify` (from milestone 1 on).
 - On resuming: read `docs/PROGRESS.md`, run `git status` and `git log --oneline -10`, finish or stash what was half done, run `npm run verify`, continue.
 
-## 0.3 Unpack the data
+## 0.5 Unpack the files
 
 Appendix A holds files that must exist exactly as given. Never retype them. Save this as `scripts/unpack.mjs` and run `node scripts/unpack.mjs docs/BUILD.md`:
 
@@ -54,17 +134,17 @@ for (const [, path, body] of blocks) {
 console.log(`${blocks.length} files`);
 ```
 
-It must report **20 files**. After that, delete the script. These files are now the source; change them only where this document says so.
+It must report **18 files**. After that, delete the script. These files are now the source; change them only where this document says so.
 
-## 0.4 Standing rules file
+## 0.6 Standing rules file
 
-Write a `CLAUDE.md` for later sessions, under 80 lines: the project in one line, the resume steps of 0.2, the architecture rules of Part 3, the content rule, the UX rules of 5.6, the code rules of 3.3, and "run `npm run verify` before each commit".
+Write a `CLAUDE.md` for later sessions, under 80 lines: the project in one line, the resume steps of 0.4, the architecture rules of Part 3, the content rule, the UX rules of 5.6, the code rules of 3.3, and "run `npm run verify` before each commit".
 
 ---
 
 # Part 1. What it is
 
-A portfolio for **Harshvardhan Singh**, a software engineer in Mumbai (embedded systems, data acquisition, web, AI). The public site is **one city**: a retro-futurist Art Deco metropolis in real-time 3D that the visitor flies through by scrolling, at night, dusk or day. Five stops tell who he is. Pages with the full detail open over the city without reloading. A private lab behind a login holds analytics, tools and unreleased projects.
+A portfolio for one person: the owner. The public site is **one city**: a retro-futurist Art Deco metropolis in real-time 3D that the visitor flies through by scrolling, at night, dusk or day. Five stops tell who they are. Pages with the full detail open over the city without reloading. A private lab behind a login holds analytics, tools and unreleased projects.
 
 **It must feel like** a film plate of a real place made by someone with taste, never like a WebGL demo or a template.
 
@@ -83,7 +163,7 @@ A portfolio for **Harshvardhan Singh**, a software engineer in Mumbai (embedded 
 
 1. Everything a visitor needs can be read without WebGL, without JavaScript, with a keyboard, and with a screen reader.
 2. On a phone the page can be read about a second after it is opened. The city comes later, on its own time.
-3. No fact, number, employer or claim appears that is not in `content.yaml`.
+3. No fact, number, employer or claim appears that is not in `content.yaml`, and nothing is in there that the owner did not give.
 
 ---
 
@@ -105,7 +185,7 @@ A portfolio for **Harshvardhan Singh**, a software engineer in Mumbai (embedded 
 | Tests | Vitest + jsdom, Playwright, axe, Lighthouse CI |
 | Node | 22.23.4 or later; `.nvmrc` says 26 |
 
-`package.json` in Appendix A has exact versions known to work together. Add no other dependency, except the one named in Part 18.
+`package.json` in Appendix A has exact versions known to work together. Add no other dependency, except the one named in Part 18. Give the package the name of the site.
 
 **No downloaded assets.** No models, textures, HDRIs, sounds or pictures from the web. Meshes are built in code, textures are generated, reflections come from the scene. Fonts come from the `@fontsource` packages.
 
@@ -121,7 +201,8 @@ A portfolio for **Harshvardhan Singh**, a software engineer in Mumbai (embedded 
 - `surfaces`: writes the generated surface textures (9.8).
 - `herald`: sculpts and writes the statue (9.5).
 - `stills`, `mist`, `nameplate`: Part 6.
-- `resume`: prints `docs/source/resume.html` to `public/resume.pdf` with Playwright's Chromium, A4, one page.
+- `resume`: builds a one-page A4 résumé from `content.yaml` as plain semantic HTML (name, title, contact line, summary, skills, experience, projects, education, achievements; IBM Plex Sans, no ligatures, so that tracking systems read it) and prints it to `public/resume.pdf` with Playwright's Chromium. Not used when the owner gave a PDF that may be published: then that file is `public/resume.pdf`.
+- `map`: writes the About map's outlines (10.1).
 - `diagrams`: finds Mermaid fences in the projects' write-ups, renders each once through `npx @mermaid-js/mermaid-cli` to an SVG in `src/content/diagrams/` named by its hash, which is committed and inlined as a labelled figure. A build with a missing one fails and says so. No write-up has one yet, so this needs a test with a made-up fence.
 - `github`: refreshes `src/content/activity.json` (10.2).
 - `private`: lists which private settings are set, missing or too short, never a value.
@@ -132,7 +213,7 @@ TypeScript scripts run straight in Node (type stripping), so they use relative i
 
 ## 2.3 Astro and Vite configuration that matters
 
-- `site` is `https://` + `profile.domain` from the content file. That one value feeds canonical links, sitemap, robots and cards.
+- `site` is `https://` + `profile.domain` from the content file (`http://localhost:4322` while the domain is `localhost`; `private` and the final report say that it must be set before the site goes live, and a build on Vercel then uses `VERCEL_PROJECT_PRODUCTION_URL`). That one value feeds canonical links, sitemap, robots and cards.
 - `env.schema`: every private setting (16.4) as an optional server secret, read at request time.
 - `vite.build.assetsInlineLimit`: never inline `.js` or `.woff2`; the security policy forbids inline scripts without a hash and fonts from `data:`.
 - `vite.build.cssTarget`: `['chrome111','edge111','firefox114','safari16.4','ios16.4']`. With no targets the minifier drops `-webkit-backdrop-filter`, which older Safari needs.
@@ -186,7 +267,7 @@ tests/unit   tests/e2e   scripts/   docs/   public/
 
 ## 4.1 One file
 
-`src/content/content.yaml` (Appendix A) holds every word and fact. Its parts: `profile, socials, nav, city, experience, projects, skills, achievements, education, pages, flags`. Short interface labels (Back, Next, field names, menu words) are in components.
+`src/content/content.yaml` holds every word and fact. You make it from the owner's data and `docs/content.template.yaml` (0.2.5). Its parts: `profile, socials, nav, city, experience, projects, skills, achievements, education, lab, pages, flags`. Short interface labels (Back, Next, field names, menu words) are in components.
 
 - A Vite plugin lets code import one part: `import x from '@content/content.yaml?part=profile'`. Importing the file without `?part=` is a build error: lab projects must never travel into a browser bundle with the flags.
 - Projects are the one Astro collection, through a custom loader that reads the same file, because their `body` is Markdown.
@@ -196,10 +277,12 @@ tests/unit   tests/e2e   scripts/   docs/   public/
 
 - Dates `YYYY-MM`; a period's `end` may be missing or `present`. Shown as `Mar 2025 — Sep 2026` in the city.
 - Slugs, anchors and ids are kebab-case and unique. `order` and `card.accent` are unique among projects.
-- `category` is from: embedded, hardware, pcb, perception, robotics, data, python, web, ai, agentic. Filters use embedded, data, web, ai.
+- `category` is free kebab-case words. `city.filters` lists those that narrow the projects, up to five; each public project should have one of them.
+- No value may be `REPLACE`, or hold sample text.
 - `visibility`: `public` (listed, indexed), `unlisted` (own page, `noindex`, not listed), `lab` (only under `/lab/projects/<slug>`).
-- Every public project needs a `card`: name up to 20 characters, tagline up to 100, `visual` from board, lidar, lap, pipeline, site, signal, `demo` up to 80.
-- `city.stats` has three entries; each `value` must be a metric of the role named in `from`, or the build fails. Tool belt and short names must be real skill names.
+- Every public project needs a `card`: name up to 20 characters, tagline up to 100, `visual` from the list in 9.5, `demo` up to 80.
+- `city.stats` has up to three entries; each `value` must be a metric of the role or project named in `from`, or the build fails. Tool belt and short names must be real skill names.
+- `experience`, `achievements` and `education` may be empty; at least one public project, one skill group and one link are required.
 - `usedIn` and a role's `skills` must agree in both directions; `usedIn` names only public projects or role anchors. A unit test checks it.
 - Every flag must be listed, and no other.
 - Search titles are at most 65 characters with the name added, descriptions at most 165. A unit test checks it.
@@ -208,7 +291,22 @@ tests/unit   tests/e2e   scripts/   docs/   public/
 
 Paragraphs that start with `TODO(owner)` are questions to the owner. Keep them in the file. Rendered Markdown (the lab's project pages) shows them highlighted in dev, and in production a run of them becomes one quiet "Details coming soon." On the city's project pages they are left out, with any section that has nothing else. **Never answer one yourself.**
 
-## 4.4 The adapter
+## 4.4 Any amount
+
+The site must look finished with whatever the owner has. Nothing may assume a number.
+
+| | Fits | Beyond or below |
+| --- | --- | --- |
+| Roles | 1 to 5 panes on the billboard | more: the newest five, all of them on `/experience`. None: the panes show education, the headline and menu say "Education"; without that either, projects |
+| Projects | 1 to 7 panels | more: the first seven by `order`, all of them on `/projects`. One: no previous, next or count, and the wall shows one screen |
+| Skills | up to 12 rows of signs (9.5) | more: smaller letters and rows down to 80%, then the last ones only on `/skills`. Not grouped: you group them |
+| Figures | 0 to 3 | the block closes up |
+| Awards, education, readers, strengths | any | an empty part is left out with its heading |
+| Name | 1 to 4 words | long names shrink, never wrap inside a word except as 6.2 says |
+
+Test it with two made-up content files kept under `tests/fixtures/`: a small one (one project, no roles, one skill group, a one-word name) and a large one (seven roles, twelve projects, 70 skills, a long name).
+
+## 4.5 The adapter
 
 `core/content/cityContent.ts` is a pure function from the parts to what the city reads. The layout prints the result as JSON in the page; the app reads it there. It holds identity, roles (newest first, with full sentences and with skills cut at their brackets), stats, credits, project cards, skill groups with and without the tool belt, helix names, copy, and document titles by path. The scene gets its own smaller shape: name, roles (each summary split into sentences), projects (name, tagline, tags, two results, colour) and skill groups.
 
@@ -239,7 +337,7 @@ Load only the files used. Preload one heading face per page, and the text face w
 
 - **Gold `#eebf62`** is the accent: what is chosen, what can be pressed, accents of headings. Nothing else is gold. **Cream `#f7f4ee`** is text on plates. **Teal** is what is drawn on the pages (map, chart, helix). Teal `#8adfd6` may replace gold on the home page through `<html data-brand="teal">`; gold is the default.
 - **Plates are dark at every time of day**, like the city's signs. Text outside plates follows the time of day: cream at night and dusk, dark ink by day.
-- A project has its own `accent`; on the pages by day use a deeper mix of it. A role has a billboard hue: amber, cyan, rose, in order. A skill category has a tree hue: amber, cyan, green, violet, rose.
+- A project has its own `accent`; on the pages by day use a deeper mix of it. A role has a billboard hue: amber, cyan, rose, then again. A skill category has a tree hue: amber, cyan, green, violet, rose, then again.
 - Glows only in the dark. By day no text shadow and no glow.
 - The lab, privacy and 404 pages are always dark and use `tokens.json`: near-black ground, cyan accent, magenta second accent.
 
@@ -250,7 +348,7 @@ Load only the files used. Preload one heading face per page, and the text face w
 ## 5.5 Motion
 
 - Home headlines: each line fills its column (measured on a canvas, capped as a share of the window height) and opens from width 62 to 125 while it is uncovered from the left, 1.0 to 1.1 s, starting at 180 ms, each line 100 ms after the last.
-- Words that act, once, as their section arrives: **stack** ("Things I've built": letters fall 1.35 em and land with weight, 48 ms apart), **wave** ("Say hello": one wave, 60 ms apart), **fast** (20x: shoots in leaning 30°, 8 px too far, settles, 620 ms), **count** (190+: counts up in 900 ms), **fewer** (40%: starts 1.67 times as tall and loses the difference, 1.5 s).
+- Words that act, once, as their section arrives: **stack** ("Things I've built": letters fall 1.35 em and land with weight, 48 ms apart), **wave** ("Say hello": one wave, 60 ms apart), **fast** (shoots in leaning 30°, 8 px too far, settles, 620 ms), **count** (counts up in 900 ms), **fewer** (starts as much taller as the figure takes away, then loses it, 1.5 s). A figure like "12x" is fast; a percentage whose label says fewer, less, lower or reduced is fewer; every other number is counted; a word just appears.
 - Pages: headings rise letter by letter from behind their line's edge; paragraphs come in line by line; the story on About lights up word by word by itself in 2.6 s; large figures gather out of dots; project names print cell by cell; figures roll; the email address scrambles on hover.
 - A real element always holds the whole text for screen readers; moving letters are `aria-hidden`.
 - Each effect resets when its home section leaves and plays again on return; on pages it plays once.
@@ -283,16 +381,16 @@ Load only the files used. Preload one heading face per page, and the text face w
 ## 6.1 Time of day before the first paint
 
 - Three moods: `night`, `dusk`, `day`. The page wears `data-theme="night|day"` and `data-mood`. Dusk wears the night theme.
-- The order: the visitor's saved choice (`localStorage['hvs:theme']`), then the owner's saved default from `/api/theme`, then **night**. The HTML itself is night.
+- The order: the visitor's saved choice (`localStorage['site:theme']`), then the owner's saved default from `/api/theme`, then **night**. The HTML itself is night.
 - The inline script applies a saved choice at once and asks nothing. With no choice it sets `data-theme-wait`, which hides the body with `visibility` (not opacity: Chrome never counts text first painted at opacity 0 as shown) on night's ground, asks `/api/theme`, and shows the page when the answer comes or after 800 ms. A late answer is ignored. The default is never written into storage, where it would pass for a choice.
 - The function is authored in `core/city/theme.ts`, uses nothing but its arguments, and is inlined with `toString()`. The app awaits its promise, so the city is built once, for the right mood.
 
 ## 6.2 The opening
 
-A first visit to `/` in a tab, without a section in the address and without reduced motion, begins in mist. The inline script marks it with `data-arrive`; `sessionStorage['hvs:arrived']` remembers it.
+A first visit to `/` in a tab, without a section in the address and without reduced motion, begins in mist. The inline script marks it with `data-arrive`; `sessionStorage['site:arrived']` remembers it.
 
 - The name stands in capitals, a word to a line, each as wide as the page allows (a word over 8 letters is cut in two on phones), sharing at most 74% of the height. It is faint at first and fills from the left as the city loads.
-- When the city is there, or after 6.5 s, the letters turn to clear glass (700 ms) and the visitor flies through the stem of the **I**: the name grows 85 times (200 times on narrow screens) with an accelerating zoom, the mist lifts between 52% and 94% of the way, and the camera comes forward from 190 m behind its place. 2.7 s in all.
+- When the city is there, or after 6.5 s, the letters turn to clear glass (700 ms) and the visitor flies through the upright stem of a letter (the last I in the name; without one, the last of L, T, H, E, F, N, M, R, P, K, B, D; without any, the middle of the last letter): the name grows 85 times (200 times on narrow screens) with an accelerating zoom, the mist lifts between 52% and 94% of the way, and the camera comes forward from 190 m behind its place. 2.7 s in all.
 - If the city is not there yet, it opens onto the still picture, and the city fades in later without moving the visitor.
 - Touch devices do not wait: the name fills in 0.2 s, the way through takes 0.9 s, and there is no Skip button.
 - Any key, wheel, touch, click or Skip ends it at once. That key is spent and does nothing else; a lone modifier does nothing. Opening a page ends it for good.
@@ -339,10 +437,10 @@ On wide screens, each section after the first is **one plate in the lower left**
 | Stop | The city shows | The page adds |
 | --- | --- | --- |
 | **Hero** `#hero` | the skyline, the Herald, the waiting car | place, name (h1), role, tagline, "About me", "Fly the city", a scroll hint. Text at the left, at most 41vw or 600 px, clear of the Herald |
-| **Experience** `#about` | the billboard with all roles | headline, the three figures (20x, 190+, 40%), "Full history" to `/experience` |
-| **Projects** `#projects` | the car and five glass panels | headline, previous and next, the front project's name, "1 of 5", "Open project", "All projects" |
-| **Skills** `#skills` | 34 neon signs on a tree | headline, All and the five categories as buttons in their colours, "All skills" to `/skills` |
-| **Contact** `#contact` | a room high above the city | headline, email, GitHub, LinkedIn, résumé, "Write a message" |
+| **Experience** `#about` | the billboard with the roles | headline, the headline figures, "Full history" to `/experience` |
+| **Projects** `#projects` | the showpiece and a glass panel for each project | headline, previous and next, the front project's name, its place ("1 of n"), "Open project", "All projects" |
+| **Skills** `#skills` | a neon sign for each skill on a tree | headline, All and the categories as buttons in their colours, "All skills" to `/skills` |
+| **Contact** `#contact` | a room high above the city | headline, email, the owner's links, résumé, "Write a message" |
 
 - **Projects:** plate and panels follow each other. Turning them by button or arrow key is announced politely; when they move on by themselves (after 9 s) it is not. While the plate is hovered or focused the panels hold still. Clicking the front panel opens its project.
 - **Skills:** choosing a category folds the other signs away, in the scene and by button alike. Clicking a sign chooses its category.
@@ -367,7 +465,7 @@ Offered on wide windows with a fine pointer only, as "Fly the city" (F) and "Pho
 - **Limits:** a rounded rectangle 4,200 by 5,600 m around (0, -1006), from just above the road to 1,500 m. From 420 m before it, a honeycomb of orange light glows ahead, three arrows point home, and the panel says "Turn left", "Turn round", "Come down" or "Good, this way is home".
 - **Gates:** five rings of light, 8.5 m in radius, open in flight near each landmark. Flying through one lands at its stop.
 - **Photo mode:** a free camera outside walls. Lens 14 to 200 mm, focus (click to set), blur, tilt ±30°, rain 0 to 100%, "Hold the moment", hide everything (H), save a PNG named `city-<mood>-<time>.png`. From flight it returns to flight.
-- **Hidden sensors:** five brass buoys with a blue light. Clicking or flying past one turns it gold and says "Sensor 2 of 5". Kept in `localStorage['hvs:sensors']`. The fifth earns a show: 20 s of drones that climb over the canyon, draw the initials HS, turn once and scatter.
+- **Hidden sensors:** five brass buoys with a blue light. Clicking or flying past one turns it gold and says "Sensor 2 of 5". Kept in `localStorage['site:sensors']`. The fifth earns a show: 20 s of drones that climb over the canyon, draw the owner's initials, turn once and scatter.
 - Clicking any neon sign makes it flare, stutter, spark and recover.
 
 ---
@@ -450,10 +548,10 @@ Along the camera's route, within 320 m, buildings have real piers, reveals, corn
 ## 9.5 Landmarks
 
 1. **The Herald** (hero): an original armoured, winged figure, one arm raised with a small ringed planet, 350 m tall, standing on a drum tower of 128 m width at (0, 640, -1500), facing the canyon. `npm run herald` sculpts it as a signed distance field (torso, head with helmet, layered feathers, pleated armour, staff arm), meshes it, and writes `public/scene/herald.bin`: quantised positions and normals, under 1 MB. It is drawn as light: once into depth only so near surfaces hide far ones, once as a rim-lit teal skin that never burns to white, once faintly as insides; fine scan lines and a rare dip. It holds back the sky behind it, or clouds turn it milky, and throws teal light into the haze and on nearby walls. By day it is a ghost. Around its feet, at y = 636 on a ring of 204 m radius, the **owner's name** in bent glass tubes 54 m high turns so it is always read from the visitor's side, lit letter by letter.
-2. **Ledger Tower** (experience): a round tower of dark granite ribbed in bronze at (97, 600), 92 m across, 460 m high. Bent round it at y = 246, radius 47 m, hangs the **billboard**: one pane of see-through glass for each role, each 27.6 m wide round the curve and 43 m high, 1.5 m apart, framed in neon in its role's hue (amber, cyan, rose), under the word EXPERIENCE in glass tube 5.6 m high. A pane has dates, title, team, the summary sentence by sentence, and a small moving line picture (boards merging; channels recorded; cells evened out). It bends with the number of roles.
-3. **The deck** (projects): an open workshop hung over Foundry Avenue at (260, 96, 120), 26 m square, under steel trusses, with a tool wall, benches, tyre rack, crane, trolley jack and crates. On a bronze-rimmed turntable, one turn in 90 s, stands the **E16**, a Formula Student electric race car at true scale: 2.95 m long, 1.55 m wheelbase, 0.235 m tyre radius, coral-red wrap with a white nose, carbon wings with real aerofoil sections (three elements in front, four behind), double wishbones, pushrods, slick tyres on three-spoke rims, roll hoops, sidepods, accumulator, harness, cable looms, race number E16, the owner's initials on the wing's end plates. Behind it on an arc of 6.4 m stand **one curved glass panel for each project**, 2.7 by 3.4 m: name, tagline, tags, two results, and below them a live line drawing by the card's `visual`: six layers of a board lifting apart; a LiDAR fan over a coned track; laps drawn over each other; cards moving through a board's columns; a web page assembling itself. The front panel stands straight behind the car as the visitor sees it. The arc turns by whole panels, by button, arrow key, drag or by itself.
-4. **The Circuit Tree** (skills): a glass tower at (150, -760), 425 m high, whose white lattice is a circuit board grown into a tree: gold tracks with 45° corners and beads of light climbing them, black chips as balconies, gardens, lanterns, a canopy. On its branches hangs **one neon sign for each skill**, dark enamel in a bronze frame with letters in its category's hue. Signs hang four to a row, 47 and 91 m either side of the trunk, rows 11.3 m apart from y = 374 down, each category starting a new row. On the phone tier two to a row at 40 m, rows 9.4 m apart.
-5. **The black tower and its room** (contact): glossy black glass wound round itself with threads of light up its edges, at (-323.5, -231), 583.5 m to its tip. One storey is a real room, origin (-310, 468, -245.5), 6.7 m high: glass from floor to ceiling on two sides in thin black frames, with bars towards the Herald at x = -5.45, -2.9, -0.35 and 2.15 at local z = -4.46, so the whole Herald stands in one pane and the form can hang in the pane from -2.9 to -0.35. Walnut kidney desk with three monitors (a data bus log, a firmware build, a LiDAR sweep, each labelled SIMULATION), keyboard, banker's lamp, a circuit board under a magnifier, a chair turned away as if someone just stood up, a rug, books, a bed with creased linen, plants, a poster for an airline that never was. The camera comes in through a glass leaf that draws aside, with one ripple through the picture. Rain beads and runs on the window at night, each drop showing the city upside down.
+2. **Ledger Tower** (experience): a round tower of dark granite ribbed in bronze at (97, 600), 92 m across, 460 m high. Bent round it at y = 246, radius 47 m, hangs the **billboard**: one pane of see-through glass for each role, each 27.6 m wide round the curve and 43 m high, 1.5 m apart, framed in neon in its role's hue (amber, cyan, rose), under the word EXPERIENCE in glass tube 5.6 m high. A pane has dates, title, team, the summary sentence by sentence, and a small moving line picture that fits the role's work and claims nothing. Panes are centred on the visitor's view; with one to three the camera's view holds them all.
+3. **The deck** (projects): an open workshop hung over Foundry Avenue at (260, 96, 120), 26 m square, under steel trusses, with a tool wall, benches, tyre rack, crane, trolley jack and crates. On a bronze-rimmed turntable, one turn in 90 s, stands the **showpiece** (`city.showpiece`): something from the owner's work, built in code from their description with real materials and at least the detail of the vehicles in 9.6, within 3 m by 1.6 m and 1.2 m high, so that the panels behind stay clear. The tools round it suit it. Without one: an original streamlined concept car. Behind it on an arc of 6.4 m stand **one curved glass panel for each project**, 2.7 by 3.4 m: name, tagline, tags, two results, and below them a live line drawing by the card's `visual`: **layers** (sheets lifting apart), **scan** (a fan sweeping over a scene), **trace** (curves drawn over each other), **pipeline** (cards moving through columns), **site** (a web page assembling itself), **network** (nodes passing messages), **chart** (bars and a line settling), **document** (text read and marked), **signal** (two waves on a scope, for anything else). Draw all nine. The same drawings serve the wall, the project page and the plate without 3D. The front panel stands straight behind the car as the visitor sees it. The arc turns by whole panels, by button, arrow key, drag or by itself.
+4. **The Circuit Tree** (skills): a glass tower at (150, -760), 425 m high, whose white lattice is a circuit board grown into a tree (scenery, whatever the owner's field): gold tracks with 45° corners and beads of light climbing them, black chips as balconies, gardens, lanterns, a canopy. On its branches hangs **one neon sign for each skill, everyday tools too**, dark enamel in a bronze frame with letters in its category's hue. Signs hang four to a row, 47 and 91 m either side of the trunk, rows 11.3 m apart from y = 374 down, each category starting a new row. On the phone tier two to a row at 40 m, rows 9.4 m apart.
+5. **The black tower and its room** (contact): glossy black glass wound round itself with threads of light up its edges, at (-323.5, -231), 583.5 m to its tip. One storey is a real room, origin (-310, 468, -245.5), 6.7 m high: glass from floor to ceiling on two sides in thin black frames, with bars towards the Herald at x = -5.45, -2.9, -0.35 and 2.15 at local z = -4.46, so the whole Herald stands in one pane and the form can hang in the pane from -2.9 to -0.35. Walnut kidney desk with three monitors (invented working screens that suit the owner's field, each labelled SIMULATION), keyboard, banker's lamp, one or two tools of their trade, a chair turned away as if someone just stood up, a rug, books, a bed with creased linen, plants, a poster for an airline that never was. The camera comes in through a glass leaf that draws aside, with one ripple through the picture. Rain beads and runs on the window at night, each drop showing the city upside down.
 6. **The Boiler Cathedral** at (612, 130): a vaulted brick power hall that closes the view down Foundry Avenue, furnace light behind its great window, four steaming stacks.
 
 Hovering a landmark brightens it and shows its label; a click flies there. Buildings in between block both.
@@ -498,7 +596,7 @@ In this order: scene in linear HDR with motion vectors, into which height haze a
 
 On the phone tier also: one paint shader for every vehicle, half the cars, all silhouettes in one band, no motion vectors for things that stand still, clear sheets drawn once, and nothing built that only free flight shows.
 
-**Choosing:** no WebGL 2, or WebGL drawn in software: `off`. Touch only: `phone`. Data saver, a weak integrated card, 2 cores or 2 GB: `low`. 4 cores, 4 GB, reduced motion, or an entry-level card (such as RTX x050, GTX, Iris, Radeon integrated): `medium`. Else `high`. `?quality=high|medium|low|phone|off` overrides and is remembered in `localStorage['hvs:quality']`; `?quality=auto` forgets it.
+**Choosing:** no WebGL 2, or WebGL drawn in software: `off`. Touch only: `phone`. Data saver, a weak integrated card, 2 cores or 2 GB: `low`. 4 cores, 4 GB, reduced motion, or an entry-level card (such as RTX x050, GTX, Iris, Radeon integrated): `medium`. Else `high`. `?quality=high|medium|low|phone|off` overrides and is remembered in `localStorage['site:quality']`; `?quality=auto` forgets it.
 
 **Governor:** judge the median of 45 frames. Over 19.5 ms, lower the resolution a step (1, 0.9, 0.8, 0.71, 0.62), and only at the bottom step down a tier, never to `off`. Under 17.4 ms for 9 s, go one step up; a step up that fails is not tried again for a minute. Ignore frames over 250 ms. A chosen tier is held.
 
@@ -531,31 +629,31 @@ It knows nothing of React. A lost context or any failure calls `error`, and the 
 
 # Part 10. The pages over the city
 
-Each is a scrolling `role="dialog"` over the live city. Behind the first screen the city moves under a light veil; further down the veil deepens and the city stops drawing. The bar has "Back to the city" and the sky switch; the menu stays. Escape closes. Focus goes to the back button unless the reader is already in a field. Every page but Contact ends with a strip: an invitation, email, GitHub, LinkedIn, résumé, Privacy, copyright. Contact has only the last two.
+Each is a scrolling `role="dialog"` over the live city. Behind the first screen the city moves under a light veil; further down the veil deepens and the city stops drawing. The bar has "Back to the city" and the sky switch; the menu stays. Escape closes. Focus goes to the back button unless the reader is already in a field. Every page but Contact ends with a strip: an invitation, email, the owner's links, résumé, Privacy, copyright. Contact has only the last two.
 
 ## 10.1 About, `/about`
 
 1. **First screen:** the introduction as h1, the story below it lighting up word by word, links; beside them the activity chart on a plate.
-2. **Map:** a 3D map that stays pinned while three turns of scrolling go India, Maharashtra, Mumbai and Navi Mumbai. The words change at once and the camera flies all the way each time. Regions are extruded blocks drawn in fine grain in teal; the two cities rise in gold with pins "where I study" and "where I live". A picker below steps through the places; a scale bar shows kilometres. Data: `map.json` (Appendix A): offsets from `home` in units of `grid` degrees, longitude first, flat pairs. Below the map, small, the credit the data's licence asks for: DataMeet boundaries (CC BY 4.0) and municipal wards (CC BY-SA 2.5 IN), simplified, with links to `https://github.com/datameet/maps` and `https://github.com/datameet/Municipal_Spatial_Data`. Without WebGL the three texts stand one under another.
-3. **Experience:** the three figures; then the roles beside a tower drawn in SVG with a floor for each role and a small scene in each room. The lift goes to the role being read, whose floor lights in its hue. Each role has all its sentences and skills; on phones the work folds behind "What I did", open when the link names that role. Then awards and education.
-4. **What I'm good at:** three strengths beside the **helix**: skills as beads on a double strand of about 20,000 grains, dragged to spin, with a picker by category that spreads that category out and lights its beads in its hue. WebGL, with a 2D canvas fallback. Names are real list items.
+2. **Map:** a 3D map that stays pinned while three turns of scrolling go from the region of the world, to the country, to the city. The words change at once and the camera flies all the way each time. Regions are extruded blocks drawn in fine grain in teal; the owner's country rises above its neighbours, and their city, or two, stands on it as a gold block with a pin and its note. A picker below steps through the places; a scale bar shows kilometres. At the last stage, where there are no finer outlines, the city is a gold disc on a faint ten-kilometre grid. Coordinates are city level, looked up by you, never an address. `npm run map` makes `src/core/city/about/map/map.json` from the `world-atlas` package (Natural Earth, public domain; countries at 1:50m) for the country and what lies round it; GeoJSON the owner gave (states, districts, wards) refines the last two stages, with the credit its licence asks for shown small below. Borders are the data's: if the owner's country draws them otherwise, say in the report that own data can replace them. Without WebGL the three texts stand one under another.
+3. **Experience:** the headline figures; then the roles beside a tower drawn in SVG with a floor for each role and a small scene in each room that suits the role. The lift goes to the role being read, whose floor lights in its hue. Each role has all its sentences and skills; on phones the work folds behind "What I did", open when the link names that role. Then awards and education.
+4. **What I'm good at:** the strengths beside the **helix**: skills as beads on a double strand of about 20,000 grains, dragged to spin, with a picker by category that spreads that category out and lights its beads in its hue. WebGL, with a 2D canvas fallback. Names are real list items.
 5. **Good to know:** a short text for each kind of reader. Then the invitation to write.
 
-`/experience` shows only part 3 and `/skills` only part 4, each under its own h1; `/experience#daq` opens at that role. Heavy parts mount when they are a screen away and fail quietly.
+`/experience` shows only part 3 and `/skills` only part 4, each under its own h1; `/experience#<anchor>` opens at that role. Heavy parts mount when they are a screen away and fail quietly.
 
 ## 10.2 The activity chart
 
 A year in grains: a cluster for each day, denser and brighter the busier, in two half years when narrow. A picker chooses the month, another the category; pointing at a day or using arrow keys names it. It shows public GitHub contributions, and merges hours the owner recorded in the lab (13.4): kinds appear once they have a value, "All hours" when there are two or more. The heading follows ("Where my time goes", or "My GitHub, day by day").
 
-`npm run github` reads the public contribution calendar of the user in `socials` from `https://github.com/users/<name>/contributions`, checks that days and sum agree, and writes the last twelve months to `src/content/activity.json`. Run it once in the build. If it fails, write `{ "from": null, "to": null, "days": [] }`, let the plate say "Activity is not available right now", and list it in the report. Never make up days.
+`npm run github` reads the public contribution calendar of the GitHub user in `socials` from `https://github.com/users/<name>/contributions`, checks that days and sum agree, and writes the last twelve months to `src/content/activity.json`. Run it once in the build. Without a GitHub link the chart shows recorded hours only, and while there are none the plate is left out. If the reading fails, write `{ "from": null, "to": null, "days": [] }`, let the plate say "Activity is not available right now", and list it in the report. Never make up days.
 
 ## 10.3 Projects, `/projects`
 
-The projects as screens round the inside of a curved room, drawn column by column on one 2D canvas, the middle one live with its project's drawing. Move by wheel, drag, arrow keys or buttons; with five or more it goes round for all but the wheel, which gives the page back at the ends. Filters by field (All, Embedded, Data, Web, AI, with counts) and a Wall or Grid switch, both kept for the visit. The canvas is hidden from assistive technology; beside it is a real link to each project. Below: "Want to know who built them?" and a button to About.
+The projects as screens round the inside of a curved room, drawn column by column on one 2D canvas, the middle one live with its project's drawing. Move by wheel, drag, arrow keys or buttons; with five or more it goes round for all but the wheel, which gives the page back at the ends. Filters by field (All, then `city.filters`, with counts) and a Wall or Grid switch, both kept for the visit. The canvas is hidden from assistive technology; beside it is a real link to each project. Below: "Want to know who built them?" and a button to About.
 
 ## 10.4 A project, `/projects/<slug>`
 
-Its live screen and story on the left, facts pinned on the right: position ("1 of 5"), title, tagline, role, field, built with, link out. Results stand on plates lined in the project's colour. Then the sections that have content, and the next project as a large link. From the wall the chosen screen grows into this one; from the city the page opens out of the front panel and closes back into it. Previous and Next keep the keyboard's place.
+Its live screen and story on the left, facts pinned on the right: position ("1 of n"), title, tagline, role, field, built with, link out. Results stand on plates lined in the project's colour. Then the sections that have content, and the next project as a large link. From the wall the chosen screen grows into this one; from the city the page opens out of the front panel and closes back into it. Previous and Next keep the keyboard's place.
 
 ## 10.5 Contact, `/contact`
 
@@ -563,7 +661,7 @@ Words, email, links and place; the form on a plate; between them a small **radio
 
 ## 10.6 The small pages
 
-`/privacy` prints `pages.privacy` and holds the switch for return visits. The 404 page prints `pages.notFound`. Both use the classic shell: header with the monogram HVS, nav from `nav`, footer; short boot loader (stroke-drawn monogram, at least 1.2 s, at most 6 s from navigation start, skippable, once per session, gone at once if its script is late); page transitions with a scanline wipe; optional custom cursor on fine pointers; skip link; toasts.
+`/privacy` prints `pages.privacy` and holds the switch for return visits. The 404 page prints `pages.notFound`. Both use the classic shell: header with the owner's monogram, nav from `nav`, footer; short boot loader (stroke-drawn monogram, at least 1.2 s, at most 6 s from navigation start, skippable, once per session, gone at once if its script is late); page transitions with a scanline wipe; optional custom cursor on fine pointers; skip link; toasts.
 
 ---
 
@@ -636,9 +734,9 @@ All optional. Without `DATABASE_URL` nothing is counted, public endpoints answer
 
 ## 13.1 Collecting
 
-- **Privacy comes first.** Never stored: IP address, user agent, names, emails, form contents, full referrers, query strings, error messages. With Do Not Track or Global Privacy Control nothing is sent and nothing is asked. Never inside `/lab`, nor from the owner's browser: opening the lab sets `localStorage['hvs-owner']`, and a switch there undoes it.
-- **Return visits** only after Accept on a small sign, "Count my return visits? Accept, Decline, Privacy", both answers looking alike. Accept keeps a random ID (`hvs-visitor`); the server stores only its SHA-256. Decline deletes it. The choice is in `hvs-analytics-consent`. Hashes are forgotten a year after last seen. `/privacy` must stay true to the code.
-- The browser batches events and posts them with `sendBeacon` as plain text: `view` (path, window size, screen width, referrer, first of the visit, UTM tags), `leave` (visible time, INP, CLS, scroll share), `click` (place as shares), `speed` (TTFB, LCP), `act` (resume, email, linkedin, github, demo, repo, out; the kind only, never the address; an element may name its own with `data-track`), `error` (`notfound` or `js`, once each per view), `city` (loading stages and frame rate, or that the visitor left first).
+- **Privacy comes first.** Never stored: IP address, user agent, names, emails, form contents, full referrers, query strings, error messages. With Do Not Track or Global Privacy Control nothing is sent and nothing is asked. Never inside `/lab`, nor from the owner's browser: opening the lab sets `localStorage['site-owner']`, and a switch there undoes it.
+- **Return visits** only after Accept on a small sign, "Count my return visits? Accept, Decline, Privacy", both answers looking alike. Accept keeps a random ID (`site-visitor`); the server stores only its SHA-256. Decline deletes it. The choice is in `site-analytics-consent`. Hashes are forgotten a year after last seen. `/privacy` must stay true to the code.
+- The browser batches events and posts them with `sendBeacon` as plain text: `view` (path, window size, screen width, referrer, first of the visit, UTM tags), `leave` (visible time, INP, CLS, scroll share), `click` (place as shares), `speed` (TTFB, LCP), `act` (resume, email, linkedin, github, demo, repo, out, by the link's host; the kind only, never the address; an element may name its own with `data-track`), `error` (`notfound` or `js`, once each per view), `city` (loading stages and frame rate, or that the visitor left first).
 - **`POST /api/collect`:** bots get 204; at most 16 KB, 50 events, 60 batches a minute for each address, 20,000 events a day (the rest counted as dropped). A batch is taken whole or refused. Events must belong to a known view. Only real pages count, except views the 404 page marks. The server adds time, country and continent (`x-vercel-ip-country`), and device class; it cuts the referrer to its host and the screen to laptop or large (from 1920 px). It never breaks a page.
 - `astro dev` never writes, unless `ANALYTICS_IN_DEV=1`.
 
@@ -653,11 +751,11 @@ All optional. Without `DATABASE_URL` nothing is counted, public endpoints answer
 
 ## 13.3 Profiles, `/lab/profiles`
 
-The owner's numbers over time: GitHub (REST plus the public calendar; optional `GITHUB_TOKEN`), LeetCode (unofficial GraphQL), Stack Overflow, Codeforces, dev.to, or by hand with up to 8 named numbers. One snapshot for each UTC day. Cards show the latest, the change over 7 days and a 90-day line. A reader that fails says why in a few words, and never stops the others. The first visit adds GitHub `hrsin`, LeetCode `hrsin` and LinkedIn by hand, once ever.
+The owner's numbers over time: GitHub (REST plus the public calendar; optional `GITHUB_TOKEN`), LeetCode (unofficial GraphQL), Stack Overflow, Codeforces, dev.to, or by hand with up to 8 named numbers. One snapshot for each UTC day. Cards show the latest, the change over 7 days and a 90-day line. A reader that fails says why in a few words, and never stops the others. The first visit adds the profiles in `lab.profiles`, once ever.
 
 ## 13.4 Hours, `/lab/hours`
 
-Hours for each kind and day in quarter hours, at most 24 a day, from 2020 to today in `Asia/Kolkata`. An empty box is "not recorded". Up to 12 kinds; five are added once ever: Coding, Gaming, YouTube, Socials, Relaxing. The ids `github`, `all` and `date` are reserved. `GET /api/activity` serves the last 366 days, cached at the edge for 10 minutes, for the public chart.
+Hours for each kind and day in quarter hours, at most 24 a day, from 2020 to today in `profile.timeZone`. An empty box is "not recorded". Up to 12 kinds; those in `lab.hourKinds` are added once ever. The ids `github`, `all` and `date` are reserved. `GET /api/activity` serves the last 366 days, cached at the edge for 10 minutes, for the public chart.
 
 ## 13.5 The default time of day
 
@@ -676,9 +774,9 @@ Hours for each kind and day in quarter hours, at most 24 a day, from 2020 to tod
 
 # Part 15. Search and sharing
 
-- One source for each page's metadata, from `pages.search`: title `<Page> · Harshvardhan Singh` (home: name, short role, city), description, canonical without trailing slash, Open Graph and Twitter tags.
+- One source for each page's metadata, from `pages.search`: title `<Page> · <name>` (home: name, short role, city), description, canonical without trailing slash, Open Graph and Twitter tags.
 - **Preview images** at build, 1200x630 PNG for each page and project, with satori and sharp: dark glass, gold double line, eyebrow, title, up to four tags, domain.
-- **Structured data:** `Person` and `WebSite` on home, `ProfilePage` about that person on About, `CreativeWork` on each public project. Only what the content says: `award: true` entries as awards; the college as `affiliation`, not `alumniOf`, since the degree is unfinished; no image, as there is none.
+- **Structured data:** `Person` and `WebSite` on home, `ProfilePage` about that person on About, `CreativeWork` on each public project. Only what the content says: `award: true` entries as awards; a school as `alumniOf` once the degree is finished, before that as `affiliation`; no image, as there is none.
 - Icons from the monogram: SVG, ICO (16, 32, 48), Apple touch, manifest icons with a maskable one.
 - `robots.txt` allows all but `/lab` and `/api/` and names the sitemap. Unlisted projects, lab, 404 and privacy are kept out as Part 2.3 says; unlisted, lab and 404 send `noindex`.
 
@@ -700,7 +798,7 @@ Validate on the server whatever the browser checked. Build DOM from nodes, not s
 
 ## 16.4 Private settings
 
-`.env.example` (Appendix A) lists them; `.env.local` holds real ones and is ignored by git. All are optional to the build. A unit test fails if a tracked text file holds a `+91` phone number, a private key or a filled `.env` file.
+`.env.example` (Appendix A) lists them; `.env.local` holds real ones and is ignored by git. All are optional to the build. A unit test fails if a tracked text file holds something like a phone number (`+` and 8 to 15 digits), a private key or a filled `.env` file.
 
 ---
 
@@ -722,7 +820,7 @@ With the city on: it builds; a link to a stop starts there; three notches fly an
 
 ## 17.3 Budgets, as Lighthouse CI assertions
 
-Median of three runs on `/`, `/projects`, `/projects/six-layer-ecu` and `/contact`, phone and desktop: performance at least 0.85, accessibility and best practices 0.95, SEO 1.0, LCP at most 2.5 s, CLS at most 0.05, no console errors; total blocking time over 300 ms warns. First script at most 150 KB compressed before the 3D.
+Median of three runs on `/`, `/projects`, the first project and `/contact`, phone and desktop: performance at least 0.85, accessibility and best practices 0.95, SEO 1.0, LCP at most 2.5 s, CLS at most 0.05, no console errors; total blocking time over 300 ms warns. First script at most 150 KB compressed before the 3D.
 
 ## 17.4 CI
 
@@ -749,11 +847,12 @@ Finish each milestone, with its proof, before the next. Keep the site running th
 
 | # | Milestone | Proof |
 | --- | --- | --- |
-| 1 | Tools: unpack, install, configs, aliases, lint guard, tokens, empty routes, `verify`, CI file | `verify` passes; a planted `react` import in `core` fails lint |
-| 2 | Content: schemas, plugin, loader, adapter, integrity tests | a broken field is reported with its line |
+| 0 | The owner's data (0.1), then `content.yaml` | every required item of 0.2 found or answered; no `REPLACE` left |
+| 1 | Tools: install, configs, aliases, lint guard, tokens, empty routes, `verify`, CI file | `verify` passes; a planted `react` import in `core` fails lint |
+| 2 | Content: schemas, plugin, loader, adapter, integrity tests | a broken field is reported with its line; the small and large fixtures of 4.4 pass |
 | 3 | Classic shell, components, behaviours, 404, privacy | axe clean; works without JS |
 | 4 | City page without 3D: layout, mist, boot scripts, plain page, app, sections, routes, menu, sky switch, flat state, signs | every fact readable at 360 and 1440, three moods, keyboard only |
-| 5 | Pages: About (map, chart, tower, helix), Projects, project pages, Contact and its mast; first screens | browser tests pass; LCP under 2.5 s on the phone profile |
+| 5 | Pages: About (map data and chart, tower, helix), Projects, project pages, Contact and its mast; first screens | browser tests pass; LCP under 2.5 s on the phone profile |
 | 6 | Contact endpoint, metadata, preview images, icons, résumé PDF, headers, local server | header test, form tests |
 | 7 | Lab: gate, login, invites, Google, pages, flags, terminal | gate tests, including those that must be refused |
 | 8 | Analytics, profiles, hours, settings, dashboard | tests with an in-memory store and one that runs the SQL shapes; sample dashboard looked at |
@@ -790,6 +889,8 @@ Playwright's Chromium draws WebGL in software with `--use-angle=swiftshader --en
 - [ ] Each stop, page and menu has been looked at in three moods at 360, 768, 1280 and 1920 px.
 - [ ] No text under its contrast; no control without its states; nothing reachable by mouse alone except free flight's extras.
 - [ ] No building, sign or vehicle comes through the camera on any flight.
+- [ ] The site has been looked at with the small and the large fixture of 4.4, at 390 and 1440 px.
+- [ ] No placeholder or sample person is in the built site.
 - [ ] Every public fact of the content file is on the site, and no other claim is.
 - [ ] No console error, no policy violation, no request to another origin.
 - [ ] Mounting and disposing the city five times leaks no context and no listener.
@@ -825,7 +926,7 @@ Each cost days. Do not repeat them.
 Write, short and tested by following them once:
 
 - `README.md`: what it is, requirements, scripts, structure. `src/content/README.md`: every field of the content file.
-- `docs/HANDBOOK.md`: recipes for the owner: add, edit or hide a project; add a role or skill; change colours, words, the default flag values; update the résumé (`docs/source/resume.html`, then `npm run resume`); send an invite; tag links with UTM; what to do when CI fails.
+- `docs/HANDBOOK.md`: recipes for the owner: add, edit or hide a project; add a role or skill; change colours, words, the default flag values; update the résumé (`npm run resume`, or an own PDF); send an invite; tag links with UTM; what to do when CI fails.
 - `docs/DEPLOY.md`: step by step for Vercel: import the repository (framework Astro, build command left to `vercel.json`), settings with what each is for, Resend, lab login, Google keys, Neon and the daily job, preview protection for Lighthouse, checking a deploy with `curl`, rolling back, publishing films, moving to an own domain.
 - `docs/SCENE.md`: a map of the engine and how to change it. `docs/DECISIONS.md`: what you chose and why.
 
@@ -834,7 +935,8 @@ End with a report, plain and short:
 1. What was built, by milestone.
 2. The results of verify, browser tests and Lighthouse, with numbers and the machine they ran on.
 3. What was not done or could not be checked, and why.
-4. What the owner does next, in order, with exact commands and links into `DEPLOY.md`.
+4. Which texts you wrote yourself, for the owner to check, and which optional items are missing.
+5. What the owner does next, in order, with exact commands and links into `DEPLOY.md`.
 
 Say nothing works that you have not seen working.
 
@@ -842,12 +944,12 @@ Say nothing works that you have not seen working.
 
 # Appendix A. Files to unpack
 
-Boundary data in `map.json` is simplified from [DataMeet](https://github.com/datameet) (CC BY 4.0; municipal wards CC BY-SA 2.5 IN). Everything else is the owner's own.
+None of these holds data about the owner.
 
 #### FILE: package.json
 ~~~~~json
 {
-  "name": "code-hvs",
+  "name": "portfolio",
   "type": "module",
   "version": "0.0.1",
   "private": true,
@@ -878,6 +980,7 @@ Boundary data in `map.json` is simplified from [DataMeet](https://github.com/dat
     "mist": "node scripts/build-mist.ts",
     "nameplate": "node scripts/build-nameplate.ts",
     "resume": "node scripts/build-resume.ts",
+    "map": "node scripts/build-map.ts",
     "diagrams": "node scripts/diagrams.ts",
     "github": "node scripts/fetch-github.ts",
     "private": "node scripts/check-private.ts",
@@ -920,6 +1023,7 @@ Boundary data in `map.json` is simplified from [DataMeet](https://github.com/dat
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.188.0",
+    "@types/topojson-client": "3.1.5",
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.3",
     "globals": "17.15.0",
@@ -928,9 +1032,11 @@ Boundary data in `map.json` is simplified from [DataMeet](https://github.com/dat
     "prettier-plugin-astro": "1.1.2",
     "satori": "0.64.3",
     "sharp": "0.35.6",
+    "topojson-client": "3.1.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2",
+    "world-atlas": "2.0.2",
     "yaml": "2.9.1"
   }
 }
@@ -1128,6 +1234,7 @@ src/core/city/scene/data/
 #### FILE: .gitignore
 ~~~~~text
 node_modules/
+owner/
 dist/
 .astro/
 .vercel/
@@ -1156,7 +1263,7 @@ public/city-video/
 # Contact form: Resend's key, and the inbox that receives messages.
 RESEND_API_KEY=
 CONTACT_TO_EMAIL=
-# Optional sender, e.g. "code-hvs <contact@example.com>", once the domain is verified in Resend.
+# Optional sender, e.g. "Your Name <contact@example.com>", once the domain is verified in Resend.
 # Unset: Resend's test sender, which only delivers to the account's own inbox.
 CONTACT_FROM_EMAIL=
 
@@ -1343,73 +1450,34 @@ jobs:
           retention-days: 14
 ~~~~~
 
-#### FILE: src/content/content.yaml
+#### FILE: docs/content.template.yaml
 ~~~~~yaml
-# ALL THE WORDS AND FACTS ON THE SITE ARE IN THIS FILE.
+# ALL THE WORDS AND FACTS ON THE SITE. Copy to src/content/content.yaml and replace every REPLACE.
+# Lists with one entry here take as many as there are. Leave out a list's entries, or a field marked
+# optional, when there is nothing true to put there.
 #
-# How to edit
-#   1. Change the text after a colon and save. `npm run dev` shows the result straight away.
-#   2. Run `npm run verify` before you commit. A mistake is reported with its line number.
-#
-# Rules of the format (YAML)
-#   - Indentation has meaning. Keep the spaces at the start of a line as they are; never use tabs.
-#   - Long text goes under `>-`, indented. It can hold any character, and its lines are joined into one.
-#   - Text on the same line as its key needs 'quotes' if it contains ": " or " #", or starts with a
-#     symbol. A value that is only a number needs them too: '2'.
-#   - Lines that start with # are notes like this one. The site ignores them.
-#
-# To add a project, role or skill, copy an existing entry and change it. Every field is explained in
-# src/content/README.md. Only write things that are true and that you are happy to publish.
-#
-# Parts, in order (search for the name with its colon, such as "projects:"):
-#   profile, socials, nav, city, experience, projects, skills, achievements, education, pages, flags
+# YAML: indentation has meaning; long text goes under `>-`; quote text with ": " or " #" in it.
 
-# ================================================================================================
-# PROFILE: your name, title and contact details, used on every page
-# ================================================================================================
+# PROFILE
 profile:
-  name: Harshvardhan Singh
-  title: Software Engineer — Systems, Data Processing & Performance Optimization
-  # the sentence under your name on the home page
-  tagline: >-
-    I build fast, reliable software: real-time systems, data pipelines, AI tools and web apps.
-  summary: >-
-    Software engineer with hands-on experience building reliable, performance-oriented systems
-    across embedded software, data acquisition, and intelligent applications. Strong foundation in
-    systems programming, data processing, and hardware–software integration, with an interest in
-    scalable infrastructure, machine learning, and data-intensive applications.
-  location: Mumbai, India
-  email: code.hvs@gmail.com
-  # the site's address, without https://
-  domain: code-hvs.vercel.app
+  name: REPLACE
+  title: REPLACE # "Short role — more", the part before the dash is used alone in titles
+  tagline: REPLACE # one sentence under the name on the home page
+  summary: REPLACE
+  location: REPLACE # City, Country
+  timeZone: REPLACE # such as Europe/Paris: the lab's days are the owner's days
+  email: REPLACE
+  domain: localhost # the site's address, without https://
   resume: /resume.pdf
+  monogram: REPLACE # up to three letters
 
-# ================================================================================================
-# SOCIALS: your links. The email address itself comes from the profile above.
-# ================================================================================================
+# SOCIALS: the email address itself comes from the profile
 socials:
-  - type: link
-    id: github
-    label: GitHub
-    icon: github
-    handle: hrsin
-    url: https://github.com/hrsin
-  - type: link
-    id: linkedin
-    label: LinkedIn
-    icon: linkedin
-    handle: harshvsingh2027
-    url: https://www.linkedin.com/in/harshvsingh2027
-  - type: email
-    id: email
-    label: Email
-    icon: mail
+  - { type: link, id: REPLACE, label: REPLACE, icon: REPLACE, handle: REPLACE, url: REPLACE }
+  - { type: email, id: email, label: Email, icon: mail }
 
-# ================================================================================================
-# NAV: the links at the top of the lab, privacy and 404 pages
-# ================================================================================================
+# NAV: the lab, privacy and 404 pages
 nav:
-  logo: { label: HVS, href: / }
   items:
     - { label: About, href: /about }
     - { label: Projects, href: /projects }
@@ -1418,69 +1486,37 @@ nav:
     - { label: Contact, href: /contact, variant: primary }
   resume: { label: Resume, href: /resume.pdf }
 
-# ================================================================================================
 # CITY: the words on the home, About, Projects and Contact pages
-# Your roles, projects and skills are in their own parts further down.
-# ================================================================================================
 city:
-  # The three large figures. `value` must also be a metric of the role in `from`.
+  brand: gold # or teal
+  # What stands on the turntable at Projects, in a sentence or two. Optional.
+  showpiece: >-
+    An original streamlined concept car, cream and deep red.
+  # Up to three. `value` must also be a metric of the role or project in `from`.
   stats:
-    - { from: lead, value: 20x, label: faster ECU processing, short: Speed }
-    - from: daq
-      value: 190+
-      label: sensor channels at 100% uptime
-      short: Channels
-    - { from: bms, value: 40%, label: fewer cell faults, short: Faults }
-  # Skills shown as tools. Names exactly as under `skills`.
-  toolbelt: [Git, STM32CubeIDE, Altium, asammdf GUI, Docker]
-  # Shorter names for the helix on About, where the full one does not fit.
-  shortSkillNames:
-    Python (Tkinter, data pipelines): [Python]
-    Linux & Shell Scripting: [Linux & shell scripting]
-    Mixed-Signal Multi-Layer PCB Design: [Mixed-signal PCB design]
-    CAN Bus / DBC (Vector CANalyzer, CANdb++): [CAN bus / DBC, Vector CANalyzer, CANdb++]
-    Data Analysis & Visualization: [Data analysis]
-  # The home page's roles: cards (one each) or timeline (one card for all).
-  experienceCard: cards
+    - { from: REPLACE, value: REPLACE, label: REPLACE, short: REPLACE }
+  toolbelt: [] # skills shown as tools, named exactly as under `skills`
+  shortSkillNames: {} # full name: [shorter names], for the helix
+  # The buttons that narrow the projects: a category's id and its label. Up to five.
+  filters:
+    - { id: REPLACE, label: REPLACE }
   copy:
-    # HOME PAGE: what the contact form says at its top
     panels:
       contact: Get in touch.
       contactLede: Write to me about a role or a project. I reply by email.
-    # HOME PAGE: the large headline of each section. A line to an entry; each fills its column by itself.
+    # A line to an entry; each fills its column by itself.
     headlines:
-      experience: ['Three years,', 'three roles,', one team]
+      experience: [REPLACE] # such as how long, how many roles
       projects: [Things, I’ve built]
       skills: [Skills and tools]
       contact: [Say hello]
-    selectedWork: Selected work
-    # ABOUT PAGE, from top to bottom
     about:
-      intro:
-        text: >-
-          I’m Harshvardhan Singh, a software engineer in Mumbai and a final-year B.Tech student in
-          Electronics and Computer Programming.
-        story: >-
-          I spent three years building systems with Orion Racing India, a student engineering team.
-          I started with firmware, moved on to a live data system with 190+ channels, and ended up
-          coordinating 5+ sub-teams. I’ve also built a desktop app that uses AI, and the team’s
-          website.
-      experienceTitle: Three years, three roles, one team
+      intro: { text: REPLACE, story: REPLACE }
+      experienceTitle: REPLACE
       strengths:
         title: What I’m good at
         items:
-          - title: Making things faster
-            text: >-
-              I replaced 5+ separate circuit boards with one. It processes 20x faster and moves data
-              between nodes 8x faster.
-          - title: Data you can trust
-            text: >-
-              My data system recorded 190+ channels with 100% uptime on every day of an
-              international competition in 2024.
-          - title: Tools that save people time
-            text: >-
-              My Python pipelines filter, decode and evaluate data automatically, which made the
-              team’s analysis 3x faster.
+          - { title: REPLACE, text: REPLACE }
         hint: Drag the helix to spin it, or pick a category on the bar below it.
       # {count} and {since} are filled in by the site.
       activity:
@@ -1498,601 +1534,141 @@ city:
       goodToKnow:
         title: Good to know
         readers:
-          - who: If you’re hiring
-            text: >-
-              I graduate in August 2027. My CGPA is 8.98 out of 10 through semester 6, with honors
-              in Data Science and Machine Learning. I work across systems, data, AI and web.
-            link: { label: Read my résumé, href: /resume.pdf }
-          - who: If we’ll work together
-            text: >-
-              I’ve coordinated 5+ engineering sub-teams. I standardized how our hardware and
-              software connect and ran integration reviews, which cut problems between teams.
-            link: { label: See the ECU project, href: /projects/six-layer-ecu }
-          - who: If you use what I build
-            text: >-
-              I also build things people use directly, like Verse, a desktop job tracker that reads
-              postings and résumés for you, and a team website.
-            link: { label: See Verse, href: /projects/verse-job-tracker }
+          - { who: If you’re hiring, text: REPLACE, link: { label: Read my résumé, href: /resume.pdf } }
       contact:
         title: Say hello
         text: Write to me about a role or a project. Use the form, or email me directly.
         button: Send me a message
-        done: Let’s talk
       map:
-        label: Mumbai and Navi Mumbai
-        steps:
-          - { place: India, title: Based in India }
-          - place: Maharashtra
-            title: On the west coast, in Maharashtra
-            text: The raised blocks on the coast are my two cities, Mumbai and Navi Mumbai.
-          - place: Mumbai
-            title: I study in Mumbai and live in Navi Mumbai
-            text: >-
-              I’m a student at K J Somaiya College of Engineering in Mumbai, and I live across the
-              creek in Navi Mumbai.
-        pins:
-          - place: Mumbai
-            note: where I study
-            lon: 72.8998
-            lat: 19.0728
-            side: left
-          - place: Navi Mumbai
-            note: where I live
-            lon: 73.02
-            lat: 19.04
-            side: right
-    # THE STRIP at the end of the About and Projects pages
+        label: REPLACE # shown while the pins are too close to tell apart
+        steps: # three: region, country, city
+          - { place: REPLACE, title: REPLACE }
+          - { place: REPLACE, title: REPLACE }
+          - { place: REPLACE, title: REPLACE, text: REPLACE }
+        pins: # city level only, never an address
+          - { place: REPLACE, note: REPLACE, lon: 0, lat: 0, side: left }
     footer: { text: Have a role or a project in mind?, link: Get in touch }
-    # PROJECTS PAGE
     projectsPage:
       title: Things I’ve built
-      text: >-
-        Hardware, data, AI and web. Four were built with Orion Racing India, a student engineering
-        team. The fifth is a desktop job tracker.
-      more:
-        title: Want to know who built them?
-        button: Get to know me
-    # CONTACT PAGE
+      text: REPLACE
+      more: { title: Want to know who built them?, button: Get to know me }
     contactPage:
       title: Say hello
       text: >-
         Write to me about a role, a project you have in mind, or something I’ve built. A few lines
         are enough: what it is, and how I can help. I reply by email.
 
-# ================================================================================================
-# EXPERIENCE: one entry per role. Shown on the home page and on About.
-# `anchor` is the link: /experience#lead. Leave out `end` for a role you still have.
-# ================================================================================================
+# EXPERIENCE: one entry per role. `anchor` is the link: /experience#<anchor>. No `end`: still there.
 experience:
-  - org: Orion Racing India
-    role: Lead, Embedded Systems & Driverless Team
-    anchor: lead
-    period: { start: 2025-03, end: 2026-09 }
-    summary: >-
-      Consolidated 5+ 2-layer PCBs into a single 6-layer mixed-signal PCB, delivering 20x faster
-      processing and 8x faster inter-node data transfer. Coordinated 5+ engineering sub-teams.
-    bullets:
-      - >-
-        Architected the sensing, control, and communication pipeline for the team's 4th and 5th
-        Formula Student EV prototype, coordinating 5+ engineering sub-teams.
-      - >-
-        Developed the perception pipeline using MRS1000 LiDAR and stereo-vision cameras for
-        driverless environment sensing.
-      - >-
-        Consolidated 5+ 2-layer PCBs into a single 6-layer mixed-signal PCB, migrating from Arduino
-        Mega to STM32H753 and integrating CAN FD, USB FS, 2.4 GHz, and LoRa — delivering 20x faster
-        processing and 8x faster inter-node data transfer.
-      - >-
-        Standardized ECU hardware–firmware interfaces and integration reviews, reducing cross-team
-        integration issues across the custom ECU and embedded software stack for the EV prototype.
-    highlights:
-      - 20x faster ECU processing
-      - 8x faster inter-node data transfer
-      - Coordinated 5+ engineering sub-teams
+  - org: REPLACE
+    role: REPLACE
+    anchor: REPLACE
+    period: { start: REPLACE, end: REPLACE } # YYYY-MM
+    summary: REPLACE # one to three short sentences: what the billboard shows
+    bullets: [REPLACE] # full sentences: the whole story, on /experience
+    highlights: [REPLACE]
     metrics:
-      - { value: 20x, label: faster processing }
-      - { value: 8x, label: faster inter-node data transfer }
-      - { value: 5+, label: engineering sub-teams coordinated }
-    skills:
-      - Mixed-Signal Multi-Layer PCB Design
-      - Arduino
-      - CAN Bus / DBC (Vector CANalyzer, CANdb++)
+      - { value: REPLACE, label: REPLACE }
+    skills: [REPLACE] # named exactly as under `skills`
 
-  - org: Orion Racing India
-    role: Senior Data Acquisition Engineer
-    anchor: daq
-    period: { start: 2024-04, end: 2025-01 }
-    summary: >-
-      Designed and deployed the vehicle's complete CAN-based DAQ architecture, capturing 190+ sensor
-      channels at 100% uptime across all FSA 2024 competition days. Cut lap analysis time 3x with
-      automated Python pipelines.
-    bullets:
-      - >-
-        Enabled real-time capture of 190+ sensor channels at 100% uptime across all FSA 2024
-        competition days by designing and deploying the vehicle's complete CAN-based DAQ
-        architecture.
-      - >-
-        Reduced post-session data prep time by ~60% by configuring the data logger and authoring
-        custom DBC files to auto-translate raw CAN frames into physical values.
-      - >-
-        Cut lap analysis time 3x by building automated Python data-filtering, decoding, and
-        performance-evaluation pipelines used by the vehicle dynamics team.
-      - >-
-        Directly supported the FSA 2024 Endurance Event completion — a first for an Indian EV team —
-        through the visualization and analysis tooling used throughout the competition.
-    highlights:
-      - 190+ sensor channels at 100% uptime
-      - ~60% less post-session data prep
-      - 3x faster lap analysis
-    metrics:
-      - { value: 190+, label: sensor channels at 100% uptime, headline: 2 }
-      - { value: ~60%, label: less post-session data prep time }
-      - { value: 3x, label: faster lap analysis }
-    skills:
-      - CAN Bus / DBC (Vector CANalyzer, CANdb++)
-      - Python (Tkinter, data pipelines)
-      - Data Analysis & Visualization
-
-  - org: Orion Racing India
-    role: Senior BMS Firmware Engineer
-    anchor: bms
-    period: { start: 2023-09, end: 2024-04 }
-    summary: >-
-      Reduced cell faults by 40% and increased average run time by 25% with state-estimation and
-      thermal-protection firmware for the master/slave battery management system.
-    bullets:
-      - >-
-        Reduced cell faults by 40% and increased average run time by 25% by implementing
-        state-estimation and thermal-protection firmware for the vehicle's master/slave battery
-        management system.
-      - >-
-        Developed BMS monitoring firmware for cell voltage, temperature, and HV battery parameters,
-        achieving full compliance with Formula Student rules and successful Technical Inspection at
-        Formula Student Austria.
-      - >-
-        Built a Python/Tkinter GUI decoding CAN-logged data into live voltage, temperature, and
-        pack-current visualizations, cutting BMS debugging turnaround by 2.5x for the electrical and
-        mechanical sub-teams.
-    highlights:
-      - 40% fewer cell faults, 25% longer average run time
-      - 2.5x faster BMS debugging
-    metrics:
-      - { value: 40%, label: fewer cell faults }
-      - { value: 25%, label: longer average run time }
-      - { value: 2.5x, label: faster BMS debugging turnaround }
-    skills:
-      - Python (Tkinter, data pipelines)
-      - CAN Bus / DBC (Vector CANalyzer, CANdb++)
-      - Data Analysis & Visualization
-
-# ================================================================================================
-# PROJECTS: one entry per project. `slug` is its address: /projects/<slug>.
-# `visibility`: public, unlisted (only by link) or lab (behind the lab login).
-# `order`: lower comes first. `card` is how it looks in the city. `body` is the write-up, in Markdown.
-# Lines that start with TODO(owner) are never shown to visitors.
-# ================================================================================================
+# PROJECTS: `slug` is the address: /projects/<slug>. `visibility`: public, unlisted or lab.
 projects:
-  - title: Custom 6-Layer Mixed-Signal ECU
-    slug: six-layer-ecu
-    summary: >-
-      Consolidated 5+ 2-layer PCBs into one 6-layer board, migrating Arduino Mega to STM32H753 for
-      20x faster processing and 8x faster inter-node transfer.
-    role: Lead, Embedded Systems & Driverless Team
-    category: [embedded, hardware, pcb]
-    stack: [STM32H753, CAN FD, USB FS, 2.4 GHz, LoRa, 6-layer mixed-signal PCB]
+  - title: REPLACE
+    slug: REPLACE
+    summary: REPLACE
+    searchDescription: REPLACE # optional: when the summary is over 165 characters
+    role: REPLACE # optional
+    period: { start: REPLACE, end: REPLACE } # optional
+    category: [REPLACE]
+    stack: [REPLACE]
     metrics:
-      - { value: 20x, label: ECU processing, headline: 1 }
-      - { value: 8x, label: faster inter-node data transfer }
-      - { value: 5+ → 1, label: 2-layer PCBs consolidated into one 6-layer board }
-    featured: true
+      - { value: REPLACE, label: REPLACE }
+    links: { site: REPLACE, github: REPLACE, demo: REPLACE } # each optional
     order: 1
     visibility: public
     card:
-      name: 6-Layer ECU
-      kind: Embedded · Hardware
-      tagline: >-
-        5+ 2-layer PCBs consolidated into one 6-layer board, built around an STM32H753.
-      tags: [STM32H753, CAN FD, USB FS, 2.4 GHz]
-      visual: board
-      demo: 5+ separate boards, brought together into one with six layers.
-      accent: '#7fb2ff'
+      name: REPLACE # up to 20 characters
+      kind: REPLACE
+      tagline: REPLACE # up to 100
+      tags: [REPLACE]
+      visual: signal # layers, scan, trace, pipeline, site, network, chart, document or signal
+      demo: REPLACE # up to 80: what the moving drawing shows
+      accent: '#7fb2ff' # another for each project
     body: |
       ## Problem
 
-      The team's electronics were spread across 5+ separate 2-layer PCBs built around an Arduino Mega.
-
-      TODO(owner): What was failing or limiting with the old setup (wiring, noise, speed, weight, reliability)?
+      TODO(owner): What was the problem?
 
       ## Approach
 
-      Consolidated 5+ 2-layer PCBs into a single 6-layer mixed-signal PCB, migrating from Arduino Mega to STM32H753 and integrating CAN FD, USB FS, 2.4 GHz, and LoRa.
-
-      Standardized ECU hardware–firmware interfaces and integration reviews across the custom ECU and embedded software stack.
-
-      TODO(owner): What was the layer stack-up? How did you separate analog and digital grounds? Which EDA tool (Altium?) did you use? Did the firmware use an RTOS, and which one?
+      TODO(owner): What did you do, and why that way?
 
       ## Architecture
 
-      TODO(owner): Add a block diagram: MCU, power, CAN FD transceivers, USB FS, 2.4 GHz and LoRa radios. What was the CAN FD bitrate (nominal / data)? What is each radio used for?
+      TODO(owner): How do the parts fit together?
 
       ## Results
 
-      - 20x faster processing.
-      - 8x faster inter-node data transfer.
-      - Reduced cross-team integration issues across the custom ECU and embedded software stack.
-
-      TODO(owner): How was the 20x / 8x measured (benchmark, baseline)? Board photos or renders for the gallery?
+      TODO(owner): What came of it, and how was it measured?
 
       ## What I learned
 
-      TODO(owner): One or two lessons from the board bring-up (e.g., what you would change in rev 2).
+      TODO(owner): What would you do differently?
 
-  - title: Driverless Perception Pipeline
-    slug: driverless-perception
-    summary: >-
-      Fused MRS1000 LiDAR and stereo-vision camera data into a real-time perception pipeline for the
-      team's first driverless prototype.
-    role: Lead, Embedded Systems & Driverless Team
-    category: [embedded, perception, robotics]
-    stack: [MRS1000 LiDAR, Stereo-vision cameras]
-    metrics: []
-    featured: true
-    order: 2
-    visibility: public
-    card:
-      name: Perception
-      kind: Embedded · Robotics
-      tagline: >-
-        Real-time LiDAR and stereo-vision fusion for the team's first driverless prototype.
-      tags: [MRS1000 LiDAR, Stereo-vision cameras]
-      visual: lidar
-      demo: LiDAR and stereo cameras, fused into one view of what is ahead.
-      accent: '#ff6b5e'
-    body: |
-      ## Problem
-
-      The team's first driverless prototype needed real-time sensing of its environment.
-
-      TODO(owner): What did the car need to detect (cones, track boundaries)? What latency or range targets did you have?
-
-      ## Approach
-
-      Fused MRS1000 LiDAR and stereo-vision camera data into a real-time perception pipeline for driverless environment sensing.
-
-      TODO(owner): How were the sensors calibrated and time-synchronised? Which fusion method (early/late)? Was ROS used? What language and compute platform ran the pipeline?
-
-      ## Architecture
-
-      TODO(owner): Add a diagram: sensors → drivers → fusion → outputs (e.g., cone map) → planning/control.
-
-      ## Results
-
-      TODO(owner): Any measurable results (detection accuracy, range, latency, frame rate)? Test-track footage or point-cloud captures for the gallery?
-
-      ## What I learned
-
-      TODO(owner): One or two lessons from building the pipeline.
-
-  - title: Automated Lap-Analysis Toolchain
-    slug: lap-analysis-toolchain
-    summary: >-
-      Built Python pipelines for automated data filtering, decoding, and performance evaluation,
-      cutting lap analysis time by 3x.
-    role: Senior Data Acquisition Engineer
-    category: [data, python]
-    stack: [Python]
-    metrics:
-      - { value: 3x, label: faster lap analysis }
-    featured: true
-    order: 3
-    visibility: public
-    card:
-      name: Lap Analysis
-      kind: Data · Python
-      tagline: >-
-        Python pipelines for automated data filtering, decoding and performance evaluation.
-      tags: [Python]
-      visual: lap
-      demo: A raw recording goes in; a clean, decoded signal comes out.
-      accent: '#7fe0c0'
-    body: |
-      ## Problem
-
-      Lap analysis for the vehicle dynamics team took 3x longer before it was automated.
-
-      TODO(owner): What did the manual process look like before (tools, steps, time per session)?
-
-      ## Approach
-
-      Built automated Python data-filtering, decoding, and performance-evaluation pipelines used by the vehicle dynamics team.
-
-      TODO(owner): Which libraries (pandas, NumPy, asammdf)? Which file formats came off the logger (MF4? CSV)? How did decoding use the DBC files?
-
-      ## Architecture
-
-      TODO(owner): Add a diagram: logger files → decode (DBC) → filter → evaluate → plots/reports.
-
-      ## Results
-
-      - Lap analysis time cut by 3x.
-
-      TODO(owner): Any example plots or reports for the gallery? Is the code public (GitHub link)?
-
-      ## What I learned
-
-      TODO(owner): One or two lessons from building tooling for another team.
-
-  - title: Verse — Personal Job Tracker
-    slug: verse-job-tracker
-    summary: >-
-      A secure React/Electron desktop platform with a PostgreSQL backend for multi-stage pipeline
-      management, using the Google Gemini LLM to parse job postings and resumes for AI-driven market
-      skill analysis.
-    # what a search result shows, where the summary is too long for one
-    searchDescription: >-
-      A desktop job tracker built with React, Electron and PostgreSQL. It uses Google Gemini to parse
-      job postings and resumes and to analyze the skills they ask for.
-    category: [web, ai, agentic]
-    stack: [React, Electron, PostgreSQL, Google Gemini]
-    metrics: []
-    featured: true
-    order: 4
-    visibility: public
-    card:
-      name: Verse
-      kind: Web · AI
-      tagline: >-
-        A secure desktop job tracker that uses Google Gemini to parse postings and resumes.
-      tags: [React, Electron, PostgreSQL, Gemini]
-      visual: pipeline
-      demo: AI reads a job posting, and the tracker follows it stage by stage.
-      accent: '#c3a6ff'
-    body: |
-      ## Problem
-
-      TODO(owner): What problem did Verse solve for you (tracking many applications across stages)?
-
-      ## Approach
-
-      Designed a secure React/Electron desktop platform with a PostgreSQL backend for multi-stage pipeline management. Integrated the Google Gemini LLM to automate the parsing of both complex job postings and user resumes, enabling AI-driven market skill analysis.
-
-      TODO(owner): What does "secure" cover here (local encryption, auth, key storage)? How is the Gemini output structured and validated?
-
-      ## Architecture
-
-      TODO(owner): Add a diagram: Electron app (React UI) ↔ PostgreSQL; Gemini parsing flow. When did you build it (dates)? Is it solo work?
-
-      ## Results
-
-      TODO(owner): Any usage numbers or outcomes? Screenshots for the gallery? GitHub or demo link?
-
-      ## What I learned
-
-      TODO(owner): One or two lessons from integrating an LLM into a desktop app.
-
-  - title: Orion Racing India Website
-    slug: orion-website
-    summary: >-
-      Developed and deployed a responsive team website to showcase engineering projects, support
-      recruitment, and strengthen sponsor visibility.
-    category: [web]
-    stack: [React, Node.js, JavaScript, Vercel]
-    metrics: []
-    featured: true
-    order: 5
-    links: { site: https://www.orionracingindia.com/ }
-    visibility: public
-    card:
-      name: Orion Website
-      kind: Web
-      tagline: >-
-        A responsive team website for engineering projects, recruitment and sponsor visibility.
-      tags: [React, Node.js, JavaScript, Vercel]
-      visual: site
-      demo: One team site that fits every screen, from desktop to phone.
-      accent: '#ffb27a'
-    body: |
-      ## Problem
-
-      The team needed a site to showcase its engineering projects, support recruitment, and strengthen sponsor visibility.
-
-      ## Approach
-
-      Developed and deployed a responsive team website using React-based frontend development and Vercel deployment.
-
-      TODO(owner): What does Node.js do in this project (API, build tooling)? Were you the sole developer?
-
-      ## Architecture
-
-      TODO(owner): Pages/sections of the site and how content is managed.
-
-      ## Results
-
-      TODO(owner): Any traffic, recruitment or sponsor outcomes? Screenshots for the gallery?
-
-      ## What I learned
-
-      TODO(owner): One or two lessons from building a site for a team.
-
+  # Not a real project: it only shows that lab projects stay behind the login. Keep it.
   - title: Lab Sample
     slug: lab-sample
-    summary: >-
-      Placeholder project that exists only to exercise lab visibility (phase 09). Not a real project.
-    category: [ai]
-    stack: []
-    metrics: []
-    featured: false
+    summary: Placeholder that exists only to exercise lab visibility. Not a real project.
+    category: [sample]
     order: 99
     visibility: lab
     body: |
       ## Problem
 
-      Placeholder. `visibility: lab` means this page renders only under `/lab/projects/lab-sample` and never appears in public lists.
+      Placeholder. This page renders only under `/lab/projects/lab-sample`.
 
-      ## Approach
-
-      Replace or delete this entry once a real lab project exists.
-
-# ================================================================================================
-# SKILLS: `usedIn` lists the projects (slug) and roles (anchor) where you used it.
-# A role you name here must also list the skill under its own `skills`.
-# ================================================================================================
+# SKILLS: `usedIn` lists the projects (slug) and roles (anchor) where it was used, if that is known.
 skills:
-  - id: software
-    label: Software
+  - id: REPLACE
+    label: REPLACE
     items:
-      - name: Python (Tkinter, data pipelines)
-        usedIn: [lap-analysis-toolchain, daq, bms]
-      - name: Rust
-      - name: C/C++
-      - name: Git
-      - name: Linux & Shell Scripting
-      - name: React
-        usedIn: [orion-website, verse-job-tracker]
-      - name: JavaScript
-        usedIn: [orion-website]
-      - name: Node.js
-        usedIn: [orion-website]
-      - name: Flutter
-      - name: Dart
+      - { name: REPLACE, usedIn: [] }
 
-  - id: embedded
-    label: Embedded & Firmware
-    items:
-      - name: RTOS
-      - name: STM32CubeIDE
-      - name: Arduino
-        usedIn: [six-layer-ecu, lead]
-      - name: SPI/I2C/UART
-      - name: Mixed-Signal Multi-Layer PCB Design
-        usedIn: [six-layer-ecu, lead]
-      - name: Altium
-
-  - id: data-networking
-    label: Data & Networking
-    items:
-      - name: CAN Bus / DBC (Vector CANalyzer, CANdb++)
-        usedIn: [six-layer-ecu, lead, daq, bms]
-      - name: asammdf GUI
-      - name: ROS
-      - name: SQL
-        usedIn: [verse-job-tracker]
-
-  - id: ai-ml
-    label: AI/ML
-    items:
-      - name: PyTorch
-      - name: NumPy
-      - name: Pandas
-      - name: scikit-learn
-      - name: Data Analysis & Visualization
-        usedIn: [lap-analysis-toolchain, daq, bms]
-      - name: RAG
-      - name: Docker
-      - name: ML fundamentals
-
-  - id: web-design
-    label: Web/Design
-    note: Demonstrated by this site.
-    items:
-      - name: Astro
-      - name: TypeScript
-      - name: Three.js/WebGL
-      - name: GSAP
-      - name: Design systems
-      - name: Motion design
-
-# ================================================================================================
-# ACHIEVEMENTS: awards. `short` is the wording for narrow panels.
-# ================================================================================================
+# ACHIEVEMENTS: `award: true` only for prizes. Use [] for none.
 achievements:
-  - id: best-firmware
-    award: true # listed as an award for search engines; leave out for other results
-    title: Best Firmware Award
-    event: Formula Bharat 2026
-    year: 2026
-    description: >-
-      Won Best Firmware Award at Formula Bharat 2026, recognizing overall embedded systems and
-      firmware engineering excellence among 40+ national EV teams.
-    metrics:
-      - { value: Best Firmware, label: Formula Bharat 2026, headline: 3 }
-      - { value: 40+, label: national EV teams }
-    short:
-      title: Best Firmware Award
-      text: Formula Bharat 2026, among 40+ national EV teams.
+  - id: REPLACE
+    award: true
+    title: REPLACE
+    event: REPLACE
+    year: 2000
+    description: REPLACE
+    short: { title: REPLACE, text: REPLACE }
 
-  - id: fsa-2024-endurance
-    title: Formula Student Austria 2024 Endurance
-    event: Formula Student Austria 2024
-    year: 2024
-    description: >-
-      Led Orion Racing India's Software team as one of only 2 Indian teams (out of 60+ international
-      entries) to qualify for and complete the Formula Student Austria 2024 Endurance Event.
-    metrics:
-      - { value: '2', label: Indian teams to qualify for and complete it }
-      - { value: 60+, label: international entries }
-    short:
-      title: Formula Student Austria Endurance
-      text: >-
-        Led the software team of one of only 2 Indian teams (out of 60+ international entries) to
-        qualify for and complete it.
-
-# ================================================================================================
-# EDUCATION
-# ================================================================================================
+# EDUCATION: use [] for none.
 education:
-  - id: kjsce
-    institution: K J Somaiya College of Engineering
-    location: Mumbai
-    degree: B.Tech, Electronics and Computer Programming
-    period: { start: 2023-08, end: 2027-08 }
-    grade: 'CGPA: 8.98 / 10 (through Semester 6)'
-    honors: [Honors in Data Science & Machine Learning]
+  - id: REPLACE
+    institution: REPLACE
+    location: REPLACE
+    degree: REPLACE
+    period: { start: REPLACE, end: REPLACE }
+    grade: REPLACE # optional
+    honors: [] # optional
 
-# ================================================================================================
-# PAGES: titles and descriptions for search engines, and the privacy and 404 pages
-# ================================================================================================
+# LAB: what the private pages start with. All optional.
+lab:
+  profiles: [] # - { kind: github, username: …, name: GitHub, link: https://… }
+  hourKinds: [Work, Study, Exercise, Reading, Rest]
+
+# PAGES: titles and descriptions for search engines, and the privacy and 404 pages.
+# {name} is the name, {orgs} the organisations. Titles up to 65 characters with the name, descriptions 165.
 pages:
-  # The tab title, the description under a search result, and the small line on link previews.
-  # {name} is your name, {orgs} the teams you have worked with.
-  # Search engines cut off a title after about 65 characters (your name is added to it) and a
-  # description after about 165.
   search:
-    # The home page's title is your name, the first part of your title and your city.
-    home:
-      description: >-
-        {name} is a software engineer in Mumbai, India, building embedded and real-time systems,
-        data pipelines, AI tools and web apps.
-    about:
-      title: 'About: Roles, Awards and Education'
-      description: >-
-        Meet {name}, a software engineer and final-year B.Tech student at K J Somaiya College of
-        Engineering, Mumbai: roles, skills, awards and education.
-      label: // profile
-    projects:
-      title: Embedded, Data, AI and Web Projects
-      description: >-
-        Projects by {name}: a 6-layer STM32 ECU, LiDAR and stereo-vision perception, Python lap
-        analysis, an AI job tracker and a team website.
-      label: // index
-    experience:
-      title: Experience at {orgs}
-      description: >-
-        Three years at {orgs}: battery management firmware, a CAN data system with 190+ channels,
-        and leading the embedded systems and driverless team.
-      label: // timeline
-    skills:
-      title: 'Skills: Python, C/C++, STM32 and CAN'
-      description: >-
-        What {name} works with: Python, C/C++, Rust, STM32 firmware, RTOS, PCB design, CAN bus,
-        PyTorch, RAG, React and TypeScript.
-      label: // stack
-    contact:
-      title: Contact
-      description: >-
-        Get in touch with {name}, a software engineer in Mumbai, about a role, a collaboration or a
-        project. Use the form or send an email.
-      label: // open channel
+    home: { description: REPLACE }
+    about: { title: REPLACE, description: REPLACE, label: // profile }
+    projects: { title: REPLACE, description: REPLACE, label: // index }
+    experience: { title: REPLACE, description: REPLACE, label: // timeline }
+    skills: { title: REPLACE, description: REPLACE, label: // stack }
+    contact: { title: Contact, description: REPLACE, label: // open channel }
   # What this page promises is what the code does (src/core/analytics): change both together.
   privacy:
     title: Privacy
@@ -2944,351 +2520,4 @@ export const SCHEMA_SQL = [
     "cool": [0.9,1,1.1]
   }
 }
-~~~~~
-
-#### FILE: src/core/city/about/map/map.json
-~~~~~json
-{
-  "home": [72.8777,19.076],
-  "states": { "grid": 0.02, "regions": [
-    ["Andaman & Nicobar Island",[1048,-616,1039,-597,1050,-594],[1042,-584,1038,-592,1042,-584],[1030,-551,1030,-551,1032,-542],[983,-428,975,-415,984,-411],[994,-345,993,-350,994,-351,992,-369,992,-369,988,-378,982,-361],[994,-351,993,-350,994,-345,1001,-341],[1001,-309,1001,-338,991,-337,993,-320,995,-320,995,-320,993,-320,996,-309,1000,-310,1001,-309],[1000,-310,996,-309,998,-283,1008,-275]],
-    ["Andhra Pradesh",[595,0,574,-26,574,-26,518,-73,518,-73,478,-96,469,-107,472,-126,454,-134,454,-134,423,-135,406,-166,406,-166,381,-161,358,-193,370,-276,356,-277,344,-293,325,-288,314,-303,292,-300,280,-322,268,-316,285,-295,274,-286,277,-275,261,-272,255,-256,230,-270,216,-258,207,-267,201,-246,226,-259,231,-240,203,-241,205,-230,194,-224,195,-200,210,-204,215,-195,207,-162,232,-158,263,-162,277,-149,295,-152,318,-141,320,-125,354,-122,366,-101,385,-115,376,-100,398,-102,426,-86,444,-59,470,-54,480,-27,488,-42,496,-31,510,-34,524,-7,524,-7,538,4,561,-16,586,3]],
-    ["Arunanchal Pradesh",[1118,380,1116,398,1157,414,1144,432,1155,444,1147,445,1068,428,1037,394,962,391,957,420,939,420,934,439,984,437,990,452,1018,463,1023,478,1053,480,1088,514,1129,498,1160,519,1176,509,1162,500,1165,491,1183,500,1187,486,1170,466,1226,456,1226,441,1201,427,1215,402,1192,415,1172,411]],
-    ["Assam",[1116,398,1065,369,1055,342,1046,337,1045,344,1023,323,1030,311,1006,266,994,272,983,255,971,259,968,271,978,298,996,310,989,326,965,329,971,350,947,352,940,341,935,348,917,332,903,344,862,344,849,320,842,354,849,381,874,391,962,391,1037,394,1068,428,1147,445,1155,444,1144,432,1157,414]],
-    ["Bihar",[762,373,771,364,748,347,760,320,746,319,746,307,735,314,723,307,709,277,687,276,680,265,647,287,639,275,611,265,596,273,581,261,558,278,531,272,524,306,548,319,548,319,561,332,588,333,557,353,566,362,552,372,577,380,559,391,549,413,564,422,587,413,588,399,617,384,637,390,648,375,658,380,693,367,710,376,723,364,751,371,758,364]],
-    ["Chandigarh",[198,584,198,580,191,584]],
-    ["Chhattisgarh",[557,172,537,156,529,129,529,129,516,103,488,104,474,91,476,49,492,46,491,38,450,49,468,-8,433,-40,426,-63,408,-64,405,-45,393,-45,393,-33,370,-18,376,9,401,20,376,36,388,76,378,101,389,113,412,168,437,173,464,203,466,213,435,224,436,241,482,235,497,244,510,240,523,251,545,226,557,228,558,203,576,193]],
-    ["Dadara & Nagar Havelli",[16,52,4,57,7,61,7,61]],
-    ["Goa",[62,-171,73,-190,61,-209,41,-168]],
-    ["Gujarat",[-228,237,-231,231,-230,236,-229,236],[-221,243,-221,240,-223,239,-224,240,-226,239,-225,242],[-221,240,-221,243,-222,245],[-222,245,-225,242,-226,239,-228,237,-229,236,-230,236,-231,231],[-3,159,-3,159,-25,162,-25,162,-32,149,-30,150,-30,150,-32,149,-31,133,-31,133,-45,102,-90,83,-117,86,-197,162,-136,174,-119,200,-159,183,-214,208,-214,208,-220,226,-207,238,-218,236,-218,237,-206,245,-206,261,-143,255,-114,267,-115,259,-102,258,-88,266,-89,281,-42,282,-8,264,11,271,18,264,10,255,27,249,25,234,72,199,80,189,75,178,58,173,70,166,60,164,63,144,46,137,45,127,72,121,35,104,47,100,53,83,39,74,29,82,27,56,16,52,7,61,7,61,4,57,-7,53,-4,65,-2,70,-2,94,-14,109,-12,127,-2,130,-17,129,-12,144,-19,141,-17,154]],
-    ["Haryana",[236,565,212,533,216,489,198,474,223,471,233,443,220,436,201,430,200,457,184,445,170,455,165,436,153,442,157,449,157,449,157,460,134,477,126,509,86,513,83,543,111,542,118,523,129,536,159,533,169,539,167,554,183,550,193,567,202,564,198,580,198,584,195,591]],
-    ["Himachal Pradesh",[276,672,296,646,292,622,302,609,304,601,275,611,251,604,241,584,247,572,235,566,236,565,195,591,175,618,165,611,152,644,136,650,154,667,151,675,147,693,196,709,223,687,243,695,258,675,276,684]],
-    ["Jammu & Kashmir",[276,672,276,684,258,675,243,695,223,687,196,709,147,693,151,675,123,663,90,671,91,688,74,684,38,701,27,770,63,802,43,807,45,822,26,824,10,841,-17,842,-16,857,10,881,49,881,41,892,59,887,90,900,102,892,123,899,146,874,196,849,196,839,224,832,225,820,255,819,254,827,318,846,371,826,360,782,332,770,327,747,301,745,311,731,302,728,304,715,329,709,323,697,337,683,306,663,295,681]],
-    ["Jharkhand",[746,307,755,290,741,254,718,248,714,236,696,238,671,217,664,225,649,219,650,204,683,196,677,185,701,161,693,157,658,175,652,145,627,154,618,146,605,151,610,170,571,163,557,172,576,193,558,203,557,228,545,226,523,251,531,272,558,278,581,261,596,273,611,265,639,275,647,287,680,265,687,276,709,277,723,307,735,314]],
-    ["Karnataka",[234,-39,239,-56,228,-75,241,-80,225,-93,230,-124,218,-130,236,-137,232,-158,207,-162,215,-195,210,-204,195,-200,194,-224,205,-230,203,-241,231,-240,226,-259,201,-246,207,-267,216,-258,230,-270,255,-256,261,-272,277,-275,274,-286,285,-295,268,-316,253,-309,236,-320,230,-343,245,-348,228,-366,178,-370,133,-344,123,-324,99,-316,91,-282,91,-282,71,-224,71,-224,62,-212,62,-212,61,-209,73,-190,62,-171,75,-161,75,-161,81,-143,73,-134,73,-134,69,-127,88,-125,102,-107,140,-106,138,-80,175,-88,173,-74,191,-70,204,-44,223,-31]],
-    ["Kerala",[178,-370,168,-378,184,-387,178,-394,193,-393,189,-407,202,-415,198,-439,221,-443,215,-473,227,-479,211,-539,184,-509,158,-428,158,-428,99,-316,123,-324,133,-344]],
-    ["Madhya Pradesh",[497,244,482,235,436,241,435,224,466,213,464,203,437,173,412,168,389,113,366,128,333,123,319,132,301,120,275,127,236,114,230,135,196,126,189,108,170,100,161,115,119,116,85,129,78,148,63,144,60,164,70,166,58,173,75,178,80,189,72,199,92,206,83,214,103,228,106,248,92,271,96,286,106,281,99,287,99,287,115,299,124,298,119,290,127,291,119,290,117,282,146,284,153,273,143,266,148,250,129,245,135,236,155,243,166,263,201,253,197,273,210,274,196,287,200,298,227,307,222,318,186,315,180,332,267,388,294,386,313,368,297,327,271,314,279,302,265,290,267,272,296,255,305,264,278,310,297,318,299,319,297,318,299,319,305,315,297,311,297,311,313,302,324,310,324,310,328,301,349,301,370,317,378,305,370,298,382,300,382,300,398,306,397,293,413,291,422,304,422,304,436,305,471,277,495,278,489,253]],
-    ["Manipur",[1090,319,1085,307,1094,299,1064,239,1023,249,1005,252,1006,266,1030,311,1036,306,1045,323,1071,321,1085,331]],
-    ["Meghalaya",[978,298,957,306,878,303,848,311,849,320,862,344,903,344,917,332,935,348,940,341,947,352,971,350,965,329,989,326,996,310]],
-    ["Mizoram",[1006,266,1005,252,1023,249,1026,203,1013,199,1016,159,1006,145,991,154,986,147,970,232,971,259,983,255,994,272]],
-    ["Nagaland",[1118,380,1109,368,1109,334,1090,319,1085,331,1071,321,1045,323,1036,306,1030,311,1023,323,1045,344,1046,337,1055,342,1065,369,1116,398]],
-    ["NCT of Delhi",[216,489,223,471,198,474]],
-    ["Puducherry",[349,-404,349,-412,342,-405],[342,-354,348,-356,345,-361,344,-362,344,-361,345,-361,344,-361,341,-359,341,-359,342,-354]],
-    ["Punjab",[195,591,198,584,191,584,198,580,202,564,193,567,183,550,167,554,169,539,159,533,129,536,118,523,111,542,83,543,51,545,55,556,53,571,91,600,82,603,89,619,80,632,120,652,123,663,151,675,154,667,136,650,152,644,165,611,175,618]],
-    ["Rajasthan",[83,543,86,513,126,509,134,477,157,460,157,449,157,449,153,442,165,436,170,455,184,445,200,457,201,430,220,436,240,406,231,401,244,397,228,384,244,393,267,388,180,332,186,315,222,318,227,307,200,298,196,287,210,274,197,273,201,253,166,263,155,243,135,236,129,245,148,250,143,266,153,273,146,284,117,282,119,290,127,289,119,290,124,298,115,299,99,287,99,287,106,281,96,286,92,271,106,248,103,228,83,214,92,206,72,199,25,234,27,249,10,255,18,264,11,271,-8,264,-42,282,-89,281,-110,330,-131,332,-139,343,-135,374,-168,383,-164,405,-125,447,-114,447,-105,432,-49,444,-28,481,4,498,26,544,55,556,51,545]],
-    ["Sikkim",[794,404,757,407,763,444,788,453,801,441,795,424,803,413]],
-    ["Tamil Nadu",[341,-359,344,-361,345,-361,344,-361,344,-362,345,-361,344,-362,349,-404,342,-405,349,-412,350,-439,323,-439,302,-474,315,-490,267,-502,260,-535,234,-550,211,-539,227,-479,215,-473,221,-443,198,-439,202,-415,189,-407,193,-393,178,-394,184,-387,168,-378,178,-370,228,-366,245,-348,230,-343,236,-320,253,-309,268,-316,280,-322,292,-300,314,-303,325,-288,344,-293,356,-277,370,-276,369,-315,348,-356,342,-354,342,-354,341,-359]],
-    ["Telangana",[370,-18,393,-33,393,-45,405,-45,408,-64,426,-63,444,-59,426,-86,398,-102,376,-100,385,-115,366,-101,354,-122,320,-125,318,-141,295,-152,277,-149,263,-162,232,-158,236,-137,218,-130,230,-124,225,-93,241,-80,228,-75,239,-56,234,-39,254,-12,244,-2,249,11,266,8,272,19,272,42,316,19,318,27,347,25,355,16,351,-12]],
-    ["Tripura",[968,271,971,259,970,232,954,233,948,201,937,193,914,226,925,251,952,253]],
-    ["Uttar Pradesh",[360,488,451,439,491,432,493,421,549,413,559,391,577,380,552,372,566,362,557,353,588,333,561,332,548,319,548,319,524,306,531,272,523,251,510,240,497,244,489,253,495,278,471,277,436,305,422,304,422,304,413,291,397,293,398,306,382,300,382,300,370,298,378,305,370,317,349,301,328,301,324,310,324,310,313,302,297,311,297,311,305,315,299,319,297,318,299,319,297,318,278,310,305,264,296,255,267,272,265,290,279,302,271,314,297,327,313,368,294,386,267,388,244,393,228,384,244,397,231,401,240,406,220,436,233,443,223,471,216,489,212,533,236,565,235,566,253,558,242,539,254,525,276,535,327,489]],
-    ["Uttarakhand",[360,488,327,489,276,535,254,525,242,539,253,558,235,566,247,572,241,584,251,604,275,611,304,601,302,609,310,620,328,598,349,595,369,583,367,575,408,558,375,534]],
-    ["West Bengal",[767,134,770,134,769,124],[774,139,774,136,769,136,772,139],[799,139,800,139,798,135],[776,136,776,140,777,141],[805,141,805,140,800,139,799,139],[808,149,806,145,805,149],[805,150,804,149,805,148,806,145],[807,154,809,153,808,149,805,149,805,148,804,149,805,150,805,156],[793,156,796,155,793,153,792,146,789,147],[798,156,800,155,798,155,793,153,798,155],[809,153,807,154,805,156,804,158,803,159,804,165,805,166],[801,174,799,168,798,171],[805,166,804,165,801,163,801,174],[794,404,813,387,849,381,842,354,834,345,814,353,805,369,809,358,794,362,794,362,776,377,782,364,765,354,761,338,807,310,778,307,776,293,757,280,792,261,793,246,793,246,784,228,796,221,792,209,806,207,801,174,798,171,799,168,797,168,797,168,799,168,801,163,803,159,804,158,800,155,798,156,798,155,796,155,793,156,788,157,788,157,787,143,777,141,776,140,776,136,774,136,774,139,772,139,769,136,770,134,767,134,766,156,750,168,766,152,759,147,759,147,731,126,693,157,701,161,677,185,683,196,650,204,649,219,664,225,671,217,696,238,714,236,718,248,741,254,755,290,746,307,746,319,760,320,748,347,771,364,762,373,757,407]],
-    ["Odisha",[693,157,731,126,703,114,705,86,696,83,709,82,693,66,693,66,674,44,628,28,595,0,586,3,561,-16,538,4,524,-7,524,-7,510,-34,496,-31,488,-42,480,-27,470,-54,444,-59,426,-63,433,-40,468,-8,450,49,491,38,492,46,476,49,474,91,488,104,516,103,529,129,529,129,537,156,557,172,571,163,610,170,605,151,618,146,627,154,652,145,658,175]]
-  ] },
-  "districts": { "grid": 0.01, "regions": [
-    ["Ahmadnagar",[180,87,171,71,184,71,191,57,232,52,248,42,247,33,260,35,267,25,253,11,261,3,251,0,253,6,246,8,249,0,241,1,246,-9,234,3,230,-6,220,-2,223,5,206,5,208,-10,194,-11,228,-43,230,-34,238,-36,252,-25,271,-38,244,-56,226,-55,220,-65,196,-74,184,-58,177,-63,168,-58,160,-35,131,-6,133,5,144,13,128,13,116,17,112,28,90,31,74,51,90,55,101,68,106,60,124,57,150,73,137,86,141,91]],
-    ["Akola",[474,168,456,159,459,153,446,150,452,143,442,134,431,137,426,131,415,137,394,120,382,128,391,153,385,162,389,178,381,184,393,188,391,211,429,216,426,179,460,180]],
-    ["Amravati",[556,242,557,233,537,225,520,228,518,216,527,206,527,188,544,174,540,162,516,159,505,148,502,155,489,146,478,149,474,168,460,180,426,179,429,216,391,211,379,220,375,226,391,239,392,252,440,268,460,269,467,262,473,246,454,245,461,230,507,231,550,254]],
-    ["Aurangabad",[301,149,297,141,302,137,286,134,290,126,281,123,271,103,279,86,271,56,278,49,273,31,260,35,247,33,248,42,232,52,191,57,184,71,171,71,180,87,185,111,195,117,205,108,206,119,224,127,238,150,248,152,258,144,283,159,288,150,297,149,299,155]],
-    ["Bhandara",[704,245,692,230,696,218,699,217,696,218,699,217,715,215,721,207,721,197,708,194,699,180,709,161,706,159,688,166,682,156,663,163,666,177,678,188,662,207,668,208,670,221,657,238,667,247,686,253]],
-    ["Bid",[273,31,304,31,304,22,315,26,315,21,333,20,349,16,344,4,356,2,360,-12,371,-13,385,-33,376,-52,382,-58,376,-55,373,-62,340,-52,271,-38,252,-25,238,-36,230,-34,228,-43,194,-11,208,-10,206,5,223,5,220,-2,230,-6,234,3,246,-9,241,1,249,0,246,8,253,6,251,0,261,3,253,11,267,25,260,35]],
-    ["Buldana",[391,211,393,188,381,184,389,178,385,162,391,153,382,128,394,120,388,105,375,101,377,79,366,77,362,84,349,85,322,78,309,92,332,122,321,129,315,121,305,123,306,142,316,148,313,157,311,168,324,182,321,187,329,196,347,187,351,200,361,212,375,211,379,220]],
-    ["Chandrapur",[706,159,712,114,703,107,711,95,689,90,691,52,660,42,637,54,632,38,608,48,610,57,599,58,597,68,607,67,627,82,609,113,592,122,597,136,624,137,635,151,663,163,682,156,688,166]],
-    ["Dhule",[233,234,226,231,223,216,207,215,199,203,212,167,194,156,177,162,179,170,169,176,151,176,151,176,106,176,97,192,124,214,161,216,162,235,181,233,189,254,218,249]],
-    ["Garhchiroli",[769,174,771,160,761,154,775,153,775,125,751,117,751,108,763,107,768,99,765,86,754,86,763,80,752,72,761,70,765,76,780,62,779,54,801,45,802,38,792,35,797,28,788,21,773,24,770,33,761,27,740,-7,748,-26,737,-31,738,-37,724,-39,702,-24,706,-3,699,-4,699,3,707,9,710,33,691,52,689,90,711,95,703,107,712,114,706,159,709,161,737,158,745,174]],
-    ["Gondiya",[769,174,745,174,737,158,709,161,699,180,708,194,721,197,721,207,715,215,699,217,696,218,699,217,696,218,692,230,704,245,733,256,750,244,753,230,779,226,756,202,755,193,759,185,767,186]],
-    ["Hingoli",[441,83,442,82,442,82,458,61,462,39,451,26,437,24,428,0,423,3,414,21,405,17,401,27,411,40,407,55,400,54,397,63,391,59,391,65,388,61,380,77,412,94,422,86,433,92]],
-    ["Jalgaon",[351,200,347,187,329,196,321,187,324,182,311,168,313,157,301,149,299,155,297,149,288,150,283,159,258,144,248,152,238,150,224,127,206,119,198,121,188,145,194,156,212,167,199,203,207,215,223,216,226,231,233,234,322,230,329,201]],
-    ["Jalna",[366,77,358,67,356,46,341,36,333,20,315,21,315,26,304,22,304,31,273,31,278,49,271,56,279,86,271,103,281,123,290,126,286,134,302,137,297,141,301,149,313,157,316,148,306,142,305,123,315,121,321,129,332,122,309,92,322,78,349,85,362,84]],
-    ["Kolhapur",[182,-236,181,-247,171,-252,159,-241,150,-255,140,-257,140,-257,148,-267,145,-281,154,-279,163,-289,161,-299,149,-301,159,-303,153,-322,146,-322,148,-330,133,-330,119,-324,116,-332,121,-306,110,-298,97,-299,97,-299,97,-292,108,-288,100,-280,103,-275,96,-276,98,-243,84,-225,87,-217,87,-217,96,-202,83,-191,97,-192,119,-217,164,-222]],
-    ["Latur",[412,-25,417,-39,430,-37,428,-43,439,-47,440,-60,439,-62,439,-66,423,-92,405,-93,404,-116,386,-118,373,-104,355,-105,340,-94,344,-75,332,-68,339,-66,340,-52,373,-62,376,-55,382,-58,376,-52,385,-33]],
-    ["Nagpur",[667,247,657,238,670,221,668,208,662,207,678,188,666,177,663,163,635,151,589,182,560,214,537,225,557,233,556,242,606,241,604,249,604,249,634,257,636,265,662,260]],
-    ["Nanded",[544,84,549,68,540,59,544,38,531,34,531,17,502,25,497,1,489,-1,489,-9,507,-25,496,-27,485,-41,486,-52,472,-53,471,-63,465,-63,470,-77,459,-81,448,-76,454,-69,450,-63,439,-66,439,-62,440,-60,439,-47,428,-43,430,-37,417,-39,412,-25,407,-15,415,-14,423,3,428,0,437,24,451,26,462,39,458,61,487,45,482,36,496,36,503,46,519,39,532,55,498,67,501,80]],
-    ["Nandurbar",[189,254,181,233,162,235,161,216,124,214,97,192,93,201,73,208,73,208,94,209,95,219,107,222,107,233,119,240,145,242,143,249,97,243,90,255,101,263,93,275,116,285,141,286,157,295,165,283,163,265]],
-    ["Nashik",[194,156,188,145,198,121,206,119,205,108,195,117,185,111,180,87,141,91,137,86,150,73,124,57,106,60,101,68,90,55,74,51,54,76,57,91,40,97,37,105,42,113,54,113,50,131,61,146,52,157,57,164,86,149,96,155,94,162,107,167,106,176,151,176,151,176,169,176,179,170,177,162]],
-    ["Osmanabad",[340,-52,339,-66,332,-68,344,-75,340,-94,355,-105,373,-104,386,-118,391,-125,381,-140,368,-131,355,-143,342,-135,327,-138,323,-130,313,-133,314,-125,298,-121,297,-108,310,-111,314,-104,301,-71,285,-64,284,-74,266,-94,255,-90,253,-75,241,-66,244,-56,271,-38]],
-    ["Parbhani",[377,79,380,77,388,61,391,65,391,59,397,63,400,54,407,55,411,40,401,27,405,17,414,21,423,3,415,-14,407,-15,412,-25,385,-33,371,-13,360,-12,356,2,344,4,349,16,333,20,341,36,356,46,358,67,366,77]],
-    ["Pune",[196,-74,196,-83,223,-86,222,-96,229,-97,214,-111,226,-111,214,-118,183,-105,102,-89,98,-104,78,-105,72,-97,78,-90,65,-89,50,-59,50,-59,44,-51,51,-38,45,-37,58,-11,68,-6,65,5,82,18,80,23,92,25,90,31,112,28,116,17,128,13,144,13,133,5,131,-6,160,-35,168,-58,177,-63,184,-58]],
-    ["Raigarh",[65,5,68,-6,58,-11,45,-37,51,-38,44,-51,50,-59,50,-59,65,-89,78,-90,72,-97,78,-105,66,-119,69,-120,66,-119,50,-119,41,-101,15,-111,14,-105,14,-105,5,-86,8,-74,-4,-23,8,-9,17,-6,19,4,39,-1]],
-    ["Ratnagiri",[69,-120,70,-137,81,-139,87,-153,77,-168,82,-181,83,-191,96,-202,87,-217,87,-217,84,-225,98,-243,60,-258,46,-252,52,-246,45,-244,40,-218,46,-211,38,-206,43,-200,31,-178,37,-176,29,-167,25,-124,15,-111,41,-101,50,-119,66,-119]],
-    ["Sangli",[273,-177,279,-212,269,-207,261,-213,240,-212,235,-223,221,-213,206,-213,204,-230,182,-236,164,-222,119,-217,97,-192,83,-191,82,-181,115,-198,137,-194,142,-165,162,-169,173,-163,180,-169,181,-159,195,-161,203,-145,211,-153,207,-158,216,-158,213,-171,197,-187,204,-195,204,-195,231,-181,242,-193,241,-186,253,-189,254,-181,264,-184]],
-    ["Satara",[183,-105,173,-123,200,-135,203,-145,195,-161,181,-159,180,-169,173,-163,162,-169,142,-165,137,-194,115,-198,82,-181,77,-168,87,-153,81,-139,70,-137,69,-120,66,-119,78,-105,98,-104,102,-89]],
-    ["Sindhudurg",[98,-243,96,-276,103,-275,100,-280,108,-288,97,-292,97,-299,97,-299,110,-298,121,-306,116,-332,119,-324,133,-330,114,-347,99,-328,80,-335,61,-310,51,-272,51,-272,53,-267,59,-266,53,-267,46,-252,60,-258]],
-    ["Solapur",[244,-56,241,-66,253,-75,255,-90,266,-94,284,-74,285,-64,301,-71,314,-104,310,-111,297,-108,298,-121,314,-125,313,-133,323,-130,327,-138,342,-135,355,-143,345,-148,353,-173,329,-173,330,-178,329,-173,305,-175,302,-167,290,-170,276,-160,273,-177,264,-184,254,-181,253,-189,241,-186,242,-193,231,-181,204,-195,204,-195,197,-187,213,-171,216,-158,207,-158,211,-153,203,-145,200,-135,173,-123,183,-105,214,-118,226,-111,214,-111,229,-97,222,-96,223,-86,196,-83,196,-74,220,-65,226,-55]],
-    ["Thane",[37,105,40,97,57,91,54,76,74,51,90,31,92,25,80,23,82,18,65,5,39,-1,19,4,17,-6,8,-9,10,10,-10,19,-21,68,-16,75,-22,73,-23,86,-17,89,-11,82,-17,102,-2,115,8,114,17,99]],
-    ["Wardha",[537,225,560,214,589,182,635,151,624,137,597,136,592,122,583,123,577,136,563,144,540,149,540,162,544,174,527,188,527,206,518,216,520,228]],
-    ["Washim",[478,149,481,144,469,125,479,117,478,100,470,95,465,102,449,103,441,83,433,92,422,86,412,94,380,77,377,79,375,101,388,105,394,120,415,137,426,131,431,137,442,134,452,143,446,150,459,153,456,159,474,168]],
-    ["Yavatmal",[540,162,540,149,563,144,577,136,583,123,592,122,609,113,627,82,607,67,597,68,562,72,544,84,501,80,498,67,532,55,519,39,503,46,496,36,482,36,487,45,458,61,442,82,442,82,441,83,449,103,465,102,470,95,478,100,479,117,469,125,481,144,478,149,489,146,502,155,505,148,516,159]]
-  ] },
-  "wards": { "grid": 0.0005, "regions": [
-    ["A",[-62,-256,-69,-281,-67,-294,-74,-285,-83,-296,-75,-297,-80,-299,-75,-309,-66,-301,-66,-301,-75,-311,-86,-305,-105,-337,-111,-331,-120,-338,-120,-347,-120,-347,-128,-361,-137,-364,-146,-355,-148,-340,-111,-291,-108,-269,-88,-257]],
-    ["B",[-57,-225,-59,-236,-56,-237,-54,-236,-54,-236,-56,-237,-59,-236,-62,-256,-88,-257,-91,-228,-78,-222]],
-    ["C",[-88,-257,-108,-269,-118,-253,-105,-246,-103,-229,-91,-228]],
-    ["D",[-103,-229,-105,-246,-118,-253,-139,-242,-171,-272,-172,-253,-144,-193,-132,-196,-109,-191,-118,-214,-105,-216]],
-    ["E",[-55,-192,-44,-196,-57,-198,-44,-201,-57,-202,-47,-204,-48,-208,-56,-206,-49,-213,-54,-213,-55,-220,-55,-220,-57,-225,-78,-222,-91,-228,-103,-229,-105,-216,-118,-214,-109,-191,-89,-176,-73,-176,-70,-186]],
-    ["F/S",[-16,-137,-33,-146,-32,-163,-42,-168,-33,-189,-40,-195,-55,-192,-70,-186,-73,-176,-89,-176,-89,-152,-83,-137,-70,-118,-43,-131,-29,-121]],
-    ["G/S",[-102,-113,-83,-137,-89,-152,-89,-176,-109,-191,-132,-196,-144,-193,-133,-172,-133,-150,-122,-127,-127,-99,-117,-106,-116,-115]],
-    ["F/N",[1,-56,7,-80,-1,-104,13,-121,15,-136,0,-129,-16,-137,-29,-121,-43,-131,-70,-118,-21,-47]],
-    ["G/N",[-21,-47,-70,-118,-83,-137,-102,-113,-88,-102,-80,-85,-83,-57,-79,-56,-69,-50,-28,-47]],
-    ["N",[130,78,140,55,143,16,157,-25,129,-39,118,-14,101,0,89,-2,83,-16,68,-22,63,-11,50,-5,35,-9,30,-16,33,30,44,36,44,46,61,64,81,82,76,58,85,53,96,70,111,66]],
-    ["R/C",[-85,347,-57,324,-40,322,-37,327,-27,322,0,326,32,347,42,344,62,314,67,300,59,269,65,263,63,253,49,251,9,283,1,276,-63,272,-84,279,-148,276,-141,289,-166,299,-191,297,-195,284,-203,298,-194,310,-197,324,-187,378,-176,371,-156,373,-154,366,-119,341,-101,338]],
-    ["S",[167,117,163,113,166,100,150,72,143,70,130,78,111,66,96,70,85,53,76,58,81,82,61,64,51,83,36,91,36,97,14,105,26,119,33,132,44,127,82,130,100,156,102,181,109,182,138,169,139,162,158,157,154,151,168,145,158,133]],
-    ["T",[167,117,158,133,168,145,154,151,158,157,139,162,138,169,109,182,102,181,100,156,82,130,44,127,33,132,32,155,23,162,29,176,43,200,45,218,49,251,63,253,65,263,72,265,79,280,89,281,116,259,115,236,128,223,155,218,172,201,181,204,185,199,191,205,204,186,196,153]],
-    ["K/W",[-55,135,-70,29,-78,28,-79,21,-95,19,-104,8,-109,13,-102,34,-119,92,-145,126,-165,111,-181,108,-178,137,-159,134,-159,127,-153,125,-133,160,-128,155,-116,160,-111,149,-99,156,-69,149]],
-    ["R/N",[32,347,0,326,-27,322,-37,327,-40,322,-57,324,-85,347,-78,352,-84,365,-78,380,-54,388,-23,381,-18,370,-3,369,8,356]],
-    ["M/E",[157,-25,165,-30,164,-56,148,-90,123,-102,112,-101,72,-156,54,-164,55,-138,42,-133,40,-96,32,-70,42,-60,63,-61,69,-38,60,-31,68,-22,83,-16,89,-2,101,0,118,-14,129,-39]],
-    ["M/W",[68,-22,60,-31,69,-38,63,-61,42,-60,32,-70,40,-96,42,-133,55,-138,54,-164,38,-161,20,-169,15,-136,13,-121,-1,-104,7,-80,1,-56,30,-16,35,-9,50,-5,63,-11]],
-    ["H/E",[-15,11,-4,6,-13,0,-9,-24,-28,-47,-69,-50,-74,-9,-70,29,-57,26,-40,37,-35,34,-40,25,-36,23,-38,13]],
-    ["K/E",[26,119,14,105,22,92,16,85,19,66,4,51,3,20,-15,11,-38,13,-36,23,-40,25,-35,34,-40,37,-57,26,-70,29,-55,135]],
-    ["P/S",[29,176,23,162,32,155,33,132,26,119,-55,135,-69,149,-99,156,-111,149,-116,160,-128,155,-133,160,-105,187,-96,205,-82,208,-41,203,-36,197,-7,200,0,181,22,173]],
-    ["P/N",[-148,276,-130,259,-110,258,-94,241,-84,250,-70,247,-61,238,-54,238,-53,246,-48,246,-48,236,-35,237,-33,231,-19,236,19,233,36,229,45,218,43,200,29,176,22,173,0,181,-7,200,-36,197,-41,203,-82,208,-96,205,-105,187,-133,160,-153,125,-159,127,-159,134,-178,137,-180,152,-192,164,-188,171,-193,178,-169,192,-162,238,-192,237,-184,256,-195,260,-195,284,-191,297,-166,299,-141,289]],
-    ["R/S",[49,251,45,218,36,229,19,233,-19,236,-33,231,-35,237,-48,236,-48,246,-53,246,-54,238,-61,238,-70,247,-84,250,-94,241,-110,258,-130,259,-148,276,-84,279,-63,272,1,276,9,283]],
-    ["H/W",[-70,29,-74,-9,-69,-50,-79,-56,-88,-53,-110,-71,-121,-66,-108,-42,-114,-34,-109,13,-104,8,-95,19,-79,21,-78,28]],
-    ["L",[61,64,44,46,44,36,33,30,30,-16,1,-56,-21,-47,-28,-47,-9,-24,-13,0,-4,6,-15,11,3,20,4,51,19,66,16,85,22,92,14,105,36,97,36,91,51,83]]
-  ] },
-  "navi": { "grid": 0.0005, "regions": [
-    ["Navi Mumbai",[254,212,264,213,258,228,241,230,238,220,241,217,236,214],[214,198,233,199,240,201,236,210,234,229,229,212,216,205],[240,201,241,198,243,192,250,193,250,196,276,198,278,215,267,209,264,213,254,212,254,205,236,210],[267,161,257,147,261,153,253,149,255,173,254,179,252,186,250,193,276,192,274,170,264,165],[254,179,255,173,253,149,246,145,243,178,243,180,250,179,252,186],[233,199,214,198,211,186,212,186,224,185,227,190,243,191,243,192,241,198,240,201],[243,191,243,180,243,178,235,174,234,179,227,177,224,178,214,178,210,179,211,186,212,186,224,185,227,190],[224,178,227,177,226,172,233,170,234,159,231,159,222,159,209,160,210,179,214,178],[222,159,231,159,230,148,235,148,232,144,209,149,209,160],[267,161,257,147,249,134,249,133,250,128,251,125,257,127,277,138,290,149,276,150,274,158],[249,134,246,132,243,129,246,122,242,120,215,119,213,115,206,121,208,142,217,141,228,131],[235,112,216,109,215,119,242,120,246,122,243,129,246,132,249,134,249,133,250,128,251,122,253,119,252,111,249,114],[340,40,326,40,325,56,307,59,303,56,300,65,291,62,281,63,280,58,278,72,274,73,273,64,267,61,252,111,253,119,251,122,251,125,257,127,277,138,290,149,299,142,309,108,323,109,327,95,336,104,344,62],[235,112,234,98,232,91,227,90,223,89,213,87,204,94,207,97,203,105,206,115,216,109],[241,87,235,78,230,82,223,73,215,74,213,87,223,89,227,90,232,91,234,98,244,99],[247,69,227,70,223,73,230,82,235,78,241,87,248,84],[227,70,247,69,251,57,240,63,244,55,240,54,201,62,204,90,212,88,216,72],[240,54,247,47,243,47,244,44,241,43,227,45,205,48,201,62],[291,62,296,49,299,33,301,21,279,19,280,32,267,61,273,64,274,73,278,72,280,58,281,63],[205,48,227,45,241,43,244,44,243,47,247,47,254,48,256,33,236,31,221,14,215,18],[273,23,270,19,264,7,263,-8,266,-9,269,-17,249,-15,251,7,257,17,263,25],[213,4,222,0,225,3,225,-2,235,-2,235,-8,240,-6,241,7,235,9,240,17,230,23],[198,-10,220,-13,231,-14,235,-8,235,-2,225,-2,225,3,222,0,213,4],[220,-13,231,-14,249,-15,269,-17,248,-24,247,-33,238,-40,237,-37,232,-38,225,-33,210,-45,201,-41,193,-27,198,-10],[279,19,282,-6,266,-9,263,-8,264,7,270,19,273,23],[340,40,340,21,332,5,300,-2,286,-2,286,5,294,9,286,8,285,19,301,21,299,33,296,49,291,62,300,65,303,56,307,59,325,56,326,40],[331,-22,323,-21,312,-27,308,-26,308,-20,301,-26,283,-26,283,-11,293,-10,300,-2,332,5],[238,-40,247,-33,257,-32,259,-26,276,-43,272,-49,276,-52,274,-55,268,-50,265,-54,245,-53,238,-42],[331,-22,335,-39,333,-53,341,-72,330,-81,329,-81,324,-92,314,-82,310,-92,305,-91,304,-86,301,-66,283,-46,283,-26,301,-26,308,-20,308,-26,312,-27,323,-21],[274,-55,280,-58,282,-65,227,-64,220,-51,222,-42,232,-38,237,-37,238,-42,245,-53,265,-54,268,-50],[227,-64,264,-64,264,-68,274,-69,269,-76,260,-75,254,-74,252,-72,243,-66,231,-70],[263,-83,235,-82,231,-74,235,-70,243,-68,252,-72,254,-74,260,-75,269,-76,269,-81],[240,-93,235,-82,263,-83,269,-81,269,-86,274,-87,269,-93,263,-90,259,-94],[286,-111,278,-102,281,-88,274,-87,269,-93,263,-90,259,-94,240,-93,241,-108,261,-110,272,-103,275,-106,270,-109,280,-118],[326,-105,338,-107,332,-108,317,-117,302,-120,300,-103,304,-86,305,-91,310,-92],[324,-92,329,-81,330,-81,341,-72,346,-92,338,-92,331,-95],[338,-92,346,-92,346,-107,343,-107,326,-105,331,-95],[332,-108,317,-117,320,-124,312,-125,314,-129,320,-126,326,-142,335,-138,347,-119,346,-107,343,-107,338,-107],[326,-142,298,-165,251,-164,253,-151,253,-148,268,-136,276,-137,278,-137,290,-135,291,-115,302,-120,302,-133,314,-129,320,-126],[291,-115,290,-135,278,-137,277,-137,279,-133,278,-130,272,-126,276,-122,279,-125,280,-118,286,-111],[241,-108,231,-116,229,-128,233,-136,246,-140,253,-139,262,-134,264,-131,262,-125,268,-123,272,-118,270,-109,275,-106,272,-103,261,-110],[253,-148,253,-151,253,-148,246,-160,236,-155,230,-142,230,-135,233,-136,246,-140,253,-139,262,-134,264,-131,262,-125,268,-123,272,-126,278,-130,279,-133,277,-137,276,-137,268,-136]]
-  ] }
-}
-~~~~~
-
-#### FILE: docs/source/resume.html
-~~~~~html
-<!doctype html>
-<!--
-  Source of public/resume.pdf. Edit here, then run `npm run resume`.
-  Its facts are the owner's own; the site's are in src/content/content.yaml. Add nothing that is in neither.
-  The fonts are read from node_modules, so run `npm ci` first.
--->
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Harshvardhan Singh — Résumé</title>
-    <style>
-      @font-face {
-        font-family: 'Resume Sans';
-        font-weight: 400;
-        src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2');
-      }
-      @font-face {
-        font-family: 'Resume Sans';
-        font-weight: 400;
-        font-style: italic;
-        src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-italic.woff2');
-      }
-      @font-face {
-        font-family: 'Resume Sans';
-        font-weight: 600;
-        src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2');
-      }
-      @font-face {
-        font-family: 'Resume Sans';
-        font-weight: 700;
-        src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2');
-      }
-
-      :root {
-        --ink: #16181d;
-        --accent: #1f3a68;
-      }
-      @page {
-        size: A4;
-        margin: 11mm 14mm;
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-      body {
-        color: var(--ink);
-        background: #fff;
-        font: 400 9.2pt/1.37 'Resume Sans', sans-serif;
-        /* Ligatures can break words apart when a tracking system extracts the text. */
-        font-variant-ligatures: none;
-      }
-      /* On screen only: show the sheet as it will print. */
-      @media screen {
-        body {
-          width: 210mm;
-          padding: 11mm 14mm;
-        }
-      }
-      a {
-        color: var(--accent);
-        text-decoration: none;
-      }
-      header {
-        text-align: center;
-        padding-bottom: 5pt;
-        border-bottom: 1.2pt solid var(--accent);
-      }
-      h1 {
-        color: var(--accent);
-        font-size: 19pt;
-        line-height: 1.2;
-      }
-      .title {
-        font-size: 10.2pt;
-        font-style: italic;
-      }
-      .contact {
-        margin-top: 2pt;
-        font-size: 8.8pt;
-      }
-      h2 {
-        margin: 7pt 0 3pt;
-        padding-bottom: 1pt;
-        border-bottom: 0.6pt solid #9aa3b2;
-        color: var(--accent);
-        font-size: 10pt;
-        font-weight: 700;
-        text-transform: uppercase;
-        break-after: avoid;
-      }
-      h3 {
-        font-size: 9.4pt;
-        font-weight: 600;
-      }
-      h3 span {
-        font-weight: 400;
-      }
-      /* Title on the left, dates at the right edge. */
-      .row {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 12pt;
-      }
-      .date {
-        flex: none;
-        font-size: 8.8pt;
-        font-style: italic;
-      }
-      .entry + .entry {
-        margin-top: 4.5pt;
-      }
-      ul {
-        padding-left: 13pt;
-      }
-      li {
-        margin-top: 1pt;
-        padding-left: 1pt;
-      }
-      strong {
-        font-weight: 600;
-      }
-      .summary {
-        margin-top: 6pt;
-      }
-      .skills p + p {
-        margin-top: 1pt;
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>Harshvardhan Singh</h1>
-      <p class="title">Software Engineer — Systems, Data Processing &amp; Performance Optimization</p>
-      <p class="contact">
-        <a href="mailto:code.hvs@gmail.com">code.hvs@gmail.com</a> | Mumbai, India |
-        <a href="https://github.com/hrsin">github.com/hrsin</a> |
-        <a href="https://linkedin.com/in/harshvsingh2027">linkedin.com/in/harshvsingh2027</a> |
-        <a href="https://code-hvs.vercel.app">code-hvs.vercel.app</a>
-      </p>
-    </header>
-
-    <p class="summary">
-      Software engineer building reliable, performance-oriented systems where hardware meets
-      software: on a Formula Student electric car, from battery firmware through data acquisition to
-      driverless perception. Interested in scalable infrastructure, machine learning and
-      data-intensive applications.
-    </p>
-
-    <section>
-      <h2>Skills</h2>
-      <div class="skills">
-        <p><strong>Software:</strong> Python (Tkinter, data pipelines), Rust, C/C++, Git, Linux &amp; Shell Scripting, React, JavaScript, Node.js, Flutter, Dart</p>
-        <p><strong>Embedded &amp; Firmware:</strong> RTOS, STM32CubeIDE, Arduino, SPI/I2C/UART, Mixed-Signal Multi-Layer PCB Design, Altium</p>
-        <p><strong>Data &amp; Networking:</strong> CAN Bus / DBC (Vector CANalyzer, CANdb++), asammdf GUI, ROS, SQL</p>
-        <p><strong>AI/ML:</strong> PyTorch, NumPy, Pandas, scikit-learn, Data Analysis &amp; Visualization, RAG, Docker, ML fundamentals</p>
-      </div>
-    </section>
-
-    <section>
-      <h2>Experience</h2>
-
-      <div class="entry">
-        <div class="row">
-          <h3>Lead, Embedded Systems &amp; Driverless Team <span>— Orion Racing India</span></h3>
-          <p class="date">Mar 2025 – Sept 2026</p>
-        </div>
-        <ul>
-          <li>Delivered <strong>20x faster processing</strong> and <strong>8x faster inter-node data transfer</strong> by consolidating 5+ 2-layer PCBs into one 6-layer mixed-signal PCB, migrating from Arduino Mega to STM32H753 and integrating CAN FD, USB FS, 2.4 GHz and LoRa.</li>
-          <li>Fused MRS1000 LiDAR and stereo-vision camera data into a real-time perception pipeline for the team's first driverless prototype.</li>
-          <li>Architected the sensing, control and communication pipeline for the team's 4th and 5th Formula Student EV prototype, coordinating <strong>5+ engineering sub-teams</strong>.</li>
-          <li>Reduced cross-team integration issues across the EV prototype's custom ECU and embedded software stack by standardizing ECU hardware–firmware interfaces and integration reviews.</li>
-        </ul>
-      </div>
-
-      <div class="entry">
-        <div class="row">
-          <h3>Senior Data Acquisition Engineer <span>— Orion Racing India</span></h3>
-          <p class="date">Apr 2024 – Jan 2025</p>
-        </div>
-        <ul>
-          <li>Enabled real-time capture of <strong>190+ sensor channels at 100% uptime</strong> across all FSA 2024 competition days by designing and deploying the vehicle's complete CAN-based DAQ architecture.</li>
-          <li>Cut lap analysis time <strong>3x</strong> with automated Python data-filtering, decoding and performance-evaluation pipelines used by the vehicle dynamics team.</li>
-          <li>Reduced post-session data prep time by <strong>~60%</strong> by configuring the data logger and writing custom DBC files that translate raw CAN frames into physical values.</li>
-        </ul>
-      </div>
-
-      <div class="entry">
-        <div class="row">
-          <h3>Senior BMS Firmware Engineer <span>— Orion Racing India</span></h3>
-          <p class="date">Sept 2023 – Apr 2024</p>
-        </div>
-        <ul>
-          <li>Reduced cell faults by <strong>40%</strong> and increased average run time by <strong>25%</strong> with state-estimation and thermal-protection firmware for the vehicle's master/slave battery management system.</li>
-          <li>Achieved full compliance with Formula Student rules and passed Technical Inspection at Formula Student Austria with BMS monitoring firmware for cell voltage, temperature and HV battery parameters.</li>
-          <li>Cut BMS debugging turnaround by <strong>2.5x</strong> for the electrical and mechanical sub-teams with a Python/Tkinter GUI that decodes CAN-logged data into live voltage, temperature and pack-current visualizations.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section>
-      <h2>Projects</h2>
-      <div class="entry">
-        <h3><a href="https://www.orionracingindia.com/">Orion Racing India</a> Website <span>| React, Node.js, JavaScript, Vercel</span></h3>
-        <ul>
-          <li>Developed and deployed a responsive React team website on Vercel to showcase engineering projects, support recruitment and strengthen sponsor visibility.</li>
-        </ul>
-      </div>
-      <div class="entry">
-        <h3>Verse – Personal Job Tracker <span>| React, Electron, PostgreSQL, Google Gemini</span></h3>
-        <ul>
-          <li>Designed a secure desktop platform for multi-stage pipeline management, using the Google Gemini LLM to parse complex job postings and user resumes for AI-driven market skill analysis.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section>
-      <h2>Education</h2>
-      <div class="row">
-        <h3>K J Somaiya College of Engineering, Mumbai</h3>
-        <p class="date">Aug 2023 – Aug 2027</p>
-      </div>
-      <p>B.Tech, Electronics and Computer Programming — CGPA: 8.98 / 10 (through Semester 6)</p>
-      <p>Honors in Data Science &amp; Machine Learning</p>
-    </section>
-
-    <section>
-      <h2>Achievements</h2>
-      <ul>
-        <li><strong>Best Firmware Award, Formula Bharat 2026</strong>, recognizing overall embedded systems and firmware engineering excellence among 40+ national EV teams.</li>
-        <li>Led Orion Racing India's Software team at Formula Student Austria 2024, one of only <strong>2 Indian teams</strong> (out of 60+ international entries) to qualify for and complete the Endurance Event, a first for an Indian EV team; directly supported it with visualization and analysis tooling used throughout the competition.</li>
-      </ul>
-    </section>
-  </body>
-</html>
 ~~~~~
