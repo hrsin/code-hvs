@@ -67,7 +67,7 @@ const versions = (p: Recorded): number =>
   p.groups.reduce((n, g) => n + (g as unknown as { version: number }).version, 0);
 
 /**
- * Records the parts of the city a few to a frame before they come into view (ADR-123). Recorded on arrival, one block
+ * Records the parts of the city a few to a frame before they come into view (ADR-132). Recorded on arrival, one block
  * could mean 250 meshes and 330 buffers in a single frame.
  */
 export class Preparer {

@@ -6,7 +6,7 @@
  * port to another framework re-uses them unchanged (Brief §14, §16).
  */
 import { z } from '../zod';
-import { kebab, metricSchema, yearMonth } from './primitives';
+import { kebab, metricSchema, yearMonth, dayDate } from './primitives';
 
 export { metricSchema } from './primitives';
 export type { Metric } from './primitives';
@@ -73,6 +73,8 @@ export type Period = z.infer<typeof periodSchema>;
 export const projectSchema = z.object({
   title: z.string().min(1),
   slug: kebab,
+  /** When its page's words last changed; the sitemap's `lastmod`. */
+  updated: dayDate.optional(),
   summary: z.string().min(1),
   /** Under a search result, where the summary is too long for one. */
   searchDescription: z.string().min(1).optional(),

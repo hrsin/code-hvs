@@ -16,7 +16,7 @@ const breathe = (): Promise<void> => new Promise((f) => setTimeout(f));
 
 /**
  * What only a visitor who leaves the page's route needs: the rest of the city, the walls to fly against, the gates and
- * the edge (ADR-123). Loaded when first asked for, and once: a load that is stopped or fails keeps what it has finished,
+ * the edge (ADR-132). Loaded when first asked for, and once: a load that is stopped or fails keeps what it has finished,
  * nothing half done is ever shown, and the next one goes on from there.
  */
 export class Beyond {

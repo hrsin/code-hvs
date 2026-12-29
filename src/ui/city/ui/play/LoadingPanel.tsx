@@ -6,7 +6,7 @@ import { usePlayFrame } from './store';
 const SORRY = 8;
 
 /**
- * Shown while the rest of the city is loaded for the first flight or photograph (ADR-123), with a way to call it off.
+ * Shown while the rest of the city is loaded for the first flight or photograph (ADR-132), with a way to call it off.
  * The page stays as it is behind it: scrolling on calls it off too.
  */
 export function LoadingPanel({ engine, touch }: { engine: EngineHandle; touch: boolean }) {

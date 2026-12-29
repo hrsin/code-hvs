@@ -41,7 +41,13 @@ export default defineConfig({
     },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
     { name: 'iphone-14', use: { ...devices['iPhone 14'] } },
-    { name: 'pixel-7', use: { ...devices['Pixel 7'], ...CARD } },
+    {
+      name: 'pixel-7',
+      use: { ...devices['Pixel 7'], ...CARD },
+      // The same engine as `chromium`: what sets its own window and has no touch branch runs there only (ADR-130).
+      testIgnore: ['**/contrast.spec.ts', '**/city-load.spec.ts'],
+      grepInvert: /@once/,
+    },
   ].filter((p) => !ONLY || ONLY.includes(p.name)),
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT}`,

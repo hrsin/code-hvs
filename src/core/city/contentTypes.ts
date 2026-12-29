@@ -104,7 +104,7 @@ export interface CityCopy {
   about: {
     intro: { text: string; story: string };
     experienceTitle: string;
-    strengths: { title: string; items: TitledText[]; hint: string };
+    strengths: { title: string; items: TitledText[]; tools: string; hint: string };
     activity: { github: TitledText; hours: TitledText; hint: string };
     goodToKnow: { title: string; readers: Reader[] };
     contact: TitledText & { button: string; done: string };
@@ -118,6 +118,7 @@ export interface CityCopy {
 export interface CityContent {
   identity: {
     name: string;
+    brand: string;
     role: string;
     tagline: string;
     location: string;

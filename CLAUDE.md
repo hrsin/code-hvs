@@ -34,7 +34,7 @@ A cinematic, 3D-first portfolio for **Harshvardhan Singh** (embedded systems, da
 - Tag the commit: `git tag phase-NN-complete`.
 
 ### 1.4 If you sense you're running long (large context, many tool calls)
-- Proactively **checkpoint**: finish or cleanly stop the current task, commit, update PROGRESS with precise "next step" notes (file names, function names, what's half-done), and tell the user they can `/clear` and paste `prompts/00-RESUME.md`.
+- Proactively **checkpoint**: finish or cleanly stop the current task, commit, update PROGRESS with precise "next step" notes (file names, function names, what's half-done), and tell the user they can `/clear` and say "continue from docs/PROGRESS.md" (§1.1 does the rest).
 
 ## 2. Never do these
 - Never delete or rewrite git history (`reset --hard`, `push --force`, rebasing published commits) without explicit permission.

@@ -114,6 +114,7 @@ export function WallView({ shown }: { shown: readonly Project[] }) {
             >
               {p.detail.title}
             </a>
+            : {p.tagline}
           </li>
         ))}
       </ul>

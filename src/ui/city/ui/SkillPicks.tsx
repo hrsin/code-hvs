@@ -12,7 +12,8 @@ const never = () => () => {};
 /** Lights one category of the skills on the city's tree, or all of them, each in its colour there. A click on a sign
  * of the tree does the same. */
 export function SkillPicks() {
-  const skills = useEngine()?.skills;
+  const engine = useEngine();
+  const skills = engine?.film ? undefined : engine?.skills;
   const listen = useCallback((l: () => void) => (skills ? skills.listen(l) : never()), [skills]);
   const chosen = useSyncExternalStore(listen, () => skills?.chosen ?? -1);
   if (!skills) return null;

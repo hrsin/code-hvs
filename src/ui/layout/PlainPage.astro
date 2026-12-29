@@ -1,10 +1,12 @@
 ---
 /**
- * PlainPage: one page of the city as ordinary HTML (see CityLayout). The app removes it when it
- * starts, so it has the content and the links but none of the design.
+ * PlainPage: a page of the city as ordinary HTML, for the pages whose first screen the server does not make (home,
+ * Experience, Skills; see firstScreen.tsx). The app removes it when it starts, so it has the content and the links but
+ * none of the design. A page that has a first screen gets only the links (PlainLinks): its text is there already.
  */
 import type { CityContent } from '@core/city/contentTypes';
 import type { CityRoute } from '@core/city/routes';
+import PlainLinks from './PlainLinks.astro';
 
 interface Props {
   route: CityRoute;
@@ -14,45 +16,18 @@ const { route, content } = Astro.props;
 const { identity, copy } = content;
 const project = route.page === 'project' && content.projects.find((p) => p.slug === route.slug);
 const home = route.page === 'home';
-const about = route.page === 'about';
 const part = route.page === 'about' ? route.section : undefined;
-const heading = {
-  home: identity.name,
-  about:
-    part === 'experience'
-      ? copy.about.experienceTitle
-      : part === 'skills'
-        ? copy.about.strengths.title
-        : `About ${identity.name}`,
-  projects: copy.projectsPage.title,
-  contact: copy.contactPage.title,
-  project: project ? project.detail.title : '',
-}[route.page];
+const heading = project
+  ? project.detail.title
+  : part === 'experience'
+    ? copy.about.experienceTitle
+    : part === 'skills'
+      ? copy.about.strengths.title
+      : identity.name;
 ---
 
 <main id="plain" class="plain">
-  <nav aria-label="Pages">
-    <ul>
-      <li>
-        <a href="/">Home</a>
-      </li>
-      <li>
-        <a href="/about">About</a>
-      </li>
-      <li>
-        <a href="/experience">Experience</a>
-      </li>
-      <li>
-        <a href="/projects">Projects</a>
-      </li>
-      <li>
-        <a href="/skills">Skills</a>
-      </li>
-      <li>
-        <a href="/contact">Contact</a>
-      </li>
-    </ul>
-  </nav>
+  <PlainLinks />
   <h1>{heading}</h1>
 
   {home && (
@@ -60,13 +35,6 @@ const heading = {
       {identity.role}, {identity.location}. {identity.tagline}
     </p>
   )}
-  {about && !part && (
-    <>
-      <p>{copy.about.intro.text}</p>
-      <p>{copy.about.intro.story}</p>
-    </>
-  )}
-
   {project && (
     <article>
       <p>{project.tagline}</p>
@@ -91,7 +59,7 @@ const heading = {
     </article>
   )}
 
-  {(home || (about && part !== 'skills')) && (
+  {(home || part === 'experience') && (
     <section>
       <h2>Experience</h2>
       {content.experience.map((r) => (
@@ -118,10 +86,9 @@ const heading = {
     </section>
   )}
 
-  {(home || route.page === 'projects') && (
+  {home && (
     <section>
-      {home && <h2>Projects</h2>}
-      {route.page === 'projects' && <p>{copy.projectsPage.text}</p>}
+      <h2>Projects</h2>
       <ul>
         {content.projects.map((p) => (
           <li>
@@ -132,7 +99,7 @@ const heading = {
     </section>
   )}
 
-  {(home || (about && part !== 'experience')) && (
+  {(home || part === 'skills') && (
     <section>
       <h2>Skills</h2>
       {content.skills.map((g) => (
@@ -147,7 +114,7 @@ const heading = {
   )}
 
   <section>
-    {route.page !== 'contact' && <h2>Contact</h2>}
+    <h2>Contact</h2>
     <p>{copy.contactPage.text}</p>
     <ul>
       <li>

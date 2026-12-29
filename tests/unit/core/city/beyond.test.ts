@@ -1,4 +1,4 @@
-/** Loading what only free flight shows: once, in short pieces, and safely if it is stopped or fails (ADR-123). */
+/** Loading what only free flight shows: once, in short pieces, and safely if it is stopped or fails (ADR-132). */
 import { Group, Mesh, Object3D } from 'three/webgpu';
 import type { WebGPURenderer } from 'three/webgpu';
 import { describe, expect, it, vi } from 'vitest';

@@ -1,9 +1,13 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { EngineCallbacks, EngineHandle, EngineOptions } from '@core/city/engine/Engine';
+import { filmIsThere, wantsFilm } from '@core/city/film/choose';
 import { cityLoad, showsCity } from '@ui/lib/cityLoad';
 
 // Thin React adapter: owns the canvas, builds the engine once, disposes it on unmount.
 // Callbacks are read through a ref so re-renders never rebuild the world.
+
+/** Only a build made for it looks for the films (ADR-123): anywhere else each phone would ask for files that are not there. */
+const FILM = import.meta.env.PUBLIC_CITY_FILM === '1';
 
 export function Stage(props: {
   options: EngineOptions;
@@ -60,7 +64,15 @@ export function Stage(props: {
     });
     // Loaded on its own, so the page around it doesn't wait for it (and goes without it when there is no 3D).
     seen
-      .then(() => {
+      .then(
+        () =>
+          FILM &&
+          wantsFilm(options.current.tier, location.search, innerWidth, innerHeight) &&
+          filmIsThere(),
+      )
+      .then((film) => {
+        // a film is no loading time of the 3D city: it is not reported as one
+        if (film) return import('@core/city/film/engine');
         if (showsCity(location.pathname)) cityLoad.begin(performance.now());
         return import('@core/city/engine/Engine');
       })

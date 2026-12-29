@@ -1,4 +1,4 @@
-/** Which parts of the city the first load leaves out (ADR-123). */
+/** Which parts of the city the first load leaves out (ADR-132). */
 import { Box3, Vector3 } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { type Job, nowOrLater, shownFrom } from '@core/city/halcyon/city/later';

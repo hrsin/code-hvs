@@ -1,4 +1,4 @@
-/** What the camera sees next, and how much of it is recorded in one frame (ADR-123). */
+/** What the camera sees next, and how much of it is recorded in one frame (ADR-132). */
 import { describe, expect, it } from 'vitest';
 import {
   Budget,

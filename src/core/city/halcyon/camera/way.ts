@@ -6,7 +6,7 @@ import { makePose } from './path-types';
 import { Rig } from './rig';
 import type { Timeline } from './timeline';
 
-/** The arrival, which ends at 0, and the flights after it, as one line of seconds. `still`: every stop is reached by a cut straight to it. */
+/** The arrival, which ends at 0, and the flights after it, as one line of the visitor's seconds. `still`: every stop is reached by a cut straight to it. */
 export function wayOf(arrival: Path | null, line: Timeline, still: boolean): Way {
   const rig = new Rig();
   rig.calm = true;
@@ -19,13 +19,13 @@ export function wayOf(arrival: Path | null, line: Timeline, still: boolean): Way
     at(s: number, cam: PerspectiveCamera): void {
       if (s < 0 && arrival) {
         arrival.at(s + arrival.duration, pose);
-        pose.section = 0;
+        pose.section = pose.flight = 0;
       } else {
         let i = 0;
         while (i < line.flights.length - 1 && s > stops[i + 1]!) i++;
-        const { duration } = line.flights[i]!;
-        const u = (s - stops[i]!) / duration;
-        line.flights[i]!.at(u * duration, pose);
+        const u = (s - stops[i]!) / line.seconds[i]!;
+        line.flights[i]!.at(u * line.flights[i]!.duration, pose);
+        pose.flight = Math.max(1e-6, u);
         pose.section = u > 0.5 ? i + 1 : i;
       }
       rig.cut(pose.section);

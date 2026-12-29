@@ -1,4 +1,4 @@
-/** Recording groups without showing them, against a stand-in for the renderer (ADR-123). */
+/** Recording groups without showing them, against a stand-in for the renderer (ADR-132). */
 import { Box3, BundleGroup, Group, Mesh, PerspectiveCamera, Vector3 } from 'three/webgpu';
 import type { WebGPURenderer } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';

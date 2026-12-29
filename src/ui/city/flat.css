@@ -103,23 +103,91 @@ html[data-city='flat'] .ui .panel .print {
 .plain a {
   color: var(--cyan);
 }
-.plain nav ul {
+.plain nav ul,
+.plain-links ul {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
+/* under a page the server drew: the way to the others, since its own menu and buttons need the app */
+.plain-links {
+  position: fixed;
+  z-index: 12; /* over .about */
+  inset: auto 0 0;
+  padding: 6px var(--pad);
+  border-top: 1px solid var(--sign-line);
+  background: var(--sign-glass);
+}
+.plain-links a {
+  display: inline-block;
+  padding: 8px 0;
+  color: var(--sign-cream);
+}
+.plain-links a:is(:hover, :focus-visible) {
+  color: var(--sign-gold);
+}
+.plain-links a:active {
+  text-decoration-color: transparent;
+}
 /* With JS it waits behind the mist; if the app has not started by then, it shows after all. */
-html:not(.no-js) .plain {
+html:not(.no-js) :is(.plain, .plain-links) {
   visibility: hidden;
   animation: plain-in 0s 12s forwards;
 }
 html:not(.no-js) .mist--first {
   animation: first-out 0s 12s forwards;
 }
-html.no-js :is(.mist--first, #first) {
+html.no-js .mist--first {
   display: none;
+}
+/* Without JavaScript the page the server drew stays. What only the app can work or fill gives way. */
+html.no-js
+  #first
+  :is(
+    .about__bar,
+    .about__time,
+    .about__map,
+    .about__source,
+    .about__tools + .about__hint,
+    .roles__more,
+    .works__controls,
+    .wall__screens,
+    .wall__caption,
+    .write__mast,
+    .write__plate
+  ) {
+  display: none;
+}
+html.no-js #first .about {
+  padding-bottom: 96px; /* room for the links */
+}
+html.no-js #first .roles__work {
+  display: block;
+}
+html.no-js #first .about__helix {
+  height: auto;
+  min-height: 0;
+  padding: 24px clamp(16px, 2vw, 28px);
+}
+html.no-js #first :is(.skill-names, .wall__names) {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+html.no-js #first .works {
+  height: auto;
+  min-height: 0;
+}
+html.no-js #first .wall__names {
+  display: grid;
+  gap: 16px;
+  padding: 32px var(--pad);
 }
 @keyframes plain-in {
   to {
@@ -133,7 +201,7 @@ html.no-js :is(.mist--first, #first) {
 }
 @media (prefers-reduced-motion: reduce) {
   /* styles.css cuts every animation short; these two are only a delay */
-  html:not(.no-js) :is(.plain, .mist--first) {
+  html:not(.no-js) :is(.plain, .plain-links, .mist--first) {
     animation-duration: 0s !important;
   }
 }

@@ -162,7 +162,7 @@ export async function build(
     cam.updateMatrixWorld();
     if (world.ahead && scroll) {
       const { course, resting } = scroll;
-      world.ahead.course = { at: line.seconds(T), ...course, resting };
+      world.ahead.course = { at: line.along(T), ...course, resting };
     }
     const spot = pose.reading > 0 ? spotOf(pose.section, cam, innerWidth, innerHeight) : null;
     cb.frame?.({ T, section: pose.section, reading: pose.reading, shift: rig.lean, spot });
@@ -233,7 +233,7 @@ export async function build(
   scroll = new Scroller(
     spacer,
     veil,
-    line.flights.map((f) => f.duration),
+    line.seconds,
     (i) => cb.sectionChange?.(SECTIONS[i]!, i),
     (i) => {
       land();

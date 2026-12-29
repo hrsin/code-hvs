@@ -13,6 +13,9 @@ const workflow = parse(readFileSync(`${ROOT}/.github/workflows/ci.yml`, 'utf8'))
   jobs: Record<
     string,
     {
+      name?: string;
+      if?: string;
+      needs?: string | string[];
       steps: { uses?: string; with?: Record<string, string> }[];
       strategy?: { matrix: { include: string } };
     }
@@ -54,12 +57,35 @@ describe('ci.yml', () => {
   });
 
   it('leaves no test out where a project is split over several jobs', () => {
-    const split = [1, 2, 3, 4].map((i) => `city-scene --shard=${i}/4`);
     for (const jobs of Object.values(matrices()))
       for (const project of new Set(jobs.map((j) => j.project))) {
         const tests = jobs.filter((j) => j.project === project).map((j) => j.tests);
-        expect([[''], [...split, '--grep-invert=city-scene']]).toContainEqual(tests);
+        if (tests.length === 1) {
+          expect(tests).toEqual(['']);
+          continue;
+        }
+        // Both halves are there, and each has every one of its shards.
+        for (const half of ['city-scene', '--grep-invert=city-scene']) {
+          const parts = tests.filter((t) => t === half || t.startsWith(`${half} --shard=`));
+          const n = parts.length;
+          expect(parts).toEqual(
+            n === 1 ? [half] : parts.map((_, i) => `${half} --shard=${i + 1}/${n}`),
+          );
+          expect(n).toBeGreaterThan(0);
+        }
+        expect(
+          tests.every((t) => /^(--grep-invert=)?city-scene( --shard=\d+\/\d+)?$/.test(t)),
+        ).toBe(true);
       }
+  });
+
+  it('has one check that waits for all the others, for the branch protection', () => {
+    const { checks } = workflow.jobs;
+    expect(checks?.name).toContain("'all checks passed'");
+    expect(checks?.if).toMatch(/^always\(\)/); // or a failed job would skip it, and skipped counts as passed
+    expect(checks?.needs).toEqual(
+      Object.keys(workflow.jobs).filter((j) => j !== 'checks' && j !== 'lhci'),
+    );
   });
 
   it('pins every action to a major version and reads Node from .nvmrc', () => {
