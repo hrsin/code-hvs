@@ -1302,3 +1302,12 @@ Values the brief does not pin, chosen here:
 - **What:** `PACE` in `camera/holds.ts` says how many times faster than its path was drawn each flight is flown: 2 for the last one, 1 for the rest. `travelTimes` gives the seconds the visitor spends. The live city and the phones' film both use it. The view and the route are the same.
 - **The films stay as they are:** the page plays that part at double speed (`paceAt`), so nothing is recorded or published again. `FLIGHTS` in `film/timing.ts` is still the film's own seconds, and recording still follows it. Traffic in that part of the film goes by twice as fast too.
 - **Alternatives:** halving the times in the path file (the camera's smoothing is in seconds, so its route and turns would change, and the films would no longer fit); new films (194 MB in a new release, for the same view).
+
+### ADR-129: One prompt that builds the whole site (2026-12-29, branch `docs/one-build-prompt`)
+- **Why:** the owner asked for a single file in `prompts/` from which a model can build the present site alone, with no questions. The old ones described the first design, needed approvals between phases, and knew nothing of Halcyon, the pages over it, or the lab as it is.
+- **What:** `prompts/build-from-scratch.md`: Parts 0 to 21 (rules for working alone, requirements, decisions, order of work, acceptance), then Appendix A with 20 files a small script unpacks: the content file, tokens, the city's colours and signs, camera paths, moods, database tables, configs. What must be exact is never retyped.
+- **Different from this site, on purpose:** everything is generated. The rock scans, the pictures on The Works' screens, the unused models and the films are replaced by code that makes them. The map's outlines are simplified from 536 KB to 27. Left out: the old shared lab password, the porting guide and its example.
+- **Checked:** it unpacks; the content and the paths are the same as here; the pinned packages install, lint and build a small page. A whole build from it has not been run.
+- **Keep it true:** after a change to `content.yaml` the copy inside is out of date. A new build unpacks that copy, so paste the new file in first.
+- **Gone from `prompts/`:** the phase prompts, the resume prompt and `recreate-city-scene.md` (committed once before it was removed). All are in git history.
+- **Alternatives:** prose only (a model would retype 35 KB of facts, and get some wrong); a prompt that copies this repository (not from scratch).
