@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Faster checks, and a protected main (branch `ci/faster-checks`, ADR-130)
+- [ ] CI1 — The slow browser tests run in more jobs, Pixel 7 leaves out 69 repeats, Markdown-only PRs skip the browser tests, and one check stands for all — DONE 6180b0a. Owner: review and merge.
+
 ### One prompt that builds the site (branch `docs/one-build-prompt`, on top of `feat/faster-contact-flight`, ADR-129)
 - [ ] BP1 — `prompts/build-from-scratch.md` replaces the 13 prompts: the whole site and its rules in one file, without personal data: it asks for that first — DONE (the commit that adds this line). Owner: review and merge. Not tried: a whole build from it.
 

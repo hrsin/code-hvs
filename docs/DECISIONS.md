@@ -1312,3 +1312,11 @@ Values the brief does not pin, chosen here:
 - **Checked:** it unpacks, the template parses, and the pinned packages install. A whole build from it has not been run.
 - **Gone from `prompts/`:** the phase prompts, the resume prompt and `recreate-city-scene.md` (committed once before it was removed). All are in git history, as is this file's first version, which held the owner's content.
 - **Alternatives:** prose only (a model would retype the data, and get some wrong); a prompt that copies this repository (not from scratch).
+
+### ADR-130: Faster checks, and none skipped before a merge (2026-12-29, branch `ci/faster-checks`)
+- **Why:** the owner asked for fewer and faster tests, then for `main` to be protected. A PR's checks took about 21 minutes; 29 tests of the 3D city, drawn in software, were 50 of the 62 browser-test minutes.
+- **Split:** the city tests run in ten jobs instead of four, the other Chromium tests in three, and the browser tests no longer wait for `verify`. Playwright shards by count, so the two headline tests moved in front of the form test: by the measured times the slowest city job is then about 8 minutes of tests.
+- **Pixel 7 leaves out 69 tests** that desktop Chromium, the same engine, runs too: contrast (50), the city's loading times (6), and 13 city tests tagged `@once`, which set their own window. It keeps the contact form, the sideways phone layouts and the opening. What is lost: a fault that shows only under phone emulation at those sizes.
+- **Only Markdown changed** (`docs/`, `prompts/`, the root): a PR runs `verify` and no browser tests. Markdown under `src/` is content and counts as code. `main` always runs everything.
+- **One required check:** `all checks passed` waits for the others and fails if one failed or was cancelled, so the branch rule never names a shard. On a deployment event it has another name, since GitHub counts a skipped check as passed.
+- **Supersedes** the job list in ADR-053. **Alternatives:** GitHub's `paths-ignore` (a required check would then never report, and block the PR); dropping slow desktop tests (nothing else covers the wheel's flight).
