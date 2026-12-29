@@ -1,5 +1,6 @@
 import { loadPath, type Path } from './path';
 import type { Finder, Pose } from './path-types';
+import { travelTimes } from './holds';
 import { locate, type Located, type Spot } from './locate';
 export type { Spot };
 export const FLIGHTS = [
@@ -10,15 +11,16 @@ export const FLIGHTS = [
 ] as const;
 /** Turns page scroll into a camera. A stop is one still view; the rig adds the slow drift, so a flight can begin and end in it without a seam. */
 export class Timeline {
-  private constructor(readonly flights: readonly Path[]) {}
+  /** Seconds each flight takes the visitor. */
+  readonly seconds: readonly number[];
+  private constructor(readonly flights: readonly Path[]) {
+    this.seconds = travelTimes(flights.map((f) => f.duration));
+  }
   static async load(find?: Finder): Promise<Timeline> {
     return new Timeline(await Promise.all(FLIGHTS.map((f) => loadPath(f, find))));
   }
   locate(T: number): Located {
-    return locate(
-      T,
-      this.flights.map((f) => f.duration),
-    );
+    return locate(T, this.seconds);
   }
   at(T: number, out: Pose): Pose & Spot {
     const p = this.locate(T);

@@ -1296,3 +1296,9 @@ Values the brief does not pin, chosen here:
 - **Repeatable, not identical:** traffic and the camera's drift follow the seconds since the recording began, so a span shows other cars than the whole film at the same second. The films differ a little each time, and so do their sums.
 - **Alternatives:** ffmpeg (a large install, and it cannot draw the scene); recording the screen (drops frames, and no 4K on this display).
 - **Left out:** the comparison of encoders behind ADR-126; its results are there.
+
+### ADR-128: Skills to Contact in half the time (2026-12-29, branch `feat/faster-contact-flight`)
+- **Why:** the owner asked for it, on all devices. The flight took 23.6 s; the others take 6 to 11.4 s.
+- **What:** `PACE` in `camera/holds.ts` says how many times faster than its path was drawn each flight is flown: 2 for the last one, 1 for the rest. `travelTimes` gives the seconds the visitor spends. The live city and the phones' film both use it. The view and the route are the same.
+- **The films stay as they are:** the page plays that part at double speed (`paceAt`), so nothing is recorded or published again. `FLIGHTS` in `film/timing.ts` is still the film's own seconds, and recording still follows it. Traffic in that part of the film goes by twice as fast too.
+- **Alternatives:** halving the times in the path file (the camera's smoothing is in seconds, so its route and turns would change, and the films would no longer fit); new films (194 MB in a new release, for the same view).

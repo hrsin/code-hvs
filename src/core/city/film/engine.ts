@@ -8,7 +8,7 @@ import { locate } from '../halcyon/camera/locate';
 import type { EngineCallbacks, EngineHandle, EngineOptions } from '../halcyon/port/live';
 import { readSections, SECTION_IDS, TOTAL } from '../halcyon/port/timeline';
 import { Reel } from './reel';
-import { filmAt, FLIGHTS, spotIn } from './timing';
+import { filmAt, paceAt, spotIn, TRAVEL } from './timing';
 
 const VEIL =
   'position:fixed;inset:0;background:#07090f;opacity:0;pointer-events:none;transition:opacity .3s ease';
@@ -43,7 +43,7 @@ export async function createEngine(
   const scroll = new Scroller(
     spacer,
     veil,
-    FLIGHTS,
+    TRAVEL,
     (i) => cb.sectionChange?.(SECTION_IDS[i]!, i),
     () => void (cut = true),
   );
@@ -67,9 +67,9 @@ export async function createEngine(
     scroll.update(cut || reel.waiting ? 0 : Math.min(0.1, ms / 1000));
     const { T } = scroll;
     const part = filmAt(T);
-    reel.follow(still ? [part[0], part[0]] : part, T > was);
+    reel.follow(still ? [part[0], part[0]] : part, T > was, paceAt(T));
     was = T;
-    const p = locate(T, FLIGHTS);
+    const p = locate(T, TRAVEL);
     opacities.fill(0);
     opacities[p.section] = p.reading;
     const spot = p.reading > 0 ? spotIn(p.section, innerWidth, canvas.clientHeight) : null;

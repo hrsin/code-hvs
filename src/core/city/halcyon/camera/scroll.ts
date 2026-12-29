@@ -42,7 +42,7 @@ export class Scroller {
     this.next = -1;
     if (n > 0) this.fly(n);
   }
-  /** `seconds` is the length of each flight; `dark` is a sheet that covers the picture during a cut. */
+  /** `seconds` is how long each flight takes (`travelTimes`); `dark` is a sheet that covers the picture during a cut. */
   constructor(
     spacer: HTMLElement,
     private dark: HTMLElement,
@@ -205,7 +205,7 @@ export class Scroller {
     this.flight = { from: this.T, to, t: 0, time: 0.35, goal: this.section, nudge: true };
   }
   /**
-   * Goes to a stop. The next one is reached by its whole flight, at the pace the path was drawn for.
+   * Goes to a stop. The next one is reached by its whole flight, in the seconds given for it.
    * Anything else, backwards or several stops away, is a cut through dark to the last seconds of that stop's own approach: nobody should fly backwards.
    */
   fly(i: number, instant = false): void {
