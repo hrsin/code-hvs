@@ -1,6 +1,8 @@
-# CI (phase 11 T1). Three jobs:
+# CI (phase 11 T1, ADR-130):
 #   verify  - tokens, astro check, eslint, prettier, vitest, build (npm run verify)
+#   changes - does a PR change anything but Markdown? If not, e2e is left out
 #   e2e     - Playwright against the production build: chromium on PRs, every project on main
+#   checks  - "all checks passed": the one check that main's branch protection asks for
 #   lhci    - Lighthouse CI on the Vercel preview URL, once Vercel reports the preview is ready
 # Why the split: PRs get fast feedback; main pays for the full browser matrix (Firefox and
 # WebKit included, which a Windows dev sandbox cannot always launch).
@@ -35,8 +37,34 @@ jobs:
       - run: npm ci
       - run: npm run verify
 
+  changes:
+    if: github.event_name != 'deployment_status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      # A PR is checked out as its merge into the base, so the first parent is the base. `--no-renames` lists
+      # a moved file under its old name too. Markdown under src/ is the site's content and counts as code.
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            echo "$files"
+            if [ -n "$files" ] && ! grep -qvE '^((docs|prompts)/.*|[^/]+)\.md$' <<< "$files"; then code=false; fi
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   e2e:
-    needs: verify
+    # Not after verify: both start at once, and `checks` waits for the two of them.
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     # Firefox needed more than 60 minutes on the first run (one worker, software WebGL).
     timeout-minutes: 120
@@ -44,11 +72,11 @@ jobs:
       fail-fast: false
       matrix:
         # `browser` is what `playwright install` needs for that project.
-        # The Chromium projects draw the 3D city, in software here: four jobs share those tests.
+        # The Chromium projects draw the 3D city, in software here: ten jobs share those tests (two on Pixel 7).
         include: >-
           ${{ fromJSON(github.event_name == 'pull_request'
-            && '[{"project":"chromium","browser":"chromium","part":"the city 1 of 4","tests":"city-scene --shard=1/4"},{"project":"chromium","browser":"chromium","part":"the city 2 of 4","tests":"city-scene --shard=2/4"},{"project":"chromium","browser":"chromium","part":"the city 3 of 4","tests":"city-scene --shard=3/4"},{"project":"chromium","browser":"chromium","part":"the city 4 of 4","tests":"city-scene --shard=4/4"},{"project":"chromium","browser":"chromium","part":"the rest","tests":"--grep-invert=city-scene"}]'
-            || '[{"project":"chromium","browser":"chromium","part":"the city 1 of 4","tests":"city-scene --shard=1/4"},{"project":"chromium","browser":"chromium","part":"the city 2 of 4","tests":"city-scene --shard=2/4"},{"project":"chromium","browser":"chromium","part":"the city 3 of 4","tests":"city-scene --shard=3/4"},{"project":"chromium","browser":"chromium","part":"the city 4 of 4","tests":"city-scene --shard=4/4"},{"project":"chromium","browser":"chromium","part":"the rest","tests":"--grep-invert=city-scene"},{"project":"pixel-7","browser":"chromium","part":"the city 1 of 4","tests":"city-scene --shard=1/4"},{"project":"pixel-7","browser":"chromium","part":"the city 2 of 4","tests":"city-scene --shard=2/4"},{"project":"pixel-7","browser":"chromium","part":"the city 3 of 4","tests":"city-scene --shard=3/4"},{"project":"pixel-7","browser":"chromium","part":"the city 4 of 4","tests":"city-scene --shard=4/4"},{"project":"pixel-7","browser":"chromium","part":"the rest","tests":"--grep-invert=city-scene"},{"project":"firefox","browser":"firefox","part":"all","tests":""},{"project":"webkit","browser":"webkit","part":"all","tests":""},{"project":"iphone-14","browser":"webkit","part":"all","tests":""}]') }}
+            && '[{"project":"chromium","browser":"chromium","part":"the city 1 of 10","tests":"city-scene --shard=1/10"},{"project":"chromium","browser":"chromium","part":"the city 2 of 10","tests":"city-scene --shard=2/10"},{"project":"chromium","browser":"chromium","part":"the city 3 of 10","tests":"city-scene --shard=3/10"},{"project":"chromium","browser":"chromium","part":"the city 4 of 10","tests":"city-scene --shard=4/10"},{"project":"chromium","browser":"chromium","part":"the city 5 of 10","tests":"city-scene --shard=5/10"},{"project":"chromium","browser":"chromium","part":"the city 6 of 10","tests":"city-scene --shard=6/10"},{"project":"chromium","browser":"chromium","part":"the city 7 of 10","tests":"city-scene --shard=7/10"},{"project":"chromium","browser":"chromium","part":"the city 8 of 10","tests":"city-scene --shard=8/10"},{"project":"chromium","browser":"chromium","part":"the city 9 of 10","tests":"city-scene --shard=9/10"},{"project":"chromium","browser":"chromium","part":"the city 10 of 10","tests":"city-scene --shard=10/10"},{"project":"chromium","browser":"chromium","part":"the rest 1 of 3","tests":"--grep-invert=city-scene --shard=1/3"},{"project":"chromium","browser":"chromium","part":"the rest 2 of 3","tests":"--grep-invert=city-scene --shard=2/3"},{"project":"chromium","browser":"chromium","part":"the rest 3 of 3","tests":"--grep-invert=city-scene --shard=3/3"}]'
+            || '[{"project":"chromium","browser":"chromium","part":"the city 1 of 10","tests":"city-scene --shard=1/10"},{"project":"chromium","browser":"chromium","part":"the city 2 of 10","tests":"city-scene --shard=2/10"},{"project":"chromium","browser":"chromium","part":"the city 3 of 10","tests":"city-scene --shard=3/10"},{"project":"chromium","browser":"chromium","part":"the city 4 of 10","tests":"city-scene --shard=4/10"},{"project":"chromium","browser":"chromium","part":"the city 5 of 10","tests":"city-scene --shard=5/10"},{"project":"chromium","browser":"chromium","part":"the city 6 of 10","tests":"city-scene --shard=6/10"},{"project":"chromium","browser":"chromium","part":"the city 7 of 10","tests":"city-scene --shard=7/10"},{"project":"chromium","browser":"chromium","part":"the city 8 of 10","tests":"city-scene --shard=8/10"},{"project":"chromium","browser":"chromium","part":"the city 9 of 10","tests":"city-scene --shard=9/10"},{"project":"chromium","browser":"chromium","part":"the city 10 of 10","tests":"city-scene --shard=10/10"},{"project":"chromium","browser":"chromium","part":"the rest 1 of 3","tests":"--grep-invert=city-scene --shard=1/3"},{"project":"chromium","browser":"chromium","part":"the rest 2 of 3","tests":"--grep-invert=city-scene --shard=2/3"},{"project":"chromium","browser":"chromium","part":"the rest 3 of 3","tests":"--grep-invert=city-scene --shard=3/3"},{"project":"pixel-7","browser":"chromium","part":"the city 1 of 2","tests":"city-scene --shard=1/2"},{"project":"pixel-7","browser":"chromium","part":"the city 2 of 2","tests":"city-scene --shard=2/2"},{"project":"pixel-7","browser":"chromium","part":"the rest","tests":"--grep-invert=city-scene"},{"project":"firefox","browser":"firefox","part":"all","tests":""},{"project":"webkit","browser":"webkit","part":"all","tests":""},{"project":"iphone-14","browser":"webkit","part":"all","tests":""}]') }}
     name: e2e (${{ matrix.project }}, ${{ matrix.part }})
     steps:
       - uses: actions/checkout@v5
@@ -78,6 +106,24 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  checks:
+    # Another name on a deployment event: a skipped job counts as passed, and would stand in for the real one.
+    name: ${{ github.event_name == 'deployment_status' && 'no checks here' || 'all checks passed' }}
+    if: always() && github.event_name != 'deployment_status'
+    needs: [verify, changes, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          VERIFY: ${{ needs.verify.result }}
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "verify=$VERIFY changes=$CHANGES code=$CODE e2e=$E2E"
+          [ "$VERIFY" = success ] && [ "$CHANGES" = success ] || exit 1
+          [ "$E2E" = success ] || { [ "$E2E" = skipped ] && [ "$CODE" = false ]; }
 
   lhci:
     # Only when a Vercel *preview* finished deploying. Production is audited by hand after promote.
