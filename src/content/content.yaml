@@ -271,8 +271,9 @@ experience:
         Cut lap analysis time 3x by building automated Python data-filtering, decoding, and
         performance-evaluation pipelines used by the vehicle dynamics team.
       - >-
-        Directly supported the FSA 2024 Endurance Event completion — a first for an Indian EV team —
-        through the visualization and analysis tooling used throughout the competition.
+        Directly supported the FSA 2024 Endurance Event completion — a first for an Indian EV team
+        at Formula Student Austria — through the visualization and analysis tooling used throughout
+        the competition.
     highlights:
       - 190+ sensor channels at 100% uptime
       - ~60% less post-session data prep
