@@ -15,7 +15,7 @@ export interface Spot {
 }
 export type Located = Spot & { index: number; u: number; moving: boolean };
 
-/** `seconds`: the length of each flight. */
+/** `seconds`: how long each flight takes the visitor (`travelTimes`). */
 export function locate(T: number, seconds: readonly number[]): Located {
   T = Math.min(TOTAL, Math.max(0, T));
   let k = starts.length - 1;
