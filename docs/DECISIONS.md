@@ -1330,3 +1330,59 @@ Values the brief does not pin, chosen here:
 - **Sitemap dates:** `updated` in the content file, for each page and project, becomes `lastmod`. The first dates come from the history of each page's own text. Not git at build time: all pages share one content file, and the host's clone may be shallow. Never the day of the build.
 - **`/sitemap.xml`** redirects (308) to `/sitemap-index.xml`, through Astro's `redirects`; `serve-build.ts` now answers redirects.
 - **Alternatives:** the plain page in `<noscript>` (still in the HTML twice); keeping it with its h1 made smaller (sections still twice).
+
+### ADR-132: The city's loading is split on computers (2026-12-27, brought up to `main` 2026-12-30, branch `claude/relaxed-planck-mswayn`)
+- **Decision (owner):** on `high`, `medium` and `low` the city is (1) recorded ahead of the camera, (2) built first only as far as the page's scroll route shows it, and (3) completed when the visitor asks to fly. `phone` keeps what ADR-109 to ADR-111 gave it.
+
+**1. Blocks are recorded before they come into view** (`engine/ahead.ts`, `prepare.ts`, `quiet.ts`, `camera/way.ts`)
+- **Problem:** a recorded block (`BundleGroup`) was recorded, and its buffers made, in the frame it first came within range: up to 250 meshes and 327 buffers in one frame.
+- **What a recording belongs to** (three.js 0.188, `RenderBundles.js`, `StandardDrawingPipeline.js`): the group, the camera and the render context. The lens and each shadow cascade have a camera of their own, so a block needs one recording for each. A recording made with another camera or outside its pass is never used. The far cascades are drawn in every second and fourth frame.
+- **So** a block that comes next is made visible to the ordinary frame, in which every pass records it, but its recording is not run (`Quiet`): nothing of it is seen and it casts no shadow. It counts as ready once no pass had to record it for four frames in a row.
+- **What comes next:** the camera's paths are laid end to end on one line of the visitor's seconds, so the way to Contact, flown at twice its path's speed (ADR-128), counts half. A look along them, 3 ms a frame, notes from when to when each block is in the picture (with a lens a quarter wider and 20 m to spare). Blocks are taken by the seconds left until they can be seen: on in the direction of travel, after a turn (1 s more), and from each stop's landing (4 s more, 8 s in flight). A cut to a stop looks only from its landing, and may do three times as much while the page is dark.
+- **Budget:** 24 meshes or 2.5 ms of recording a frame, whichever comes first; the last piece may run over.
+- **Smaller blocks:** the skyline's sectors and bands of silhouettes are recorded in pieces of at most 32 meshes (`Quality.piece`; the largest had 125). All their materials are opaque, so the order in which they are drawn cannot show.
+- **The sharper textures** make every recording out of date at once, just before the first flight. They are now replaced a few to a frame: what is in the picture first, the rest from the far end of the way. The old textures are kept until the last is replaced.
+- **Two mistakes found on the way,** both in `refreshBundlesLightly`, which has a recording refresh one object of each material instead of all. (a) It did so only once for each recording: after the sharper textures every recording was new and stayed whole, so each frame refreshed about 1,270 objects instead of 180 (`high`, at Projects). Now a recording is trimmed again whenever it is made again. (b) One object of each *material* is too few: meshes that carry different data share a material but not a shader, and each shader has its own copy of the time and the camera. The Circuit Tree has such meshes. It looked right only because (a) kept it whole. Now one object is kept for each material and shader, about 250 a frame.
+- **WebGL 2** has no such recordings in three.js, so nothing is prepared there.
+- **Counted** in software WebGPU, 1440 x 900, 30 frames a second on a made-up clock, `main` at 2880b70 against this branch with all three parts. Only frames in which a recording was first drawn:
+
+| Flights | | Frames, and those that also recorded | Meshes recorded, most in one | Buffers made, most in one |
+|---|---|---|---|---|
+| `high`, to 2, 3, 4 and 5 | `main` | 153, 153 | 5,858, 250 | 8,994, 327 |
+| | Branch | 115, 44 | 932, 48 | 1,821, 138 |
+| `high`, jumps to 4, back to 3, to 5 | `main` | 37, 37 | 3,385, 929 | 5,532, 1,915 |
+| | Branch | 16, 12 | 336, 54 | 504, 87 |
+| `medium`, to 2 and 3 | `main` | 61, 61 | 2,401, 250 | 3,493, 327 |
+| | Branch | 43, 18 | 409, 39 | 811, 107 |
+| `low`, to 2 and 3 | `main` | 41, 41 | 1,388, 97 | 3,301, 327 |
+| | Branch | 41, 12 | 249, 32 | 584, 106 |
+
+  No shaders or pipelines were made in these frames, but for four on the jump to 5, on both. What is left on the branch belongs to the first flight after the sharper textures; later flights record nothing. The work is moved, not saved: over whole flights the branch records about as many meshes as `main`, and more at rest, in small portions (at most 134 meshes and 259 buffers in any frame of a jump, 66 and 145 of a flight).
+- **Timed on a graphics card** (2026-12-30: NVIDIA, Edge without a window, WebGPU, `high`, 1440 x 900, local builds of `main` at e4b7475 and this branch at 2cc1b87, three rounds each, one at a time). Frames a second over each first flight:
+
+| Flight to | `main` | Branch |
+|---|---|---|
+| Experience | 56 | 101 |
+| Projects | 82 | 128 |
+| Skills | 87 | 131 |
+| Contact | 95 | 153 |
+
+  Until the city is ready: 5.3 to 5.7 s on `main`, 5.2 to 5.3 s on the branch. Until the first free flight begins: 0.36 s and 0.96 s, as the rest is loaded then. **The freezes are still there on both:** two over 50 ms on the way to Experience and one to Skills, the longest of each flight 176 to 243 ms. Their cause is not known. One fast computer only; not tried on a weaker card, on `medium` or `low`, or on battery.
+- **Alternatives:** recording outside the frame with the same cameras (the render context and the lights belong to the pass); `compileAsync` (leaves out recorded groups and shadows); no recordings at all (every mesh is then drawn by the processor in every frame).
+
+**2. The first load builds only what the scroll route shows** (`city/later.ts`, `skyline.ts`, `avenue.ts`, `wide.ts`, `plots.ts`, `life/people.ts`)
+- **What the route is:** every path of the camera and, behind each stop, the 190 m from which the page's opening comes (`behind`). A part is shown if the camera comes within the distance at which its detail is drawn, with 40 m to spare for the visitor's own sway. Everything else is a job for later (`Block.later()`). The far shapes of the towers are always built, so no gap can show.
+- **Left for later on `high`:** the detail of 344 of 444 sectors. The scene holds 4,189 meshes instead of 10,537 after the first load, and 31.4 instead of 39.7 million triangles. Shaders and pipelines hardly change (342 instead of 357), because the route needs nearly all of them.
+- **Not warmed up any more:** the gates, the edge and the crowds beyond the route. **Not built any more:** the cars `razor` and `duster`, which no tier ever showed.
+- **The picture is the same:** at 205 places along the route, with the opening, the camera and the set of visible meshes equal those of `main` on `high`, `medium`, `low` and `phone`.
+- **Not `Quality.route`:** that also simplifies materials, vehicles and more (ADR-109). `phone` keeps it and is unchanged.
+
+**3. The rest is loaded when the visitor asks to fly** (`beyond.ts`, `engine/unseen.ts`, `play.ts`, `LoadingPanel.tsx`)
+- **Asking to fly or to take photographs** first loads the jobs of part 2, then sorts the walls, then builds the shaders of the gates, the edge and the crowds. The work is done 8 ms at a time. The page stays as it is behind a small panel with a bar and a button to call it off. Reduced motion takes the panel's transitions away.
+- **The shaders:** each list of things goes through one ordinary frame, so that every pass asks for exactly the shader it needs, but nothing of it is drawn and the shaders are built in the background (`buildUnseen`). One that takes over 10 s finishes on its own; its object appears when it is ready.
+- **Leaving midway** (the button, Escape, scrolling on, a page over the city) or a failure keeps the visitor in the scroll city. What is finished is kept, the next request goes on from there, and a second flight loads nothing.
+- **Checked in software WebGPU, `high`:** no shaders or pipelines were made after the handover in 2,600 frames far off the route. At 160 places off the route the visible meshes and the walls' answers equal those of `main`.
+- **`phone`** loads only the walls here, as before, now behind the same panel; the shaders of free flight are left to the first flight.
+- **Alternative:** load the rest quietly after the page is ready. It would spend a visitor's battery and memory on something most never open.
+
+**Changed interfaces:** `PlayInfo` has `loading?` (0 to 1) and `failed?`; `Quality` has `piece`; `Sector.near` and `Band.group` are plain groups that hold the recorded pieces. Three.js internals are replaced for a moment in `quiet.ts` and `unseen.ts`: check both when three.js is updated.

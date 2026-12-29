@@ -27,7 +27,7 @@ export interface EngineCallbacks {
   openProject?(id: string): void;
   /** Another project came to the front. */
   projectChange?(id: string): void;
-  /** The visitor took the car or a camera, or came back; also every frame in flight, with the speed. */
+  /** The visitor took the car or a camera, or came back; also every frame in flight, with the speed, and while the rest of the city is loaded for it. */
   play?(i: PlayInfo): void;
   /** A category of skills was chosen in the scene, or -1 for all. */
   skillsChange?(i: number): void;

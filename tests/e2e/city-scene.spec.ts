@@ -78,6 +78,53 @@ test('flying takes the place of the page, and Escape gives it back', async ({ pa
   expect(errors).toEqual([]);
 });
 
+test('the rest of the city is loaded for the first flight, which can be called off', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'not offered on a phone: see "on a touch device"');
+  test.setTimeout(480_000); // two loads and two flights, on a runner that draws a frame in seconds
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = trackErrors(page);
+  await page.goto('/?quality=low#skills');
+  await expect(page.locator('#skills')).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
+  const panel = page.locator('.fetch');
+  const bar = page.getByRole('progressbar', { name: 'The rest of the city' });
+  const flying = page.getByRole('group', { name: 'Flying' });
+  await expect(panel).toBeHidden();
+  const at = await page.evaluate(() => scrollY);
+
+  // called off midway: the page is as it was
+  await page.keyboard.press('f');
+  await expect(bar).toBeVisible({ timeout: 90_000 });
+  await expect(panel.getByRole('status')).toHaveText('Getting the rest of the city ready');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden({ timeout: 90_000 });
+  await expect(flying).toHaveCount(0);
+  await expect(page.locator('.ui main')).not.toHaveAttribute('inert');
+  expect(await page.evaluate(() => scrollY)).toBe(at);
+
+  // asked for again, it goes on from there and takes off
+  await page.keyboard.press('f');
+  await expect(flying).toBeVisible({ timeout: 180_000 });
+  await expect(panel).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(flying).toHaveCount(0, { timeout: 90_000 });
+
+  // a second flight has nothing to load
+  await page.evaluate(() => {
+    const el = document.querySelector<HTMLElement>('.fetch')!;
+    new MutationObserver(() => {
+      if (el.dataset.on === 'true') document.documentElement.dataset.loadedAgain = '';
+    }).observe(el, { attributes: true });
+  });
+  await page.keyboard.press('f');
+  await expect(flying).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('html')).not.toHaveAttribute('data-loaded-again');
+  expect(errors).toEqual([]);
+});
+
 for (const [width, height] of [
   [1280, 800],
   [1920, 1080],

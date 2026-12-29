@@ -10,6 +10,7 @@ import {
   MeshStandardNodeMaterial,
   Vector3,
 } from 'three/webgpu';
+import type { Shown } from '../city/later';
 import { figure } from './figure';
 import { type Crowd, fits } from './walks';
 import type { GlowGrid } from '../engine/glow';
@@ -22,6 +23,8 @@ interface Area {
   near: Mesh;
   far: Mesh;
   reach: number;
+  /** Whether the page's route ever shows it. */
+  shown: boolean;
 }
 
 /** Metres at which a crowd changes to its light figures. */
@@ -44,6 +47,7 @@ export class People {
     private glow: GlowGrid,
     seed: number,
     plain = false,
+    private shown: Shown = () => true,
   ) {
     this.mats = [
       peopleMaterial(this.glow, this.bin, true),
@@ -136,7 +140,7 @@ export class People {
       return m;
     };
     this.count += n;
-    this.areas.push({ box, near: make(0), far: make(1), reach });
+    this.areas.push({ box, near: make(0), far: make(1), reach, shown: this.shown(box, reach) });
   }
   /** Draws only a share of every crowd, for slower machines. */
   thin(share: number): void {
@@ -148,7 +152,11 @@ export class People {
       }
     }
   }
-  /** Shows everything for one hidden frame, so the shaders are ready. */
+  /** The figures that only free flight shows. */
+  get beyond(): Mesh[] {
+    return this.areas.flatMap((a) => (a.shown ? [] : [a.near, a.far]));
+  }
+  /** Shows all that the page's route does for one hidden frame, so the shaders are ready. */
   warm = false;
   private view = new Matrix4();
   private frustum = new Frustum();
@@ -157,8 +165,9 @@ export class People {
     this.frustum.setFromProjectionMatrix(this.view, cam.coordinateSystem, cam.reversedDepth);
     for (const a of this.areas) {
       const d = a.box.distanceToPoint(cam.position);
-      a.near.visible = d < NEAR || this.warm;
-      a.far.visible = (d >= NEAR && d < a.reach && this.frustum.intersectsBox(a.box)) || this.warm;
+      const warm = this.warm && a.shown;
+      a.near.visible = d < NEAR || warm;
+      a.far.visible = (d >= NEAR && d < a.reach && this.frustum.intersectsBox(a.box)) || warm;
     }
   }
   dispose(): void {

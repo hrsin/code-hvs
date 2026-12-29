@@ -95,6 +95,55 @@ body:has(.consent:not([hidden])) .play {
   color: var(--on-accent);
 }
 
+/* ---------- the rest of the city is being loaded ---------- */
+.fetch {
+  position: absolute;
+  left: 50%;
+  top: 84px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--pad));
+  padding: 14px 24px 16px;
+  translate: -50% 0;
+  /* a load of a moment shows nothing */
+  transition:
+    opacity var(--sign-ease) var(--dur-fast),
+    visibility 0s var(--dur-fast);
+}
+.fetch[data-on='false'] {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+.fetch__say {
+  margin: 0;
+  font-size: 15px;
+}
+.fetch__bar {
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  background: var(--paper-30);
+}
+.fetch__bar span {
+  display: block;
+  height: 100%;
+  background: var(--sign-gold);
+  transform-origin: 0 50%;
+  transition: scale var(--dur-fast) linear;
+}
+.fetch .chip {
+  padding: 0 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fetch,
+  .fetch__bar span {
+    transition: none;
+  }
+}
+
 /* ---------- the camera's dials ---------- */
 .play--photo {
   width: 440px;

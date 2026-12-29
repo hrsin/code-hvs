@@ -31,6 +31,8 @@ import { Wisps } from '../life/wisps';
 import type { Emitter, GlowGrid } from '../engine/glow';
 import { type Cap, TOWERS } from './plan';
 import type { Gaps } from './clearance';
+import type { Job, Shown } from './later';
+import type { Recorded } from '../engine/prepare';
 import type { Quality } from '../engine/quality';
 import { Rng, SEED } from '../engine/rng';
 import { dome, sunburst } from './designs';
@@ -83,6 +85,8 @@ export class Block {
     private q: Quality,
     /** The skyline's plan and shapes, if a worker had them ready. */
     private made: Made | null = null,
+    /** What the page's route shows. Where nothing else was planned (`Quality.route`) all of it is built at once. */
+    private shown: Shown = () => true,
   ) {
     if (q.route) this.bin.push((this.coat = coatMaterial(glow, scans)));
   }
@@ -151,6 +155,7 @@ export class Block {
       away,
       this.q,
       this.made?.shapes,
+      this.shown,
     );
     this.made = null;
     yield;
@@ -163,6 +168,7 @@ export class Block {
       this.skyline.lows.filter((l) => l.x === 0).map((l) => l.z),
       glowAt,
       this.q.near,
+      this.shown,
     );
     yield true;
     const h2 = halos(glowAt, [0.5, 0.3, 0.13], 5);
@@ -176,6 +182,7 @@ export class Block {
       this.skyline.towers,
       this.skyline.open,
       this.q.route ? away : null,
+      this.shown,
     );
     yield true;
     yield true;
@@ -241,7 +248,13 @@ export class Block {
       [...c.standing, ...c.loops.map((l) => ({ x: (l.x0 + l.x1) / 2, z: (l.z0 + l.z1) / 2 }))].some(
         (p) => away.flat(p.x, p.z) < c.reach + 80,
       );
-    this.people = new People(this.q.route ? out.filter(met) : out, glow, 8, this.q.route);
+    this.people = new People(
+      this.q.route ? out.filter(met) : out,
+      glow,
+      8,
+      this.q.route,
+      this.shown,
+    );
     yield true;
     this.aloft = new Aloft(near, this.skyline.towers, away, glow, scans, rng.fork(17), this.coat);
     this.group.add(this.aloft.group);
@@ -269,6 +282,10 @@ export class Block {
     yield;
     yield* glow.bake(V(-120, -4, -160), V(160, 190, 260), this.emitters);
   }
+  /** What is still to be built: all that only free flight shows. */
+  later(): Job[] {
+    return [this.skyline, this.avenue, ...this.wide].flatMap((p) => p.later.splice(0));
+  }
   /** What a flying car or camera may not enter. */
   walls(more: readonly Object3D[]): Walls {
     return new Walls(
@@ -276,6 +293,12 @@ export class Block {
       [this.core, this.avenue.group, this.aloft.group, this.dressing.group, ...more],
       new Set([this.near.lamp, this.near.leaf]),
     );
+  }
+  /** Everything that is recorded once and comes and goes as the camera moves. */
+  *recorded(): Generator<Recorded> {
+    yield* this.skyline.recorded();
+    yield* this.avenue.recorded();
+    for (const w of this.wide) yield* w.recorded();
   }
   private tower(m: Mats, f: Design, p: Params, x: number, z: number, turn: number): void {
     const k = new Kit();

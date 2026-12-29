@@ -22,6 +22,16 @@ export class Timeline {
   locate(T: number): Located {
     return locate(T, this.seconds);
   }
+  /** Where a place on the timeline lies when the flights follow one another without their stops, in the visitor's seconds. */
+  along(T: number): number {
+    const { index, u, moving } = this.locate(T);
+    const before = this.stop(index);
+    return moving ? before + u * this.seconds[index]! : before;
+  }
+  /** Where stop `i` lies on the same line. */
+  stop(i: number): number {
+    return this.seconds.slice(0, i).reduce((a, s) => a + s, 0);
+  }
   at(T: number, out: Pose): Pose & Spot {
     const p = this.locate(T);
     if (p.moving) this.flights[p.index]!.at(p.u * this.flights[p.index]!.duration, out);

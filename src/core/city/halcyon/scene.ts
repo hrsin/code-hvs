@@ -8,6 +8,7 @@ import { makePose } from './camera/path-types';
 import { createWorld } from './world-create';
 import { Lead } from './camera/lead';
 import { Rig } from './camera/rig';
+import { wayOf } from './camera/way';
 import { SECTIONS } from './sections';
 import { Scroller } from './camera/scroll';
 import { Hands } from './hands';
@@ -137,6 +138,10 @@ export async function build(
       Object.assign(pose, { section: 0, flight: 0.5 });
       lead.update(0, time, dt);
       rig.apply(cam, pose, time, dt);
+      if (world.ahead) {
+        const at = Math.min(0, intro - arrival.duration);
+        world.ahead.course = { at, dir: 1, cut: -1, resting: false };
+      }
       world.word = 0;
       cb.frame?.({ T: 0, section: 0, reading: 1, shift: rig.lean });
       if (intro >= arrival.duration) {
@@ -155,6 +160,10 @@ export async function build(
     rig.apply(cam, pose, bench.at === null ? time : 0, dt);
     // the camera has just moved, and is told where it stands only when the frame is drawn
     cam.updateMatrixWorld();
+    if (world.ahead && scroll) {
+      const { course, resting } = scroll;
+      world.ahead.course = { at: line.along(T), ...course, resting };
+    }
     const spot = pose.reading > 0 ? spotOf(pose.section, cam, innerWidth, innerHeight) : null;
     cb.frame?.({ T, section: pose.section, reading: pose.reading, shift: rig.lean, spot });
     world.word = 0;
@@ -163,6 +172,8 @@ export async function build(
     const deck = world.marksOf.deck;
     deck.watched = !!(scroll?.resting || bench.at !== null) && pose.section === 2;
     hands?.update(world.time, dt);
+    play?.waits(covered);
+    if (world.ahead) world.ahead.loose = !!(play?.active || bench.place);
     world.frame(dt, bench.place ?? (play?.active ? play.place.bind(play) : route));
     if (play?.active) world.word = 0;
     world.finds.update(
@@ -236,6 +247,7 @@ export async function build(
   scroll.fly(from, true);
   intro = o.arrive && !from ? 0 : -1;
   scroll.held = intro >= 0;
+  world.lookAhead(wayOf(intro >= 0 ? arrival : null, line, still));
   play = new Play(world, canvas, scroll, line, (i) => cb.play?.(i));
   hands = new Hands(canvas, world, rig, {
     here: () =>
@@ -333,6 +345,7 @@ export async function build(
     setCovered: (v) => {
       covered = v;
       scroll!.covered = v;
+      play!.waits(v); // no more frames are drawn, so nobody else would look
     },
     fly: () => {
       if (intro >= 0) {

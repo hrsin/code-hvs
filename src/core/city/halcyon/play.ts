@@ -1,6 +1,7 @@
 import { BOOST, Flight, type Stick } from './camera/flight';
 import { Loose } from './camera/loose';
 import type { Walls } from './city/walls';
+import { Beyond } from './beyond';
 import { makePose } from './camera/path-types';
 import { Quaternion, Vector3 } from 'three/webgpu';
 import type { World } from './world';
@@ -31,6 +32,10 @@ export class Play {
   private flight: Flight | null = null;
   readonly loose: Loose;
   private walls: Walls | null = null;
+  readonly beyond: Beyond;
+  private loading: AbortController | null = null;
+  /** The visitor stood at a stop when the loading began. */
+  private rested = false;
   private held = new Set<string>();
   private stop = new AbortController();
   private fingers = new Map<number, { x: number; y: number; x0: number; y0: number }>();
@@ -56,6 +61,7 @@ export class Play {
     private tell: (i: PlayInfo) => void,
   ) {
     this.loose = new Loose(canvas);
+    this.beyond = new Beyond(w);
     this.loose.onChange(() => {
       this.dials.mm = this.loose.mm;
       this.show();
@@ -75,6 +81,7 @@ export class Play {
         ) {
           return;
         }
+        if (this.loading && e.code === 'Escape') this.cancel();
         if (this.mode === 'scroll') return;
         if (e.code === 'Escape') {
           this.leave();
@@ -147,20 +154,36 @@ export class Play {
   get car(): Flight | null {
     return this.mode === 'flight' ? this.flight : null;
   }
-  /** Sorts the walls into cells, in short pieces, before anything needs them. */
-  async ready(): Promise<Walls> {
-    if (!this.walls) {
-      const w = this.w.walls();
-      let t = performance.now();
-      for (const _ of w.prepare()) {
-        if (performance.now() - t > 9) {
-          await new Promise((f) => setTimeout(f));
-          t = performance.now();
-        }
+  /** Everything that leaving the route needs, loaded the first time (beyond.ts). Null if the visitor left meanwhile, or if it failed. */
+  private async ready(): Promise<Walls | null> {
+    if (this.walls) return this.walls;
+    const stop = (this.loading = new AbortController());
+    const still = { mode: this.mode, speed: 0 };
+    const tell = (loading: number): void => {
+      if (!stop.signal.aborted) this.tell({ ...still, loading });
+    };
+    this.rested = this.scroll.resting;
+    tell(0);
+    try {
+      this.walls = await this.beyond.load(stop.signal, tell);
+    } catch (e) {
+      if (!stop.signal.aborted) {
+        console.error(e);
+        this.tell({ ...still, failed: true });
       }
-      this.walls = w;
     }
-    return this.walls;
+    this.loading = null;
+    return stop.signal.aborted ? null : this.walls;
+  }
+  /** Stops loading: the visitor has changed their mind. What is finished is kept for the next time. */
+  private cancel(): void {
+    if (!this.loading || this.loading.signal.aborted) return;
+    this.loading.abort(new Error('The visitor left'));
+    this.tell({ mode: this.mode, speed: 0 });
+  }
+  /** Looks, before every frame on the route, whether the visitor still waits where they asked. */
+  waits(covered: boolean): void {
+    if (this.loading && (covered || (this.rested && !this.scroll.resting))) this.cancel();
   }
   private hold(): void {
     const { cam } = this.w;
@@ -177,6 +200,7 @@ export class Play {
     this.busy = true;
     const walls = await this.ready();
     this.busy = false;
+    if (!walls || this.gone) return;
     this.flight ??= new Flight(walls);
     const L = LAUNCH[section]!;
     const { cam, cars } = this.w;
@@ -212,6 +236,7 @@ export class Play {
     this.busy = true;
     const walls = await this.ready();
     this.busy = false;
+    if (!walls || this.gone) return;
     this.under = this.mode;
     this.scroll.paused = true;
     this.w.gates.open(false);
@@ -267,6 +292,7 @@ export class Play {
   }
   /** Back to where the visitor was. From a photograph taken in flight that is the car. */
   leave(section = -1): void {
+    this.cancel();
     if (this.mode === 'scroll' || this.busy) return;
     if (this.mode === 'photo' && this.under === 'flight' && section < 0) {
       this.develop();
@@ -377,7 +403,10 @@ export class Play {
       limit: this.w.edge.watch(f.pos, f.yaw),
     });
   }
+  private gone = false;
   dispose(): void {
+    this.gone = true;
+    this.cancel();
     this.stop.abort();
     this.loose.dispose();
   }

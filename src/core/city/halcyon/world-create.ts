@@ -29,7 +29,9 @@ import { loadScans } from './engine/textures';
 import { files } from './engine/files';
 import { loadHerald } from './life/herald/model';
 import { clearance, gaps } from './city/clearance';
-import { sample } from './city/route';
+import { behind, sample } from './city/route';
+import { shownFrom } from './city/later';
+import { BACK } from '../opening/sheet';
 import { skylineAhead } from './city/skyline-ahead';
 import { HERALD, Landmarks } from './city/landmarks';
 import { Hologram } from './life/herald/hologram';
@@ -150,7 +152,19 @@ export async function createWorld(
   screens.anisotropy = 4;
   const { lens, scans, glow, shared, near, far } = materials(picture, screens, o.quality.route);
   const made = await ahead();
-  const block = new Block(near, far, glow, scans, clearance(route), gaps(route), o.quality, made);
+  const shown = shownFrom([...route, ...behind(paths, BACK)]);
+  const block = new Block(
+    near,
+    far,
+    glow,
+    scans,
+    clearance(route),
+    gaps(route),
+    o.quality,
+    made,
+    // a phone's city has left out more already, by a measure of its own
+    along ? undefined : shown,
+  );
   {
     let n = 0;
     for (const chapter of block.build()) {
@@ -174,16 +188,8 @@ export async function createWorld(
   scene.add(herald.group);
   const words = new Lettering([content.name.toUpperCase()]);
   scene.add(words.group);
-  const cars: Vehicle[] = [];
-  for (const [kind, plate] of [
-    ['meteor', 'HV 19·58'],
-    ['razor', 'KE 07·31'],
-    ['duster', 'TX 42·16'],
-  ] as const) {
-    if (o.quality.route && cars.length) break; // the others are never seen from the route
-    cars.push(new Vehicle(kind, plate, shared, glow, undefined, block.coat));
-    await pace.rest();
-  }
+  const cars = [new Vehicle('meteor', 'HV 19·58', shared, glow, undefined, block.coat)];
+  await pace.rest();
   cars.forEach((c) => scene.add(c.group));
   mark('built');
   const sunMap = new SunMap(r);
@@ -248,6 +254,7 @@ export async function createWorld(
     herald,
     o.quality,
     new Picker(block.skyline.towers, block.skyline.lows),
+    o.bundles,
   );
   w.thin(o.quality.traffic, o.quality.people, o.quality.rain);
   w.scale = o.scale;

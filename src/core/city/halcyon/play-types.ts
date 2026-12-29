@@ -12,6 +12,10 @@ export interface PlayInfo {
   /** How close the limit of the flying area is, and which way home lies. */
   limit?: Limit;
   lens?: Lens;
+  /** The rest of the city is being loaded for a flight or a photograph: how much of it is there, 0 to 1. */
+  loading?: number;
+  /** It could not be loaded. The page goes on as before, and asking again tries again. */
+  failed?: boolean;
 }
 
 /** Photo mode's dials: focal length in millimetres, metres to what is sharp, blur 0 to 1, tilt in degrees, rain 0 to 1 or null for the weather there is, and whether the city stands still. */
