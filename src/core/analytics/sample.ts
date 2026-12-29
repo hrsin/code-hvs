@@ -6,6 +6,7 @@
  */
 import { ACT_KINDS, type StoredEvent } from './events';
 import { weekStart } from './periods';
+import { sampleCity } from './sampleCity';
 import { summarize, type Summary } from './summary';
 
 const DAY = 86_400_000;
@@ -120,6 +121,7 @@ function sampleEvents(now: number, projects: string[], days: number): StoredEven
       }
     }
   }
+  events.push(...sampleCity(events, seeded(120)));
   return events;
 }
 

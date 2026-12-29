@@ -5,6 +5,7 @@
  * as a formula are prefixed with `'`.
  */
 import { channelName } from './channels';
+import { cityRows } from './cityFigures';
 import type { Dashboard, Range } from './dashboard';
 import { VISIT_DEVICES } from './visitDevices';
 import type { VisitView } from './visitSeries';
@@ -110,6 +111,7 @@ export function dashboardRows(d: Dashboard, meta: { range: Range; generatedAt: s
       rows.push(...split(`vitals_${v}_region`, r.region, r.split));
     for (const r of d.vitals[v].pages) rows.push(...split(`vitals_${v}_page`, r.path, r.split));
   }
+  rows.push(...cityRows(d.city));
   for (const w of d.retention.weeks) {
     rows.push(
       ['come_back', w.label, 'rate', round(w.rate)],

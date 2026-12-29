@@ -11,6 +11,7 @@ import { Panels } from './panels';
 import { buildSign, type Neon } from '../../life/signs';
 import { RaceCar } from '../../life/e16';
 import { Kit } from '../kit';
+import { geometries } from '../kit-geometry';
 import type { Mats } from '../block';
 import type { Shared } from '../../engine/solid';
 import type { SceneContent as Content } from '../../sections';
@@ -134,7 +135,7 @@ export class Deck {
       );
       u();
     }
-    for (const [b, g] of s.build()) {
+    for (const [b, g] of geometries(s)) {
       const q = new Mesh<BufferGeometry>(g, m[b]);
       q.castShadow = q.receiveShadow = true;
       this.stand.add(q);

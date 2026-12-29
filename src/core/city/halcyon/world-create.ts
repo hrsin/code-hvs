@@ -28,7 +28,9 @@ import { applyMood, fogNode } from './engine/air';
 import { loadScans } from './engine/textures';
 import { files } from './engine/files';
 import { loadHerald } from './life/herald/model';
-import { clearance, gaps, sample } from './city/clearance';
+import { clearance, gaps } from './city/clearance';
+import { sample } from './city/route';
+import { skylineAhead } from './city/skyline-ahead';
 import { HERALD, Landmarks } from './city/landmarks';
 import { Hologram } from './life/herald/hologram';
 import { Lettering } from './life/herald/lettering';
@@ -110,6 +112,12 @@ export async function createWorld(
   const mark = (n: string) => {
     marks[n] = Math.round(performance.now());
   };
+  const route = sample(paths);
+  const { near: detail, route: along, plain } = o.quality;
+  const ahead = skylineAhead({
+    route: route.map(({ x, y, z }) => ({ x, y, z })),
+    q: { near: detail, route: along, plain },
+  });
   const r = await renderer(canvas, o);
   mark('renderer');
   const ratio = pixelRatio(o.quality);
@@ -141,8 +149,8 @@ export async function createWorld(
   screens.colorSpace = SRGBColorSpace;
   screens.anisotropy = 4;
   const { lens, scans, glow, shared, near, far } = materials(picture, screens, o.quality.route);
-  const route = sample(paths);
-  const block = new Block(near, far, glow, scans, clearance(route), gaps(route), o.quality);
+  const made = await ahead();
+  const block = new Block(near, far, glow, scans, clearance(route), gaps(route), o.quality, made);
   {
     let n = 0;
     for (const chapter of block.build()) {
@@ -151,7 +159,7 @@ export async function createWorld(
     }
   }
   const land = new Landmarks(near);
-  for (const _ of land.build(content, shared)) await pace.rest();
+  for (const _ of land.build(content, shared, o.quality.route)) await pace.rest();
   scene.add(block.group, land.group);
   mark('city');
   o.progress(0.8, 'Raising the towers');
@@ -177,6 +185,7 @@ export async function createWorld(
     await pace.rest();
   }
   cars.forEach((c) => scene.add(c.group));
+  mark('built');
   const sunMap = new SunMap(r);
   const sun = new Sun(scene, sunMap, ...o.quality.shadow);
   const sky = new Sky(r, scene);

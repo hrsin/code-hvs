@@ -1,4 +1,3 @@
-import { BufferAttribute, BufferGeometry, Float16BufferAttribute, Vector3 } from 'three/webgpu';
 import { surfId, type Surf } from './surfaces';
 /** Which shader draws a face: solid matter, a real window opening, a painted strip of windows (far), or a bare lamp. */
 export type Bucket = 'solid' | 'glass' | 'strip' | 'lamp' | 'leaf';
@@ -15,6 +14,19 @@ export interface Face {
   seedA?: number;
   seedB?: number;
   far?: boolean;
+}
+/** One bucket's faces as arrays. Holds nothing of three.js, so it can cross from a worker. */
+export interface Packed {
+  pos: Float32Array;
+  nor: Int8Array;
+  uv: Float32Array;
+  cell: Float16Array | Float32Array;
+  info: Float16Array | Float32Array;
+  aux: Uint8Array;
+  idx: Uint16Array | Uint32Array;
+  min: P3;
+  max: P3;
+  radius: number;
 }
 class Bin {
   pos: number[] = [];
@@ -207,28 +219,26 @@ export class Kit {
       run += len;
     }
   }
-  build(): Map<Bucket, BufferGeometry> {
-    const out = new Map<Bucket, BufferGeometry>();
-    const half = (a: number[], n: number) => new Float16BufferAttribute(a, n);
+  /** The faces as compact arrays, ready for the graphics card. A worker can make these and hand them over (skyline.worker.ts). */
+  pack(): Map<Bucket, Packed> {
+    const out = new Map<Bucket, Packed>();
     for (const [k, b] of this.bins) {
-      const g = new BufferGeometry();
       const m = b.n;
-      g.setAttribute('position', new BufferAttribute(new Float32Array(b.pos), 3));
-      const nn = new Int8Array(m * 4);
+      const nor = new Int8Array(m * 4);
       for (let i = 0; i < m; i++) {
-        for (let j = 0; j < 3; j++) nn[i * 4 + j] = Math.round(b.nor[i * 3 + j]! * 127);
+        for (let j = 0; j < 3; j++) nor[i * 4 + j] = Math.round(b.nor[i * 3 + j]! * 127);
       }
-      g.setAttribute('normal', new BufferAttribute(nn, 4, true));
-      g.setAttribute('uv', new BufferAttribute(new Float32Array(b.uv), 2));
-      g.setAttribute('aCell', half(b.cell, 4));
-      g.setAttribute('aInfo', half(b.info, 4));
-      g.setAttribute('aAux', new BufferAttribute(new Uint8Array(b.aux), 4));
-      g.setIndex(
-        new BufferAttribute(m > 65535 ? new Uint32Array(b.idx) : new Uint16Array(b.idx), 1),
-      );
-      g.computeBoundingSphere();
-      g.computeBoundingBox();
-      out.set(k, g);
+      const pos = new Float32Array(b.pos);
+      out.set(k, {
+        pos,
+        nor,
+        uv: new Float32Array(b.uv),
+        cell: half(b.cell),
+        info: half(b.info),
+        aux: new Uint8Array(b.aux),
+        idx: m > 65535 ? new Uint32Array(b.idx) : new Uint16Array(b.idx),
+        ...bounds(pos),
+      });
     }
     return out;
   }
@@ -238,7 +248,30 @@ export class Kit {
     return n;
   }
 }
+/** Half precision where the browser has it, as three.js's own Float16BufferAttribute does. */
+const half = (a: number[]): Float16Array | Float32Array =>
+  typeof Float16Array === 'undefined' ? new Float32Array(a) : new Float16Array(a);
+
+/** The box round the points, and the radius of the sphere about its middle. */
+function bounds(pos: Float32Array): Pick<Packed, 'min' | 'max' | 'radius'> {
+  const min: [number, number, number] = [Infinity, Infinity, Infinity];
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const v = pos[i + j]!;
+      if (v < min[j]!) min[j] = v;
+      if (v > max[j]!) max[j] = v;
+    }
+  }
+  const [x, y, z] = [0, 1, 2].map((j) => (min[j]! + max[j]!) * 0.5) as [number, number, number];
+  let far = 0;
+  for (let i = 0; i < pos.length; i += 3) {
+    far = Math.max(far, (pos[i]! - x) ** 2 + (pos[i + 1]! - y) ** 2 + (pos[i + 2]! - z) ** 2);
+  }
+  return { min, max, radius: Math.sqrt(far) };
+}
+
 export const norm = (x: number, y: number, z: number): P3 => {
-  const v = new Vector3(x, y, z).normalize();
-  return [v.x, v.y, v.z];
+  const k = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+  return [x * k, y * k, z * k];
 };

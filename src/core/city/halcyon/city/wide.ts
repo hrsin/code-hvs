@@ -10,6 +10,7 @@ import {
   Vector3,
 } from 'three/webgpu';
 import { type Bucket, Kit } from './kit';
+import { geometries } from './kit-geometry';
 import { type Copy, repeat } from './repeat';
 import type { Mats } from './block';
 
@@ -32,7 +33,7 @@ export abstract class Wide {
     tall: number,
     reach = Infinity,
   ): [Bucket, BufferGeometry][][] {
-    const built = shapes.map((k) => ({ parts: [...k.build()], n: k.triangles }));
+    const built = shapes.map((k) => ({ parts: [...geometries(k)], n: k.triangles }));
     const cells = new Map<string, (Copy & { kind: number })[]>();
     for (const s of built) for (const [, g] of s.parts) this.bin.push(g);
     for (const c of at) {

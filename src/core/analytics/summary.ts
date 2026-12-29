@@ -3,6 +3,7 @@
  * so months are the sum of their weeks. No visitor or view ID survives into a summary.
  */
 import { campaignKey, channelOf } from './channels';
+import { addCityEvent, type CityLoads } from './cityLoads';
 import { projectSlug, type StoredEvent } from './events';
 import { mergeSummaries } from './mergeSummary';
 import { visitDevice } from './visitDevices';
@@ -61,6 +62,8 @@ export interface Summary {
   errors: Counts;
   /** UTC day → visits by `VisitDevice` (ADR-114). Empty in summaries saved before it. */
   visitDevices: Record<string, Counts>;
+  /** How the 3D city loaded, by device: histograms, so weeks add up (ADR-120). */
+  city: CityLoads;
 }
 
 export function emptySummary(): Summary {
@@ -96,6 +99,7 @@ export function emptySummary(): Summary {
     scroll: {},
     errors: {},
     visitDevices: {},
+    city: {},
   };
 }
 
@@ -151,6 +155,7 @@ export function summarize(
     if (path) add(s.vitals[v].pages, path);
   };
 
+  const cityViews = new Set<string>(); // at most one city load for each page view
   for (const e of events) {
     switch (e.t) {
       case 'view': {
@@ -210,6 +215,11 @@ export function summarize(
         if (v) bump(s.errors, `${e.kind}|${v.path}`);
         break;
       }
+      case 'city':
+        if (cityViews.has(e.view)) break;
+        cityViews.add(e.view);
+        addCityEvent(s.city, e, views.get(e.view)?.device ?? e.device);
+        break;
       case 'speed': {
         const row = (s.speed[e.continent ?? '??'] ??= [0, 0, 0, 0, 0, 0]);
         row[speedBucket(e.lcp ?? e.ttfb)]! += 1;

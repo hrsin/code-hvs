@@ -31,6 +31,9 @@ pnpm-debug.log*
 # Plan notes from the build workflow
 .superpowers/
 
+# The films of the city for phones: too large for git (ADR-123)
+public/city-video/
+
 # test output
 playwright-report/
 test-results/

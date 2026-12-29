@@ -4,6 +4,7 @@ import type { MoodName } from './engine/moods';
 import type { Lens, PlayInfo } from './play-types';
 import type { Tier } from './engine/quality';
 import type { Hover } from './engine/picker';
+import type { EngineTimings } from './engine/timings';
 
 export interface FrameInfo {
   T: number;
@@ -33,6 +34,10 @@ export interface EngineCallbacks {
   /** A hidden sensor was found: how many so far, which one, and how many there are. */
   found?(count: number, which: number, all: number): void;
   error?(e: Error): void;
+  /** Once, when the city shows: how long each stage of building it took. */
+  timed?(t: EngineTimings): void;
+  /** Once, some seconds later: frames a second over a short steady window. */
+  paced?(fps: number): void;
 }
 
 /** Switches for tests and reviews; a visitor never sets them. */

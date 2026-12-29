@@ -13,6 +13,7 @@ import type { Mats } from '../../city/block';
 import type { GlowGrid } from '../../engine/glow';
 import { CAR, carriage } from './carriage';
 import { Kit } from '../../city/kit';
+import { geometries } from '../../city/kit-geometry';
 import { SOUTH, NORTH, track, Y, PLATFORM, STEPS, station, way } from './station';
 
 const MIDDLE = (SOUTH + NORTH) / 2;
@@ -93,7 +94,7 @@ export class Monorail {
     const still = new BundleGroup();
     way(k);
     for (const z of STATIONS) station(k, z);
-    for (const [b, g] of k.build()) {
+    for (const [b, g] of geometries(k)) {
       const q = new Mesh(g, near[b]);
       q.frustumCulled = false;
       q.castShadow = q.receiveShadow = b !== 'lamp';

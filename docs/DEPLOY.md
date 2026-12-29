@@ -10,6 +10,10 @@ it against a real preview deploy.
 - `scripts/security-headers.ts` then copies the `headers` from `vercel.json` into
   `.vercel/output/config.json`. It also fails the build if an inline script isn't allowed by the
   CSP (see "Security headers" below).
+- On Vercel, `buildCommand` in `vercel.json` comes first (it overrides the dashboard's build command).
+  `scripts/city-films.ts` copies the phones' films of the city from the GitHub release
+  `city-film-1` into `public/city-video/`. If that fails, the log says so (`[city-films]`) and
+  phones get the live city (ADR-126).
 - Node version: `.nvmrc` for CI, and `engines` in `package.json` for Vercel.
 
 ## 1. Connect the repo
@@ -160,6 +164,9 @@ Optional: the site works without it; nothing is counted, the lab's Profiles and 
    `CRON_SECRET` (section 2), for Production and Preview.
 4. **Your computer.** Copy `DATABASE_URL` (Vercel → Storage → the database → **.env.local** tab)
    and the same `CRON_SECRET` into `.env.local`. `npm run private` should now show both as set.
+   `npm run dev` then reads the live figures in the lab but never writes your local visits
+   (ADR-121). To test the collector against the database, add `ANALYTICS_IN_DEV=1` to
+   `.env.local`, restart the dev server, and remove it again when you're done.
 5. **The tables.** Run `npm run db:setup` once. It prints `analytics, profile, hours and settings tables
    ready` and is safe to run again. If it fails with `ENOTFOUND` (your computer's DNS can't find
    Neon's address), run `npm run db:sql` instead, copy what it prints, and run it in Neon's
@@ -194,6 +201,21 @@ needs the `site_settings` table: after deploying this, run `npm run db:setup` on
 it could not. A change reaches visitors within a few minutes; anyone who has used the day and night
 switch keeps their own choice.
 
+
+## 10. New films of the city
+Phones held upright show a recording, so a change to the city, or to the words in it, reaches them
+only with new films. You need Windows with Edge and a good graphics card, and about 1.6 GB free.
+1. `npm run dev` in one terminal. In another: `npm run film:record -- <folder outside the project>`.
+   For one time of day add `night`; to try a few seconds of it, `night 0-3`.
+2. `npm run film:shrink -- <the same folder>` writes the six films into `public/city-video/` and
+   prints their sums.
+3. Look at them: build with `PUBLIC_CITY_FILM=1`, `npm run preview`, and open it at a phone's size.
+4. Publish the six files in a **new** GitHub release (`city-film-2`, and so on). In
+   `scripts/city-films.ts` change `RELEASE` and paste the sums over those in `FILMS`. Merge.
+   Keep the old release: older builds, and a rollback that builds again, download from it.
+
+If a flight takes longer or shorter than before, recording stops and says so: change `FLIGHTS` in
+`src/core/city/film/timing.ts` first.
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:

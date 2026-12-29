@@ -2,6 +2,7 @@
  * A realistic `Dashboard` for rendering tests (lab redesign task 8). Built by hand, not by
  * buildDashboard, so each test can flip exactly one field.
  */
+import { cityFigures } from '@core/analytics/cityFigures';
 import type { Dashboard } from '@core/analytics/dashboard';
 import { visitGraphs } from '@core/analytics/visitSeries';
 
@@ -119,6 +120,7 @@ export function dashboardFixture(over: Partial<Dashboard> = {}): Dashboard {
     engagement: { rate: 0.62, pagesPerVisit: 3.2 },
     scroll: [{ path: '/projects/six-layer-ecu', readings: 20, reached: [0.9, 0.7, 0.4, 0.25] }],
     errors: { notFound: [['/old-link', 4]], js: [], total: 4 },
+    city: cityFigures({}, {}),
     ...over,
   };
 }

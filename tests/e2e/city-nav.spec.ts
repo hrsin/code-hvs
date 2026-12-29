@@ -174,9 +174,9 @@ test("the pages over the city wear the city's lettering and signs", async ({ pag
     await expect(page.locator('.about .action--liquid'), path).toHaveCount(0);
   }
   await page.goto('/about');
-  // the map comes a moment after the rest, with a plate of its own under its words
+  // the time, the roles, the helix, the stories; not the map's own card, which comes once the map has loaded
   await expect(page.locator('.home-map__card')).toBeAttached();
-  await expect(page.locator('.about .sign:not(.home-map__card)')).toHaveCount(4); // the time, the roles, the helix, the stories
+  await expect(page.locator('.about .sign:not(.home-map__card)')).toHaveCount(4);
 });
 
 test('the experience section has a card for every role: title, team and dates', async ({
@@ -293,14 +293,14 @@ test('a first visit is by night; the switch goes on to day, then dusk, and is re
   expect(await kept()).toBeNull();
   const time = page.getByRole('slider', { name: 'Time of day' });
   await time.click();
+  expect(await kept()).toBe('day'); // at once: the page may be left before the switch comes to rest
   await expect(theme).toHaveAttribute('data-theme', 'day');
-  await expect.poll(kept).toBe('day');
   await page.goto('/about');
   await expect(theme).toHaveAttribute('data-theme', 'day');
   await page.getByRole('dialog').getByRole('slider', { name: 'Time of day' }).click();
+  expect(await kept()).toBe('dusk');
   await expect(theme).toHaveAttribute('data-mood', 'dusk');
   await expect(theme).toHaveAttribute('data-theme', 'night'); // dusk wears the night's colours
-  await expect.poll(kept).toBe('dusk');
 });
 
 test.describe('without JavaScript', () => {

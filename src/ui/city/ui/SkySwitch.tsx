@@ -19,7 +19,7 @@ interface Props {
   label: string;
   /** the lens is nearer to this one now */
   onTurn: (mood: CityMood) => void;
-  /** it has come to rest there */
+  /** this one was chosen; said at once, as the page may be left before the lens comes to rest */
   onChange: (mood: CityMood) => void;
 }
 
@@ -116,7 +116,7 @@ export function SkySwitch({ defaultMood, label, onTurn, onChange }: Props) {
     /** where this turn began: the city changes once the lens is halfway */
     from: spot(defaultMood),
     told: defaultMood,
-    rest: defaultMood,
+    chosen: defaultMood,
     raf: 0,
     last: 0,
     held: false,
@@ -148,7 +148,6 @@ export function SkySwitch({ defaultMood, label, onTurn, onChange }: Props) {
       if (next !== m.told) cb.current.onTurn((m.told = next));
       if (there) {
         m.raf = 0;
-        if (!m.held && m.told !== m.rest) cb.current.onChange((m.rest = m.told));
       } else m.raf = requestAnimationFrame(frame);
     };
     m.raf = requestAnimationFrame(frame);
@@ -162,9 +161,11 @@ export function SkySwitch({ defaultMood, label, onTurn, onChange }: Props) {
   );
 
   const turn = (to: CityMood) => {
-    s.current.from = s.current.p;
-    s.current.target = spot(to);
+    const m = s.current;
+    m.from = m.p;
+    m.target = spot(to);
     setMood(to);
+    if (to !== m.chosen) cb.current.onChange((m.chosen = to));
     run();
   };
   const step = (by: number) => turn(PLACES[Math.min(END, Math.max(0, PLACES.indexOf(mood) + by))]!);

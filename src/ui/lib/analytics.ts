@@ -13,6 +13,7 @@ import {
 } from '@core/analytics/client';
 import { classifyLink, isActKind, scrollFraction, TRACK_ATTR } from '@core/analytics/links';
 import { createVitalsTracker } from '@core/analytics/vitalsTracker';
+import { watchCityLoad } from './cityLoad';
 
 const ENDPOINT = '/api/collect';
 let booted = false;
@@ -122,6 +123,8 @@ export function bootAnalytics(): void {
   let scrolled = 0;
   let scrollFrame = 0;
   const vitals = watchVitals();
+  // Before the listeners below: a page that goes ends its view, and this reading belongs to it.
+  watchCityLoad((reading) => sender?.city(reading));
   const readScroll = () => {
     scrollFrame = 0;
     const height = document.documentElement.scrollHeight;

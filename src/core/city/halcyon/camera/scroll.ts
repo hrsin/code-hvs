@@ -1,10 +1,12 @@
 import { SECTIONS } from '../sections';
 import { HOLD, holdRange, holdRest, TOTAL } from './holds';
+import { swipes } from './swipe';
 /** How much of an incoming flight is played after a cut, in seconds: enough to glide in and land. */
 const LANDING = 3.6;
 /**
  * Page scroll is the only state: the scroll bar, keys and pinch zoom work as on any page.
- * Three wheel notches, or two swipes, the same way within 1.2 s of each other fly to the next stop. One alone moves the page only inside its stop.
+ * Three wheel notches, or two swipes on a touchpad, the same way within 1.2 s of each other fly to the next stop. One alone moves the page only inside its stop.
+ * One swipe of a finger is a stop (swipe.ts).
  */
 export class Scroller {
   /** Current place on the timeline, in screens. */
@@ -26,7 +28,6 @@ export class Scroller {
   private wheelAt = 0;
   private own = -1;
   private idle = 0;
-  private touch = 0;
   private stop = new AbortController();
   private busy = false;
   /** While the way in through the clouds plays, the page stands still. Whatever the visitor does hurries it along, and `next` remembers where they wanted to go. */
@@ -55,20 +56,13 @@ export class Scroller {
     addEventListener('scroll', () => this.scrolled(), { ...o, passive: true });
     addEventListener('resize', () => this.write(this.T), o);
     addEventListener('keydown', (e) => this.key(e), o);
-    addEventListener(
-      'touchstart',
-      (e) => {
-        this.touch = e.touches[0]?.clientY ?? 0;
+    swipes(
+      {
+        // at the very top a pull down is the browser's: it reloads the page
+        free: (dir) => !this.paused && !this.covered && (dir > 0 || this.T > 0),
+        go: (dir) => this.gesture(dir, 1),
       },
-      { ...o, passive: true },
-    );
-    addEventListener(
-      'touchend',
-      (e) => {
-        const d = this.touch - (e.changedTouches[0]?.clientY ?? 0);
-        if (Math.abs(d) > 30 && !e.touches.length && !this.over(e)) this.gesture(Math.sign(d), 2);
-      },
-      { ...o, passive: true },
+      this.stop.signal,
     );
   }
   /** A page or a dialog covers the city: it stays where it is, whatever the page below is told. */

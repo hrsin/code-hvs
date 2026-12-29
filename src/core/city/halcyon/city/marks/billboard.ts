@@ -14,6 +14,7 @@ import type { SceneContent as Content } from '../../sections';
 import type { Mats } from '../block';
 import { AMBER, HUES, READ, RIBBON } from './billboard-plan';
 import { Kit, type P3 } from '../kit';
+import { geometries } from '../kit-geometry';
 import { frameMetal, neonLines } from './billboard-frame';
 import { roll } from './billboard-words';
 import { tube as pipe } from '../../life/loft';
@@ -44,7 +45,7 @@ export class Billboard {
     const k = new Kit();
     const glow: BufferGeometry[] = [];
     frameMetal(k, roles.length, at);
-    for (const [b, g] of k.build()) {
+    for (const [b, g] of geometries(k)) {
       const q = new Mesh(g, m[b]);
       q.castShadow = q.receiveShadow = b !== 'lamp';
       this.group.add(q);

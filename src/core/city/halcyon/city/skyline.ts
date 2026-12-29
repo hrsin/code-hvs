@@ -13,30 +13,30 @@ import {
   Mesh,
   Vector3,
 } from 'three/webgpu';
-import { type Cap, type Kind, layout, LOWS, plainer, type Spot, TOWERS } from './plan';
-import { type Bucket, Kit } from './kit';
-import type { Rng } from '../engine/rng';
+import { LOWS, type Spot, TOWERS } from './plan';
+import type { Bucket } from './kit';
+import { geometry } from './kit-geometry';
+import {
+  type CityPlan,
+  HOLD,
+  type Lod,
+  LOW_ID,
+  reached,
+  sectorOf,
+  type Shape,
+  shapeKey,
+  shapeOf,
+  WALKERS,
+} from './skyline-plan';
 import type { Quality } from '../engine/quality';
 import type { Gaps } from './clearance';
 import { FOLDED } from '../engine/placed';
-import { SKINS } from './skins';
 import type { Standing } from './walls';
 import type { Sector, Band, Part, Tint, Foot } from './sectors';
-
-/** Metres past the near distance (Quality.near) at which a sector goes back to its silhouettes: a gap, so it cannot flicker. */
-const HOLD = 40;
-
-/** Size of a sector along the canyon and across it. */
-const DEPTH = 212;
-
-const WIDTH = 215;
 
 /** The tower at the left edge of the opening view, large in it: always in detail from there, whatever the near distance. */
 const FRAME = { x: -91, z: 811 };
 const FRAMING = 340;
-
-/** Metres from the route past which nobody on it can see a walker, nor what they walk round. */
-const WALKERS = 420;
 
 /** Every building the plan asks for. Near ones come in sectors with full detail, the rest in bands of silhouettes; both are recorded once and replayed. */
 export class Skyline {
@@ -58,22 +58,18 @@ export class Skyline {
 
   constructor(
     private mats: Record<Bucket, Material>,
-    private rng: Rng,
-    cap: Cap,
+    private plan: CityPlan,
     private away: Gaps,
     private q: Pick<Quality, 'near' | 'route' | 'band' | 'plain'>,
+    /** Shapes a worker has built already. What is missing is built when it is asked for. */
+    private ready: ReadonlyMap<string, Shape> = new Map(),
   ) {
-    const plan = layout(rng.fork(1), cap);
-    if (q.plain) {
-      plan.towers = plainer(plan.towers, TOWERS);
-      plan.lows = plainer(plan.lows, LOWS);
-    }
     this.towers = plan.towers;
     this.lows = plan.lows;
     this.open = plan.open;
     const grid = new Map<string, Sector>();
     const at = (s: Spot): Sector => {
-      const key = `${Math.floor(s.x / WIDTH)} ${Math.floor(s.z / DEPTH)}`;
+      const key = sectorOf(s);
       let q = grid.get(key);
       if (!q) {
         grid.set(
@@ -116,12 +112,7 @@ export class Skyline {
     if (grid.size >= FOLDED.length) {
       throw new Error(`${grid.size} sectors, but switches for ${FOLDED.length - 1}`);
     }
-    // stone weathers differently from tower to tower: lighter, darker, warmer, cooler
-    for (const s of [...plan.towers, ...plan.lows]) {
-      const v = this.rng.range(0.74, 1.2);
-      const w = this.rng.range(-0.08, 0.08);
-      this.tints.set(s, [v * (1 + w), v, v * (1 - w)]);
-    }
+    [...plan.towers, ...plan.lows].forEach((s, i) => this.tints.set(s, plan.tints[i]!));
     this.sectors.push(...grid.values());
     this.bands.push(...bands.values());
   }
@@ -130,7 +121,7 @@ export class Skyline {
   *raise(): Generator<void> {
     for (const q of this.sectors) {
       q.near.visible = false;
-      if (!this.reached(q)) continue;
+      if (!reached([...q.towers, ...q.lows], this.q, (x, z) => this.away.flat(x, z))) continue;
       q.built = true;
       q.framing = q.towers.some((s) => Math.hypot(s.x - FRAME.x, s.z - FRAME.z) < 34);
       this.group.add(q.near);
@@ -142,61 +133,44 @@ export class Skyline {
     }
   }
 
-  /** Whether the camera, on its route, ever comes near enough to a sector to see its detail. */
-  private reached(q: Sector): boolean {
-    const far = this.q.near + HOLD + 60; // a building reaches some way out from its middle
-    return !this.q.route || [...q.towers, ...q.lows].some((s) => this.away.flat(s.x, s.z) < far);
-  }
-
   private *fill(
     q: { box: Box3; towers: Spot[]; lows: Spot[] },
     into: BundleGroup,
-    lod: 1 | 2,
+    lod: Lod,
   ): Generator<void> {
     const p = new Vector3();
     for (const [list, kinds, id0] of [
       [q.towers, TOWERS, 0],
-      [q.lows, LOWS, 100],
+      [q.lows, LOWS, LOW_ID],
     ] as const) {
       for (const s of list) {
         const K = kinds[s.kind]!;
         q.box.expandByPoint(p.set(s.x - K.w * 0.8, 0, s.z - K.w * 0.8));
         q.box.expandByPoint(p.set(s.x + K.w * 0.8, K.h * s.sy * 1.25, s.z + K.w * 0.8));
       }
-      for (const [i, K] of kinds.entries()) {
+      for (const i of kinds.keys()) {
         const own = list.filter((s) => s.kind === i);
         if (!own.length) continue;
-        this.place(this.shape(K, id0 + i, lod), own, into, lod);
+        this.place(this.shape(id0 + i, lod), own, into, lod);
         yield;
       }
     }
   }
 
   /** Geometry of one design at one detail level, built once and shared by every sector. */
-  private shape(K: Kind, id: number, lod: 1 | 2): { parts: Part[]; triangles: number } {
-    const key = `${id} ${lod}`;
+  private shape(id: number, lod: Lod): { parts: Part[]; triangles: number } {
+    const key = shapeKey(id, lod);
     const had = this.shapes.get(key);
     if (had) return had;
-    const k = new Kit();
-    K.f(k, {
-      w: K.w,
-      d: K.d,
-      h: K.h,
-      skin: SKINS[K.skin],
-      crown: K.crown,
-      steps: 4,
-      mast: K.mast,
-      rng: this.rng.fork(id * 2 + lod),
-      lod,
-    });
-    const parts = [...k.build()].filter(([b, g]) => {
-      // leaves, and the few lamps on far low roofs, are smaller than a pixel out there
-      const keep = b !== 'leaf' && !(b === 'lamp' && lod === 2 && id >= 100);
-      if (!keep) g.dispose();
-      else this.bin.push(g);
-      return keep;
-    });
-    const made = { parts, triangles: k.triangles };
+    const { parts, triangles } = this.ready.get(key) ?? shapeOf(id, lod, this.plan.state);
+    const made = {
+      parts: parts.map(([b, p]): Part => {
+        const g = geometry(p);
+        this.bin.push(g);
+        return [b, g];
+      }),
+      triangles,
+    };
     this.shapes.set(key, made);
     return made;
   }
@@ -205,7 +179,7 @@ export class Skyline {
     { parts, triangles }: { parts: Part[]; triangles: number },
     list: Spot[],
     into: BundleGroup,
-    lod: 1 | 2,
+    lod: Lod,
   ): void {
     // tint, place, size and home sector of each building side by side in one buffer: a mesh may only read from eight
     const each = new InstancedInterleavedBuffer(
@@ -249,17 +223,17 @@ export class Skyline {
     const cache = new Map<number, readonly [number, number]>();
     return (
       [
-        [this.towers, TOWERS, 0],
-        [this.lows, LOWS, 100],
+        [this.towers, 0],
+        [this.lows, LOW_ID],
       ] as const
-    ).flatMap(([list, kinds, id0]) =>
+    ).flatMap(([list, id0]) =>
       list.flatMap((s) => {
         if (this.q.route && this.away.flat(s.x, s.z) > WALKERS) return [];
         let f = cache.get(id0 + s.kind);
         if (!f) {
           let w = 0;
           let d = 0;
-          for (const [, g] of this.shape(kinds[s.kind]!, id0 + s.kind, 1).parts) {
+          for (const [, g] of this.shape(id0 + s.kind, 1).parts) {
             const p = g.attributes.position!;
             for (let i = 0; i < p.count; i++) {
               if (p.getY(i) < 2.4) {
@@ -277,15 +251,15 @@ export class Skyline {
   /** Every building with its near shape, for whatever must not fly into it. */
   *standing(): Generator<Standing> {
     const cache = new Map<number, { shape: BufferGeometry[]; reach: number; top: number }>();
-    for (const [list, kinds, id0] of [
-      [this.towers, TOWERS, 0],
-      [this.lows, LOWS, 100],
+    for (const [list, id0] of [
+      [this.towers, 0],
+      [this.lows, LOW_ID],
     ] as const) {
       for (const s of list) {
         const id = id0 + s.kind;
         let c = cache.get(id);
         if (!c) {
-          const shape = this.shape(kinds[s.kind]!, id, 1).parts.flatMap(([b, g]) =>
+          const shape = this.shape(id, 1).parts.flatMap(([b, g]) =>
             b === 'lamp' || b === 'leaf' ? [] : [g],
           );
           const all = new Box3();

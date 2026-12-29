@@ -1,5 +1,6 @@
 import { brickBlock, CORNER_SIGNS, cityLanes, plumes } from './corner';
 import { type Bucket, Kit, type P3 } from './kit';
+import { geometries } from './kit-geometry';
 import {
   BundleGroup,
   type Camera,
@@ -17,6 +18,8 @@ import { FLEET } from '../life/fleet';
 import { coatMaterial } from '../life/fleet/coat';
 import { People } from '../life/people';
 import { Skyline } from './skyline';
+import { planCity } from './skyline-plan';
+import type { Made } from './skyline-ahead';
 import { Avenue, FLOOR } from './avenue';
 import type { Wide } from './wide';
 import { Threads } from '../life/threads';
@@ -78,6 +81,8 @@ export class Block {
     private cap: Cap,
     private away: Gaps,
     private q: Quality,
+    /** The skyline's plan and shapes, if a worker had them ready. */
+    private made: Made | null = null,
   ) {
     if (q.route) this.bin.push((this.coat = coatMaterial(glow, scans)));
   }
@@ -140,7 +145,14 @@ export class Block {
     skyBridge(s, -56, 56, 150, -725, 14, 18, glowAt);
     this.put(s, near);
     yield true;
-    this.skyline = new Skyline(far, rng.fork(5), cap, away, this.q);
+    this.skyline = new Skyline(
+      far,
+      this.made?.plan ?? planCity(cap, this.q.plain),
+      away,
+      this.q,
+      this.made?.shapes,
+    );
+    this.made = null;
     yield;
     yield* this.skyline.raise();
     yield true;
@@ -181,7 +193,7 @@ export class Block {
     const base = new Kit();
     const last = new BundleGroup();
     ground(base);
-    for (const [b, g] of base.build()) {
+    for (const [b, g] of geometries(base)) {
       const q = new Mesh(g, near[b]);
       q.receiveShadow = true;
       q.frustumCulled = false;
@@ -273,7 +285,7 @@ export class Block {
   }
   private put(k: Kit, m: Mats): void {
     this.triangles += k.triangles;
-    for (const [b, g] of k.build()) {
+    for (const [b, g] of geometries(k)) {
       const q = new Mesh(g, m[b]);
       q.castShadow = b !== 'lamp';
       q.receiveShadow = b !== 'lamp';

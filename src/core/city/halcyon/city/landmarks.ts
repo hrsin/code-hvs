@@ -18,6 +18,7 @@ import { heraldTower, ivoryTower } from './marks/skyline';
 import { boilerCathedral } from './marks/cathedral';
 import { CircuitTree } from './marks/tree';
 import { Kit } from './kit';
+import { geometries } from './kit-geometry';
 
 export { DECK } from './marks/deck/plan';
 export { TREE } from './marks/tree';
@@ -37,7 +38,7 @@ export class Landmarks {
   private frustum = new Frustum();
   constructor(private m: Mats) {}
   /** Builds them one after another, with a stop after each so that the page can answer. */
-  *build(c: Content, shared: Shared): Generator<void> {
+  *build(c: Content, shared: Shared, slim = false): Generator<void> {
     const m = this.m;
     const kit = () => new Kit();
     const ledger = kit();
@@ -52,7 +53,7 @@ export class Landmarks {
     yield;
     this.deck = new Deck(deck, tools, m, shared, c);
     yield;
-    this.tree = new CircuitTree(tree, c);
+    this.tree = new CircuitTree(tree, c, slim);
     yield;
     this.room = new Room(tower, room, shared.scans);
     yield;
@@ -84,7 +85,7 @@ export class Landmarks {
   private layer(k: Kit, reach: number): void {
     const group = new BundleGroup();
     const box = new Box3();
-    for (const [b, g] of k.build()) {
+    for (const [b, g] of geometries(k)) {
       const q = new Mesh(g, this.m[b]);
       q.castShadow = q.receiveShadow = b !== 'lamp';
       q.frustumCulled = false;

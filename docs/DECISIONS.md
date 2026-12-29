@@ -1218,3 +1218,81 @@ Values the brief does not pin, chosen here:
 - **Storage:** a new field in the summary's JSON, `visitDevices`, by day like the daily totals, so a range counts its exact days and the card can say from which day it counts. Older weeks read as empty: their `devices` figure counts page views and is never shown as visits. No table changes.
 - **`Device` is unchanged:** the heat map keys its clicks by it.
 - **Alternatives:** the window's width (says how the window is sized, not the screen); touch or battery signals (unreliable, and closer to fingerprinting).
+
+### ADR-120: Where the loading time goes, for real visitors (2026-12-26, branch `claude/loving-hopper-26fnac`)
+- **Why:** the owner wants the loading stages that ADR-109 to ADR-111 were measured by as a graph in the lab, from real visits only, phones beside computers. The emulated results are not in it.
+- **What is measured:** eight stages, the time until the city is on screen, and the frame rate. Their exact starts and ends are the table in `core/analytics/cityEvent.ts`. In the engine as it is, each stage begins where the one before ends: downloads are awaited before building starts. So the stages of one load do not overlap and do add up. Medians over many loads do not, and the card says so. If downloads ever run beside building, that table and the card's note must change.
+- **Cost to the visitor:** clock readings between steps that were there already, and a counter in the loop. No new wait for the graphics card and no draw. The end of the last stage is the `world.settled()` the scene always had.
+- **"On screen"** is when the graphics card has finished the first picture. On a computer the opening (ADR-105) may still lie over it.
+- **Frame rate:** 4 s after the city shows, over 4 s, counting only ticks in which the city was drawn. A page over the city starts it again.
+- **What counts as a load:** a full load of `/` with 3D. The other pages build the city out of sight. A page hidden at any time before the city appears sends nothing. Hidden or left after that, the load counts without a frame rate. No WebGL, the still picture and a failed build send nothing.
+- **"Left before the city appeared"** is counted apart, from the moment the 3D engine is asked for. It is a lower limit: on phones, switching away usually hides the page first, and that counts as nothing.
+- **Layers:** the scene only calls `timed` and `paced` (`EngineCallbacks`). `ui/lib/cityLoad.ts` passes them on, and `analytics.ts` sends them through the sender it has, so Do Not Track, Global Privacy Control, the owner's flag and the bot rule apply unchanged. One new event, `city`; at most one is counted for each page view.
+- **Storage:** `Summary.city`, histograms per device: 24 buckets to each power of ten from 10 ms to 62 s, each 10% wide, so a median is out by at most that. The edges must never change. No database change; older summaries read as empty.
+- **Card:** medians, from five loads for each device. Below that it says how many there are. Tablets are counted and exported, not drawn: too few, and between the two in strength.
+- **Alternatives:** storing medians (they do not merge); every load's figures (raw events go after each week, ADR-075); user timing marks (visible to other scripts, and no simpler).
+
+### ADR-121: The dev server writes no analytics; only real pages are counted (2026-12-26)
+- **Problem:** `astro dev` loads `.env.local`, which holds the live `DATABASE_URL`, so visits to a local dev server were written to the production analytics (a temporary `/tmp-analytics-preview` got 4 views, plus 1 of `/`). And `isPublicPath` accepts any path outside `/lab`, `/api` and `/og`, so a dev-only page or a forged path reached the lab's Pages list and could become the click map's first page. Both date from ADR-075.
+- **Dev guard:** `/api/collect` writes only when `collectsEvents` (`src/core/analytics/devGuard.ts`) says so: always in a build (the live site, `npm run preview`, the e2e run), and under the dev server only with `ANALYTICS_IN_DEV=1`. Otherwise it answers 204 with no store, as a site without a database does. Reading is untouched: the lab still shows the live figures in dev, and opening it still runs the catch-up rollup, which only summarises events already stored.
+- **Real pages only, at both ends:** the real pages are `publicPages` with every project that has a public detail page, listed or unlisted (`src/ui/lib/sitePages.ts`). `/about/` counts as `/about` (`knownPage`).
+  - **At collection:** `handleCollect` takes `pages` and quietly drops a view of any other path, with the events in the same batch that belong to it. A later batch for a dropped view is refused (400), as any orphan event is.
+  - **At display:** `buildDashboard` takes `known` (defaults to `pages`). The Pages list, the click map's pages and the speed rows by page show only real pages, which hides rows already stored without touching the database.
+- **Missing pages still count (ADR-079):** the 404 page marks itself and sends `error: notfound` in the same batch as its view, so the collector keeps that view. The lab's Problems card works as before, and a 404 stays in the totals, landings and scroll figures; it no longer shows in the Pages list, the click map or the speed rows. The first version of this change (2026-12-18, before ADR-079) had the 404 page send nothing; that would have emptied the Problems card. A forged `notfound` can still add a path to that card, as today.
+- **Changed behaviour:** a viewed page that is no longer a page (a removed or renamed project) leaves those lists; its views stay in the totals. `handleCollect`'s deps gain the required `pages`; `buildDashboard` gains the optional `known`. No new dependency, no schema change.
+- **Alternatives:** a separate dev database (more setup, and an empty lab in dev); checking the request's host for `localhost` (a header the client controls, and `npm run preview` is local too but should behave like the live site).
+- **Not done:** the rows the dev server already wrote stay in the database, hidden from the lists but in that week's totals. Deleting them is the owner's call.
+
+### ADR-122: A worker shapes the skyline while the files download (2026-12-26, branch `perf/geometry-worker`, prototype)
+- **Why:** the page stands idle for up to 3 s while the city's files download, and only then works out the city. The owner asked for a prototype of a Web Worker, timed before and after.
+- **Decision:** `city/skyline.worker.ts` plans the skyline (`layout`, 0.55 s of an emulated phone's time) and builds the shape of each design (0.78 s) as soon as the camera's paths are known. The arrays are handed over, not copied. Everything comes from the seed, so the city is the same: the skyline's geometry, places and walkers' ground, and the avenue, plots and outskirts, are identical to the last byte on `phone` and `high`, built by the worker or by the page (compared by hash).
+- **If the worker is no help** (none, blocked, failed, or 1.5 s late once the files are there), the page does the same work itself, through the same functions.
+- **No three.js in the worker:** `Kit` now ends in plain arrays (`pack`), and `kit-geometry.ts` makes them geometry (`geometries(kit)` replaces `kit.build()`). The worker is 27 KB compressed; a test fails if anything it imports pulls in three.js.
+- **Result** (emulated Pixel 7, 4 times slower processor, RTX 5060 laptop, runs with the shaders already cached). Browsers cannot slow a worker, so its answer was held back by the same factor:
+
+| | City shows, before | Now | Build stage, before | Now |
+|---|---|---|---|---|
+| Phone, 10 Mbps | 14.1 to 14.2 s | 12.8 s | 4.8 to 5.0 s | 3.6 s |
+| Phone, 200 Mbps | 10.7 to 10.8 s | 9.7 to 9.8 s | 4.7 s | 3.8 s |
+| `high`, 3 times slower, 20 Mbps | 15.9 s | 14.5 to 14.7 s | 5.1 to 5.2 s | 4.0 to 4.1 s |
+
+- **What it does not do:** the longest single freeze is the same (about 0.4 s): it is not in this work. Time blocked in all falls by 6 to 12%. Not tried on a real phone.
+- **What is left on the page:** the landmarks (1.5 s on the phone) and signs (0.6 s) are tied to three.js objects and canvases. The clouds' noise (0.27 s, `cloudNoise`) is pure arithmetic and could go next.
+- **Alternatives:** shapes stored as a file (nothing to work out, but megabytes to download and a build step to keep in step); drawing the whole scene from a worker with OffscreenCanvas (would move the shaders too, but the scene reads the page throughout); Rust or WebAssembly (the same idle time does the job without a second language).
+
+### ADR-123: A film of the city on phones, to try (2026-12-28, branch `feat/phone-city-video`, prototype)
+- **Why:** the owner wants to see on a real phone whether a recording can stand in for the 3D city there. It needs no 3D engine, shaders or textures: the emulated phone is ready in about 2 s on this computer.
+- **What it is:** the camera's whole path (five stops, four flights, 71.4 s), recorded from the scene itself at the `phone` tier, once for each time of day. 1080 by 1920, 60 frames a second, H.264 at 9 Mbps, a key frame each quarter second so that the page can seek in it.
+- **How it plays:** `core/city/film/engine.ts` has the interface of the 3D engine (`EngineHandle`, now with an optional `film: true`) and uses its own scroll logic (`camera/scroll.ts`). `timing.ts` maps the scroll to the film. A stop plays for 3.5 to 4.5 s, then stands. While pictures are missing, the flight waits.
+- **Where:** the `phone` tier, held upright, in a build made with `PUBLIC_CITY_FILM=1` and with the files in `public/city-video/`. `?film=off` shows the live city, to compare. Any other build shows the live city and never asks for a film, so the branch is safe to deploy.
+- **Not in git:** the films are 80 MB each (`public/city-video/` is ignored). They need a home (Vercel Blob, for one) and a smaller size before this could go live.
+- **What a film cannot do:** light one category of skills (its buttons are hidden), turn the arc of projects (the page's words change, the picture does not), be tapped, or move on while the visitor rests. A change to the scene or to the words in it needs a new recording.
+- **No loading times are reported** for it (ADR-120): it is not the 3D city.
+- **`camera/locate.ts`** is split from `camera/timeline.ts`, free of three.js. **`scripts/serve-build.ts`** answers `Range` requests for video: Safari plays none without.
+- **Alternatives:** a video for each flight (seams, more files); a picture sequence (several times the size); drawing the video on the canvas (costs a copy of each frame, shows the same).
+
+### ADR-124: The skills tree fits a phone (2026-12-28, branch `feat/phone-city-video`)
+- **Problem:** at Skills an upright phone cut off the inner signs and never showed the outer ones: 91 m from the trunk, in a picture about 100 m wide.
+- **Decision:** on the `phone` tier the signs hang two to a row (`tips(groups, slim)`), 40 m from the trunk, in 17 rows. On tall screens of any tier the camera stands up to 60 m further back at Skills (`pulled` in `camera/rig.ts`), eased in over the end of the flight there and out in the first seconds of the next. All 34 signs and nearly all of the crown are in the picture at 412 by 915. Wide screens are unchanged.
+- **Alternatives:** only moving the camera back (190 m, and letters of about 6 px); a wider lens (it is at its limit of 75 degrees, and bends the tower).
+
+### ADR-125: On a phone one swipe is a section, and the browser no longer scrolls under it (2026-12-28, branch `feat/phone-city-video`)
+- **Problem (owner, on a real phone):** swiping up did not scroll the site. Measured with real touch input, in the film and in the live city alike: the browser scrolled the page and let it coast (up to 1100 px), then the scroller, which wanted two swipes, put it back to the start. The coasting also ended flights, so two quick swipes could finish at the start too.
+- **Decision:** `camera/swipe.ts` keeps an up or down swipe over the city from the browser and turns it into one flight, as soon as the finger has gone 40 px. A swipe during a flight does not end it; the other way turns back.
+- **Changes ADR-094** for fingers only: that asked for two swipes. With the page held still, a first swipe that does nothing looks broken. The wheel (three notches) and touchpads (two swipes) are as they were. To go back to two: the `1` in `this.gesture(dir, 1)`.
+- **Left to the browser:** taps, sideways swipes, pinches, a page that is zoomed in, a pull down at the very top (reload), dialogs, the menu, the time-of-day switch, and any card with more text to show that way.
+- **Alternatives:** `touch-action: none` on the page (also stops the cards and the pinch); keeping the browser's scroll and ignoring its coasting (iOS does not say when it ends).
+
+### ADR-126: Smaller films, and where they live (2026-12-28, branch `feat/phone-city-video`)
+- **Size:** 81 MB for each time of day becomes 29 MB as HEVC (1080 by 1920, 60 frames a second, about 3.3 Mbps, a key frame each second). Phones without HEVC, or where it fails, take H.264 at 720 by 1280 (36 MB). The page offers both as `<source>` and the browser picks. Names: `public/city-video/{day,dusk,night}-{hevc,avc}.mp4`, still not in git.
+- **Why HEVC:** measured against the 4K recording and looked at. H.264 at 1080p shows coloured blocks in the day and dusk sky, even at 7 Mbps; HEVC does not at 3. AV1 was no better on this encoder, and fewer phones play it. 30 frames a second would save about a third, for less smooth flights (measured, not compared by eye).
+- **Hosting (owner's choice):** the six files (194 MB) are in the GitHub release `city-film-1`. The Vercel build (`buildCommand` in `vercel.json`) runs `scripts/city-films.ts`, which copies them into `public/city-video/` and checks each against its sha256. They are then served by the site itself: no new account, no other address in the security headers, no video in git's history. Only if all six are right is the build made with `PUBLIC_CITY_FILM=1`, so merging this turns the film on for phones. The free plan includes 100 GB of transfer a month, about 3,400 full viewings, shared with the rest of the site. If the copy fails the live city is shown. To turn the film off: take `buildCommand` out of `vercel.json`. New recordings go in a new release, with new sums in the script.
+- **Alternatives:** Vercel Blob (10 GB a month on the free plan, about 340 full viewings, then switched off for 30 days); Cloudflare R2 (no charge for transfer, but in production it needs a domain of our own, and code-hvs.com is not registered); in git (194 MB more in each clone, for good, and as much again with each new recording).
+
+### ADR-127: The tools that make the films are in the project (2026-12-28, branch `chore/city-film-tools`)
+- **Why:** each change to the city, or to the words in it, needs new films (ADR-123). The scripts that made the first ones were in a temporary folder.
+- **What:** `npm run film:record` draws the scene frame by frame at 4K in Edge, on the dev server, and encodes it there (WebCodecs); `npm run film:shrink` makes the two sizes of ADR-126. Their parts are in `scripts/film/`. The recorder takes its timing from `film/timing.ts`, which the page plays by, and stops if a flight's length differs. The steps are in DEPLOY.md, section 10.
+- **No new dependency:** Playwright was here already, the encoders are the computer's own, and the little MP4 and HEVC packing needed is ours. The code that runs in the page is `.mjs`: browsers load it as it is.
+- **Repeatable, not identical:** traffic and the camera's drift follow the seconds since the recording began, so a span shows other cars than the whole film at the same second. The films differ a little each time, and so do their sums.
+- **Alternatives:** ffmpeg (a large install, and it cannot draw the scene); recording the screen (drops frames, and no 4K on this display).
+- **Left out:** the comparison of encoders behind ADR-126; its results are there.

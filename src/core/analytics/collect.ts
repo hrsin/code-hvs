@@ -3,7 +3,15 @@
  * must not care whether analytics work. Nothing about the client (IP, user agent) is stored.
  */
 import type { RateLimiter } from '@core/contact/rateLimit';
-import { cleanEvent, hashVisitor, isBot, parseBatch, type StoredEvent } from './events';
+import { knownPage } from '@core/content/publicPages';
+import {
+  cleanEvent,
+  hashVisitor,
+  isBot,
+  parseBatch,
+  type ClientEvent,
+  type StoredEvent,
+} from './events';
 import type { Store } from './store';
 
 export const MAX_BATCH_BYTES = 16_384;
@@ -24,6 +32,8 @@ export interface CollectInput {
 export interface CollectDeps {
   store: Store | null;
   limiter: RateLimiter;
+  /** The site's real pages (`publicPages`). See `countedEvents` for any other path (ADR-121). */
+  pages: ReadonlySet<string>;
   now: number;
   cap?: number;
 }
@@ -36,8 +46,9 @@ export async function handleCollect(
   if (isBot(input.userAgent)) return { status: 204 };
   if (input.bytes > MAX_BATCH_BYTES) return { status: 413 };
   if (!deps.limiter.check(input.ip).allowed) return { status: 429 };
-  const events = parseBatch(input.body);
-  if (!events) return { status: 400 };
+  const parsed = parseBatch(input.body);
+  if (!parsed) return { status: 400 };
+  const events = countedEvents(parsed, deps.pages);
   if (events.length === 0) return { status: 204 };
 
   // Every click, leave or timing must belong to a page view, in this batch or an earlier one.
@@ -67,4 +78,23 @@ export async function handleCollect(
   );
   await deps.store.insertEvents(cleaned);
   return { status: 204 };
+}
+
+/**
+ * Keeps views of real pages, under one spelling, and drops views of anything else (a dev-only
+ * page, a forged path) with whatever in the batch belongs to them (ADR-121). A missing page is
+ * kept when the 404 page reported it in the same batch: the lab lists those as problems.
+ */
+function countedEvents(events: ClientEvent[], pages: ReadonlySet<string>): ClientEvent[] {
+  const missing = new Set(
+    events.flatMap((e) => (e.t === 'error' && e.kind === 'notfound' ? [e.view] : [])),
+  );
+  const dropped = new Set(
+    events.flatMap((e) =>
+      e.t === 'view' && knownPage(e.path, pages) === null && !missing.has(e.view) ? [e.view] : [],
+    ),
+  );
+  return events
+    .filter((e) => !dropped.has(e.view))
+    .map((e) => (e.t === 'view' ? { ...e, path: knownPage(e.path, pages) ?? e.path } : e));
 }

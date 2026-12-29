@@ -6,6 +6,15 @@ const WANDER = [0.5, 0.35, 0.03, 0.35, 0.02];
 const GLIDE = [3, 3, 0.3, 2, 0.4];
 /** Share of a tall screen's half height that the picture is raised by, to clear the text below. Less at Projects, whose panels would slide under the buttons at the top. */
 const RAISE = [0.3, 0.3, 0.23, 0.3, 0.3];
+/** Metres a tall screen stands further back at Skills, so that the whole tree is in its narrow picture. */
+const PULL = 60;
+/** How much of that applies: it comes in over the end of the flight to the tree, and goes in the first seconds of the one after. */
+export function pulled(p: Pick<Spot, 'section' | 'flight'>): number {
+  if (p.section !== 3) return 0;
+  if (!p.flight) return 1;
+  const t = Math.min(1, p.flight > 0.5 ? (p.flight - 0.5) / 0.5 : Math.max(0, 1 - p.flight / 0.2));
+  return t * t * (3 - 2 * t);
+}
 /** Puts a pose on the real camera and adds what makes it feel held: a glide that carries on after landing, drift, and pointer parallax. */
 export class Rig {
   private px = 0;
@@ -87,7 +96,8 @@ export class Rig {
         this.q.setFromAxisAngle(this.e.set(1, 0, 0), -Math.atan(half * this.raise) * tall),
       );
     }
-    if (this.back) cam.translateZ(this.back);
+    const back = this.back + PULL * pulled(p) * tall;
+    if (back) cam.translateZ(back);
     // `shift` slides the picture sideways without turning the camera, so towers stay upright
     const film = -p.shift * (1 - tall) * cam.aspect * 2 * half * cam.getFilmWidth();
     if (Math.abs(cam.fov - fov) > 1e-4 || Math.abs(cam.filmOffset - film) > 1e-4) {

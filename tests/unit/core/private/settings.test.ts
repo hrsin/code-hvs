@@ -35,7 +35,11 @@ describe('private settings', () => {
       clientId: 'v:GOOGLE_CLIENT_ID',
       clientSecret: 'v:GOOGLE_CLIENT_SECRET',
     });
-    expect(s.analytics).toEqual({ databaseUrl: 'v:DATABASE_URL', cronSecret: 'v:CRON_SECRET' });
+    expect(s.analytics).toEqual({
+      databaseUrl: 'v:DATABASE_URL',
+      cronSecret: 'v:CRON_SECRET',
+      inDev: 'v:ANALYTICS_IN_DEV',
+    });
     expect(s.profiles).toEqual({ githubToken: 'v:GITHUB_TOKEN' });
   });
 

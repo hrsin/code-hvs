@@ -15,6 +15,7 @@ import { Play } from './play';
 import { Pace } from './engine/pace';
 import { compileFrames, newTick } from './engine/compile';
 import { Governor } from './engine/governor';
+import { Steady, timingsOf } from './engine/timings';
 import { spotOf } from './engine/spots';
 
 /** How much faster the arrival plays once the visitor wants to get on. */
@@ -60,10 +61,12 @@ export async function build(
     return e;
   };
   if (o.base) files.base = o.base;
+  const began = Math.round(performance.now());
   cb.progress?.(0.02, 'Reading the plans');
   // the paths come first: the city is planned around them
   const [line, arrival] = await Promise.all([Timeline.load(), loadPath('arrival')]);
   signal?.throwIfAborted();
+  const paths = Math.round(performance.now());
   const world = await createWorld(canvas, o.content, [arrival, ...line.flights], {
     mood: o.mood,
     scale: x.scale ?? q.scale,
@@ -80,6 +83,7 @@ export async function build(
     world.dispose();
     signal.throwIfAborted();
   }
+  Object.assign(world.marks, { began, paths });
   world.still = still;
   world.marksOf.deck.panels.calm = still;
   world.marksOf.ledger.board.calm.value = still ? 1 : 0;
@@ -176,6 +180,7 @@ export async function build(
   let play: Play | null = null;
 
   // every shader the visit will need is built now, side by side, behind the still picture
+  world.marks.lit = Math.round(performance.now());
   world.warm(true);
   const turn = new Pace();
   const t0 = performance.now();
@@ -206,6 +211,7 @@ export async function build(
   }
   world.warm(false);
   world.resize();
+  world.marks.shaders = Math.round(performance.now());
   /** Ends the arrival at once: only while the page is dark, or for tests. */
   const land = (): void => {
     intro = -1;
@@ -273,13 +279,16 @@ export async function build(
     scale: (s) => world.setShare(s),
     lighter: () => o.tier !== 'phone' && lighter(),
   });
+  const steady = new Steady((n) => cb.paced?.(n));
   let last = performance.now();
   void world.r.setAnimationLoop(() => {
     const now = performance.now();
     const ms = now - last;
     last = now;
     fps += (1000 / Math.max(1, ms) - fps) * 0.05;
-    if (frozen || off || (covered && !world.mood.moving)) return;
+    const drawn = !(frozen || off || (covered && !world.mood.moving));
+    steady.tick(now, drawn);
+    if (!drawn) return;
     frame(Math.min(0.1, ms / 1000));
     since += ms;
     if (o.auto && since > 3000 && !document.hidden) governor.frame(ms);
@@ -299,6 +308,8 @@ export async function build(
   };
   cb.progress?.(1, 'Ready');
   cb.ready?.();
+  const timings = timingsOf(world.marks);
+  if (timings) cb.timed?.(timings);
 
   const panels = world.marksOf.deck.panels;
   const tree = world.marksOf.tree.skills;
