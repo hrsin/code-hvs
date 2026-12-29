@@ -594,6 +594,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-28 | phase-11 | FV3 | DONE | Owner: swiping works well on the phone. Films 81 → 29 MB each (HEVC, with H.264 for phones without it); hosting proposed, not set up (ADR-126). Verify's parts PASS (1041 unit tests); the films played in Edge and WebKit; the e2e suite was not run again. Next: the owner picks the hosting | 87d42db
 2026-12-28 | phase-11 | FV4 | DONE | Owner chose a GitHub release for the films: published as `city-film-1`, and Vercel's build copies them in and turns the film on for phones (ADR-126). Verify's parts PASS (1044 unit tests); e2e city-scene, city-load, city-nav, first-screen, security-headers on chromium and pixel-7 pass. Next: the owner tries the preview on a phone and merges | 411981a
 2026-12-28 | phase-11 | FV5 | DONE | Owner merged PR #41 (de949bc): the films are live for phones, checked on code-hvs.vercel.app. The tools that make them are now in the project (`film:record`, `film:shrink`, ADR-127, branch `chore/city-film-tools`), tried on 3 s of the night film, not on a whole one. Verify's parts PASS (1050 unit tests); e2e not run: no change to the site. Next: owner reviews and merges | this commit
+2026-12-29 | phase-11 | T3 | UPDATE | Owner's answers: the contact form works live, both FSA 2024 claims are right (the DAQ bullet now says "at Formula Student Austria"), Google sign-in still to set up, project details come last. Lab login on the live site not confirmed yet. Verify PASS (1050) | this commit
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -858,7 +859,8 @@ Notes:
 One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answered items are at the bottom.
 
 **Deploy (blocks T3)**
-- [ ] Import `hrsin/code-hvs` in Vercel and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `LAB_PASSWORD`, `LAB_SECRET` (docs/DEPLOY.md §1–2). Send Claude the preview URL.
+- [x] The site is deployed and the contact form works on it (owner, 2026-12-29).
+- [ ] Google sign-in for the lab is not set up yet (owner, 2026-12-29): DEPLOY.md §8. Optional; the user ID and password work without it.
 - [ ] Preview access for smoke tests and CI Lighthouse: create the Protection Bypass for Automation secret and add it to GitHub as `VERCEL_AUTOMATION_BYPASS_SECRET` (DEPLOY.md §5), or turn preview protection off.
 - [ ] (Not for now: the owner stays on code-hvs.vercel.app, 2026-12-22.) Pick a DNS setup for code-hvs.com: Vercel nameservers (simplest), or A/CNAME records at the registrar (DEPLOY.md §3). Is the domain bought?
 - [ ] Optional: verify code-hvs.com in Resend and set `CONTACT_FROM_EMAIL`. Without it, mail only reaches the Resend account owner's inbox (DEPLOY.md §4).
@@ -868,12 +870,13 @@ One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answere
 - [ ] Your **phone number** is out of the current files (ADR-072), but still in the public git history and older branches. Rewriting the history removes it there, but not from copies others may have: say yes or leave it.
 
 **Content (24 `TODO(owner)` lines; each shows "Details coming soon" in production until answered)**
+The owner sends the project details last (2026-12-29).
 - [ ] `six-layer-ecu` (5): what limited the old setup; layer stack-up, ground separation, EDA tool, RTOS; block diagram + CAN FD bitrate + what each radio is for; how 20x/8x were measured + photos; lessons.
 - [ ] `driverless-perception` (5): detection targets + latency/range goals; calibration, time sync, fusion method, ROS?, language/compute; diagram; measurable results + media; lessons.
 - [ ] `lap-analysis-toolchain` (5): the manual process before; libraries, logger file formats, DBC decoding; diagram; example plots + GitHub link; lessons.
 - [ ] `verse-job-tracker` (5): the problem it solved; what "secure" covers + how Gemini output is validated; diagram, dates, solo?; outcomes, screenshots, links; lessons.
 - [ ] `orion-website` (4): Node.js's role + sole developer?; site structure; **live URL**, outcomes, screenshots; lessons.
-- [ ] Resume wording: (a) the FSA 2024 achievement says you "Led Orion Racing India's Software team", while your 2024 role was Senior DAQ Engineer. Is "Software team lead" right for that event? (b) The DAQ bullet calls the endurance finish "a first for an Indian EV team", while the achievement says 2 Indian teams finished. Both are copied verbatim; confirm or reword.
+- [x] Resume wording: **both right (owner, 2026-12-29).** The owner did lead the software team at FSA 2024, and the endurance finish is a first for an Indian EV team at Formula Student Austria; the site's DAQ bullet now says where.
 - [ ] GitHub repos (phase 03): should other public repos from github.com/hrsin be listed as projects? Which ones? (The 5 resume projects stay until you answer.)
 
 **Quality**
