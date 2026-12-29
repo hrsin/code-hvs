@@ -31,7 +31,7 @@
 - [x] SL1 — Blocks are recorded a few to a frame before they come into view — DONE 3e4269a
 - [x] SL2 — The first load builds and warms up only what the scroll route shows — DONE 4897dc2
 - [x] SL3 — What only free flight shows is loaded when the visitor asks to fly — DONE a328db0. Owner: time `main` against the branch on a computer with a graphics card; review and merge.
-- [x] SL4 — Brought up to `main`: the look-ahead counts in the visitor's seconds, so it is right for the faster way to Contact (ADR-128) — DONE (the merge commit that adds this line). Not merged: waits for the timing.
+- [x] SL4 — Brought up to `main`: the look-ahead counts in the visitor's seconds, so it is right for the faster way to Contact (ADR-128) — DONE (the merge commit that adds this line). Timed on one computer with a graphics card: 101 to 153 frames a second in flight, against 56 to 95 on `main`; the freezes of about 200 ms remain on both. Not merged: the owner tries it and decides.
 
 ### One version of each page, the brand, and sitemap dates (branch `feat/about-and-sitemap`, ADR-131)
 - [ ] AS1 — The 8 pages the server draws no longer carry a second, plain version; "code-hvs" beside the name; `lastmod` and `/sitemap.xml` — DONE (the commit that adds this line). Owner asked for the merge (2026-12-29); brought up to `main` with PR #43, and Experience dated 2026-12-29 for its new wording.

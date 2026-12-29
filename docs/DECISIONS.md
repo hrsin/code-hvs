@@ -1358,7 +1358,16 @@ Values the brief does not pin, chosen here:
 | | Branch | 41, 12 | 249, 32 | 584, 106 |
 
   No shaders or pipelines were made in these frames, but for four on the jump to 5, on both. What is left on the branch belongs to the first flight after the sharper textures; later flights record nothing. The work is moved, not saved: over whole flights the branch records about as many meshes as `main`, and more at rest, in small portions (at most 134 meshes and 259 buffers in any frame of a jump, 66 and 145 of a flight).
-- **Not known:** what this does for the frame rate. It was counted without a graphics card. The freezes of 150 to 320 ms the owner saw have no explanation yet, and this does not claim to be one.
+- **Timed on a graphics card** (2026-12-30: NVIDIA, Edge without a window, WebGPU, `high`, 1440 x 900, local builds of `main` at e4b7475 and this branch at 2cc1b87, three rounds each, one at a time). Frames a second over each first flight:
+
+| Flight to | `main` | Branch |
+|---|---|---|
+| Experience | 56 | 101 |
+| Projects | 82 | 128 |
+| Skills | 87 | 131 |
+| Contact | 95 | 153 |
+
+  Until the city is ready: 5.3 to 5.7 s on `main`, 5.2 to 5.3 s on the branch. Until the first free flight begins: 0.36 s and 0.96 s, as the rest is loaded then. **The freezes are still there on both:** two over 50 ms on the way to Experience and one to Skills, the longest of each flight 176 to 243 ms. Their cause is not known. One fast computer only; not tried on a weaker card, on `medium` or `low`, or on battery.
 - **Alternatives:** recording outside the frame with the same cameras (the render context and the lights belong to the pass); `compileAsync` (leaves out recorded groups and shadows); no recordings at all (every mesh is then drawn by the processor in every frame).
 
 **2. The first load builds only what the scroll route shows** (`city/later.ts`, `skyline.ts`, `avenue.ts`, `wide.ts`, `plots.ts`, `life/people.ts`)
