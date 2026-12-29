@@ -2,6 +2,11 @@
 /** Screens of page scroll given to each stop and to each flight after it. */
 export const HOLD = [1.0, 1.3, 1.5, 1.3, 1.7] as const;
 export const FLIGHT = [1.8, 2.2, 2.4, 2.6] as const;
+/** How many times faster than its path was drawn each flight is flown. The way to Contact is long: at 1 it takes 23.6 s. */
+export const PACE = [1, 1, 1, 2] as const;
+/** Seconds the visitor spends on each flight, from the seconds of its path. */
+export const travelTimes = (seconds: readonly number[]): number[] =>
+  seconds.map((s, i) => s / PACE[i]!);
 export const starts: number[] = [];
 {
   let a = 0;

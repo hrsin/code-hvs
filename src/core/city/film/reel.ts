@@ -67,9 +67,10 @@ export class Reel {
     return !seeking && t > from - 0.3 && t < to + 0.3;
   }
 
-  follow(part: [number, number], moving: boolean): void {
+  /** `pace`: how fast the film runs here when it is neither early nor late. */
+  follow(part: [number, number], moving: boolean, pace = 1): void {
     const { v } = this;
-    const order = steer(v.currentTime, part, moving);
+    const order = steer(v.currentTime, part, moving, pace);
     if (order.do === 'seek') this.seek(order.to);
     else if (order.do === 'pause') v.pause();
     else if (this.barred) this.seek(part[1] > part[0] ? part[0] : part[1]);

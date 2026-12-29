@@ -1,11 +1,13 @@
 /** How the film of the city is laid out in time, against the page's scroll. It was recorded from the scene itself: each stop for some seconds, then the whole flight to the next. */
 import type { Spot } from '../place';
-import { HOLD } from '../halcyon/camera/holds';
+import { HOLD, PACE, travelTimes } from '../halcyon/camera/holds';
 import { locate } from '../halcyon/camera/locate';
 
-/** Seconds of each flight, as in public/halcyon/paths, and of each stop. A test compares them with the paths. */
+/** Seconds of the film for each flight, as in public/halcyon/paths, and for each stop. A test compares them with the paths. */
 export const FLIGHTS = [6, 10.4, 11.4, 23.6] as const;
 export const RESTS = [4, 3.5, 4.5, 3.5, 4.5] as const;
+/** Seconds each flight takes the visitor: a faster one is the same film, played faster. */
+export const TRAVEL = travelTimes(FLIGHTS);
 /** Width over height of the picture. */
 export const SHAPE = 9 / 16;
 
@@ -19,10 +21,16 @@ export const LENGTH = restRange(HOLD.length - 1)[1];
 
 /** Which part of the film belongs to a place on the scroll: one moment of a flight, or a whole stop, which plays by itself. */
 export function filmAt(T: number): [number, number] {
-  const p = locate(T, FLIGHTS);
+  const p = locate(T, TRAVEL);
   if (!p.moving) return restRange(p.index);
   const at = restRange(p.index)[1] + p.u * FLIGHTS[p.index]!;
   return [at, at];
+}
+
+/** How fast the film runs at a place on the scroll. */
+export function paceAt(T: number): number {
+  const p = locate(T, TRAVEL);
+  return p.moving ? PACE[p.index]! : 1;
 }
 
 /** What a film should do now to be where the scroll is. */
@@ -33,8 +41,8 @@ const LOST = 1.6;
 /** Nobody sees a tenth of a second. */
 const NEAR = 0.12;
 
-/** `now`: the film's own time. `moving`: the scroll is on its way forward, so the film should run. */
-export function steer(now: number, [from, to]: [number, number], moving: boolean): Order {
+/** `now`: the film's own time. `moving`: the scroll is on its way forward, so the film should run, at `pace`. */
+export function steer(now: number, [from, to]: [number, number], moving: boolean, pace = 1): Order {
   if (to > from) {
     if (now > to + NEAR || now < from - LOST) return { do: 'seek', to: from };
     return now < to - 0.05 ? { do: 'play', rate: 1 } : { do: 'pause' };
@@ -47,7 +55,7 @@ export function steer(now: number, [from, to]: [number, number], moving: boolean
   }
   return {
     do: 'play',
-    rate: Math.abs(late) < NEAR ? 1 : Math.min(4, Math.max(0.5, 1 + late * 2)),
+    rate: Math.abs(late) < NEAR ? pace : Math.min(4, Math.max(0.5, pace + late * 2)),
   };
 }
 

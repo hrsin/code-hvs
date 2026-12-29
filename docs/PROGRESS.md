@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### A faster way to Contact (branch `feat/faster-contact-flight`, ADR-128)
+- [ ] FV6 — Skills to Contact takes 11.8 s instead of 23.6, in the live city and in the phones' film — DONE 0dc7917. Owner: review and merge.
+
 ### Local visits and made-up addresses stay out of the analytics (branch `claude/sweet-jepsen-162127`, ADR-121)
 - [ ] AH1 — `npm run dev` writes no visits to the live database; only real pages are counted, and missing pages still show under Problems — DONE (the merge commit that adds this line). Owner: review and merge.
 ### A worker shapes the skyline (branch `perf/geometry-worker`, ADR-122)
@@ -594,6 +597,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-28 | phase-11 | FV3 | DONE | Owner: swiping works well on the phone. Films 81 → 29 MB each (HEVC, with H.264 for phones without it); hosting proposed, not set up (ADR-126). Verify's parts PASS (1041 unit tests); the films played in Edge and WebKit; the e2e suite was not run again. Next: the owner picks the hosting | 87d42db
 2026-12-28 | phase-11 | FV4 | DONE | Owner chose a GitHub release for the films: published as `city-film-1`, and Vercel's build copies them in and turns the film on for phones (ADR-126). Verify's parts PASS (1044 unit tests); e2e city-scene, city-load, city-nav, first-screen, security-headers on chromium and pixel-7 pass. Next: the owner tries the preview on a phone and merges | 411981a
 2026-12-28 | phase-11 | FV5 | DONE | Owner merged PR #41 (de949bc): the films are live for phones, checked on code-hvs.vercel.app. The tools that make them are now in the project (`film:record`, `film:shrink`, ADR-127, branch `chore/city-film-tools`), tried on 3 s of the night film, not on a whole one. Verify's parts PASS (1050 unit tests); e2e not run: no change to the site. Next: owner reviews and merges | this commit
+2026-12-29 | phase-11 | FV6 | DONE | Owner asked for half the travel time from Skills to Contact, on all devices: `PACE` (ADR-128); the films are played faster there, not made again. Verify PASS (1051 unit tests); e2e city-scene, city-load, city-nav, first-screen on chromium and pixel-7: 126 passed, 6 skipped. Timed in Edge: 11.7 to 11.9 s on a computer, the phone's film and the live city at a phone's size; not tried on a real phone. Next: owner reviews | 0dc7917
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->

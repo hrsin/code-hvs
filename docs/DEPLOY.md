@@ -215,7 +215,8 @@ only with new films. You need Windows with Edge and a good graphics card, and ab
    Keep the old release: older builds, and a rollback that builds again, download from it.
 
 If a flight takes longer or shorter than before, recording stops and says so: change `FLIGHTS` in
-`src/core/city/film/timing.ts` first.
+`src/core/city/film/timing.ts` first. `PACE` (`camera/holds.ts`) only changes how fast a flight is
+played: it needs no new films.
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:

@@ -1,7 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { filmSources, wantsFilm } from '@core/city/film/choose';
-import { filmAt, FLIGHTS, LENGTH, restRange, spotIn, steer } from '@core/city/film/timing';
+import {
+  filmAt,
+  FLIGHTS,
+  LENGTH,
+  paceAt,
+  restRange,
+  spotIn,
+  steer,
+  TRAVEL,
+} from '@core/city/film/timing';
 import { holdRange, holdRest } from '@core/city/halcyon/camera/holds';
 import { rangeOf } from '../../../../scripts/serve-build';
 
@@ -38,6 +47,17 @@ describe('the film of the city (ADR-123)', () => {
     expect(steer(20, [25, 25], true)).toEqual({ do: 'seek', to: 25 });
     expect(steer(20, [18, 18], false)).toEqual({ do: 'seek', to: 18 });
     expect(steer(20, [20, 20], false)).toEqual({ do: 'pause' });
+  });
+
+  it('flies from Skills to Contact in half the time of its film, by playing it twice as fast', () => {
+    expect([...TRAVEL]).toEqual([6, 10.4, 11.4, 11.8]);
+    const middle = (i: number) => (holdRange(i)[1] + holdRange(i + 1)[0]) / 2;
+    expect([0, 1, 2, 3].map((i) => paceAt(middle(i)))).toEqual([1, 1, 1, 2]);
+    expect(paceAt(holdRest(3))).toBe(1);
+    expect(paceAt(holdRest(4))).toBe(1);
+    expect(filmAt(middle(3))[0]).toBeCloseTo(restRange(3)[1] + 11.8);
+    expect(steer(50, [50.05, 50.05], true, 2)).toEqual({ do: 'play', rate: 2 });
+    expect(steer(50, [50.5, 50.5], true, 2)).toEqual({ do: 'play', rate: 3 });
   });
 
   it('finds the panel where the live scene has it on a taller phone', () => {

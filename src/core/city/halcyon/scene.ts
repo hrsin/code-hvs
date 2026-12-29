@@ -222,7 +222,7 @@ export async function build(
   scroll = new Scroller(
     spacer,
     veil,
-    line.flights.map((f) => f.duration),
+    line.seconds,
     (i) => cb.sectionChange?.(SECTIONS[i]!, i),
     (i) => {
       land();
