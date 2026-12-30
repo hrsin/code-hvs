@@ -624,6 +624,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-30 | phase-11 | SL4 | DONE | `main` merged into `claude/relaxed-planck-mswayn`; the look-ahead counts in the visitor's seconds (`PACE`, ADR-128); the decision is now ADR-132, as 123 was taken. Verify PASS (1089 unit tests); e2e 110 passed, 7 skipped. Next: the owner times it, then decides | this commit
 2026-12-30 | phase-11 | AS2 | DONE | The address is `https://code-hvs.com` (ADR-133), in the content file, README, the résumé and its PDF, and DEPLOY.md. Verify PASS (1089 unit tests); e2e seo, seo-assets, contact, shell, smoke and security-headers on chromium and pixel-7: 76 passed. The built files hold no `code-hvs.vercel.app`. Not deployed: the owner approves first, then redirects the old address in Vercel.
 2026-12-30 | phase-11 | AS2 | LIVE | PR #49 merged (36e68c9). On https://code-hvs.com all 11 pages in the sitemap answer 200 with canonical links on the new address; both sitemap files, robots.txt and the résumé name it. 308 to the same path from `code-hvs.vercel.app/about`, `code-hvs.vercel.app/projects/six-layer-ecu` and `www.code-hvs.com/about`. Home and About open in Chromium with no console errors.
+2026-12-30 | phase-11 | DD1 | DONE | The city opens at dusk (ADR-134); dusk can be saved as the default in the lab. Not pushed. Next: the owner reviews and merges, then chooses Dusk at /lab/ui | 2437153
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -917,4 +918,3 @@ The owner sends the project details last (2026-12-29).
 - ~~Social icons: generic glyphs or official marks?~~ **Generic glyphs (2026-12-02)**, ADR-009.
 - ~~GitHub remote: name/visibility?~~ **`code-hvs`, created 2026-12-07; made public 2026-12-08 for CI minutes and runner size.**
 - ~~Resend key ready?~~ **Yes (2026-12-07).** DNS provider: not chosen yet (see above).
-2026-12-30 | phase-11 | DD1 | DONE | The city opens at dusk (ADR-134); dusk can be saved as the default in the lab. Not pushed. Next: the owner reviews and merges, then chooses Dusk at /lab/ui | 2437153
