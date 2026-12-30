@@ -45,6 +45,7 @@ test(
 
 test('flying takes the place of the page, and Escape gives it back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'not offered on a phone: see "on a touch device"');
+  test.setTimeout(480_000); // as in the next test: the first flight loads the rest of the city (ADR-132)
   await page.setViewportSize({ width: 1440, height: 810 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = trackErrors(page);
@@ -66,7 +67,7 @@ test('flying takes the place of the page, and Escape gives it back', async ({ pa
 
   await page.keyboard.press('f');
   const flying = page.getByRole('group', { name: 'Flying' });
-  await expect(flying).toBeVisible({ timeout: 90_000 });
+  await expect(flying).toBeVisible({ timeout: 180_000 });
   await expect(page.locator('.ui main')).toHaveAttribute('inert', '');
   const at = await page.evaluate(() => scrollY);
   await page.keyboard.press('ArrowDown'); // steers the car, and no longer turns the page

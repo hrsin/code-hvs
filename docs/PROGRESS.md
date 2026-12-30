@@ -626,6 +626,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-30 | phase-11 | AS2 | LIVE | PR #49 merged (36e68c9). On https://code-hvs.com all 11 pages in the sitemap answer 200 with canonical links on the new address; both sitemap files, robots.txt and the résumé name it. 308 to the same path from `code-hvs.vercel.app/about`, `code-hvs.vercel.app/projects/six-layer-ecu` and `www.code-hvs.com/about`. Home and About open in Chromium with no console errors.
 2026-12-30 | phase-11 | DD1 | DONE | The city opens at dusk (ADR-134); dusk can be saved as the default in the lab. Not pushed. Next: the owner reviews and merges, then chooses Dusk at /lab/ui | 2437153
 2026-12-30 | phase-11 | DD1 | DONE | PR #51: three city-scene tests still assumed night; two now expect the dusk pictures, the one that counts white pixels on a panel is set to night, where it was measured. The owner asked for the merge once checks pass | (the commit that adds this line)
+2026-12-30 | phase-11 | DD1 | DONE | The flying test waited 90 s for a flight that since ADR-132 loads the rest of the city first, and failed on main too: it now waits 180 s, as the test beside it does. In software here the load takes about 30 s, by night and at dusk | (the commit that adds this line)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
