@@ -35,7 +35,7 @@
 
 ### One version of each page, the brand, and sitemap dates (branch `feat/about-and-sitemap`, ADR-131)
 - [ ] AS1 — The 8 pages the server draws no longer carry a second, plain version; "code-hvs" beside the name; `lastmod` and `/sitemap.xml` — DONE (the commit that adds this line). Owner asked for the merge (2026-12-29); brought up to `main` with PR #43, and Experience dated 2026-12-29 for its new wording.
-- [ ] AS2 — Move to `https://code-hvs.com` — TODO, waits for the owner to confirm it opens over https. Then: `profile.domain` in the content file and its test (`tests/unit/content/site.test.ts`), README.md, the address in `docs/source/resume.html` and a new PDF, DEPLOY.md §3 and §8 (Google callback).
+- [ ] AS2 — Move to `https://code-hvs.com` (branch `feat/new-domain`, ADR-133) — DONE (the commit that adds this line). Owner confirmed the domain (2026-12-30). Owner: approve the deploy, then redirect `code-hvs.vercel.app` in Vercel (DEPLOY.md §3); Claude then checks the three redirects.
 
 ### Faster checks, and a protected main (branch `ci/faster-checks`, ADR-130)
 - [ ] CI1 — The slow browser tests run in more jobs, Pixel 7 leaves out 69 repeats, Markdown-only PRs skip the browser tests, and one check stands for all — DONE 6180b0a. Owner: review and merge.
@@ -152,7 +152,7 @@ Plan: `docs/superpowers/plans/2026-12-25-through-the-name.md`. The owner chose b
 
 ### Site address (branch `fix/site-address`, ADR-086)
 - [ ] D1 — Use code-hvs.vercel.app everywhere, set once in profile.json — DONE fa463ee
-- [ ] D2 — Owner: the resume PDF still lists code-hvs.com — TODO
+- [x] D2 — The resume PDF's address — DONE: it lists code-hvs.com, which is the address again (ADR-133)
 
 ### Phone tier (branch `feat/phone-tier`, ADR-085)
 - [ ] P1 — A `phone` quality tier: no models, photos or lens passes; 2x with edge smoothing; resolution follows the frame rate — DONE 54f5842
@@ -619,6 +619,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-29 | phase-11 | T3 | UPDATE | Owner's answers: the contact form works live, both FSA 2024 claims are right (the DAQ bullet now says "at Formula Student Austria"), Google sign-in still to set up, project details come last. Later the same day: lab sign-in works and the default is Night; the phone number and the five test visits are to be removed. Verify PASS (1050) | this commit
 2026-12-29 | phase-11 | FV6 | DONE | Owner asked for half the travel time from Skills to Contact, on all devices: `PACE` (ADR-128); the films are played faster there, not made again. Verify PASS (1051 unit tests); e2e city-scene, city-load, city-nav, first-screen on chromium and pixel-7: 126 passed, 6 skipped. Timed in Edge: 11.7 to 11.9 s on a computer, the phone's film and the live city at a phone's size; not tried on a real phone. Next: owner reviews | 0dc7917
 2026-12-30 | phase-11 | SL4 | DONE | `main` merged into `claude/relaxed-planck-mswayn`; the look-ahead counts in the visitor's seconds (`PACE`, ADR-128); the decision is now ADR-132, as 123 was taken. Verify PASS (1089 unit tests); e2e 110 passed, 7 skipped. Next: the owner times it, then decides | this commit
+2026-12-30 | phase-11 | AS2 | DONE | The address is `https://code-hvs.com` (ADR-133), in the content file, README, the résumé and its PDF, and DEPLOY.md. Verify PASS (1089 unit tests); e2e seo, seo-assets, contact, shell, smoke and security-headers on chromium and pixel-7: 76 passed. The built files hold no `code-hvs.vercel.app`. Not deployed: the owner approves first, then redirects the old address in Vercel.
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -886,7 +887,8 @@ One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answere
 - [x] The site is deployed and the contact form works on it (owner, 2026-12-29).
 - [ ] Google sign-in for the lab is not set up yet (owner, 2026-12-29): DEPLOY.md §8. Optional; the user ID and password work without it.
 - [ ] Preview access for smoke tests and CI Lighthouse: create the Protection Bypass for Automation secret and add it to GitHub as `VERCEL_AUTOMATION_BYPASS_SECRET` (DEPLOY.md §5), or turn preview protection off.
-- [ ] (Not for now: the owner stays on code-hvs.vercel.app, 2026-12-22.) Pick a DNS setup for code-hvs.com: Vercel nameservers (simplest), or A/CNAME records at the registrar (DEPLOY.md §3). Is the domain bought?
+- [x] The domain code-hvs.com is bought and opens over https (owner, 2026-12-30).
+- [ ] Redirect code-hvs.vercel.app to code-hvs.com in Vercel, once the new version is live (DEPLOY.md §3).
 - [ ] Optional: verify code-hvs.com in Resend and set `CONTACT_FROM_EMAIL`. Without it, mail only reaches the Resend account owner's inbox (DEPLOY.md §4).
 - [ ] After the first preview: sign in to `/lab` and check that `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`; verified locally only, ADR-037).
 

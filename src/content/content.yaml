@@ -36,7 +36,7 @@ profile:
   location: Mumbai, India
   email: code.hvs@gmail.com
   # the site's address, without https://
-  domain: code-hvs.vercel.app
+  domain: code-hvs.com
   resume: /resume.pdf
 
 # ================================================================================================
