@@ -195,10 +195,10 @@ Optional: the site works without it; nothing is counted, the lab's Profiles and 
    your profile address, `stackoverflow.com/users/<id>/…`), Codeforces with your handle, and dev.to
    with your username.
 
-**The site's default view (ADR-096).** `/lab/ui` can set whether the site opens by day or by night. It
+**The site's default view (ADR-096).** `/lab/ui` can set whether the site opens by day, at dusk or by night. It
 needs the `site_settings` table: after deploying this, run `npm run db:setup` once more (or
-`npm run db:sql` in Neon's SQL Editor). Until then the site opens by night and saving in the lab says
-it could not. A change reaches visitors within a few minutes; anyone who has used the day and night
+`npm run db:sql` in Neon's SQL Editor). Until then the site opens at dusk and saving in the lab says
+it could not. A change reaches visitors within a few minutes; anyone who has used the time of day
 switch keeps their own choice.
 
 

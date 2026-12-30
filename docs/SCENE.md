@@ -2,7 +2,7 @@
 
 > **On the branch `feat/halcyon-city`** the city is Halcyon (ADR-097), and what this page says of the engine's inside, its models and its looks is about the one before it. Halcyon's own notes are in its repository (`docs/DECISIONS.md` there). The map of the page round it still holds. New in what it tells the page each frame (ADR-099): `spot`, the place in page pixels of what the section's plate goes by (Projects: the front panel's sides, from its foot to the floor before the turntable; Contact: the pane of the window at the page's left; else null), and `shift`, how far the camera leans after the pointer, from -1 to 1. `core/city/place.ts` turns a spot into a plate's place.
 
-The public site is one scroll through a city by night (a first visit) or by day, ported from the owner's neon-deck
+The public site is one scroll through a city at dusk (a first visit), by night or by day, ported from the owner's neon-deck
 project (ADR-056). The engine is vanilla three.js with no framework imports (ESLint-enforced);
 React (`src/ui/city/`) draws the text, menus and pages over it.
 
@@ -87,5 +87,5 @@ with `npm run capture:stills` when the first view changes.
 - **What is built:** `world/*`. Each builder gets the shared context (`shared.ts`) and registers its
   geometries and materials for `dispose()`.
 - **Colours:** `layout.ts`, `world/*` and `showcase/palette.ts`. The 3D keeps its own colours (ADR-057).
-- **Look at it** at 1440 and 390 px wide, by night and by day, then run `npm run verify` and
+- **Look at it** at 1440 and 390 px wide, at dusk, by night and by day, then run `npm run verify` and
   `npx playwright test city`.

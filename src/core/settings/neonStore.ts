@@ -1,6 +1,6 @@
 /** The production settings store (ADR-096): the same Neon database as analytics, profiles and hours. */
 import { neon } from '@neondatabase/serverless';
-import { parseTheme } from '../city/theme';
+import { parseMood } from '../city/theme';
 import type { SettingsStore } from './store';
 
 export type Query = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
@@ -16,7 +16,7 @@ export function createSqlSettingsStore(q: Query): SettingsStore {
   return {
     async theme() {
       const rows = await q(`select v from site_settings where k = 'theme'`);
-      return parseTheme(rows[0]?.v);
+      return parseMood(rows[0]?.v);
     },
     async setTheme(theme) {
       await q(

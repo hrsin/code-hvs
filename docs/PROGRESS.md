@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### The city opens at dusk (branch `feat/dusk-default`, ADR-134)
+- [ ] DD1 — Dusk is the default for a first visit, and can be saved as the default at `/lab/ui` — IN PROGRESS (2026-12-30). Owner: review and merge; then choose Dusk at `/lab/ui`, because the Night saved there still wins.
+
 ### The city's loading in two parts on computers (branch `claude/relaxed-planck-mswayn`, ADR-132)
 - [x] SL1 — Blocks are recorded a few to a frame before they come into view — DONE 3e4269a
 - [x] SL2 — The first load builds and warms up only what the scroll route shows — DONE 4897dc2

@@ -1393,3 +1393,11 @@ Values the brief does not pin, chosen here:
 - **The old address** redirects through a setting in Vercel, not in code: a rule here would also have to spare the previews. It is turned on after the deploy, so the old address never sends people to pages that still call it the right one.
 - **Sitemap dates stay:** no page's text changed.
 - **Lab:** cookies belong to one address, so the owner signs in once more. Google sign-in, if it is set up, needs the new callback (DEPLOY.md §8).
+
+### ADR-134: The city opens at dusk (2026-12-30, branch `feat/dusk-default`)
+- **Decision (owner):** a visitor who has chosen nothing gets dusk. The order stays: the visitor's own choice, then the default saved in the lab, then dusk. Amends ADR-112 (night) and ADR-096, where the saved default could only be day or night.
+- **How:** the HTML itself is dusk (`data-theme="night" data-mood="dusk"`), so a slow or failed answer, no database and no JavaScript all give dusk. `bootTheme` puts another default or choice on over it, and now always sets `data-mood`, or a chosen night would keep the dusk of the HTML.
+- **The lab's dropdown** has Dusk too. No table changes. **A default saved earlier still wins**, so a saved Night must be changed there after the deploy.
+- **Changed names** (`core/city/theme.ts`): `DEFAULT_THEME` is `DEFAULT_MOOD`, `parseTheme` is `parseMood`; both, and `SettingsStore`, now use `CityMood`. The inline script changed, so its CSP hash in `vercel.json` did too.
+- **The switch** goes on from dusk to night, then day.
+- **Alternatives:** ignoring the saved default (the lab's setting would do nothing).

@@ -193,7 +193,7 @@ html {
   background: var(--ink);
 }
 /* a first visit, before the site's default time of day is known (ADR-096): the ground alone,
-   which is night's, so the page never flashes light before a night (ADR-112) */
+   which is dark, so the page never flashes light before a night or a dusk (ADR-112, ADR-134) */
 html[data-theme-wait] body {
   visibility: hidden; /* not see-through: Chrome never counts as shown what it first painted that way */
 }

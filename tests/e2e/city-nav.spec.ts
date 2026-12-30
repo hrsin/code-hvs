@@ -283,24 +283,24 @@ test('the menu goes from page to page, and back to the city', async ({ page }) =
   expect(await kept(page)).toBe(true);
 });
 
-test('a first visit is by night; the switch goes on to day, then dusk, and is remembered', async ({
+test('a first visit is at dusk; the switch goes on to night, then day, and is remembered', async ({
   page,
 }) => {
   const theme = page.locator('html');
   await page.goto('/');
-  await expect(theme).toHaveAttribute('data-theme', 'night');
+  await expect(theme).toHaveAttribute('data-mood', 'dusk');
+  await expect(theme).toHaveAttribute('data-theme', 'night'); // dusk wears the night's colours
   const kept = () => page.evaluate(() => localStorage.getItem('neon-deck:theme'));
   expect(await kept()).toBeNull();
   const time = page.getByRole('slider', { name: 'Time of day' });
   await time.click();
-  expect(await kept()).toBe('day'); // at once: the page may be left before the switch comes to rest
-  await expect(theme).toHaveAttribute('data-theme', 'day');
+  expect(await kept()).toBe('night'); // at once: the page may be left before the switch comes to rest
+  await expect(theme).toHaveAttribute('data-mood', 'night');
   await page.goto('/about');
-  await expect(theme).toHaveAttribute('data-theme', 'day');
+  await expect(theme).toHaveAttribute('data-mood', 'night');
   await page.getByRole('dialog').getByRole('slider', { name: 'Time of day' }).click();
-  expect(await kept()).toBe('dusk');
-  await expect(theme).toHaveAttribute('data-mood', 'dusk');
-  await expect(theme).toHaveAttribute('data-theme', 'night'); // dusk wears the night's colours
+  expect(await kept()).toBe('day');
+  await expect(theme).toHaveAttribute('data-theme', 'day');
 });
 
 test.describe('without JavaScript', () => {
