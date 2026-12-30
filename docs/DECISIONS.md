@@ -1386,3 +1386,10 @@ Values the brief does not pin, chosen here:
 - **Alternative:** load the rest quietly after the page is ready. It would spend a visitor's battery and memory on something most never open.
 
 **Changed interfaces:** `PlayInfo` has `loading?` (0 to 1) and `failed?`; `Quality` has `piece`; `Sector.near` and `Band.group` are plain groups that hold the recorded pieces. Three.js internals are replaced for a moment in `quiet.ts` and `unseen.ts`: check both when three.js is updated.
+
+### ADR-133: The site's address is code-hvs.com (2026-12-30, branch `feat/new-domain`)
+- **Decision (owner, 2026-12-30):** the domain is bought and opens over https, so the site moves to `https://code-hvs.com`, without `www`. This replaces the address in ADR-086; its one source stays, `profile.domain` in the content file.
+- **What follows it:** canonical links, share links and images, JSON-LD, the sitemap, robots.txt and the invite script. By hand: README, the résumé's source and its PDF, DEPLOY.md.
+- **The old address** redirects through a setting in Vercel, not in code: a rule here would also have to spare the previews. It is turned on after the deploy, so the old address never sends people to pages that still call it the right one.
+- **Sitemap dates stay:** no page's text changed.
+- **Lab:** cookies belong to one address, so the owner signs in once more. Google sign-in, if it is set up, needs the new callback (DEPLOY.md §8).

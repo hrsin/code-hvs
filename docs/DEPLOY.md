@@ -58,8 +58,9 @@ After you change a variable, redeploy. Go to **Deployments → ⋯ → Redeploy*
 rebuild by itself.
 
 ## 3. Domain: `code-hvs.com` with `www` → apex
-> **Not in use (2026-12-22).** The owner chose to stay on `code-hvs.vercel.app` and has not bought the domain. To
-> move to one later: follow this section, then change `profile.domain` in `src/content/content.yaml` and deploy.
+> **In use since 2026-12-30 (ADR-133).** `code-hvs.com` answers over https and `www` redirects to it.
+> **Still to do:** in **Settings → Domains**, edit `code-hvs.vercel.app` and redirect it to `code-hvs.com` (308), after
+> the version that names the new address is live. Previews keep their own `vercel.app` addresses.
 
 1. Go to **Project → Settings → Domains**. Add `code-hvs.com`, then add `www.code-hvs.com` and choose
    **Redirect to code-hvs.com** (308).
@@ -106,8 +107,8 @@ production.
 
 ## 6. Check a deploy
 ```sh
-curl -sI https://code-hvs.vercel.app/ | grep -iE "content-security|strict-transport|x-content-type|permissions-policy|referrer"
-curl -sI https://code-hvs.vercel.app/lab        # 302 to /lab/login, X-Robots-Tag: noindex
+curl -sI https://code-hvs.com/ | grep -iE "content-security|strict-transport|x-content-type|permissions-policy|referrer"
+curl -sI https://code-hvs.com/lab        # 302 to /lab/login, X-Robots-Tag: noindex
 ```
 Then open the site and check that the console is free of CSP errors. Send yourself a message
 through `/contact`, and sign in at `/lab/login`.
@@ -138,9 +139,8 @@ free, with no review by Google, because only you use it.
 3. **The keys.** Go to **APIs & Services → Credentials → Create credentials → OAuth client ID**.
    - **Application type:** Web application. **Name:** `code-hvs lab`.
    - **Authorised redirect URIs:** add all of these:
-     - `https://code-hvs.vercel.app/lab/google/callback`
+     - `https://code-hvs.com/lab/google/callback`
      - `http://localhost:4321/lab/google/callback`, for `npm run dev`
-     - `https://code-hvs.com/lab/google/callback`, once that domain works
    - **Create:** Google shows a **Client ID** and a **Client secret**. Copy both.
 4. **Vercel.** Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `LAB_GOOGLE_EMAIL` (your
    address) as in section 2, for Production and Preview. Then redeploy. Add the same three lines
