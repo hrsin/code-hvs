@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import {
-  DEFAULT_THEME,
+  DEFAULT_MOOD,
   resolveMood,
   THEME_INK,
   THEME_KEY,
@@ -18,7 +18,7 @@ const listen = (l: () => void) => {
 };
 
 const read = (): CityMood => {
-  if (typeof document === 'undefined') return DEFAULT_THEME; // the first screens made on the server
+  if (typeof document === 'undefined') return DEFAULT_MOOD; // the first screens made on the server
   let chosen: string | null = null;
   try {
     chosen = localStorage.getItem(THEME_KEY);

@@ -45,6 +45,7 @@ test(
 
 test('flying takes the place of the page, and Escape gives it back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'not offered on a phone: see "on a touch device"');
+  test.setTimeout(480_000); // as in the next test: the first flight loads the rest of the city (ADR-132)
   await page.setViewportSize({ width: 1440, height: 810 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = trackErrors(page);
@@ -66,7 +67,7 @@ test('flying takes the place of the page, and Escape gives it back', async ({ pa
 
   await page.keyboard.press('f');
   const flying = page.getByRole('group', { name: 'Flying' });
-  await expect(flying).toBeVisible({ timeout: 90_000 });
+  await expect(flying).toBeVisible({ timeout: 180_000 });
   await expect(page.locator('.ui main')).toHaveAttribute('inert', '');
   const at = await page.evaluate(() => scrollY);
   await page.keyboard.press('ArrowDown'); // steers the car, and no longer turns the page
@@ -189,6 +190,8 @@ test.describe('the picture itself', () => {
   test.use({ everyPixel: true });
 
   test("the words on the front project's panel are whole", { tag: '@once' }, async ({ page }) => {
+    // by night, where the share below was measured: dusk's light makes the same white words dimmer
+    await page.addInitScript(() => localStorage.setItem('neon-deck:theme', 'night'));
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/?quality=low#projects');
@@ -682,11 +685,11 @@ test('with 3D off, neither the engine nor its textures are downloaded', async ({
   await expect(state(page)).toHaveAttribute('data-city', 'flat');
   await page.waitForTimeout(500);
   expect(asked.filter((u) => /\/halcyon\/|\/Engine\./.test(u))).toEqual([]);
-  expect(asked.some((u) => /\/stills\/hero-night-(wide|tall)\.webp/.test(u))).toBe(true); // tall on phones
+  expect(asked.some((u) => /\/stills\/hero-dusk-(wide|tall)\.webp/.test(u))).toBe(true); // tall on phones
   // and the picture goes along with the reader
   await page.locator('#skills').scrollIntoViewIfNeeded();
-  await expect.poll(() => asked.some((u) => /\/stills\/skills-night-/.test(u))).toBe(true);
-  expect(asked.filter((u) => /\/stills\/\w+-day-/.test(u))).toEqual([]); // night is the default (ADR-112)
+  await expect.poll(() => asked.some((u) => /\/stills\/skills-dusk-/.test(u))).toBe(true);
+  expect(asked.filter((u) => /\/stills\/\w+-(day|night)-/.test(u))).toEqual([]); // dusk is the default (ADR-134)
 });
 
 test.describe('on a touch device', () => {
@@ -741,7 +744,7 @@ test.describe('on a touch device', () => {
       await drawn(page);
       await expect(state(page)).toHaveAttribute('data-play', 'scroll');
       expect(asked.filter((u) => /\/halcyon\/tex\/scans-(512|1024)/.test(u))).toEqual([]);
-      expect(asked.some((u) => u.includes('/stills/hero-night-tall.webp'))).toBe(true);
+      expect(asked.some((u) => u.includes('/stills/hero-dusk-tall.webp'))).toBe(true);
       expect(errors).toEqual([]);
     },
   );

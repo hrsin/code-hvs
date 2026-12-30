@@ -14,7 +14,7 @@ test.describe('as the owner', () => {
   test('shows the current value and says there is no database', async ({ page }) => {
     await page.goto('/lab/ui');
     const card = page.locator('#site-theme');
-    await expect(card).toContainText('Now: Night');
+    await expect(card).toContainText('Now: Dusk');
     await expect(card).toContainText('There is no database');
     await expect(card.getByLabel('Default view')).toBeDisabled();
     await expect(card.getByRole('button', { name: 'Save default' })).toBeDisabled();
@@ -35,8 +35,8 @@ test('only an owner session can post the default', async ({ request, baseURL }) 
   expect((await post(await sessionToken(['/lab/ui']), 'night')).status()).toBe(302);
   expect((await post(await sessionToken(['/lab/theme']), 'night')).status()).toBe(403);
   const owner = await sessionToken();
-  expect((await post(owner, 'dusk')).status()).toBe(400);
-  const ok = await post(owner, 'night');
+  expect((await post(owner, 'dawn')).status()).toBe(400);
+  const ok = await post(owner, 'dusk');
   expect(ok.status()).toBe(303);
   expect(ok.headers()['location']).toBe('/lab/ui?theme=nodb#site-theme');
 });

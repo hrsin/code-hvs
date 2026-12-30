@@ -1,8 +1,8 @@
-/** The site's default time of day (ADR-096): choice beats default, failures read as night, owner only. */
+/** The site's default time of day (ADR-096): choice beats default, failures read as dusk, owner only. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   bootTheme,
-  parseTheme,
+  parseMood,
   resolveMood,
   THEME_INK,
   THEME_KEY,
@@ -27,15 +27,15 @@ describe('resolveMood', () => {
     expect(resolveMood('day', 'night')).toBe('day');
     expect(resolveMood('night', 'day')).toBe('night');
   });
-  it('uses the default without a choice, and night without either', () => {
+  it('uses the default without a choice, and dusk without either', () => {
     expect(resolveMood(null, 'night')).toBe('night');
     expect(resolveMood(null, 'day')).toBe('day');
-    expect(resolveMood('junk', undefined)).toBe('night');
-    expect(parseTheme('Night')).toBeNull();
+    expect(resolveMood('junk', undefined)).toBe('dusk');
+    expect(parseMood('Night')).toBeNull();
   });
-  it('lets a visitor choose dusk, which wears night, but never takes it as a default', () => {
+  it('takes dusk as a choice and as a default, and dresses it as night', () => {
     expect(resolveMood('dusk', 'day')).toBe('dusk');
-    expect(resolveMood(null, 'dusk')).toBe('night');
+    expect(resolveMood(null, 'dusk')).toBe('dusk');
     expect(['day', 'dusk', 'night'].map((m) => themeOf(m as 'day'))).toEqual([
       'day',
       'night',
@@ -47,24 +47,24 @@ describe('resolveMood', () => {
 describe('themeAnswer', () => {
   it('answers the saved default, cached briefly', async () => {
     const store = createMemorySettingsStore();
-    expect(await themeAnswer(store)).toEqual({ body: { theme: 'night' }, cache: THEME_CACHE });
+    expect(await themeAnswer(store)).toEqual({ body: { theme: 'dusk' }, cache: THEME_CACHE });
     await store.setTheme('day');
     expect((await themeAnswer(store)).body).toEqual({ theme: 'day' });
   });
-  it('is night without a database or a table', async () => {
-    expect((await themeAnswer(null)).body.theme).toBe('night');
+  it('is dusk without a database or a table', async () => {
+    expect((await themeAnswer(null)).body.theme).toBe('dusk');
     expect(await themeAnswer(broken('42P01'))).toEqual({
-      body: { theme: 'night' },
+      body: { theme: 'dusk' },
       cache: THEME_CACHE,
     });
   });
-  it('is night, uncached, when the database fails', async () => {
+  it('is dusk, uncached, when the database fails', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(await themeAnswer(broken())).toEqual({ body: { theme: 'night' }, cache: 'no-store' });
+    expect(await themeAnswer(broken())).toEqual({ body: { theme: 'dusk' }, cache: 'no-store' });
     vi.restoreAllMocks();
   });
   it('reads a junk row as nothing saved', async () => {
-    const store = createSqlSettingsStore(async () => [{ v: 'dusk' }]);
+    const store = createSqlSettingsStore(async () => [{ v: 'dawn' }]);
     expect(await store.theme()).toBeNull();
   });
 });
@@ -77,6 +77,8 @@ describe('handleThemeForm', () => {
       location: '/lab/ui?theme=saved#site-theme',
     });
     expect(await store.theme()).toBe('night');
+    await handleThemeForm(store, ['/lab'], 'dusk');
+    expect(await store.theme()).toBe('dusk');
   });
   it('refuses a narrower scope and saves nothing', async () => {
     const store = createMemorySettingsStore();
@@ -87,7 +89,7 @@ describe('handleThemeForm', () => {
   });
   it('refuses bad input', async () => {
     const store = createMemorySettingsStore();
-    for (const value of ['dusk', '', null, undefined]) {
+    for (const value of ['dawn', '', null, undefined]) {
       expect(await handleThemeForm(store, ['/lab'], value)).toEqual({ status: 400 });
     }
     expect(await store.theme()).toBeNull();
@@ -115,8 +117,7 @@ describe('bootTheme', () => {
   async function boot(fetch: () => Promise<unknown>, chosen?: string) {
     root.removeAttribute('data-theme-wait');
     delete root.dataset.defaultTheme;
-    delete root.dataset.mood;
-    root.dataset.theme = 'night'; // as the HTML has it
+    Object.assign(root.dataset, { theme: 'night', mood: 'dusk' }); // as the HTML has it
     localStorage.clear();
     if (chosen) localStorage.setItem(THEME_KEY, chosen);
     const asked = vi.fn(fetch);
@@ -131,6 +132,7 @@ describe('bootTheme', () => {
       const { asked } = await boot(answer('night'), chosen);
       expect(asked).not.toHaveBeenCalled();
       expect(root.dataset.theme).toBe(chosen);
+      expect(root.dataset.mood).toBe(chosen); // not the dusk of the HTML
       expect(root.hasAttribute('data-theme-wait')).toBe(false);
     }
   });
@@ -140,16 +142,17 @@ describe('bootTheme', () => {
     expect(root.dataset.theme).toBe('night');
     expect(root.dataset.mood).toBe('dusk');
   });
-  it('takes a night default without storing it', async () => {
-    const { done } = await boot(answer('night'));
+  it.each(['night', 'dusk'])('takes a %s default without storing it', async (mood) => {
+    const { done } = await boot(answer(mood));
     expect(root.hasAttribute('data-theme-wait')).toBe(true);
     await done;
     expect(root.dataset.theme).toBe('night');
-    expect(root.dataset.defaultTheme).toBe('night');
+    expect(root.dataset.mood).toBe(mood);
+    expect(root.dataset.defaultTheme).toBe(mood);
     expect(root.hasAttribute('data-theme-wait')).toBe(false);
     expect(localStorage.getItem(THEME_KEY)).toBeNull();
   });
-  it('puts a saved day on over the night of the page, without storing it', async () => {
+  it('puts a saved day on over the dusk of the page, without storing it', async () => {
     const ink = document.createElement('meta');
     ink.name = 'theme-color';
     document.head.append(ink);
@@ -161,15 +164,16 @@ describe('bootTheme', () => {
     expect(localStorage.getItem(THEME_KEY)).toBeNull();
     ink.remove();
   });
-  it('is night when the request fails', async () => {
+  it('is dusk when the request fails', async () => {
     for (const fetch of [
       async () => Promise.reject(new Error('offline')),
       async () => ({ ok: false, json: async () => ({ theme: 'day' }) }),
-      answer('dusk'),
+      answer('dawn'),
     ]) {
       const { done } = await boot(fetch);
       await done;
       expect(root.dataset.theme).toBe('night');
+      expect(root.dataset.mood).toBe('dusk');
       expect(root.dataset.defaultTheme).toBeUndefined();
       expect(root.hasAttribute('data-theme-wait')).toBe(false);
     }

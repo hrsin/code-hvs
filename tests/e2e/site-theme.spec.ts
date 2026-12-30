@@ -13,7 +13,7 @@ async function watchReveal(page: Page) {
     new MutationObserver((_, observer) => {
       const root = document.documentElement;
       if (!root || !document.body || root.hasAttribute('data-theme-wait')) return;
-      w.shownAs = root.dataset.theme ?? '';
+      w.shownAs = root.dataset.mood ?? '';
       observer.disconnect();
     }).observe(document, { subtree: true, childList: true, attributes: true });
   });
@@ -36,18 +36,20 @@ async function mock(
   return asked;
 }
 
-for (const [theme, name] of [
-  ['night', 'Night'],
-  ['day', 'Day'],
+for (const [mood, theme, name] of [
+  ['night', 'night', 'Night'],
+  ['dusk', 'night', 'Dusk'],
+  ['day', 'day', 'Day'],
 ] as const)
-  test(`a saved ${theme} default is what a new visitor sees first, and is not kept as a choice`, async ({
+  test(`a saved ${mood} default is what a new visitor sees first, and is not kept as a choice`, async ({
     page,
   }) => {
     await watchReveal(page);
-    await mock(page, { json: { theme } });
+    await mock(page, { json: { theme: mood } });
     await page.goto('/');
     await expect(html(page)).toHaveAttribute('data-theme', theme);
-    expect(await shownAs(page)).toBe(theme);
+    await expect(html(page)).toHaveAttribute('data-mood', mood);
+    expect(await shownAs(page)).toBe(mood);
     await expect(ink(page)).toHaveAttribute('content', THEME_INK[theme]);
     await expect(timeOfDay(page)).toHaveAttribute('aria-valuetext', name);
     expect(await stored(page)).toBeNull();
@@ -63,16 +65,16 @@ test('a visitor who chose day stays in day and asks nothing', async ({ page }) =
   expect(asked).toEqual([]);
 });
 
-test('a failing answer gives night', async ({ page }) => {
+test('a failing answer gives dusk', async ({ page }) => {
   await watchReveal(page);
   await mock(page, { status: 500, body: 'oops' });
   await page.goto('/');
   await expect(html(page)).toHaveAttribute('data-theme', 'night');
-  expect(await shownAs(page)).toBe('night');
+  expect(await shownAs(page)).toBe('dusk');
   await expect(ink(page)).toHaveAttribute('content', THEME_INK.night);
 });
 
-test('a slow answer gives night on a dark ground, and arriving late changes nothing', async ({
+test('a slow answer gives dusk on a dark ground, and arriving late changes nothing', async ({
   page,
 }) => {
   await page.route('**/api/theme', async (route) => {
@@ -96,16 +98,16 @@ test('a slow answer gives night on a dark ground, and arriving late changes noth
   await expect(html(page)).not.toHaveAttribute('data-theme-wait');
   expect(await page.evaluate(() => (window as { ground?: string }).ground)).toBe('rgb(5, 4, 10)');
   await late;
-  await expect(html(page)).toHaveAttribute('data-theme', 'night');
+  await expect(html(page)).toHaveAttribute('data-mood', 'dusk');
 });
 
-test('the built answer without a database is night', async ({ request }) => {
+test('the built answer without a database is dusk', async ({ request }) => {
   const res = await request.get('/api/theme');
-  expect(await res.json()).toEqual({ theme: 'night' });
+  expect(await res.json()).toEqual({ theme: 'dusk' });
 });
 
-test('the page itself is night before any script runs', async ({ request }) => {
+test('the page itself is dusk before any script runs', async ({ request }) => {
   const body = await (await request.get('/')).text();
-  expect(body).toMatch(/<html[^>]*data-theme="night"/);
+  expect(body).toMatch(/<html[^>]*data-theme="night"[^>]*data-mood="dusk"/);
   expect(body).toContain(`<meta name="theme-color" content="${THEME_INK.night}"`);
 });

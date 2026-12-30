@@ -13,7 +13,7 @@ const PNG_MAGIC = '89504e470d0a1a0a';
 test('every page links the icons and the manifest, and colours the browser bar like itself', async ({
   page,
 }) => {
-  const dark = '#05040a'; // the city opens by night (ADR-112)
+  const dark = '#05040a'; // the city opens at dusk, in the night's colours (ADR-134)
   for (const [path, theme] of [
     ['/', dark],
     ['/projects/six-layer-ecu', dark],
