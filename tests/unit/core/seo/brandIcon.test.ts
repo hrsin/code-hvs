@@ -1,42 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { tokens } from '@design/generated/tokens';
-import {
-  iconTree,
-  MONOGRAM,
-  PNG_ICONS,
-  pngToIco,
-  THEME_COLOR,
-  webManifest,
-} from '@core/seo/brandIcon';
+import { iconSvg, PNG_ICONS, pngToIco, THEME_COLOR, webManifest } from '@core/seo/brandIcon';
 
-type Node = { props: { style?: Record<string, unknown>; children?: unknown } };
+describe('iconSvg', () => {
+  const c = tokens.color;
+  const rects = (svg: string) =>
+    [...svg.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g)].map((m) =>
+      m.slice(1).map(Number),
+    );
 
-describe('iconTree', () => {
-  it('draws the monogram in token colours; only the tile is rounded and bordered', () => {
-    const tile = iconTree(64) as Node;
-    expect(tile.props.style).toMatchObject({
-      width: 64 - 2 * 3, // content-box: minus the 3px border
-      height: 64 - 2 * 3,
-      backgroundColor: tokens.color.bg,
-      borderRadius: 12,
-    });
-    const [text, bar] = tile.props.children as Node[];
-    expect(text!.props.children).toBe(MONOGRAM);
-    expect(text!.props.style).toMatchObject({ color: tokens.color.primary });
-    expect(bar!.props.style).toMatchObject({ backgroundColor: tokens.color.accent });
-    for (const variant of ['full', 'maskable'] as const) {
-      const style = (iconTree(512, variant) as Node).props.style!;
-      expect(style.borderRadius).toBeUndefined();
-      expect(style.border).toBeUndefined();
-    }
+  it('draws two uprights and a gold square in token colours; only the tile is rounded', () => {
+    const tile = iconSvg(64);
+    expect(tile.match(/fill="[^"]+"/g)).toEqual(
+      [c['icon-ground'], c['icon-mark'], c['icon-mark'], c['icon-accent']].map(
+        (f) => `fill="${f}"`,
+      ),
+    );
+    expect(tile).toContain('rx="14"');
+    expect(iconSvg(512, 'full')).not.toContain('rx=');
+    expect(iconSvg(512, 'maskable')).not.toContain('rx=');
   });
 
-  it('shrinks the mark into the safe zone for maskable icons; strokes never vanish', () => {
-    const size = (v: 'tile' | 'maskable') =>
-      ((iconTree(512, v) as Node).props.children as Node[])[0]!.props.style!.fontSize as number;
-    expect(size('maskable')).toBeLessThan(size('tile') * 0.8);
-    const tiny = iconTree(16) as Node;
-    expect(tiny.props.style!.border).toMatch(/^1px /);
+  it('has every edge on a whole pixel at 16, 32 and 48 px, so tabs show it sharp', () => {
+    for (const edge of rects(iconSvg(16)).flat()) expect(edge % 4).toBe(0);
+  });
+
+  it('keeps the maskable mark inside the safe circle (80 % of the width)', () => {
+    const scale = Number(/scale\(([\d.]+)\)/.exec(iconSvg(512, 'maskable'))![1]);
+    const corners = rects(iconSvg(512)).slice(1); // without the ground
+    const reach = Math.max(...corners.map(([x, y]) => Math.hypot(32 - x!, 32 - y!)));
+    expect(reach * scale).toBeLessThan(0.4 * 64);
   });
 });
 

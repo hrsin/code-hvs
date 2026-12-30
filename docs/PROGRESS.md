@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### The site's icon is an H (branch `feat/site-icon`, on top of `feat/dusk-default`, ADR-135)
+- [ ] IC1 — The favicon, touch icon and manifest icons show a cream H with a gold square — IN PROGRESS (2026-12-30)
+
 ### The city opens at dusk (branch `feat/dusk-default`, ADR-134)
 - [ ] DD1 — Dusk is the default for a first visit, and can be saved as the default at `/lab/ui` — DONE 2437153. Owner: review and merge; then choose Dusk at `/lab/ui`, because the Night saved there still wins.
 

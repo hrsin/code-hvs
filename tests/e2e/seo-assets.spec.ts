@@ -72,7 +72,7 @@ test('the manifest parses and every icon it lists is a PNG of the stated size', 
   }
 });
 
-test('favicons: an SVG with the text as paths, and an ICO holding 16/32/48 PNGs', async ({
+test('favicons: an SVG that needs no font, and an ICO holding 16/32/48 PNGs', async ({
   request,
 }) => {
   const svg = await (await request.get('/favicon.svg')).text();

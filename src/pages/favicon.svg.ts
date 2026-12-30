@@ -1,8 +1,8 @@
-// The HVS monogram favicon, built from the tokens (phase 10 T6, ADR-046).
+// The favicon: the H mark, coloured from the tokens (ADR-135).
 import type { APIRoute } from 'astro';
-import { renderIconSvg } from '@ui/lib/og';
+import { iconSvg } from '@core/seo/brandIcon';
 
 export const prerender = true;
 
-export const GET: APIRoute = async () =>
-  new Response(await renderIconSvg(64), { headers: { 'Content-Type': 'image/svg+xml' } });
+export const GET: APIRoute = () =>
+  new Response(iconSvg(64), { headers: { 'Content-Type': 'image/svg+xml' } });

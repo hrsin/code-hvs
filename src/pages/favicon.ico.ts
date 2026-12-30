@@ -1,4 +1,4 @@
-// Legacy favicon: the monogram at 16/32/48 px packed as PNG-in-ICO (ADR-046).
+// Legacy favicon: the H mark at 16/32/48 px packed as PNG-in-ICO (ADR-046, ADR-135).
 import type { APIRoute } from 'astro';
 import { ICO_SIZES, pngToIco } from '@core/seo/brandIcon';
 import { renderIconPng } from '@ui/lib/og';
