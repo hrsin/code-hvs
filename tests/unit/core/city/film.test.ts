@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { filmSources, wantsFilm } from '@core/city/film/choose';
+import { filmSources, wantsFilm, wantsTrial } from '@core/city/film/choose';
+import { Hitches, judge } from '@core/city/film/speed';
 import {
   filmAt,
   FLIGHTS,
@@ -83,10 +84,44 @@ describe('the film of the city (ADR-123)', () => {
     expect(last!.type).toContain('avc1');
   });
 
+  it('has a wide cut for the trial on computers, which only its address turns on', () => {
+    expect(filmSources('dusk', 'wide').map((f) => f.src)).toEqual([
+      '/city-video/dusk-wide-hevc.mp4',
+      '/city-video/dusk-wide-avc.mp4',
+    ]);
+    expect(wantsTrial('medium', '?film=trial')).toBe(true);
+    expect(wantsTrial('medium', '')).toBe(false);
+    expect(wantsTrial('phone', '?film=trial')).toBe(false);
+  });
+
   it('is sent in the parts a phone asks for', () => {
     expect(rangeOf('bytes=0-1', 100)).toEqual([0, 1]);
     expect(rangeOf('bytes=90-', 100)).toEqual([90, 99]);
     expect(rangeOf('bytes=-10', 100)).toEqual([90, 99]);
     expect(rangeOf(undefined, 100)).toBeNull();
+  });
+});
+
+describe('the timing of the city behind a film (ADR-136)', () => {
+  it('goes by the heaviest view, not by the average', () => {
+    const quick = [8, 9, 10, 9];
+    expect(judge([quick, quick]).pass).toBe(true);
+    expect(judge([quick, quick, [24, 25, 26, 25]])).toMatchObject({ typical: 25, pass: false });
+  });
+
+  it('fails a city that is quick but often stumbles', () => {
+    const v = judge([[10, 10, 10, 80]]);
+    expect(v.typical).toBe(10);
+    expect(v.pass).toBe(false);
+  });
+
+  it('fails where nothing was timed', () => {
+    expect(judge([]).pass).toBe(false);
+  });
+
+  it('counts the moments in which the page stood still', () => {
+    const h = new Hitches();
+    [16, 17, 120, 51, 16].forEach((ms) => h.add(ms));
+    expect(h).toMatchObject({ frames: 5, long: 2, worst: 120 });
   });
 });

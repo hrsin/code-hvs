@@ -1,6 +1,6 @@
 import type { CityMood } from '../theme';
 import { filmSources } from './choose';
-import { steer } from './timing';
+import { type FilmCut, steer } from './timing';
 
 /** ms in which one time of day turns into another */
 const FADE = 900;
@@ -17,6 +17,7 @@ export class Reel {
   constructor(
     private under: HTMLElement,
     private mood: CityMood,
+    private cut: FilmCut = 'tall',
   ) {
     this.v = this.make(mood);
     addEventListener('touchend', () => void (this.barred = false), {
@@ -33,7 +34,8 @@ export class Reel {
     v.disablePictureInPicture = true;
     v.setAttribute('aria-hidden', 'true');
     v.tabIndex = -1;
-    for (const s of filmSources(mood)) v.append(Object.assign(document.createElement('source'), s));
+    for (const s of filmSources(mood, this.cut))
+      v.append(Object.assign(document.createElement('source'), s));
     (this.next ?? this.v ?? this.under).after(v);
     return v;
   }

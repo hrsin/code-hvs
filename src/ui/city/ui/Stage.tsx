@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { EngineCallbacks, EngineHandle, EngineOptions } from '@core/city/engine/Engine';
-import { filmIsThere, wantsFilm } from '@core/city/film/choose';
+import { filmIsThere, wantsFilm, wantsTrial } from '@core/city/film/choose';
 import { cityLoad, showsCity } from '@ui/lib/cityLoad';
 
 // Thin React adapter: owns the canvas, builds the engine once, disposes it on unmount.
@@ -71,6 +71,10 @@ export function Stage(props: {
           filmIsThere(),
       )
       .then((film) => {
+        // the owner's trial of a film on a computer (ADR-136); the address alone turns it on
+        if (wantsTrial(options.current.tier, location.search)) {
+          return import('@core/city/film/trial');
+        }
         // a film is no loading time of the 3D city: it is not reported as one
         if (film) return import('@core/city/film/engine');
         if (showsCity(location.pathname)) cityLoad.begin(performance.now());

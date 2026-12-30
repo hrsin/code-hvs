@@ -21,7 +21,8 @@ export async function createEngine(
 ): Promise<EngineHandle> {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mood = (typeof o.mood === 'function' ? o.mood() : o.mood) ?? 'night';
-  const reel = new Reel(canvas, mood);
+  const shape = o.tier === 'phone' ? 'tall' : 'wide';
+  const reel = new Reel(canvas, mood, shape);
   cb.progress?.(0.3, 'Loading the film');
   try {
     await reel.ready();
@@ -72,7 +73,7 @@ export async function createEngine(
     const p = locate(T, TRAVEL);
     opacities.fill(0);
     opacities[p.section] = p.reading;
-    const spot = p.reading > 0 ? spotIn(p.section, innerWidth, canvas.clientHeight) : null;
+    const spot = p.reading > 0 ? spotIn(p.section, innerWidth, canvas.clientHeight, shape) : null;
     cb.frame?.({ T, opacities, active: p.section, shift: 0, spot });
   };
   asked = requestAnimationFrame(frame);

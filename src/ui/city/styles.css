@@ -980,3 +980,16 @@ html[data-theme='day'] .field select {
 .film.is-on {
   opacity: 1;
 }
+/* what the trial of the film found (`?film=trial`, ADR-136) */
+.film-trial {
+  position: fixed;
+  top: 72px;
+  left: 26px;
+  z-index: 50;
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--sign-glass);
+  color: var(--sign-gold);
+  font: 12px/1.5 monospace;
+  pointer-events: none;
+}

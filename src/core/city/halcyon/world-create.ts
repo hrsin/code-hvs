@@ -109,7 +109,7 @@ export async function createWorld(
   paths: readonly Path[],
   o: WorldOptions,
 ): Promise<World> {
-  const pace = new Pace();
+  const pace = new Pace(o.pause);
   const marks: Record<string, number> = {};
   const mark = (n: string) => {
     marks[n] = Math.round(performance.now());

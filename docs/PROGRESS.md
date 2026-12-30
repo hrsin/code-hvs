@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### A film first on weaker computers, a trial (branch `feat/film-first-trial`, ADR-136)
+- [ ] FF1 — `?film=trial` on a computer: a wide film of dusk, with the 3D city built and timed behind it — IN PROGRESS (2026-12-31). Owner: try it on a computer with integrated graphics, then decide on the rest.
+
 ### The city opens at dusk (branch `feat/dusk-default`, ADR-134)
 - [ ] DD1 — Dusk is the default for a first visit, and can be saved as the default at `/lab/ui` — DONE 2437153. Owner: review and merge; then choose Dusk at `/lab/ui`, because the Night saved there still wins.
 
