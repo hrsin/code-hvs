@@ -35,7 +35,7 @@
 
 ### One version of each page, the brand, and sitemap dates (branch `feat/about-and-sitemap`, ADR-131)
 - [ ] AS1 — The 8 pages the server draws no longer carry a second, plain version; "code-hvs" beside the name; `lastmod` and `/sitemap.xml` — DONE (the commit that adds this line). Owner asked for the merge (2026-12-29); brought up to `main` with PR #43, and Experience dated 2026-12-29 for its new wording.
-- [ ] AS2 — Move to `https://code-hvs.com` (branch `feat/new-domain`, ADR-133) — DONE (the commit that adds this line). Owner confirmed the domain (2026-12-30). Owner: approve the deploy, then redirect `code-hvs.vercel.app` in Vercel (DEPLOY.md §3); Claude then checks the three redirects.
+- [x] AS2 — Move to `https://code-hvs.com` (branch `feat/new-domain`, ADR-133) — DONE (the commit that adds this line). Owner confirmed the domain and approved the deploy (2026-12-30): PR #49, merged as 36e68c9. Live, and the old address redirects.
 
 ### Faster checks, and a protected main (branch `ci/faster-checks`, ADR-130)
 - [ ] CI1 — The slow browser tests run in more jobs, Pixel 7 leaves out 69 repeats, Markdown-only PRs skip the browser tests, and one check stands for all — DONE 6180b0a. Owner: review and merge.
@@ -620,6 +620,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-29 | phase-11 | FV6 | DONE | Owner asked for half the travel time from Skills to Contact, on all devices: `PACE` (ADR-128); the films are played faster there, not made again. Verify PASS (1051 unit tests); e2e city-scene, city-load, city-nav, first-screen on chromium and pixel-7: 126 passed, 6 skipped. Timed in Edge: 11.7 to 11.9 s on a computer, the phone's film and the live city at a phone's size; not tried on a real phone. Next: owner reviews | 0dc7917
 2026-12-30 | phase-11 | SL4 | DONE | `main` merged into `claude/relaxed-planck-mswayn`; the look-ahead counts in the visitor's seconds (`PACE`, ADR-128); the decision is now ADR-132, as 123 was taken. Verify PASS (1089 unit tests); e2e 110 passed, 7 skipped. Next: the owner times it, then decides | this commit
 2026-12-30 | phase-11 | AS2 | DONE | The address is `https://code-hvs.com` (ADR-133), in the content file, README, the résumé and its PDF, and DEPLOY.md. Verify PASS (1089 unit tests); e2e seo, seo-assets, contact, shell, smoke and security-headers on chromium and pixel-7: 76 passed. The built files hold no `code-hvs.vercel.app`. Not deployed: the owner approves first, then redirects the old address in Vercel.
+2026-12-30 | phase-11 | AS2 | LIVE | PR #49 merged (36e68c9). On https://code-hvs.com all 11 pages in the sitemap answer 200 with canonical links on the new address; both sitemap files, robots.txt and the résumé name it. 308 to the same path from `code-hvs.vercel.app/about`, `code-hvs.vercel.app/projects/six-layer-ecu` and `www.code-hvs.com/about`. Home and About open in Chromium with no console errors.
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
@@ -888,7 +889,7 @@ One checklist (phase 11 T6, 2026-12-08). Tick items here or tell Claude. Answere
 - [ ] Google sign-in for the lab is not set up yet (owner, 2026-12-29): DEPLOY.md §8. Optional; the user ID and password work without it.
 - [ ] Preview access for smoke tests and CI Lighthouse: create the Protection Bypass for Automation secret and add it to GitHub as `VERCEL_AUTOMATION_BYPASS_SECRET` (DEPLOY.md §5), or turn preview protection off.
 - [x] The domain code-hvs.com is bought and opens over https (owner, 2026-12-30).
-- [ ] Redirect code-hvs.vercel.app to code-hvs.com in Vercel, once the new version is live (DEPLOY.md §3).
+- [x] code-hvs.vercel.app redirects to code-hvs.com in Vercel (checked 2026-12-30).
 - [ ] Optional: verify code-hvs.com in Resend and set `CONTACT_FROM_EMAIL`. Without it, mail only reaches the Resend account owner's inbox (DEPLOY.md §4).
 - [ ] After the first preview: sign in to `/lab` and check that `/lab/embed` shows the framed "hello" build (static builds ship via `includeFiles`; verified locally only, ADR-037).
 

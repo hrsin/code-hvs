@@ -58,9 +58,9 @@ After you change a variable, redeploy. Go to **Deployments → ⋯ → Redeploy*
 rebuild by itself.
 
 ## 3. Domain: `code-hvs.com` with `www` → apex
-> **In use since 2026-12-30 (ADR-133).** `code-hvs.com` answers over https and `www` redirects to it.
-> **Still to do:** in **Settings → Domains**, edit `code-hvs.vercel.app` and redirect it to `code-hvs.com` (308), after
-> the version that names the new address is live. Previews keep their own `vercel.app` addresses.
+> **In use since 2026-12-30 (ADR-133).** `code-hvs.com` answers over https. `www.code-hvs.com` and
+> `code-hvs.vercel.app` redirect to it (308), set in **Settings → Domains**. Previews keep their own `vercel.app`
+> addresses.
 
 1. Go to **Project → Settings → Domains**. Add `code-hvs.com`, then add `www.code-hvs.com` and choose
    **Redirect to code-hvs.com** (308).
