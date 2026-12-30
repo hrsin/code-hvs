@@ -28,7 +28,7 @@
 
 ## Task board (current phase)
 ### The site's icon is an H (branch `feat/site-icon`, on top of `feat/dusk-default`, ADR-135)
-- [ ] IC1 — The favicon, touch icon and manifest icons show a cream H with a gold square — IN PROGRESS (2026-12-30)
+- [ ] IC1 — The favicon, touch icon and manifest icons show a cream H with a gold square — DONE 402876a. Owner: review and merge after `feat/dusk-default`.
 
 ### The city opens at dusk (branch `feat/dusk-default`, ADR-134)
 - [ ] DD1 — Dusk is the default for a first visit, and can be saved as the default at `/lab/ui` — DONE 2437153. Owner: review and merge; then choose Dusk at `/lab/ui`, because the Night saved there still wins.
@@ -630,6 +630,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-30 | phase-11 | DD1 | DONE | The city opens at dusk (ADR-134); dusk can be saved as the default in the lab. Not pushed. Next: the owner reviews and merges, then chooses Dusk at /lab/ui | 2437153
 2026-12-30 | phase-11 | DD1 | DONE | PR #51: three city-scene tests still assumed night; two now expect the dusk pictures, the one that counts white pixels on a panel is set to night, where it was measured. The owner asked for the merge once checks pass | (the commit that adds this line)
 2026-12-30 | phase-11 | DD1 | DONE | The flying test waited 90 s for a flight that since ADR-132 loads the rest of the city first, and failed on main too: it now waits 180 s, as the test beside it does. In software here the load takes about 30 s, by night and at dusk | (the commit that adds this line)
+2026-12-30 | phase-11 | IC1 | DONE | The site's icon is a cream H with a gold square (ADR-135), in every size; verify passes (1,091 unit tests), e2e seo-assets on chromium only. Not pushed. Next: the owner reviews | 402876a
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
