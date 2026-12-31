@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { filmSources } from '@core/city/film/choose';
-import { bringFilms, FILMS } from '../../../scripts/city-films';
+import { bringFilms, FILMS, WIDE_FILMS } from '../../../scripts/city-films';
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 let dir: string;
@@ -36,6 +36,11 @@ describe('city-films', () => {
       filmSources(m).map((s) => s.src.replace('/city-video/', '')),
     );
     expect(Object.keys(FILMS).sort()).toEqual(names.sort());
+  });
+
+  it('knows the wide films the trial asks for', () => {
+    const names = filmSources('dusk', 'wide').map((s) => s.src.replace('/city-video/', ''));
+    expect(Object.keys(WIDE_FILMS).sort()).toEqual(names.sort());
   });
 
   it('brings a film, and keeps one that is right already', async () => {
