@@ -130,6 +130,28 @@ describe('loading what only free flight shows', () => {
     expect(did).toEqual(['a', 'b', 'c']);
   });
 
+  it('begins a new load only when the one that was called off has stopped', async () => {
+    const stop = new AbortController();
+    const did: string[] = [];
+    const c = world([
+      function* () {
+        did.push('begins');
+        const from = performance.now();
+        while (performance.now() - from < 10); // long enough for the page to be given its turn
+        yield;
+        did.push('ends');
+      },
+    ]);
+    const beyond = new Beyond(c.w);
+    const first = beyond.load(stop.signal).catch(() => did.push('stopped'));
+    await Promise.resolve();
+    stop.abort(new Error('left'));
+    const second = beyond.load(go);
+    await first;
+    await expect(second).resolves.toBe(c.walls);
+    expect(did).toEqual(['begins', 'stopped', 'begins', 'ends']);
+  });
+
   it('can be asked again after a part of the city or a wall failed', async () => {
     let bad = 2;
     const done: string[] = [];

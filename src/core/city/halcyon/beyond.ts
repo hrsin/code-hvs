@@ -17,7 +17,8 @@ const breathe = (): Promise<void> => new Promise((f) => setTimeout(f));
 /**
  * What only a visitor who leaves the page's route needs: the rest of the city, the walls to fly against, the gates and
  * the edge (ADR-132). Loaded when first asked for, and once: a load that is stopped or fails keeps what it has finished,
- * nothing half done is ever shown, and the next one goes on from there.
+ * nothing half done is ever shown, and the next one goes on from there. One that is asked for while the last is still
+ * stopping (that can take until the end of a piece of work) waits for it: two at once would share half-done work.
  */
 export class Beyond {
   private jobs: Job[];
@@ -25,6 +26,7 @@ export class Beyond {
   private walls: Walls | null = null;
   private steps: Generator<void> | null = null;
   private sorted = 0;
+  private last: Promise<unknown> = Promise.resolve();
   private unseen: Object3D[][];
   /** Everything is there: nobody has to wait. */
   ready = false;
@@ -45,7 +47,14 @@ export class Beyond {
         ];
   }
 
-  async load(signal: AbortSignal, tell: (share: number) => void = () => {}): Promise<Walls> {
+  load(signal: AbortSignal, tell: (share: number) => void = () => {}): Promise<Walls> {
+    const load = this.last.then(() => this.go(signal, tell));
+    this.last = load.catch(() => {});
+    return load;
+  }
+
+  private async go(signal: AbortSignal, tell: (share: number) => void): Promise<Walls> {
+    signal.throwIfAborted();
     if (this.ready) return this.walls!;
     await this.build(signal, (s) => tell(s * BUILT));
     const walls = await this.sort(signal, (s) => tell(BUILT + s * (SORTED - BUILT)));
