@@ -33,6 +33,7 @@ export class Play {
   readonly loose: Loose;
   private walls: Walls | null = null;
   readonly beyond: Beyond;
+  /** The load the visitor waits for; none once they have called it off, though it may still be stopping. */
   private loading: AbortController | null = null;
   /** The visitor stood at a stop when the loading began. */
   private rested = false;
@@ -51,6 +52,7 @@ export class Play {
   private p = new Vector3();
   private q = new Quaternion();
   private rise = 0;
+  /** On the way back to the page. */
   private busy = false;
   private stick: Stick = { go: 0, turn: 0, climb: 0 };
   constructor(
@@ -156,7 +158,6 @@ export class Play {
   }
   /** Everything that leaving the route needs, loaded the first time (beyond.ts). Null if the visitor left meanwhile, or if it failed. */
   private async ready(): Promise<Walls | null> {
-    if (this.walls) return this.walls;
     const stop = (this.loading = new AbortController());
     const still = { mode: this.mode, speed: 0 };
     const tell = (loading: number): void => {
@@ -172,13 +173,15 @@ export class Play {
         this.tell({ ...still, failed: true });
       }
     }
+    if (stop.signal.aborted) return null;
     this.loading = null;
-    return stop.signal.aborted ? null : this.walls;
+    return this.walls;
   }
   /** Stops loading: the visitor has changed their mind. What is finished is kept for the next time. */
   private cancel(): void {
-    if (!this.loading || this.loading.signal.aborted) return;
+    if (!this.loading) return;
     this.loading.abort(new Error('The visitor left'));
+    this.loading = null; // so that asking again counts at once
     this.tell({ mode: this.mode, speed: 0 });
   }
   /** Looks, before every frame on the route, whether the visitor still waits where they asked. */
@@ -196,10 +199,8 @@ export class Play {
 
   /** Takes the car from wherever the visitor stands. */
   async fly(section: number): Promise<void> {
-    if (this.busy || this.mode !== 'scroll') return;
-    this.busy = true;
-    const walls = await this.ready();
-    this.busy = false;
+    if (this.busy || this.loading || this.mode !== 'scroll') return;
+    const walls = this.walls ?? (await this.ready());
     if (!walls || this.gone) return;
     this.flight ??= new Flight(walls);
     const L = LAUNCH[section]!;
@@ -232,10 +233,8 @@ export class Play {
     this.set('flight');
   }
   async photo(): Promise<void> {
-    if (this.busy || this.mode === 'photo') return;
-    this.busy = true;
-    const walls = await this.ready();
-    this.busy = false;
+    if (this.busy || this.loading || this.mode === 'photo') return;
+    const walls = this.walls ?? (await this.ready());
     if (!walls || this.gone) return;
     this.under = this.mode;
     this.scroll.paused = true;
