@@ -30,7 +30,7 @@
 ### A film first on weaker computers, a trial (branch `feat/film-first-trial`, ADR-136)
 - [ ] FF1 — `?film=trial` on a computer: a wide film of dusk, with the 3D city built and timed behind it — DONE d55b285. Owner: try it on a computer with integrated graphics, then decide on the rest. **Owner's answer (2026-12-31): the film stutters while the 3D city is built.**
 - [x] FF2 — The wide films on GitHub, and in Vercel's build, for a preview link to test — DONE f1a3b64
-- [ ] FF3 — Weaker computers get the film (day, dusk, night), and the 3D city only when they ask to fly (ADR-137) — IN PROGRESS (2026-12-31)
+- [ ] FF3 — Weaker computers get the film (day, dusk, night), and the 3D city only when they ask to fly (ADR-137) — DONE c591735. Owner: allow the day and night films on GitHub, then try the preview
 
 ### The city opens at dusk (branch `feat/dusk-default`, ADR-134)
 - [ ] DD1 — Dusk is the default for a first visit, and can be saved as the default at `/lab/ui` — DONE 2437153. Owner: review and merge; then choose Dusk at `/lab/ui`, because the Night saved there still wins.
@@ -634,6 +634,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-30 | phase-11 | DD1 | DONE | The flying test waited 90 s for a flight that since ADR-132 loads the rest of the city first, and failed on main too: it now waits 180 s, as the test beside it does. In software here the load takes about 30 s, by night and at dusk | (the commit that adds this line)
 2026-12-31 | phase-11 | FF1 | DONE | `?film=trial` on a computer (ADR-136). On this laptop's weak chip the film stays smooth and the 3D city is far too slow. Verify passes; e2e city-scene, first-screen, city-load, city-nav on chromium: 66 passed, 1 failed (`the rest of the city is loaded for the first flight`), which fails on `main` here too. Not pushed; the films are only on this computer. Next: the owner tries a computer with integrated graphics | d55b285
 2026-12-31 | phase-11 | FF2 | DONE | Owner chose a preview link: the wide films are in the GitHub prerelease `city-film-wide-1`, and Vercel's build brings them. Verify passes. Next: the owner tries a computer with integrated graphics | f1a3b64
+2026-12-31 | phase-11 | FF3 | DONE | Owner's test: the film stutters while 3D is built behind it. Weaker computers now get the film alone, and the city is built when they ask to fly (ADR-137). Verify passes; e2e city-scene, first-screen, city-load, city-nav, city-no-card on chromium: 67 passed, 1 failed (`the rest of the city is loaded for the first flight`: fixed by 70cdefb on `fix/second-flight-request`, not merged here). Next: add the four day and night wide films to `city-film-wide-1`, then push | c591735
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
