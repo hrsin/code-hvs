@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { filmSources, wantsFilm, wantsTrial } from '@core/city/film/choose';
-import { Hitches, judge } from '@core/city/film/speed';
+import { filmFor, filmSources, staysStill } from '@core/city/film/choose';
+import { fastEnough, judge, keepSlow, wasSlow } from '@core/city/film/speed';
 import {
   filmAt,
   FLIGHTS,
@@ -70,10 +70,30 @@ describe('the film of the city (ADR-123)', () => {
   });
 
   it('is for upright phones, unless it is turned off', () => {
-    expect(wantsFilm('phone', '', 412, 915)).toBe(true);
-    expect(wantsFilm('phone', '?film=off', 412, 915)).toBe(false);
-    expect(wantsFilm('phone', '', 915, 412)).toBe(false);
-    expect(wantsFilm('high', '', 412, 915)).toBe(false);
+    expect(filmFor('phone', '', 412, 915)).toBe('tall');
+    expect(filmFor('phone', '?film=off', 412, 915)).toBeNull();
+    expect(filmFor('phone', '', 915, 412)).toBeNull();
+  });
+
+  it('is for weaker computers too, and for a strong one that asks (ADR-137)', () => {
+    expect(filmFor('medium', '', 1920, 1080)).toBe('wide');
+    expect(filmFor('low', '', 1366, 768)).toBe('wide');
+    expect(filmFor('low', '?film=off', 1366, 768)).toBeNull();
+    expect(filmFor('low', '', 700, 1000)).toBeNull();
+    expect(filmFor('high', '', 1920, 1080)).toBeNull();
+    expect(filmFor('high', '?film=on', 1920, 1080)).toBe('wide');
+    // a strong one that is at medium only for less motion
+    expect(filmFor('medium', '', 1920, 1080, true)).toBeNull();
+  });
+
+  it('is not sent to a weaker computer that saves data or wants less motion', () => {
+    const mid = { webgl2: true, cores: 8, memory: 8, gpu: 'Intel(R) Iris(R) Xe Graphics' };
+    const strong = { ...mid, cores: 16, gpu: 'NVIDIA GeForce RTX 4080' };
+    expect(staysStill(mid)).toBe(false);
+    expect(staysStill({ ...mid, saveData: true })).toBe(true);
+    expect(staysStill({ ...mid, reducedMotion: true })).toBe(true);
+    expect(staysStill({ ...strong, reducedMotion: true })).toBe(false);
+    expect(staysStill({ ...mid, touch: true, saveData: true })).toBe(false);
   });
 
   it('offers the smaller, cleaner kind first, and one that every phone can play', () => {
@@ -84,14 +104,11 @@ describe('the film of the city (ADR-123)', () => {
     expect(last!.type).toContain('avc1');
   });
 
-  it('has a wide cut for the trial on computers, which only its address turns on', () => {
+  it('has a wide cut for computers', () => {
     expect(filmSources('dusk', 'wide').map((f) => f.src)).toEqual([
       '/city-video/dusk-wide-hevc.mp4',
       '/city-video/dusk-wide-avc.mp4',
     ]);
-    expect(wantsTrial('medium', '?film=trial')).toBe(true);
-    expect(wantsTrial('medium', '')).toBe(false);
-    expect(wantsTrial('phone', '?film=trial')).toBe(false);
   });
 
   it('is sent in the parts a phone asks for', () => {
@@ -102,26 +119,47 @@ describe('the film of the city (ADR-123)', () => {
   });
 });
 
-describe('the timing of the city behind a film (ADR-136)', () => {
-  it('goes by the heaviest view, not by the average', () => {
-    const quick = [8, 9, 10, 9];
-    expect(judge([quick, quick]).pass).toBe(true);
-    expect(judge([quick, quick, [24, 25, 26, 25]])).toMatchObject({ typical: 25, pass: false });
-  });
+describe('is the city fast enough to fly in (ADR-137)', () => {
+  /** Frames of these lengths, the last one over and over. */
+  const clock = (...ms: (number | null)[]) => {
+    let n = 0;
+    const next = () => Promise.resolve(ms[Math.min(n++, ms.length - 1)]!);
+    return { next, asked: () => n };
+  };
 
-  it('fails a city that is quick but often stumbles', () => {
-    const v = judge([[10, 10, 10, 80]]);
-    expect(v.typical).toBe(10);
-    expect(v.pass).toBe(false);
-  });
-
-  it('fails where nothing was timed', () => {
+  it('takes 30 frames a second, and fails one that often stumbles', () => {
+    expect(judge(Array<number>(40).fill(33.3)).pass).toBe(true);
+    expect(judge([16, 16, 16, 80])).toMatchObject({ typical: 16, pass: false });
     expect(judge([]).pass).toBe(false);
   });
 
-  it('counts the moments in which the page stood still', () => {
-    const h = new Hitches();
-    [16, 17, 120, 51, 16].forEach((ms) => h.add(ms));
-    expect(h).toMatchObject({ frames: 5, long: 2, worst: 120 });
+  it('lets a city that was just built settle, and leaves out frames that say nothing', async () => {
+    expect(await fastEnough(clock(400, 200, 100, 90, 80, 70, null, 16).next)).toBe(true);
+  });
+
+  it('waits while the resolution comes down', async () => {
+    const slow = Array<number>(60).fill(45);
+    expect(await fastEnough(clock(...slow, 25).next)).toBe(true);
+    expect(await fastEnough(clock(...slow, 25).next, 1)).toBe(false);
+  });
+
+  it('gives up at once on a hopeless one', async () => {
+    const c = clock(120);
+    expect(await fastEnough(c.next)).toBe(false);
+    expect(c.asked()).toBeLessThan(20);
+  });
+
+  it('remembers for a month', () => {
+    const kept = new Map<string, string>();
+    const store = {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v),
+    };
+    const now = Date.UTC(2027, 0, 1);
+    expect(wasSlow(store, now)).toBe(false);
+    keepSlow(store, now);
+    expect(wasSlow(store, now + 29 * 864e5)).toBe(true);
+    expect(wasSlow(store, now + 31 * 864e5)).toBe(false);
+    expect(wasSlow(null)).toBe(false);
   });
 });

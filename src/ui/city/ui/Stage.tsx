@@ -1,12 +1,12 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { EngineCallbacks, EngineHandle, EngineOptions } from '@core/city/engine/Engine';
-import { filmIsThere, wantsFilm, wantsTrial } from '@core/city/film/choose';
+import { filmFor, filmIsThere } from '@core/city/film/choose';
 import { cityLoad, showsCity } from '@ui/lib/cityLoad';
 
 // Thin React adapter: owns the canvas, builds the engine once, disposes it on unmount.
 // Callbacks are read through a ref so re-renders never rebuild the world.
 
-/** Only a build made for it looks for the films (ADR-123): anywhere else each phone would ask for files that are not there. */
+/** Only a build made for it looks for the films (ADR-123): anywhere else each device would ask for files that are not there. */
 const FILM = import.meta.env.PUBLIC_CITY_FILM === '1';
 
 export function Stage(props: {
@@ -64,19 +64,16 @@ export function Stage(props: {
     });
     // Loaded on its own, so the page around it doesn't wait for it (and goes without it when there is no 3D).
     seen
-      .then(
-        () =>
-          FILM &&
-          wantsFilm(options.current.tier, location.search, innerWidth, innerHeight) &&
-          filmIsThere(),
-      )
-      .then((film) => {
-        // the owner's trial of a film on a computer (ADR-136); the address alone turns it on
-        if (wantsTrial(options.current.tier, location.search)) {
-          return import('@core/city/film/trial');
-        }
+      .then(async () => {
+        const { tier, auto } = options.current;
+        const calm = auto && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const cut = FILM && filmFor(tier, location.search, innerWidth, innerHeight, calm);
         // a film is no loading time of the 3D city: it is not reported as one
-        if (film) return import('@core/city/film/engine');
+        if (cut && (await filmIsThere(cut))) {
+          return cut === 'tall'
+            ? import('@core/city/film/engine')
+            : import('@core/city/film/joined');
+        }
         if (showsCity(location.pathname)) cityLoad.begin(performance.now());
         return import('@core/city/engine/Engine');
       })

@@ -309,16 +309,21 @@ export class Play {
       this.busy = false;
       if (this.mode === 'photo') this.develop();
       this.w.gates.open(false);
-      this.set('scroll');
+      this.set('scroll', section);
     });
   }
-  private set(m: Mode): void {
+  private set(m: Mode, stop = -1): void {
     this.mode = m;
     if (m !== 'flight') this.w.edge.hide();
     this.held.clear();
     this.canvas.style.touchAction = m === 'scroll' ? 'pan-y' : 'none';
     this.canvas.style.cursor = '';
-    this.tell({ mode: m, speed: 0, ...(m === 'photo' ? { lens: { ...this.dials } } : {}) });
+    this.tell({
+      mode: m,
+      speed: 0,
+      ...(m === 'photo' ? { lens: { ...this.dials } } : {}),
+      ...(stop >= 0 ? { stop } : {}),
+    });
   }
 
   /** Keys, a dragged pointer, held fingers and a gamepad, all as one stick. */

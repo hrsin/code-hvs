@@ -38,8 +38,10 @@ describe('city-films', () => {
     expect(Object.keys(FILMS).sort()).toEqual(names.sort());
   });
 
-  it('knows the wide films the trial asks for', () => {
-    const names = filmSources('dusk', 'wide').map((s) => s.src.replace('/city-video/', ''));
+  it('knows the wide films weaker computers ask for', () => {
+    const names = (['day', 'dusk', 'night'] as const).flatMap((m) =>
+      filmSources(m, 'wide').map((s) => s.src.replace('/city-video/', '')),
+    );
     expect(Object.keys(WIDE_FILMS).sort()).toEqual(names.sort());
   });
 

@@ -12,6 +12,7 @@ export class Reel {
   private stop = new AbortController();
   /** The browser lets no video play by itself (a phone saving power): it is moved picture by picture until a touch. */
   private barred = false;
+  private hidden = false;
 
   /** `under`: the element it is laid over. */
   constructor(
@@ -55,7 +56,13 @@ export class Reel {
   }
 
   show(): void {
+    this.hidden = false;
     this.v.classList.add('is-on');
+  }
+  /** Something else shows in its place. */
+  hide(): void {
+    this.hidden = true;
+    this.v.classList.remove('is-on');
   }
 
   /** Playing, but without the pictures to go on: whoever scrolls should wait for it. */
@@ -114,7 +121,7 @@ export class Reel {
         this.v = v;
         this.next = null;
         if (instant) v.style.transition = 'none';
-        v.classList.add('is-on');
+        if (!this.hidden) v.classList.add('is-on');
         setTimeout(
           () => {
             old.pause();

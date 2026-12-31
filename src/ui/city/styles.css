@@ -970,7 +970,7 @@ html[data-theme='day'] .field select {
     font-size: 16px;
   }
 }
-/* the city as a film, on phones: the picture covers the page as the canvas would */
+/* the city as a film, on phones and weaker computers: the picture covers the page as the canvas would */
 .film {
   object-fit: cover;
   pointer-events: none;
@@ -979,17 +979,4 @@ html[data-theme='day'] .field select {
 }
 .film.is-on {
   opacity: 1;
-}
-/* what the trial of the film found (`?film=trial`, ADR-136) */
-.film-trial {
-  position: fixed;
-  top: 72px;
-  left: 26px;
-  z-index: 50;
-  margin: 0;
-  padding: 10px 14px;
-  background: var(--sign-glass);
-  color: var(--sign-gold);
-  font: 12px/1.5 monospace;
-  pointer-events: none;
 }
