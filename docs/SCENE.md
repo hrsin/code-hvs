@@ -168,6 +168,6 @@ Without JavaScript, or if the app never starts, `PlainPage.astro` is the page.
 - **A building:** its shape in `city/designs*.ts` (or `works*`, `terraces*`, `heights*`, `lows*`), its look in `skins.ts`,
   its place in the mix in `plan.ts`. **Something long on the ground:** `corridors.ts`.
 - **Light and sky:** `engine/moods.ts`.
-- **Then:** if the first view changed, `npm run capture:stills` and `npm run mist`; if the owner's name did,
+- **Then:** if a stop's view changed, `npm run capture:stills` and `npm run mist`; if the owner's name did,
   `npm run nameplate`; for phones and weaker computers, new films (DEPLOY.md, section 10).
 - **Check** at 1440 and 390 px wide, at dusk, by night and by day, then `npm run verify` and `npx playwright test city`.
