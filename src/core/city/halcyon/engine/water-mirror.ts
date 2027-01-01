@@ -1,6 +1,6 @@
 import { BANKS } from '../city/river-plan';
 import { U } from './air';
-import { hash1, hash2 } from './solid';
+import { hash1, hash2 } from './hash';
 import { T, type N } from './tsl';
 const {
   abs,

@@ -100,7 +100,7 @@ export interface CityCopy {
     skip: string;
     skipName: string;
     stages: Record<
-      'start' | 'plans' | 'stone' | 'towers' | 'sky' | 'lamps' | 'film' | 'ready',
+      'start' | 'plans' | 'steel' | 'towers' | 'sky' | 'lamps' | 'film' | 'ready',
       string
     >;
   };

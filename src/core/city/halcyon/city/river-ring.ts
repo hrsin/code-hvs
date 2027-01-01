@@ -8,7 +8,7 @@ import { globe, standard } from './street';
 
 const D = RIVER.quay;
 
-/** The ring's outer bank with its promenade, the island's wall, and the stone piers where the canal leaves. `plain` leaves out what shows only from close by. */
+/** The ring's outer bank with its promenade, the island's wall, and the glass piers where the canal leaves. `plain` leaves out what shows only from close by. */
 export function ring(k: Kit, r: Rng, plain: boolean): void {
   const undo = k.at(RIVER.x, 0, RIVER.z);
   const out = RIVER.outer;
@@ -17,7 +17,7 @@ export function ring(k: Kit, r: Rng, plain: boolean): void {
   const y = QUAY_Y - 0.02; // the canal's paving runs in over this one
   const wide = { drip: 50, base: 50 };
   k.lathe(
-    'greyGranite',
+    'gunmetal',
     0,
     0,
     [
@@ -27,7 +27,7 @@ export function ring(k: Kit, r: Rng, plain: boolean): void {
     ...arc,
   );
   k.lathe(
-    'limestoneTrim',
+    'champagneAluminium',
     0,
     0,
     [
@@ -40,7 +40,7 @@ export function ring(k: Kit, r: Rng, plain: boolean): void {
     ...arc,
   );
   k.lathe(
-    'limestoneTrim',
+    'satinAluminium',
     0,
     0,
     [
@@ -74,7 +74,7 @@ export function ring(k: Kit, r: Rng, plain: boolean): void {
     ...arc,
   );
   k.lathe(
-    'greyGranite',
+    'gunmetal',
     0,
     0,
     [
@@ -84,7 +84,7 @@ export function ring(k: Kit, r: Rng, plain: boolean): void {
     64,
   );
   k.lathe(
-    'limestoneTrim',
+    'satinAluminium',
     0,
     0,
     [
@@ -96,7 +96,7 @@ export function ring(k: Kit, r: Rng, plain: boolean): void {
     64,
   );
   k.lathe(
-    'limestoneTrim',
+    'champagneAluminium',
     0,
     0,
     [
@@ -116,7 +116,7 @@ export function ring(k: Kit, r: Rng, plain: boolean): void {
     // from the arc's end to the first length of the canal, and the pier that hides the joint
     const z = s * RIVER.half;
     const back = k.at((MOUTH - 120) / 2, 0, z, s > 0 ? 0 : Math.PI);
-    k.box('greyGranite', 0, BED, 0.5, 8, QUAY_Y - BED, 1, { base: 0 }, 'tbsew');
+    k.box('gunmetal', 0, BED, 0.5, 8, QUAY_Y - BED, 1, { base: 0 }, 'tbsew');
     k.flat('solid', -3, 0.4, 3, 2.4, QUAY_Y, { surf: 'pavers' });
     back();
     pier(k, -121.6, z + s * 1.5);
@@ -176,12 +176,12 @@ function dress(
   }
 }
 
-/** Stone piers with a lantern, one on each side of the canal's mouth. */
+/** Piers of black glass and bronze with a lantern, one on each side of the canal's mouth. */
 function pier(k: Kit, x: number, z: number): void {
-  k.box('limestone', x, BED, z, 5, 4.9 - BED, 5, { drip: 0.4 });
-  k.box('limestoneTrim', x, 4.9, z, 5.6, 0.6, 5.6, {}, '');
-  k.box('limestone', x, 5.5, z, 3.4, 5.5, 3.4, { drip: 0.3, lamps: 1.7 });
-  k.box('limestoneTrim', x, 11, z, 4, 0.5, 4, {}, '');
+  k.box('blackGlass', x, BED, z, 5, 4.9 - BED, 5, { drip: 0.4 });
+  k.box('champagneAluminium', x, 4.9, z, 5.6, 0.6, 5.6, {}, '');
+  k.box('blackGlass', x, 5.5, z, 3.4, 5.5, 3.4, { drip: 0.3, lamps: 1.7 });
+  k.box('champagneAluminium', x, 11, z, 4, 0.5, 4, {}, '');
   for (const d of [-1, 0, 1]) {
     k.box('bronze', x + d, 5.5, z, 0.2, 5.3, 3.8, {}, 'b');
     k.box('bronze', x, 5.5, z + d, 3.8, 5.3, 0.2, {}, 'b');

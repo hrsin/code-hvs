@@ -11,6 +11,10 @@ export interface Surface {
   joint: [number, number]; // block or panel size, 0 for none
   streak: number;
   wear: number; // rain streaks below ledges, rubbed edges
+  clean: number; // 0 takes all the weather the walls get, 1 is washed every week
+  tilt: number; // how far each panel hangs out of true, in radians: neighbours then mirror different bits of sky
+  grain: number; // how far its brushing smears what it mirrors, in radians
+  glass: boolean; // the windows in such a wall wear the same coating, so wall and window read as one sheet
 }
 
 export const L = {
@@ -40,4 +44,20 @@ export const s = (
   joint: [number, number],
   streak: number,
   wear: number,
-): Surface => ({ a, b, layer, size, rough, metal, tone, bump, joint, streak, wear });
+): Surface => ({
+  a,
+  b,
+  layer,
+  size,
+  rough,
+  metal,
+  tone,
+  bump,
+  joint,
+  streak,
+  wear,
+  clean: 0,
+  tilt: 0,
+  grain: 0,
+  glass: false,
+});

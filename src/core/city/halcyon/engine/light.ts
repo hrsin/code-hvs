@@ -2,8 +2,41 @@ import { DirectionalLight, type PerspectiveCamera, type Scene } from 'three/webg
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import type { Mood } from './moods';
 import type { SunMap } from './sunmap';
-import { T } from './tsl';
-const { mix, smoothstep, positionWorld, normalWorldGeometry, cameraPosition } = T;
+import { U } from './air';
+import { T, type N } from './tsl';
+const {
+  Fn,
+  mix,
+  max,
+  dot,
+  normalize,
+  smoothstep,
+  positionWorld,
+  normalWorld,
+  normalWorldGeometry,
+  cameraPosition,
+  roughness,
+  metalness,
+} = T;
+/** The brightest the sun's own image may be in a metal wall, in scene units: by day, and at dusk, when a blaze of it suits the hour. */
+const GLARE = [2.6, 8] as const;
+/**
+ * A whole tower of satin metal facing the sun at the one right angle would be a white hole in the picture. This works out how bright
+ * the sun's image is there, as the shading will, and turns the sun down just enough: glints stay, blinding faces do not.
+ */
+const glare = Fn((): N => {
+  const v = normalize(cameraPosition.sub(positionWorld));
+  const h = normalize(v.add(U.sunDir));
+  const nh = max(dot(normalWorld, h), 0).toVar();
+  const a2 = max(roughness, 0.05).pow(4).toVar();
+  const q = nh.mul(nh).mul(a2.sub(1)).add(1);
+  const image = a2
+    .div(q.mul(q).mul(Math.PI))
+    .mul(mix(10, 4.5, U.lamps.min(1)))
+    .mul(0.13);
+  const most = mix(...GLARE, U.lamps.min(1)).toVar();
+  return mix(1, most.div(image.add(most)), smoothstep(0.3, 0.7, metalness));
+});
 /** One sun (or moon). Cascades follow the camera and snap to whole shadow texels, so edges never crawl. */
 export class Sun {
   readonly light = new DirectionalLight(0xffffff, 1);
@@ -31,7 +64,7 @@ export class Sun {
     const d = positionWorld.sub(cameraPosition).length();
     const far2 = map.at(positionWorld.add(normalWorldGeometry.mul(5)));
     (s as unknown as { shadowNode: unknown }).shadowNode = T.nodeObject!(this.csm).mul(
-      mix(1, far2, smoothstep(far * 0.82, far * 0.98, d)),
+      mix(1, far2, smoothstep(far * 0.82, far * 0.98, d)).mul(glare()),
     );
     scene.add(l, l.target);
   }

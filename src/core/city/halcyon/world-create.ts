@@ -69,7 +69,7 @@ function materials(picture: Scans, screens: Texture, coarse: boolean) {
   const lens = T.texture!(picture);
   const scans = lens as unknown as Scans;
   const glow = coarse ? new GlowGrid(32, 24, 32) : new GlowGrid();
-  const shared = { scans, reliefs: reliefTexture(), glow };
+  const shared = { scans, reliefs: reliefTexture(), glow, alone: coarse };
   const tint = T.attribute!('aTint', 'vec3');
   const lamp = lampMaterial(screens);
   const leaf = leafMaterial(glow);
@@ -147,7 +147,7 @@ export async function createWorld(
     document.fonts.load('16px "IBM Plex Mono"'),
   ]);
   mark('files');
-  o.progress(0.2, 'stone');
+  o.progress(0.2, 'steel');
   await o.pause();
   screens.colorSpace = SRGBColorSpace;
   screens.anisotropy = 4;

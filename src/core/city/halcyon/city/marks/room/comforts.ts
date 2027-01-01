@@ -27,14 +27,14 @@ export function smallComforts(k: Kit, r: Rng): void {
     [3.12, 1.62, 0.018, 'wool'],
   ] as const) {
     k.flat('solid', -w / 2, -d / 2, w / 2, d / 2, y, {
-      surf: s === 'redEnamel' ? 'brickRed' : s === 'tileTeal' ? 'plasterBlue' : s,
+      surf: s === 'redEnamel' ? 'terracotta' : s === 'tileTeal' ? 'paintBlue' : s,
       ao: [IN, IN],
     });
   }
   for (let i = -3; i <= 3; i++) {
     const u = k.at(i * 0.44, 0, 0, Math.PI / 4);
     k.flat('solid', -0.13, -0.13, 0.13, 0.13, 0.0195, {
-      surf: i % 2 ? 'canvasCream' : 'plasterOchre',
+      surf: i % 2 ? 'canvasCream' : 'paintOchre',
       ao: [IN, IN],
     });
     u();

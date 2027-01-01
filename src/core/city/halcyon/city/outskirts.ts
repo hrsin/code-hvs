@@ -20,7 +20,7 @@ export class Outskirts extends Wide {
   readonly taken = new Set<string>();
   constructor(m: Mats, rng: Rng, inner: readonly Spot[], cap: Cap) {
     super();
-    const skins = [SKINS.lime, SKINS.stream, SKINS.brick, SKINS.granite, SKINS.dark, SKINS.pink];
+    const skins = [SKINS.chrome, SKINS.sky, SKINS.umber, SKINS.lagoon, SKINS.onyx, SKINS.copper];
     const shapes = skins.map((S, i) => {
       const k = new Kit();
       const r = rng.fork(i);
@@ -32,7 +32,7 @@ export class Outskirts extends Wide {
         const f = 1 - s * (0.17 + (i % 2) * 0.05);
         const y1 = s === steps - 1 ? TALL : TALL * (0.42 + (0.58 * (s + 1)) / (steps + 0.6));
         block(k, w * f, w * f * 0.94, y, y1, S, 2, r);
-        k.box('limestoneTrim', 0, y1, 0, w * f + 1.4, 2.4, w * f * 0.94 + 1.4);
+        k.box('brushedSteel', 0, y1, 0, w * f + 1.4, 2.4, w * f * 0.94 + 1.4);
         y = y1;
       }
       const top = w * (1 - (steps - 1) * 0.2);

@@ -23,7 +23,7 @@ export const citySchema = z.object({
       stages: z.object({
         start: text,
         plans: text,
-        stone: text,
+        steel: text,
         towers: text,
         sky: text,
         lamps: text,

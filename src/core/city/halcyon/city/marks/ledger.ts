@@ -12,7 +12,7 @@ const TOWER = { x: 97, z: 600, w: 90, h: 420 } as const;
 /** The billboard looks towards where the visitor stops. */
 const TURN = Math.atan2(-114, 132);
 
-/** Experience: a round tower of dark granite ribbed in bronze, with the roles on a screw thread of glass panes round its second drum. */
+/** Experience: a round tower of black glass ribbed in bronze, with the roles on a screw thread of glass panes round its second drum. */
 export class Ledger {
   readonly group = new Group();
   readonly board: Billboard;
@@ -23,7 +23,7 @@ export class Ledger {
       w,
       d: w,
       h,
-      skin: { ...SKINS.dark, metal: 'bronze', lit: 1.2 },
+      skin: { ...SKINS.onyx, metal: 'bronze', lit: 1.2 },
       crown: 'bronze',
       steps: 4,
       mast: false,

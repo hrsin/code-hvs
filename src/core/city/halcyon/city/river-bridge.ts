@@ -23,7 +23,7 @@ function road(s: number, l: Lie): number {
 }
 
 /**
- * A stone road bridge on one broad arch, its road rising over the water, with stepped pylons at the banks that carry bronze fins
+ * A steel road bridge on one broad arch edged with bronze, its road rising over the water between parapets of teal glass, with stepped pylons at the banks that carry bronze fins
  * and a glass globe. It crosses along z, with the water's middle at 0.
  */
 export function roadBridge(k: Kit, l: Lie): void {
@@ -79,7 +79,7 @@ export function roadBridge(k: Kit, l: Lie): void {
       const [p, q, yp, yq, cp, cq] = e > 0 ? [b, a, yb, ya, cb, ca] : [a, b, ya, yb, ca, cb];
       // the face, the string course under the road, and the parapet with its coping
       k.quad('solid', [X, cp, p], [X, cq, q], [X, yq, q], [X, yp, p], [e, 0, 0], {
-        surf: 'limestone',
+        surf: 'brushedSteel',
         u0: -e * p,
         drip: 0.6,
       });
@@ -89,12 +89,12 @@ export function roadBridge(k: Kit, l: Lie): void {
     if (inside) {
       const dn = norm(0, -(b - a), cb - ca);
       k.quad('solid', [-H, ca, a], [H, ca, a], [H, cb, b], [-H, cb, b], dn, {
-        surf: 'limestone',
+        surf: 'gunmetal',
         u0: 0,
         v0: a,
         ao: [0.55, 0.55],
       });
-      // the arch's own ring of stone, standing a hand proud
+      // the arch's own ring of bronze, standing a hand proud
       for (const e of [-1, 1]) {
         const X = e * (H + 0.34);
         const out = norm(0, b - a, ca - cb);
@@ -102,7 +102,7 @@ export function roadBridge(k: Kit, l: Lie): void {
         const P = (s: number, y: number, o: number): P3 => [X, y + out[1] * o, s + out[2] * o];
         const [p, q, yp, yq] = e > 0 ? [b, a, cb, ca] : [a, b, ca, cb];
         k.quad('solid', P(p, yp, 0), P(q, yq, 0), P(q, yq, g), P(p, yp, g), [e, 0, 0], {
-          surf: 'limestoneTrim',
+          surf: 'bronze',
           drip: 0.5,
         });
       }
@@ -110,7 +110,7 @@ export function roadBridge(k: Kit, l: Lie): void {
   }
   for (const e of [-1, 1]) {
     for (const s of [-1, 1]) pylon(k, e * (H + 0.6), s * (l.half + 1.5));
-    // the keystone: a bronze fan over a lit slot
+    // its crown: a bronze fan over a lit slot
     k.box('bronze', e * (H + 0.5), top - 0.5, 0, 0.5, 3.1, 1.5, {}, '');
     k.box('darkSteel', e * (H + 0.8), top, 0, 0.14, 2, 0.5, { relief: 1 }, '', 'lamp');
     for (const s of [-l.half * 0.52, l.half * 0.52]) {
@@ -145,7 +145,7 @@ function strip(
   h: number,
 ): void {
   const X = x + e * out;
-  const f = { surf: 'limestoneTrim' as const, drip: 0.2 };
+  const f = { surf: 'champagneAluminium' as const, drip: 0.2 };
   k.quad('solid', [X, yp, p], [X, yq, q], [X, yq + h, q], [X, yp + h, p], [e, 0, 0], f);
   k.quad('solid', [X, yp + h, p], [X, yq + h, q], [x, yq + h, q], [x, yp + h, p], [0, 1, 0], f);
   k.quad('solid', [x, yp, p], [x, yq, q], [X, yq, q], [X, yp, p], [0, -1, 0], {
@@ -158,20 +158,20 @@ function parapet(k: Kit, e: number, p: number, q: number, yp: number, yq: number
   const x0 = e * (H + 0.1);
   const x1 = e * (H - 0.35);
   const h = 1.05;
-  const f = { surf: 'limestone' as const, drip: 0.3 };
+  const f = { surf: 'tealGlass' as const, drip: 0.3 };
   k.quad('solid', [x0, yp, p], [x0, yq, q], [x0, yq + h, q], [x0, yp + h, p], [e, 0, 0], f);
   k.quad('solid', [x1, yq, q], [x1, yp, p], [x1, yp + h, p], [x1, yq + h, q], [-e, 0, 0], f);
   k.quad('solid', [x0, yp + h, p], [x0, yq + h, q], [x1, yq + h, q], [x1, yp + h, p], [0, 1, 0], {
-    surf: 'limestoneTrim',
+    surf: 'champagneAluminium',
   });
 }
 
 /** A stepped pier that rises from the water's edge, with fins and a globe. */
 function pylon(k: Kit, x: number, z: number): void {
-  k.box('limestone', x, WATER_Y - 2, z, 3.2, 9.6, 4.2, { drip: 0.4 });
-  k.box('limestoneTrim', x, 5, z, 3.6, 0.5, 4.6, { drip: 0.1 }, '');
-  k.box('limestone', x, 5.5, z, 2.2, 3.6, 3, { drip: 0.3 });
-  k.box('limestoneTrim', x, 9.1, z, 2.6, 0.4, 3.4, {}, '');
+  k.box('blackGlass', x, WATER_Y - 2, z, 3.2, 9.6, 4.2, { drip: 0.4 });
+  k.box('champagneAluminium', x, 5, z, 3.6, 0.5, 4.6, { drip: 0.1 }, '');
+  k.box('blackGlass', x, 5.5, z, 2.2, 3.6, 3, { drip: 0.3 });
+  k.box('champagneAluminium', x, 9.1, z, 2.6, 0.4, 3.4, {}, '');
   k.box('bronze', x, 9.5, z, 1.5, 0.9, 1.9, {});
   globe(k, x, 11.1, z, 0.78);
   for (const d of [-0.8, 0, 0.8]) k.box('bronze', x, 5.5, z + d, 2.5, 3.2, 0.16, {}, 'b');

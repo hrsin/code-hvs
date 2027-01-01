@@ -119,7 +119,7 @@ export const organ: Design = (k, p) => {
   return p.h + r;
 };
 
-/** 6. Granite ziggurat with chevron notches cut back from every corner. */
+/** 6. Ziggurat with chevron notches cut back from every corner. */
 export const chevron: Design = (k, p) => {
   let y = podium(k, p, 14);
   let w = p.w;

@@ -17,10 +17,10 @@ const L = LENGTH;
  * The water is at negative z and the street at positive z.
  */
 export function bank(k: Kit): void {
-  k.box('greyGranite', 0, BED, 0.5, L, QUAY_Y - BED, 1, { base: 0 }, 'tbsew');
+  k.box('gunmetal', 0, BED, 0.5, L, QUAY_Y - BED, 1, { base: 0 }, 'tbsew');
   // a pale course at the water's edge keeps the line of the bank readable from far above
-  k.box('limestoneTrim', 0, WATER_Y + 1.5, -0.1, L, 0.34, 0.5, { drip: 0.1 }, 'sew');
-  k.box('limestoneTrim', 0, QUAY_Y - 0.1, 0.4, L, COPING + 0.1, 1.1, { drip: 0.1 }, 'bew');
+  k.box('satinAluminium', 0, WATER_Y + 1.5, -0.1, L, 0.34, 0.5, { drip: 0.1 }, 'sew');
+  k.box('champagneAluminium', 0, QUAY_Y - 0.1, 0.4, L, COPING + 0.1, 1.1, { drip: 0.1 }, 'bew');
   k.flat('solid', -L / 2, 0.8, L / 2, D, QUAY_Y, { surf: 'pavers' });
   k.box('kerb', 0, -0.3, D, L, QUAY_Y + 0.34, 0.5, {}, 'bnew');
   for (const s of [-1, 1]) {
@@ -35,7 +35,7 @@ export function furniture(k: Kit, r: Rng, kind: 0 | 1 | 2): void {
   for (const s of [-1, 1]) {
     const x = (s * LAMPS.gap) / 2;
     standard(k, x, LAMPS.back, true);
-    k.box('limestoneTrim', x, QUAY_Y, LAMPS.back, 1.1, 0.5, 1.1);
+    k.box('champagneAluminium', x, QUAY_Y, LAMPS.back, 1.1, 0.5, 1.1);
     plant(k, x, 6.6, r);
     k.box('timber', x - 5.4, QUAY_Y + 0.4, 3, 2.6, 0.12, 0.7, {}, '');
     k.box('darkSteel', x - 5.4, QUAY_Y, 3, 2, 0.4, 0.5);
@@ -78,11 +78,11 @@ function landing(k: Kit, w: number): void {
   const down = QUAY_Y - WATER_Y - 0.3;
   for (let i = 0; i < n; i++) {
     const y = QUAY_Y - (down * (i + 1)) / n;
-    k.box('limestone', 0, BED, -0.3 - i * 0.55, w, y - BED, 0.6, { base: 0 }, 'bs');
+    k.box('brushedSteel', 0, BED, -0.3 - i * 0.55, w, y - BED, 0.6, { base: 0 }, 'bs');
   }
-  k.box('limestone', 0, BED, -5.2, w + 4, WATER_Y + 0.3 - BED, 2.6, { base: 0 });
+  k.box('brushedSteel', 0, BED, -5.2, w + 4, WATER_Y + 0.3 - BED, 2.6, { base: 0 });
   for (const e of [-1, 1]) {
-    k.box('limestoneTrim', e * (w / 2 + 0.4), QUAY_Y, 0.4, 1, 1.7, 1.3);
+    k.box('champagneAluminium', e * (w / 2 + 0.4), QUAY_Y, 0.4, 1, 1.7, 1.3);
     globe(k, e * (w / 2 + 0.4), QUAY_Y + 2.05, 0.4, 0.36);
     k.box('bronze', e * (w / 2 + 1.6), WATER_Y, -6.2, 0.3, 1.5, 0.3);
   }

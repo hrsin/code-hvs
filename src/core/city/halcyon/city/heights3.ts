@@ -35,7 +35,7 @@ export const hill: Design = (k, p) => {
         { y: y + h - 1.4, pts: rim },
         { y: y + h + 0.9, pts: rim },
       ],
-      { surf: 'ceramic', drip: 0.3 },
+      { surf: 'satinAluminium', drip: 0.3 },
     );
     lid(k, rim, y + h - 1.4, 'timber', false);
     lid(k, rim, y + h + 0.4, i % 3 === 1 ? 'timber' : 'grass');
@@ -96,7 +96,7 @@ export const shell: Design = (k, p) => {
       y: r.y,
       pts: r.pts.map(([x, z]) => [x * 0.94, z * 0.94] as [number, number]),
     })).reverse(),
-    { surf: 'ceramic', ao: [0.8, 0.8] },
+    { surf: 'satinAluminium', ao: [0.8, 0.8] },
     'solid',
     open,
   );
@@ -113,7 +113,7 @@ export const shell: Design = (k, p) => {
         [q[0] * 1.01, a.y, q[1] * 1.01],
         [r[0] * 1.01, b.y, r[1] * 1.01],
         edge ? 1.7 : 0.7,
-        edge ? 'gold' : 'ceramic',
+        edge ? 'gold' : 'satinAluminium',
         p.lod === 2 ? 3 : 4,
       );
     }
@@ -135,10 +135,10 @@ export const shell: Design = (k, p) => {
         { y: H * t, pts: q },
         { y: H * t + 1, pts: q },
       ],
-      { surf: 'ceramic' },
+      { surf: 'satinAluminium' },
     );
     lid(k, q, H * t + 1, 'timber');
-    lid(k, q, H * t, 'ceramic', false);
+    lid(k, q, H * t, 'satinAluminium', false);
     for (const e of [-0.5, 0, 0.5]) {
       garden(
         k,

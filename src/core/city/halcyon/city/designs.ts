@@ -3,7 +3,7 @@ import { type Kit, norm, type P3 } from './kit';
 import type { Surf } from './surfaces';
 import { type Design, podium, setbacks, mast } from './design-parts';
 
-/** 1. Five setbacks in limestone, wearing a fan of stepped bronze rays like a headdress on each face. */
+/** 1. Five setbacks of steel and dark glass, wearing a fan of stepped bronze rays like a headdress on each face. */
 export const sunburst: Design = (k, p) => {
   const y0 = podium(k, p, 14);
   const t = setbacks(k, p, y0, p.h, [

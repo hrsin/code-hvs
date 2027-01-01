@@ -17,7 +17,7 @@ export const tenement: Design = (k, p) => {
   for (let i = 0; i < n; i++) {
     const w = p.w * (0.94 - i * 0.12);
     const d = p.d * (0.94 - i * 0.12);
-    block(k, w, d, y, y + h, i % 2 ? SKINS.brown : S, p.lod, p.rng);
+    block(k, w, d, y, y + h, i % 2 ? SKINS.titanium : S, p.lod, p.rng);
     dress(k, p, w, d, y, y + h, 0.2);
     const e = cornice(
       k,
@@ -65,7 +65,7 @@ export const market: Design = (k, p) => {
   const d = p.d * 1.12;
   const b = 24;
   const H = p.h;
-  const kit = [p.skin, SKINS.sky, SKINS.ochre, SKINS.sage];
+  const kit = [p.skin, SKINS.sky, SKINS.champagne, SKINS.jade];
   const q = p.w * 0.27;
   block(
     k,
@@ -73,7 +73,15 @@ export const market: Design = (k, p) => {
     d,
     0,
     b,
-    { ...p.skin, bay: 7, floor: 12, winH: 0.72, lit: 3, wall: 'tileCream', pier: 'tileTeal' },
+    {
+      ...p.skin,
+      bay: 7,
+      floor: 12,
+      winH: 0.72,
+      lit: 3,
+      wall: 'champagneAluminium',
+      pier: 'tealGlass',
+    },
     p.lod,
     p.rng,
   );
@@ -86,7 +94,7 @@ export const market: Design = (k, p) => {
       [0.8, 0.8],
       [1, 1.8],
     ],
-    'limestoneTrim',
+    'champagneAluminium',
   );
   k.flat('solid', -w / 2, -d / 2, w / 2, d / 2, y + 0.03, { surf: 'pavers' });
   for (let f = 0; f < 4; f++) {
@@ -127,7 +135,7 @@ export const market: Design = (k, p) => {
     );
     const back = k.at(x, 0, z);
     if (i % 2) {
-      eaves(k, q * 0.9, q * 0.9, e, 7, 2, 'roofTile');
+      eaves(k, q * 0.9, q * 0.9, e, 7, 2, 'copper');
     } else {
       cap(k, roundRect(q, q, 1, 1), e + 0.04, 'pavers');
       garden(k, 0, e, 0, q * 0.8, q * 0.8, 0.8, p.lod, p.rng, 2);

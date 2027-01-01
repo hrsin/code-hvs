@@ -1,4 +1,4 @@
-import { brickBlock, CORNER_SIGNS, cityLanes, plumes } from './corner';
+import { bronzeBlock, CORNER_SIGNS, cityLanes, plumes } from './corner';
 import { type Bucket, Kit, type P3 } from './kit';
 import { geometries } from './kit-geometry';
 import {
@@ -107,7 +107,7 @@ export class Block {
         w: 58,
         d: 58,
         h: 318,
-        skin: SKINS.lime,
+        skin: SKINS.chrome,
         crown: 'bronze',
         steps: 5,
         mast: true,
@@ -126,7 +126,7 @@ export class Block {
         w: 50,
         d: 50,
         h: 262,
-        skin: SKINS.granite,
+        skin: SKINS.graphite,
         crown: 'verdigris',
         steps: 2,
         mast: true,
@@ -138,7 +138,7 @@ export class Block {
       0,
     );
     yield;
-    const h = brickBlock(rng.fork(3));
+    const h = bronzeBlock(rng.fork(3));
     this.put(h, near);
     yield true;
     const s = new Kit();

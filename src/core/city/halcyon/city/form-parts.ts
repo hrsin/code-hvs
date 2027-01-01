@@ -232,7 +232,7 @@ export function washing(k: Kit, a: P3, b: P3, rng: Rng): void {
     const p = at((i + 0.15) / n);
     const q = at((i + 0.8) / n);
     const h = rng.range(1, 2.1);
-    const s = rng.pick(['canvasCream', 'canvasRed', 'plasterBlue', 'plasterOchre'] as const);
+    const s = rng.pick(['canvasCream', 'canvasRed', 'paintBlue', 'paintOchre'] as const);
     for (const e of [1, -1]) {
       face(k, [p[0], p[1] - h, p[2]], [q[0], q[1] - h, q[2]], q, p, [out[0] * e, 0, out[2] * e], {
         surf: s,

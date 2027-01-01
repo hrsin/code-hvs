@@ -159,15 +159,15 @@ export function bookShelves(k: Kit, r: Rng): void {
   const H = 4.3;
   const S: Surf[] = [
     'redEnamel',
-    'plasterBlue',
-    'plasterOchre',
+    'paintBlue',
+    'paintOchre',
     'greenSteel',
     'canvasCream',
     'tileTeal',
-    'brickBrown',
-    'greyGranite',
+    'walnut',
+    'ironwork',
     'wool',
-    'plasterRose',
+    'paintRose',
   ];
   for (let i = 0; i <= n; i++) piece(k, 'walnut', X, 0, z0 + i * w, 0.34, H, 0.045);
   for (let j = 0; j <= 10; j++) {

@@ -277,7 +277,7 @@ export class Sky {
       const sky = this.source.sample(q).level(0).rgb.toVar();
       const a = floor(q.x.mul(46));
       const r = fract(sin(a.mul(91.7)).mul(4375.5));
-      const top = r.mul(0.42).add(0.16);
+      const top = r.mul(0.24).add(0.06);
       const wall = mix(P.haze.mul(0.62), P.street.mul(0.16), smoothstep(-0.35, -0.85, d.y)).toVar();
       const cell = fract(
         sin(dot(floor(vec2(q.x.mul(330), q.y.mul(150))), vec2(12.98, 78.23))).mul(43758.5),

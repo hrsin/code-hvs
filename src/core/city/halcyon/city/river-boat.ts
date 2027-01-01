@@ -16,7 +16,7 @@ export function boat(k: Kit, x: number, z: number, r: Rng): void {
     [half - 2, 1.45],
     [half, 0.12],
   ] as const;
-  const paint = r.pick(['redEnamel', 'tealEnamel', 'ivory'] as const);
+  const paint = r.pick(['redEnamel', 'tealEnamel', 'ceramic'] as const);
   for (const e of [-1, 1]) {
     side.forEach(([a, w], i) => {
       const next = side[i + 1];
@@ -39,7 +39,7 @@ export function boat(k: Kit, x: number, z: number, r: Rng): void {
   }
   k.flat('solid', x - half + 0.2, z - 1.5, x + half - 2, z + 1.5, top - 0.18, { surf: 'timber' });
   k.box('timber', x - 1.6, top - 0.18, z, 10.6, 1.75, 2.9, { drip: 0.2 });
-  k.box('ivory', x - 1.6, top + 1.57, z, 11.2, 0.18, 3.4, {}, '');
+  k.box('ceramic', x - 1.6, top + 1.57, z, 11.2, 0.18, 3.4, {}, '');
   for (const e of [-1, 1]) {
     for (let i = 0; i < 5; i++) {
       k.box(

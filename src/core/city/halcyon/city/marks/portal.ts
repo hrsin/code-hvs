@@ -74,7 +74,7 @@ export function portal(k: Kit, shut: boolean): void {
     // brass lip, a line of light, and the step down to the next arch
     between(k, a, opening(w + 0.55), z + 0.12, 'brass');
     between(k, opening(w - 0.02), opening(w - 0.55), z - 0.7, 'darkSteel', 1);
-    soffit(k, a, z + 0.12, next ? next[1] : ROOM.r * Math.cos(GAP), next ? 'smoked' : 'smoked');
+    soffit(k, a, z + 0.12, next ? next[1] : ROOM.r * Math.cos(GAP), 'smoked');
     if (next) between(k, opening(next[0]), a, next[1], 'smoked');
   });
   // ribs of brass down the passage, with light behind each
@@ -91,11 +91,11 @@ function frame(k: Kit, w: number): void {
   const Z = front;
   for (const e of [-1, 1]) {
     face(k, [e * w, FOOT, Z], [e * wide, FOOT, Z], [e * wide, top, Z], [e * w, top, Z], [0, 0, 1], {
-      surf: 'smoked',
+      surf: 'blackGlass',
       drip: 0.5,
     });
-    k.box('smoked', e * (wide - 0.2), FOOT, Z - 11, 0.4, top - FOOT, 22, {}, 'bsn');
-    k.box('blackSteel', e * (w + wide) * 0.5, FOOT, Z + 0.6, wide - w + 1.4, 2.6, 2.4, { base: 0 });
+    k.box('blackGlass', e * (wide - 0.2), FOOT, Z - 11, 0.4, top - FOOT, 22, {}, 'bsn');
+    k.box('gunmetal', e * (w + wide) * 0.5, FOOT, Z + 0.6, wide - w + 1.4, 2.6, 2.4, { base: 0 });
     for (const x of [w + 1.3, w + 2.5, w + 3.7]) {
       k.box('brass', e * x, FOOT + 2.6, Z + 0.2, 0.34, top - FOOT - 5, 0.7, {});
     }
@@ -116,7 +116,7 @@ function frame(k: Kit, w: number): void {
   for (let i = 1; i < arch.length; i++) {
     const [p, q] = [arch[i - 1]!, arch[i]!];
     face(k, [p[0], p[1], Z], [q[0], q[1], Z], [q[0], top, Z], [p[0], top, Z], [0, 0, 1], {
-      surf: 'smoked',
+      surf: 'blackGlass',
       drip: 0.5,
     });
   }
@@ -131,13 +131,13 @@ function frame(k: Kit, w: number): void {
     const p = (r: number): P3 => [Math.sin(a) * r, spring + Math.cos(a) * r, Z + 0.2];
     if (to > from + 2) tube(k, p(from), p(to), 0.26, 'brass', 4);
   }
-  k.box('blackSteel', 0, 76.4, Z + 0.3, 36, 8, 1.2, {}, '');
+  k.box('gunmetal', 0, 76.4, Z + 0.3, 36, 8, 1.2, {}, '');
   k.box('brass', 0, 76, Z + 0.4, 37, 0.4, 1.6, {}, '');
   k.box('brass', 0, 84.4, Z + 0.4, 37, 0.4, 1.6, {}, '');
   clock(k, 0, 95.6, Z + 0.9, 7.2);
   for (let i = 0; i < 4; i++) {
     const W = 2 * wide + 1.2 - i * 9;
-    k.box('blackSteel', 0, top + i * 3.2, Z - 5.6 - i * 0.6, W, 3.2, 12 - i, { drip: 0.3 }, 'b');
+    k.box('gunmetal', 0, top + i * 3.2, Z - 5.6 - i * 0.6, W, 3.2, 12 - i, { drip: 0.3 }, 'b');
     k.box('brass', 0, top + 2.7 + i * 3.2, Z - 5.6 - i * 0.6, W + 0.5, 0.5, 12.5 - i, {}, '');
   }
 }

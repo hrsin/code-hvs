@@ -242,8 +242,8 @@ export class Avenue {
     k.box('pavers', 0, -0.2, 0, 6.4, 0.42, LAMP_GAP, {}, 'bns');
     for (const s of [-1, 1]) k.box('kerb', s * 3.1, -0.2, 0, 0.34, 0.45, LAMP_GAP, {}, 'bns');
     if (kind === 'crossing') return posts;
-    // clipped hedges in long stone troughs, with a tree at each end
-    k.box('limestoneTrim', 0, 0.22, 0, 3, 0.6, 15, {});
+    // clipped hedges in long steel troughs, with a tree at each end
+    k.box('gunmetal', 0, 0.22, 0, 3, 0.6, 15, {});
     for (let i = 0; i < (full ? 9 : 4); i++) {
       bush(k, 0, 1.15, -6.4 + (i * 12.8) / (full ? 8 : 3), full ? 1.15 : 1.9, rng, full ? 6 : 4);
     }

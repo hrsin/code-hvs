@@ -12,12 +12,12 @@ const TOP = 5.6;
 /** An island platform under a copper vault, with a stepped tower of black glass at each end that holds the stairs. */
 export function island(k: Kit): void {
   const back = k.at(0, Y, 0);
-  k.box('blackSteel', 0, -0.9, 0, 10.4, PLATFORM + 0.9, L, { drip: 0.3 }, '');
+  k.box('gunmetal', 0, -0.9, 0, 10.4, PLATFORM + 0.9, L, { drip: 0.3 }, '');
   k.flat('solid', -4.7, -L / 2, 4.7, L / 2, PLATFORM + 0.01, { surf: 'pavers' });
   for (const e of [-1, 1]) {
     k.box('hazard', e * 4.95, PLATFORM, 0, 0.35, 0.02, L, {});
     k.box('bronze', e * 5.25, 0.2, 0, 0.16, 0.5, L, {}, '');
-    k.box('blackSteel', e * 2.4, -2.4, 0, 1, 1.5, L, {}, '');
+    k.box('gunmetal', e * 2.4, -2.4, 0, 1, 1.5, L, {}, '');
   }
   for (let i = 0; i < 7; i++) {
     const q = -25.5 + i * 8.5;
@@ -77,26 +77,26 @@ function vault(k: Kit): void {
     });
     const [u, v] = [y0 - 0.12, y1 - 0.12];
     k.quad('solid', [x1, v, Z], [x0, u, Z], [x0, u, -Z], [x1, v, -Z], [-nx, -ny, 0], {
-      surf: 'canvasCream',
+      surf: 'champagneAluminium',
     });
   }
 }
 
-/** The stairs: a shaft of smoked glass between bronze fins, in three steps. */
+/** The stairs: a shaft of black glass between bronze fins, in three steps. */
 function tower(k: Kit, z: number): void {
   const back = k.at(0, 0, z);
-  k.box('blackSteel', 0, -Y, 0, 6.8, 1.6, 4.4, { base: 0 });
-  k.box('smoked', 0, -Y + 1.6, 0, 6, Y + 5.4, 3.6, { base: 0 });
+  k.box('gunmetal', 0, -Y, 0, 6.8, 1.6, 4.4, { base: 0 });
+  k.box('blackGlass', 0, -Y + 1.6, 0, 6, Y + 5.4, 3.6, { base: 0 });
   for (const x of [-3, -1, 1, 3]) k.box('bronze', x, -Y + 1.6, 0, 0.26, Y + 5.9, 4, {});
   for (const x of [-2, 0, 2]) {
     for (const s of [-1, 1]) {
       k.box('darkSteel', x, -Y + 3, s * 1.82, 0.5, Y + 2.5, 0.06, { relief: 11 }, 'tb', 'lamp');
     }
   }
-  k.box('galvanised', 0, 7, 0, 6.5, 0.5, 4.1, {}, '');
-  k.box('smoked', 0, 7.5, 0, 4.4, 4.9, 2.9, {});
+  k.box('polishedTitanium', 0, 7, 0, 6.5, 0.5, 4.1, {}, '');
+  k.box('blackGlass', 0, 7.5, 0, 4.4, 4.9, 2.9, {});
   for (const x of [-2.2, 2.2]) k.box('bronze', x, 7.5, 0, 0.26, 5.3, 3.2, {});
-  k.box('galvanised', 0, 12.4, 0, 4.9, 0.5, 3.3, {}, '');
+  k.box('polishedTitanium', 0, 12.4, 0, 4.9, 0.5, 3.3, {}, '');
   k.box('bronze', 0, 12.9, 0, 3, 2.1, 2.2, {});
   k.lathe(
     'brass',

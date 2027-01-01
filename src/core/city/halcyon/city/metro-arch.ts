@@ -30,7 +30,7 @@ export function riverArch(k: Kit): void {
       const z = FROM + t * SPAN;
       if (top > Y) k.box('bronze', e * X, Y - 1.7, z, 0.13, top - Y + 1.7, 0.13, {}, 'tb');
     }
-    k.box('blackSteel', e * X, Y - 2.9, (FROM + TO) / 2, 0.7, 1.2, SPAN, {}, '');
+    k.box('gunmetal', e * X, Y - 2.9, (FROM + TO) / 2, 0.7, 1.2, SPAN, {}, '');
     k.box('bronze', e * (X + 0.38), Y - 2.5, (FROM + TO) / 2, 0.08, 0.36, SPAN, {}, '');
     k.box(
       'darkSteel',
@@ -49,9 +49,9 @@ export function riverArch(k: Kit): void {
   for (let i = 0; i <= HANG; i++) {
     const t = i / HANG;
     const z = FROM + t * SPAN;
-    k.box('blackSteel', 0, Y - 2.75, z, X * 2, 1.05, 0.7, {}, '');
+    k.box('gunmetal', 0, Y - 2.75, z, X * 2, 1.05, 0.7, {}, '');
     if (i && i < HANG && arch(t) > Y + 9) {
-      k.box('galvanised', 0, arch(t) - 0.3, z, X * 2, 0.6, 0.5, {}, '');
+      k.box('satinAluminium', 0, arch(t) - 0.3, z, X * 2, 0.6, 0.5, {}, '');
     }
   }
   for (const z of [FROM, TO]) pier(k, z);
@@ -72,7 +72,7 @@ function rib(k: Kit, e: number, t0: number, t1: number): void {
     q.y + q.n[1] * q.h * s,
     q.z + q.n[2] * q.h * s,
   ];
-  const f = { surf: 'galvanised' as const, drip: 0.5 };
+  const f = { surf: 'satinAluminium' as const, drip: 0.5 };
   k.quad('solid', p(b, 1, -w), p(a, 1, -w), p(a, 1, w), p(b, 1, w), b.n, f, b.n, a.n, a.n);
   const down = ({ n }: typeof a): P3 => [0, -n[1], -n[2]];
   k.quad('solid', p(a, -1, -w), p(b, -1, -w), p(b, -1, w), p(a, -1, w), down(a), f, down(b));
@@ -91,19 +91,19 @@ function rib(k: Kit, e: number, t0: number, t1: number): void {
   }
 }
 
-/** A hammer-headed pier of black steel and bronze, with a lantern over each bow's foot. */
+/** A hammer-headed pier of gunmetal and bronze, with a lantern over each bow's foot. */
 function pier(k: Kit, z: number): void {
-  k.box('blackSteel', 0, -0.2, z, 7.4, 2, 5, { base: 0 });
+  k.box('gunmetal', 0, -0.2, z, 7.4, 2, 5, { base: 0 });
   k.box('bronze', 0, 1.8, z, 6.6, 0.4, 4.4, {}, '');
-  k.box('blackSteel', 0, 2.2, z, 5.2, 10.4, 3.2, { drip: 0.4 });
+  k.box('gunmetal', 0, 2.2, z, 5.2, 10.4, 3.2, { drip: 0.4 });
   for (const x of [-2.4, -1.2, 0, 1.2, 2.4]) k.box('bronze', x, 2.2, z, 0.3, 11.2, 3.7, {});
   for (let i = 0; i < 4; i++) {
     const w = 8.5 + i * 5;
-    k.box('blackSteel', 0, 12.6 + i * 1.55, z, w, 1.55, 3.4 + i * 0.2, { drip: 0.2 }, '');
+    k.box('gunmetal', 0, 12.6 + i * 1.55, z, w, 1.55, 3.4 + i * 0.2, { drip: 0.2 }, '');
     k.box('bronze', 0, 14 + i * 1.55, z, w + 0.3, 0.16, 3.7 + i * 0.2, {}, '');
   }
   for (const e of [-1, 1]) {
-    k.box('blackSteel', e * X, FOOT - 0.9, z, 2.2, 5.4, 3, { drip: 0.3 });
+    k.box('gunmetal', e * X, FOOT - 0.9, z, 2.2, 5.4, 3, { drip: 0.3 });
     k.box('bronze', e * X, FOOT + 4.5, z, 2.6, 0.4, 3.4, {}, '');
     k.box('brass', e * X, FOOT + 4.9, z, 1.3, 1, 1.7, {});
     globe(k, e * X, FOOT + 7, z, 1.05);

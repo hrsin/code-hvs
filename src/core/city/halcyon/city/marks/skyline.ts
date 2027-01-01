@@ -40,7 +40,7 @@ export function heraldTower(k: Kit, shut = false): void {
   back();
 }
 
-/** The Ivory Tower: white stone that tapers to a needle, with rounded shoulders, rows of portholes and a garden partway up. */
+/** The Ivory Tower: pale satin aluminium that tapers to a needle, with rounded shoulders, rows of portholes and a garden partway up. */
 export function ivoryTower(k: Kit): void {
   const back = k.at(IVORY.x, 0, IVORY.z);
   const rng = new Rng(19);
@@ -50,7 +50,7 @@ export function ivoryTower(k: Kit): void {
       return [r1 + (r0 - r1) * Math.cos(a), y + h * Math.sin(a)];
     });
   k.lathe(
-    'ivory',
+    'satinAluminium',
     0,
     0,
     [
@@ -63,9 +63,9 @@ export function ivoryTower(k: Kit): void {
     44,
     { base: 0 },
   );
-  k.lathe('ivory', 0, 0, shoulder(29.5, 21, 226, 16), 44, { drip: 1 });
+  k.lathe('satinAluminium', 0, 0, shoulder(29.5, 21, 226, 16), 44, { drip: 1 });
   k.lathe(
-    'ivory',
+    'satinAluminium',
     0,
     0,
     [
@@ -75,9 +75,9 @@ export function ivoryTower(k: Kit): void {
     44,
     { drip: 1, base: 0 },
   );
-  k.lathe('ivory', 0, 0, shoulder(19.5, 12.5, 330, 13), 44, { drip: 1 });
+  k.lathe('satinAluminium', 0, 0, shoulder(19.5, 12.5, 330, 13), 44, { drip: 1 });
   k.lathe(
-    'ivory',
+    'satinAluminium',
     0,
     0,
     [
@@ -87,7 +87,7 @@ export function ivoryTower(k: Kit): void {
     36,
     { drip: 1 },
   );
-  k.lathe('ivory', 0, 0, shoulder(11.4, 4, 398, 15), 36, { drip: 1 });
+  k.lathe('satinAluminium', 0, 0, shoulder(11.4, 4, 398, 15), 36, { drip: 1 });
   k.lathe(
     'gold',
     0,
@@ -107,7 +107,7 @@ export function ivoryTower(k: Kit): void {
     14,
   );
   globe(k, 0, 427, 0, 2.6);
-  // tall stepped windows in ranks, with a shaft of plain stone between each pair; one ring of portholes under each shoulder
+  // tall stepped windows in ranks, with a shaft of plain metal between each pair; one ring of portholes under each shoulder
   for (const [y0, y1, step, n, r] of [
     [16, 204, 11.6, 14, (y: number) => 33 - (y / 226) * 3.4],
     [252, 316, 11.2, 10, (y: number) => 21 - ((y - 242) / 88) * 1.5],
@@ -139,7 +139,7 @@ export function ivoryTower(k: Kit): void {
             );
           }
         }
-        k.box('ivory', 0, y - 1.5, R + 0.1, 3.3, 0.7, 0.9, { drip: 0.2 });
+        k.box('satinAluminium', 0, y - 1.5, R + 0.1, 3.3, 0.7, 0.9, { drip: 0.2 });
         u();
       }
     }
@@ -159,7 +159,7 @@ export function ivoryTower(k: Kit): void {
   // the terrace: a saucer of garden held on gilded brackets
   const Y = 242;
   k.lathe(
-    'ivory',
+    'satinAluminium',
     0,
     0,
     [

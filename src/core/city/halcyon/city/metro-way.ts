@@ -109,7 +109,7 @@ export function beam(k: Kit, way: readonly Flat[]): void {
         q(B, f),
         out(B),
         {
-          surf: PALE.has(i) ? 'ceramic' : 'blackSteel',
+          surf: PALE.has(i) ? 'satinAluminium' : 'gunmetal',
           relief: lit ? 5 : 0,
           u0: marks[m - 1]! * STEP,
           v0: 0,
@@ -135,7 +135,7 @@ export function pair(k: Kit): void {
       [e * 0.6, Y - 1.72, z],
     ];
     const [a, b] = [s(0.62), s(-0.62)];
-    const f = { surf: 'blackSteel' as const, drip: 0.2 };
+    const f = { surf: 'gunmetal' as const, drip: 0.2 };
     const face = (p: P3[], n: P3, back: boolean): void => {
       const q = back ? [p[1]!, p[0]!, p[3]!, p[2]!] : p;
       k.quad('solid', q[0]!, q[1]!, q[2]!, q[3]!, n, f);
@@ -146,7 +146,7 @@ export function pair(k: Kit): void {
     const [p, q, r, t] = [a[0]!, b[0]!, b[1]!, a[1]!];
     if (e > 0) k.quad('solid', p, q, r, t, under, f);
     else k.quad('solid', q, p, t, r, under, f);
-    k.box('blackSteel', e * 4.1, Y - 1.72, 0, 7.4, 0.1, 1.24, {}, 'b');
+    k.box('gunmetal', e * 4.1, Y - 1.72, 0, 7.4, 0.1, 1.24, {}, 'b');
     k.box('bronze', e * 7.72, Y - 2.7, 0, 0.18, 1.1, 1.5, {}, '');
     k.box('bronze', e * SIDE, Y - 1.75, 0, 1.5, 0.2, 1.8, {}, '');
   }
@@ -156,15 +156,15 @@ export function pair(k: Kit): void {
 export function single(k: Kit): void {
   foot(k, 1.5, 1.5, Y - 2.4);
   k.box('bronze', 0, Y - 3.1, 0, 2, 0.35, 2, {}, '');
-  k.box('blackSteel', 0, Y - 2.4, 0, 1.7, 0.75, 1.9, {}, '');
+  k.box('gunmetal', 0, Y - 2.4, 0, 1.7, 0.75, 1.9, {}, '');
 }
 function foot(k: Kit, w: number, d: number, top: number): void {
-  k.box('blackSteel', 0, -0.2, 0, w + 1.1, 1.3, d + 1.3, { base: 0 });
+  k.box('gunmetal', 0, -0.2, 0, w + 1.1, 1.3, d + 1.3, { base: 0 });
   k.box('bronze', 0, 1.1, 0, w + 0.5, 0.25, d + 0.7, {}, '');
-  k.box('galvanised', 0, 1.35, 0, w * 0.72, top - 1.35, d * 0.72, { drip: 0.4 }, 'bt');
+  k.box('brushedSteel', 0, 1.35, 0, w * 0.72, top - 1.35, d * 0.72, { drip: 0.4 }, 'bt');
   for (const e of [-1, 1]) {
-    k.box('blackSteel', (e * w) / 2, 1.35, 0, 0.22, top - 1.35, d * 0.9, {}, 'b');
-    k.box('blackSteel', 0, 1.35, (e * d) / 2, w * 0.3, top - 1.35, 0.2, {}, 'b');
+    k.box('gunmetal', (e * w) / 2, 1.35, 0, 0.22, top - 1.35, d * 0.9, {}, 'b');
+    k.box('gunmetal', 0, 1.35, (e * d) / 2, w * 0.3, top - 1.35, 0.2, {}, 'b');
   }
 }
 

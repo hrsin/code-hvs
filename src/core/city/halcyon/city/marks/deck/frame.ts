@@ -50,7 +50,7 @@ function rivets(k: Kit, a: P3, b: P3, step: number, out: P3): void {
 
 /** Slab, riveted edge beams, brackets underneath, columns, railings. */
 export function deckFrame(k: Kit): void {
-  k.box('wetConcrete', 0, -0.5, 0, H * 2 - 0.8, 0.5, H * 2 - 0.8, {}, '');
+  k.box('gunmetal', 0, -0.5, 0, H * 2 - 0.8, 0.5, H * 2 - 0.8, {}, '');
   k.box('blackSteel', 0, -1.7, 0, H * 2 - 2, 0.3, H * 2 - 2, {}, '');
   for (const e of [-1, 1]) {
     k.box('blackSteel', 0, -1.7, e * (H - 0.2), H * 2, 1.72, 0.4, { drip: 0.2 }, '');

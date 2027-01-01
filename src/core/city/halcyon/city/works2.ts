@@ -9,7 +9,7 @@ import { roofKit } from './roof-kit';
 /** 13. Boxes added over the decades, no two storeys in line. */
 export const heap: Design = (k, p) => {
   const H = p.h;
-  const kit = [SKINS.wet, SKINS.shed, SKINS.brown, SKINS.black];
+  const kit = [SKINS.foundry, SKINS.shed, SKINS.titanium, SKINS.black];
   const r = p.rng.fork(9);
   let y = 0;
   let i = 0;
@@ -28,7 +28,7 @@ export const heap: Design = (k, p) => {
       const s = r.chance(0.5) ? 1 : -1;
       const b = w * r.range(0.3, 0.46);
       k.box(
-        r.pick(['ribbedRed', 'ribbed', 'rust'] as const),
+        r.pick(['ribbedRed', 'ribbed', 'heatTitanium'] as const),
         x + (s * (w + b)) / 2 - s,
         y - h * 0.86,
         z,
@@ -50,7 +50,7 @@ export const heap: Design = (k, p) => {
     if (p.lod < 2) {
       for (let j = 0; j < 3; j++) {
         k.box(
-          r.pick(['galvanised', 'rust', 'concrete'] as const),
+          r.pick(['galvanised', 'heatTitanium', 'brushedSteel'] as const),
           x + r.range(-0.4, 0.4) * w,
           y,
           z + r.range(-0.42, 0.42) * d,
@@ -92,7 +92,7 @@ export const cage: Design = (k, p) => {
       const y = i * step;
       const m = i % 2 ? 1 : -1;
       tube(k, [-R * m, y, R], [R * m, y + step, R], 0.95, 'blackSteel', n);
-      if (p.lod < 2) tube(k, [R * m, y, R], [-R * m, y + step, R], 0.7, 'rust', 4);
+      if (p.lod < 2) tube(k, [R * m, y, R], [-R * m, y + step, R], 0.7, 'heatTitanium', 4);
       k.box('blackSteel', 0, y + step - 1.2, R, R * 2, 2.4, 1.8, {}, '');
       if (p.lod < 2) {
         k.box('galvanised', 0, y + step + 1.2, R - 3.4, R * 2, 0.35, 5, {}, '');
@@ -126,7 +126,7 @@ export const silos: Design = (k, p) => {
   const r = p.w * 0.235;
   const n = p.lod === 2 ? 12 : 22;
   const x = p.w * 0.27;
-  k.box('wetConcrete', 0, 0, 0, p.w, 10, p.d * 0.86, { base: 0 });
+  k.box('gunmetal', 0, 0, 0, p.w, 10, p.d * 0.86, { base: 0 });
   for (const [s, t] of [
     [-1, 1],
     [1, 0.84],
@@ -134,7 +134,7 @@ export const silos: Design = (k, p) => {
     const h = H * t;
     const bands = p.lod === 2 ? 3 : 8;
     k.lathe(
-      'concrete',
+      'brushedSteel',
       s * x,
       0,
       [
@@ -146,7 +146,7 @@ export const silos: Design = (k, p) => {
     );
     for (let i = 1; i <= bands; i++) {
       k.lathe(
-        'rust',
+        'heatTitanium',
         s * x,
         0,
         [
@@ -206,7 +206,7 @@ export const silos: Design = (k, p) => {
   );
   for (let i = 0; i < 4; i++) {
     k.lathe(
-      i % 2 ? 'galvanised' : 'rust',
+      i % 2 ? 'galvanised' : 'heatTitanium',
       (i - 1.5) * p.w * 0.23,
       -p.d * 0.36,
       [

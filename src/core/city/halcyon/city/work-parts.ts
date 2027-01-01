@@ -1,6 +1,6 @@
 import type { Kit } from './kit';
 
-/** The Works: dense, rain-worn towers of wet concrete, black steel and rust, with their pipes and lifts on the outside. */
+/** The Works: dense, rain-worn towers of brushed and black steel and heat-stained titanium, with their pipes and lifts on the outside. */
 
 export const square = (w: number, d: number): [number, number][] => [
   [-w / 2, d / 2],
@@ -20,7 +20,7 @@ export function riser(
   n = 6,
 ): void {
   k.lathe(
-    'rust',
+    'heatTitanium',
     x,
     z,
     [

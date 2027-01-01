@@ -107,7 +107,7 @@ city:
       stages:
         start: Waking the city
         plans: Reading the plans
-        stone: Cutting the stone
+        steel: Cutting the steel
         towers: Raising the towers
         sky: Painting the sky
         lamps: Lighting the lamps

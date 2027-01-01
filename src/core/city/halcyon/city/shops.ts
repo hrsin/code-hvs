@@ -10,7 +10,7 @@ const FRAMES: Surf[] = [
   'timber',
   'greenSteel',
   'brass',
-  'ivory',
+  'satinAluminium',
   'canvasRed',
 ];
 const CLOTH: Surf[] = ['canvasRed', 'canvasCream', 'greenSteel', 'tealEnamel'];
@@ -83,7 +83,7 @@ function shop(
   const f = { base: 0, drip: 0.2 };
   // side posts, stall riser, head and fascia
   for (const e of [L + 0.16, R - 0.16]) k.box(frame, e, 0, D / 2, 0.32, H, D, f);
-  k.box('darkGranite', x, 0, D / 2 - 0.1, w - 0.6, sill, D - 0.2, f);
+  k.box('gunmetal', x, 0, D / 2 - 0.1, w - 0.6, sill, D - 0.2, f);
   k.box(frame, x, head, D / 2, w - 0.6, 0.22, D, {}, '');
   k.box(frame, x, head + 0.62, D / 2, w - 0.6, H - head - 0.62, D + 0.1, { drip: 0.1 }, '');
   k.box('bronze', x, H, D / 2, w + 0.1, 0.16, D + 0.3, {}, '');
