@@ -14,9 +14,13 @@ import {
 } from './walks';
 import { HERALD } from '../city/marks/skyline';
 import { PLATFORMS } from './aloft/monorail';
+import { station } from './station-crowd';
+import { pylons } from '../city/metro-way';
 import { TREE } from '../city/marks/tree';
 import { BLOCK_HALF } from '../city/outskirts';
 import { DECK } from '../city/marks/deck/plan';
+import { RIVER } from '../city/corridors';
+import { atMouth, QUAY_Y } from '../city/river-plan';
 import { clearOf, PAVED, pavement, ring } from './pavements';
 
 /** Sky bridges with pavements: height, where along the canyon, width (city/block.ts builds them). */
@@ -27,6 +31,11 @@ export const BRIDGES = [
   { y: 42, z: -512, w: 12 },
   { y: 150, z: -725, w: 14 },
 ] as const;
+
+/** The metro's pylons that stand on the avenue's pavements (the others keep to the median and the roads). */
+const BENT_FEET = pylons()
+  .singles.filter((p) => Math.abs(p.x) > 38 && Math.abs(p.x) < 60)
+  .map(({ x, z }) => [x, z, 2, 2] as const);
 
 /** Ground covered by landmarks that the plan of towers does not know. */
 const PLACES: readonly Foot[] = (
@@ -40,8 +49,8 @@ const PLACES: readonly Foot[] = (
     [-60, -1147, 18, 14], // Ledger Tower, Ivory Tower and its porch, a low hall
     [58, 392, 11, 12],
     [60, -14, 9, 9], // piers of two bridges
-    [0, -466, 32, 32],
     [0, 1276, 32, 32], // where the monorail turns
+    ...BENT_FEET, // and its pylons on the pavements
   ] as const
 ).map(([x, z, w, d]) => ({ x, z, w, d, turn: 0 }));
 
@@ -138,39 +147,69 @@ export function crowds(
     );
   }
   for (const p of PLATFORMS) {
-    const loops = [-1, 1].flatMap((s) =>
-      nest(p.x + s * 3.05, p.z - 25, p.x + s * 3.05, p.z + 25, p.y, [[0.6, 7]]),
-    );
+    const c = Math.cos(p.turn);
+    const q = Math.sin(p.turn);
+    // laid out as if the platform ran along z, then turned with it
+    const put = (x: number, z: number) => ({ x: p.x + x * c + z * q, z: p.z - x * q + z * c });
+    const loops = [-1, 1].flatMap((s) => nest(s * 3.05, -25, s * 3.05, 25, p.y, [[0.6, 7]]));
     // some wait at the edge, looking out for the train, others by the benches
+    const standing = [-1, 1].flatMap((s) => [
+      ...mingle(
+        rng,
+        5,
+        [Math.min(s * 4.42, s * 4.6), -26, Math.max(s * 4.42, s * 4.6), 26],
+        p.y,
+        [],
+        loops,
+        (s * Math.PI) / 2,
+      ),
+      ...mingle(
+        rng,
+        4,
+        [Math.min(s * 1.25, s * 1.7), -25, Math.max(s * 1.25, s * 1.7), 25],
+        p.y,
+        [],
+        loops,
+      ),
+    ]);
     add(
-      loops,
+      loops.map((l) => {
+        const [u, v] = [put(l.x0, l.z0), put(l.x1, l.z1)];
+        return { ...l, x0: u.x, z0: u.z, x1: v.x, z1: v.z };
+      }),
       380,
-      [-1, 1].flatMap((s) => [
-        ...mingle(
-          rng,
-          5,
-          [Math.min(s * 4.42, s * 4.6), p.z - 26, Math.max(s * 4.42, s * 4.6), p.z + 26],
-          p.y,
-          [],
-          loops,
-          (s * Math.PI) / 2,
-        ),
-        ...mingle(
-          rng,
-          4,
-          [Math.min(s * 1.25, s * 1.7), p.z - 25, Math.max(s * 1.25, s * 1.7), p.z + 25],
-          p.y,
-          [],
-          loops,
-        ),
-      ]),
+      standing.map((o) => ({ ...o, ...put(o.x, o.z), face: o.face + p.turn })),
     );
+  }
+  {
+    const [loops, standing] = station(rng);
+    add(loops, 420, standing);
   }
   const [hx, , hz] = HERALD.at;
   add(
     [
-      ...ring(hx, hz, 1.65, 65.5, 16, [[1, 5]], undefined, Math.PI / 16, 0.38),
-      ...ring(hx, hz, 0.18, 121, 16, [[1.3, 8]], (a) => Math.abs(Math.sin(a)) * 121 < 66)
+      ...ring(
+        hx,
+        hz,
+        1.65,
+        65.5,
+        16,
+        [[1, 5]],
+        // not across the portals
+        (a) => Math.abs(Math.sin(a)) < 0.35,
+        Math.PI / 16,
+        0.38,
+      ),
+      // along the river's quay, between the lamps and the trees, and not where a bridge or the canal cuts it
+      ...ring(
+        hx,
+        hz,
+        QUAY_Y,
+        RIVER.outer + 4.4,
+        16,
+        [[1, 8]],
+        (a) => Math.abs(Math.sin(2 * a)) > 0.9 || atMouth(a, 24),
+      )
         .flatMap(clear)
         .filter(alone),
     ],

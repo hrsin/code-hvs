@@ -199,6 +199,7 @@ export async function createWorld(
   sun.set(M);
   scene.add(sky.dome);
   sky.begin(M, true);
+  block.river.fill(sky);
   await pace.rest();
   block.update(0, cam);
   block.skyline.showAll();

@@ -21,7 +21,9 @@ import { market, tenement } from './terraces3';
 import { buttress, plates, pyramid } from './works';
 import { turbine, wedge } from './works3';
 import { cage, heap, silos } from './works2';
-import { inCorridor } from './corridors';
+import { toRiver } from './corridors';
+import { quayside } from './river-houses';
+import { onShore } from './river-plan';
 
 /** The four parts of the city. Each has its own towers and its own low buildings. */
 export type Area = 'canyon' | 'works' | 'terraces' | 'heights';
@@ -204,6 +206,8 @@ export const ROW = 106;
 export const ROW0 = 76;
 export const COL = 106;
 export const FRONT = 90;
+/** Half the width of the paved block round a tower (city/plots.ts). */
+export const PLOT = 43;
 /** Middle of the street between two rows, where traffic may fly. */
 export const gapZ = (row: number): number => row * ROW + ROW0 + ROW / 2;
 
@@ -239,12 +243,12 @@ const chosen = (x: number, z: number): number => {
   const c = CHOSEN.find((q) => Math.hypot(q.x - x, q.z - z) < 34);
   return c ? TOWERS.findIndex((K) => K.f === c.f && K.skin === c.skin) : -1;
 };
-/** Room kept clear for the hand-built corner, Foundry Avenue, the river and the metro. */
+/** Room kept clear for the hand-built corner, Foundry Avenue and the river. The metro takes its own afterwards (city/metro-clear.ts). */
 const reserved = (x: number, z: number, r: number): boolean =>
   (x > -112 - r && x < 118 + r && z > -2 - r * 0.4 && z < 226 + r) ||
   (x > 0 && x < 520 && Math.abs(z - 130) < 22 + r) ||
   PLOTS.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + r * 0.8) ||
-  inCorridor(x, z, r * 0.8);
+  toRiver(x, z) < r * 0.8;
 
 /** Chooses which building stands where: a tower to each block, lower buildings crowding the gaps, transit halls in the canyon. */
 export function layout(
@@ -291,7 +295,7 @@ export function layout(
         const X = side * (FRONT + c * COL + (c ? rng.range(-9, 9) : rng.range(-1, 7)));
         const Z = r * ROW + ROW0 + rng.range(-7, 7);
         const p = bend(X, Z);
-        const taken = reserved(p.x, p.z, 34);
+        const taken = reserved(p.x, p.z, 34) || onShore(p.x, p.z, PLOT, p.turn);
         let built = false;
         if (!taken && !rng.chance(c > 8 ? 0.45 : 0.1)) {
           // heights rise and fall in slow waves, so the skyline has hills and valleys rather than a level top
@@ -321,7 +325,7 @@ export function layout(
           const q = bend(X + side * dx, Z + dz + rng.range(-3, 3));
           // past the first few blocks only what fronts the canyon or rises above its neighbours is ever seen
           if ((c > 6 || r < -22) && c > 0 && rng.chance(0.62)) continue;
-          if (reserved(q.x, q.z, 22)) continue;
+          if (reserved(q.x, q.z, 22) || onShore(q.x, q.z, 27, p.turn)) continue;
           const kindId = pick(lows, LOWS, q.x, q.z);
           const K = LOWS[kindId]!;
           const turn = p.turn + (K.d > 46 ? (dz > 20 ? Math.PI / 2 : 0) : quarter());
@@ -348,5 +352,7 @@ export function layout(
       });
     }
   }
+  rng = seed.fork(9000);
+  quayside(rng, cap, LOWS, towers, lows, LOW_TOP, (x, z) => pick(lows, LOWS, x, z));
   return { towers, lows, open };
 }

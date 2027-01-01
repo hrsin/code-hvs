@@ -44,6 +44,9 @@ import { halos } from '../life/halos';
 import { Plots } from './plots';
 import { Outskirts } from './outskirts';
 import { Fringe } from './fringe';
+import { River } from './river';
+import { Metro } from './metro';
+import { quayLamps } from './river-plan';
 import { STATION_SIGNS } from '../life/aloft/monorail';
 import { crowds } from '../life/crowds';
 import { threads } from '../life/thread-plan';
@@ -63,6 +66,8 @@ export class Block {
   skyline!: Skyline;
   avenue!: Avenue;
   wide!: Wide[];
+  river!: River;
+  private metro!: Metro;
   threads!: Threads;
   steam!: Steam;
   dressing!: Dressing;
@@ -171,6 +176,7 @@ export class Block {
       this.shown,
     );
     yield true;
+    glowAt.push(...quayLamps(this.q.route ? 0 : undefined));
     const h2 = halos(glowAt, [0.5, 0.3, 0.13], 5);
     this.group.add(h2);
     this.bin.push(h2.material as SpriteNodeMaterial);
@@ -195,7 +201,11 @@ export class Block {
       rest.taken,
     );
     yield true;
-    this.wide = [plots, rest, fringe];
+    this.river = new River(near, far, rng.fork(23), this.shown, this.q.route);
+    yield true;
+    this.metro = new Metro(near, far, this.shown, this.q.route);
+    yield true;
+    this.wide = [plots, rest, fringe, this.river, this.metro];
     for (const w of this.wide) this.group.add(w.group);
     const base = new Kit();
     const last = new BundleGroup();
@@ -256,7 +266,7 @@ export class Block {
       this.shown,
     );
     yield true;
-    this.aloft = new Aloft(near, this.skyline.towers, away, glow, scans, rng.fork(17), this.coat);
+    this.aloft = new Aloft(this.skyline.towers, away, glow, scans, rng.fork(17), this.coat);
     this.group.add(this.aloft.group);
     this.rain = new Rain(rng.fork(18));
     this.group.add(this.rain.mesh);
@@ -290,7 +300,7 @@ export class Block {
   walls(more: readonly Object3D[]): Walls {
     return new Walls(
       [...this.skyline.standing(), ...this.wide.flatMap((w) => w.standing)],
-      [this.core, this.avenue.group, this.aloft.group, this.dressing.group, ...more],
+      [this.core, this.avenue.group, ...this.metro.ways, this.dressing.group, ...more],
       new Set([this.near.lamp, this.near.leaf]),
     );
   }

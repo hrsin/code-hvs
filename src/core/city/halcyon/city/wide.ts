@@ -63,13 +63,17 @@ export abstract class Wide {
             this.bin.push(...repeat(s.parts, own, m, group));
           }
         });
-        this.patches.push({ box, group, reach });
-        this.group.add(group);
+        this.patch(box, group, reach);
       };
       if (shown(box, reach)) lay();
       else this.later.push(lay);
     }
     return built.map((s) => s.parts);
+  }
+  /** Shows a recorded group within `reach` metres of its box. */
+  protected patch(box: Box3, group: BundleGroup, reach: number): void {
+    this.patches.push({ box, group, reach });
+    this.group.add(group);
   }
   /** Every patch, and from where it is shown. */
   *recorded(): Generator<Recorded> {

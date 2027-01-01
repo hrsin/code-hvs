@@ -7,7 +7,8 @@ import { facade } from './facade';
 export function around(
   k: Parameters<Design>[0],
   pts: readonly (readonly [number, number])[],
-  y0: number,
+  /** Where the wall begins; for a wall with gates, by side. */
+  from: number | ((side: number) => number),
   y1: number,
   S: Skin,
   p: Parameters<Design>[1],
@@ -17,6 +18,7 @@ export function around(
     const b = pts[(i + 1) % pts.length]!;
     const w = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (w < 0.05) return;
+    const y0 = typeof from === 'number' ? from : from(i);
     const r: P3 = [(b[0] - a[0]) / w, 0, (b[1] - a[1]) / w];
     const n: P3 = [-r[2], 0, r[0]];
     const R = { o: [a[0], 0, a[1]] as P3, r, n, w, y0, y1, corner: 0.01 };
