@@ -27,6 +27,15 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Film first: information fast, the 3D city second (branch `feat/film-first`, ADR-146 on; owner, 2027-01-01)
+Why: the film stood still 2 s after the gates opened, strong computers waited 7 s for the 3D city, and the flights took 5 to 12 s. The owner chose the whole plan: film up to 4K for everyone, always moving; gates open at once; flights of 2 to 3 s; the 3D city prepared in the background and built on the click; a warning on weak graphics in place of a refusal. Work without a graphics card runs in cloud sessions.
+- [x] FI0 — The film's pieces and sizes, the table everyone goes by: `core/city/film/clips.ts` — DONE (the commit that adds this line)
+- [ ] FI1 — Page: clips in place of one film, a size for each device, gates that open at once, short flights, direct ways to the content (cloud, branch `fi/player`) — IN PROGRESS
+- [ ] FI2 — The 3D city prepared in the background, built on the click, a warning on weak graphics (cloud, branch `fi/prepare`) — IN PROGRESS
+- [ ] FI3 — Recorder for loops and 4K, all clips recorded, encoded and packed (this computer) — IN PROGRESS
+- [ ] FI4 — Joined, looked at, measured — TODO
+- [ ] FI5 — Tests, docs and build prompt (cloud), clips published, pull request — TODO
+
 ### The living city: the owner's list of 2027-01-01 (branch `feat/living-city`)
 How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in its own worktree, and one that joins them. The tests are updated and run once, when every task is in; until then a branch is only type-checked and linted. Then the films, the stills, the build prompt and the docs. The river, the metro and every builder share `city/corridors.ts`. What needs no graphics card runs in Claude's cloud sessions (owner, 2027-01-01): the unit tests, docs and build prompt of LC9 and LC10, from the pushed `feat/living-city` once it is joined. Pictures, browser tests of the 3D city, films and stills stay on this computer.
 - [x] LC0 — Shared corridors, `npm run look` for pictures of the city from any place, worktrees run on the main packages — DONE (the commit that adds this line)
