@@ -44,9 +44,9 @@ export async function drawn(page: Page): Promise<void> {
   });
 }
 
-/** Not this tab's first visit: the page is there at once, without the opening (ADR-105). */
+/** Not this browser's first visit: the page is there at once, without the opening (ADR-146). */
 export const beenHere = (page: Page): Promise<unknown> =>
-  page.addInitScript(() => sessionStorage.setItem('hvs:arrived', '1'));
+  page.addInitScript(() => localStorage.setItem('hvs:arrived', String(Date.now())));
 
 /**
  * `sceneQuality`: specs run with the 3D city off (`hvs:quality` = off), so parallel workers

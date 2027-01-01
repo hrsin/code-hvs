@@ -6,6 +6,7 @@ import { defineConfig, envField } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidPlugin, todoOwnerPlugin } from './src/ui/lib/markdownPlugins.ts';
 import { contentPlugin, readContent } from './scripts/content.ts';
+import { filmFolders } from './scripts/film/folders.ts';
 import { onMissingDiagram, readDiagram } from './scripts/diagrams.ts';
 import { hiddenProjectSlugs, updatedDays } from './scripts/seo.ts';
 import { PRIVATE_NAMES } from './src/core/private/settings.ts';
@@ -20,23 +21,6 @@ const MODE = process.argv.includes('dev') ? 'dev' : 'prod';
 // Static lab sub-project builds ship inside the function, served by the gated
 // /lab/builds/<name>/ route; never from public/, which the CDN serves ungated (ADR-035/037).
 const LAB_BUILD_FILES = globSync('lab-builds/*/**/*').filter((f) => statSync(f).isFile());
-
-/**
- * The sizes of the city's film that are there (ADR-146), as `take-3/dusk-wide-1080-hevc`. They are not in git, so the
- * page is told here and never asks the server. A folder that lacks a clip the others of its take have is left out.
- */
-function filmFolders() {
-  const clips = globSync('public/city-video/*/*/*.mp4')
-    .filter((f) => statSync(f).size > 0)
-    .map((f) => f.replaceAll('\\', '/').split('/').slice(2));
-  return [...new Set(clips.map(([take, size]) => `${take}/${size}`))].filter((dir) => {
-    const [take, size] = dir.split('/');
-    const whole = new Set(clips.filter((c) => c[0] === take).map((c) => c[2])).size;
-    const has = clips.filter((c) => c[0] === take && c[1] === size).length;
-    if (has < whole) console.warn(`[city-film] ${dir} has ${has} of ${whole} clips: left out`);
-    return has === whole;
-  });
-}
 
 const IN_WORKTREE = /[\\/]\.claude[\\/]worktrees[\\/][^\\/]+$/.test(process.cwd());
 

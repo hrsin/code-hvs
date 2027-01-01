@@ -2,9 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdRest, STANDS } from '@core/city/halcyon/camera/holds';
 import type { EngineCallbacks, EngineOptions, PlayInfo } from '@core/city/engine/Engine';
+import type { prepare } from '@core/city/film/ahead';
+import type { DeviceSignals } from '@core/city/quality';
 
 // The film and the 3D city are stand-ins here: what is tested is who shows when (film/joined.ts, ADR-137).
 
+const STRONG = { webgl2: true, cores: 16, memory: 32, gpu: 'NVIDIA GeForce RTX 4080' };
 const ROLE = STANDS[2]!.rest;
 const film = {
   film: true as const,
@@ -32,6 +35,7 @@ const city = {
   fly: vi.fn(),
   photo: vi.fn(),
   leave: vi.fn(),
+  easiest: vi.fn(),
   step: vi.fn(),
   pilot: { view: vi.fn(), flip: vi.fn() },
   lens: { set: vi.fn(), save: vi.fn() },
@@ -56,22 +60,24 @@ vi.mock('@core/city/halcyon/port/live', () => ({
     return build(o, s);
   },
 }));
-vi.mock('@core/city/film/speed', () => ({
-  fastEnough: () => Promise.resolve(fast),
-  keepSlow: vi.fn(),
-  wasSlow: () => false,
-}));
+const fastEnough = vi.fn(() => Promise.resolve(fast));
+vi.mock('@core/city/film/speed', () => ({ fastEnough }));
+let signals: DeviceSignals;
+vi.mock('@core/city/deviceSignals', () => ({ readSignals: () => signals }));
+/** The files fetched beforehand (flyReady.test.ts). */
+const ahead = { skyline: () => null, stop: vi.fn(), dispose: vi.fn() };
+const prepared = vi.fn((_: Parameters<typeof prepare>[0]) => ahead);
+let fetching: boolean;
+vi.mock('@core/city/film/ahead', () => ({ prepare: prepared, fetching: () => fetching }));
 
 const { createEngine } = await import('@core/city/film/joined');
 const said: PlayInfo[] = [];
-const make = async () => {
+const make = async (more: Partial<EngineOptions> = {}) => {
   const canvas = document.body.appendChild(document.createElement('canvas'));
   const o = {
-    tier: 'medium',
-    auto: true,
-    mood: 'dusk',
-    content: { projects: [], skills: [] },
-  } as unknown as EngineOptions;
+    ...{ tier: 'medium', auto: true, mood: 'dusk', content: { projects: [], skills: [] } },
+    ...more,
+  } as unknown as Parameters<typeof createEngine>[1];
   return createEngine(canvas, o, { play: (i) => said.push(i) });
 };
 /** The 3D city draws a frame whenever it is waited for. */
@@ -91,6 +97,9 @@ beforeEach(() => {
   film.section = 1;
   film.rest = ROLE; // the second role, not where the section begins
   fast = true;
+  fetching = false;
+  signals = STRONG;
+  sessionStorage.clear();
   builds = 0;
   build = () => Promise.resolve(city);
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -114,7 +123,7 @@ describe('the film, and the 3D city for flying (ADR-137)', () => {
     expect(city.fly).toHaveBeenCalledOnce();
     expect(film.hold).not.toHaveBeenCalled();
     cityCb.play!({ mode: 'scroll', speed: 0, loading: 0.5 });
-    expect(said.at(-1)!.loading).toBeCloseTo(0.85);
+    expect(said.at(-1)!.loading).toBeCloseTo(0.89);
     cityCb.play!({ mode: 'flight', speed: 3 });
     expect(film.hold).toHaveBeenLastCalledWith(true);
     expect(said.at(-1)).toMatchObject({ mode: 'flight', speed: 3 });
@@ -174,20 +183,6 @@ describe('the film, and the 3D city for flying (ADR-137)', () => {
     expect(city.fly).not.toHaveBeenCalled();
   });
 
-  it('gives a city that is too slow away, says so, and offers no more flights', async () => {
-    fast = false;
-    const e = await make();
-    e.fly();
-    await settle();
-    expect(said.at(-1)!.slow).toBe(true);
-    expect(e.grounded).toBe(true);
-    expect(city.dispose).toHaveBeenCalledOnce();
-    expect(canvases()).toBe(1);
-    e.fly();
-    await settle();
-    expect(builds).toBe(1);
-  });
-
   it('goes back to the film when the graphics card is lost in flight', async () => {
     const e = await make();
     e.fly();
@@ -209,5 +204,106 @@ describe('the film, and the 3D city for flying (ADR-137)', () => {
     e.fly();
     await settle();
     expect(city.fly).toHaveBeenCalledOnce();
+  });
+});
+
+describe('where flying may run badly (ADR-147)', () => {
+  const question = () => said.at(-1)!.ask;
+
+  it('asks before anything is loaded, each time until the answer is yes, and then not for the visit', async () => {
+    signals = { ...STRONG, gpu: 'Intel(R) UHD Graphics 620', cores: 4, memory: 4 };
+    const e = await make();
+    e.fly();
+    await settle();
+    expect(question()).toBe('modest');
+    e.leave();
+    await settle();
+    expect(said.at(-1)).toEqual({ mode: 'scroll', speed: 0 });
+    expect(builds).toBe(0);
+    e.photo();
+    expect(question()).toBe('modest');
+    e.anyway!();
+    await settle();
+    expect(city.photo).toHaveBeenCalledOnce();
+    // the next page of this visit
+    said.length = 0;
+    (await make()).fly();
+    await settle();
+    expect(city.fly).toHaveBeenCalledOnce();
+    expect(said.some((i) => i.ask)).toBe(false);
+  });
+
+  it('asks when the city turns out slow, draws nothing meanwhile, and flies if it is wanted', async () => {
+    fast = false;
+    const e = await make();
+    e.fly();
+    await settle();
+    expect(question()).toBe('slow');
+    expect(city.setCovered).toHaveBeenLastCalledWith(true);
+    expect(city.fly).not.toHaveBeenCalled();
+    e.anyway!();
+    await settle();
+    expect(city.setCovered).toHaveBeenLastCalledWith(false);
+    expect(city.fly).toHaveBeenCalledOnce();
+    expect(builds).toBe(1);
+  });
+
+  it('gives the city back to whoever stays, and bans nobody: they are asked again, and it is not timed twice', async () => {
+    fast = false;
+    const e = await make();
+    e.fly();
+    await settle();
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+    await settle();
+    expect(city.dispose).toHaveBeenCalledOnce();
+    expect(canvases()).toBe(1);
+    expect(e.grounded).toBe(false);
+    e.fly();
+    await settle();
+    expect([question(), builds]).toEqual(['slow', 1]);
+    e.anyway!();
+    await settle();
+    expect(builds).toBe(2);
+    expect(city.easiest).toHaveBeenCalledOnce(); // at its lightest from the start
+    expect(fastEnough).toHaveBeenCalledOnce();
+    expect(city.fly).toHaveBeenCalledOnce();
+  });
+
+  it('offers nothing without graphics, and everything to whoever chose a quality', async () => {
+    signals = { webgl2: true, cores: 16, gpu: 'Google SwiftShader' };
+    const e = await make();
+    expect(e.grounded).toBe(true);
+    expect(prepared).not.toHaveBeenCalled();
+    e.fly();
+    await settle();
+    expect(builds).toBe(0);
+    expect((await make({ auto: false })).grounded).toBe(false);
+  });
+
+  it('forgets the ban of earlier versions', async () => {
+    localStorage.setItem('hvs:too-slow-to-fly', String(Date.now()));
+    await make();
+    expect(localStorage.getItem('hvs:too-slow-to-fly')).toBeNull();
+  });
+});
+
+describe('getting ready behind the film (ADR-147)', () => {
+  it('only while the film rests, has its clips, and nobody waits to fly; and no longer than it is needed', async () => {
+    const e = await make();
+    const { free } = prepared.mock.lastCall![0];
+    expect(free()).toBe(true);
+    film.resting = false;
+    expect(free()).toBe(false);
+    film.resting = true;
+    fetching = true;
+    expect(free()).toBe(false);
+    fetching = false;
+    e.fly();
+    expect(free()).toBe(false);
+    expect(ahead.stop).not.toHaveBeenCalled();
+    await settle();
+    expect(ahead.stop).toHaveBeenCalledOnce();
+    e.dispose();
+    expect(ahead.dispose).toHaveBeenCalledOnce();
   });
 });

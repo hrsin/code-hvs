@@ -1,97 +1,115 @@
+/** The film of the city in clips (ADR-146): which one belongs to a place on the scroll, and how it keeps to it. */
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { filmFor, filmSources, staysStill } from '@core/city/film/choose';
-import { fastEnough, judge, keepSlow, wasSlow } from '@core/city/film/speed';
+import { describe, expect, it, vi } from 'vitest';
+import { filmFor, staysStill } from '@core/city/film/choose';
 import {
-  filmAt,
-  FLIGHTS,
-  LENGTH,
-  paceAt,
-  restRange,
-  scrollAt,
-  spotIn,
-  steer,
+  after,
+  CLIPS,
+  clipUrl,
+  cueAt,
+  lasts,
+  LOOP,
+  loopOf,
+  MELT,
+  RUNGS,
+  SHOTS,
+  TAKE,
   TRAVEL,
-} from '@core/city/film/timing';
-import { holdRest, isRoll, ROLES, STANDS, standOf, TOTAL } from '@core/city/halcyon/camera/holds';
+} from '@core/city/film/clips';
+import { fastEnough, judge } from '@core/city/film/speed';
+import { spotIn, steer, wordsAt } from '@core/city/film/timing';
+import { isRoll, ROLES, ROLL_TIME, STANDS, TOTAL } from '@core/city/halcyon/camera/holds';
 import { rangeOf } from '../../../../scripts/serve-build';
-import { midFlight } from '../../helpers/way';
 
 const PATHS = ['hero-experience', 'experience-projects', 'projects-skills', 'skills-contact'];
 
-describe('the film of the city (ADR-123)', () => {
-  it('is as long as the flights the engine plays', () => {
-    const real = PATHS.map((name) => {
-      const file = readFileSync(`public/halcyon/paths/${name}.json`, 'utf8');
-      return (JSON.parse(file) as { keys: { t: number }[] }).keys.at(-1)!.t;
+describe('the clips', () => {
+  it.each(PATHS)('%s shows how its path sets off and how it lands, in order', (name) => {
+    const i = PATHS.indexOf(name);
+    const file = readFileSync(`public/halcyon/paths/${name}.json`, 'utf8');
+    const path = (JSON.parse(file) as { keys: { t: number }[] }).keys.at(-1)!.t;
+    const shots = SHOTS[i]!;
+    expect([shots[0]!.from, shots.at(-1)!.to]).toEqual([0, path]);
+    shots.forEach((s, k) => {
+      expect(s.to).toBeGreaterThan(s.from);
+      expect(s.from).toBeGreaterThanOrEqual(shots[k - 1]?.to ?? 0);
+      expect(s.lasts).toBeGreaterThan(2 * MELT); // or it would be melting all the time
     });
-    expect([...FLIGHTS]).toEqual(real);
-    expect(LENGTH).toBeCloseTo(84.3);
   });
 
-  it('gives a stop its whole part and a flight one moment', () => {
-    STANDS.forEach((s, k) => expect(filmAt(s.rest), `stand ${k}`).toEqual(restRange(k)));
-    expect(restRange(standOf(4))).toEqual([expect.closeTo(76.1), expect.closeTo(80.6)]);
-    const [a, b] = filmAt(midFlight(0));
-    expect(a).toBe(b);
-    expect(a).toBeCloseTo(4 + 3);
+  it('bring whoever scrolls there in three seconds at most', () =>
+    expect(TRAVEL).toEqual([2.6, 2.4, 2.5, 3]));
+
+  it('are a loop for every stand, and a way between any two, back only among the roles', () => {
+    const of = (kind: string) => CLIPS.filter((c) => c.startsWith(kind));
+    expect(of('stand')).toHaveLength(STANDS.length);
+    expect(of('way')).toHaveLength(STANDS.length - 1);
+    expect(of('back')).toHaveLength(ROLES - 1);
+    expect(new Set(CLIPS).size).toBe(CLIPS.length);
+    for (const c of of('stand')) expect(lasts(c)).toBe(LOOP);
+    for (const c of of('back')) expect(lasts(c)).toBe(ROLL_TIME);
+    expect(of('way').map(lasts)).toEqual([2.6, ROLL_TIME, ROLL_TIME, 2.4, 2.5, 3]);
   });
 
-  it('plays through a stop and then stands', () => {
-    expect(steer(11, [10, 13.5], false)).toEqual({ do: 'play', rate: 1 });
-    expect(steer(13.5, [10, 13.5], false)).toEqual({ do: 'pause' });
-    expect(steer(40, [10, 13.5], false)).toEqual({ do: 'seek', to: 10 });
-  });
-
-  it('keeps up with the scroll in a flight', () => {
-    expect(steer(20, [20.05, 20.05], true)).toEqual({ do: 'play', rate: 1 });
-    expect(steer(20, [21, 21], true)).toEqual({ do: 'play', rate: 3 });
-    expect(steer(20, [25, 25], true)).toEqual({ do: 'seek', to: 25 });
-    expect(steer(20, [18, 18], false)).toEqual({ do: 'seek', to: 18 });
-    expect(steer(20, [20, 20], false)).toEqual({ do: 'pause' });
-  });
-
-  it('has every second of the visit at the place on the scroll it was recorded at', () => {
-    const end = restRange(STANDS.length - 1)[1];
-    for (let sec = 0; sec <= end; sec += 0.25) {
-      const [from, to] = filmAt(scrollAt(sec));
-      expect(from, `${sec} s`).toBeLessThanOrEqual(sec + 1e-6);
-      expect(to, `${sec} s`).toBeGreaterThanOrEqual(sec - 1e-6);
-    }
-    // the turns of the thread once more, backwards, for a page on its way up
-    for (let sec = end + 0.1; sec < LENGTH - 0.3; sec += 0.25) {
-      const T = scrollAt(sec);
-      expect(filmAt(T, true)[0], `${sec} s`).toBeCloseTo(sec);
-      expect(filmAt(T)[0], `${sec} s`).toBeLessThan(end);
-    }
-  });
-
-  it('goes forward with the scroll, and never outside itself', () => {
-    let last = 0;
-    for (let T = 0; T <= TOTAL; T += 0.05) {
-      const [from, to] = filmAt(T);
-      expect(from, `at ${T}`).toBeGreaterThanOrEqual(last - 1e-6);
-      expect(to, `at ${T}`).toBeLessThan(LENGTH);
-      last = from;
-    }
-  });
-
-  it('turns back between two roles only, and flies the same way up as down', () => {
-    STANDS.slice(0, -1).forEach((s, k) => {
-      const T = (s.to + STANDS[k + 1]!.from) / 2;
-      expect(filmAt(T, true)[0] !== filmAt(T)[0], `after stand ${k}`).toBe(isRoll(k));
+  it('belong to the scroll: the loop at a stand, and between two the second of the way', () => {
+    STANDS.forEach((s, k) => {
+      for (const T of [s.from, s.rest, s.to])
+        for (const back of [false, true])
+          expect(cueAt(T, back)).toEqual({ clip: `stand-${k}`, at: null });
+      const next = STANDS[k + 1];
+      if (!next) return;
+      const way = lasts(`way-${k}`);
+      const quarter = s.to + (next.from - s.to) / 4;
+      expect(cueAt(quarter)).toEqual({ clip: `way-${k}`, at: expect.closeTo(way / 4) });
+      // on the way up the thread turns by a clip of its own, from the other end
+      expect(cueAt(quarter, true)).toEqual(
+        isRoll(k) ? { clip: `back-${k}`, at: expect.closeTo((ROLL_TIME * 3) / 4) } : cueAt(quarter),
+      );
     });
-    expect(STANDS.filter((_, k) => isRoll(k))).toHaveLength(ROLES - 1);
+    expect(cueAt(-1).clip).toBe('stand-0');
+    expect(cueAt(TOTAL + 1).clip).toBe(`stand-${STANDS.length - 1}`);
   });
 
-  it('flies to Projects and to Contact sooner than their films last, by playing them faster', () => {
-    expect([...TRAVEL]).toEqual([6, expect.closeTo(9.2 / 1.75), 11.4, 11.8]);
-    expect([0, 1, 2, 3].map((i) => paceAt(midFlight(i)))).toEqual([1, 1.75, 1, 2]);
-    expect(paceAt(holdRest(3))).toBe(1);
-    expect(paceAt(holdRest(4))).toBe(1);
-    expect(filmAt(midFlight(3))[0]).toBeCloseTo(restRange(standOf(3))[1] + 11.8);
-    expect(steer(50, [50.05, 50.05], true, 2)).toEqual({ do: 'play', rate: 2 });
-    expect(steer(50, [50.5, 50.5], true, 2)).toEqual({ do: 'play', rate: 3 });
+  it.each([
+    [0, ['way-0', 'stand-1']],
+    [1, ['way-1', 'stand-2', 'stand-0']],
+    [2, ['way-2', 'stand-3', 'back-1', 'stand-1']],
+    [4, ['way-4', 'stand-5', 'stand-3']], // from Projects back to the roles there is no clip
+    [6, ['stand-5']],
+  ])('wanted after stand %d are %j', (stand, want) => expect(after(stand)).toEqual(want));
+
+  it('have an address of their own for each recording, time of day and size', () => {
+    expect([0, 1, 2, 4].map(loopOf)).toEqual(['stand-0', 'stand-1', 'stand-4', 'stand-6']);
+    const wide = RUNGS.find((r) => r.cut === 'wide' && r.id === '1080-hevc')!;
+    expect(clipUrl('dusk', wide, 'way-3')).toBe(
+      `/city-video/${TAKE}/dusk-wide-1080-hevc/way-3.mp4`,
+    );
+    for (const r of RUNGS) {
+      expect(r.w / r.h).toBeCloseTo(r.cut === 'wide' ? 16 / 9 : 9 / 16);
+      expect([r.w % 2, r.h % 2]).toEqual([0, 0]); // no encoder takes odd ones
+      expect(r.type).toContain(r.codec === 'avc' ? 'avc1.' : 'hvc1.');
+    }
+  });
+});
+
+describe('keeping to the scroll', () => {
+  it.each([
+    ['in step', 1, 1.03, { rate: 1 }],
+    ['a little late: faster', 1, 1.2, { rate: expect.closeTo(1.3) }],
+    ['a little early: slower', 1, 0.8, { rate: expect.closeTo(0.7) }],
+    ['never so fast that it is seen', 1, 1.6, { rate: 1.5 }],
+    ['nor so slow', 1, 0.5, { rate: 0.6 }],
+    ['lost: it goes there', 0.2, 1.5, { to: 1.5 }],
+    ['too far on: it goes back', 2, 1, { to: 1 }],
+  ])('%s', (_, now, at, want) => expect(steer(now, at)).toEqual(want));
+
+  it.each(TRAVEL)('the words do not wait for the end of a flight of %d s', (seconds) => {
+    const at = (s: number) => wordsAt(s / seconds, seconds);
+    expect(at(0)).toEqual({ next: false, reading: 1 });
+    expect(at(0.5)).toEqual({ next: false, reading: 0 }); // the old ones have gone first
+    expect(at(0.6)).toEqual({ next: true, reading: expect.closeTo(0) });
+    expect(at(1.11)).toEqual({ next: true, reading: 1 });
+    expect(at(seconds)).toEqual({ next: true, reading: 1 });
   });
 
   it('finds the panel in a picture that is cut off at the sides of a taller phone', () => {
@@ -104,47 +122,25 @@ describe('the film of the city (ADR-123)', () => {
     expect(s.x).toBeCloseTo(whole.x * k - (900 * k - 412) / 2); // as much is lost on either side
     expect(spotIn(1, 412, 915)).toBeNull();
   });
+});
 
-  it('is for upright phones, unless it is turned off', () => {
-    expect(filmFor('phone', '', 412, 915)).toBe('tall');
-    expect(filmFor('phone', '?film=off', 412, 915)).toBeNull();
-    expect(filmFor('phone', '', 915, 412)).toBeNull();
-  });
+describe('who gets it', () => {
+  it.each([
+    ['a phone', '', 412, 915, false, 'tall'],
+    ['a phone on its side', '', 915, 412, false, 'wide'],
+    ['a computer', '', 1920, 1080, false, 'wide'],
+    ['a narrow window', '', 700, 1000, false, 'tall'],
+    ['not who asks for the live city', '?quality=high&film=off', 1920, 1080, false, null],
+    ['nor who wants less motion, and the 3D city all the same', '', 1920, 1080, true, null],
+  ] as const)('%s', (_, search, w, h, calm, cut) => expect(filmFor(search, w, h, calm)).toBe(cut));
 
-  it('is for weaker computers too, and for a strong one that asks (ADR-137)', () => {
-    expect(filmFor('medium', '', 1920, 1080)).toBe('wide');
-    expect(filmFor('low', '', 1366, 768)).toBe('wide');
-    expect(filmFor('low', '?film=off', 1366, 768)).toBeNull();
-    expect(filmFor('low', '', 700, 1000)).toBeNull();
-    expect(filmFor('high', '', 1920, 1080)).toBeNull();
-    expect(filmFor('high', '?film=on', 1920, 1080)).toBe('wide');
-    // a strong one that is at medium only for less motion
-    expect(filmFor('medium', '', 1920, 1080, true)).toBeNull();
-  });
-
-  it('is not sent to a weaker computer that saves data or wants less motion', () => {
-    const mid = { webgl2: true, cores: 8, memory: 8, gpu: 'Intel(R) Iris(R) Xe Graphics' };
-    const strong = { ...mid, cores: 16, gpu: 'NVIDIA GeForce RTX 4080' };
-    expect(staysStill(mid)).toBe(false);
-    expect(staysStill({ ...mid, saveData: true })).toBe(true);
-    expect(staysStill({ ...mid, reducedMotion: true })).toBe(true);
-    expect(staysStill({ ...strong, reducedMotion: true })).toBe(false);
-    expect(staysStill({ ...mid, touch: true, saveData: true })).toBe(false);
-  });
-
-  it('offers the smaller, cleaner kind first, and one that every phone can play', () => {
-    const [first, last] = filmSources('dusk');
-    expect(first!.src).toBe('/city-video/dusk-hevc.mp4');
-    expect(first!.type).toContain('hvc1');
-    expect(last!.src).toBe('/city-video/dusk-avc.mp4');
-    expect(last!.type).toContain('avc1');
-  });
-
-  it('has a wide cut for computers', () => {
-    expect(filmSources('dusk', 'wide').map((f) => f.src)).toEqual([
-      '/city-video/dusk-wide-hevc.mp4',
-      '/city-video/dusk-wide-avc.mp4',
-    ]);
+  it('is nobody who saves data or wants less motion, however strong the device', () => {
+    const strong = { webgl2: true, cores: 16, memory: 32, gpu: 'NVIDIA GeForce RTX 4080' };
+    for (const touch of [false, true]) {
+      expect(staysStill({ ...strong, touch })).toBe(false);
+      expect(staysStill({ ...strong, touch, saveData: true })).toBe(true);
+      expect(staysStill({ ...strong, touch, reducedMotion: true })).toBe(true);
+    }
   });
 
   it('is sent in the parts a phone asks for', () => {
@@ -155,7 +151,7 @@ describe('the film of the city (ADR-123)', () => {
   });
 });
 
-describe('is the city fast enough to fly in (ADR-137)', () => {
+describe('is the city fast enough to fly in (ADR-137, ADR-147)', () => {
   /** Frames of these lengths, the last one over and over. */
   const clock = (...ms: (number | null)[]) => {
     let n = 0;
@@ -173,29 +169,31 @@ describe('is the city fast enough to fly in (ADR-137)', () => {
     expect(await fastEnough(clock(400, 200, 100, 90, 80, 70, null, 16).next)).toBe(true);
   });
 
-  it('waits while the resolution comes down', async () => {
+  it('waits while the resolution comes down, unless the visitor chose it', async () => {
     const slow = Array<number>(60).fill(45);
-    expect(await fastEnough(clock(...slow, 25).next)).toBe(true);
-    expect(await fastEnough(clock(...slow, 25).next, 1)).toBe(false);
+    const easiest = vi.fn();
+    expect(await fastEnough(clock(...slow, 25).next, easiest)).toBe(true);
+    expect(easiest).not.toHaveBeenCalled();
+    expect(await fastEnough(clock(...slow, 25).next)).toBe(false);
   });
 
-  it('gives up at once on a hopeless one', async () => {
+  it.each([
+    [25, true],
+    [45, false],
+  ])('tries the lowest settings last: with %d ms a frame there, %s', async (then, fast) => {
+    let ms = 45;
+    const told: number[] = [];
+    const easiest = vi.fn(() => void (ms = then));
+    const next = () => Promise.resolve(ms);
+    expect(await fastEnough(next, easiest, (s) => told.push(s))).toBe(fast);
+    expect(easiest).toHaveBeenCalledOnce();
+    expect(told).toEqual([...told].sort((a, b) => a - b));
+    expect(told.at(-1)).toBeCloseTo(fast ? 5 / 7 : 1);
+  });
+
+  it('gives up soon on a hopeless one', async () => {
     const c = clock(120);
-    expect(await fastEnough(c.next)).toBe(false);
-    expect(c.asked()).toBeLessThan(20);
-  });
-
-  it('remembers for a month', () => {
-    const kept = new Map<string, string>();
-    const store = {
-      getItem: (k: string) => kept.get(k) ?? null,
-      setItem: (k: string, v: string) => void kept.set(k, v),
-    };
-    const now = Date.UTC(2027, 0, 1);
-    expect(wasSlow(store, now)).toBe(false);
-    keepSlow(store, now);
-    expect(wasSlow(store, now + 29 * 864e5)).toBe(true);
-    expect(wasSlow(store, now + 31 * 864e5)).toBe(false);
-    expect(wasSlow(null)).toBe(false);
+    expect(await fastEnough(c.next, () => {})).toBe(false);
+    expect(c.asked()).toBeLessThan(40);
   });
 });

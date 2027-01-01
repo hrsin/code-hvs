@@ -97,7 +97,9 @@ test('the name stands on the gates before the app is there, and nothing of the p
   page,
 }) => {
   await noApp(page);
+  const picture = page.waitForRequest(/\/stills\/hero-dusk-(wide|tall)\.webp/); // they open onto it
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await picture;
   await expect(page.locator('#gates')).toBeVisible();
   await expect(page.locator('#gates .gates__lit')).toHaveText(['HARSHVARDHAN', 'SINGH']);
   await expect(page.locator('.hero__kicker')).toHaveCount(0); // the app brings the hero's words, and hides them itself

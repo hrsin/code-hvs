@@ -75,12 +75,13 @@ test('the menu is a keyboard-usable dialog of real links', async ({ page }) => {
   await toggle.focus();
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('link', { name: /^About/ }).first()).toBeVisible();
+  const menu = page.locator('.metro'); // the bar above the page has links of the same names
+  await expect(menu.getByRole('link', { name: /^About/ }).first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(toggle).toBeFocused();
   await toggle.click();
-  await page
+  await menu
     .getByRole('link', { name: /^Contact/ })
     .first()
     .click();

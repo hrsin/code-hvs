@@ -3,45 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAIRS } from '@core/city/opening/fan';
 import { runGates } from '@core/city/opening/gates';
-import {
-  BACK,
-  backAt,
-  FORWARD,
-  HURRY,
-  lightsAt,
-  TEMPO,
-  TEMPO_TOUCH,
-} from '@core/city/opening/tempo';
+import { HURRY, TEMPO, TEMPO_TOUCH, WAIT } from '@core/city/opening/tempo';
 import { wordWay } from '@core/city/opening/way';
 import measured from '@ui/city/nameplate.json';
 import { cityContent } from '../../helpers/city';
-
-describe('the lights of the fan', () => {
-  it.each([
-    [-1, false, 1],
-    [0, false, 1], // the page is at work
-    [0.5, false, 5],
-    [1, false, 8], // the last waits for the city itself
-    [0, true, 9],
-  ])('at %d of the city, ready %s: %d of 9', (progress, ready, lit) =>
-    expect(lightsAt(progress, ready, 9)).toBe(lit),
-  );
-});
-
-describe('the camera behind its place', () => {
-  it('comes forward all the way, and never back', () => {
-    expect([backAt(-50), backAt(0), backAt(FORWARD), backAt(1e5)]).toEqual([BACK, BACK, 0, 0]);
-    for (let ms = 50; ms <= FORWARD; ms += 50) expect(backAt(ms)).toBeLessThan(backAt(ms - 50));
-  });
-  it('is still on its way when the leaves have gone', () =>
-    expect(FORWARD).toBeGreaterThan(TEMPO.part));
-});
-
-it('keeps a phone little more than a second, and nobody much longer than the city needs', () => {
-  const least = (t: typeof TEMPO) => t.wait + PAIRS * t.light + t.beat + t.part;
-  expect(least(TEMPO_TOUCH)).toBeLessThan(1200);
-  expect(least(TEMPO)).toBeLessThan(9000);
-});
 
 describe('the name', () => {
   const words = cityContent.identity.name.toUpperCase().split(' ');
@@ -112,9 +77,9 @@ describe('how they open', () => {
       `<div class="gates__leaf--${side}"><i class="gates__halo"></i>${'<i class="gates__light"></i>'.repeat(PAIRS)}</div>`;
     document.body.innerHTML = `<div id="gates">${leaf('left')}${leaf('right')}<p class="gates__name"></p></div>`;
     const el = document.getElementById('gates')!;
-    const city = { progress: 0, ready: false };
-    const o = { back: vi.fn(), parting: vi.fn(), over: vi.fn() };
-    const gates = runGates(el, { ...o, tempo, read: () => city, home: () => null });
+    const city = { ready: false };
+    const o = { parting: vi.fn(), over: vi.fn() };
+    const gates = runGates(el, { ...o, tempo, ready: () => city.ready, home: () => null });
     return {
       ...{ el, city, gates, ...o },
       lit: () => el.querySelectorAll('[data-lit="on"]').length / 2,
@@ -131,37 +96,55 @@ describe('how they open', () => {
   };
   const leaves = () => moved.filter((a) => a.el.className.startsWith('gates__leaf'));
 
-  it('light up with the city, and part once it is there', () => {
-    const g = shut();
-    g.city.progress = 0.5;
-    g.draw(3000);
-    expect([g.el.dataset.state, g.lit()]).toEqual(['shut', 5]);
+  it.each([
+    ['a computer', TEMPO],
+    ['a phone', TEMPO_TOUCH],
+  ])('part as soon as there is a picture behind them, on %s', (_, tempo) => {
+    const g = shut(tempo);
+    g.draw(300);
+    expect(g.el.dataset.state).toBe('shut');
     g.city.ready = true;
-    g.draw(1000);
-    expect([g.el.dataset.state, g.lit()]).toEqual(['parting', PAIRS]);
-    expect(leaves().map((a) => a.ms)).toEqual([TEMPO.part, TEMPO.part]);
+    g.draw(tempo.beat - 20);
+    expect([g.el.dataset.state, g.lit()]).toEqual(['struck', PAIRS]); // a line of light first
+    g.draw(60);
+    expect(g.el.dataset.state).toBe('parting');
+    expect(leaves().map((a) => a.ms)).toEqual([tempo.part, tempo.part]);
     expect(g.parting).toHaveBeenCalledOnce();
     expect(g.over).not.toHaveBeenCalled();
     g.arrive();
     expect(g.over).toHaveBeenCalledOnce();
-    g.draw(FORWARD);
-    expect(g.back).toHaveBeenLastCalledWith(0);
   });
 
-  it('do not wait for ever, nor on a phone at all', () => {
-    const slow = shut();
-    slow.draw(TEMPO.wait - 200);
-    expect(slow.parting).not.toHaveBeenCalled();
-    slow.draw(1500);
-    expect(slow.parting).toHaveBeenCalledOnce();
-    const phone = shut(TEMPO_TOUCH);
-    phone.draw(600);
-    expect(phone.parting).toHaveBeenCalledOnce();
+  it.each([
+    ['a computer', TEMPO],
+    ['a phone', TEMPO_TOUCH],
+  ])('wait 1.2 s for it at the longest, on %s', (_, tempo) => {
+    expect(WAIT).toBe(1200); // the owner's limit (ADR-146)
+    const g = shut(tempo);
+    g.draw(WAIT - 50);
+    expect(g.parting).not.toHaveBeenCalled();
+    g.draw(100);
+    expect(g.parting).toHaveBeenCalledOnce();
+  });
+
+  it('light their fan meanwhile, pair after pair, and keep the last for the opening', () => {
+    const g = shut();
+    const seen = Array.from({ length: 10 }, () => (g.draw(100), g.lit()));
+    expect(seen).toEqual([...seen].sort((a, b) => a - b));
+    expect(new Set(seen).size).toBeGreaterThan(6);
+    expect(seen.at(-1)).toBe(PAIRS - 1);
+  });
+
+  it('do not begin in a tab that nobody looks at', () => {
+    const g = shut();
+    vi.advanceTimersByTime(60_000); // no frame is drawn there
+    g.draw(WAIT - 200);
+    expect(g.parting).not.toHaveBeenCalled();
   });
 
   it.each([
     ['a computer', TEMPO, HURRY],
-    ['a phone', TEMPO_TOUCH, TEMPO_TOUCH.part],
+    ['a phone', TEMPO_TOUCH, HURRY],
   ])('open at once for whoever asks, and only once, on %s', (_, tempo, ms) => {
     const g = shut(tempo);
     g.draw(50);

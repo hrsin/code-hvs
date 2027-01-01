@@ -74,7 +74,8 @@ export function sizeFor(
     downlink === undefined || downlink === SAYS_AT_MOST || r.mbps * SPARE <= downlink;
   const fit = smooth(all, cut).filter((r) => r.w * r.h < under && carries(r));
   const want = needed(cut, view) * ENOUGH;
-  return fit.find((r) => short(r) >= want) ?? fit.findLast((r) => short(r) < want) ?? first;
+  // of the sharpest there are, too, the one with fewer bits
+  return fit.find((r) => short(r) >= Math.min(want, short(fit.at(-1)!))) ?? first;
 }
 
 /** Does a device that left out `dropped` of its last `total` pictures need a smaller film? */
