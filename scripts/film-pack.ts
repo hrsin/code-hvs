@@ -2,7 +2,7 @@
  * Dev-only: packs the recorded clips (film-clips.ts) for a GitHub release, one archive for each time of day and size, and
  * writes their names and sums to scripts/city-films.json, which the build goes by (city-films.ts).
  *
- *   npm run film:pack -- <folder outside the project> <release>     # release: city-film-3
+ *   npm run film:pack -- <folder outside the project> <release>     # release: city-film-4, and so on
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';

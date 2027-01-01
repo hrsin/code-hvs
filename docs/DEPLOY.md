@@ -11,7 +11,7 @@ it against a real preview deploy.
   `.vercel/output/config.json`. It also fails the build if an inline script isn't allowed by the
   CSP (see "Security headers" below).
 - On Vercel, `buildCommand` in `vercel.json` comes first (it overrides the dashboard's build command).
-  `scripts/city-films.ts` downloads the film of the city (2.2 GB) from the GitHub release named in
+  `scripts/city-films.ts` downloads the film of the city (2.6 GB) from the GitHub release named in
   `scripts/city-films.json`, checks it and unpacks it into `public/city-video/` (ADR-146, ADR-148). A
   size that cannot be had is left out. If a time of day or a shape has none, the log says so
   (`[city-films]`) and everybody gets the live city. `astro.config.mjs` tells the page which sizes

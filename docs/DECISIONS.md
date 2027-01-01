@@ -1559,5 +1559,5 @@ Values the brief does not pin, chosen here:
 - **The build** (`scripts/city-films.ts`) downloads the archives three at a time, checks each sum and unpacks only names like `stand-0.mp4`. `astro.config.mjs` then lists the whole sizes it finds.
 - **A new recording gets a new folder** (`TAKE`, now `take-4`).
 - **Numbers:** 15 clips in 9 sizes at 3 times of day are 405 clips, in 27 archives, 2.6 GB, in the release `city-film-4`. About 45 minutes on an RTX 5060.
-- **Known limits:** Windows with Edge and a good graphics card. Whether a Vercel build takes 2.2 GB was not yet tried when this was written.
+- **Known limits:** Windows with Edge and a good graphics card. Vercel's Hobby plan built a preview with 2.2 GB of clips in about a minute.
 - **Alternatives:** 405 single files in the release (many downloads); one archive for all (a size missing would be all missing); drawing each size on its own (several times as long).
