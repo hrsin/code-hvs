@@ -32,12 +32,12 @@ How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in i
 - [x] LC0 — Shared corridors, `npm run look` for pictures of the city from any place, worktrees run on the main packages — DONE (the commit that adds this line)
 - [ ] LC1 — Experience: the roles roll round the tower one by one as the page is scrolled; a shorter way to Projects — IN PROGRESS
 - [x] LC2 — The icon in Google's results — DONE d1ff866 (branch `lc/icon`, not joined yet). Owner, once it is live: Search Console, then request indexing
-- [ ] LC3 — The loading screen: is it gone, and suggestions — IN PROGRESS
+- [x] LC3 — The loading screen: the old one is gone; the name in the mist stands 5 to 11 s on a computer. Five suggestions with mock-ups given to the owner; nothing built — DONE (report only)
 - [ ] LC4 — Flying: WASD, Shift, Space for the view, the mouse to point — IN PROGRESS
 - [ ] LC5 — A river round the Herald's tower, and a canal to the edge — IN PROGRESS
 - [ ] LC6 — Metro branches, and a grand station in the Herald's tower — TODO (on top of LC5)
 - [ ] LC7 — Megastructures and mountains in the backdrop — TODO
-- [ ] LC8 — Glass and metal in place of stone — TODO
+- [ ] LC8 — Glass and metal in place of stone — IN PROGRESS
 - [ ] LC9 — Joined; tests updated and run once — TODO
 - [ ] LC10 — Films, stills, build prompt and docs — TODO
 
