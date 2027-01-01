@@ -5,7 +5,7 @@ export interface Tempo {
   /** the leaves' way */
   part: number;
 }
-/** The gates stay shut until there is something behind them, a still picture or the film, but never longer than this. */
+/** The leaves wait for something behind them, a still picture or the film, but never longer than this. */
 export const WAIT = 1200;
 export const TEMPO: Tempo = { beat: 120, part: 900 };
 export const TEMPO_TOUCH: Tempo = { beat: 60, part: 600 };

@@ -105,7 +105,7 @@ export function runGates(el: HTMLElement, o: GatesOptions): { open(): void; disp
       if (t - struck >= tempo.beat) part(tempo.part);
       return;
     }
-    if (o.ready() || t - began >= WAIT) {
+    if (o.ready() || t - began >= WAIT - tempo.beat) {
       struck = t;
       lit = pairs;
       el.dataset.state = 'struck';
