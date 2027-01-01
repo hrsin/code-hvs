@@ -12,7 +12,7 @@ export function AskPanel({ engine }: { engine: EngineHandle }) {
 
 /**
  * The browser's own dialog: it takes the focus and gives it back, keeps the rest of the page out of reach, and Escape
- * closes it. Scrolling on also counts as "Stay" (film/joined.ts).
+ * closes it. The page does not scroll under it (camera/scroll.ts).
  */
 function Question({ why, engine }: { why: Doubt; engine: EngineHandle }) {
   const box = useRef<HTMLDialogElement>(null);

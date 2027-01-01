@@ -10,7 +10,7 @@ import { type Tier, TIERS } from '../halcyon/engine/quality';
 import type { Answer, Errand } from './ahead.worker';
 
 /** ms between two looks at whether the moment is good. */
-const LOOK = 500;
+const LOOK = 250;
 
 export interface Ahead {
   /** The skyline, for whoever builds the city. It is given away once. */
