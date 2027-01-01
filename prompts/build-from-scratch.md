@@ -521,7 +521,7 @@ One pure function, `roleAt(T)`, says which role is in front and how far the thre
 - Position is a smooth spline through the keys, eased at both ends; attention is smoothed in time; roll follows the turning a little. The same time always gives the same picture. End of one flight and start of the next are the same pose.
 - `pace` is how many times faster than drawn each flight is flown: 1, 1.75, 1, 2. So they take 6, 5.3, 11.4 and 11.8 s.
 - The rig adds what makes it feel held: a glide that carries on 0.3 to 3 m towards the subject after landing, handheld wander (0.5, 0.35, 0.03, 0.35, 0.02 m at the five stops), and damped pointer yaw and parallax.
-- Tall screens: widen the lens to 1.42 times, at least 58° and at most 75°; raise the picture by 23 to 30% of its half height so the text has the lower part; drop the shift; at Experience stand 17 m nearer and at Skills 60 m further back, eased in over the end of the flight there.
+- Tall screens: widen the lens to 1.42 times, at least 58° and at most 75°; raise the picture by 23 to 30% of its half height (4% at Experience) so the text has the lower part; drop the shift; at Experience stand 17 m nearer and at Skills 60 m further back, eased in over the end of the flight there.
 - The lead car waits beside the first view, flies ahead of the camera on every flight, and turns away before each arrival.
 - Report each frame to the page: place on the timeline, stop, role in front, text visibility, pointer lean (plates sway up to 6 px against it), and in page pixels where the front project panel and the contact window are.
 

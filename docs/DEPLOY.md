@@ -208,7 +208,9 @@ switch keeps their own choice.
 Phones held upright and weaker computers show a recording, so a change to the city, or to the words in
 it, reaches them only with new films. **A film and the page must have the same timetable:** the films
 made before ADR-139 last 71.4 s and the page now expects 84.3 s, so the new city must not go live with
-`city-film-1` and `city-film-wide-1`. Its films are `city-film-2` and `city-film-wide-2`. You need Windows with Edge and a good graphics card, and about 1.6 GB free.
+`city-film-1` and `city-film-wide-1`. Its films are `city-film-2` and `city-film-wide-2`.
+
+You need Windows with Edge and a good graphics card, and about 1.6 GB free.
 1. `npm run dev` in one terminal. In another: `npm run film:record -- <folder outside the project>`.
    For one time of day add `night`; to try a few seconds of it, `night 0-3`.
 2. `npm run film:shrink -- <the same folder>` writes the six films into `public/city-video/` and
