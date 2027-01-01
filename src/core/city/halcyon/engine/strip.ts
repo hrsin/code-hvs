@@ -34,7 +34,7 @@ const {
   select,
 } = T;
 /** A column of windows between two piers, seen from more than about 150 m: one flat face, painted, melting to its average before it can shimmer. aCell.zw is metres; aux: spandrel surface, window height %, lit bias %, floor height in decimetres. */
-export function stripMaterial({ scans, glow }: Shared, tint?: N): MeshStandardNodeMaterial {
+export function stripMaterial({ scans, glow, alone }: Shared, tint?: N): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial();
   const P = slots();
   const aux = varying(attribute('aAux', 'vec4'));
@@ -170,7 +170,14 @@ export function stripMaterial({ scans, glow }: Shared, tint?: N): MeshStandardNo
       winM,
     ).toVar();
     P.rough.assign(rough);
-    const near = neighbours(positionWorld, nn, v.negate(), rough, max(pxm, py.mul(fh))).toVar();
+    const near = neighbours(
+      alone,
+      positionWorld,
+      nn,
+      v.negate(),
+      rough,
+      max(pxm, py.mul(fh)),
+    ).toVar();
     const shown = near.a.mul(smoothstep(0.35, 0.8, P.metal)).toVar();
     P.ao.assign(info.z.mul(skyOpen(positionWorld, nn)).mul(under).mul(shown.mul(0.9).oneMinus()));
     const alb = clamp(

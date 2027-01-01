@@ -38,7 +38,7 @@ export { hash1, hash2 } from './hash';
 export { slots, tangentOf, uplight, WARM, type Shared } from './solid-parts';
 /** The one material for metal, coated glass, paving, roofing and paint. The surface table says which; the mesh says where rain runs and edges rub. */
 export function solidMaterial(
-  { scans, reliefs, glow }: Shared,
+  { scans, reliefs, glow, alone }: Shared,
   tint?: N,
 ): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial();
@@ -218,7 +218,7 @@ export function solidMaterial(
       .add(glow.ahead(positionWorld.add(ray.mul(24))).mul(0.6))
       .toVar();
     // what the smooth ones mirror of the towers round them
-    const near = neighbours(positionWorld, nn, eye, rough, px).toVar();
+    const near = neighbours(alone, positionWorld, nn, eye, rough, px).toVar();
     const facing = smoothstep(0.35, 0.8, metal);
     const shown = near.a.mul(facing).toVar();
     const around = near.rgb

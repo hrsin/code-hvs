@@ -15,6 +15,8 @@ export interface Shared {
   scans: Texture;
   reliefs: DataArrayTexture;
   glow: GlowGrid;
+  /** A phone's walls mirror the sky alone, without the made-up towers opposite. */
+  alone?: boolean;
 }
 /** Direction to the right along a wall, matching how the kit lays out its metre coordinates. */
 export const tangentOf = (n: N): N =>

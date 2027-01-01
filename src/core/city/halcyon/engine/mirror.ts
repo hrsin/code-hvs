@@ -32,7 +32,7 @@ const WINDOW = 3.3;
  *
  * Gives the light that comes from those towers (rgb) and how much of the sky they hide (a).
  */
-export const neighbours = Fn(([p, n, v, rough, px]: N[]) => {
+const opposite = Fn(([p, n, v, rough, px]: N[]) => {
   const light = vec3(0).toVar();
   const hides = float(0).toVar();
   // far off, a whole mirrored tower is a few pixels, and its edge would only crawl
@@ -94,6 +94,9 @@ export const neighbours = Fn(([p, n, v, rough, px]: N[]) => {
   return vec4(light, hides);
 });
 const length2 = (r: N): N => min(dot(r.xz, r.xz).sqrt(), 1);
+
+export const neighbours = (alone: boolean | undefined, p: N, n: N, v: N, rough: N, px: N): N =>
+  alone ? vec4(0) : opposite(p, n, v, rough, px);
 
 /** How strongly a coated or bare metal face mirrors, by angle: its own tint straight on, everything at a glance. */
 export const sheen = (tint: N, n: N, v: N): N =>

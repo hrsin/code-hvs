@@ -55,7 +55,7 @@ export const isLit = Fn(([floorSeed, roomSeed, bias]: N[]) => {
   );
 });
 /** A real opening: frame, tilted panes that mirror the city, and a furnished room worked out by tracing the view ray into a box. */
-export function glassMaterial({ scans, glow }: Shared): MeshStandardNodeMaterial {
+export function glassMaterial({ scans, glow, alone }: Shared): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial();
   const P = slots();
   const aux = varying(attribute('aAux', 'vec4'));
@@ -217,7 +217,7 @@ export function glassMaterial({ scans, glow }: Shared): MeshStandardNodeMaterial
     P.rough.assign(mix(grime.mul(0.4).add(0.045), 0.5, frame));
     P.metal.assign(mix(coat.w, 0, frame));
     const base = mix(vec3(0.02, 0.026, 0.028).add(grime.mul(0.09)), coat.xyz, coat.w).toVar();
-    const near2 = neighbours(positionWorld, nn, v, float(0.06), px).toVar();
+    const near2 = neighbours(alone, positionWorld, nn, v, float(0.06), px).toVar();
     const shown = near2.a.mul(frame.oneMinus()).mul(info.z).toVar();
     const around = near2.rgb.mul(sheen(mix(vec3(0.04), coat.xyz, coat.w), nn, v)).mul(info.z);
     P.ao.assign(
