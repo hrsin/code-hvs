@@ -510,7 +510,7 @@ One pure function, `roleAt(T)`, says which role is in front and how far the thre
 
 - **Wheel:** three notches, or two swipes on a touchpad, the same way and less than 1.2 s apart, fly to the next stop, or at Experience turn to the next role. One alone moves the page a little inside its stop and never out of it. Count notches, not pixels; count one touchpad swipe once, by `event.timeStamp`.
 - **Finger:** one swipe is one stop or one role, as soon as it has gone 40 px. Take such swipes from the browser with a non-passive `touchmove`, or its coasting ends the flight. Leave it taps, sideways swipes, pinches, a zoomed page, a pull down at the very top, dialogs, sliders, and any card with more text to show that way.
-- **During a flight** further pushes of the wheel the same way do nothing, while another press of an arrow key is remembered and follows; the other way turns back along the same path.
+- **During a flight** further pushes of the wheel the same way do nothing, while another press of an arrow key is remembered and follows; the other way turns back along the same path. In the film (Part 18) a new push the same way, begun at least 0.35 s after the last one, or another press of the key, lands at once.
 - **Keys:** 1 to 5 for the stops; arrows up and down, Page Up and Down and Space for the next stop or role.
 - **Roles** turn in 1.7 s, forwards and back. Back from Projects cuts to the oldest role. The menu, the rail, number keys and links go to the newest.
 - The scroll bar works as on any page: the camera flies after it. A jump of more than 3.4 screens is a cut.
@@ -894,7 +894,7 @@ Everybody sees a recording of the city first: it is there within a second and pl
 - **In clips, never one long film:** seeking in a long one stands still. One table, `core/city/film/clips.ts`, names the clips, their seconds and their sizes; page, recorder and build all go by it.
   - a **loop** of 12 s for each place where the page rests (with three roles seven: `stand-0` to `stand-6`);
   - a **way** from each to the next (`way-k`), and **back** only between two roles (`back-k`), 1.7 s each between roles.
-  - A flight shows how it sets off and how it lands, in seconds of its path: 0 to 6 in 2.6 s; 0 to 2.9 in 1.2 and 6.2 to 9.2 in 1.5; 0 to 3.3 in 1.2 and 8.2 to 11.4 in 1.6; 0 to 2.4 in 1, 3.2 to 6 in 1.1 and 20.4 to 23.6 in 1.5. Two pieces melt into each other over 0.3 s. So the visitor travels 2.6, 2.4, 2.5 and 3 s.
+  - A flight's clip shows the whole way without a cut, as fast as the live city flies it (8.1): 6, 5.3, 11.4 and 11.8 s. Nobody has to sit through it: the words of the next stop are there after a second, and another push lands at once (8.2).
   - Every other jump, and a way whose clip is not there yet, melts straight to the goal's loop.
 - **Sizes:** 720p (3 Mbps) and 1080p (5.5) in H.264; 1080p (3.5), 1440p (6.5) and, wide only, 4K (12) in HEVC; 60 frames a second. `tall`, 9 by 16, for windows narrower than 0.8 of their height; `wide`, 16 by 9, for the rest.
 - **The right size for the device:** ask `mediaCapabilities.decodingInfo` what plays smoothly, and wait 350 ms at most. Begin with the lightest, and let the smallest that is as sharp as the window can show take over once it is fetched, as far as the line carries it with 30% to spare. Measure the line by the clips themselves. Over 12% of pictures dropped twice in a row, or 0.7 s without data: a smaller size.

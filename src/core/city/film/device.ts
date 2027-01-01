@@ -9,7 +9,7 @@ const FPS = 60;
 /** ms to wait for the browser's answer: the first picture matters more. */
 const PATIENCE = 350;
 
-/** The sizes the build found (astro.config.mjs): `take-3/dusk-wide-1080-hevc`. One that lacks a time of day is not offered. */
+/** The sizes the build found (astro.config.mjs): `take-4/dusk-wide-1080-hevc`. One that lacks a time of day is not offered. */
 export const sizesIn = (there: readonly string[]): Rung[] =>
   RUNGS.filter((r) => MOODS.every((m) => there.includes(`${TAKE}/${folder(m, r)}`)));
 

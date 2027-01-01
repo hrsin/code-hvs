@@ -136,6 +136,25 @@ describe('a finger', () => {
     expect(at()).toBe('1.0');
   });
 
+  it('in a film another swipe on the way lands at once, but not a turn between two roles', () => {
+    scroll.flies = () => true;
+    swipe(0, -200);
+    fly(2);
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 2000);
+    swipe(0, -200);
+    expect(at()).toBe('1.0');
+    scroll.step(1);
+    fly(0.8);
+    scroll.step(1);
+    expect(at()).toBe('on the way');
+    fly(6);
+    expect(at()).toBe('1.2'); // both steps, one after the other
+    scroll.step(1);
+    fly(1);
+    scroll.step(1);
+    expect(at()).toBe('2.0');
+  });
+
   it('a tap, a sideways swipe, a pinch and a pull at the very top are left alone', () => {
     expect(swipe(200, -30)).toBe(false);
     expect(swipe(0, 200)).toBe(false);

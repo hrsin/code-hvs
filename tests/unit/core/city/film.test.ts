@@ -38,7 +38,7 @@ describe('the clips', () => {
   });
 
   it('bring whoever scrolls there in three seconds at most', () =>
-    expect(TRAVEL).toEqual([2.6, 2.4, 2.5, 3]));
+    expect(TRAVEL).toEqual([6, 5.26, 11.4, 11.8]));
 
   it('are a loop for every stand, and a way between any two, back only among the roles', () => {
     const of = (kind: string) => CLIPS.filter((c) => c.startsWith(kind));
@@ -48,7 +48,7 @@ describe('the clips', () => {
     expect(new Set(CLIPS).size).toBe(CLIPS.length);
     for (const c of of('stand')) expect(lasts(c)).toBe(LOOP);
     for (const c of of('back')) expect(lasts(c)).toBe(ROLL_TIME);
-    expect(of('way').map(lasts)).toEqual([2.6, ROLL_TIME, ROLL_TIME, 2.4, 2.5, 3]);
+    expect(of('way').map(lasts)).toEqual([6, ROLL_TIME, ROLL_TIME, 5.26, 11.4, 11.8]);
   });
 
   it('belong to the scroll: the loop at a stand, and between two the second of the way', () => {

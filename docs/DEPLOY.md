@@ -230,7 +230,7 @@ first. `PACE` (`camera/holds.ts`) concerns only the live city. A change to the n
 
 ### Traffic
 Vercel's Hobby plan includes 100 GB a month, for the whole site. What the clips weigh, by the archives of
-`city-film-3` (one time of day; the page fetches ahead only what comes next, so few visits load them all):
+`city-film-4` (one time of day; the page fetches ahead only what comes next, so few visits load them all):
 
 | Size | One loop, about | All 15 clips | Visits that see everything in 100 GB |
 |---|---|---|---|

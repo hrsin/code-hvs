@@ -79,7 +79,7 @@ The film has the same interface (`film: true`). All callbacks and options are in
   (`camera/scroll.ts`, `swipe.ts`). It leads to the next stop, or at Experience to the next role.
 - **From Projects back** the page cuts to the oldest role. The menu, number keys and links go to the newest.
 - **`PACE`** says how many times faster than its path was drawn a flight is flown in the live city: 1, 1.75, 1, 2. The
-  film has shorter flights of its own (below).
+  film flies as fast; another push on the way lands at once.
 - **With less motion** there are no flights and the roles change by a cut.
 
 ## The film
@@ -90,7 +90,7 @@ build has no films. `film/clips.ts` is the table that page, recorder and build g
 | Clip | What | Lasts |
 |---|---|---|
 | `stand-0` to `stand-6` | a loop for each place where the page rests: arrival, three roles, Projects, Skills, Contact | 12 s |
-| `way-0` to `way-5` | from each to the next: departure, a melt, landing; between roles the whole turn | 2.6, 1.7, 1.7, 2.4, 2.5, 3 s |
+| `way-0` to `way-5` | from each to the next, the whole way | 6, 1.7, 1.7, 5.3, 11.4, 11.8 s |
 | `back-1`, `back-2` | from a role back to the newer one | 1.7 s |
 
 Every other jump melts straight to the goal's loop. The files of `film/`:

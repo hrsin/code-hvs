@@ -1296,7 +1296,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** `touch-action: none` on the page (also stops the cards and the pinch); keeping the browser's scroll and ignoring its coasting (iOS does not say when it ends).
 
 ### ADR-126: Smaller films, and where they live (2026-12-28, branch `feat/phone-city-video`)
-- **Changed by ADR-146 and ADR-148:** the film is 405 clips in nine sizes, in the release `city-film-3`, as one archive for each time of day and size. The sums are in `scripts/city-films.json`, no longer in the script. A size that is missing is left out; only if a time of day or a shape has none at all is the live city shown.
+- **Changed by ADR-146 and ADR-148:** the film is 405 clips in nine sizes, in the release `city-film-4`, as one archive for each time of day and size. The sums are in `scripts/city-films.json`, no longer in the script. A size that is missing is left out; only if a time of day or a shape has none at all is the live city shown.
 - **Size:** 81 MB for each time of day becomes 29 MB as HEVC (1080 by 1920, 60 frames a second, about 3.3 Mbps, a key frame each second). Phones without HEVC, or where it fails, take H.264 at 720 by 1280 (36 MB). The page offers both as `<source>` and the browser picks. Names: `public/city-video/{day,dusk,night}-{hevc,avc}.mp4`, still not in git.
 - **Why HEVC:** measured against the 4K recording and looked at. H.264 at 1080p shows coloured blocks in the day and dusk sky, even at 7 Mbps; HEVC does not at 3. AV1 was no better on this encoder, and fewer phones play it. 30 frames a second would save about a third, for less smooth flights (measured, not compared by eye).
 - **Hosting (owner's choice):** the six files (194 MB) are in the GitHub release `city-film-1`. The Vercel build (`buildCommand` in `vercel.json`) runs `scripts/city-films.ts`, which copies them into `public/city-video/` and checks each against its sha256. They are then served by the site itself: no new account, no other address in the security headers, no video in git's history. Only if all six are right is the build made with `PUBLIC_CITY_FILM=1`, so merging this turns the film on for phones. The free plan includes 100 GB of transfer a month, about 3,400 full viewings, shared with the rest of the site. If the copy fails the live city is shown. To turn the film off: take `buildCommand` out of `vercel.json`. New recordings go in a new release, with new sums in the script.
@@ -1468,7 +1468,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** letters that light up one by one; keeping the flight through the name.
 
 ### ADR-139: The roles hang on a screw thread, one in front at a time (2027-01-01, branch `feat/living-city`)
-- **Changed by ADR-146:** the film has a clip for each role and each turn, forwards and back, so `filmAt` and `scrollAt` are gone. In the film Experience to Projects takes 2.4 s.
+- **Changed by ADR-146:** the film has a clip for each role and each turn, forwards and back, so `filmAt` and `scrollAt` are gone. In the film Experience to Projects takes as long as in the live city.
 - **Why:** three panes side by side hid the order of the roles.
 - **Decision:** the panes hang on a thread that turns and climbs with the scroll. One stands in front, the next older one waits lower on the right, and a step rolls the front one away up to the left (1.7 s). Each pane begins with its dates. The rail in front carries months, years and each role's stretch in its own colour; a fixed ring marks the time in view.
 - **Moving:** one push of the wheel, touchpad or finger, or one arrow key, is one role. Coming back from Projects cuts to the oldest role; the menu, the number keys and links go to the newest. With less motion the roles change by a cut. `step(by)` is new on the engine, live and film.
@@ -1528,7 +1528,7 @@ Values the brief does not pin, chosen here:
 ### ADR-146: The film in clips, for everybody (2027-01-01, branch `feat/film-first`)
 - **Why (owner):** a portfolio gives its information fast and keeps it within reach; exploring the 3D city comes second. The site felt frozen after landing: the film stood still 2 s after the gates opened, strong computers waited 7 s for the 3D city, and flights took 5 to 12 s.
 - **Decision:** everybody gets a film made of short clips. The live city is only for flying, for `?film=off`, and where the build has no films or the film fails to load.
-- **The clips** (`film/clips.ts`, which page, recorder and build go by): a loop of 12 s for each of the seven stands, a way from each to the next, and ways back only between two roles. A flight shows how it sets off, melts, and shows how it lands: 2.6, 2.4, 2.5 and 3 s. Every other jump, and a way whose clip is not there yet, melts straight to the goal.
+- **The clips** (`film/clips.ts`, which page, recorder and build go by): a loop of 12 s for each of the seven stands, a way from each to the next, and ways back only between two roles. A flight shows the whole way without a cut, as fast as the live city flies it: 6, 5.3, 11.4 and 11.8 s. Every other jump, and a way whose clip is not there yet, melts straight to the goal.
 - **A size for each device** (`RUNGS`, `film/size.ts`): 720p and 1080p in H.264; 1080p, 1440p and, wide only, 4K in HEVC. The browser says what it plays smoothly. The film begins with the lightest size, and the right one takes over as soon as it is fetched. If pictures are dropped or the line stalls, a smaller one follows.
 - **Still pictures** for devices that save data, want less motion, are on 2G or cannot play even the lightest size. Every stop's picture is also fetched under the film, for a jump to a clip that is not there yet.
 - **Playing** (`film/reel.ts`): up to three videos at once. What comes next is fetched whole and played from memory (`larder.ts`, up to 120 MB).
@@ -1538,6 +1538,7 @@ Values the brief does not pin, chosen here:
 - **Traffic:** all clips of one time of day in one size weigh 40 MB at 720p, 52 at 1080p (HEVC), 109 at 1440p and 194 at 4K; a loop alone is about 6 MB at 1080p and 23 at 4K. Vercel's Hobby plan includes 100 GB a month: some 1,900 visits that see everything at 1080p, or 500 at 4K. DEPLOY.md, section 10, has the table.
 - **Changed interface:** `Scroller.flies` is new. `filmFor` takes only the address, the window and `calm`. `PUBLIC_CITY_FILMS` lists the sizes a build found; `PUBLIC_CITY_FILM_WIDE` is gone.
 - **Known limits:** panels and skills in the picture cannot be clicked; the plates do it. A loop has one key frame, so nothing seeks in it: it always starts at its beginning. 2.2 GB of clips are in each deployment.
+- **The whole way (owner, 2027-01-01, on the preview):** flights were first cut to 2.4 to 3 s, departure and landing with a melt between. The owner wants the travel in the film. So that it holds nobody up, the next section's words come after a second as before, and another push on the way lands at once (`Scroller.hasten`, `cutShort`; films only).
 - **Alternatives:** one long film with seeks (it stood still); adaptive streaming (a library, and less control at the joins); always 4K; the live city on strong computers (the long wait).
 
 ### ADR-147: The 3D city is prepared in the background, and a warning takes the place of the refusal (2027-01-01, branch `feat/film-first`)
@@ -1556,7 +1557,7 @@ Values the brief does not pin, chosen here:
 - **Loops without a seam:** the last 0.6 s melt into the first, and the camera breathes once round in the 12 s, so that the loop has no beginning.
 - **One key frame in a loop,** because a key frame looks a little different from its neighbours. Ways have four a second, for seeking.
 - **The build** (`scripts/city-films.ts`) downloads the archives three at a time, checks each sum and unpacks only names like `stand-0.mp4`. `astro.config.mjs` then lists the whole sizes it finds.
-- **A new recording gets a new folder** (`TAKE`, now `take-3`).
-- **Numbers:** 15 clips in 9 sizes at 3 times of day are 405 clips, in 27 archives, 2.2 GB, in the release `city-film-3`. About 30 minutes on an RTX 5060.
+- **A new recording gets a new folder** (`TAKE`, now `take-4`).
+- **Numbers:** 15 clips in 9 sizes at 3 times of day are 405 clips, in 27 archives, 2.2 GB, in the release `city-film-4`. About 45 minutes on an RTX 5060.
 - **Known limits:** Windows with Edge and a good graphics card. Whether a Vercel build takes 2.2 GB was not yet tried when this was written.
 - **Alternatives:** 405 single files in the release (many downloads); one archive for all (a size missing would be all missing); drawing each size on its own (several times as long).

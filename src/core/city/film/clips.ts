@@ -7,7 +7,7 @@ import type { CityMood } from '../theme';
 import { isRoll, ROLL_TIME, standAt, standOf, STANDS } from '../halcyon/camera/holds';
 
 /** Folder of this recording. A new one gets a new name, so that browsers may keep the old files for good. */
-export const TAKE = 'take-3';
+export const TAKE = 'take-4';
 
 /** `tall`: for phones held upright. `wide`: for everything else. */
 export type FilmCut = 'tall' | 'wide';
@@ -24,24 +24,15 @@ export interface Shot {
 /** Seconds in which one shot melts into the next; both run meanwhile. */
 export const MELT = 0.3;
 /**
- * The flights, one for each section but the last. Whoever scrolls wants to arrive, so the long ones show how they set off, a
- * glimpse, and how they land. The whole way is there for those who fly themselves.
+ * The flights, one for each section but the last: the whole way, as the live city flies it (PACE in holds.ts). Nobody has to
+ * wait for the end of it: the words of the place ahead are there after a second (timing.ts), and another push lands at once
+ * (scroll.ts). A flight may also be made of several shots that melt into each other.
  */
 export const SHOTS: readonly (readonly Shot[])[] = [
-  [{ from: 0, to: 6, lasts: 2.6 }],
-  [
-    { from: 0, to: 2.9, lasts: 1.2 },
-    { from: 6.2, to: 9.2, lasts: 1.5 },
-  ],
-  [
-    { from: 0, to: 3.3, lasts: 1.2 },
-    { from: 8.2, to: 11.4, lasts: 1.6 },
-  ],
-  [
-    { from: 0, to: 2.4, lasts: 1 },
-    { from: 3.2, to: 6, lasts: 1.1 },
-    { from: 20.4, to: 23.6, lasts: 1.5 },
-  ],
+  [{ from: 0, to: 6, lasts: 6 }],
+  [{ from: 0, to: 9.2, lasts: 5.26 }],
+  [{ from: 0, to: 11.4, lasts: 11.4 }],
+  [{ from: 0, to: 23.6, lasts: 11.8 }],
 ];
 const length = (shots: readonly Shot[]): number =>
   shots.reduce((s, x) => s + x.lasts, 0) - MELT * (shots.length - 1);

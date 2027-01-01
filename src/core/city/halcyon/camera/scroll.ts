@@ -6,10 +6,14 @@ const ROLLED = STANDS[standOf(1) + 1]!.from - STANDS[standOf(1)]!.to;
 const rollTime = (way: number): number =>
   Math.min(1.7 * ROLL_TIME, Math.max(0.5, (ROLL_TIME * way) / ROLLED));
 
+/** ms without a push after which the next one is a new one, and seconds of a flight that are always shown. */
+const PAUSE = 350;
+const SEEN = 0.5;
+
 /**
  * Page scroll is the only state: the scroll bar, keys and pinch zoom work as on any page.
  * Three wheel notches, or two swipes on a touchpad, the same way within 1.2 s of each other go on to the next stand: the next role at Experience, where the thread turns, and otherwise a flight to the next stop. One alone moves the page only inside its stand.
- * One swipe of a finger does the same (swipe.ts).
+ * One swipe of a finger does the same (swipe.ts). Where a film is flown through, doing it again on the way lands at once.
  */
 export class Scroller {
   /** Current place on the timeline, in screens. */
@@ -28,6 +32,8 @@ export class Scroller {
   } | null = null;
   /** Another step asked for by key on the way: taken on arrival. */
   private more = 0;
+  /** A new push has begun since the flight did. */
+  private again = false;
   private count = 0;
   private last = 0;
   private dir = 0;
@@ -214,6 +220,7 @@ export class Scroller {
     if (this.busy) return;
     if (this.flight && !this.flight.nudge) {
       if (Math.sign(this.flight.to - this.flight.from) !== dir) this.go(this.flight.goal + dir);
+      else this.hasten(need, now, many);
       return;
     }
     this.count = dir === this.dir && now - this.last < 1200 ? this.count + many : many;
@@ -222,11 +229,29 @@ export class Scroller {
     const k = this.stand;
     if (this.count >= need) {
       this.count = 0;
+      this.again = false;
       this.go(k + dir);
       return;
     }
     const { from, to } = STANDS[k]!;
     this.nudge(Math.min(to, Math.max(from, this.T + dir * 0.16)));
+  }
+  /** Pushed on during the flight of a film, and not just with the rest of the push that began it: whoever does that wants to be there. */
+  private hasten(need: number, now: number, many: number): void {
+    if (now - this.last > PAUSE) {
+      this.again = true;
+      this.count = 0;
+    }
+    this.last = now;
+    if (this.again && (this.count += many) >= need) this.cutShort();
+  }
+  /** Ends a film's flight at its goal. Between two roles there is hardly anything to cut short. */
+  private cutShort(): boolean {
+    const f = this.flight;
+    if (!this.flies || !f || f.t < SEEN || f.to < f.from || isRoll(f.goal - 1)) return false;
+    this.count = 0;
+    this.go(f.goal, false, true);
+    return true;
   }
   private nudge(to: number): void {
     this.flight = { from: this.T, to, t: 0, time: 0.35, goal: this.stand, nudge: true };
@@ -240,8 +265,9 @@ export class Scroller {
     if (this.paused || this.busy) return;
     const f = this.flight;
     if (!f || f.nudge) this.go(this.stand + by);
-    else if (Math.sign(f.to - f.from) === by) this.more = by;
-    else this.go(f.goal + by);
+    else if (Math.sign(f.to - f.from) === by) {
+      if (!this.cutShort()) this.more = by;
+    } else this.go(f.goal + by);
   }
   /**
    * Goes to a stand. The next section is reached by its whole flight, in the seconds given for it, and another role by turning the thread, either way.
