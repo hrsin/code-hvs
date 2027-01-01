@@ -81,7 +81,7 @@ test('the rest of the city is loaded for the first flight, which can be called o
   await expect(show.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
 
   const panel = page.locator('.fetch');
-  const bar = page.getByRole('progressbar', { name: 'The rest of the city' });
+  const bar = page.getByRole('progressbar', { name: 'Getting the city ready to fly' });
   const flying = page.getByRole('group', { name: 'Flying' });
   await expect(panel).toBeHidden();
   const at = await page.evaluate(() => scrollY);
@@ -89,7 +89,7 @@ test('the rest of the city is loaded for the first flight, which can be called o
   // called off midway: the page is as it was
   await page.keyboard.press('f');
   await expect(bar).toBeVisible({ timeout: 90_000 });
-  await expect(panel.getByRole('status')).toHaveText('Getting the rest of the city ready');
+  await expect(panel.getByRole('status')).toHaveText('Getting the city ready to fly');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden({ timeout: 90_000 });
   await expect(flying).toHaveCount(0);
@@ -428,192 +428,28 @@ test('on a phone held sideways the skills stay in one line under the tree', asyn
   await expect(last).toBeInViewport({ ratio: 0.9 });
 });
 
-test.describe('the opening, on a first visit', () => {
-  // the fixture's own page has been here before, and waits for the city in goto
-  const hold = async (page: Page) => {
-    let release = () => {};
-    const held = new Promise<void>((r) => (release = r));
-    await page.route(/\/Engine\.[^/]*\.js/, async (route) => {
-      await held;
-      await route.continue();
-    });
-    return release;
-  };
-  const opening = (page: Page) => page.locator('.opening');
-  /** The gates began to open at once, and a moment later they have gone: the page has taken over (ADR-138). */
-  const opened = async (page: Page, by: string) => {
-    await expect(state(page), by).not.toHaveAttribute('data-opening', { timeout: 500 });
-    await expect(page.locator('#gates, .opening'), by).toHaveCount(0, { timeout: 3000 }); // 0.75 s
-    await expect(page.locator('.ui'), by).toHaveClass(/is-ready/);
-  };
-  /** They were never shown. */
-  const none = async (page: Page, why: string) => {
-    await expect(page.locator('.ui'), why).toHaveClass(/is-ready/);
-    await expect(page.locator('#gates:visible, .opening'), why).toHaveCount(0);
-  };
-  const TOO_QUICK =
-    'on a touch device it is over in about a second (ADR-110): see the last test here';
-
-  test('a slow city does not keep the visitor, nor move them when it comes', async ({
-    context,
-    isMobile,
-  }) => {
-    const page = await context.newPage();
-    const errors = trackErrors(page);
-    const release = await hold(page);
-    await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
-    if (!isMobile) {
-      await expect(opening(page)).toBeVisible();
-      await expect(page.locator('#gates')).toBeVisible();
-      await expect(page.locator('.hero__kicker')).toHaveCSS('opacity', '0'); // not through the letters
-      await expect(page.getByRole('status').filter({ hasText: 'Building the city' })).toBeVisible();
-    }
-    await expect(heading(page)).toHaveAccessibleName('Harshvardhan Singh'); // there from the start
-    await expect(page.locator('#gates, .opening')).toHaveCount(0, { timeout: 15_000 }); // 7 s, and 1.9 to open
-    await expect(page.locator('.hero__kicker')).toHaveCSS('opacity', '1');
-    await expect(page.locator('#hero')).toHaveAttribute('data-on', 'true');
-    await expect(page.locator('.ui')).toHaveClass(/is-ready/);
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true');
-    release();
-    await expect(state(page)).toHaveAttribute('data-city', 'ready', { timeout: CITY_TEST });
-    await drawn(page);
-    await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true');
-    expect(errors).toEqual([]);
+test('a city that is slow to come keeps nobody at the gates, and does not move them when it does', async ({
+  context,
+}) => {
+  const page = await context.newPage(); // a first visit; the gates themselves are in opening.spec.ts
+  const errors = trackErrors(page);
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(/\/Engine\.[^/]*\.js/, async (route) => {
+    await held;
+    await route.continue();
   });
-
-  test('a wheel, a key and the button each end it at once', async ({ context, isMobile }) => {
-    test.skip(isMobile, TOO_QUICK);
-    for (const on of ['wheel', 'key', 'Skip'] as const) {
-      const page = await context.newPage(); // a tab of its own: a first visit again
-      await hold(page);
-      await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
-      await expect(opening(page)).toBeVisible();
-      if (on === 'wheel') await page.mouse.wheel(0, 100);
-      if (on === 'key') await page.keyboard.press('ArrowDown');
-      if (on === 'Skip') await page.getByRole('button', { name: 'Skip' }).click();
-      await opened(page, on);
-      await page.close();
-    }
-  });
-
-  test('a key that ends it does nothing else, and one alone does nothing', async ({
-    context,
-    isMobile,
-  }) => {
-    test.skip(isMobile, 'a phone has no keyboard');
-    const page = await context.newPage();
-    await hold(page);
-    await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
-    await expect(opening(page)).toBeVisible();
-    await page.evaluate(() =>
-      addEventListener('keydown', (e) => (document.documentElement.dataset.heard = e.key)),
-    );
-    await page.keyboard.press('Control'); // silences a screen reader, and is no wish to get on
-    await expect(opening(page)).toBeVisible();
-    await expect(state(page)).toHaveAttribute('data-heard', 'Control');
-    await page.keyboard.press('3'); // the city would fly to Skills
-    await opened(page, '3');
-    await expect(state(page)).toHaveAttribute('data-heard', 'Control');
-    await page.keyboard.press('3'); // from now on it is the page's
-    await expect(state(page)).toHaveAttribute('data-heard', '3');
-  });
-
-  test('a click ends it too, and a page opened meanwhile ends it for good', async ({
-    context,
-    isMobile,
-  }) => {
-    test.skip(isMobile, TOO_QUICK);
-    const page = await context.newPage();
-    await hold(page);
-    await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
-    await expect(opening(page)).toBeVisible();
-    await page.mouse.click(200, 200);
-    await opened(page, 'click');
-    await expect(page).toHaveURL(/quality=low$/); // it opened nothing behind it
-
-    const other = await context.newPage();
-    await hold(other);
-    await other.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
-    await expect(opening(other)).toBeVisible();
-    const go = (path: string) =>
-      other.evaluate((p) => {
-        history.pushState(null, '', p);
-        dispatchEvent(new PopStateEvent('popstate'));
-      }, path);
-    await go('/about');
-    await expect(opening(other)).toHaveCount(0);
-    await go('/');
-    await none(other, 'back from a page');
-  });
-
-  test('it plays once in a tab, and never where less motion is asked for or a section is', async ({
-    context,
-    isMobile,
-  }) => {
-    const page = await context.newPage();
-    await hold(page);
-    await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
-    if (isMobile) await expect(page.locator('.ui')).toHaveClass(/is-ready/);
-    else await expect(opening(page)).toBeVisible();
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await none(page, 'a second time');
-    for (const [path, reducedMotion] of [
-      ['/?quality=low', 'reduce'],
-      ['/?quality=low#skills', 'no-preference'],
-    ] as const) {
-      const other = await context.newPage();
-      await hold(other);
-      await other.emulateMedia({ reducedMotion });
-      await other.goto(path, { waitUntil: 'domcontentloaded' });
-      await none(other, `${path} ${reducedMotion}`);
-    }
-  });
-
-  test('on a touch device it plays, but does not wait for the city', async ({
-    browser,
-    browserName,
-  }) => {
-    test.skip(browserName === 'firefox', 'Firefox has no phone emulation');
-    const context = await browser.newContext({
-      viewport: { width: 412, height: 839 },
-      hasTouch: true,
-      isMobile: true,
-    });
-    const page = await context.newPage();
-    await page.addInitScript(() => {
-      const times: number[] = ((window as Window & { opened?: number[] }).opened = []);
-      const look = () => {
-        // from when the app takes the gates over until they have gone; `data-opening` ends when they begin to part
-        const due = times.length
-          ? !document.getElementById('gates')
-          : 'opening' in (document.documentElement?.dataset ?? {});
-        if (due && times.length < 2) times.push(performance.now());
-      };
-      new MutationObserver(look).observe(document, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ['data-opening'],
-      });
-    });
-    const release = await hold(page); // no city at all until the end of the test
-    await page.goto('/?quality=phone', { waitUntil: 'domcontentloaded' });
-    await expect
-      .poll(() => page.evaluate(() => (window as Window & { opened?: number[] }).opened!.length))
-      .toBe(2);
-    const [from, to] = await page.evaluate(
-      () => (window as Window & { opened?: number[] }).opened!,
-    );
-    expect(to! - from!).toBeGreaterThan(850); // it was seen
-    expect(to! - from!).toBeLessThan(3000); // 1.1 s, and room for a slow test machine
-    await expect(opening(page)).toHaveCount(0);
-    await expect(page.locator('.ui')).toHaveClass(/is-ready/);
-    await expect(state(page)).toHaveAttribute('data-city', 'loading');
-    await expect(heading(page)).toBeVisible();
-    release();
-    await context.close();
-  });
+  await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.ui')).toHaveClass(/is-ready/);
+  await expect(page.locator('#gates')).toHaveCount(0, { timeout: 15_000 }); // 2.1 s at the longest, with a card
+  await expect(state(page)).toHaveAttribute('data-city', 'loading');
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true');
+  release();
+  await expect(state(page)).toHaveAttribute('data-city', 'ready', { timeout: CITY_TEST });
+  await drawn(page);
+  await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true');
+  expect(errors).toEqual([]);
 });
 
 test('a lost graphics context leaves a readable page', { tag: '@once' }, async ({ page }) => {

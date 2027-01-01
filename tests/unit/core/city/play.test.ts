@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 /** The words and numbers of flying, photographing and arriving; the flight itself is the city's. */
-import { afterEach, describe, expect, it } from 'vitest';
-import { ARRIVED_KEY, bootArrival } from '../../../../src/core/city/arrival';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  ARRIVED_FOR,
+  ARRIVED_KEY,
+  bootArrival,
+  bootPicture,
+} from '../../../../src/core/city/arrival';
 import { edgeAdvice, kmh } from '../../../../src/core/city/flight';
 import { DIALS, fromSlider, pictureName, reading, toSlider } from '../../../../src/core/city/lens';
 import {
@@ -86,27 +91,68 @@ describe('the hidden sensors', () => {
   });
 });
 
-describe('bootArrival', () => {
-  const visit = (pathname: string, hash = '', calm = false, seen = false) => {
+describe('a first visit', () => {
+  const NOW = Date.parse('2026-12-25T12:00:00Z');
+  const DAY = 24 * 60 * 60 * 1000;
+  beforeEach(() => vi.useFakeTimers({ now: NOW }));
+  afterEach(() => vi.useRealTimers());
+
+  const visit = (path: string, o: { calm?: boolean; last?: string | null; blocked?: boolean }) => {
+    const { pathname, hash } = new URL(path, 'https://x');
     const root = { dataset: {} as DOMStringMap };
-    bootArrival(
-      {
-        location: { pathname, hash },
-        matchMedia: () => ({ matches: calm }),
-        sessionStorage: { getItem: (k: string) => (seen && k === ARRIVED_KEY ? '1' : null) },
-        document: { documentElement: root },
-      } as never,
-      ARRIVED_KEY,
-    );
+    const win = {
+      location: { pathname, hash },
+      matchMedia: () => ({ matches: !!o.calm }),
+      localStorage: {
+        getItem: (k: string) => {
+          if (o.blocked) throw new Error('blocked');
+          return k === ARRIVED_KEY ? (o.last ?? null) : null;
+        },
+      },
+      document: { documentElement: root },
+    };
+    bootArrival(win as never, ARRIVED_KEY, ARRIVED_FOR);
     return 'arrive' in root.dataset;
   };
-  it('begins above the clouds at the front door, once', () => {
-    expect(visit('/')).toBe(true);
-    expect(visit('/', '', false, true)).toBe(false);
-  });
-  it('never on the way to somewhere, nor for those who asked for less motion', () => {
-    expect(visit('/about')).toBe(false);
-    expect(visit('/', '#skills')).toBe(false);
-    expect(visit('/', '', true)).toBe(false);
+  it.each([
+    ['at the front door', '/', {}, true],
+    ['not on the way to a page', '/about', {}, false],
+    ['nor to a section', '/#skills', {}, false],
+    ['nor where less motion is asked for', '/', { calm: true }, false],
+    ['nor where nothing can be remembered', '/', { blocked: true }, false],
+    ['not again within 30 days', '/', { last: String(NOW - 29 * DAY) }, false],
+    ['but after them', '/', { last: String(NOW - 31 * DAY) }, true],
+    ['and over what is no time', '/', { last: 'junk' }, true],
+  ])('begins before the gates: %s', (_, path, o, shown) => expect(visit(path, o)).toBe(shown));
+
+  /** What the page asks for, before the app has loaded. */
+  const asks = (path: string, fine: boolean, mood: string, siteTheme?: Promise<void>) => {
+    const { pathname, hash } = new URL(path, 'https://x');
+    const doc = document.implementation.createHTMLDocument();
+    doc.documentElement.dataset.mood = mood;
+    const matchMedia = (q: string) => ({ matches: q === 'mouse' && fine });
+    const win = { location: { pathname, hash }, matchMedia, document: doc };
+    bootPicture({ ...win, ...(siteTheme ? { siteTheme } : {}) } as never, 'mouse');
+    return {
+      doc,
+      links: () => [...doc.querySelectorAll('link')].map((l) => l.getAttribute('href')),
+    };
+  };
+  it.each([
+    ['/', true, 'dusk', ['/stills/hero-dusk-wide.webp']],
+    ['/', false, 'day', ['/stills/hero-day-tall.webp']],
+    ['/#skills', true, 'dusk', []], // another picture is seen first there
+    ['/about', true, 'dusk', []],
+  ])('at %s (mouse: %s) by %s asks at once for %j', (path, fine, mood, want) =>
+    expect(asks(path, fine, mood).links()).toEqual(want),
+  );
+  it('waits with the picture until the time of day is known', async () => {
+    let known = () => {};
+    const a = asks('/', true, 'dusk', new Promise((ok) => (known = ok)));
+    expect(a.links()).toEqual([]);
+    a.doc.documentElement.dataset.mood = 'night';
+    known();
+    await Promise.resolve();
+    expect(a.links()).toEqual(['/stills/hero-night-wide.webp']);
   });
 });
