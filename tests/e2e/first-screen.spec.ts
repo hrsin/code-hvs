@@ -100,7 +100,7 @@ test('the name stands on the gates before the app is there, and nothing of the p
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#gates')).toBeVisible();
   await expect(page.locator('#gates .gates__lit')).toHaveText(['HARSHVARDHAN', 'SINGH']);
-  await expect(page.locator('.hero__kicker:visible').first()).toHaveCSS('opacity', '0');
+  await expect(page.locator('.hero__kicker')).toHaveCount(0); // the app brings the hero's words, and hides them itself
   const words = await page.evaluate(async () => {
     await document.fonts.load("900 expanded 100px 'Archivo Name'", 'A');
     return [...document.querySelectorAll<HTMLElement>('.gates__word')].map((e) => {
