@@ -33,7 +33,7 @@ How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in i
 - [ ] LC1 — Experience: the roles roll round the tower one by one as the page is scrolled; a shorter way to Projects — IN PROGRESS
 - [x] LC2 — The icon in Google's results — DONE d1ff866 (branch `lc/icon`, not joined yet). Owner, once it is live: Search Console, then request indexing
 - [x] LC3 — The loading screen: the old one is gone; the name in the mist stands 5 to 11 s on a computer. Five suggestions with mock-ups given to the owner; nothing built — DONE (report only)
-- [ ] LC11 — The opening becomes the Gates of Halcyon: art-deco gates of dark glass and brass slide open onto the city, the flight through the name goes (owner's choice, 2027-01-01) — IN PROGRESS
+- [x] LC11 — The opening becomes the Gates of Halcyon: art-deco gates of dark glass and brass slide open onto the city, the flight through the name goes (owner's choice, 2027-01-01) — DONE 8751ed8 (branch `lc/opening`, not joined yet)
 - [x] LC4 — Flying: WASD, Shift, Space for the view, the mouse to point — DONE 2167ab5 (branch `lc/flight`, not joined yet)
 - [x] LC5 — A river round the Herald's tower, and a canal to the edge — DONE d61c52c (branch `lc/river`, not joined yet)
 - [ ] LC6 — Metro branches, and a grand station in the Herald's tower; the flight to Contact looks down on river and station — IN PROGRESS (on top of LC5)
