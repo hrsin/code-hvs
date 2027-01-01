@@ -61,6 +61,7 @@ import Nameplate from './Nameplate.astro';
 import PlainLinks from './PlainLinks.astro';
 import PlainPage from './PlainPage.astro';
 import SEO from './SEO.astro';
+import SiteIcons from './SiteIcons.astro';
 
 interface Props {
   route: CityRoute;
@@ -87,9 +88,7 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <SiteIcons />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content={THEME_INK[themeOf(DEFAULT_MOOD)]} />
     {/* Before the first paint: JS is on, the time of day that was chosen or is the site's default, and whether the visit

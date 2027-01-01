@@ -43,6 +43,7 @@ import Cursor from './Cursor.astro';
 import TransitionOverlay from './TransitionOverlay.astro';
 import Loader from './Loader.astro';
 import SEO from './SEO.astro';
+import SiteIcons from './SiteIcons.astro';
 import { LOADER_LATE_CLASS, LOADER_TIMING } from '@core/motion/loaderController';
 import { site } from '@ui/lib/content';
 import { flagsFor } from '@ui/lib/flags';
@@ -99,11 +100,8 @@ const inLab = Astro.url.pathname === '/lab' || Astro.url.pathname.startsWith('/l
         Math.max(0, loaderMaxMs - performance.now()),
       );
     </script>
-    <!-- Icons and theme colour are generated from the tokens (ADR-046). `sizes` on the ICO keeps
-         browsers that understand SVG from choosing it. -->
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Icons and theme colour are generated from the tokens (ADR-046). -->
+    <SiteIcons />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content={THEME_COLOR} />
     {preloadDisplayFont && (
