@@ -1,5 +1,4 @@
 /** The home page without the 3D city: the bar at its top, and who gets still pictures in place of the film (ADR-146). */
-import { existsSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 
 const bar = (page: Page) => page.getByRole('navigation', { name: 'Quick links' });
@@ -58,7 +57,7 @@ test('the bar is whole and clear of its neighbours at every width', async ({ pag
 
 test.describe('with the films in the build', () => {
   // they are not in git, so CI has none (ADR-123): there everybody gets the live city
-  test.skip(() => !existsSync('public/city-video'), 'no films here: npm run film:pack');
+  test.skip(process.env.PUBLIC_CITY_FILM !== '1', 'built without films: PUBLIC_CITY_FILM=1');
   test.use({ sceneQuality: 'auto' });
 
   for (const [who, calm, saving] of [
