@@ -24,7 +24,7 @@ export const bud: Design = (k, p) => {
   loft(
     k,
     rings(n, 2, H, outline),
-    (j) => (petal(j) ? { surf: 'ceramic', drip: 3 } : glass),
+    (j) => (petal(j) ? { surf: 'satinAluminium', drip: 3 } : glass),
     (j) => (petal(j) ? 'solid' : 'strip'),
   );
   // a gold rib runs up each valley between petals
@@ -49,10 +49,10 @@ export const bud: Design = (k, p) => {
         { y: H * t, pts: q },
         { y: H * t + 1, pts: q },
       ],
-      { surf: 'ceramic' },
+      { surf: 'satinAluminium' },
     );
     lid(k, q, H * t + 1, 'grass');
-    lid(k, q, H * t, 'ceramic', false);
+    lid(k, q, H * t, 'satinAluminium', false);
   }
   k.lathe(
     'gold',
@@ -91,11 +91,11 @@ export const twist: Design = (k, p) => {
       if (j % 2 === 0) {
         tube(k, P(A.pts[j]!, A.y), P(B.pts[j]!, B.y), 1, 'gold', p.lod === 2 ? 3 : 5);
       }
-      tube(k, P(A.pts[j]!, A.y), P(A.pts[(j + 1) % 6]!, A.y), 0.6, 'ceramic', 3);
+      tube(k, P(A.pts[j]!, A.y), P(A.pts[(j + 1) % 6]!, A.y), 0.6, 'satinAluminium', 3);
     }
   }
   const top = R2[n]!;
-  lid(k, top.pts, H, 'ceramic');
+  lid(k, top.pts, H, 'satinAluminium');
   loft(
     k,
     [
@@ -119,14 +119,14 @@ export const twist: Design = (k, p) => {
   return H + 34;
 };
 
-/** 27. White needle with three saucer decks at uneven heights. */
+/** 27. Bright needle with three saucer decks at uneven heights. */
 export const needle: Design = (k, p) => {
   const H = p.h;
   const r = p.w * 0.13;
   const n = p.lod === 2 ? 8 : 28;
   lawn(k, p, r * 2.4);
   k.lathe(
-    'ceramic',
+    'satinAluminium',
     0,
     0,
     [
@@ -142,7 +142,7 @@ export const needle: Design = (k, p) => {
     { drip: 2 },
   );
   k.lathe(
-    'ceramic',
+    'satinAluminium',
     0,
     0,
     [
@@ -171,7 +171,7 @@ export const needle: Design = (k, p) => {
     const y = H * t;
     const h = R * 0.2;
     k.lathe(
-      'ceramic',
+      'satinAluminium',
       0,
       0,
       [
@@ -183,7 +183,7 @@ export const needle: Design = (k, p) => {
       { drip: 1 },
     );
     k.lathe(
-      'ceramic',
+      'satinAluminium',
       0,
       0,
       [
@@ -196,7 +196,7 @@ export const needle: Design = (k, p) => {
       'strip',
     );
     k.lathe(
-      'ceramic',
+      'satinAluminium',
       0,
       0,
       [

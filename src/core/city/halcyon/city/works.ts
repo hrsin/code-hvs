@@ -81,7 +81,7 @@ export const pyramid: Design = (k, p) => {
   ] as const) {
     const r = t * 0.15 * s;
     k.lathe(
-      'concrete',
+      'brushedSteel',
       x * t,
       z * t,
       [
@@ -98,14 +98,14 @@ export const pyramid: Design = (k, p) => {
   return H + t * 0.5;
 };
 
-/** 10. Concrete slab held between stepped buttresses, with lifts running up both ends. */
+/** 10. Steel slab held between stepped buttresses, with lifts running up both ends. */
 export const buttress: Design = (k, p) => {
   const S = p.skin;
   const H = p.h;
   const w = p.w;
   const d = p.d * 0.46;
   const y0 = 12;
-  k.box('wetConcrete', 0, 0, 0, w + 6, y0, p.d * 0.9, { base: 0 });
+  k.box('gunmetal', 0, 0, 0, w + 6, y0, p.d * 0.9, { base: 0 });
   block(k, w, d, y0, H, S, p.lod, p.rng);
   const n = 5;
   for (const s of [-1, 1]) {

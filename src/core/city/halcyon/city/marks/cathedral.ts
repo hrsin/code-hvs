@@ -29,8 +29,8 @@ export function boilerCathedral(k: Kit): void {
   const S = 64;
   const R = W / 2 - 3;
   const Z = L / 2;
-  k.box('brickBrown', 0, 0, 0, W + 8, 9, L + 8, { base: 0 });
-  k.box('brickBrown', 0, 9, 0, W, S - 9, L, { drip: 0.5, base: 0 });
+  k.box('darkBronze', 0, 0, 0, W + 8, 9, L + 8, { base: 0 });
+  k.box('darkBronze', 0, 9, 0, W, S - 9, L, { drip: 0.5, base: 0 });
   cornice(
     k,
     W,
@@ -41,7 +41,7 @@ export function boilerCathedral(k: Kit): void {
       [1.4, 1.8],
       [0.6, 1.1],
     ],
-    'concrete',
+    'brushedSteel',
   );
   barrel(k, 0, 0, W - 6, L - 2, S + 3, 'copper', 16, false);
   for (let i = 0; i < 7; i++) {
@@ -61,11 +61,11 @@ export function boilerCathedral(k: Kit): void {
       12,
     );
   }
-  // side aisles between brick buttresses, each bay with a tall lit window
+  // side aisles between bronze buttresses, each bay with a tall lit window
   for (const e of [-1, 1]) {
     for (let i = 0; i < 7; i++) {
       const z = (i / 6 - 0.5) * (L - 8);
-      k.box('brickBrown', e * (W / 2 + 4), 0, z, 8, 44, 4.4, { drip: 0.4, base: 0 });
+      k.box('darkBronze', e * (W / 2 + 4), 0, z, 8, 44, 4.4, { drip: 0.4, base: 0 });
       face(
         k,
         [e * (W / 2 + 8), 44, z - 2.2],
@@ -73,10 +73,10 @@ export function boilerCathedral(k: Kit): void {
         [e * (W / 2), 58, z + 2.2],
         [e * (W / 2), 58, z - 2.2],
         [e, 1, 0],
-        { surf: 'concrete' },
+        { surf: 'brushedSteel' },
       );
       k.lathe(
-        'concrete',
+        'brushedSteel',
         e * (W / 2 + 5.4),
         z,
         [
@@ -106,8 +106,8 @@ export function boilerCathedral(k: Kit): void {
   const n = 24;
   const y0 = 26;
   for (const [r0, r1, z, surf] of [
-    [25, 29, Z + 3.4, 'concrete'],
-    [22.5, 25, Z + 2.4, 'brickRed'],
+    [25, 29, Z + 3.4, 'brushedSteel'],
+    [22.5, 25, Z + 2.4, 'copper'],
     [20.6, 22.5, Z + 1.5, 'copper'],
   ] as const) {
     for (let i = 0; i < n; i++) {
@@ -159,10 +159,10 @@ export function boilerCathedral(k: Kit): void {
     k.box('darkSteel', x, 22.4, Z + 1.4, 3, 0.4, 1.2, { relief: 3 }, '', 'lamp');
   }
   for (let i = 0; i < 6; i++) {
-    k.box('concrete', 0, 0, Z + 5 + (5 - i) * 1.4, 44, 1.5 * (i + 1), 1.4, { base: 0 });
+    k.box('brushedSteel', 0, 0, Z + 5 + (5 - i) * 1.4, 44, 1.5 * (i + 1), 1.4, { base: 0 });
   }
   for (const e of [-1, 1]) {
-    k.box('brickBrown', e * 32, 0, Z + 1.5, 9, 78, 9, { drip: 0.4, base: 0 });
+    k.box('darkBronze', e * 32, 0, Z + 1.5, 9, 78, 9, { drip: 0.4, base: 0 });
     cornice(
       k,
       9,
@@ -172,7 +172,7 @@ export function boilerCathedral(k: Kit): void {
         [1, 0.8],
         [1, 1.5],
       ],
-      'concrete',
+      'brushedSteel',
       0,
       e * 32,
       Z + 1.5,
@@ -197,9 +197,9 @@ export function boilerCathedral(k: Kit): void {
     for (const b of [-1, 1]) {
       const x = a * 47;
       const z = b * 34;
-      k.box('brickBrown', x, 0, z, 21, 20, 21, { base: 0 });
+      k.box('darkBronze', x, 0, z, 21, 20, 21, { base: 0 });
       k.lathe(
-        'brickBrown',
+        'darkBronze',
         x,
         z,
         [
@@ -211,7 +211,7 @@ export function boilerCathedral(k: Kit): void {
         { drip: 1, base: 1 },
       );
       k.lathe(
-        'concrete',
+        'brushedSteel',
         x,
         z,
         [
@@ -229,7 +229,7 @@ export function boilerCathedral(k: Kit): void {
       for (const y of [62, 106, 150]) {
         const r = 9 - ((y - 20) / 166) * 2.6 + 0.35;
         k.lathe(
-          'concrete',
+          'brushedSteel',
           x,
           z,
           [
@@ -255,8 +255,8 @@ export function boilerCathedral(k: Kit): void {
         );
       }
       k.box('darkSteel', x + 7, 191, z, 1.4, 1.4, 1.4, { relief: 2 }, '', 'lamp');
-      tube(k, [x - a * 9, 40, z], [a * (W / 2), 34, z], 3.4, 'rust', 10);
-      tube(k, [x - a * 8, 84, z], [a * (R - 4), S + 20, z * 0.8], 2.6, 'rust', 10);
+      tube(k, [x - a * 9, 40, z], [a * (W / 2), 34, z], 3.4, 'heatTitanium', 10);
+      tube(k, [x - a * 8, 84, z], [a * (R - 4), S + 20, z * 0.8], 2.6, 'heatTitanium', 10);
     }
   }
   back();

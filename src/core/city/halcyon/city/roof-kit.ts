@@ -21,11 +21,11 @@ export function roofKit(
   const X = () => x + rng.range(-0.36, 0.36) * w;
   const Z = () => z + rng.range(-0.36, 0.36) * d;
   const full = lod < 2;
-  k.box('concrete', x + w * 0.2, y, z - d * 0.22, w * 0.24, 4.2, d * 0.2, { base: 0 });
+  k.box('gunmetal', x + w * 0.2, y, z - d * 0.22, w * 0.24, 4.2, d * 0.2, { base: 0 });
   k.box('darkSteel', x + w * 0.2, y + 4.2, z - d * 0.22, w * 0.12, 1.6, d * 0.1, {});
   for (let i = 0; i < (full ? 9 : 3); i++) {
     k.box(
-      rng.pick(['galvanised', 'concrete', 'darkSteel', 'brickBrown'] as const),
+      rng.pick(['galvanised', 'gunmetal', 'darkSteel', 'darkBronze'] as const),
       X(),
       y,
       Z(),

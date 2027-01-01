@@ -121,7 +121,7 @@ export class Landmarks {
     for (const e of [-0.36, 0.36]) {
       k.box('blackSteel', e * w, 0, -3.4, 1.6, y + h * 0.8, 1.6, {});
       for (let i = 1; i < 4; i++) {
-        k.box('rust', e * w, y + (h * i) / 4, -2.6, 0.8, 0.8, 2.6, {}, '');
+        k.box('heatTitanium', e * w, y + (h * i) / 4, -2.6, 0.8, 0.8, 2.6, {}, '');
       }
     }
     for (const t of [0.2, 0.55]) {

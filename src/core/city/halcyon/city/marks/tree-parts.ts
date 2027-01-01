@@ -57,7 +57,7 @@ export function via(k: Kit, p: P3, a: number, lit: boolean): void {
 export function pod(k: Kit, p: P3, r: number, rng: Rng): void {
   const [x, y, z] = p;
   k.lathe(
-    'ceramic',
+    'satinAluminium',
     x,
     z,
     [
@@ -100,8 +100,8 @@ export function branch(k: Kit, tracks: Tracks, y: number, face: number, i: numbe
     const p0: P3 = [s * r0, y - 10, co * r0];
     const p1: P3 = [s * r1, y - 10, co * r1];
     const p2: P3 = [s * r2, y - 10 + rise, co * r2];
-    tube(k, p0, p1, 1.15, 'ceramic', 8);
-    tube(k, p1, p2, 0.95, 'ceramic', 8);
+    tube(k, p0, p1, 1.15, 'satinAluminium', 8);
+    tube(k, p1, p2, 0.95, 'satinAluminium', 8);
     for (const o of [-0.6, 0.6]) {
       tracks.add(
         [p0, p1, p2].map(([x, q, z]) => [x + co * o, q + 1.25, z - s * o] as P3),
@@ -129,7 +129,7 @@ export function crown(k: Kit, tracks: Tracks, H: number, rng: Rng): void {
       [s * (16 + reach * 0.55), H + 2 + lift * 0.75, c * (16 + reach * 0.55)],
       [s * (12 + reach), H + 2 + lift, c * (12 + reach)],
     ];
-    for (let j = 0; j < 3; j++) tube(k, pts[j]!, pts[j + 1]!, 1.35 - j * 0.3, 'ceramic', 7);
+    for (let j = 0; j < 3; j++) tube(k, pts[j]!, pts[j + 1]!, 1.35 - j * 0.3, 'satinAluminium', 7);
     tracks.add(
       pts.map(([x, y, z]) => [x, y + 1.35, z] as P3),
       0.6,
@@ -143,7 +143,7 @@ export function crown(k: Kit, tracks: Tracks, H: number, rng: Rng): void {
     garden(k, Math.sin(a) * 9, H, Math.cos(a) * 9, 7, 7, 0.8, 1, rng, 3);
   }
   k.lathe(
-    'ceramic',
+    'satinAluminium',
     0,
     0,
     [

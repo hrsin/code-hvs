@@ -40,11 +40,11 @@ export function station(k: Kit, z: number): void {
   const back = k.at(0, Y, z);
   const L = 62;
   const top = 5.6;
-  k.box('limestone', 0, -0.9, 0, 10.4, PLATFORM + 0.9, L, { drip: 0.3 }, '');
+  k.box('gunmetal', 0, -0.9, 0, 10.4, PLATFORM + 0.9, L, { drip: 0.3 }, '');
   for (const e of [-1, 1]) {
     k.box('hazard', e * 4.95, PLATFORM, 0, 0.35, 0.02, L, {});
     k.box('bronze', e * 5.25, 0.2, 0, 0.16, 0.5, L, {}, '');
-    k.box('concrete', e * 2.4, -2.4, 0, 1, 1.5, L, {}, '');
+    k.box('brushedSteel', e * 2.4, -2.4, 0, 1, 1.5, L, {}, '');
   }
   for (let i = 0; i < 7; i++) {
     const q = -25.5 + i * 8.5;
@@ -113,9 +113,9 @@ export function station(k: Kit, z: number): void {
     );
     k.box('bronze', e * 5.55, top + 0.25, 0, 0.22, 0.5, L - 3.6, {}, '');
     const s = k.at(0, Y, z + e * (L / 2 + 0.6));
-    k.box('limestone', 0, -Y, 0, 6.2, Y + 7, 3.8, { drip: 0.4, base: 0 });
-    k.box('limestoneTrim', 0, 7, 0, 4.6, 5.4, 3, { lamps: 1.6 });
-    k.box('limestoneTrim', 0, 12.4, 0, 3, 2.6, 2.2, {});
+    k.box('gunmetal', 0, -Y, 0, 6.2, Y + 7, 3.8, { drip: 0.4, base: 0 });
+    k.box('champagneAluminium', 0, 7, 0, 4.6, 5.4, 3, { lamps: 1.6 });
+    k.box('champagneAluminium', 0, 12.4, 0, 3, 2.6, 2.2, {});
     k.box('bronze', 0, 15, 0, 3.3, 0.4, 2.5, {}, '');
     k.lathe(
       'bronze',
@@ -142,7 +142,7 @@ export function way(k: Kit): void {
     const b = track.points[Math.round(((i + 1) * STEPS) / n)]!;
     const L = a.distanceTo(b);
     const back = k.at((a.x + b.x) / 2, 0, (a.z + b.z) / 2, Math.atan2(b.x - a.x, b.z - a.z));
-    k.box('concrete', 0, Y - 1.5, 0, 0.8, 1.5, L + 0.12, { drip: 0.3 }, '');
+    k.box('brushedSteel', 0, Y - 1.5, 0, 0.8, 1.5, L + 0.12, { drip: 0.3 }, '');
     back();
   }
   for (const [z0, s] of [
@@ -154,8 +154,8 @@ export function way(k: Kit): void {
       [14.6, 24],
       [0, 47.6],
     ] as const) {
-      k.box('limestone', x, 0, z0 + s * d, 2.6, 1.3, 2.6, { base: 0 });
-      k.box('concrete', x, 1.3, z0 + s * d, 1.6, Y - 2.8, 1.6, { drip: 0.4 });
+      k.box('gunmetal', x, 0, z0 + s * d, 2.6, 1.3, 2.6, { base: 0 });
+      k.box('brushedSteel', x, 1.3, z0 + s * d, 1.6, Y - 2.8, 1.6, { drip: 0.4 });
       k.box('bronze', x, Y - 1.7, z0 + s * d, 2, 0.3, 2, {}, '');
     }
   }
@@ -164,11 +164,11 @@ export function way(k: Kit): void {
   at.push(102, 157);
   for (const z of at) {
     const wide = z < NORTH || z > SOUTH ? 13.5 : SIDE;
-    k.box('limestone', 0, 0, z, 2.6, 1.3, 2.6, { base: 0 });
-    k.box('concrete', 0, 1.3, z, 1.7, Y - 4.4, 1.5, { drip: 0.4 });
+    k.box('gunmetal', 0, 0, z, 2.6, 1.3, 2.6, { base: 0 });
+    k.box('brushedSteel', 0, 1.3, z, 1.7, Y - 4.4, 1.5, { drip: 0.4 });
     for (const e of [-1, 1]) {
-      k.box('concrete', (e * wide) / 2, Y - 3.1, z, wide + 0.9, 1.6, 1.3, { drip: 0.2 }, '');
-      k.box('concrete', e * 1.6, Y - 4.6, z, 1.7, 1.6, 1.2, {}, '');
+      k.box('brushedSteel', (e * wide) / 2, Y - 3.1, z, wide + 0.9, 1.6, 1.3, { drip: 0.2 }, '');
+      k.box('brushedSteel', e * 1.6, Y - 4.6, z, 1.7, 1.6, 1.2, {}, '');
       k.box('bronze', e * wide, Y - 3.3, z, 1.2, 0.2, 1.7, {}, '');
     }
   }

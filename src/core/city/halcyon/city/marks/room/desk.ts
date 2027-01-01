@@ -188,7 +188,7 @@ export function deskCorner(k: Kit, r: Rng): void {
       [1.78, H + 0.02, -2.7],
       [1.78 + r.range(-0.05, 0.05), H + r.range(0.13, 0.17), -2.7 + r.range(-0.05, 0.05)],
       0.0036,
-      r.pick(['hazard', 'redEnamel', 'darkSteel', 'plasterBlue'] as const),
+      r.pick(['hazard', 'redEnamel', 'darkSteel', 'paintBlue'] as const),
       5,
     );
   }

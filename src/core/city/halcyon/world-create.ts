@@ -146,7 +146,7 @@ export async function createWorld(
     document.fonts.load('16px "IBM Plex Mono"'),
   ]);
   mark('files');
-  o.progress(0.2, 'Cutting the stone');
+  o.progress(0.2, 'Cutting the steel');
   await o.pause();
   screens.colorSpace = SRGBColorSpace;
   screens.anisotropy = 4;

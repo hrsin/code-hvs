@@ -3,7 +3,7 @@ import { block, cornice } from './parts';
 import { barrel } from './designs3';
 import { roofKit } from './roof-kit';
 
-/** Apartment block: brick, a light well cut into the back, and rooms added on the roof. */
+/** Apartment block: a light well cut into the back, and rooms added on the roof. */
 export const flats: Design = (k, p) => {
   const { w, d, h, skin: S, lod, rng } = p;
   const a = w * 0.36;

@@ -120,7 +120,7 @@ export class CircuitTree {
 
   private body(k: Kit, rng: Rng, H: number): void {
     const m = 28;
-    const S = { ...SKINS.pale, lit: 1.25 };
+    const S = { ...SKINS.pearl, lit: 1.25 };
     const rings: Ring[] = Array.from({ length: 27 }, (_, i) => {
       const y = (i / 26) ** 1.12 * H;
       return { y, pts: polar(m, (a) => trunk(y) * (1 + 0.035 * Math.cos(a * 7))) };
@@ -129,10 +129,10 @@ export class CircuitTree {
     loft(
       k,
       rings,
-      (j) => (j % 4 === 0 ? { surf: 'ceramic', drip: 3 } : glass),
+      (j) => (j % 4 === 0 ? { surf: 'satinAluminium', drip: 3 } : glass),
       (j) => (j % 4 === 0 ? 'solid' : 'strip'),
     );
-    lid(k, rings[26]!.pts, H, 'ceramic');
+    lid(k, rings[26]!.pts, H, 'satinAluminium');
     // root buttresses and the planted ground between them
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * Math.PI * 2 + 0.17;
@@ -144,7 +144,7 @@ export class CircuitTree {
         const y = 52 * t ** 1.9;
         const r = trunk(y) + 34 * (1 - t) ** 2.2;
         const p: P3 = [s * r, y, c * r];
-        tube(k, last, p, 3.1 * (1 - t * 0.72), 'ceramic', 8);
+        tube(k, last, p, 3.1 * (1 - t * 0.72), 'satinAluminium', 8);
         last = p;
       }
       garden(k, Math.sin(a + 0.35) * 46, 0.1, Math.cos(a + 0.35) * 46, 14, 14, 0.5, 1, rng, 4);
@@ -158,7 +158,7 @@ export class CircuitTree {
           { y: y + 1.6, pts: q },
           { y: y + 2.7, pts: q },
         ],
-        { surf: 'ceramic', drip: 0.3 },
+        { surf: 'satinAluminium', drip: 0.3 },
       );
       lid(k, q, y + 2.4, 'grass');
       for (let i = 0; i < 12; i++) {

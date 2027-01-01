@@ -12,12 +12,12 @@ import { DECK_VENTS } from './marks/deck/plan';
 import { CATHEDRAL_VENTS } from './marks/cathedral';
 import { LOWS } from './plan';
 
-/** The two towers' neighbour across the canyon: a broad brick block with a garden on its roof. */
-export function brickBlock(r: Rng): Kit {
+/** The two towers' neighbour across the canyon: a broad block of dark bronze with a garden on its roof. */
+export function bronzeBlock(r: Rng): Kit {
   const h = new Kit();
   const H = 92;
   h.at(-77, 0, 96);
-  const S = { ...SKINS.brick, lit: 1.5 };
+  const S = { ...SKINS.umber, lit: 1.5 };
   cornice(
     h,
     53,
@@ -27,7 +27,7 @@ export function brickBlock(r: Rng): Kit {
       [5.4, 0.3],
       [0.5, 0.7],
     ],
-    'limestone',
+    'gunmetal',
     0,
   );
   block(h, 52, 47, 5.9, H * 0.62, S, 0, r);
@@ -40,7 +40,7 @@ export function brickBlock(r: Rng): Kit {
       [0.4, 0.3],
       [0.7, 0.6],
     ],
-    'limestoneTrim',
+    'brass',
     2,
   );
   block(h, 52, 47, H * 0.62 + 1.1, H, S, 0, r);
@@ -54,11 +54,11 @@ export function brickBlock(r: Rng): Kit {
       [1.2, 0.9],
       [0.3, 1.2],
     ],
-    'limestoneTrim',
+    'brass',
     6,
   );
-  dentils(h, 52.7, 47.7, H - 0.1, 0.6, 0.5, 1.2, 'limestoneTrim');
-  dressRoof(h, 53, 48, y, r, 'brickRed');
+  dentils(h, 52.7, 47.7, H - 0.1, 0.6, 0.5, 1.2, 'brass');
+  dressRoof(h, 53, 48, y, r, 'darkBronze');
   return h;
 }
 

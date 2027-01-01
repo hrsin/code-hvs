@@ -1,13 +1,10 @@
-import {
-  MeshStandardNodeMaterial,
-  Vector4,
-  type DataArrayTexture,
-  type Texture,
-} from 'three/webgpu';
+import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { T, type N } from './tsl';
 import { roadPools, skyOpen, streetLight, U, wetAt } from './air';
-import type { GlowGrid } from './glow';
-import { SURF_NAMES, SURFACES } from '../city/surfaces';
+import { hash2 } from './hash';
+import { neighbours, sheen as mirrors, skyward } from './mirror';
+import { sheetBend, table } from './sheet';
+import { slots, tangentOf, uplight, WARM, type Shared } from './solid-parts';
 const {
   Fn,
   attribute,
@@ -18,10 +15,8 @@ const {
   int,
   uv,
   texture,
-  uniformArray,
   floor,
   fract,
-  sin,
   dot,
   mix,
   max,
@@ -38,68 +33,16 @@ const {
   cameraViewMatrix,
   cameraPosition,
   clamp,
-  property,
 } = T;
-export const hash1 = (p: N): N => fract(sin(p.mul(127.1)).mul(43758.5453));
-export const hash2 = (p: N): N => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453));
-/** Shader variables that carry one evaluation into the other slots of a material. */
-export const slots = () =>
-  ({
-    nn: property('vec3'),
-    rough: property('float'),
-    metal: property('float'),
-    extra: property('vec3'),
-    ao: property('float'),
-  }) as Record<string, N>;
-export interface Shared {
-  scans: Texture;
-  reliefs: DataArrayTexture;
-  glow: GlowGrid;
-}
-/** Direction to the right along a wall, matching how the kit lays out its metre coordinates. */
-export const tangentOf = (n: N): N =>
-  select(abs(n.y).greaterThan(0.92), vec3(1, 0, 0), normalize(cross(vec3(0, 1, 0), n)));
-const table = (k: number) =>
-  uniformArray(
-    SURF_NAMES.map((n) => {
-      const s = SURFACES[n];
-      return k === 0
-        ? new Vector4(...s.a, s.layer)
-        : k === 1
-          ? new Vector4(...s.b, s.size)
-          : k === 2
-            ? new Vector4(s.rough, s.metal, s.tone, s.bump)
-            : k === 3
-              ? new Vector4(s.joint[0], s.joint[1], s.streak, s.wear)
-              : new Vector4();
-    }),
-    'vec4',
-  );
-/** Warm lamps standing on a ledge every `L` metres throw scalloped pools up the wall behind them. */
-export const uplight = (u: N, b: N, L: N): N => {
-  const x = fract(u.div(max(L, 0.1)).add(0.5))
-    .sub(0.5)
-    .mul(L);
-  const w = b.mul(0.3).add(0.4);
-  return select(
-    L.greaterThan(0.05),
-    exp(x.div(w).mul(x.div(w)).negate())
-      .mul(0.85)
-      .add(0.15)
-      .mul(exp(b.div(-5.5)))
-      .mul(smoothstep(-0.2, 0.9, b))
-      .mul(smoothstep(24, 9, b)),
-    float(0),
-  );
-};
-export const WARM = vec3(1, 0.62, 0.31);
-/** The one material for stone, metal, brick, roofing and paint. The surface table says which; the mesh says where rain runs and edges rub. */
+export { hash1, hash2 } from './hash';
+export { slots, tangentOf, uplight, WARM, type Shared } from './solid-parts';
+/** The one material for metal, coated glass, paving, roofing and paint. The surface table says which; the mesh says where rain runs and edges rub. */
 export function solidMaterial(
   { scans, reliefs, glow }: Shared,
   tint?: N,
 ): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial();
-  const S = [0, 1, 2, 3].map(table) as N[];
+  const S = [0, 1, 2, 3, 4].map(table) as N[];
   const aux = varying(attribute('aAux', 'vec4'));
   const info = varying(attribute('aInfo', 'vec4'));
   const cell = varying(attribute('aCell', 'vec4'));
@@ -110,12 +53,16 @@ export function solidMaterial(
     const s1 = S[1]!.element(id).toVar();
     const s2 = S[2]!.element(id).toVar();
     const s3 = S[3]!.element(id).toVar();
+    const s4 = S[4]!.element(id).toVar();
+    const clean = s4.x;
     const q = uv().toVar();
     const n = normalize(normalWorldGeometry).toVar();
     const px = max(fwidth(q.x), fwidth(q.y)).toVar();
     const layer = int(s0.w.add(0.5)).toVar();
     const up = smoothstep(0.7, 0.95, n.y).toVar();
-    const d = texture(scans, q.div(s1.w)).depth(layer).toVar();
+    // brushed metal: the same scan drawn out into long upright lines
+    const drawn = vec2(1, select(s4.w.greaterThan(0), float(0.035), float(1)));
+    const d = texture(scans, q.div(s1.w).mul(drawn)).depth(layer).toVar();
     const macro = texture(scans, q.div(s1.w.mul(7.3)).add(0.37))
       .depth(int(0))
       .r.toVar();
@@ -175,21 +122,25 @@ export function solidMaterial(
         .add(up.mul(smoothstep(0.42, 0.66, macro)).mul(0.5)),
       0,
       0.92,
-    ).toVar();
+    )
+      .mul(clean.mul(-0.86).add(1))
+      .toVar();
     const edge = min(min(cell.x, cell.x.oneMinus()).mul(w), min(cell.y, cell.y.oneMinus()).mul(h));
     const worn = smoothstep(d.r.mul(0.16).add(0.015), 0.0, edge)
       .mul(s3.w)
+      .mul(clean.mul(-0.85).add(1))
       .mul(smoothstep(0.12, 0.02, px))
       .mul(smoothstep(0.38, 0.62, macro))
       .toVar();
-    const metal = s2.y.toVar();
+    // a roof or ledge is never as polished as a wall, and a mirror there would only show a flat blue
+    const metal = s2.y.mul(up.mul(clean).mul(-0.65).add(1)).toVar();
     const tone = d.r
       .sub(0.5)
       .mul(1.7)
-      .add(macro.sub(0.5).mul(0.9))
+      .add(macro.sub(0.5).mul(clean.mul(-0.8).add(0.9)))
       .mul(s2.z)
-      .add(block.mul(0.24))
-      .add(broad.sub(0.5).mul(0.45))
+      .add(block.mul(clean.mul(-0.19).add(0.24)))
+      .add(broad.sub(0.5).mul(clean.mul(-0.36).add(0.45)))
       .toVar();
     const brick = select(layer.equal(3), float(1), float(0));
     const mortar = smoothstep(0.66, 0.8, d.r)
@@ -208,15 +159,20 @@ export function solidMaterial(
     const albedo = clamp(c.mul(wet.mul(0.42).oneMinus()), 0.012, 0.68).toVar();
     const rough = clamp(
       s2.x
-        .add(d.g.sub(0.74).mul(0.7))
-        .add(d.r.sub(0.5).mul(0.3))
+        .add(d.g.sub(0.74).mul(0.7).add(d.r.sub(0.5).mul(0.3)).mul(clean.mul(-0.85).add(1)))
         .add(dirt.mul(metal.mul(0.38).add(0.06)))
         .sub(worn.mul(0.14))
         .add(line.mul(0.1))
+        // no two panels were rolled alike
+        .add(block.mul(clean).mul(s2.x).mul(0.22))
+        // panes too small to tell apart blur into one another, or the sun would sparkle on a far tower
+        .add(clean.mul(smoothstep(0.25, 1.4, px)).mul(0.16))
         .mul(wet.mul(0.62).oneMinus()),
-      0.07,
+      0.05,
       1,
-    ).toVar();
+    )
+      .max(up.mul(clean).mul(0.6))
+      .toVar();
     // bumps from the scan, the carving and the joints, all in the wall's own frame
     const bend = d.ba
       .sub(0.5)
@@ -224,6 +180,7 @@ export function solidMaterial(
       .mul(s2.w)
       .mul(smoothstep(0.05, 0.004, px))
       .add(R.xy.sub(0.5).mul(-1.7).mul(carved))
+      .add(sheetBend({ q, px, joint: s3, clad: s4, bx, row, block, grain: d.r, cell }))
       .toVar();
     const t = tangentOf(n);
     const b = cross(n, t);
@@ -259,19 +216,40 @@ export function solidMaterial(
       .ahead(positionWorld.add(ray.mul(4)))
       .add(glow.ahead(positionWorld.add(ray.mul(11))).mul(0.8))
       .add(glow.ahead(positionWorld.add(ray.mul(24))).mul(0.6))
-      .mul(sheen)
-      .mul(pool);
+      .toVar();
+    // what the smooth ones mirror of the towers round them
+    const near = neighbours(positionWorld, nn, eye, rough, px).toVar();
+    const facing = smoothstep(0.35, 0.8, metal);
+    const shown = near.a.mul(facing).toVar();
+    const around = near.rgb
+      .mul(mirrors(albedo, nn, eye))
+      .mul(facing)
+      .mul(info.z);
+    const lamps = mirrored
+      .mul(mirrors(albedo, nn, eye))
+      .mul(
+        facing
+          .mul(clean)
+          .mul(smoothstep(0.6, 0.15, rough))
+          .mul(up.oneMinus()),
+      )
+      .mul(0.55);
     // metals have no diffuse colour, so they borrow a soft share of the same light as a broad sheen
     const extra = albedo
       .mul(local)
-      .mul(metal.mul(-0.45).add(1))
+      .mul(metal.mul(-0.76).add(1))
       .mul(info.z)
       .mul(carved.mul(R.w.sub(1)).mul(0.7).add(1));
-    P.nn.assign(normalize(mix(nn, n, pool.mul(0.7))));
+    P.nn.assign(normalize(mix(nn, n, pool.mul(0.7)).add(skyward(n).mul(clean))));
     P.metal.assign(metal.mul(dirt.mul(0.55).oneMinus()));
-    P.extra.assign(extra.add(mirrored));
+    P.extra.assign(extra.add(mirrored.mul(sheen).mul(pool)).add(around).add(lamps));
     P.rough.assign(mix(rough, 0.09, pool.mul(0.9)));
-    P.ao.assign(info.z.mul(skyOpen(positionWorld, nn)).mul(carved.mul(R.w.sub(1)).mul(0.8).add(1)));
+    P.ao.assign(
+      info.z
+        .mul(skyOpen(positionWorld, nn))
+        .mul(carved.mul(R.w.sub(1)).mul(0.8).add(1))
+        .mul(shown.mul(0.9).oneMinus()),
+    );
     return albedo;
   });
   // the colour slot runs first and leaves the rest in variables, so everything above is evaluated once

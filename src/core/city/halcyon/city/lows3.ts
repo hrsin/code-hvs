@@ -99,7 +99,7 @@ export const hotel: Design = (k, p) => {
     20,
   );
   k.lathe(
-    'limestone',
+    'brushedSteel',
     0,
     z + 24,
     [
@@ -121,7 +121,7 @@ export const warehouse: Design = (k, p) => {
   const n = 5;
   const s = w / n;
   const col = rng.chance(0.5) ? 'ribbedRed' : 'ribbed';
-  k.box('brickBrown', 0, 0, 0, w + 0.6, 5, d + 0.6, { base: 0 }, 'bt');
+  k.box('darkBronze', 0, 0, 0, w + 0.6, 5, d + 0.6, { base: 0 }, 'bt');
   k.box(col, 0, 5, 0, w, y - 5, d, { drip: 0.3 }, 'b');
   for (const e of [-1, 1]) {
     k.wall('strip', [(-w / 2) * e, y * 0.6, e * (d / 2 + 0.1)], [e, 0, 0], [0, 0, e], w, y * 0.2, {
@@ -158,7 +158,7 @@ export const warehouse: Design = (k, p) => {
   if (lod < 2) {
     for (let i = 0; i < 5; i++) {
       k.box(
-        rng.pick(['ribbedRed', 'plasterBlue', 'plasterOchre'] as const),
+        rng.pick(['ribbedRed', 'paintBlue', 'paintOchre'] as const),
         rng.range(-0.4, 0.4) * w,
         0,
         d / 2 + 5 + (i % 2) * 3,

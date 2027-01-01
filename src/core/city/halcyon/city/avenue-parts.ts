@@ -8,7 +8,7 @@ export const R = CANYON - WALK;
 export const HERALD_Z = -1500;
 
 export function shelter(k: Kit, x: number, z: number, full: boolean): void {
-  k.box('concrete', x, 0.22, z, 3, 0.04, 8.4); // thin, for people stand on it
+  k.box('kerb', x, 0.22, z, 3, 0.04, 8.4); // thin, for people stand on it
   k.box('galvanised', x, 3.05, z, 3.4, 0.24, 9.4, {}, '');
   k.flat('lamp', x - 1, z - 4, x + 1, z + 4, 3.02, { relief: 1 }, false);
   if (full) {
@@ -51,7 +51,7 @@ export function kiosk(k: Kit, x: number, z: number): void {
   );
 }
 
-/** A stepped round of stone at the Herald's feet, with a ring road about it and eight lit pylons. */
+/** A stepped round of paving at the Herald's feet, with a ring road about it and eight lit pylons. */
 export function plaza(rng: Rng, k: Kit, halos: P3[]): void {
   const back = k.at(0, 0, HERALD_Z);
   const gate = Math.asin((R + 1) / 110);
@@ -148,8 +148,8 @@ export function plaza(rng: Rng, k: Kit, halos: P3[]): void {
   for (let i = 0; i < 8; i++) {
     const a = ((i + 0.5) / 8) * Math.PI * 2;
     const undo = k.at(Math.sin(a) * 71, 1.65, Math.cos(a) * 71, a);
-    k.box('limestone', 0, 0, 0, 3.4, 1.8, 3.4);
-    k.box('limestoneTrim', 0, 1.8, 0, 2.4, 13, 2.4, { lamps: 2.4 });
+    k.box('gunmetal', 0, 0, 0, 3.4, 1.8, 3.4);
+    k.box('satinAluminium', 0, 1.8, 0, 2.4, 13, 2.4, { lamps: 2.4 });
     k.box('bronze', 0, 14.8, 0, 2.9, 0.5, 2.9);
     k.lathe(
       'bronze',

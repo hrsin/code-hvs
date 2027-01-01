@@ -38,7 +38,7 @@ export interface CityPlan {
   state: number;
 }
 
-/** Which building stands where, and how its stone has weathered. */
+/** Which building stands where, and how its walls are toned. */
 export function planCity(cap: Cap, plain: boolean): CityPlan {
   const rng = new Rng(SEED).fork(5);
   const plan = layout(rng.fork(1), cap);
@@ -46,7 +46,7 @@ export function planCity(cap: Cap, plain: boolean): CityPlan {
     plan.towers = plainer(plan.towers, TOWERS);
     plan.lows = plainer(plan.lows, LOWS);
   }
-  // stone weathers differently from tower to tower: lighter, darker, warmer, cooler
+  // no two towers were clad from one batch: lighter, darker, warmer, cooler
   const tints = [...plan.towers, ...plan.lows].map((): Tint => {
     const v = rng.range(0.74, 1.2);
     const w = rng.range(-0.08, 0.08);

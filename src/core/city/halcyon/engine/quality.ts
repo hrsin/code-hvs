@@ -29,7 +29,7 @@ export interface Quality {
   models: number;
   /** Share of the cars in the canyon. */
   cars: number;
-  /** Each design of building in one stone instead of two or three. */
+  /** Each design of building in one skin instead of two or three. */
   plain: boolean;
 }
 /** What every tier but the phone's builds: the whole city, for whoever flies through it. */

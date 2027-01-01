@@ -5,9 +5,9 @@ import { awning, garden, washing } from './form-parts';
 import type { Params } from './design-parts';
 import { waterTank } from './roof-things';
 
-/** The Terraces: whole neighbourhoods stood on end, in faded plaster and tile, with balconies, awnings and washing. */
+/** The Terraces: whole neighbourhoods stood on end, in tinted glass, champagne and rose aluminium, with balconies, awnings and washing. */
 
-export const AWNING: Surf[] = ['canvasRed', 'tileTeal', 'plasterOchre', 'plasterBlue'];
+export const AWNING: Surf[] = ['canvasRed', 'tileTeal', 'paintOchre', 'paintBlue'];
 
 export const square = (w: number, d: number, x = 0, z = 0): [number, number][] => [
   [x - w / 2, z + d / 2],
@@ -85,7 +85,7 @@ export const tank = (k: Kit, p: Params, x: number, y: number, z: number, r: numb
   }
 };
 
-/** Flared tiled eaves, like the roof of a pagoda, one tier. */
+/** Flared copper eaves, like the roof of a pagoda, one tier. */
 export function eaves(
   k: Kit,
   w: number,
