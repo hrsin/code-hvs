@@ -29,7 +29,7 @@ export const LEGS: readonly number[] = RESTS.slice(1).map((_, k) =>
 );
 /** Seconds each flight takes the visitor: a faster one is the same film, played faster. */
 export const TRAVEL = travelTimes(FLIGHTS);
-/** `tall`: for phones held upright. `wide`: for computers (a trial, ADR-136). The seconds are the same in both. */
+/** `tall`: for phones held upright. `wide`: for weaker computers (ADR-137). The seconds are the same in both. */
 export type FilmCut = 'tall' | 'wide';
 /** Width over height of the picture. */
 const SHAPE: Readonly<Record<FilmCut, number>> = { tall: 9 / 16, wide: 16 / 9 };

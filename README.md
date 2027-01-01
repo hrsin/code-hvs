@@ -42,6 +42,7 @@ For e2e tests, install the browsers once: `npx playwright install chromium firef
 | `npm run invite`         | Make a signed, expiring lab invite link                                                                                      |
 | `npm run github`         | Refresh the GitHub activity shown on the About page                                                                          |
 | `npm run capture:stills` | Re-render the still pictures shown where there is no 3D                                                                      |
+| `npm run look`           | Take pictures of the city from any place, while changing it (`docs/SCENE.md`)                                                |
 
 ## Structure
 

@@ -108,18 +108,19 @@ flagged the new name until it was listed.*
 
 ## Change the 3D city
 See "Changing things" in [`docs/SCENE.md`](SCENE.md#changing-things). If the first view changes, run
-`npm run dev` and, in another terminal, `npm run capture:stills`. Then `npm run mist`: the opening's mist is made from
-those pictures (ADR-105).
+`npm run dev` and, in another terminal, `npm run capture:stills`. Then `npm run mist`: the mist behind the gates is made
+from those pictures (ADR-105). Phones and weaker computers see a film: it needs recording again after any change to the
+city or its words (DEPLOY.md, section 10).
 
 ## Change the home page's accent, headlines or opening
 - **Accent:** brass is the default. For teal, add `data-brand="teal"` to `<html>` in `src/ui/layout/CityLayout.astro`.
   Their colours are `--brand…` at the top of `src/ui/city/styles.css`. The city's own signs stay gold.
 - **Headlines:** `city.copy.headlines` in `src/content/content.yaml`, a line to an entry. Each line fills its column by itself.
 - **The three figures:** `stats` in the same file. The way each comes in is `HOW` in `src/ui/city/type/Figures.tsx`.
-- **Opening:** its timing is `src/core/city/opening/sheet.ts`; how long it waits for the city is `PATIENCE` in
-  `src/ui/city/ui/Opening.tsx`. To see it again, open the site in a new tab.
+- **Opening:** its times, and how long the gates wait for the city (`wait`), are in `src/core/city/opening/tempo.ts`. Its
+  words are `city.copy.gates` in `content.yaml`. To see it again, open the site in a new tab.
 - **Check:** `npm run verify`, then `npm run test:e2e -- city-nav city-scene contrast`.
-- **Your name:** after changing it in `content.yaml`, run `npm run nameplate`, which measures its letters for the first paint (ADR-106).
+- **Your name:** after changing it in `content.yaml`, run `npm run nameplate`, which measures how wide it is, so that it fits the plate on the gates (ADR-138).
 
 ## Change the city's words
 Headings, button-side copy, the three headline numbers and the tool belt are under
