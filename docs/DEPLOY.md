@@ -234,11 +234,11 @@ Vercel's Hobby plan includes 100 GB a month, for the whole site. What the clips 
 
 | Size | One loop, about | All 15 clips | Visits that see everything in 100 GB |
 |---|---|---|---|
-| 720p H.264 | 5 MB | 40 MB | 2,500 |
-| 1080p HEVC | 6 MB | 52 MB (57 tall) | 1,900 |
-| 1080p H.264 | 9 MB | 73 MB | 1,350 |
-| 1440p HEVC | 13 MB | 109 MB | 900 |
-| 4K HEVC | 23 MB | 194 MB | 500 |
+| 720p H.264 | 5 MB | 49 MB | 2,000 |
+| 1080p HEVC | 6 MB | 62 MB (67 tall) | 1,600 |
+| 1080p H.264 | 9 MB | 90 MB | 1,100 |
+| 1440p HEVC | 13 MB | 117 MB (129 tall) | 800 |
+| 4K HEVC | 23 MB | 226 MB | 440 |
 
 Each visit also begins with a clip in the lightest size, and computers that stay fetch about 17 MB for
 flying (ADR-147).

@@ -1535,9 +1535,9 @@ Values the brief does not pin, chosen here:
 - **The gates** open at the first picture, still or moving, after 1.2 s at the latest (`opening/tempo.ts`). They come back after 30 days (`hvs:arrived`, now in `localStorage`). No Skip button: any key, wheel, click or touch opens them.
 - **Information first:** a bar leads from everywhere on the home page to Projects, Experience, Résumé and Contact (`ui/Ways.tsx`, `copy.ways`). The words of the next section are there 1.1 s into a flight. The page says in words what the picture cannot: the role in front, the front project, the skills of a category.
 - **Measured with the real clips** (local server, by the session that joined the work): RTX 5060 at 1920 x 1080: name in place and words there after 0.7 to 0.9 s, page free after 2.4 s, longest time without a new picture 73 ms in half a minute. A 4K screen shows 4K after 2.1 s and drops 5 of 183 pictures. Radeon 610M at 1080p: 19 of 566 dropped while the city was being prepared.
-- **Traffic:** all clips of one time of day in one size weigh 40 MB at 720p, 52 at 1080p (HEVC), 109 at 1440p and 194 at 4K; a loop alone is about 6 MB at 1080p and 23 at 4K. Vercel's Hobby plan includes 100 GB a month: some 1,900 visits that see everything at 1080p, or 500 at 4K. DEPLOY.md, section 10, has the table.
+- **Traffic:** all clips of one time of day in one size weigh 49 MB at 720p, 62 at 1080p (HEVC), 117 at 1440p and 226 at 4K; a loop alone is about 6 MB at 1080p and 23 at 4K. Vercel's Hobby plan includes 100 GB a month: some 1,600 visits that see everything at 1080p, or 440 at 4K. DEPLOY.md, section 10, has the table.
 - **Changed interface:** `Scroller.flies` is new. `filmFor` takes only the address, the window and `calm`. `PUBLIC_CITY_FILMS` lists the sizes a build found; `PUBLIC_CITY_FILM_WIDE` is gone.
-- **Known limits:** panels and skills in the picture cannot be clicked; the plates do it. A loop has one key frame, so nothing seeks in it: it always starts at its beginning. 2.2 GB of clips are in each deployment.
+- **Known limits:** panels and skills in the picture cannot be clicked; the plates do it. A loop has one key frame, so nothing seeks in it: it always starts at its beginning. 2.6 GB of clips are in each deployment.
 - **The whole way (owner, 2027-01-01, on the preview):** flights were first cut to 2.4 to 3 s, departure and landing with a melt between. The owner wants the travel in the film. So that it holds nobody up, the next section's words come after a second as before, and another push on the way lands at once (`Scroller.hasten`, `cutShort`; films only).
 - **Alternatives:** one long film with seeks (it stood still); adaptive streaming (a library, and less control at the joins); always 4K; the live city on strong computers (the long wait).
 
@@ -1558,6 +1558,6 @@ Values the brief does not pin, chosen here:
 - **One key frame in a loop,** because a key frame looks a little different from its neighbours. Ways have four a second, for seeking.
 - **The build** (`scripts/city-films.ts`) downloads the archives three at a time, checks each sum and unpacks only names like `stand-0.mp4`. `astro.config.mjs` then lists the whole sizes it finds.
 - **A new recording gets a new folder** (`TAKE`, now `take-4`).
-- **Numbers:** 15 clips in 9 sizes at 3 times of day are 405 clips, in 27 archives, 2.2 GB, in the release `city-film-4`. About 45 minutes on an RTX 5060.
+- **Numbers:** 15 clips in 9 sizes at 3 times of day are 405 clips, in 27 archives, 2.6 GB, in the release `city-film-4`. About 45 minutes on an RTX 5060.
 - **Known limits:** Windows with Edge and a good graphics card. Whether a Vercel build takes 2.2 GB was not yet tried when this was written.
 - **Alternatives:** 405 single files in the release (many downloads); one archive for all (a size missing would be all missing); drawing each size on its own (several times as long).
