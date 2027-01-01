@@ -6,24 +6,27 @@ import type {
   EngineOptions,
 } from '@core/city/engine/Engine';
 import { filmFor } from '@core/city/film/choose';
+import { askAll, readLink, sizesIn } from '@core/city/film/device';
+import type { FilmOptions } from '@core/city/film/engine';
+import { lightest } from '@core/city/film/size';
+import { hasFinePointer } from '@core/utils/media';
 import { cityLoad, showsCity } from '@ui/lib/cityLoad';
+import { FILMS } from '../films';
 
 // Thin React adapter: owns the canvas, builds the engine once, disposes it on unmount.
 // Callbacks are read through a ref so re-renders never rebuild the world.
 
-/**
- * The films are not in git (ADR-123), so the build says which are there: a page that had to ask the server first would
- * keep its visitor waiting for the answer, up to 2.7 s where the film was not yet at hand (ADR-138).
- */
-const THERE = {
-  tall: import.meta.env.PUBLIC_CITY_FILM === '1',
-  wide: import.meta.env.PUBLIC_CITY_FILM === '1' && import.meta.env.PUBLIC_CITY_FILM_WIDE === '1',
-};
+export interface StageOptions extends EngineOptions {
+  /** A device that cannot draw the 3D city at all: it gets the film, or else the still pictures. */
+  filmOnly?: boolean;
+}
 
 export function Stage(props: {
-  options: EngineOptions;
+  options: StageOptions;
   callbacks: EngineCallbacks;
   onEngine(e: EngineHandle | null): void;
+  /** This device plays not even the lightest film well: the still pictures, with all the words. */
+  onStill(): void;
   /** What gives the page its length: the city measures it out itself. On the page before this mounts. */
   spacer: RefObject<HTMLElement | null>;
 }) {
@@ -32,6 +35,9 @@ export function Stage(props: {
   cbs.current = props.callbacks;
   const onEngine = useRef(props.onEngine);
   onEngine.current = props.onEngine;
+
+  const onStill = useRef(props.onStill);
+  onStill.current = props.onStill;
 
   const options = useRef(props.options); // read once, when the city is built
   const spacer = useRef(props.spacer);
@@ -76,32 +82,43 @@ export function Stage(props: {
     // Loaded on its own, so the page around it doesn't wait for it (and goes without it when there is no 3D).
     seen
       .then(async () => {
-        const { tier, auto } = options.current;
-        const calm = auto && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const cut = filmFor(tier, location.search, innerWidth, innerHeight, calm);
-        const begin = (create: typeof createEngine) => {
+        const { filmOnly, ...city } = options.current;
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const begin = (create: typeof createEngine, more: Partial<FilmOptions> = {}) => {
           ctrl.signal.throwIfAborted();
           const length = spacer.current.current;
-          const all = { ...options.current, ...(length ? { spacer: length } : {}) };
+          const all = { ...city, ...(length ? { spacer: length } : {}), ...more };
           return create(el, all, proxy, ctrl.signal);
         };
         // a film is no loading time of the 3D city: it is not reported as one
-        if (cut && THERE[cut]) {
+        const cut = filmFor(location.search, innerWidth, innerHeight, calm);
+        const there = sizesIn(FILMS);
+        if (cut && there.some((r) => r.cut === cut)) {
           try {
-            const film =
-              cut === 'tall'
-                ? await import('@core/city/film/engine')
-                : await import('@core/city/film/joined');
-            return await begin(film.createEngine);
+            const [sizes, create] = await Promise.all([
+              askAll(there),
+              // a narrow window of a computer can be drawn wide later, and then it can fly
+              !filmOnly && (cut === 'wide' || hasFinePointer())
+                ? import('@core/city/film/joined').then((m) => m.createEngine)
+                : import('@core/city/film/engine').then((m) => m.createPlain),
+            ]);
+            if (lightest(sizes, cut, readLink())) return await begin(create, { sizes });
+            onStill.current();
+            return null;
           } catch (e) {
             ctrl.signal.throwIfAborted();
             console.warn('The film of the city did not load; building the city instead.', e);
           }
         }
+        if (filmOnly) {
+          onStill.current();
+          return null;
+        }
         if (showsCity(location.pathname)) cityLoad.begin(performance.now());
         return begin((await import('@core/city/engine/Engine')).createEngine);
       })
       .then((e) => {
+        if (!e) return;
         if (ctrl.signal.aborted) {
           e.dispose();
           return;

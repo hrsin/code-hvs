@@ -34,6 +34,13 @@
   font-size: 15px;
   color: color-mix(in srgb, var(--tone, var(--sign-gold)) 45%, var(--sign-cream));
 }
+.picks__names {
+  flex: 1 0 100%;
+  margin: 4px 0 2px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   .picks {
     gap: 6px;

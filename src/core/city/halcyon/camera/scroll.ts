@@ -41,6 +41,11 @@ export class Scroller {
   hurry: () => void = () => {};
   private next = -1;
   private chase: number | null = null;
+  /**
+   * A film (../../film) has pictures for some ways only. It answers here whether the one from a stand to the next is flown;
+   * every other, and every jump by menu, number key or link, leads to its goal at once, and without the dark.
+   */
+  flies: ((from: number, to: number) => boolean) | null = null;
   release(): void {
     if (!this.held) return;
     this.held = false;
@@ -97,6 +102,10 @@ export class Scroller {
     return { dir: d < 0 ? -1 : 1, cut: this.cutting };
   }
   private cutting = -1;
+  /** On the way between two stands, and not merely sliding inside one. */
+  get flying(): boolean {
+    return !!this.flight && !this.flight.nudge;
+  }
   get resting(): boolean {
     return !this.flight && !this.busy && this.inside();
   }
@@ -129,7 +138,11 @@ export class Scroller {
     this.flight = null;
     this.own = y;
     this.idle = 0;
-    if (this.still) this.T = T;
+    if (this.flies) {
+      const was = this.section;
+      this.T = T;
+      if (this.section !== was) this.onChange(this.section);
+    } else if (this.still) this.T = T;
     else if (Math.abs(T - this.T) > 3.4) {
       this.busy = true;
       this.cutting = STANDS[standAt(T)]!.section;
@@ -220,7 +233,7 @@ export class Scroller {
   }
   /** Goes to a section: at Experience to its newest role. */
   fly(section: number, instant = false): void {
-    this.go(standOf(Math.min(SECTIONS.length - 1, Math.max(0, section))), instant);
+    this.go(standOf(Math.min(SECTIONS.length - 1, Math.max(0, section))), instant, true);
   }
   /** One stand on or back, by key. Asked for on the way there, it follows on arrival. */
   step(by: 1 | -1): void {
@@ -234,7 +247,7 @@ export class Scroller {
    * Goes to a stand. The next section is reached by its whole flight, in the seconds given for it, and another role by turning the thread, either way.
    * Anything else, a section backwards or several away, is a cut through dark to the last seconds of its own approach: nobody should fly backwards.
    */
-  private go(k: number, instant = false): void {
+  private go(k: number, instant = false, jump = false): void {
     k = Math.min(STANDS.length - 1, Math.max(0, k));
     this.more = 0;
     if (this.held && !instant && !this.still) {
@@ -260,6 +273,13 @@ export class Scroller {
       this.flight = null;
       this.cutting = goal.section;
       void this.veil(() => this.write(goal.rest));
+      this.onChange(goal.section);
+      return;
+    }
+    if (this.flies && (jump || !inside || !this.flies(k0, k))) {
+      this.flight = null;
+      this.write(goal.rest);
+      this.onCut(goal.section);
       this.onChange(goal.section);
       return;
     }

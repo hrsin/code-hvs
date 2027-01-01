@@ -6,6 +6,7 @@ import { Typed } from '../type/Words';
 import { useArrived } from '../type/effects';
 import { Panel, Plate } from './Panel';
 import { RoleCards } from './RoleCards';
+import { RoleNow } from './RoleNow';
 import { ABOUT } from './pages';
 import { useEngine, useFlat } from './scene';
 import { useOffered } from './play/useOffered';
@@ -35,12 +36,12 @@ function HeroWords() {
     <>
       <p className="hero__kicker">
         <span className="dot" />{' '}
-        <Typed text={`${identity.brand} · ${identity.location}`} play={on} delay={200} pace={24} />
+        <Typed text={`${identity.brand} · ${identity.location}`} play={on} pace={12} />
       </p>
       <Headline as="h1" lines={NAME} max={[0.2, 0.105]} />
       <div className="hero__rest">
         <p className="hero__role">
-          <Typed text={identity.role} play={on} delay={1150} pace={15} />
+          <Typed text={identity.role} play={on} delay={150} pace={8} />
         </p>
         <p className="hero__tagline">{identity.tagline}</p>
         <div className="hero__action" data-ui>
@@ -88,6 +89,7 @@ function Timeline() {
 /** The billboard tells the roles; the page adds a figure from each. Without the city it tells the roles too. */
 export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
   const flat = useFlat();
+  const film = useEngine()?.film;
   return (
     <Panel ref={ref} at={1} id="about" label="Experience" slim>
       <Plate
@@ -95,6 +97,7 @@ export const AboutPanel = forwardRef<HTMLElement>(function AboutPanel(_, ref) {
         action={<SignAction href="/experience" label="Full history" />}
       >
         <Headline as="h2" lines={copy.headlines.experience} max={[0.12, 0.075]} />
+        {film && !flat && <RoleNow />}
         <Figures />
         {flat && (
           <div className="panel__more">

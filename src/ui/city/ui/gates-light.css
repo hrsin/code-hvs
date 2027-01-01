@@ -11,7 +11,7 @@
   transform: rotate(calc(var(--i) * -10deg - 5deg));
   transform-origin: 50% calc(100% + 127.5 * var(--u));
   opacity: 0;
-  transition: opacity 0.35s ease-out;
+  transition: opacity 0.2s ease-out;
   will-change: opacity;
 }
 .gates__light::before {
@@ -45,7 +45,7 @@
     transparent
   );
   opacity: 0;
-  transition: opacity 0.8s ease-out;
+  transition: opacity 0.3s ease-out;
   will-change: opacity;
 }
 
@@ -65,7 +65,7 @@
 .gates[data-state='struck'] .gates__seam {
   opacity: 1;
   transform: none;
-  transition: transform 0.28s cubic-bezier(0.5, 0, 0.2, 1);
+  transition: transform 0.12s cubic-bezier(0.5, 0, 0.2, 1);
 }
 .gates[data-state='parting'] .gates__seam {
   transform: scaleX(5);

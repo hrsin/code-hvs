@@ -1,148 +1,259 @@
 import type { CityMood } from '../theme';
-import { filmSources } from './choose';
-import { type FilmCut, steer } from './timing';
+import { after, type Clip, clipUrl, type Cue, type FilmCut, LOOP, lasts, type Rung } from './clips';
+import { Larder } from './larder';
+import { Choice } from './choice';
+import type { Link, Playable, View } from './size';
+import { Take } from './take';
+import { JUMP_MS, LAP, MELT_MS, steer } from './timing';
+import { Watch } from './watch';
 
-/** ms in which one time of day turns into another */
+/** ms in which one time of day turns into another. */
 const FADE = 900;
+/** Videos alive at once: phones have few decoders. */
+const ALIVE = 3;
+/** ms without the picture of the place the page is at, after which the still picture of it shows instead. */
+const GAP = 250;
+/** Seconds a clip gets to start before it is to be seen. */
+const HEAD = 0.3;
+/** ms before a clip that could not be played is tried again. */
+const AGAIN = 4000;
 
-/** The film on the page: one video element, and for a moment a second one while the time of day changes. */
+export interface ReelOptions {
+  mood: CityMood;
+  cut: FilmCut;
+  can: readonly Playable[];
+  link: Link;
+  view(): View;
+  /** The first picture of the film is on the page. */
+  first(): void;
+}
+
+/** The film on the page: the clip that shows, the one that comes next, and for a moment the one that goes (ADR-146). */
 export class Reel {
-  private v: HTMLVideoElement;
-  private next: HTMLVideoElement | null = null;
+  private box = document.createElement('div');
+  private takes: Take[] = [];
+  private front: Take | null = null;
   private stop = new AbortController();
-  /** The browser lets no video play by itself (a phone saving power): it is moved picture by picture until a touch. */
+  private larder: Larder;
+  private watch = new Watch();
+  private mood: CityMood;
+  private size: Choice;
+  private z = 0;
+  private stocked = '';
+  /** The browser lets no video play by itself: the still pictures show until a touch or a key. */
   private barred = false;
+  /** Even the lightest size stutters, or nothing can be played: the still pictures show for good. */
+  private off = false;
   private hidden = false;
+  private instant = false;
+  private missing = 0;
+  private broke = 0;
 
-  /** `under`: the element it is laid over. */
+  /** `beside`: the element it is laid over. */
   constructor(
-    private under: HTMLElement,
-    private mood: CityMood,
-    private cut: FilmCut = 'tall',
+    beside: HTMLElement,
+    private o: ReelOptions,
   ) {
-    this.v = this.make(mood);
-    addEventListener('touchend', () => void (this.barred = false), {
-      signal: this.stop.signal,
-      passive: true,
+    this.mood = o.mood;
+    this.box.className = 'stage film';
+    this.box.setAttribute('aria-hidden', 'true');
+    beside.after(this.box);
+    this.larder = new Larder(
+      (mbps) => this.size.heard(mbps),
+      (src) => this.takes.some((t) => t.src === src),
+    );
+    this.size = new Choice(o.cut, o.can, o.link, o.view, () => void (this.stocked = ''));
+    if (!this.size.light) this.giveUp();
+    const on = { signal: this.stop.signal, passive: true };
+    for (const e of ['touchend', 'pointerdown', 'keydown'] as const)
+      addEventListener(e, () => void (this.barred = false), on);
+    document.addEventListener('visibilitychange', () => document.hidden && this.pause(), on);
+  }
+
+  /** The window has another size, or another shape. */
+  fit(cut: FilmCut): void {
+    this.size.pick(cut);
+    if (!this.size.light) this.giveUp();
+  }
+  private url = (clip: Clip, rung: Rung): string => clipUrl(this.mood, rung, clip);
+  private sizeAtHand(clip: Clip): Rung | null {
+    const { right, light } = this.size;
+    return [right, light].find((r) => r && this.larder.at(this.url(clip, r))) ?? null;
+  }
+  /** Is this way at hand, so that it can be flown without a wait? */
+  can(clip: Clip): boolean {
+    return !this.off && !this.barred && !!this.front && !!this.sizeAtHand(clip);
+  }
+
+  private make(clip: Clip, rung = this.sizeAtHand(clip) ?? this.size.light!): Take {
+    const idle = (t: Take): number => (t === this.front ? 2 : t.leaving ? 1 : 0);
+    while (this.takes.length >= ALIVE)
+      this.drop(this.takes.toSorted((a, b) => idle(a) - idle(b))[0]!);
+    const url = this.url(clip, rung);
+    const t = new Take(clip, this.mood, rung, this.larder.at(url) ?? url, this.box, {
+      barred: () => {
+        this.barred = true;
+        this.cover(false, JUMP_MS);
+      },
+      broken: (b) => this.broken(b),
     });
+    this.takes.push(t);
+    return t;
+  }
+  private drop(t: Take): void {
+    this.takes = this.takes.filter((x) => x !== t);
+    if (this.front === t) this.front = null;
+    t.dispose();
+  }
+  private broken(t: Take): void {
+    if (!this.takes.includes(t)) return;
+    if (!this.size.below(t.rung)) this.broke = performance.now();
+    this.drop(t);
+  }
+  private fits = (t: Take): boolean => t.mood === this.mood && t.rung.cut === this.size.cut;
+  private waiting(clip: Clip): Take | undefined {
+    return this.takes.find(
+      (t) => t !== this.front && !t.leaving && t.clip === clip && this.fits(t),
+    );
   }
 
-  private make(mood: CityMood): HTMLVideoElement {
-    const v = document.createElement('video');
-    v.className = 'stage film';
-    v.muted = v.playsInline = true;
-    v.preload = 'auto';
-    v.disablePictureInPicture = true;
-    v.setAttribute('aria-hidden', 'true');
-    v.tabIndex = -1;
-    for (const s of filmSources(mood, this.cut))
-      v.append(Object.assign(document.createElement('source'), s));
-    (this.next ?? this.v ?? this.under).after(v);
-    return v;
+  /** Called with each picture of the page: what belongs to it now, and what comes after that. */
+  follow(cue: Cue, next: Clip | null): void {
+    if (this.off || this.barred || (this.broke && performance.now() - this.broke < AGAIN)) return;
+    let { clip, at } = cue;
+    // whoever turned another way left something behind that is not needed any more
+    for (const t of this.takes)
+      if (t !== this.front && !t.leaving && t.clip !== clip && t.clip !== next) this.drop(t);
+    if (at !== null && next) {
+      // the loop after a way is running before the way ends, and both move while they melt
+      const left = lasts(clip) - at;
+      const then = this.front?.clip === next ? this.front : (this.waiting(next) ?? this.make(next));
+      if (left < LAP + HEAD) then.play();
+      if (left < LAP && then.running) [clip, at] = [next, null];
+    } else if (next && !this.waiting(next) && this.sizeAtHand(next) && this.takes.length < ALIVE)
+      this.make(next);
+
+    const f = this.front;
+    const wrong = f?.clip !== clip || (at === null && !this.fits(f));
+    if (wrong) this.bring(clip, at);
+    else {
+      this.missing = 0;
+      if (!this.hidden && f.running && !this.box.classList.contains('is-on')) this.show();
+      if (at === null) {
+        f.play();
+        this.improve(f);
+      } else this.lead(f, at);
+    }
+    if (!wrong && at === null) this.keepUp(clip);
   }
 
-  /** Resolves with the first picture. */
-  ready(): Promise<void> {
-    const { v } = this;
-    this.play(1); // iOS loads nothing before it is asked to play
-    return new Promise((ok, no) => {
-      const o = { once: true, signal: this.stop.signal };
-      v.addEventListener('loadeddata', () => ok(), o);
-      // each source tells of its own failure; after the last there is nothing left to try
-      const last = v.lastElementChild!;
-      last.addEventListener('error', () => no(new Error('The film of the city did not load')), o);
-      if (v.readyState >= 2) ok();
+  private lead(t: Take, at: number): void {
+    const order = steer(t.time, at);
+    if ('to' in order) t.seek(order.to);
+    t.play('rate' in order ? order.rate : 1);
+  }
+
+  private bring(clip: Clip, at: number | null): void {
+    const f = this.front;
+    const t = this.waiting(clip) ?? this.make(clip);
+    if (at !== null) this.lead(t, at);
+    else {
+      // another time of day goes on from the same moment
+      if (f?.clip === clip && t.v.readyState >= 1 && !t.v.seeking && Math.abs(t.time - f.time) > 1)
+        t.seek(f.time);
+      t.play();
+    }
+    if (t.running) return this.swap(t);
+    this.missing ||= performance.now();
+    // at the end of a way the picture is that of the loop already, and another time of day comes when it comes
+    const near = f && (!f.loops || f.clip === clip);
+    if (!near && performance.now() - this.missing > GAP) this.cover(false, JUMP_MS);
+  }
+
+  private swap(t: Take, ms?: number): void {
+    const f = this.front;
+    const both = f?.loops && t.loops;
+    if (f?.clip === t.clip) ms ??= this.fits(f) ? MELT_MS : this.instant ? 0 : FADE;
+    const unseen = !f || !this.box.classList.contains('is-on');
+    for (const old of this.takes) if (old !== t && (old === f || old.leaving)) old.leaving = true;
+    this.front = t;
+    this.missing = this.broke = 0;
+    this.instant = false;
+    this.watch.begin(t.v);
+    t.melt(unseen ? 0 : (ms ?? (both ? JUMP_MS : MELT_MS)), ++this.z, () => {
+      for (const old of this.takes.filter((x) => x.leaving && x !== this.front)) this.drop(old);
     });
+    if (!f) this.o.first();
+    if (!this.hidden) this.cover(true, unseen && this.z > 1 ? JUMP_MS : undefined);
   }
 
+  /** The right size takes over from the light one where the loop begins again. */
+  private improve(f: Take): void {
+    const { right } = this.size;
+    if (!right || f.rung === right || !this.larder.at(this.url(f.clip, right))) return;
+    const t = this.waiting(f.clip) ?? this.make(f.clip, right);
+    if (f.time > LOOP - LAP - 0.05) t.play();
+    if (t.running) this.swap(t);
+  }
+
+  /** Once the loop runs: fetches what comes next, and sees whether the device keeps up. */
+  private keepUp(clip: Clip): void {
+    const f = this.front!;
+    const list = `${clip} ${this.mood}`;
+    if (this.stocked !== list && f.v.readyState === 4) {
+      this.stocked = list;
+      const [way, ...rest] = after(Number(clip.split('-')[1]));
+      const right = this.size.right!;
+      const own = f.rung === right ? [] : [clip];
+      this.larder.want([way!, ...own, ...rest].map((c) => this.url(c, right)));
+    }
+    const bad = this.watch.look();
+    if (bad === 'line') this.size.heard(this.size.light!.mbps);
+    if (bad === 'device' && !this.size.below(f.rung)) this.giveUp();
+  }
+
+  private giveUp(): void {
+    this.off = true;
+    this.cover(false, JUMP_MS);
+    this.larder.dispose();
+    setTimeout(() => this.takes.forEach((t) => this.drop(t)), JUMP_MS);
+  }
+
+  /** The film covers the still picture under it, or lets it be seen. */
+  private cover(on: boolean, ms?: number): void {
+    this.box.style.transitionDuration = ms === undefined ? '' : `${ms}ms`;
+    this.box.classList.toggle('is-on', on);
+  }
   show(): void {
     this.hidden = false;
-    this.v.classList.add('is-on');
+    if (this.front && !this.off && !this.barred) this.cover(true);
   }
   /** Something else shows in its place. */
   hide(): void {
     this.hidden = true;
-    this.v.classList.remove('is-on');
+    this.cover(false);
   }
-
-  /** Playing, but without the pictures to go on: whoever scrolls should wait for it. */
-  get waiting(): boolean {
-    return !this.v.paused && !this.v.seeking && this.v.readyState < 3;
+  /** Does it show this clip, moving? Or none at all: then there is nothing to wait for. */
+  at(clip: Clip): boolean {
+    return this.off || this.barred || (this.front?.clip === clip && this.front.running);
   }
-
-  /** Does it show this part of the film already? */
-  at([from, to]: [number, number]): boolean {
-    const { currentTime: t, seeking } = this.v;
-    return !seeking && t > from - 0.3 && t < to + 0.3;
-  }
-
-  /** `pace`: how fast the film runs here when it is neither early nor late. */
-  follow(part: [number, number], moving: boolean, pace = 1): void {
-    const { v } = this;
-    const order = steer(v.currentTime, part, moving, pace);
-    if (order.do === 'seek') this.seek(order.to);
-    else if (order.do === 'pause') v.pause();
-    else if (this.barred) this.seek(part[1] > part[0] ? part[0] : part[1]);
-    else this.play(order.rate);
-  }
-
   pause(): void {
-    this.v.pause();
-  }
-
-  /** One at a time: a phone that is asked again before it has found a picture never shows any. */
-  private seek(to: number): void {
-    const { v } = this;
-    v.pause();
-    if (!v.seeking && Math.abs(v.currentTime - to) > 0.02) v.currentTime = to;
-  }
-
-  private play(rate: number): void {
-    const { v } = this;
-    if (Math.abs(v.playbackRate - rate) > 0.05) v.playbackRate = rate;
-    if (!v.paused) return;
-    v.play().catch((e: unknown) => {
-      if (e instanceof DOMException && e.name === 'NotAllowedError') this.barred = true;
-    });
+    for (const t of this.takes) t.v.pause();
+    this.watch.pause();
   }
 
   setMood(mood: CityMood, instant = false): void {
     if (mood === this.mood) return;
     this.mood = mood;
-    this.next?.remove();
-    const v = (this.next = this.make(mood));
-    const o = { once: true, signal: this.stop.signal };
-    v.addEventListener('loadedmetadata', () => void (v.currentTime = this.v.currentTime), o);
-    v.addEventListener(
-      'seeked',
-      () => {
-        if (this.next !== v) return;
-        const old = this.v;
-        this.v = v;
-        this.next = null;
-        if (instant) v.style.transition = 'none';
-        if (!this.hidden) v.classList.add('is-on');
-        setTimeout(
-          () => {
-            old.pause();
-            old.remove();
-          },
-          instant ? 0 : FADE,
-        );
-      },
-      o,
-    );
-    v.load();
+    this.instant = instant;
+    this.stocked = '';
   }
 
   dispose(): void {
     this.stop.abort();
-    for (const v of [this.v, this.next]) {
-      if (!v) continue;
-      v.pause();
-      v.replaceChildren();
-      v.load(); // gives the decoder back
-      v.remove();
-    }
+    this.larder.dispose();
+    for (const t of this.takes) t.dispose();
+    this.takes = [];
+    this.box.remove();
   }
 }

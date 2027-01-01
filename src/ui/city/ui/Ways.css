@@ -1,0 +1,82 @@
+/* The bar at the top of the home page (Ways.tsx): a slim plate in the line of the header, left of the switch for the time
+   of day. Never hidden while the page is read: not when nobody moves, and not in a flight. */
+.ways {
+  position: absolute;
+  top: 8px;
+  right: calc(var(--pad) + 88px + 16px); /* the switch, and a gap */
+  display: flex;
+  height: 44px;
+  isolation: isolate;
+  background: var(--sign-pane);
+  border: 1px solid color-mix(in srgb, var(--sign-line) 62%, transparent);
+  backdrop-filter: blur(12px);
+  font-family: var(--type-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sign-cream);
+}
+.ways__go {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  text-decoration: none;
+  transition: color var(--sign-ease);
+}
+.ways__go::after {
+  content: '';
+  position: absolute;
+  inset: auto 16px 8px;
+  height: 2px;
+  background: var(--sign-gold);
+  transform: scaleX(0);
+  transition: transform var(--sign-ease);
+}
+.ways__go:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--sign-gold);
+}
+.ways__go:is(:hover, [aria-current])::after {
+  transform: none;
+}
+.ways__go:active {
+  translate: 0 1px;
+}
+.ways__go:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+/* narrow: a line of its own under the name and the switch */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .ways {
+    top: 62px;
+    left: var(--pad);
+    right: var(--pad);
+    max-width: 420px;
+    justify-content: space-between;
+  }
+  .ways__go {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  .ways__go::after {
+    inset-inline: 8px;
+  }
+  .note {
+    top: 118px;
+  }
+  /* what stands highest keeps clear of it */
+  html:not([data-city='flat']) #contact {
+    max-height: calc(100svh - 126px);
+  }
+  html[data-city='flat'] {
+    scroll-padding-top: 118px;
+  }
+}
+/* a low window has no room for the mark's name beside it */
+@media (min-width: 761px) and (max-width: 900px) {
+  .ways__go {
+    padding: 0 11px;
+  }
+}

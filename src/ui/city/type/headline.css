@@ -26,10 +26,10 @@
 }
 .headline[data-on='true'] .headline__line {
   clip-path: inset(-140% -4% -30% -1%); /* room above for letters that fall in */
-  transition: clip-path 1s var(--ease) calc(0.18s + var(--i) * 0.1s);
+  transition: clip-path 0.55s var(--ease) calc(var(--i) * 0.06s);
 }
 .headline[data-on='true'][data-opens] .headline__line {
-  animation: headline-open 1.1s var(--ease) calc(0.18s + var(--i) * 0.1s) both;
+  animation: headline-open 0.7s var(--ease) calc(var(--i) * 0.06s) both;
 }
 @keyframes headline-open {
   from {
@@ -85,6 +85,20 @@
 .figures[data-role='2'] > [data-of='2'] .figure__ink {
   color: var(--brand);
 }
+.role-now {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--paper-70);
+}
+.role-now b {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--paper);
+}
 /* Narrow: one role fills the picture, and the line of time under it. The plate is a strip at the foot: what the sign
    in the city says in large letters is small here, and of the figures there is the one of the role in view. */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
@@ -97,6 +111,9 @@
   }
   html:not([data-city='flat']) #about .panel__glass {
     display: contents; /* nothing here is long enough to scroll */
+  }
+  .role-now {
+    display: none; /* the picture says it */
   }
   html:not([data-city='flat']) #about .panel__action {
     margin-top: 0;
