@@ -39,7 +39,7 @@ How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in i
 - [ ] LC6 — Metro branches, and a grand station in the Herald's tower; the flight to Contact looks down on river and station — IN PROGRESS (on top of LC5)
 - [ ] LC7 — Megastructures and mountains in the backdrop — IN PROGRESS
 - [ ] LC8 — Glass and metal in place of stone — IN PROGRESS
-- [ ] LC9 — Joined (branch `lc/join`: first LC1, 2, 4, 11; then LC6, 7, 8); tests updated and run once — IN PROGRESS
+- [ ] LC9 — Joined (branch `lc/join`: LC1, 2, 4 and 11 are in, 68bfaff; then LC6, 7, 8, and room for the return-visits question under the Projects plate on phones); tests updated and run once — IN PROGRESS
 - [ ] LC10 — Films, stills, build prompt and docs — TODO
 
 ### The site's icon is an H (branch `feat/site-icon`, on top of `feat/dusk-default`, ADR-135)
