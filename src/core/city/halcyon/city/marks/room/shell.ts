@@ -59,8 +59,8 @@ export function shell(k: Kit): void {
   const wall = (x: number, z: number, w: number, d: number, y0 = 0, y1 = 6.4) => {
     if (y0 < 1.1) {
       piece(k, 'walnut', x, y0, z, w, 1.1 - y0, d);
-      piece(k, 'darkGranite', x, 1.1, z, w, y1 - 1.1, d, IN * 0.9);
-    } else piece(k, 'darkGranite', x, y0, z, w, y1 - y0, d, IN * 0.9);
+      piece(k, 'mattBlackGlass', x, 1.1, z, w, y1 - 1.1, d, IN * 0.9);
+    } else piece(k, 'mattBlackGlass', x, y0, z, w, y1 - y0, d, IN * 0.9);
   };
   wall(-5.46, 0, 0.12, 9);
   wall(0, 4.46, 11, 0.12);

@@ -1,6 +1,6 @@
 import type { PerspectiveCamera } from 'three/webgpu';
 import type { Way } from '../engine/prepare';
-import { LANDING } from './holds';
+import { landing } from './holds';
 import type { Path } from './path';
 import { makePose } from './path-types';
 import { Rig } from './rig';
@@ -15,7 +15,9 @@ export function wayOf(arrival: Path | null, line: Timeline, still: boolean): Way
   return {
     from: arrival ? -arrival.duration : 0,
     to: stops[stops.length - 1]!,
-    landings: stops.map((s, i) => (still || !i ? s : Math.max(stops[i - 1]!, s - LANDING))),
+    landings: stops.map((s, i) =>
+      still || !i ? s : Math.max(stops[i - 1]!, s - landing(line.seconds[i - 1]!)),
+    ),
     at(s: number, cam: PerspectiveCamera): void {
       if (s < 0 && arrival) {
         arrival.at(s + arrival.duration, pose);

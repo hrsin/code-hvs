@@ -1,9 +1,13 @@
-import { type Design, mast, podium } from './design-parts';
+import { type Design, mast, type Params, podium } from './design-parts';
+import type { Kit } from './kit';
 import { block, cornice } from './parts';
 import { around, circle } from './outlines';
 
 /** 7. Three sixteen-sided drums of clustered columns, each narrower than the last. */
-export const drums: Design = (k, p) => {
+export const drums: Design = (k, p) => drumsOver(k, p, () => 0);
+
+/** The same, its lowest drum open at the foot: `from` gives the height at which wall and column begin, by the sine of their angle. */
+export function drumsOver(k: Kit, p: Params, from: (sine: number) => number): number {
   const S = { ...p.skin, bay: 5.2, major: 0 };
   const n = 16;
   const H = p.h;
@@ -15,23 +19,25 @@ export const drums: Design = (k, p) => {
   ] as const) {
     const r = p.w * share;
     const top = H * to;
-    around(k, circle(r, n), y, top, S, p);
+    const open = (sine: number): number => (y ? y : from(sine));
+    around(k, circle(r, n), (i) => open(-Math.sin(((i + 0.5) / n) * Math.PI * 2)), top, S, p);
     // from afar the columns blur into the drum; every second one still breaks its outline
     for (let i = 0; i < n; i += p.lod === 2 ? 2 : 1) {
       const a = (i / n) * Math.PI * 2;
       const c = r * 0.1;
+      const foot = open(Math.sin(a));
       k.lathe(
         S.pier,
         Math.cos(a) * r,
         Math.sin(a) * r,
         p.lod === 2
           ? [
-              [c * 1.2, y],
+              [c * 1.2, foot],
               [c * 1.2, top + 2.5],
               [0.1, top + 3.9],
             ]
           : [
-              [c, y],
+              [c, foot],
               [c, top + 2.5],
               [c * 0.8, top + 3.2],
               [0.1, top + 3.9],
@@ -85,7 +91,7 @@ export const drums: Design = (k, p) => {
   );
   if (p.mast) mast(k, y + r * 2.1, H * 0.09, p.crown, 0.6);
   return y + r * 2.2;
-};
+}
 
 /** A smooth shaft closing in a bullet cap, stiffened by four tall fins, with a collar of light below the shoulder. */
 export const bullet: Design = (k, p) => {

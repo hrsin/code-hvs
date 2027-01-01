@@ -46,10 +46,10 @@ export const lattice: Design = (k, p) => {
         { y, pts: q },
         { y: y + 1.2, pts: q },
       ],
-      { surf: 'ceramic' },
+      { surf: 'satinAluminium' },
     );
     lid(k, q, y + 1.2, 'timber');
-    lid(k, q, y, 'ceramic', false);
+    lid(k, q, y, 'satinAluminium', false);
     for (const e of [0, 2.1]) {
       garden(
         k,
@@ -78,7 +78,7 @@ export const lattice: Design = (k, p) => {
     m * 2,
   );
   k.lathe(
-    'ceramic',
+    'satinAluminium',
     0,
     0,
     [
@@ -109,7 +109,7 @@ export const waist: Design = (k, p) => {
       const a = (i / 6) * Math.PI * 2;
       const r = R * size(t) * 1.01;
       const q: P3 = [Math.cos(a) * r, 2 + (H - 2) * t, Math.sin(a) * r];
-      if (last) tube(k, last, q, 1.1, 'ceramic', 4);
+      if (last) tube(k, last, q, 1.1, 'satinAluminium', 4);
       last = q;
     }
   }
@@ -123,7 +123,7 @@ export const waist: Design = (k, p) => {
     const y = H * t;
     const c = 3.6 + (i % 3);
     k.lathe(
-      'ceramic',
+      'satinAluminium',
       x,
       z,
       [
@@ -147,7 +147,7 @@ export const waist: Design = (k, p) => {
     ],
     { surf: 'gold' },
   );
-  lid(k, top, H + 1, 'ceramic');
+  lid(k, top, H + 1, 'satinAluminium');
   garden(k, 0, H + 1, 0, R * 0.9, R * 0.9, 1, p.lod, p.rng, 5);
   return H + 8;
 };
@@ -176,7 +176,7 @@ export const pair: Design = (k, p) => {
     loft(
       k,
       rings(n, 2, top, at),
-      (j) => (j % 4 === 1 ? { surf: 'ceramic', drip: 3 } : f),
+      (j) => (j % 4 === 1 ? { surf: 'satinAluminium', drip: 3 } : f),
       (j) => (j % 4 === 1 ? 'solid' : 'strip'),
     );
     for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
@@ -212,7 +212,7 @@ export const pair: Design = (k, p) => {
       const r = r0 * (1 - 0.86 * t ** 1.7) * 1.55;
       const y = H * h * t;
       k.lathe(
-        'ceramic',
+        'satinAluminium',
         x,
         z,
         [
@@ -229,7 +229,7 @@ export const pair: Design = (k, p) => {
   }
   for (const t of [0.3, 0.52]) {
     const w = p.w * (0.46 - t * 0.3);
-    k.box('ceramic', 0, H * t, 0, w, 1.8, 9, {}, '');
+    k.box('satinAluminium', 0, H * t, 0, w, 1.8, 9, {}, '');
     k.box('gold', 0, H * t - 0.8, 0, w, 0.8, 5, {}, '');
     garden(k, 0, H * t + 1.8, 0, w * 0.8, 7, 0.8, p.lod, p.rng, 3);
   }

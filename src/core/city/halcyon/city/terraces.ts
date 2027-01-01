@@ -43,7 +43,7 @@ export const arch: Design = (k, p) => {
       );
     }
     face(k, [a, ya, -d / 2], [b, yb, -d / 2], [b, yb, d / 2], [a, ya, d / 2], [0, -1, 0], {
-      surf: 'tileTeal',
+      surf: 'tealGlass',
       ao: [0.75, 0.75],
     });
     // a bright moulding follows the curve on both fronts
@@ -78,7 +78,7 @@ export const arch: Design = (k, p) => {
         { y: y + h, pts: square(w * 0.24, d * 0.72, s * w * 0.32) },
         { y: y + h + 7, pts: square(0.6, d * 0.4, s * w * 0.32) },
       ],
-      { surf: 'roofTile' },
+      { surf: 'copper' },
     );
   }
   y += H * 0.1;
@@ -127,7 +127,7 @@ export const cliff: Design = (k, p) => {
   }
   const y = H + 0.7;
   tank(k, p, -p.w * 0.2, y, z1 + d * 0.5, 3);
-  k.box('roofTile', p.w * 0.18, y, z1 + d * 0.5, p.w * 0.3, 5, d * 0.6);
+  k.box('copper', p.w * 0.18, y, z1 + d * 0.5, p.w * 0.3, 5, d * 0.6);
   return H + 8;
 };
 
@@ -178,11 +178,11 @@ export const slabs: Design = (k, p) => {
       8,
       5,
       p.d * 0.3,
-      windows(SKINS.sage, p.rng.next(), 0.8),
+      windows(SKINS.jade, p.rng.next(), 0.8),
       'tb',
       'strip',
     );
-    k.box('roofTile', x, i * 36 + 6, 0, 9.6, 0.9, p.d * 0.32, {}, '');
+    k.box('copper', x, i * 36 + 6, 0, 9.6, 0.9, p.d * 0.32, {}, '');
     if (p.lod < 2) {
       washing(k, [x + 9, i * 36 + 14, -p.d * 0.14], [x + 9, i * 36 + 14, p.d * 0.14], p.rng);
     }
@@ -190,7 +190,7 @@ export const slabs: Design = (k, p) => {
   return H + 6;
 };
 
-/** 20. A tiled cylinder with balconies climbing round it in a spiral, and three landing pads. */
+/** 20. A glass cylinder with balconies climbing round it in a spiral, and three landing pads. */
 export const spiral: Design = (k, p) => {
   const H = p.h;
   const r = p.w * 0.36;
@@ -233,7 +233,7 @@ export const spiral: Design = (k, p) => {
     const y = H * t;
     const c = r * 0.52;
     k.lathe(
-      'concrete',
+      'champagneAluminium',
       x,
       z,
       [

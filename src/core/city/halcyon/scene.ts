@@ -10,6 +10,7 @@ import { Lead } from './camera/lead';
 import { Rig } from './camera/rig';
 import { wayOf } from './camera/way';
 import { SECTIONS } from './sections';
+import { roleAt, settled } from './camera/holds';
 import { Scroller } from './camera/scroll';
 import { Hands } from './hands';
 import { Play } from './play';
@@ -64,7 +65,7 @@ export async function build(
   };
   if (o.base) files.base = o.base;
   const began = Math.round(performance.now());
-  cb.progress?.(0.02, 'Reading the plans');
+  cb.progress?.(0.02, 'plans');
   // the paths come first: the city is planned around them
   const [line, arrival] = await Promise.all([Timeline.load(), loadPath('arrival')]);
   signal?.throwIfAborted();
@@ -166,16 +167,25 @@ export async function build(
       world.ahead.course = { at: line.along(T), ...course, resting };
     }
     const spot = pose.reading > 0 ? spotOf(pose.section, cam, innerWidth, innerHeight) : null;
-    cb.frame?.({ T, section: pose.section, reading: pose.reading, shift: rig.lean, spot });
+    const { section, reading } = pose;
+    cb.frame?.({ T, section, reading, shift: rig.lean, spot, role: Math.round(roleAt(T)) });
     world.word = 0;
   };
   const frame = (dt: number): void => {
     const deck = world.marksOf.deck;
-    deck.watched = !!(scroll?.resting || bench.at !== null) && pose.section === 2;
+    // not in flight: the page is given back as it was left, with the same project in front
+    const there = !!scroll?.resting && !play?.active;
+    deck.watched = (there || bench.at !== null) && pose.section === 2;
     hands?.update(world.time, dt);
     play?.waits(covered);
     if (world.ahead) world.ahead.loose = !!(play?.active || bench.place);
-    world.frame(dt, bench.place ?? (play?.active ? play.place.bind(play) : route));
+    const place = bench.place ?? (play?.active ? play.place.bind(play) : route);
+    world.frame(dt, (time, d) => {
+      place(time, d);
+      // the thread of roles turns with the page alone, so that the film of this, and its recorder, turn it alike
+      const T = bench.at ?? scroll?.T ?? 0;
+      world.marksOf.ledger.board.turn(roleAt(still ? settled(T) : T));
+    });
     if (play?.active) world.word = 0;
     world.finds.update(
       cam,
@@ -201,7 +211,7 @@ export async function build(
     world.scene,
     world.parts(() => frame(0)),
     () => turn.rest(),
-    (s) => cb.progress?.(0.52 + s * 0.44, 'Lighting the lamps'),
+    (s) => cb.progress?.(0.52 + s * 0.44, 'lamps'),
   );
   world.marks[`compiled ${n}`] = Math.round(performance.now() - t0);
   if (signal?.aborted) {
@@ -250,7 +260,7 @@ export async function build(
   intro = o.arrive && !from ? 0 : -1;
   scroll.held = intro >= 0;
   world.lookAhead(wayOf(intro >= 0 ? arrival : null, line, still));
-  play = new Play(world, canvas, scroll, line, (i) => cb.play?.(i));
+  play = new Play(world, canvas, scroll, line, (i) => cb.play?.(i), still);
   hands = new Hands(canvas, world, rig, {
     here: () =>
       play!.active || bench.place || bench.at !== null || !scroll?.resting || intro >= 0
@@ -320,7 +330,7 @@ export async function build(
       cb.error?.(new Error(`The graphics device was lost: ${i.message ?? 'no reason given'}`));
     }
   };
-  cb.progress?.(1, 'Ready');
+  cb.progress?.(1, 'ready');
   cb.ready?.();
   const timings = timingsOf(world.marks);
   if (timings) cb.timed?.(timings);
@@ -335,6 +345,7 @@ export async function build(
       if (play!.active) play!.leave(SECTIONS.indexOf(id));
       else scroll!.fly(SECTIONS.indexOf(id), instant);
     },
+    step: (by) => scroll!.step(by),
     jumpTo: (T) => {
       land();
       scroll!.jump(T);
@@ -355,6 +366,7 @@ export async function build(
         then = () => void play!.fly(0);
       } else if (scroll!.resting) void play!.fly(pose.section);
     },
+    pilot: { view: () => play!.view(), flip: (on) => play!.flip(on) },
     photo: () => {
       if (intro >= 0) {
         hurry();

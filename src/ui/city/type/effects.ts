@@ -26,6 +26,9 @@ export const useArrived = () => useContext(Arrived);
 /** The page's first screen came with the HTML (ADR-106): what stands in it stays as it is when the app takes over. */
 export const served = { now: false };
 
+/** A first visit still at its first words: they stood there as the gates opened (ADR-138), and do not come in by themselves. */
+export const came = (): boolean => 'came' in document.documentElement.dataset;
+
 /** True for words the visitor was reading before the app came: they do not come in again. */
 export function useServed(ref: RefObject<HTMLElement | null>): boolean {
   const [there, setThere] = useState(false);

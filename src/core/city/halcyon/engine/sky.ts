@@ -116,30 +116,7 @@ export class Sky {
     dm.fog = false;
     dm.colorNode = Fn(() => {
       const d = normalize(positionLocal).toVar();
-      const q = skyUv(d).toVar();
-      const at = vec2(q.x.add(this.drift), q.y);
-      const c = mix(
-        texture(this.panos[0].texture, at).level(0),
-        texture(this.panos[1].texture, at).level(0),
-        this.fade,
-      ).toVar();
-      c.rgb.addAssign(starlight(d).mul(U.stars).mul(c.a.pow(3)));
-      // the same haze as the city, for a wall 9 km away, so towers melt into the sky without an edge
-      const y = max(d.y, 0.003);
-      const th = U.hazeK
-        .mul(exp(cameraPosition.y.div(-1300)))
-        .mul(1300)
-        .mul(float(1).sub(exp(y.mul(-9000 / 1300))))
-        .div(max(y, 0.0025));
-      const s = max(dot(d, U.sunDir), 0);
-      const hz = mix(U.haze, U.hazeSun, s.pow(6).mul(0.75).add(s.mul(0.12)));
-      return mix(
-        hz,
-        c.rgb,
-        exp(min(th, 40).mul(mix(-1.5, -0.55, smoothstep(-0.03, 0.16, d.y)))).mul(
-          smoothstep(-0.012, 0.075, d.y),
-        ),
-      ).add(heraldAir(d, float(9000)));
+      return this.seen(d, starlight(d).mul(U.stars)).rgb.add(heraldAir(d, float(9000)));
     })();
     this.dome = new Mesh(new SphereGeometry(9500, 48, 24), dm);
     this.dome.renderOrder = 10;
@@ -148,6 +125,42 @@ export class Sky {
       this.dome.position.copy(cam.position);
     };
     this.dome.name = 'sky';
+  }
+  /** The sky as still water shows it: the painting alone, without stars or haze. */
+  readonly mirror = Fn(([d]: N[]) => {
+    const q = skyUv(d).toVar();
+    const at = vec2(q.x.add(this.drift), q.y);
+    return mix(
+      texture(this.panos[0].texture, at).level(0).rgb,
+      texture(this.panos[1].texture, at).level(0).rgb,
+      this.fade,
+    );
+  });
+  /**
+   * The sky as it shows in a direction, behind the haze, and in the last number how much cloud shows there. The Herald's
+   * light in the air is left out: whoever stands in front of the sky has it in front of them too (city/backdrop.ts).
+   */
+  seen(d: N, stars: N = vec3(0)): N {
+    const q = skyUv(d).toVar();
+    const at = vec2(q.x.add(this.drift), q.y);
+    const c = mix(
+      texture(this.panos[0].texture, at).level(0),
+      texture(this.panos[1].texture, at).level(0),
+      this.fade,
+    ).toVar();
+    // the same haze as the city, for a wall 9 km away, so towers melt into the sky without an edge
+    const y = max(d.y, 0.003);
+    const th = U.hazeK
+      .mul(exp(cameraPosition.y.div(-1300)))
+      .mul(1300)
+      .mul(float(1).sub(exp(y.mul(-9000 / 1300))))
+      .div(max(y, 0.0025));
+    const s = max(dot(d, U.sunDir), 0);
+    const hz = mix(U.haze, U.hazeSun, s.pow(6).mul(0.75).add(s.mul(0.12)));
+    const k = exp(min(th, 40).mul(mix(-1.5, -0.55, smoothstep(-0.03, 0.16, d.y))))
+      .mul(smoothstep(-0.012, 0.075, d.y))
+      .toVar();
+    return vec4(mix(hz, c.rgb.add(stars.mul(c.a.pow(3))), k), c.a.oneMinus().mul(k));
   }
   private density = Fn(([p]: N[]) => {
     const h = p.y
@@ -264,7 +277,7 @@ export class Sky {
       const sky = this.source.sample(q).level(0).rgb.toVar();
       const a = floor(q.x.mul(46));
       const r = fract(sin(a.mul(91.7)).mul(4375.5));
-      const top = r.mul(0.42).add(0.16);
+      const top = r.mul(0.24).add(0.06);
       const wall = mix(P.haze.mul(0.62), P.street.mul(0.16), smoothstep(-0.35, -0.85, d.y)).toVar();
       const cell = fract(
         sin(dot(floor(vec2(q.x.mul(330), q.y.mul(150))), vec2(12.98, 78.23))).mul(43758.5),

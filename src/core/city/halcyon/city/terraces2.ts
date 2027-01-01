@@ -39,7 +39,7 @@ export const court: Design = (k, p) => {
         { y: y + 6, pts: square(w * 0.6, p.d * 0.26, s * x, p.d * 0.3) },
         { y: y + 12, pts: square(w * 0.1, p.d * 0.04, s * x, p.d * 0.3) },
       ],
-      (_s, l) => ({ surf: l ? 'roofTile' : S.wall }),
+      (_s, l) => ({ surf: l ? 'copper' : S.wall }),
     );
   }
   const gap = x * 2 - w;
@@ -66,13 +66,13 @@ export const court: Design = (k, p) => {
   return H + 12;
 };
 
-/** 22. Painted plaster shaft with stacked bay windows under a tall tiled crown of eaves. */
+/** 22. Rose aluminium shaft with stacked bay windows under a tall copper crown of eaves. */
 export const pagoda: Design = (k, p) => {
   const S = p.skin;
   const H = p.h;
   const w = p.w * 0.74;
   const body = H * 0.76;
-  k.box('limestone', 0, 0, 0, w + 5, 8, w + 5, { base: 0 });
+  k.box('champagneAluminium', 0, 0, 0, w + 5, 8, w + 5, { base: 0 });
   block(k, w, w, 8, body, S, p.lod, p.rng);
   for (let f = 0; f < 4; f++) {
     const back = k.at(0, 0, 0, (f * Math.PI) / 2);
@@ -107,7 +107,7 @@ export const pagoda: Design = (k, p) => {
             ),
           },
         ],
-        { surf: 'roofTile' },
+        { surf: 'copper' },
         'solid',
         (j) => j === 3,
       );
@@ -134,13 +134,13 @@ export const pagoda: Design = (k, p) => {
   let q = w;
   for (let i = 0; i < 4; i++) {
     const h = H * 0.034;
-    eaves(k, q, q, y, h, 4.4 - i * 0.6, i % 2 ? 'tileTeal' : 'roofTile');
+    eaves(k, q, q, y, h, 4.4 - i * 0.6, i % 2 ? 'tealGlass' : 'copper');
     q *= 0.8;
     const h2 = H * 0.03;
     block(k, q, q, y + h * 0.7, y + h + h2, { ...S, winH: 0.7, lit: 2.2 }, p.lod, p.rng);
     y += h + h2;
   }
-  eaves(k, q, q, y, H * 0.05, 3, 'roofTile');
+  eaves(k, q, q, y, H * 0.05, 3, 'copper');
   k.lathe(
     'brass',
     0,

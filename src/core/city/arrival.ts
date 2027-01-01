@@ -1,4 +1,4 @@
-/** In sessionStorage: the opening (ADR-105) has played in this tab. */
+/** In sessionStorage: the gates (ADR-138) have opened in this tab. */
 export const ARRIVED_KEY = 'hvs:arrived';
 
 /**

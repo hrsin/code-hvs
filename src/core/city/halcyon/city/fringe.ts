@@ -65,12 +65,19 @@ export class Fringe extends Wide {
   private shape(r: Rng, i: number): Kit {
     const k = new Kit();
     const H = 50;
-    const skins = [SKINS.brick, SKINS.sand, SKINS.lime, SKINS.brown, SKINS.ochre, SKINS.granite];
+    const skins = [
+      SKINS.umber,
+      SKINS.gilt,
+      SKINS.chrome,
+      SKINS.titanium,
+      SKINS.champagne,
+      SKINS.graphite,
+    ];
     const house = (x: number, z: number, w: number, d: number): void => {
       const h = r.range(14, 40);
       block(k, w, d, 0, h, r.pick(skins), 2, r, false, x, z);
       k.box(
-        r.pick(['bitumen', 'roofTile', 'limestoneTrim', 'copper'] as const),
+        r.pick(['bitumen', 'brushedSteel', 'satinAluminium', 'copper'] as const),
         x,
         h,
         z,
@@ -79,7 +86,7 @@ export class Fringe extends Wide {
         d + 1,
         {},
       );
-      if (r.chance(0.5)) k.box('concrete', x + w * 0.2, h + 1.5, z - d * 0.15, 5, 4, 5, {});
+      if (r.chance(0.5)) k.box('gunmetal', x + w * 0.2, h + 1.5, z - d * 0.15, 5, 4, 5, {});
     };
     k.box('pavers', 0, -0.3, 0, H * 2, 0.36, H * 2, {}, 'bnsew');
     for (const e of [-1, 1]) {

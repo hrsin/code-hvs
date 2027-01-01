@@ -52,7 +52,7 @@ export const turbine: Design = (k, p) => {
     const z = p.d / 2;
     port(k, 0, y, z + 4.2, 5, r * 0.84, r, n, S.trim);
     port(k, 0, y, z + 2.6, 0, 0, r * 0.84, n, 'blackSteel');
-    port(k, 0, y, z + 3.2, 0.6, r * 0.5, r * 0.56, n, 'rust');
+    port(k, 0, y, z + 3.2, 0.6, r * 0.5, r * 0.56, n, 'heatTitanium');
     port(k, 0, y, z + 3.4, 0, 0, r * 0.14, n, 'blackSteel', 'lamp', 10);
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
@@ -152,14 +152,14 @@ export const wedge: Design = (k, p) => {
   // below the screen: a lit entrance slot, catwalks and pipes; round the corner a second, narrow screen
   for (const t of [0.12, 0.25, 0.38]) {
     k.box('galvanised', 0, H * t, d / 2 + 1.6, w * 1.04, 0.5, 3.2, {}, '');
-    k.box('rust', 0, H * t + 1.4, d / 2 + 3, w * 1.04, 0.3, 0.3, {}, '');
+    k.box('heatTitanium', 0, H * t + 1.4, d / 2 + 3, w * 1.04, 0.3, 0.3, {}, '');
     for (let i = 0; i < 6; i++) {
       tube(
         k,
         [(i / 5 - 0.5) * w, H * t - 5, d / 2],
         [(i / 5 - 0.5) * w, H * t, d / 2 + 3],
         0.4,
-        'rust',
+        'heatTitanium',
         4,
       );
     }

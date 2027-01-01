@@ -3,7 +3,7 @@ import type { Params } from './design-parts';
 import { type Ring, windows } from './forms';
 import { garden } from './form-parts';
 
-/** Garden Heights: pale ceramic and gold, grown rather than stacked, with gardens in the air. */
+/** Garden Heights: pale aluminium, clear glass and gold, grown rather than stacked, with gardens in the air. */
 
 /** A handful of outlines from bottom to top. `at` gives the outline at a height from 0 to 1. */
 export const rings = (
@@ -21,7 +21,7 @@ export const panes = (p: Params, glass: number): Face =>
 /** Low planted foot that these towers stand in. */
 export function lawn(k: Kit, p: Params, r: number): void {
   k.lathe(
-    'ceramic',
+    'satinAluminium',
     0,
     0,
     [

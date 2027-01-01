@@ -21,7 +21,9 @@ import { market, tenement } from './terraces3';
 import { buttress, plates, pyramid } from './works';
 import { turbine, wedge } from './works3';
 import { cage, heap, silos } from './works2';
-import { inCorridor } from './corridors';
+import { toRiver } from './corridors';
+import { quayside } from './river-houses';
+import { onShore } from './river-plan';
 
 /** The four parts of the city. Each has its own towers and its own low buildings. */
 export type Area = 'canyon' | 'works' | 'terraces' | 'heights';
@@ -60,75 +62,75 @@ const T = kind('terraces');
 const G = kind('heights');
 
 export const TOWERS: Kind[] = [
-  C(sunburst, 'sand', 'bronze', 60, 380, true),
-  C(sunburst, 'dark', 'brass', 52, 300),
-  C(dome, 'lime', 'copper', 56, 340, true),
-  C(dome, 'pink', 'verdigris', 46, 250),
+  C(sunburst, 'gilt', 'bronze', 60, 380, true),
+  C(sunburst, 'onyx', 'brass', 52, 300),
+  C(dome, 'chrome', 'copper', 56, 340, true),
+  C(dome, 'copper', 'verdigris', 46, 250),
   C(streamline, 'stream', 'galvanised', 62, 260),
   C(streamline, 'rose', 'copper', 50, 330),
-  C(organ, 'granite', 'copper', 62, 420),
-  C(chevron, 'pink', 'bronze', 64, 340),
-  C(chevron, 'dark', 'copper', 58, 240),
-  C(sail, 'sand', 'bronze', 48, 360),
-  C(sail, 'granite', 'galvanised', 44, 440),
-  C(vault, 'lime', 'verdigris', 60, 300),
+  C(organ, 'graphite', 'copper', 62, 420),
+  C(chevron, 'copper', 'bronze', 64, 340),
+  C(chevron, 'onyx', 'copper', 58, 240),
+  C(sail, 'gilt', 'bronze', 48, 360),
+  C(sail, 'graphite', 'galvanised', 44, 440),
+  C(vault, 'chrome', 'verdigris', 60, 300),
   C(drums, 'stream', 'galvanised', 58, 320, true),
-  C(drums, 'dark', 'copper', 60, 400),
-  C(bullet, 'sand', 'copper', 56, 300, true),
-  C(spire, 'lime', 'verdigris', 56, 400),
-  W(pyramid, 'wet', 'rust', 68, 180),
-  W(buttress, 'wet', 'rust', 60, 270),
-  W(plates, 'wet', 'rust', 62, 300),
-  W(turbine, 'wet', 'rust', 62, 290),
-  W(heap, 'wet', 'rust', 58, 250),
-  W(cage, 'black', 'rust', 56, 340),
-  W(silos, 'wet', 'rust', 66, 210),
-  W(wedge, 'black', 'rust', 58, 260),
-  T(arch, 'ochre', 'roofTile', 72, 330, false, 58),
-  T(cliff, 'blush', 'roofTile', 62, 250),
-  T(slabs, 'ochre', 'roofTile', 60, 310),
-  T(spiral, 'tile', 'brass', 58, 300),
-  T(court, 'sage', 'roofTile', 66, 230),
-  T(pagoda, 'blush', 'roofTile', 56, 340),
+  C(drums, 'onyx', 'copper', 60, 400),
+  C(bullet, 'gilt', 'copper', 56, 300, true),
+  C(spire, 'chrome', 'verdigris', 56, 400),
+  W(pyramid, 'foundry', 'heatTitanium', 68, 180),
+  W(buttress, 'foundry', 'heatTitanium', 60, 270),
+  W(plates, 'foundry', 'heatTitanium', 62, 300),
+  W(turbine, 'foundry', 'heatTitanium', 62, 290),
+  W(heap, 'foundry', 'heatTitanium', 58, 250),
+  W(cage, 'black', 'heatTitanium', 56, 340),
+  W(silos, 'foundry', 'heatTitanium', 66, 210),
+  W(wedge, 'black', 'heatTitanium', 58, 260),
+  T(arch, 'champagne', 'copper', 72, 330, false, 58),
+  T(cliff, 'blush', 'copper', 62, 250),
+  T(slabs, 'champagne', 'copper', 60, 310),
+  T(spiral, 'lagoon', 'brass', 58, 300),
+  T(court, 'jade', 'copper', 66, 230),
+  T(pagoda, 'blush', 'copper', 56, 340),
   T(tenement, 'rose', 'copper', 60, 220),
-  T(market, 'blush', 'roofTile', 64, 260),
-  G(bud, 'pale', 'gold', 60, 330),
-  G(twist, 'pale', 'gold', 52, 380),
-  G(needle, 'pale', 'gold', 66, 460),
-  G(lattice, 'pale', 'gold', 60, 340),
+  T(market, 'blush', 'copper', 64, 260),
+  G(bud, 'leafy', 'gold', 60, 330),
+  G(twist, 'pearl', 'gold', 52, 380),
+  G(needle, 'leafy', 'gold', 66, 460),
+  G(lattice, 'pearl', 'gold', 60, 340),
   G(waist, 'leafy', 'gold', 58, 290),
-  G(pair, 'pale', 'gold', 64, 400),
+  G(pair, 'pearl', 'gold', 64, 400),
   G(hill, 'leafy', 'gold', 62, 250),
-  G(shell, 'pale', 'gold', 62, 300),
+  G(shell, 'pearl', 'gold', 62, 300),
 ];
 export const LOWS: Kind[] = [
-  C(flats, 'brick', 'bronze', 40, 84, false, 42),
-  C(hall, 'sand', 'verdigris', 34, 46, false, 56),
-  C(hall, 'lime', 'copper', 30, 60, false, 48),
+  C(flats, 'umber', 'bronze', 40, 84, false, 42),
+  C(hall, 'gilt', 'verdigris', 34, 46, false, 56),
+  C(hall, 'chrome', 'copper', 30, 60, false, 48),
   C(cinema, 'stream', 'copper', 38, 58, false, 44),
   C(cinema, 'rose', 'brass', 36, 96, false, 40),
-  C(shoulders, 'granite', 'verdigris', 40, 104, false, 40),
-  C(station, 'lime', 'verdigris', 42, 66, false, 48),
-  C(hotel, 'lime', 'bronze', 40, 92, false, 40),
-  W(warehouse, 'wet', 'rust', 42, 34, false, 46),
-  W(substation, 'wet', 'copper', 38, 48, false, 40),
-  W(flats, 'brown', 'bronze', 36, 96, false, 40),
-  W(shoulders, 'wet', 'galvanised', 36, 74, false, 38),
-  T(flats, 'blush', 'roofTile', 38, 86, false, 40),
-  T(school, 'ochre', 'roofTile', 44, 44, false, 42),
-  T(bathhouse, 'tile', 'tileTeal', 42, 58, false, 42),
-  T(hall, 'sage', 'roofTile', 34, 46, false, 52),
-  G(cinema, 'pale', 'gold', 38, 56, false, 42),
-  G(bathhouse, 'pale', 'gold', 40, 60, false, 40),
+  C(shoulders, 'graphite', 'verdigris', 40, 104, false, 40),
+  C(station, 'chrome', 'verdigris', 42, 66, false, 48),
+  C(hotel, 'chrome', 'bronze', 40, 92, false, 40),
+  W(warehouse, 'foundry', 'heatTitanium', 42, 34, false, 46),
+  W(substation, 'foundry', 'copper', 38, 48, false, 40),
+  W(flats, 'titanium', 'bronze', 36, 96, false, 40),
+  W(shoulders, 'foundry', 'galvanised', 36, 74, false, 38),
+  T(flats, 'blush', 'copper', 38, 86, false, 40),
+  T(school, 'champagne', 'copper', 44, 44, false, 42),
+  T(bathhouse, 'lagoon', 'verdigris', 42, 58, false, 42),
+  T(hall, 'jade', 'copper', 34, 46, false, 52),
+  G(cinema, 'pearl', 'gold', 38, 56, false, 42),
+  G(bathhouse, 'pearl', 'gold', 40, 60, false, 40),
   G(hotel, 'leafy', 'gold', 40, 78, false, 40),
-  G(station, 'pale', 'gold', 40, 56, false, 46),
+  G(station, 'pearl', 'gold', 40, 56, false, 46),
 ];
 /** For each kind the first one of the same design, whatever part of the city it comes from. */
 const firsts = (kinds: readonly Kind[]): number[] =>
   kinds.map((K) => kinds.findIndex((o) => o.f === K.f));
 
 /**
- * The same buildings in the same places, but each design in one stone: a quarter fewer shapes to make and to draw, and the skyline
+ * The same buildings in the same places, but each design in one skin: a quarter fewer shapes to make and to draw, and the skyline
  * keeps its outline. A building keeps its height in metres, so it still clears the camera's route.
  */
 export function plainer(list: readonly Spot[], kinds: readonly Kind[]): Spot[] {
@@ -204,6 +206,8 @@ export const ROW = 106;
 export const ROW0 = 76;
 export const COL = 106;
 export const FRONT = 90;
+/** Half the width of the paved block round a tower (city/plots.ts). */
+export const PLOT = 43;
 /** Middle of the street between two rows, where traffic may fly. */
 export const gapZ = (row: number): number => row * ROW + ROW0 + ROW / 2;
 
@@ -225,26 +229,26 @@ export const PLOTS: readonly { x: number; z: number; r: number }[] = [
 export type Cap = (x: number, z: number, r: number) => number;
 /** Towers chosen by hand because they frame a stop. The nearest block to each place takes the design named. */
 const CHOSEN: readonly { x: number; z: number; f: Design; skin: Kind['skin'] }[] = [
-  { x: -95, z: 930, f: dome, skin: 'lime' },
-  { x: -91, z: 811, f: sunburst, skin: 'sand' },
-  { x: -91, z: 706, f: spire, skin: 'lime' },
-  { x: 96, z: 819, f: twist, skin: 'pale' },
-  { x: 96, z: 706, f: lattice, skin: 'pale' },
-  { x: -91, z: 599, f: shell, skin: 'pale' },
+  { x: -95, z: 930, f: dome, skin: 'chrome' },
+  { x: -91, z: 811, f: sunburst, skin: 'gilt' },
+  { x: -91, z: 706, f: spire, skin: 'chrome' },
+  { x: 96, z: 819, f: twist, skin: 'pearl' },
+  { x: 96, z: 706, f: lattice, skin: 'pearl' },
+  { x: -91, z: 599, f: shell, skin: 'pearl' },
   { x: -91, z: 387, f: pagoda, skin: 'blush' },
   { x: 96, z: 387, f: waist, skin: 'leafy' },
-  { x: 200, z: 930, f: bud, skin: 'pale' },
+  { x: 200, z: 930, f: bud, skin: 'leafy' },
 ];
 const chosen = (x: number, z: number): number => {
   const c = CHOSEN.find((q) => Math.hypot(q.x - x, q.z - z) < 34);
   return c ? TOWERS.findIndex((K) => K.f === c.f && K.skin === c.skin) : -1;
 };
-/** Room kept clear for the hand-built corner, Foundry Avenue, the river and the metro. */
+/** Room kept clear for the hand-built corner, Foundry Avenue and the river. The metro takes its own afterwards (city/metro-clear.ts). */
 const reserved = (x: number, z: number, r: number): boolean =>
   (x > -112 - r && x < 118 + r && z > -2 - r * 0.4 && z < 226 + r) ||
   (x > 0 && x < 520 && Math.abs(z - 130) < 22 + r) ||
   PLOTS.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + r * 0.8) ||
-  inCorridor(x, z, r * 0.8);
+  toRiver(x, z) < r * 0.8;
 
 /** Chooses which building stands where: a tower to each block, lower buildings crowding the gaps, transit halls in the canyon. */
 export function layout(
@@ -291,7 +295,7 @@ export function layout(
         const X = side * (FRONT + c * COL + (c ? rng.range(-9, 9) : rng.range(-1, 7)));
         const Z = r * ROW + ROW0 + rng.range(-7, 7);
         const p = bend(X, Z);
-        const taken = reserved(p.x, p.z, 34);
+        const taken = reserved(p.x, p.z, 34) || onShore(p.x, p.z, PLOT, p.turn);
         let built = false;
         if (!taken && !rng.chance(c > 8 ? 0.45 : 0.1)) {
           // heights rise and fall in slow waves, so the skyline has hills and valleys rather than a level top
@@ -321,7 +325,7 @@ export function layout(
           const q = bend(X + side * dx, Z + dz + rng.range(-3, 3));
           // past the first few blocks only what fronts the canyon or rises above its neighbours is ever seen
           if ((c > 6 || r < -22) && c > 0 && rng.chance(0.62)) continue;
-          if (reserved(q.x, q.z, 22)) continue;
+          if (reserved(q.x, q.z, 22) || onShore(q.x, q.z, 27, p.turn)) continue;
           const kindId = pick(lows, LOWS, q.x, q.z);
           const K = LOWS[kindId]!;
           const turn = p.turn + (K.d > 46 ? (dz > 20 ? Math.PI / 2 : 0) : quarter());
@@ -348,5 +352,7 @@ export function layout(
       });
     }
   }
+  rng = seed.fork(9000);
+  quayside(rng, cap, LOWS, towers, lows, LOW_TOP, (x, z) => pick(lows, LOWS, x, z));
   return { towers, lows, open };
 }

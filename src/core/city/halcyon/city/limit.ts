@@ -1,7 +1,8 @@
 import type { Vector3 } from 'three/webgpu';
+import { floorAt } from './river-plan';
 /**
  * Edges of the world for anything that flies freely. On the map it is a rectangle with round corners, about 150 m outside the last detailed block, because the detailed city is one;
- * below it ends just above the road, and above over the clouds. `hx` and `hz` are half its width and length.
+ * below it ends just above the road, or above the river's water, and above over the clouds. `hx` and `hz` are half its width and length.
  */
 export const WORLD = {
   x: 0,
@@ -30,7 +31,7 @@ export function withinWorld(p: Vector3): boolean {
     p.x -= (nx / l) * over;
     p.z -= (nz / l) * over;
   }
-  p.y = Math.min(WORLD.high, Math.max(WORLD.low, p.y));
+  p.y = Math.min(WORLD.high, Math.max(floorAt(p.x, p.z, WORLD.low), p.y));
   return over > 0 || y !== p.y;
 }
 /** The rim as a walk round it: place, and metres walked. */

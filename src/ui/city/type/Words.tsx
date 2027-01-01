@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react';
-import { HIDDEN, print, scramble, served, still, useRunning } from './effects';
+import { came, HIDDEN, print, scramble, served, still, useRunning } from './effects';
 import './words.css';
 
 export interface PrintHandle {
@@ -85,7 +85,7 @@ export function Typed({
       rest.current!.textContent = text.slice(n);
     };
     caret.current!.hidden = true;
-    if (still.matches) return at(text.length);
+    if (still.matches || came()) return at(text.length);
     at(0);
     if (!play) return;
     let raf = 0;

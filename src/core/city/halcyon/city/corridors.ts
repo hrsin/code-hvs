@@ -4,6 +4,8 @@
  * skyline reads it too (skyline.worker.ts).
  */
 
+import { METRO_LANE } from './metro-plan';
+
 /** The river: a ring round the Herald's tower (city/marks/skyline.ts), and one straight canal from it to the city's edge. */
 export const RIVER = {
   x: 0,
@@ -13,9 +15,9 @@ export const RIVER = {
   outer: 122,
   /** Width of the paved quay outside the water. */
   quay: 9,
-  /** Half the canal's width. It leaves the ring westward along z = -1500, and runs on past the last tower. */
+  /** Half the canal's width. It leaves the ring westward along z = -1500 and runs on past the last tower, as far as the road sheet does (street.ts): to the great dam in the haze (backdrop-works.ts). */
   half: 17,
-  end: -9000,
+  end: -13500,
 } as const;
 
 /** A strip that something long runs along: its middle line on the map, and half the width it needs. */
@@ -24,8 +26,8 @@ export interface Lane {
   half: number;
 }
 
-/** The metro's lines away from the avenue (life/aloft/station.ts). */
-export const LANES: readonly Lane[] = [];
+/** The metro (city/metro-plan.ts has its course). */
+export const LANES: readonly Lane[] = [METRO_LANE];
 
 function toSegment(
   x: number,

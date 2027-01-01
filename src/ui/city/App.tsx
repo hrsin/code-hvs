@@ -49,16 +49,15 @@ const SWAY = 6;
 
 /**
  * `quality`: how the city is drawn, or null for no 3D at all. The page can be read and scrolled at once, over a still of
- * the same view, and the city fades in when it is built. `arrive`: a first visit, which begins in mist (Opening.tsx).
+ * the same view, and the city fades in when it is built. `arrive`: a first visit, which begins before the city's gates (Opening.tsx).
  */
 export function App({ quality, arrive }: { quality: EngineOptions | null; arrive: boolean }) {
   const [flat, setFlat] = useState(quality === null);
   const [engine, setEngine] = useState<EngineHandle | null>(null);
-  const [progress, setProgress] = useState(0);
+  const [load, setLoad] = useState({ progress: 0, stage: 'start' });
   const [built, setBuilt] = useState(false);
   const ready = built || flat;
-  const [opening, setOpening] = useState(arrive);
-  const shown = !opening;
+  const [opening, setOpening] = useState(arrive); // the gates are still there, shut or moving
   const [active, setActive] = useState(0);
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const [fps, setFps] = useState(0);
@@ -108,7 +107,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
   }, []);
 
   const callbacks: EngineCallbacks = {
-    progress: (p) => setProgress(p),
+    progress: (progress, stage) => setLoad({ progress, stage }),
     ready: () => setBuilt(true),
     frame: onFrame,
     hover: (h) => {
@@ -209,6 +208,11 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
     };
   }, [covered]);
 
+  // the words stood there as the gates opened; once the visitor has left them they come in like the others (gates.css)
+  useEffect(() => {
+    if (stop > 0) delete document.documentElement.dataset.came;
+  }, [stop]);
+
   // a page opened over it ends the opening for good
   useEffect(() => {
     if (!over || !opening) return;
@@ -216,7 +220,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
     engine?.setBack(0);
   }, [over, opening, engine]);
 
-  // Keyboard: ↑/↓ or PageUp/PageDown step between sections.
+  // Keyboard: ↑/↓ or PageUp/PageDown step between sections, and between the roles at Experience.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
@@ -235,11 +239,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
       const up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
       if (!down && !up) return;
       e.preventDefault();
-      const next = Math.max(
-        0,
-        Math.min(SECTION_IDS.length - 1, activeRef.current + (down ? 1 : -1)),
-      );
-      engine.scrollToSection(SECTION_IDS[next]);
+      engine.step(down ? 1 : -1); // a role at a time at Experience
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -272,7 +272,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
         )}
 
         <div
-          className={`ui ${shown ? 'is-ready' : ''}`}
+          className={`ui ${opening ? '' : 'is-ready'}`}
           data-arrival={active === 0 || undefined}
           inert={over}
         >
@@ -328,7 +328,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
 
           {!unseen && (
             <main inert={playing}>
-              <HeroPanel ready={shown} ref={(el) => void (panels.current[0] = el)} />
+              <HeroPanel ref={(el) => void (panels.current[0] = el)} />
               <AboutPanel ref={(el) => void (panels.current[1] = el)} />
               <ProjectsPanel ref={(el) => void (panels.current[2] = el)} />
               <SkillsPanel ref={(el) => void (panels.current[3] = el)} />
@@ -375,11 +375,11 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
         </div>
 
         {/* over the pages too: it is the way round the whole site */}
-        {(shown || over) && <SiteMenu active={active} />}
+        <SiteMenu active={active} />
 
         {opening && !over && (
           <Opening
-            progress={progress}
+            {...load}
             ready={ready}
             onBack={(m) => engine?.setBack(m)}
             onOver={() => setOpening(false)}
