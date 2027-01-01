@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { media } from '@core/city/media';
+import { media, NARROW } from '@core/city/media';
 
-/** The opposite of the breakpoint at which the panels move to the foot of the page (styles.css). */
-const narrow = media('(max-width: 760px), (max-aspect-ratio: 9/10)');
+const narrow = media(NARROW);
 const listen = (tell: () => void) => {
   narrow.addEventListener('change', tell);
   return () => narrow.removeEventListener('change', tell);

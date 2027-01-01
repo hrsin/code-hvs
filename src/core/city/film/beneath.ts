@@ -54,18 +54,21 @@ export async function buildCity(
   }
 }
 
-/** Milliseconds from one frame of the page to the next. */
+/** Milliseconds from one frame of the page to the next; null for one during which the tab was away. */
 export function clock(signal: AbortSignal): () => Promise<number | null> {
   let last = 0;
+  // not told by the length of the frame: where the city is hopeless, every one of them takes over a second
+  let away = true;
+  document.addEventListener('visibilitychange', () => void (away = true), { signal });
   return () =>
     new Promise((ok, no) => {
       requestAnimationFrame(() => {
         if (signal.aborted) return no(signal.reason as Error);
         const now = performance.now();
         const ms = now - last;
-        const says = last > 0 && !document.hidden && ms < 1000;
         last = now;
-        ok(says ? ms : null);
+        ok(away ? null : ms);
+        away = false;
       });
     });
 }

@@ -4,6 +4,7 @@
  * busy: the film would stutter (ADR-136). So three.js is fetched, but runs only once somebody asks to fly.
  */
 import { hasFinePointer } from '@core/utils/media';
+import { media, NARROW } from '../media';
 import { type Planned, sameOrder, skylineAhead } from '../halcyon/city/skyline-ahead';
 import { FACES, HERALD_FILE, scanKind, scansFile, SCREENS_FILE } from '../halcyon/engine/files';
 import { type Tier, TIERS } from '../halcyon/engine/quality';
@@ -70,14 +71,17 @@ export function prepare(o: {
     new Promise((ok, no) => {
       worker ??= new Worker(new URL('./ahead.worker.ts', import.meta.url), { type: 'module' });
       worker.onmessage = (m: MessageEvent<Answer>) => ok(m.data);
-      worker.onerror = () => no(new Error('The worker that prepares the city failed'));
+      worker.onerror = () => {
+        over = true; // it would not answer the next time either
+        no(new Error('The worker that prepares the city failed'));
+      };
       worker.postMessage(e);
     });
   const get = (name: string) => send({ get: new URL(o.base + name, location.href).href });
 
   /** Resolves when the next piece may begin: false if there will be none. It has to be quiet twice in a row. */
   const turn = async (): Promise<boolean> => {
-    const good = (): boolean => !document.hidden && o.free();
+    const good = (): boolean => !document.hidden && !media(NARROW).matches && o.free();
     for (let quiet = 0; quiet < 2 || !good();) {
       await new Promise((f) => setTimeout(f, LOOK));
       if (over || !mayPrepare()) return false;
