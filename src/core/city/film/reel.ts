@@ -1,5 +1,5 @@
 import type { CityMood } from '../theme';
-import { after, type Clip, clipUrl, type Cue, type FilmCut, LOOP, lasts, type Rung } from './clips';
+import { after, type Clip, clipUrl, type Cue, type FilmCut, lasts, type Rung } from './clips';
 import { Larder } from './larder';
 import { Choice } from './choice';
 import type { Link, Playable, View } from './size';
@@ -24,6 +24,8 @@ export interface ReelOptions {
   can: readonly Playable[];
   link: Link;
   view(): View;
+  /** Something else has the computer busy: what the film drops now says nothing about it. */
+  strained?(): boolean;
   /** The first picture of the film is on the page. */
   first(): void;
 }
@@ -189,12 +191,12 @@ export class Reel {
     if (!this.hidden) this.cover(true, unseen && this.z > 1 ? JUMP_MS : undefined);
   }
 
-  /** The right size takes over from the light one where the loop begins again. */
+  /** The right size takes over from the light one as soon as it is at hand: a melt shows less than a soft picture does. */
   private improve(f: Take): void {
     const { right } = this.size;
     if (!right || f.rung === right || !this.larder.at(this.url(f.clip, right))) return;
     const t = this.waiting(f.clip) ?? this.make(f.clip, right);
-    if (f.time > LOOP - LAP - 0.05) t.play();
+    t.play();
     if (t.running) this.swap(t);
   }
 
@@ -209,6 +211,7 @@ export class Reel {
       const own = f.rung === right ? [] : [clip];
       this.larder.want([way!, ...own, ...rest].map((c) => this.url(c, right)));
     }
+    if (this.o.strained?.()) return this.watch.begin(f.v);
     const bad = this.watch.look();
     if (bad === 'line') this.size.heard(this.size.light!.mbps, true);
     if (bad === 'device' && !this.size.below(f.rung)) this.giveUp();

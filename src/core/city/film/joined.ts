@@ -11,7 +11,7 @@ import { localStore } from '../sensors';
 import { fetching, prepare } from './ahead';
 import { buildCity, type City, clock, codeUrl, giveBack } from './beneath';
 import { cannotFly, Consent, forgetOldBan, isModest, visitStore } from './doubt';
-import { createEngine as createFilm, type FilmHandle } from './engine';
+import { createEngine as createFilm, type FilmHandle, type FilmOptions } from './engine';
 import { fastEnough } from './speed';
 
 /** Shares of the waiting: building the city, then until it has been timed; the rest is what only flying shows (halcyon/beyond.ts). */
@@ -22,7 +22,7 @@ const FADED = 1200;
 
 export async function createEngine(
   canvas: HTMLCanvasElement,
-  o: EngineOptions,
+  o: FilmOptions,
   cb: EngineCallbacks = {},
   signal?: AbortSignal,
 ): Promise<EngineHandle> {
@@ -49,7 +49,7 @@ export async function createEngine(
 
   const film: FilmHandle = await createFilm(
     canvas,
-    { ...o, spacer },
+    { ...o, spacer, strained: () => !!asked },
     {
       ...cb,
       frame: (f) => {

@@ -31,6 +31,8 @@ export interface FilmHandle extends EngineHandle {
 export interface FilmOptions extends EngineOptions {
   /** The sizes there are, and how well this browser plays them (device.ts). */
   sizes?: readonly Playable[];
+  /** The computer is busy with something else, such as building the 3D city: see ReelOptions. */
+  strained?: () => boolean;
 }
 
 /** What comes after a clip if the visitor goes on, or is on the way already. */
@@ -53,6 +55,7 @@ export async function createEngine(
   let cut = cutFor(innerWidth, innerHeight);
   const reel = new Reel(canvas, {
     ...{ mood, cut, can: o.sizes ?? [], link: readLink(), view: readView },
+    ...(o.strained ? { strained: o.strained } : {}),
     first: () => cb.progress?.(1, 'ready'),
   });
   const resize = (): void => {
