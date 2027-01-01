@@ -55,6 +55,13 @@ export function ProjectPlate({ title }: { title: ReactNode }) {
           {at + 1} of {projects.length}
         </span>
       </div>
+      {/* the panels in a film stay as they were recorded: what this one is, is said here */}
+      {engine?.film && (
+        <p className="project-plate__text">
+          {p.text}
+          {p.metric && <b>{p.metric}</b>}
+        </p>
+      )}
       <div className="project-plate__go">
         <SignAction
           href={`/projects/${p.id}`}

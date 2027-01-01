@@ -1,5 +1,5 @@
 // @ts-check
-import { existsSync, globSync, statSync } from 'node:fs';
+import { globSync, statSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import { defineConfig, envField } from 'astro/config';
@@ -20,6 +20,23 @@ const MODE = process.argv.includes('dev') ? 'dev' : 'prod';
 // Static lab sub-project builds ship inside the function, served by the gated
 // /lab/builds/<name>/ route; never from public/, which the CDN serves ungated (ADR-035/037).
 const LAB_BUILD_FILES = globSync('lab-builds/*/**/*').filter((f) => statSync(f).isFile());
+
+/**
+ * The sizes of the city's film that are there (ADR-146), as `take-3/dusk-wide-1080-hevc`. They are not in git, so the
+ * page is told here and never asks the server. A folder that lacks a clip the others of its take have is left out.
+ */
+function filmFolders() {
+  const clips = globSync('public/city-video/*/*/*.mp4')
+    .filter((f) => statSync(f).size > 0)
+    .map((f) => f.replaceAll('\\', '/').split('/').slice(2));
+  return [...new Set(clips.map(([take, size]) => `${take}/${size}`))].filter((dir) => {
+    const [take, size] = dir.split('/');
+    const whole = new Set(clips.filter((c) => c[0] === take).map((c) => c[2])).size;
+    const has = clips.filter((c) => c[0] === take && c[1] === size).length;
+    if (has < whole) console.warn(`[city-film] ${dir} has ${has} of ${whole} clips: left out`);
+    return has === whole;
+  });
+}
 
 const IN_WORKTREE = /[\\/]\.claude[\\/]worktrees[\\/][^\\/]+$/.test(process.cwd());
 
@@ -55,12 +72,7 @@ export default defineConfig({
   },
   vite: {
     plugins: [contentPlugin()],
-    // the wide films (ADR-137) can be missing where the tall ones are there (scripts/city-films.ts)
-    define: {
-      'import.meta.env.PUBLIC_CITY_FILM_WIDE': JSON.stringify(
-        existsSync('public/city-video/night-wide-avc.mp4') ? '1' : '',
-      ),
-    },
+    define: { 'import.meta.env.PUBLIC_CITY_FILMS': JSON.stringify(filmFolders().join(' ')) },
     // A copy of the repo under .claude/worktrees runs on the packages of the main one, three folders up.
     server: { fs: { allow: ['.', ...(IN_WORKTREE ? ['../../../node_modules'] : [])] } },
     build: {

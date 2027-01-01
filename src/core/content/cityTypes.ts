@@ -16,20 +16,13 @@ export const citySchema = z.object({
   /** The home page's Experience section: a card per role, or one card with a timeline of them. */
   experienceCard: z.enum(['cards', 'timeline']),
   copy: z.object({
-    gates: z.object({
-      said: text,
-      skip: text,
-      skipName: text,
-      stages: z.object({
-        start: text,
-        plans: text,
-        steel: text,
-        towers: text,
-        sky: text,
-        lamps: text,
-        film: text,
-        ready: text,
-      }),
+    gates: z.object({ said: text }),
+    /** The bar of links at the top of the home page. `name`: what a screen reader says, where that is more. */
+    ways: z.object({
+      label: text,
+      items: z
+        .array(z.object({ label: text, name: text.optional(), href: z.string().startsWith('/') }))
+        .min(1),
     }),
     panels: z.object({
       contact: text,

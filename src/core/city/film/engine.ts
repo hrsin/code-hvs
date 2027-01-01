@@ -1,18 +1,18 @@
 /**
  * The city as a film: the same interface as the 3D engine (halcyon/port/live.ts), played instead of drawn (ADR-123).
- * The scroll, its flights and its cuts are the engine's own (camera/scroll.ts); only the picture comes from elsewhere.
- * No three.js here: that is the point.
+ * The scroll and its flights are the engine's own (camera/scroll.ts); only the picture comes from elsewhere: a loop for
+ * each place where the page rests and a clip for each way between two of them (ADR-146). No three.js here: that is the point.
  */
 import { Scroller } from '../halcyon/camera/scroll';
-import { roleAt, settled } from '../halcyon/camera/holds';
+import { isRoll, roleAt } from '../halcyon/camera/holds';
 import { locate } from '../halcyon/camera/locate';
 import type { EngineCallbacks, EngineHandle, EngineOptions } from '../halcyon/port/live';
 import { readSections, SECTION_IDS, TOTAL } from '../halcyon/port/timeline';
+import { type Clip, CLIPS, cueAt, TRAVEL } from './clips';
+import { readLink, readView } from './device';
 import { Reel } from './reel';
-import { filmAt, isTurning, paceAt, spotIn, TRAVEL } from './timing';
-
-const VEIL =
-  'position:fixed;inset:0;background:#07090f;opacity:0;pointer-events:none;transition:opacity .3s ease';
+import { cutFor, type Playable } from './size';
+import { spotIn, wordsAt } from './timing';
 
 /** What the 3D city behind a film (joined.ts) needs to know of it. */
 export interface FilmHandle extends EngineHandle {
@@ -26,87 +26,88 @@ export interface FilmHandle extends EngineHandle {
   /** Shows the film again, as soon as it has the picture of this place. */
   bringBack(): void;
 }
+export interface FilmOptions extends EngineOptions {
+  /** The sizes there are, and how well this browser plays them (device.ts). */
+  sizes?: readonly Playable[];
+}
 
+/** What comes after a clip if the visitor goes on, or is on the way already. */
+function nextOf(clip: Clip): Clip | null {
+  const [kind, n] = clip.split('-');
+  const k = Number(n);
+  const next: Clip = kind === 'stand' ? `way-${k}` : `stand-${kind === 'way' ? k + 1 : k}`;
+  return CLIPS.includes(next) ? next : null;
+}
+
+/** The page is ready at once: until the first picture of the film is there (`progress` 1) the still pictures show. */
 export async function createEngine(
   canvas: HTMLCanvasElement,
-  o: EngineOptions,
+  o: FilmOptions,
   cb: EngineCallbacks = {},
   signal?: AbortSignal,
 ): Promise<FilmHandle> {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  signal?.throwIfAborted();
   const mood = (typeof o.mood === 'function' ? o.mood() : o.mood) ?? 'night';
-  const shape = o.tier === 'phone' ? 'tall' : 'wide';
-  const reel = new Reel(canvas, mood, shape);
-  cb.progress?.(0.3, 'film');
-  try {
-    await reel.ready();
-    signal?.throwIfAborted();
-  } catch (e) {
-    reel.dispose();
-    throw e;
-  }
-  const veil = document.createElement('div');
-  veil.style.cssText = VEIL;
-  document.body.append(veil);
+  let cut = cutFor(innerWidth, innerHeight);
+  const reel = new Reel(canvas, {
+    ...{ mood, cut, can: o.sizes ?? [], link: readLink(), view: readView },
+    first: () => cb.progress?.(1, 'ready'),
+  });
+  const resize = (): void => {
+    const now = cutFor(innerWidth, innerHeight);
+    if (o.sizes?.some((s) => s.rung.cut === now)) cut = now;
+    reel.fit(cut);
+  };
+  addEventListener('resize', resize);
 
   const spacer = o.spacer ?? document.body.appendChild(document.createElement('div'));
   // the page can be read before the film is there: begin where the visitor has got to
   const way = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const from = readSections((scrollY / way) * TOTAL, []);
-  /** After a cut nothing moves on until the film has found its place, or the dark would lift on the old view. */
-  let cut = false;
   const scroll = new Scroller(
     spacer,
-    veil,
+    document.createElement('div'), // nothing goes dark here
     TRAVEL,
     (i) => cb.sectionChange?.(SECTION_IDS[i]!, i),
-    () => void (cut = true),
+    () => {},
   );
-  scroll.still = still;
+  scroll.flies = (a, b) => reel.can(b > a ? `way-${a}` : `back-${b}`) && (b > a || isRoll(b));
   scroll.fly(from, true);
 
   let covered = false;
   let held = false;
   let due = false;
-  /** The page goes up: between two roles the film has a part of its own for that. */
-  let back = false;
-  const here = (): [number, number] => {
-    if (!still) return filmAt(scroll.T, back);
-    const [from] = filmAt(settled(scroll.T));
-    return [from, from];
-  };
   let fps = 60;
   let last = performance.now();
-  let was = scroll.T;
   let asked = 0;
   const opacities = SECTION_IDS.map(() => 0);
+  const cue = (): ReturnType<typeof cueAt> =>
+    scroll.flying ? cueAt(scroll.T, scroll.course.dir < 0) : cueAt(scroll.rest);
   const frame = (now: number): void => {
     asked = requestAnimationFrame(frame);
     const ms = now - last;
     last = now;
     fps += (1000 / Math.max(1, ms) - fps) * 0.05;
-    if (due && !held && reel.at(here())) {
+    if (covered || held) return;
+    scroll.update(Math.min(0.5, ms / 1000)); // the clips go by the clock, however busy the page is
+    const shows = cue();
+    reel.follow(shows, nextOf(shows.clip));
+    if (due && reel.at(shows.clip)) {
       due = false;
       reel.show();
     }
-    if (covered || held) return;
-    // while the film waits for its next pictures the flight waits too, or it would arrive without it
-    if (cut && reel.at(here())) cut = false;
-    scroll.update(cut || reel.waiting ? 0 : Math.min(0.1, ms / 1000));
     const { T } = scroll;
-    if (T !== was) back = T < was;
-    // on the way back between two roles the film runs on as well
-    reel.follow(here(), T > was || (T < was && isTurning(T)), paceAt(T));
-    was = T;
     const p = locate(T, TRAVEL);
+    const words = p.moving && scroll.flying ? wordsAt(p.u, TRAVEL[p.index]!) : null;
+    const active = words ? p.index + (words.next ? 1 : 0) : scroll.section;
+    const reading = words ? words.reading : 1;
     opacities.fill(0);
-    opacities[p.section] = p.reading;
-    const spot = p.reading > 0 ? spotIn(p.section, innerWidth, canvas.clientHeight, shape) : null;
-    cb.frame?.({ T, opacities, active: p.section, shift: 0, spot, role: Math.round(roleAt(T)) });
+    opacities[active] = reading;
+    const spot = reading > 0 ? spotIn(active, innerWidth, canvas.clientHeight, cut) : null;
+    cb.frame?.({ T, opacities, active, shift: 0, spot, role: Math.round(roleAt(T)) });
   };
   asked = requestAnimationFrame(frame);
   reel.show();
-  cb.progress?.(1, 'ready');
   cb.ready?.();
 
   const ids = o.content.projects.map((p) => p.id);
@@ -138,10 +139,7 @@ export async function createEngine(
       reel.pause();
       reel.hide();
     },
-    bringBack: () => {
-      due = true;
-      reel.follow(here(), false);
-    },
+    bringBack: () => void (due = true),
     scrollToSection: (id) => scroll.fly(SECTION_IDS.indexOf(id)),
     step: (by) => scroll.step(by),
     jumpTo: (T) => scroll.jump(T),
@@ -183,10 +181,14 @@ export async function createEngine(
     lens: { set: nothing, save: () => Promise.reject(new Error('A film cannot be photographed')) },
     dispose: () => {
       cancelAnimationFrame(asked);
+      removeEventListener('resize', resize);
       scroll.dispose();
       reel.dispose();
-      veil.remove();
       if (!o.spacer) spacer.remove();
     },
   };
 }
+
+/** A film without the 3D city behind it: nobody can fly here. */
+export const createPlain: typeof createEngine = async (...all) =>
+  Object.assign(await createEngine(...all), { grounded: true as const });

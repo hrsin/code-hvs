@@ -7,7 +7,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import { Stage } from './ui/Stage';
+import { Stage, type StageOptions } from './ui/Stage';
 import { EngineContext, FlatContext, emitFrame } from './ui/scene';
 import { ContactPanel } from './ui/ContactPanel';
 import { ProjectsPanel } from './ui/ProjectsPanel';
@@ -16,14 +16,10 @@ import { identity, sections, titles } from '@core/city/content';
 import { keepSensor, localStore, sensorNote } from '@core/city/sensors';
 
 import { TOTAL, SECTION_IDS, readSections, sectionAnchor } from '@core/city/engine/timeline';
-import type {
-  EngineCallbacks,
-  EngineHandle,
-  EngineOptions,
-  FrameInfo,
-} from '@core/city/engine/Engine';
+import type { EngineCallbacks, EngineHandle, FrameInfo } from '@core/city/engine/Engine';
 import type { HoverInfo } from '@core/city/engine/picker';
 import { SiteMenu } from './ui/SiteMenu';
+import { Ways } from './ui/Ways';
 import { DaySwitch } from './ui/DaySwitch';
 import { PlayLayer } from './ui/play/PlayLayer';
 import { emitPlay, usePlayMode } from './ui/play/store';
@@ -51,10 +47,10 @@ const SWAY = 6;
  * `quality`: how the city is drawn, or null for no 3D at all. The page can be read and scrolled at once, over a still of
  * the same view, and the city fades in when it is built. `arrive`: a first visit, which begins before the city's gates (Opening.tsx).
  */
-export function App({ quality, arrive }: { quality: EngineOptions | null; arrive: boolean }) {
+export function App({ quality, arrive }: { quality: StageOptions | null; arrive: boolean }) {
   const [flat, setFlat] = useState(quality === null);
   const [engine, setEngine] = useState<EngineHandle | null>(null);
-  const [load, setLoad] = useState({ progress: 0, stage: 'start' });
+  const [pictured, setPictured] = useState(false); // something of the city is to be seen, still or moving
   const [built, setBuilt] = useState(false);
   const ready = built || flat;
   const [opening, setOpening] = useState(arrive); // the gates are still there, shut or moving
@@ -82,6 +78,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
   const [unseen, setUnseen] = useState(over);
   if (unseen && !over) setUnseen(false);
 
+  const shown = useCallback(() => setPictured(true), []);
   const onFrame = useCallback((f: FrameInfo) => {
     lastFrame.current = f;
     f.opacities.forEach((o, i) => {
@@ -107,7 +104,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
   }, []);
 
   const callbacks: EngineCallbacks = {
-    progress: (progress, stage) => setLoad({ progress, stage }),
+    progress: (p) => p >= 1 && setPictured(true),
     ready: () => setBuilt(true),
     frame: onFrame,
     hover: (h) => {
@@ -217,8 +214,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
   useEffect(() => {
     if (!over || !opening) return;
     setOpening(false);
-    engine?.setBack(0);
-  }, [over, opening, engine]);
+  }, [over, opening]);
 
   // Keyboard: ↑/↓ or PageUp/PageDown step between sections, and between the roles at Experience.
   useEffect(() => {
@@ -249,11 +245,17 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
     <EngineContext.Provider value={engine}>
       <FlatContext.Provider value={flat}>
         {flat || !quality ? (
-          <Still at={active} />
+          <Still at={active} onShown={shown} />
         ) : (
           <>
-            <Still under at={active} />
-            <Stage options={quality} callbacks={callbacks} onEngine={setEngine} spacer={length} />
+            <Still under at={active} onShown={shown} />
+            <Stage
+              options={quality}
+              callbacks={callbacks}
+              onEngine={setEngine}
+              onStill={() => setFlat(true)}
+              spacer={length}
+            />
             {/* its length is the timeline's; the stops mark where each section rests */}
             <div
               ref={length}
@@ -286,6 +288,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
               <span className="brand__mark">◢◤</span>
               <span className="brand__name">{identity.name}</span>
             </button>
+            <Ways active={active} />
             {/* those pages have their own switch: start this one afresh from where that one was left */}
             <DaySwitch key={covered ? 'covered' : 'shown'} engine={engine} />
           </header>
@@ -377,14 +380,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
         {/* over the pages too: it is the way round the whole site */}
         <SiteMenu active={active} />
 
-        {opening && !over && (
-          <Opening
-            {...load}
-            ready={ready}
-            onBack={(m) => engine?.setBack(m)}
-            onOver={() => setOpening(false)}
-          />
-        )}
+        {opening && !over && <Opening ready={pictured} onOver={() => setOpening(false)} />}
       </FlatContext.Provider>
     </EngineContext.Provider>
   );

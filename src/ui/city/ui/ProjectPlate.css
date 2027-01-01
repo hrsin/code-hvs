@@ -29,3 +29,16 @@
   gap: 8px 14px;
   margin-top: 12px;
 }
+.project-plate__text {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--paper-70);
+}
+.project-plate__text b {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--sign-accent);
+}
