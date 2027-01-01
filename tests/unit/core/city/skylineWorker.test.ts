@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * The skyline a worker builds ahead of time (ADR-122). This file must not touch three.js: the
  * mock below makes any import of it fail, which is what keeps it out of the worker's download.
@@ -26,10 +27,12 @@ const bytes = (s: unknown): string =>
     ArrayBuffer.isView(v) ? [Object.prototype.toString.call(v), ...(v as Uint8Array)] : v,
   );
 
+/** As the page would plan it itself: once, for it is the expensive part. */
+const plan = planCity(clearance(route), true);
+
 describe('the skyline built ahead', () => {
   it('is the one the page would build itself, after crossing from the worker', () => {
     const made = structuredClone(make(order));
-    const plan = planCity(clearance(route), true);
     expect(made.plan).toEqual(plan);
     for (const [id, lod] of shapesFor(plan, order.q, flatTo(route)).filter((_, i) => i % 9 === 0))
       expect(made.shapes.get(shapeKey(id, lod))).toSatisfy(
@@ -38,7 +41,6 @@ describe('the skyline built ahead', () => {
   });
 
   it('builds near shapes for a phone only where its route comes close', () => {
-    const plan = planCity(clearance(route), true);
     const near = (r: boolean) =>
       shapesFor(plan, { ...order.q, route: r }, (x) => Math.abs(x) + 200).filter(([, l]) => l === 1)
         .length;

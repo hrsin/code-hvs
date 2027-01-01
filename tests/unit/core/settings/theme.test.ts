@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /** The site's default time of day (ADR-096): choice beats default, failures read as dusk, owner only. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {

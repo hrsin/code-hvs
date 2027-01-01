@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as cursorLabel from '@core/behaviors/cursorLabel';
 import { DEFAULT_BEHAVIORS, type BehaviorName } from '@core/behaviors';

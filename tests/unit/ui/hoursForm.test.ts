@@ -1,4 +1,3 @@
-// @vitest-environment node
 // Astro's container renders .astro components only outside jsdom.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';

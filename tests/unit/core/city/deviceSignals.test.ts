@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { probeWebGL2, readBrowserOverride, readSignals } from '@core/city/deviceSignals';
 import { QUALITY_STORAGE_KEY } from '@core/city/quality';

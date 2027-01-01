@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /** ADR-120: how the 3D city's loading times are checked, followed, counted, merged and shown. */
 import { describe, expect, it } from 'vitest';
 import { cityFields, STAGES, type CityReading } from '@core/analytics/cityEvent';

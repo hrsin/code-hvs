@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { playAct } from '@core/city/type/acts';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 

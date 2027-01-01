@@ -325,7 +325,7 @@ test.describe('without JavaScript', () => {
       await expect(page.locator('h1')).toBeVisible();
       await expect(page.getByRole('main').getByText(text).first()).toBeVisible();
       await expect(page.locator('#plain a[href="/contact"]').first()).toBeAttached();
-      await expect(page.locator('.opening')).toHaveCount(0);
+      await expect(page.locator('#gates:visible, .opening')).toHaveCount(0);
     }
     await context.close();
   });

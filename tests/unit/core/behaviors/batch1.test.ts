@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as glitch from '@core/behaviors/glitch';
 import * as magnetic from '@core/behaviors/magnetic';

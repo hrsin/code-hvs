@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /** ADR-079: channels, link kinds, scroll depth, conversions and errors, end to end. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { channelOf, campaignKey } from '@core/analytics/channels';

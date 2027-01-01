@@ -5,8 +5,8 @@ import { markOf, type Look } from '@core/city/about/helix/renderer';
 import { expect, it } from 'vitest';
 import { loadSkills } from '../../helpers/content';
 
-it("has a colour for every category of the skills' tree, and brings no three.js", () => {
-  expect(SKILL_HUES).toHaveLength(5);
+it("has a colour for each of the site's own categories, and brings no three.js", () => {
+  expect(SKILL_HUES).toHaveLength(loadSkills().groups.length);
   expect(new Set(SKILL_HUES.map(css)).size).toBe(SKILL_HUES.length);
   expect(readFileSync('src/core/city/halcyon/city/marks/skill-hues.ts', 'utf8')).not.toMatch(
     /import (?!type)/,
@@ -24,8 +24,4 @@ it('gives a chosen category its own colour, and the mark to anything else', () =
   expect(markOf(look, 1)).toEqual([4, 5, 6]);
   expect(markOf(look, -1)).toEqual([238, 191, 98]);
   expect(markOf(look, 9)).toEqual([238, 191, 98]); // more categories than colours
-});
-
-it("has a colour for each of the site's own categories", () => {
-  expect(loadSkills().groups).toHaveLength(SKILL_HUES.length);
 });

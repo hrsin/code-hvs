@@ -1,12 +1,15 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { holdRest } from '@core/city/halcyon/camera/holds';
+import { holdRest, STANDS } from '@core/city/halcyon/camera/holds';
 import type { EngineCallbacks, EngineOptions, PlayInfo } from '@core/city/engine/Engine';
 
 // The film and the 3D city are stand-ins here: what is tested is who shows when (film/joined.ts, ADR-137).
 
+const ROLE = STANDS[2]!.rest;
 const film = {
   film: true as const,
   section: 1,
+  rest: 0,
   resting: true,
   hold: vi.fn(),
   bringBack: vi.fn(),
@@ -17,6 +20,7 @@ const film = {
   stats: vi.fn(),
   skills: {},
   lens: { set: vi.fn(), save: vi.fn() },
+  step: vi.fn(),
   dispose: vi.fn(),
 };
 const city = {
@@ -28,6 +32,8 @@ const city = {
   fly: vi.fn(),
   photo: vi.fn(),
   leave: vi.fn(),
+  step: vi.fn(),
+  pilot: { view: vi.fn(), flip: vi.fn() },
   lens: { set: vi.fn(), save: vi.fn() },
   dispose: vi.fn(),
 };
@@ -83,6 +89,7 @@ beforeEach(() => {
   document.body.replaceChildren();
   film.resting = true;
   film.section = 1;
+  film.rest = ROLE; // the second role, not where the section begins
   fast = true;
   builds = 0;
   build = () => Promise.resolve(city);
@@ -103,7 +110,7 @@ describe('the film, and the 3D city for flying (ADR-137)', () => {
     const e = await make();
     e.fly();
     await settle();
-    expect(city.jumpTo).toHaveBeenLastCalledWith(holdRest(1));
+    expect(city.jumpTo).toHaveBeenLastCalledWith(ROLE);
     expect(city.fly).toHaveBeenCalledOnce();
     expect(film.hold).not.toHaveBeenCalled();
     cityCb.play!({ mode: 'scroll', speed: 0, loading: 0.5 });
@@ -111,6 +118,21 @@ describe('the film, and the 3D city for flying (ADR-137)', () => {
     cityCb.play!({ mode: 'flight', speed: 3 });
     expect(film.hold).toHaveBeenLastCalledWith(true);
     expect(said.at(-1)).toMatchObject({ mode: 'flight', speed: 3 });
+  });
+
+  it('hands the keys to whichever shows, and the pilot to the city alone', async () => {
+    const e = await make();
+    e.step(1);
+    e.pilot.view(); // no city yet: nothing to do
+    expect(film.step).toHaveBeenLastCalledWith(1);
+    e.fly();
+    await settle();
+    cityCb.play!({ mode: 'flight', speed: 3 });
+    e.step(-1);
+    e.pilot.flip(true);
+    expect(film.step).toHaveBeenCalledOnce();
+    expect(city.step).toHaveBeenLastCalledWith(-1);
+    expect(city.pilot.flip).toHaveBeenLastCalledWith(true);
   });
 
   it('gives the page back at the stop flown to, and keeps the city for next time', async () => {
