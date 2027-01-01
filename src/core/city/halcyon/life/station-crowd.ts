@@ -27,8 +27,8 @@ export function station(rng: Rng): [Loop[], Stander[]] {
   });
   const loops = [-1, 1].flatMap((s) => [
     ...nest(s * 11, at - 20, s * 11, at + 20, deck, [[1.2, 9]]),
-    ...nest(s * 30, at - 24, s * 30, at + 24, ROOM.floor, [[1.3, 12]]),
-    ...nest(s * 13, at - 30, s * 13, at + 30, ROOM.floor, [[1.5, 14]]),
+    ...nest(s * 26.5, at - 24, s * 26.5, at + 24, ROOM.floor, [[1.3, 12]]),
+    ...nest(s * 10.1, at - 30, s * 10.1, at + 30, ROOM.floor, [[1.5, 14]]),
     ...nest(s * 6.5, at + 34, s * 6.5, at + 66, ROOM.floor, [[1.2, 8]]),
   ]);
   return [loops, [...edge, ...rail]];
