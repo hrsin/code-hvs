@@ -237,7 +237,8 @@ test('the name stands clear of the statue', { tag: '@once' }, async ({ page }) =
       // two lines, and both end where its wing begins
       return b!.top > a!.top && Math.max(a!.right, b!.right) < width * 0.57;
     }, width);
-  await expect.poll(() => clear(1280)).toBe(true);
+  // where the city is drawn in software, the page may not answer for some seconds while it is built
+  await expect.poll(() => clear(1280), { timeout: 90_000 }).toBe(true);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await expect.poll(() => clear(1920), { timeout: 90_000 }).toBe(true); // fitted again, when the page has time
 });
