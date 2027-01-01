@@ -7,6 +7,7 @@ export class Choice {
   right: Rung | null = null;
   /** Pixels a size must stay below, after a larger one stuttered. */
   private under = Infinity;
+  private speed = 0;
 
   /** `changed`: everything fetched ahead is of the wrong size now. */
   constructor(
@@ -28,10 +29,13 @@ export class Choice {
     this.right = right;
     this.changed();
   }
-  /** A clip came in at so many megabits a second. */
-  heard(mbps: number): void {
-    if (!this.right || mbps > this.right.mbps * 1.3) return;
-    this.link = { ...this.link, downlink: mbps };
+  /**
+   * A clip came in at so many megabits a second. What the browser said before was a guess, and a new browser guesses
+   * low: what has been measured counts, either way. `surely`: the picture stood still for want of data.
+   */
+  heard(mbps: number, surely = false): void {
+    this.speed = surely || !this.speed ? mbps : (this.speed + mbps) / 2;
+    this.link = { saveData: this.link.saveData, downlink: this.speed };
     this.pick();
   }
   /** This size stutters or does not play. False: there is none below it. */

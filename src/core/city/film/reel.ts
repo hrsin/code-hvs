@@ -208,7 +208,7 @@ export class Reel {
       this.larder.want([way!, ...own, ...rest].map((c) => this.url(c, right)));
     }
     const bad = this.watch.look();
-    if (bad === 'line') this.size.heard(this.size.light!.mbps);
+    if (bad === 'line') this.size.heard(this.size.light!.mbps, true);
     if (bad === 'device' && !this.size.below(f.rung)) this.giveUp();
   }
 

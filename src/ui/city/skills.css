@@ -45,6 +45,20 @@
   .picks {
     gap: 6px;
   }
+  /* one line, to be drawn along: the tree behind it is what the picture is of */
+  .picks--film {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    margin: 0 -18px;
+    padding: 5px 18px; /* the focus rings */
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    mask: linear-gradient(to right, transparent, #000 18px calc(100% - 34px), transparent);
+  }
+  .picks--film .sign-action {
+    flex: none;
+  }
 }
 /* a phone held sideways: one line, to be drawn along, or it lies over the tree */
 @media (max-height: 520px) and (min-aspect-ratio: 9/10) {

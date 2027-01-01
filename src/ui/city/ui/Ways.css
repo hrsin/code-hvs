@@ -46,13 +46,13 @@
   outline-offset: -3px;
 }
 
-/* narrow: a line of its own under the name and the switch */
-@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+/* where the name and the switch fill the header: a line of its own under them */
+@media (max-width: 760px) {
   .ways {
-    top: 62px;
-    left: var(--pad);
-    right: var(--pad);
-    max-width: 420px;
+    top: 78px;
+    left: 12px;
+    right: 12px;
+    max-width: 440px;
     justify-content: space-between;
   }
   .ways__go {
@@ -64,19 +64,24 @@
     inset-inline: 8px;
   }
   .note {
-    top: 118px;
+    top: 134px;
   }
   /* what stands highest keeps clear of it */
   html:not([data-city='flat']) #contact {
-    max-height: calc(100svh - 126px);
+    max-height: calc(100svh - 142px);
+  }
+  html:not([data-city='flat']) body:has(.consent:not([hidden])) #contact {
+    max-height: calc(100svh - 258px);
   }
   html[data-city='flat'] {
-    scroll-padding-top: 118px;
+    scroll-padding-top: 130px;
   }
 }
-/* a low window has no room for the mark's name beside it */
 @media (min-width: 761px) and (max-width: 900px) {
   .ways__go {
     padding: 0 11px;
+  }
+  .ways__go::after {
+    inset-inline: 11px;
   }
 }

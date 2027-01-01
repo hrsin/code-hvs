@@ -20,20 +20,27 @@ export function SkillPicks() {
   if (!skills) return null;
   const names = engine?.film && SKILLS[chosen]?.items;
   return (
-    <div className="picks" role="group" aria-label="Show skills" data-ui>
-      {['All', ...GROUPS].map((name, i) => (
-        <SignAction
-          key={name}
-          className="picks__key"
-          label={name}
-          {...(i ? { tone: css(SKILL_HUES[(i - 1) % SKILL_HUES.length]!) } : {})}
-          pressed={chosen === i - 1}
-          onClick={() => skills.show(i ? i - 1 : null)}
-        />
-      ))}
+    <>
+      <div
+        className={`picks ${engine?.film ? 'picks--film' : ''}`}
+        role="group"
+        aria-label="Show skills"
+        data-ui
+      >
+        {['All', ...GROUPS].map((name, i) => (
+          <SignAction
+            key={name}
+            className="picks__key"
+            label={name}
+            {...(i ? { tone: css(SKILL_HUES[(i - 1) % SKILL_HUES.length]!) } : {})}
+            pressed={chosen === i - 1}
+            onClick={() => skills.show(i ? i - 1 : null)}
+          />
+        ))}
+      </div>
       <p className="picks__names" role="status" hidden={!names}>
         {names && names.join(' · ')}
       </p>
-    </div>
+    </>
   );
 }
