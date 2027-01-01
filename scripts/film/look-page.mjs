@@ -20,7 +20,16 @@ export async function open({ mood, tier, far }) {
   s.freeze(true);
   await s.world.sharpen();
   // what only free flight shows (beyond.ts)
-  if (far) await s.play.beyond.load(new AbortController().signal);
+  if (far) {
+    let there = false;
+    const load = s.play.beyond.load(new AbortController().signal).finally(() => (there = true));
+    // it waits for pictures to be drawn in between
+    while (!there) {
+      s.frame(1 / 60);
+      await new Promise(requestAnimationFrame);
+    }
+    await load;
+  }
 }
 
 /** Puts the camera there, lets light and blur settle, and says what the picture costs. */
@@ -39,6 +48,8 @@ export async function look({ T, from, to, fov }) {
     : null;
   let last = performance.now();
   const times = [];
+  const { info } = s.world.r;
+  const before = info.render.calls;
   for (let i = 0; i < 90; i++) {
     s.frame(1 / 60);
     await new Promise(requestAnimationFrame);
@@ -46,12 +57,12 @@ export async function look({ T, from, to, fov }) {
     if (i > 30) times.push(now - last);
     last = now;
   }
-  const { calls, triangles } = s.world.r.info.render;
   times.sort((a, b) => a - b);
-  return `${times[times.length >> 1].toFixed(1)} ms a frame, ${calls} calls, ${(triangles / 1e6).toFixed(2)} M triangles`;
+  const passes = ((info.render.calls - before) / 90).toFixed(0);
+  return `${times[times.length >> 1].toFixed(1)} ms a frame (60 a second is the most), ${passes} render passes`;
 }
 
 export function close() {
-  s.dispose();
+  s.handle.dispose();
   canvas.remove();
 }

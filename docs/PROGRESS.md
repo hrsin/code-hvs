@@ -27,6 +27,20 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### The living city: the owner's list of 2027-01-01 (branch `feat/living-city`)
+How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in its own worktree, and one that joins them. The tests are updated and run once, when every task is in; until then a branch is only type-checked and linted. Then the films, the stills, the build prompt and the docs. The river, the metro and every builder share `city/corridors.ts`.
+- [x] LC0 — Shared corridors, `npm run look` for pictures of the city from any place, worktrees run on the main packages — DONE (the commit that adds this line)
+- [ ] LC1 — Experience: the roles roll round the tower one by one as the page is scrolled; a shorter way to Projects — IN PROGRESS
+- [ ] LC2 — The icon in Google's results — IN PROGRESS
+- [ ] LC3 — The loading screen: is it gone, and suggestions — IN PROGRESS
+- [ ] LC4 — Flying: WASD, Shift, Space for the view, the mouse to point — IN PROGRESS
+- [ ] LC5 — A river round the Herald's tower, and a canal to the edge — IN PROGRESS
+- [ ] LC6 — Metro branches, and a grand station in the Herald's tower — TODO (on top of LC5)
+- [ ] LC7 — Megastructures and mountains in the backdrop — TODO
+- [ ] LC8 — Glass and metal in place of stone — TODO
+- [ ] LC9 — Joined; tests updated and run once — TODO
+- [ ] LC10 — Films, stills, build prompt and docs — TODO
+
 ### The site's icon is an H (branch `feat/site-icon`, on top of `feat/dusk-default`, ADR-135)
 - [ ] IC1 — The favicon, touch icon and manifest icons show a cream H with a gold square — DONE 402876a. Owner: review and merge after `feat/dusk-default`.
 

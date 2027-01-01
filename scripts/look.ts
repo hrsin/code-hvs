@@ -41,10 +41,16 @@ process.on('SIGINT', () => process.exit(1));
 process.on('exit', free);
 
 mkdirSync(folder, { recursive: true });
+const LIMIT = 150_000;
+setTimeout(() => {
+  console.error(`gave up after ${LIMIT / 1000} s`);
+  process.exit(1);
+}, LIMIT).unref();
 const browser = await openEdge();
 try {
   const viewport = tier === 'phone' ? { width: 432, height: 768 } : { width: 1280, height: 720 };
   const page = await browser.newPage({ viewport });
+  console.time('ready after');
   page.on('pageerror', (e) => console.error(`[page] ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && console.error(`[page] ${m.text()}`));
   await page.route('**/api/**', (r) => r.abort());
@@ -55,6 +61,7 @@ try {
       script,
       { mood, tier, far: views.some((v) => 'to' in v) },
     ] as const);
+    console.timeLog('ready after', mood);
     for (const v of views) {
       const told = await page.evaluate(
         async ([at, view]) => (await import(/* @vite-ignore */ at)).look(view),

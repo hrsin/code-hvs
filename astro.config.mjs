@@ -21,6 +21,8 @@ const MODE = process.argv.includes('dev') ? 'dev' : 'prod';
 // /lab/builds/<name>/ route; never from public/, which the CDN serves ungated (ADR-035/037).
 const LAB_BUILD_FILES = globSync('lab-builds/*/**/*').filter((f) => statSync(f).isFile());
 
+const IN_WORKTREE = /[\\/]\.claude[\\/]worktrees[\\/][^\\/]+$/.test(process.cwd());
+
 // https://astro.build/config
 export default defineConfig({
   site: SITE,
@@ -53,6 +55,8 @@ export default defineConfig({
   },
   vite: {
     plugins: [contentPlugin()],
+    // A copy of the repo under .claude/worktrees runs on the packages of the main one, three folders up.
+    server: { fs: { allow: ['.', ...(IN_WORKTREE ? ['../../../node_modules'] : [])] } },
     build: {
       // Never inline a processed <script> into the HTML: the CSP allows inline scripts by hash
       // only (ADR-054), and an on-demand lab page can't be hashed at build time. Nor a font: the CSP
