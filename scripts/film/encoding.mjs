@@ -1,4 +1,4 @@
-// In the page: pictures into encoded frames, handed to the script outside (`window.sink`) a few at a time.
+// In the page: pictures into encoded frames, handed to the script outside (`window.sink`) a few at a time. `name`: the file they belong to.
 const COLOURS = { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false };
 
 export function base64(bytes) {
@@ -9,7 +9,7 @@ export function base64(bytes) {
 }
 
 /** `codec`: as WebCodecs names it. `gop`: frames from one key frame to the next. */
-export async function encoder({ codec, width, height, fps, bitrate, gop }) {
+export async function encoder({ name, codec, width, height, fps, bitrate, gop }) {
   const config = {
     ...{ codec, width, height, framerate: fps, bitrate },
     ...{ latencyMode: 'quality', bitrateMode: 'variable', hardwareAcceleration: 'prefer-hardware' },
@@ -46,7 +46,7 @@ export async function encoder({ codec, width, height, fps, bitrate, gop }) {
   const send = async () => {
     const list = out;
     out = [];
-    await window.sink(list);
+    await window.sink(name, list);
   };
   return {
     /** Frame `i`, in NV12. */

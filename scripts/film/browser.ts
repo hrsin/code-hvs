@@ -1,28 +1,13 @@
 /** Edge with this computer's video encoders, and what the pages in this folder hand to the scripts. */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
-import type { Hevc } from './hevc.ts';
-import type { Mp4 } from './mp4.ts';
+import { Hevc } from './hevc.ts';
+import { indexFirst, Mp4 } from './mp4.ts';
 
 export const MOODS = ['day', 'dusk', 'night'] as const;
 export type Mood = (typeof MOODS)[number];
 export type Cut = 'tall' | 'wide';
-/**
- * The 4K recordings, from which the films are made. `fine`: how many times finer than the page the picture is drawn;
- * `tall` is a phone of 432 by 768, `wide` a computer's window of 1920 by 1080. `tier`: whose city it is.
- */
-export const RECORDINGS = {
-  tall: { width: 2160, height: 3840, fps: 60, fine: 5, tier: 'phone' },
-  wide: { width: 3840, height: 2160, fps: 60, fine: 2, tier: 'medium' },
-} as const;
-export const recordingName = (mood: Mood, cut: Cut): string =>
-  `code-hvs-city-${cut === 'tall' ? 'phone' : 'wide'}-4k60-${mood}.mp4`;
-/** FILM_CUT=wide: the films for computers (ADR-136). */
-export function cutAsked(): Cut {
-  const cut = process.env.FILM_CUT ?? 'tall';
-  if (cut !== 'tall' && cut !== 'wide') throw new Error(`FILM_CUT is tall or wide, not "${cut}"`);
-  return cut;
-}
-
 /** `day,night`, or nothing for all three. */
 export function moodsIn(arg: string | undefined): Mood[] {
   if (!arg || arg === 'all') return [...MOODS];
@@ -52,19 +37,38 @@ interface Frame {
   description: string | null;
 }
 
-/** Writes what the page encodes into `film`. Returns what ends the film, once the page is done. */
-export async function writeFrames(page: Page, film: Mp4, hevc?: Hevc): Promise<() => void> {
-  let header: Buffer | null = null;
-  await page.exposeFunction('sink', (frames: Frame[]) => {
-    for (const f of frames) {
-      const raw = Buffer.from(f.data, 'base64');
-      film.add(hevc ? hevc.frame(raw) : raw, f.key);
-      if (f.description) header ??= Buffer.from(f.description, 'base64');
+export interface Target {
+  w: number;
+  h: number;
+  codec: 'avc' | 'hevc';
+}
+/**
+ * Writes what the page encodes: a file at `path` for each name the page opens. `done` ends one, with its index first, so that
+ * a browser can play it while it loads, and says how large it is.
+ */
+export async function writeFiles(page: Page, path: (name: string) => string, fps: number) {
+  const files = new Map<string, { film: Mp4; header: Buffer | null; to: Target; hevc?: Hevc }>();
+  await page.exposeFunction('openFile', (name: string, to: Target) => {
+    mkdirSync(dirname(path(name)), { recursive: true });
+    const film = new Mp4(path(name), { w: to.w, h: to.h, fps });
+    files.set(name, { film, header: null, to, ...(to.codec === 'hevc' && { hevc: new Hevc() }) });
+  });
+  await page.exposeFunction('sink', (name: string, frames: Frame[]) => {
+    const f = files.get(name)!;
+    for (const x of frames) {
+      const raw = Buffer.from(x.data, 'base64');
+      f.film.add(f.hevc ? f.hevc.frame(raw) : raw, x.key);
+      if (x.description) f.header ??= Buffer.from(x.description, 'base64');
     }
   });
-  return () => {
+  await page.exposeFunction('closeFile', (name: string): number => {
+    const { film, header, to, hevc } = files.get(name)!;
+    files.delete(name);
     const description = hevc ? hevc.description() : header;
     if (!description) throw new Error('the encoder gave no header');
-    film.end(hevc ? 'hevc' : 'avc', description);
-  };
+    film.end(to.codec, description);
+    const ready = indexFirst(readFileSync(path(name)));
+    writeFileSync(path(name), ready);
+    return ready.length;
+  });
 }
