@@ -88,6 +88,7 @@ export interface EngineHandle extends Pick<
   | 'fly'
   | 'photo'
   | 'leave'
+  | 'pilot'
   | 'lens'
   | 'dispose'
 > {
@@ -197,6 +198,7 @@ export async function createEngine(
     },
     fly: () => city.fly(),
     photo: () => city.photo(),
+    pilot: city.pilot,
     leave: () => city.leave(),
     lens: city.lens,
     dispose: () => {

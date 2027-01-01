@@ -1,7 +1,10 @@
-import type { Stick } from './camera/flight';
+import type { Aim } from './camera/aim';
 import type { Limit } from './life/edge';
 
 export type Mode = 'scroll' | 'flight' | 'photo';
+
+/** Where the camera stands in flight: behind the car, in its seat, above and aside, or low beside it. */
+export type ViewId = 'chase' | 'seat' | 'above' | 'side';
 
 export interface PlayInfo {
   mode: Mode;
@@ -9,6 +12,11 @@ export interface PlayInfo {
   speed: number;
   /** Flying backwards on purpose. */
   backing?: boolean;
+  /** The boost is lit. */
+  boost?: boolean;
+  view?: ViewId;
+  /** Where the mouse points; the same object each time. */
+  aim?: Aim;
   /** How close the limit of the flying area is, and which way home lies. */
   limit?: Limit;
   lens?: Lens;
@@ -32,7 +40,8 @@ export interface Lens {
   hold: boolean;
 }
 
-export const KEYS: Record<string, [keyof Stick, number]> = {
+/** The keys that steer. Q and E rise and sink as in photo mode: they lie beside the others, and no browser wants them for itself. */
+export const KEYS: Record<string, ['go' | 'turn' | 'lift', number]> = {
   KeyW: ['go', 1],
   ArrowUp: ['go', 1],
   KeyS: ['go', -1],
@@ -41,9 +50,13 @@ export const KEYS: Record<string, [keyof Stick, number]> = {
   ArrowLeft: ['turn', -1],
   KeyD: ['turn', 1],
   ArrowRight: ['turn', 1],
-  Space: ['climb', 1],
-  KeyE: ['climb', 1],
-  ShiftLeft: ['climb', -1],
-  ShiftRight: ['climb', -1],
-  KeyQ: ['climb', -1],
+  KeyE: ['lift', 1],
+  KeyQ: ['lift', -1],
 };
+/** Every key that flying or photographing keeps from the page: those, the boost, and the next view (up, for the camera in hand). */
+export const HELD: ReadonlySet<string> = new Set([
+  ...Object.keys(KEYS),
+  'ShiftLeft',
+  'ShiftRight',
+  'Space',
+]);
