@@ -23,6 +23,9 @@ export const tokens = {
     danger: '#F43F5E',
     'on-danger': '#05040A',
     focus: '#19F0FF',
+    'icon-ground': '#0B1A20',
+    'icon-mark': '#F7F4EE',
+    'icon-accent': '#EEBF62',
     scrim: 'rgb(5 4 10 / 0.72)',
   },
   font: {

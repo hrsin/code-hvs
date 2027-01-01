@@ -1403,6 +1403,13 @@ Values the brief does not pin, chosen here:
 - **The switch** goes on from dusk to night, then day.
 - **Alternatives:** ignoring the saved default (the lab's setting would do nothing).
 
+### ADR-135: The site's icon is an H in the city's sign colours (2026-12-30, branch `feat/site-icon`)
+- **Decision (owner):** two cream uprights and a gold square for the crossbar, flat on dark glass. It replaces the cyan HVS monogram of ADR-046, which was in the style the site had before the city and hard to read at 16 px. The nav's drawn "HVS" and the manifest's `short_name` stay.
+- **How:** `iconSvg(size, variant)` in `core/seo/brandIcon.ts` returns the SVG itself; Satori is no longer needed for icons. The mark sits on a grid of 4 in 64, so its edges are whole pixels at 16, 32 and 48 px. The variants, routes and sizes are those of ADR-046.
+- **New tokens:** `icon-ground`, `icon-mark` and `icon-accent`, for the icons only. `theme-color` is unchanged.
+- **Changed names:** `iconTree` is `iconSvg`; `renderIconSvg` is gone from `ui/lib/og.ts`.
+- **Alternatives shown to the owner:** towers, sun rays, wings and a hexagon round the H (too busy, "cartoonish"), and marks without a letter (a skyline, a waveform, a code prompt).
+
 ### ADR-136: A film first on weaker computers, to try (2026-12-31, branch `feat/film-first-trial`, trial)
 - **Replaced by ADR-137** after the owner's test.
 - **Why:** a computer with a weak graphics chip starts at `medium` or `low`, and if that is still too slow the city just runs slowly. The owner wants such computers to get the film first, with the 3D city built behind it and offered for flying only if it proves fast enough. Strong computers and phones stay as they are.

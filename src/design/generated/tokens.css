@@ -20,6 +20,9 @@
   --color-danger: #F43F5E;
   --color-on-danger: #05040A;
   --color-focus: #19F0FF;
+  --color-icon-ground: #0B1A20;
+  --color-icon-mark: #F7F4EE;
+  --color-icon-accent: #EEBF62;
   --color-scrim: rgb(5 4 10 / 0.72);
   --font-display: 'Chakra Petch', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'IBM Plex Sans', 'IBM Plex Sans Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;

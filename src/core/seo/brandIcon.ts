@@ -1,74 +1,44 @@
 /**
- * Site icons and the web manifest (Brief §15, phase 10 T6). The HVS monogram is an original mark
- * in the site's HUD style: the initials in the display face, cyan on the page ground, with a
- * magenta underscore. Drawn as a Satori element tree (like the OG card) and coloured from the
- * tokens, so favicon, touch icon, manifest icons and `theme-color` can never drift from the theme.
+ * Site icons and the web manifest (Brief §15, ADR-135). The mark is an H in the colours of the
+ * city's signs: two cream uprights and a gold square for the crossbar, flat on dark glass. A plain
+ * SVG string coloured from the tokens, so no two icons can drift apart.
  */
 import { tokens } from '@design/generated/tokens';
-import { OG_FONTS, type OgNode } from './ogCard';
 
 const c = tokens.color;
 
 /**
- * - `tile`: rounded, bordered, transparent corners (favicons, `any`-purpose manifest icons).
+ * - `tile`: rounded, transparent corners (favicons, `any`-purpose manifest icons).
  * - `full`: opaque square, the platform rounds it (apple-touch-icon).
  * - `maskable`: opaque square with the mark inside the 80 % safe zone (Android adaptive icons).
  */
 export type IconVariant = 'tile' | 'full' | 'maskable';
 
+/** The short name under the icon on a home screen. */
 export const MONOGRAM = 'HVS';
 
-/** The monogram at `size` px, as a Satori tree. */
-export function iconTree(size: number, variant: IconVariant = 'tile'): OgNode {
-  const scale = variant === 'maskable' ? 0.72 : 1; // keep the mark well inside the safe circle
-  const stroke = Math.max(1, Math.round(size * 0.05));
-  const tile = variant === 'tile';
-  return {
-    type: 'div',
-    props: {
-      style: {
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        // Satori sizes boxes content-box: the border comes off the canvas size.
-        width: tile ? size - 2 * stroke : size,
-        height: tile ? size - 2 * stroke : size,
-        backgroundColor: c.bg,
-        ...(tile
-          ? { borderRadius: Math.round(size * 0.18), border: `${stroke}px solid ${c.primary}` }
-          : {}),
-      },
-      children: [
-        {
-          type: 'div',
-          props: {
-            style: {
-              display: 'flex',
-              fontFamily: OG_FONTS.display,
-              fontWeight: 700,
-              fontSize: Math.round(size * 0.4 * scale),
-              lineHeight: 1,
-              letterSpacing: -Math.round(size * 0.01),
-              color: c.primary,
-            },
-            children: MONOGRAM,
-          },
-        },
-        {
-          type: 'div',
-          props: {
-            style: {
-              width: Math.round(size * 0.34 * scale),
-              height: Math.max(1, Math.round(size * 0.05 * scale)),
-              marginTop: Math.round(size * 0.05 * scale),
-              backgroundColor: c.accent,
-            },
-          },
-        },
-      ],
-    },
-  };
+/** Side of the drawing. The mark sits on a grid of 4, which is whole pixels at 16, 32 and 48 px. */
+const GRID = 64;
+const MASKABLE_SCALE = 0.8;
+
+const rect = (x: number, y: number, w: number, h: number, fill: string, extra = '') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}"${extra} fill="${fill}"/>`;
+
+/** The icon at `size` px, as an SVG document. */
+export function iconSvg(size: number, variant: IconVariant = 'tile'): string {
+  const mark =
+    rect(16, 12, 8, 40, c['icon-mark']) +
+    rect(40, 12, 8, 40, c['icon-mark']) +
+    rect(28, 28, 8, 8, c['icon-accent']);
+  const inset = (GRID * (1 - MASKABLE_SCALE)) / 2;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GRID} ${GRID}" width="${size}" height="${size}">` +
+    rect(0, 0, GRID, GRID, c['icon-ground'], variant === 'tile' ? ' rx="14"' : '') +
+    (variant === 'maskable'
+      ? `<g transform="translate(${inset} ${inset}) scale(${MASKABLE_SCALE})">${mark}</g>`
+      : mark) +
+    '</svg>'
+  );
 }
 
 /** The PNG icons the build emits, and where (sizes per the manifest / iOS conventions). */

@@ -27,6 +27,11 @@
     },
     "rose": {
       "500": "#F43F5E"
+    },
+    "sign": {
+      "glass": "#0B1A20",
+      "gold": "#EEBF62",
+      "cream": "#F7F4EE"
     }
   },
   "semantic": {
@@ -51,6 +56,9 @@
       "danger": "{color.rose.500}",
       "on-danger": "{color.neutral.950}",
       "focus": "{color.cyan.400}",
+      "icon-ground": "{color.sign.glass}",
+      "icon-mark": "{color.sign.cream}",
+      "icon-accent": "{color.sign.gold}",
       "scrim": "rgb(5 4 10 / 0.72)"
     }
   }
