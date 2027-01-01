@@ -38,7 +38,7 @@ How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in i
 - [x] LC5 — A river round the Herald's tower, and a canal to the edge — DONE d61c52c (branch `lc/river`, not joined yet)
 - [x] LC6 — Metro branches, and a grand station in the Herald's tower; the flight to Contact looks down on river and station — DONE 346e51e (branch `lc/metro`, on top of LC5, not joined yet)
 - [x] LC7 — Megastructures and mountains in the backdrop — DONE ad5b112 (branch `lc/backdrop`, not joined yet)
-- [ ] LC8 — Glass and metal in place of stone — IN PROGRESS
+- [x] LC8 — Glass and metal in place of stone — DONE d9a4ed4 (branch `lc/materials`, not joined yet)
 - [ ] LC9 — Joined (branch `lc/join`: LC1, 2, 4 and 11 are in, 68bfaff; then LC6, 7, 8, and room for the return-visits question under the Projects plate on phones); tests updated and run once — IN PROGRESS
 - [ ] LC10 — Films, stills, build prompt and docs — TODO
 
