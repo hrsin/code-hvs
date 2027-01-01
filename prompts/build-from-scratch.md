@@ -146,6 +146,8 @@ Write a `CLAUDE.md` for later sessions, under 80 lines: the project in one line,
 
 A portfolio for one person: the owner. The public site is **one city**: a retro-futurist Art Deco metropolis in real-time 3D that the visitor flies through by scrolling, at dusk, by night or by day. Five stops tell who they are. Pages with the full detail open over the city without reloading. A private lab behind a login holds analytics, tools and unreleased projects.
 
+**Information first, the city second.** A visitor came to learn who the owner is. Name, role and the ways to projects, experience, résumé and contact are there within a second and always one click away. Nothing makes them wait for the 3D city; exploring it is for those who want to. The picture always moves, and never stands frozen.
+
 **It must feel like** a film plate of a real place made by someone with taste, never like a WebGL demo or a template.
 
 **The parts**
@@ -200,7 +202,7 @@ A portfolio for one person: the owner. The public site is **one city**: a retro-
 - `contrast`: a WCAG table for every text and background pair of the tokens; fails under AA.
 - `surfaces`: writes the generated surface textures (9.8).
 - `herald`: sculpts and writes the statue (9.5).
-- `stills`, `mist`, `nameplate`: Part 6.
+- `stills`, `mist`, `nameplate`: Part 6. `film:clips`, `film:pack`: Part 18.
 - `look`: pictures of the scene from any place, for you while you build it (19.1).
 - `resume`: builds a one-page A4 résumé from `content.yaml` as plain semantic HTML (name, title, contact line, summary, skills, experience, projects, education, achievements; IBM Plex Sans, no ligatures, so that tracking systems read it) and prints it to `public/resume.pdf` with Playwright's Chromium. Not used when the owner gave a PDF that may be published: then that file is `public/resume.pdf`.
 - `map`: writes the About map's outlines (10.1).
@@ -237,7 +239,7 @@ src/
     analytics/  profiles/  hours/  settings/  db/      ai/   behaviors/  motion/  nav/
     city/    routes, theme, quality, opening, type, place, menu geometry
       scene/   the 3D city: engine/ camera/ city/ marks/ life/ data/
-      film/    the phone's recorded city (Part 18)
+      film/    the recorded city, which everybody sees first (Part 18)
       about/ projects/ contact/   the small drawings of the pages
   ui/        thin adapters: city/ (React), layout/, components/, lab/ (Astro), lib/
   pages/     routes only
@@ -388,16 +390,15 @@ Load only the files used. Preload one heading face per page, and the text face w
 
 ## 6.2 The opening
 
-A first visit to `/` in a tab, without a section in the address and without reduced motion, begins before the city's closed gates. The inline script marks it with `data-arrive`; `sessionStorage['site:arrived']` remembers it.
+A first visit to `/`, without a section in the address and without reduced motion, begins before the city's closed gates, and so does one 30 days after they last opened. The inline script marks it with `data-arrive`; `localStorage['site:arrived']` keeps the time. If nothing can be stored, there are no gates. A second inline function preloads the hero's still for the mood and shape: the gates open onto it.
 
 - **The gates** are two leaves of smoked glass, through which the mist shines, with one large fan in brass lines across both: nine rays to a leaf, scalloped blades, a small stepped tower in the middle. The owner's name stands in capitals on a plate across the seam, in the headlines' lettering. They are SVG and CSS in the server's HTML, so they are the first paint; the app only moves them. Without the app they go after 12 s.
-- **The lights:** nine pairs of lights along the fan follow the real progress. The first says that the page is at work, the last waits for the city itself, and two never come on less than 170 ms apart. A small line under the name says what is being done, in the words of `copy.gates.stages`; the engine and the film send the keys. The gates are `aria-hidden`; a polite status says `copy.gates.said` once.
-- **They open** when the city is there, or after 7 s at the latest: the rest of the lights, 45 ms apart, a line of light down the seam (300 ms), and the leaves slide apart in 1.25 s, slow to start and slow to stop: `cubic-bezier(0.72, 0, 0.14, 1)`.
+- **The lights:** nine pairs of lights along the fan come on one after the other, 110 ms apart; the last waits for the picture. The gates are `aria-hidden`; a polite status says `copy.gates.said` once. There is no progress line and no Skip button: they would be gone before they were read.
+- **They open as soon as there is a picture behind them,** the still or the film, and after 1.2 s in any case. They never wait for the 3D city. All lights come on, a line of light runs down the seam (120 ms; touch 60), and the leaves slide apart in 0.9 s (touch 0.6), slow to start and slow to stop: `cubic-bezier(0.72, 0, 0.14, 1)`.
 - **The name becomes the headline.** As the leaves move, each word leaves the plate for its line of the hero's headline and grows to its size there, at 86% of the leaves' way. The first word comes down last, so that no word passes through another. By day the lit letters turn to dark ink on the way. The rest of the hero's words are there as the leaves go.
-- Meanwhile the camera glides forward 60 m to its place, in 2.1 s. If the city is not there yet, the gates open onto the still picture, and the city fades in later without moving the visitor.
-- **Touch devices do not wait** for the city: lights 20 ms apart, 130 ms of light in the seam, leaves in 0.72 s. No Skip button and no line: they would be gone before they were read.
-- **Any key, wheel, touch, click or Skip opens them at once,** in 0.75 s, and is spent: it does nothing else. Tab opens them and still moves the focus. A lone modifier, or a key with Ctrl, Alt or Meta, does nothing. Opening a page ends the opening for good.
-- **Move only `transform` and `opacity`, with the Web Animations API:** the city is being built meanwhile and keeps the page's own thread busy.
+- Meanwhile the picture behind comes a little nearer, in CSS.
+- **Any key, wheel, touch or click opens them at once,** in 0.5 s, and is spent: it does nothing else. Tab opens them and still moves the focus. A lone modifier, or a key with Ctrl, Alt or Meta, does nothing. Opening a page ends the opening for good.
+- **Move only `transform` and `opacity`, with the Web Animations API:** the app is starting meanwhile and keeps the page's own thread busy.
 - The name is fitted to the plate by CSS alone, from the width of its words measured beforehand (`npm run nameplate`). A unit test fails if the name in the content has no measurement.
 
 ## 6.3 Handing over from the first screen
@@ -408,7 +409,7 @@ Components that are server-rendered must load without a browser: wrap `matchMedi
 
 ## 6.4 Stills
 
-`public/stills/<section>-<mood>-<wide|tall>.webp`, 30 files, photographs of the finished scene at 1600x900 and 810x1440, under 270 KB each. They lie under the page while the city is being built and are the picture where there is no 3D. `npm run mist` makes the mist's CSS from them, which also shines through the gates. Until the scene exists, use painted gradients in the mood's colours with the same names.
+`public/stills/<section>-<mood>-<wide|tall>.webp`, 30 files, photographs of the finished scene at 1600x900 and 810x1440, under 270 KB each. They lie under the page until film or city is there, and are the picture where there is neither. Once the page is quiet (2.5 s) fetch those of all five stops: whoever jumps to a stop whose clip is missing sees its still at once. `npm run mist` makes the mist's CSS from them, which also shines through the gates. Until the scene exists, use painted gradients in the mood's colours with the same names.
 
 ---
 
@@ -419,10 +420,10 @@ Components that are server-rendered must load without a browser: wrap `matchMedi
 `html[data-city]` is `loading`, `ready` or `flat`.
 
 - **loading**: the page can be read and scrolled over the still at once. The page's own scrolling moves the sections. Nothing waits for the city, on any device.
-- **ready**: the city fades in over the still in 1.2 s and takes over scrolling from where the reader has got to.
-- **flat**: no WebGL 2, no graphics card, an error, a lost context, or `?quality=off`. The five sections stand one under another over the still, as normal page scrolling, with all their content: role cards, project cards, skill lists, the open form. The engine and its files are never downloaded.
+- **ready**: the film, or the live city, fades in over the still and takes over scrolling from where the reader has got to.
+- **flat**: `?quality=off`, data saving, reduced motion or 2G where there is a film; and where there is none, no WebGL 2, no graphics card, an error or a lost context. The five sections stand one under another over the still, as normal page scrolling, with all their content: role cards, project cards, skill lists, the open form. The engine and its files are never downloaded.
 
-A tab in the background neither builds the city nor plays the opening until it is looked at. `Stage.tsx` decides between the live city and its film (Part 18) from what the build says is there, never by asking the server first.
+A tab in the background neither builds the city nor plays the opening until it is looked at. `Stage.tsx` plays the film (Part 18) if the build says there is one, and builds the live city if not, or with `?film=off`. It never asks the server first.
 
 ## 7.2 Addresses
 
@@ -441,18 +442,19 @@ On wide screens, each section after the first is **one plate in the lower left**
 | Stop | The city shows | The page adds |
 | --- | --- | --- |
 | **Hero** `#hero` | the skyline, the Herald, the waiting car | place, name (h1), role, tagline, "About me", "Fly the city", a scroll hint. Text at the left, at most 41vw or 600 px, clear of the Herald |
-| **Experience** `#about` | the roles on a thread, one in front | headline, the headline figures (the one that belongs to the role in front is lit), "Full history" to `/experience` |
-| **Projects** `#projects` | the showpiece and a glass panel for each project | headline, previous and next, the front project's name, its place ("1 of n"), "Open project", "All projects" |
+| **Experience** `#about` | the roles on a thread, one in front | headline, the headline figures (the one that belongs to the role in front is lit), in the film also that role's title, team and dates, "Full history" to `/experience` |
+| **Projects** `#projects` | the showpiece and a glass panel for each project | headline, previous and next, the front project's name, its place ("1 of n"), in the film also its summary and metric, "Open project", "All projects" |
 | **Skills** `#skills` | a neon sign for each skill on a tree | headline, All and the categories as buttons in their colours, "All skills" to `/skills` |
 | **Contact** `#contact` | a room high above the city | headline, email, the owner's links, résumé, "Write a message" |
 
 - **Projects:** plate and panels follow each other. Turning them by button or arrow key is announced politely; when they move on by themselves (after 9 s) it is not. While the plate is hovered or focused the panels hold still. Clicking the front panel opens its project.
-- **Skills:** choosing a category folds the other signs away, in the scene and by button alike. Clicking a sign chooses its category.
+- **Skills:** choosing a category folds the other signs away, in the scene and by button alike. Clicking a sign chooses its category. In the film the tree stays as it is, and the plate lists the category's skills in words.
 - **Contact:** "Write a message" opens the form as a pane in the window at the left, placed each frame by where the scene says that window is, held still while a field has the focus. It is one form, shut or open, so nothing typed is lost. Close, Escape, or leaving with nothing typed shuts it; focus goes into the form and back to the button. Typing while the city is being built opens it.
 
 ## 7.4 Around the sections
 
-- **Header:** the owner's name (hidden while the hero says it large), which flies to the top, and the sky switch.
+- **Header:** the owner's name (hidden while the hero says it large), which flies to the top, the bar, and the sky switch.
+- **The bar:** Projects, Experience, Résumé (the PDF, in a new tab) and Contact, from `copy.ways`, as real links with `aria-current`. In sight on every stop and in every flight, on phones as a line of its own under the header. It never fades.
 - **Rail** at the left: the five stops with numbers 01 to 05 on a shallow arc, a line that fills with the scroll, `aria-current`. Beside the open form it shows numbers only. On narrow screens it is gone.
 - **Sky switch:** a small window with this city's skyline in SVG; sun and moons ride a wheel behind the towers. A round lens slides over it: left night, middle dusk, right day. A click goes on to the next of them; it can be dragged; arrow keys, Home and End step. It is a `role="slider"` with value text. The city changes when the lens is halfway. The choice is saved at once.
 - **Menu**, on the city and on every page over it: "Menu" on a tab at the right edge. It is the city's metro, **Line 7**. The tab runs up and down the edge, then spills open into a dark glass panel, whose outline is one SVG path made from five numbers so GSAP only moves numbers, with two gold light trails following. Inside: an amber LED board ("Line 7 ▸ Projects"), a track with a stop for each station and a three-car train that runs to the one pointed at, a neon line drawing for each station, the stations as large links (Home, About with Experience and Skills, Projects, Contact), and the outside links. `aria-current` marks the place. It is a keyboard-usable set of real links, focus stays inside while open, Escape closes the menu before the page under it.
@@ -465,7 +467,9 @@ On wide screens, each section after the first is **one plate in the lower left**
 
 Offered on wide windows with a fine pointer only, as "Fly the city" (F) and "Photo" (P). The page's sections step aside and `inert`; Escape or a button gives back exactly the place left.
 
-- **Loading:** what only free flight shows (the rest of the near detail, the crowds off the route, the gates, the limit, the walls to fly against) is built when it is first asked for, 8 ms at a time, behind a small panel with a bar and a button that calls it off. Scrolling on, Escape or opening a page call it off too. What is finished is kept.
+- **Loading:** under the film the live city is built on the click, on a canvas of its own, behind a small panel with a bar, a word for what is being done (`copy.flying.stages`) and a button that calls it off. Then what only free flight shows is built (the rest of the near detail, the crowds off the route, the gates, the limit, the walls to fly against), 8 ms at a time. Scrolling on, Escape or opening a page call it off too. What is finished is kept, so the second flight starts at once; the city draws nothing while the film shows.
+- **Prepared in the background:** once the page rests and no clip is on its way, fetch the city's code, scans, models and lettering into the browser's cache and plan the skyline in a worker, one piece after another. Not for touch, in a narrow or hidden window, with data saving, or on 2G and 3G. Never touch the graphics card for it: building behind a film makes the film stutter.
+- **Warn, do not refuse.** A computer with modest graphics, little memory or few cores is told before anything is loaded ("Flying may stutter here"). The others are timed at the stop: half of all frames within 34 ms and 95% within 51, with the resolution lowered as far as it goes. Too slow: "The city runs slowly here". Both are a `role="alertdialog"` with "Fly anyway", which holds for the visit (`sessionStorage['site:fly-anyway']`), and "Stay". Only without WebGL 2, or where the processor draws, is flying not offered.
 - **Flight is like driving.** The visitor flies the lead car:
 
   | | Keys | Gamepad |
@@ -510,7 +514,7 @@ One pure function, `roleAt(T)`, says which role is in front and how far the thre
 - **Keys:** 1 to 5 for the stops; arrows up and down, Page Up and Down and Space for the next stop or role.
 - **Roles** turn in 1.7 s, forwards and back. Back from Projects cuts to the oldest role. The menu, the rail, number keys and links go to the newest.
 - The scroll bar works as on any page: the camera flies after it. A jump of more than 3.4 screens is a cut.
-- **The next stop is reached by its whole flight. Backwards, or several stops away, is a cut** through dark (320 ms) to the last 3.6 s of that stop's own approach (60% of it, if it is shorter than 6 s). Nobody flies backwards.
+- **In the live city the next stop is reached by its whole flight. Backwards, or several stops away, is a cut** through dark (320 ms) to the last 3.6 s of that stop's own approach (60% of it, if it is shorter than 6 s). Nobody flies backwards. In the film the flights are shorter, and every other jump melts straight to its goal (Part 18).
 - A page left between two stops or two roles goes to the nearer after 0.7 s.
 - Cards that scroll keep the wheel while they have more to show. Over a dialog the wheel is the dialog's.
 
@@ -519,7 +523,7 @@ One pure function, `roleAt(T)`, says which role is in front and how far the thre
 `src/core/city/scene/data/paths.json` (Appendix A) has the four flights as keys: time in seconds, position in metres, what to look at (a point, or the way it is going some seconds ahead; left out, attention keeps moving between its neighbours), vertical field of view, and `shift`, which slides the subject sideways by that share of the frame, through the lens (`filmOffset`), so towers stay upright.
 
 - Position is a smooth spline through the keys, eased at both ends; attention is smoothed in time; roll follows the turning a little. The same time always gives the same picture. End of one flight and start of the next are the same pose.
-- `pace` is how many times faster than drawn each flight is flown: 1, 1.75, 1, 2. So they take 6, 5.3, 11.4 and 11.8 s.
+- `pace` is how many times faster than drawn each flight is flown in the live city: 1, 1.75, 1, 2. So they take 6, 5.3, 11.4 and 11.8 s.
 - The rig adds what makes it feel held: a glide that carries on 0.3 to 3 m towards the subject after landing, handheld wander (0.5, 0.35, 0.03, 0.35, 0.02 m at the five stops), and damped pointer yaw and parallax.
 - Tall screens: widen the lens to 1.42 times, at least 58° and at most 75°; raise the picture by 23 to 30% of its half height (4% at Experience) so the text has the lower part; drop the shift; at Experience stand 17 m nearer and at Skills 60 m further back, eased in over the end of the flight there.
 - The lead car waits beside the first view, flies ahead of the camera on every flight, and turns away before each arrival.
@@ -651,13 +655,13 @@ One table gives each of about 55 surfaces its two linear colours, scan, metres p
 
 On the phone tier also: one paint shader for every vehicle, half the cars, all silhouettes in one band, no motion vectors for things that stand still, clear sheets drawn once, walls and water that mirror only the sky, no furniture or boats on the river, shut lit doors in place of the grand station, and nothing built that only free flight shows.
 
-**Choosing:** no WebGL 2, or WebGL drawn in software: `off`. Touch only: `phone`. Data saver, a weak integrated card, 2 cores or 2 GB: `low`. 4 cores, 4 GB, reduced motion, or an entry-level card (such as RTX x050, GTX, Iris, Radeon integrated): `medium`. Else `high`. `?quality=high|medium|low|phone|off` overrides and is remembered in `localStorage['site:quality']`; `?quality=auto` forgets it.
+**Choosing:** no WebGL 2, or WebGL drawn in software: `off`. Touch only: `phone`. Data saver, a weak integrated card, 2 cores or 2 GB: `low`. 4 cores, 4 GB, reduced motion, or an entry-level card (such as RTX x050, GTX, Iris, Radeon integrated): `medium`. Else `high`. `?quality=high|medium|low|phone|off` overrides and is remembered in `localStorage['site:quality']`; `?quality=auto` forgets it. The tier is that of the live city; which size of the film a device gets is decided in Part 18.
 
 **Governor:** judge the median of 45 frames. Over 19.5 ms, lower the resolution a step (1, 0.9, 0.8, 0.71, 0.62), and only at the bottom step down a tier, never to `off`. Under 17.4 ms for 9 s, go one step up; a step up that fails is not tried again for a minute. Ignore frames over 250 ms. A chosen tier is held.
 
 ## 9.10 Loading
 
-- The engine is its own chunk, imported after the page can be read. Progress goes to the gates (6.2), with a key for the stage: `start`, `plans`, `steel`, `towers`, `sky`, `lamps`, `film`, `ready`.
+- The engine is its own chunk, imported after the page can be read. Progress goes to the panel of 7.5, with a key for the stage: `start`, `plans`, `steel`, `towers`, `sky`, `lamps`, then `trial` and `rest`.
 - A Web Worker plans the skyline and shapes the designs while files and fonts load. It imports no three.js and hands over plain arrays. If it is missing, fails or is late, the page does the same work through the same functions, with the same result.
 - Build in slices that give the page a turn every 24 ms.
 - The opening view first, with its shaders built and tried in hidden frames; then the rest of the route; then the other moods. What only free flight shows waits until somebody asks to fly (7.5). The visit's own mood is lit first.
@@ -861,7 +865,7 @@ Validate on the server whatever the browser checked. Build DOM from nodes, not s
 
 ## 17.1 Unit
 
-Every rule in `core`: schemas and content integrity, adapter, routes, theme order, quality choice, governor, scroll timeline with its roles, clearance of the paths, the gates (lights, ways of the words that never cross), film times there and back, the time rail, flying (the same at 30 and 144 frames a second, braking before reversing, a straight flight through a portal), the floor over water and street, the metro (never crosses itself, trains apart, no building at a beam), the backdrop (the same every time, under its budget), every skin's surfaces, spots, contact, tokens and gate, password hash, Google claims, flags, events, summaries, rollup, periods, histograms, profiles, hours, behaviours with cleanup, metadata, header script, and the worker's result equal to the page's.
+Every rule in `core`: schemas and content integrity, adapter, routes, theme order, quality choice, governor, scroll timeline with its roles, clearance of the paths, the gates (lights, ways of the words that never cross), the film's clips (every place on the scroll has one, there and back), its sizes for device, window and line, the warning before flying, the time rail, flying (the same at 30 and 144 frames a second, braking before reversing, a straight flight through a portal), the floor over water and street, the metro (never crosses itself, trains apart, no building at a beam), the backdrop (the same every time, under its budget), every skin's surfaces, spots, contact, tokens and gate, password hash, Google claims, flags, events, summaries, rollup, periods, histograms, profiles, hours, behaviours with cleanup, metadata, header script, and the worker's result equal to the page's.
 
 ## 17.2 Browser
 
@@ -869,7 +873,7 @@ Against the production build on port 4322, with `CONTACT_PROVIDER=console` and t
 
 Cover at least: each route answers with one h1 and its own content; no sideways overflow at the four widths; no console error and no policy violation; pages open and close without a reload, and back works; no JavaScript; first screen handed over with focus, scroll and early press kept; mood order with a saved, slow and failing answer; menu by keyboard; form errors, success, failure and honeypot; wall by button, key, drag and wheel; map, chart and helix; gate, login, invites and flags; privacy signals; sitemap, metadata, structured data and icons; axe on every page in two moods and with menu, form errors and terminal open.
 
-With the city on: it builds; a link to a stop starts there; three notches fly and two do not; one swipe is one stop; the arrow keys stop at each role; the gates are gone after a key, and never there with reduced motion; the plates stay clear of the front panel and the Herald; the contact pane opens in the window and keeps what was typed; flight and photo mode give the page back; a lost context leaves a readable page; without a graphics card nothing of the engine is downloaded.
+With the city on: it builds; a link to a stop starts there; three notches fly and two do not; one swipe is one stop; the arrow keys stop at each role; the gates are gone after a key and within 3 s without one, and never there with reduced motion; the bar leads to its four goals from every stop; the plates stay clear of the front panel and the Herald; the contact pane opens in the window and keeps what was typed; flight and photo mode give the page back; a lost context leaves a readable page; without a graphics card nothing of the engine is downloaded.
 
 **Contrast over the picture:** record each text run's box, colour and need; hide the text; screenshot; compare with the pixels behind; keep the 5th percentile. Every page, night and day, 1440 and 390 px, on the still version.
 
@@ -885,18 +889,27 @@ Median of three runs on `/`, `/projects`, the first project and `/contact`, phon
 
 # Part 18. The film
 
-A recording can stand in for the live city where that would be slow: on phones held upright, ready in about 2 s, and on weaker computers. Build it last. The site must be complete without it.
+Everybody sees a recording of the city first: it is there within a second and plays smoothly on any device. The live city is for flying, for `?film=off`, and for builds without films. Write it after the scene, because it is made from it. The site must be complete without it.
 
-- `core/city/film/` has the engine's interface (with `film: true`) and its scroll logic, and drives a muted, inline `<video>`: at a stop the film plays that stop once and holds; a flight plays its part at its pace, a little faster or slower to stay with the scroll, and seeks when over 1.6 s behind. It cannot be tapped or turned, so category buttons are hidden and the plate alone changes projects. If the film fails, use the live city.
-- **Who gets it:** the tier `phone` in a window narrower than 0.8 of its height gets the tall film. `medium` and `low` in a window wider than high get the wide one. `?film=off` shows the live city, `?film=on` gives a strong computer the wide film. A computer that is `medium` only because of reduced motion keeps its live city. A weaker one that saves data or wants reduced motion gets the still picture.
-- **The build says what is there, the page never asks:** `PUBLIC_CITY_FILM=1` for the films as a whole, and a constant that `astro.config.mjs` sets when it finds a wide film in `public/city-video/`.
-- **Flying on a weaker computer:** the click builds the live city under the film, times it (half of all frames within 34 ms, 95% within 51) and sets off from the same stop. Too slow: say so and do not offer it for 30 days (`localStorage['site:too-slow-to-fly']`). Nothing is built before the click: the film would stutter.
-- **Its timetable,** for three roles, in seconds of film: hero 0 to 4; roles 10 to 13.5, 15.2 to 18.7, 20.4 to 23.9; Projects 33.1 to 37.6; Skills 49 to 52.5; Contact 76.1 to 80.6; then the two turns back through the roles, 80.6 to 84, because a film plays only forwards; end 84.3. That is stops of 4, 3.5 each, 4.5, 3.5 and 4.5 s, turns of 1.7 s, and the flights at the pace they were drawn: 6, 9.2, 11.4, 23.6 s. Work it out from the number of roles. One module has `filmAt(T)` and `scrollAt(second)`, which the page and the recorder share.
-- **Making it:** `npm run film:record -- <folder>` draws the scene frame by frame at 60 a second in a browser with a graphics card, encoded there with WebCodecs. It lets the scene settle for 2 s, unseen, at the start and wherever the film leaps, and stops if a path's length is not the one in the timetable. `FILM_CUT=wide` records the `medium` city at 16 by 9 instead of the phone's at 9 by 16. `npm run film:shrink -- <folder>` makes two sizes for each mood: HEVC at 1080 by 1920 (wide: 1920 by 1080) at about 3.3 Mbps with a key frame each second, and H.264 at 720 by 1280 (wide: 1280 by 720). You may add `mediabunny` as a dev dependency to write the MP4 files.
-- **Every change to the scene, its timetable or the words in it needs new films.** Say so in `DEPLOY.md`.
-- **Serving it:** the files are too large for git, so `public/city-video/` is ignored. `scripts/city-films.ts` runs before the build on Vercel: it reads `city-films.json` (release addresses and the SHA-256 sums, six files for each shape), downloads and checks them, and exits non-zero if the file is missing or anything is off with the tall ones. Then the build goes on with the live city. Wide films are all there or none. Do not write `city-films.json`: publishing the films is the owner's step; describe it in `DEPLOY.md`.
+- **In clips, never one long film:** seeking in a long one stands still. One table, `core/city/film/clips.ts`, names the clips, their seconds and their sizes; page, recorder and build all go by it.
+  - a **loop** of 12 s for each place where the page rests (with three roles seven: `stand-0` to `stand-6`);
+  - a **way** from each to the next (`way-k`), and **back** only between two roles (`back-k`), 1.7 s each between roles.
+  - A flight shows how it sets off and how it lands, in seconds of its path: 0 to 6 in 2.6 s; 0 to 2.9 in 1.2 and 6.2 to 9.2 in 1.5; 0 to 3.3 in 1.2 and 8.2 to 11.4 in 1.6; 0 to 2.4 in 1, 3.2 to 6 in 1.1 and 20.4 to 23.6 in 1.5. Two pieces melt into each other over 0.3 s. So the visitor travels 2.6, 2.4, 2.5 and 3 s.
+  - Every other jump, and a way whose clip is not there yet, melts straight to the goal's loop.
+- **Sizes:** 720p (3 Mbps) and 1080p (5.5) in H.264; 1080p (3.5), 1440p (6.5) and, wide only, 4K (12) in HEVC; 60 frames a second. `tall`, 9 by 16, for windows narrower than 0.8 of their height; `wide`, 16 by 9, for the rest.
+- **The right size for the device:** ask `mediaCapabilities.decodingInfo` what plays smoothly, and wait 350 ms at most. Begin with the lightest, and let the smallest that is as sharp as the window can show take over once it is fetched, as far as the line carries it with 30% to spare. Measure the line by the clips themselves. Over 12% of pictures dropped twice in a row, or 0.7 s without data: a smaller size.
+- **Still pictures** for data saving, reduced motion, 2G, and devices that cannot play the lightest size. A chosen `?quality=` gets the live city instead where motion is reduced.
+- **Playing:** `core/city/film/` has the engine's interface (with `film: true`) and its scroll logic, and muted, inline `<video>` elements, three at most. A loop starts at its beginning and is never sought in. A way keeps to the scroll by playing at 0.6 to 1.5 times its speed, and seeks when over 0.7 s off. The next loop starts before the way ends, so that both move while they melt (0.2 s; jumps 0.3 s). Fetch the next clips whole, one after another, and play them from memory; keep 120 MB at most. Where a phone forbids playing by itself, show the still until a touch.
+- **The words do not wait for the flight:** out in its first 0.4 s, those of the next stop in from 0.6 to 1.1 s.
+- **Nothing in the picture can be clicked,** so the plates do it and say in words what the picture shows (7.3).
+- **If no film loads,** use the live city. While the live city is built for flying (7.5), do not judge the film by what it drops.
+- **The build says what is there, the page never asks:** `PUBLIC_CITY_FILM=1` for films as a whole, and a constant in which `astro.config.mjs` lists the sizes it finds in `public/city-video/`. Leave out a size that lacks a clip.
+- **Making it:** `npm run film:clips -- [moods] [cuts] [clips]` draws each clip once in 4K, frame by frame, in a browser with a graphics card: the `high` city for wide, the `phone` city for tall. It shrinks the pictures on the card and encodes all sizes in the same pass with WebCodecs. Let the scene settle for 75 frames, unseen, before each piece. A loop's last 0.6 s melt into its first, and the camera sways once round in it (0.22° and 0.09°), so that it has no beginning. One key frame in a loop, because a key frame can be seen; four a second in a way. You may add `mediabunny` as a dev dependency to write the MP4 files.
+- **Every change to the scene, its timetable or the words in it needs new films,** in a new folder (`take-2`, and so on), because browsers keep the old files for good. Say so in `DEPLOY.md`.
+- **Serving it:** the files are too large for git, so `public/city-video/` is ignored. `npm run film:pack -- <folder> <release>` packs one archive for each mood and size (27, about 2 GB) and writes `scripts/city-films.json`: the release, the folder and the SHA-256 sums. `scripts/city-films.ts` runs before the build on Vercel: it reads that file, downloads the archives, checks them and unpacks only names it knows. A size that fails is left out. It exits non-zero if the file is missing, or if a mood or a shape has no size at all; then the build goes on with the live city. Do not write `city-films.json` by hand: publishing the films is the owner's step. Describe it in `DEPLOY.md`.
+- **Traffic is the owner's to know:** all clips of one mood weigh about 50 MB at 1080p and 190 MB at 4K, and Vercel's free plan includes 100 GB a month. Put the real figures into `DEPLOY.md` and the final report.
 
-If this machine cannot record, write the code, test its timing in unit tests, and say in the report that no film was made.
+If this machine cannot record, write the code, test its rules in unit tests, and say in the report that no film was made, so that the site runs on the live city for now.
 
 ---
 
@@ -978,7 +991,9 @@ Each cost days. Do not repeat them.
 16. Opening a page must not take the focus from a field somebody is already typing in.
 17. Dev servers read `.env.local`, which may hold the live database. Hence the rule in 13.1.
 18. Asking the server whether a film is there cost up to 2.7 s before anything began. The build knows.
-19. What moves while the city is built must run on the compositor, or it stands still for a third of a second at a time.
+19. One long film with seeks stood still for 2 s after the gates. Short clips, the next one fetched ahead, do not.
+20. Waiting 7 s for the 3D city on strong computers felt frozen. The picture comes first, the city on request.
+21. What moves while the city is built must run on the compositor, or it stands still for a third of a second at a time.
 
 ---
 
@@ -1050,8 +1065,8 @@ None of these holds data about the owner.
     "invite": "node scripts/make-invite.ts",
     "db:setup": "node scripts/db-setup.ts",
     "db:sql": "node scripts/db-sql.ts",
-    "film:record": "node scripts/film-record.ts",
-    "film:shrink": "node scripts/film-shrink.ts",
+    "film:clips": "node scripts/film-clips.ts",
+    "film:pack": "node scripts/film-pack.ts",
     "lhci": "npm run build && npm run lhci:mobile && npm run lhci:desktop",
     "lhci:mobile": "lhci autorun --config=lighthouserc.cjs",
     "lhci:desktop": "lhci autorun --config=lighthouserc.desktop.cjs"
@@ -1353,7 +1368,7 @@ CONTACT_PROVIDER=
 
 # Feature flags, bundled into the browser. aiChat becomes PUBLIC_FLAG_AI_CHAT.
 PUBLIC_FLAG_AI_CHAT=false
-# 1 when building with the films of the city in public/city-video/ (phones and weaker computers).
+# 1 when building with the films of the city in public/city-video/. Empty: everybody gets the live city.
 PUBLIC_CITY_FILM=
 ~~~~~
 
@@ -1563,11 +1578,20 @@ city:
   filters:
     - { id: REPLACE, label: REPLACE }
   copy:
-    # A first visit begins before the city's gates: what is being done behind them.
+    # A first visit begins before the city's gates: what a screen reader says as they open.
     gates:
-      said: Building the city
-      skip: Skip
-      skipName: Skip the opening
+      said: Opening the gates
+    # The bar: one click from anywhere on the home page to what matters. `/#...` is a stop. Leave out what the owner does not have.
+    ways:
+      label: Quick links
+      items:
+        - { label: Projects, href: /#projects }
+        - { label: Experience, href: /#about }
+        - { label: Résumé, name: Résumé (PDF), href: /resume.pdf }
+        - { label: Contact, href: /#contact }
+    flying:
+      loading: Getting the city ready to fly
+      failed: The city did not load. Please try again.
       stages:
         start: Waking the city
         plans: Reading the plans
@@ -1575,8 +1599,21 @@ city:
         towers: Raising the towers
         sky: Painting the sky
         lamps: Lighting the lamps
-        film: Bringing in the city
-        ready: Opening the gates
+        trial: Trying it out
+        rest: Filling in the far streets
+      # known before anything is loaded
+      modest:
+        title: Flying may stutter here
+        text: >-
+          This computer’s graphics are modest. The city you fly through may stutter and look less
+          sharp than the film.
+      # measured, at the lowest picture quality
+      slow:
+        title: The city runs slowly here
+        text: >-
+          Even at its lowest picture quality, flying will stutter on this computer.
+      anyway: Fly anyway
+      stay: Stay
     panels:
       contact: Get in touch.
       contactLede: Write to me about a role or a project. I reply by email.

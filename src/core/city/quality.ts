@@ -5,7 +5,7 @@
  */
 import type { Tier } from './engine/quality';
 
-/** `off`: no 3D, the sections over a still picture of the city. */
+/** `off`: no 3D. The film where the build has one (ADR-146), or the sections over a still picture of the city. */
 export const QUALITY_TIERS = ['high', 'medium', 'low', 'phone', 'off'] as const;
 export type QualityTier = Tier | 'off';
 
