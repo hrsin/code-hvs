@@ -1,0 +1,20 @@
+---
+/**
+ * SiteIcons: the icon links of every page's head (ADR-135), one list for both layouts.
+ * - ICO: old browsers, and whoever asks for `/favicon.ico` without reading the page. It holds 16,
+ *   32 and 48 px but names only 32: with all three named, or none, Edge fetches it beside the SVG.
+ * - PNG: for Google's results. Google takes no SVG there and advises more than 48 px, which is the
+ *   ICO's largest. Keep its address: Google asks for one that doesn't change.
+ * - SVG: the tab in current browsers.
+ * - apple-touch-icon: home screens on iOS.
+ */
+import { APPLE_TOUCH_SIZE, PNG_ICONS } from '@core/seo/brandIcon';
+
+const square = (size: number) => `${size}x${size}`;
+const [png] = PNG_ICONS; // 192 px, which the manifest lists too
+---
+
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" type="image/png" href={`/icons/${png.name}.png`} sizes={square(png.size)} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes={square(APPLE_TOUCH_SIZE)} />
