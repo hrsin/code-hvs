@@ -28,10 +28,10 @@
 
 ## Task board (current phase)
 ### The living city: the owner's list of 2027-01-01 (branch `feat/living-city`)
-How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in its own worktree, and one that joins them. The tests are updated and run once, when every task is in; until then a branch is only type-checked and linted. Then the films, the stills, the build prompt and the docs. The river, the metro and every builder share `city/corridors.ts`.
+How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in its own worktree, and one that joins them. The tests are updated and run once, when every task is in; until then a branch is only type-checked and linted. Then the films, the stills, the build prompt and the docs. The river, the metro and every builder share `city/corridors.ts`. What needs no graphics card runs in Claude's cloud sessions (owner, 2027-01-01): the unit tests, docs and build prompt of LC9 and LC10, from the pushed `feat/living-city` once it is joined. Pictures, browser tests of the 3D city, films and stills stay on this computer.
 - [x] LC0 — Shared corridors, `npm run look` for pictures of the city from any place, worktrees run on the main packages — DONE (the commit that adds this line)
 - [ ] LC1 — Experience: the roles roll round the tower one by one as the page is scrolled; a shorter way to Projects — IN PROGRESS
-- [ ] LC2 — The icon in Google's results — IN PROGRESS
+- [x] LC2 — The icon in Google's results — DONE d1ff866 (branch `lc/icon`, not joined yet). Owner, once it is live: Search Console, then request indexing
 - [ ] LC3 — The loading screen: is it gone, and suggestions — IN PROGRESS
 - [ ] LC4 — Flying: WASD, Shift, Space for the view, the mouse to point — IN PROGRESS
 - [ ] LC5 — A river round the Herald's tower, and a canal to the edge — IN PROGRESS
