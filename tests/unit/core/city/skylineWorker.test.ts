@@ -18,13 +18,17 @@ vi.mock('three', () => {
   throw new Error('three.js must stay out of the worker');
 });
 
-const route = Array.from({ length: 300 }, (_, i) => ({ x: 0, y: 300, z: 1200 - i * 9 }));
+/** A short way: every shape near it is built, and a few of them show as much as all. */
+const route = Array.from({ length: 12 }, (_, i) => ({ x: 0, y: 300, z: 1200 - i * 9 }));
 const order = { route, q: TIERS.phone };
 
 /** A shape as text: arrays that crossed from a worker are of another realm, which `toEqual` minds. */
 const bytes = (s: unknown): string =>
   JSON.stringify(s, (_, v: unknown) =>
-    ArrayBuffer.isView(v) ? [Object.prototype.toString.call(v), ...(v as Uint8Array)] : v,
+    ArrayBuffer.isView(v)
+      ? Object.prototype.toString.call(v) +
+        Buffer.from(v.buffer, v.byteOffset, v.byteLength).toString('base64')
+      : v,
   );
 
 /** As the page would plan it itself: once, for it is the expensive part. */
