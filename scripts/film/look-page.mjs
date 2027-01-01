@@ -1,12 +1,15 @@
 // In the page, served by the dev server: the city alone, seen from wherever look.ts asks.
 import { sceneContent } from '../../src/core/city/halcyon/port/content.ts';
+import { TIERS } from '../../src/core/city/halcyon/engine/quality.ts';
 import { build } from '../../src/core/city/halcyon/scene.ts';
 import { CONTENT } from '../../src/core/city/readContent.ts';
 
 let s;
 let canvas;
 
-export async function open({ mood, tier, far }) {
+/** `fine`: with every pixel of the picture drawn, whatever the tier. */
+export async function open({ mood, tier, far, fine }) {
+  if (fine) Object.assign(TIERS[tier], { pixels: 99, scale: 1 });
   for (const e of document.body.children) e.style.display = 'none';
   canvas = document.createElement('canvas');
   canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99999';

@@ -1055,6 +1055,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** a large index of names (little that is new); a race track with a stop for each project (says little about them).
 
 ### ADR-094: Small scrolls add up to a section, and larger dots on the matrix key (2026-12-22)
+- **Changed by ADR-139:** at Experience the same push moves one role at a time; between sections it is as it was.
 - **Problem (owner):** small turns of the wheel and small swipes changed nothing in the scene. Measured: 19 notches from one section to the next, of which the first 7 to 9 showed nothing, and stopping part-way left no section on screen. On a phone, three 40 px flicks in a row all sprang back, and a swipe on a card never moved the page.
 - **Decision:** `engine/push.ts` adds pushes up. Three notches of a wheel, or two swipes on a touchpad or a phone, less than 1.2 s apart, call the same `scrollToSection` as the rail. They are counted, not measured: at first 150 px was enough, and the owner found one swipe to a section far too fast. One push alone moves the page inside its section and never out of it.
 - **During a flight** the wheel is held, so a coasting touchpad or a long spin is one move and not three. Pushing the other way turns back.
@@ -1078,6 +1079,7 @@ Values the brief does not pin, chosen here:
 - **Cost:** a visitor who has not chosen sees a blank page until the answer arrives, even while the default is day. They are asked on every page load.
 
 ### ADR-097: Halcyon takes the place of the neon-deck city (2026-12-25)
+- **Changed by ADR-139 and ADR-145:** the billboard is a thread of roles on a tower of black glass, and the city is built of glass and metal.
 - **Decision (owner):** try the owner's second city, Halcyon (a retro-futurist Art Deco one, its own repository), in this site. `src/core/city/halcyon/` holds it, `public/halcyon/` its files. `src/core/city/engine/` keeps the four names the rest of the site imports and passes them on, so the panels, routes, pages, menu and forms are as they were.
 - **What went with the old engine:** the day and night brush and its copy of the overlay, the gallery of glass cards (`orbit.ts`, its palette and its HUD), the frame rate governor and `push.ts`: the city has its own of each, or no use for them. Their unit tests went too, and the browser test that kept the name clear of the brush.
 - **What the page changed:** `ProjectLayer` (once `OrbitShowcase`) only holds the project page; a click on the city's front panel opens it. `ProjectDemo` and the panels follow each other through `engine.projects`. While the city runs on a wide screen, Experience and Skills are strips (`live.css`): the city's billboard and tree show the words, which stay in the page for screen readers. On phones the cards stay, because the signs run off the sides there. The city takes the wheel and swipes itself, so the phone's snap stops are gone.
@@ -1086,6 +1088,7 @@ Values the brief does not pin, chosen here:
 - **Open for the owner:** The overlay is still cyan and magenta over a city of brass. The old files in `public/models/` and `public/textures/` are still there, so that going back is one revert.
 
 ### ADR-098: The rest of Halcyon's own page (2026-12-25)
+- **Changed by ADR-141:** the keys, the mouse, the views and the speeds of free flight are new. F, P and Escape stay. The way in through the clouds was replaced by ADR-105, and that by ADR-138.
 - **Decision (owner):** what Halcyon's own page offers and ADR-097 had left out comes over too: free flight (F), photo mode (P), dusk, the way in through the clouds, the skills' categories, controls that step back after 5 s, the section in the address, the message and memory of the hidden sensors, a still for every section, and sections said aloud to screen readers.
 - **How:** the city could do all of it already; `halcyon/port/live.ts` now passes on `play`, `found`, `sectionChange` and `skills.listen`. The panels are `src/ui/city/ui/play/`, in this site's own style. Their words and numbers are `src/core/city/{flight,lens,sensors,arrival}.ts`, with unit tests.
 - **Dusk:** the switch has three places and is a slider for assistive technology (it was an on/off switch); a click goes day, dusk, night. The page wears its night colours at dusk (`data-theme="night" data-mood="dusk"`), with more shade behind the title. The site's default (ADR-096) stays day or night.
@@ -1131,6 +1134,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** colours and lettering only (white cards and soft buttons still look foreign); rebuilding the pages round the city's scenes (they were redone days ago and work well).
 
 ### ADR-105: The city clears through the name, and headlines in Archivo (2026-12-25, on the branch `feat/through-the-name`, not merged)
+- **Changed by ADR-138:** gates of smoked glass and brass take the place of the flight through the name (the letters in the mist and on the canvas, `sheet.ts`). The mist, the headlines in Archivo, the accent, the plates and `setBack` stay.
 - **Decision (owner, from mockups):** a first visit begins as mist in the colours of the city's own view. The name stands in it, fills as the city loads, turns to clear glass, and the visitor flies through it. The home page's headlines are large, in Archivo, on the city's own dark glass. Brass is the accent; teal is a switch (`<html data-brand="teal">`). Plan and mockup: `docs/superpowers/plans/2026-12-25-through-the-name.md`, `docs/superpowers/specs/2026-12-25-through-the-name/`.
 - **What it changes:** the name replaces the way in through the clouds (ADR-098), whose code stays, unused by the page. On the home page Archivo and Instrument Sans replace Federo and IBM Plex (ADR-099). The city's signs, the pages over it and the menu keep theirs (ADR-104).
 - **Dependencies:** `@fontsource-variable/archivo` (92 KB for Latin: one file has every width, which the headlines move through) and `@fontsource-variable/instrument-sans` (29 KB). The alternative, static files, has no width to animate.
@@ -1142,6 +1146,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** a flat sheet of colour for the opening (stood against the scene instead of leading into it); lime, cream and soft lime accents; the headlines on blocks of colour (foreign to the city's signs).
 
 ### ADR-106: The first screen comes with the HTML (2026-12-26, on the branch `feat/through-the-name`, not merged)
+- **Changed by ADR-138:** the server sends the gates (`Gates.astro`) in place of the name in the mist (`Nameplate.astro`). `npm run nameplate` now measures only how wide the name is. The pages' first screens are as described here.
 - **Why:** on a phone nothing could be read until the whole app was there: 4.1 to 4.3 s in Lighthouse, where 2.5 s is allowed. The mist alone came at 1.1 s.
 - **Decision:** the server sends what is seen first. A page over the city is made from the app's own components (`src/ui/city/firstScreen.tsx`, `renderToString` while the site is built), so it stands where the app will put it. Home has the owner's name in the mist (`src/ui/layout/Nameplate.astro`), where the opening will draw it. Now: 1.1 to 1.2 s.
 - **Handing over:** the app (`main.tsx`) starts once that has been painted, and takes it away when its own page stands. What was being read does not come in again (`served`, `type/effects.ts`): no fade, no letters that rise. The scroll position is kept. So are the keyboard's place and a button pressed too early, which does its work then (an inline script in `CityLayout.astro`, allowed by its hash in `vercel.json`). The contact form waits for the app (`inert`), or what is typed would be lost.
@@ -1169,6 +1174,7 @@ Values the brief does not pin, chosen here:
 - **Not done:** `llms.txt`, which Google says it ignores.
 
 ### ADR-109: A lighter city for phones (2026-12-26)
+- **Changed by ADR-142, 143 and 145:** a phone's river mirrors only the sky, its grand station is a pair of lit doors, and `plain` means one skin to a design, not one stone.
 - **Why:** the owner found phones still slow. On an emulated Pixel 7 (4 times slower processor, 10 Mbps, WebGL 2 drawn through OpenGL) the city took about 29 s to show, 70% of it shaders and building in script, and then ran at 7.5 fps with some 1,750 draws a frame. The `phone` tier thinned the traffic and the picture, but built the same city as a computer: 8,400 meshes of near detail in 444 sectors, though a phone never leaves the camera's route (ADR-102).
 - **Decision (owner: cut buildings, signs and shaders on phones; computers as they were):** new fields of `Quality` (`engine/quality.ts`). Every tier but `phone` has the values it always had (`WHOLE`).
   - `route`: near detail stands only where the route comes close to it, and crowds only where they can be seen from it. The two cars, the gates and the limit that only free flight shows are not built or not warmed up.
@@ -1183,6 +1189,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** fewer buildings (the gaps show, and they are cheap once drawn together); no 3D on phones (the owner wants it); one merged mesh for each sector (fewer draws yet, but more memory and longer building).
 
 ### ADR-110: On touch devices the opening does not wait for the city (2026-12-26)
+- **Changed by ADR-138:** the rule stays: a phone does not wait for the city. What opens are the gates, in 0.72 s; the times are in `opening/tempo.ts` (`sheet.ts` is gone).
 - **Decision (owner):** shorten the opening of ADR-105 on phones. There the name stood for 6.5 s and opened for 2.7 s, always the longest it may, because a phone needs far longer than that for the city. The page behind it was ready all along.
 - **Now, on touch devices:** the name fills in 0.2 s, whatever the city is doing, and the same way through it takes 0.9 s (`TEMPO_TOUCH`, `opening/sheet.ts`). It opens onto the still picture, and the city fades in when it is built. The server's first paint has shown the name before that. No Skip button: it would be gone before a finger reached it. A swipe still ends it.
 - **Computers** keep the opening as it was.
@@ -1261,6 +1268,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** shapes stored as a file (nothing to work out, but megabytes to download and a build step to keep in step); drawing the whole scene from a worker with OffscreenCanvas (would move the shaders too, but the scene reads the page throughout); Rust or WebAssembly (the same idle time does the job without a second language).
 
 ### ADR-123: A film of the city on phones, to try (2026-12-28, branch `feat/phone-city-video`, prototype)
+- **Changed by ADR-139:** the film is 84.3 s long. It rests at each of three roles and has the two turns back through them at its end.
 - **Why:** the owner wants to see on a real phone whether a recording can stand in for the 3D city there. It needs no 3D engine, shaders or textures: the emulated phone is ready in about 2 s on this computer.
 - **What it is:** the camera's whole path (five stops, four flights, 71.4 s), recorded from the scene itself at the `phone` tier, once for each time of day. 1080 by 1920, 60 frames a second, H.264 at 9 Mbps, a key frame each quarter second so that the page can seek in it.
 - **How it plays:** `core/city/film/engine.ts` has the interface of the 3D engine (`EngineHandle`, now with an optional `film: true`) and uses its own scroll logic (`camera/scroll.ts`). `timing.ts` maps the scroll to the film. A stop plays for 3.5 to 4.5 s, then stands. While pictures are missing, the flight waits.
@@ -1277,6 +1285,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** only moving the camera back (190 m, and letters of about 6 px); a wider lens (it is at its limit of 75 degrees, and bends the tower).
 
 ### ADR-125: On a phone one swipe is a section, and the browser no longer scrolls under it (2026-12-28, branch `feat/phone-city-video`)
+- **Changed by ADR-139:** at Experience one swipe is one role.
 - **Problem (owner, on a real phone):** swiping up did not scroll the site. Measured with real touch input, in the film and in the live city alike: the browser scrolled the page and let it coast (up to 1100 px), then the scroller, which wanted two swipes, put it back to the start. The coasting also ended flights, so two quick swipes could finish at the start too.
 - **Decision:** `camera/swipe.ts` keeps an up or down swipe over the city from the browser and turns it into one flight, as soon as the finger has gone 40 px. A swipe during a flight does not end it; the other way turns back.
 - **Changes ADR-094** for fingers only: that asked for two swipes. With the page held still, a first swipe that does nothing looks broken. The wheel (three notches) and touchpads (two swipes) are as they were. To go back to two: the `1` in `this.gesture(dir, 1)`.
@@ -1298,12 +1307,15 @@ Values the brief does not pin, chosen here:
 - **Left out:** the comparison of encoders behind ADR-126; its results are there.
 
 ### ADR-128: Skills to Contact in half the time (2026-12-29, branch `feat/faster-contact-flight`)
+- **Changed by ADR-139:** Experience to Projects is faster too: `PACE` is now 1, 1.75, 1, 2. The film's own seconds changed with the roles, so new films are needed this time.
+- **Changed by ADR-143:** the last flight has a new route in the same 23.6 s, between the same two places.
 - **Why:** the owner asked for it, on all devices. The flight took 23.6 s; the others take 6 to 11.4 s.
 - **What:** `PACE` in `camera/holds.ts` says how many times faster than its path was drawn each flight is flown: 2 for the last one, 1 for the rest. `travelTimes` gives the seconds the visitor spends. The live city and the phones' film both use it. The view and the route are the same.
 - **The films stay as they are:** the page plays that part at double speed (`paceAt`), so nothing is recorded or published again. `FLIGHTS` in `film/timing.ts` is still the film's own seconds, and recording still follows it. Traffic in that part of the film goes by twice as fast too.
 - **Alternatives:** halving the times in the path file (the camera's smoothing is in seconds, so its route and turns would change, and the films would no longer fit); new films (194 MB in a new release, for the same view).
 
 ### ADR-129: One prompt that builds the whole site (2026-12-29, branch `docs/one-build-prompt`)
+- **Brought up to date 2027-01-01** for the city, its opening, its films and its icons (ADR-132 in short, ADR-134, ADR-135 and ADR-137 to ADR-145). Not yet for the split of the checks (ADR-130) and the HTML, brand and sitemap dates of ADR-131.
 - **Why:** the owner asked for a single file in `prompts/` from which a model can build the present site alone. The old ones described the first design, needed approvals between phases, and knew nothing of Halcyon, the pages over it, or the lab as it is.
 - **What:** `prompts/build-from-scratch.md`: Parts 0 to 21 (requirements, decisions, order of work, acceptance), then Appendix A with 18 files a small script unpacks: tokens, the city's colours and signs, camera paths, moods, database tables, configs, and an empty template of the content file.
 - **No personal data in it (owner):** no name, roles, projects, skills, links, places or accounts. Its first step looks for the owner's data beside the prompt and goes through a checklist (0.2). If something required is missing it asks once, and only then; after that it works alone.
@@ -1404,6 +1416,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** ignoring the saved default (the lab's setting would do nothing).
 
 ### ADR-135: The site's icon is an H in the city's sign colours (2026-12-30, branch `feat/site-icon`)
+- **Added by ADR-140:** the pages also link the 192 px PNG, which Google can use.
 - **Decision (owner):** two cream uprights and a gold square for the crossbar, flat on dark glass. It replaces the cyan HVS monogram of ADR-046, which was in the style the site had before the city and hard to read at 16 px. The nav's drawn "HVS" and the manifest's `short_name` stay.
 - **How:** `iconSvg(size, variant)` in `core/seo/brandIcon.ts` returns the SVG itself; Satori is no longer needed for icons. The mark sits on a grid of 4 in 64, so its edges are whole pixels at 16, 32 and 48 px. The variants, routes and sizes are those of ADR-046.
 - **New tokens:** `icon-ground`, `icon-mark` and `icon-accent`, for the icons only. `theme-color` is unchanged.
@@ -1424,6 +1437,7 @@ Values the brief does not pin, chosen here:
 - **Next:** the owner tries it on a computer with integrated graphics. If the film stays smooth: joining the two, and films of day and night. If not: build the 3D city only when someone asks to fly.
 
 ### ADR-137: Weaker computers get the film, and the 3D city only to fly (2026-12-31, branch `feat/film-first-trial`)
+- **Changed by ADR-138:** the page no longer asks the server whether the film is there (`filmIsThere` is gone). The build says so: `PUBLIC_CITY_FILM` and, for the wide films, `PUBLIC_CITY_FILM_WIDE`, which `astro.config.mjs` sets when it finds `night-wide-avc.mp4`. A film that fails to load still gives way to the live city.
 - **Why:** the owner tried ADR-136's trial on a computer with integrated graphics: the film stutters while the 3D city is built behind it. So the film stays and nothing is built behind it. This replaces the trial (`?film=trial`, `trial.ts` and `hidden.ts` are gone).
 - **Who:** the tiers `medium` and `low` in a window wider than high, in a build with the wide films. `high` keeps its 3D city and phones their film. `?film=off` shows the live city, `?film=on` gives a strong computer the film.
 - **Less motion, or saving data** (`staysStill`): a weaker computer gets the still picture. A strong one, which less motion alone puts at `medium`, keeps its calm 3D city. A chosen `?quality=` is always followed.
@@ -1434,3 +1448,71 @@ Values the brief does not pin, chosen here:
 - **Measured here** (1920 x 1080, Edge without a window, one run each): RTX 5060 with `?film=on`: 5 s from click to flight, typical 6 ms; the second flight started in 28 ms. Radeon 610M: refused after 19 s, the film played on. While the city is built the page can stand still for up to 2.8 s on that chip: only for someone who asked.
 - **Known limits:** in a film the project panels do not turn and the skills cannot be clicked, as on phones. Someone with a slow computer waits before hearing that it is too slow. Computers with no graphics chip still get the still picture.
 - **Alternatives:** building in the background (tried: stutters); no flying at all on weaker computers (some are fast enough).
+
+### ADR-138: A first visit begins before the city's gates (2027-01-01, branch `feat/living-city`)
+- **Why:** the opening of ADR-105 stood for 5 to 11 s, stalled, showed the name twice and froze for 0.3 s at its end.
+- **Decision (owner, from mock-ups):** two leaves of smoked glass and brass, with the name on a plate across them. Nine pairs of lights follow the real progress, and a line under the name says what the loader is doing. When the city is there the leaves part, the name leaves its plate word by word and becomes the headline, and the camera glides forward 60 m (it was 190).
+- **How:** the gates are SVG and CSS in the server's HTML (`ui/layout/Gates.astro`), so they are the first paint. `core/city/opening/` has the times, the lights and the ways of the words; `Opening.tsx` only starts and stops it. The engine sends a key for each stage; the words are `copy.gates` in `content.yaml`. The moves run on the compositor.
+- **Times** (`opening/tempo.ts`): the leaves part in 1.25 s, on touch devices in 0.72 s. The gates wait 7 s for the city at most, on touch devices not at all (ADR-110). After that they open onto the still picture.
+- **Getting past it:** any key, wheel, click, touch or Skip. Tab opens the gates and still moves the focus. Modifier keys alone do nothing. No gates with less motion asked for, for links to a section, or a second time in a tab.
+- **The film:** the page used to ask the server whether a film was there, which took up to 2.7 s. Now the build says so (see the note at ADR-137).
+- **Measured by its builder** (dev server): from "city ready" to a free page 1.7 s (3.2 before), with the film 1.9 (3.5). On a phone, from the start of the app, 1.4 (1.1). Longest wait about 8.6 s (9.2).
+- **Known limits:** a city that needs more than 7 s is met by the still picture. A new name needs `npm run nameplate`, new stills `npm run mist`. A pause of 100 to 150 ms is left just before the leaves move.
+- **Alternatives:** letters that light up one by one; keeping the flight through the name.
+
+### ADR-139: The roles hang on a screw thread, one in front at a time (2027-01-01, branch `feat/living-city`)
+- **Why:** three panes side by side hid the order of the roles.
+- **Decision:** the panes hang on a thread that turns and climbs with the scroll. One stands in front, the next older one waits lower on the right, and a step rolls the front one away up to the left (1.7 s). Each pane begins with its dates. The rail in front carries months, years and each role's stretch in its own colour; a fixed ring marks the time in view.
+- **Moving:** one push of the wheel, touchpad or finger, or one arrow key, is one role. Coming back from Projects cuts to the oldest role; the menu, the number keys and links go to the newest. With less motion the roles change by a cut. `step(by)` is new on the engine, live and film.
+- **The scroll** is 17.8 screens long (15.8 before). It rests at 0; 3.0, 4.4 and 5.8 for the roles; 8.9 Projects; 12.72 Skills; 16.78 Contact. Experience to Projects takes 5.26 s (10.4 before) on nearly the same line.
+- **The film** is 84.3 s long and rests at each role. The two turns backwards are at its end, because a film plays only forwards. City, film and recorder share `roleAt` (`camera/holds.ts`) and `filmAt`/`scrollAt` (`film/timing.ts`). New films are needed.
+- **Known limits:** the number of roles is a constant (`ROLES`, 3). Roles of different length have different scales on the rail. A passing pane covers part of the heading for a moment, and thin neon shimmers a little in mid-turn.
+- **Alternatives:** a level rail under each pane; the heading in front of the panes.
+
+### ADR-140: An icon Google can use (2027-01-01, branch `feat/living-city`)
+- **Why:** Google shows no SVG icons and advises more than 48 px. The pages linked only the SVG, the 32 px .ico and Apple's picture.
+- **Decision:** `ui/layout/SiteIcons.astro`, used by both layouts, also links `/icons/icon-192.png`, which the manifest already had.
+- **The .ico keeps `sizes="32x32"`:** with all three of its sizes named, Edge fetches it as well as the SVG.
+- **Known limit:** Google promises nothing. After the release the owner asks for indexing in Search Console.
+- **Alternatives:** a new 96 px file; a larger .ico.
+
+### ADR-141: Flying is like driving, with the mouse as the nose (2027-01-01, branch `feat/living-city`)
+- **Decision:** W and S (or up and down) go faster and brake, then back up. A and D (or left and right) turn. Shift boosts, Q sinks, E rises. The mouse steers without a button: nose up or down to 50 degrees, and turns; in the middle the car levels out. Space changes the view: Behind the car, In the seat, From above, Alongside. Escape leaves, P photographs. A gamepad works too.
+- **Speeds:** 90 m/s flat out, 170 with boost (145 before).
+- **How:** the car moves in fixed steps of 1/120 s and the camera on critically damped springs, so a flight is the same at 30 and at 144 frames a second. Feelers steer the car away from walls, but hardly where the way ahead is open, as in the station's portals. Files: `camera/{flight,spring,views,aim}.ts`, `helm.ts`, `play.ts`.
+- **Kept in the browser, never sent:** "Mouse up points down" (`hvs:flight-flip`). The privacy page does not list such settings, so its text stays.
+- **Changed interface:** the engine has `pilot` (`view()`, `flip(on)`); the advice at the upper limit says "Come down (Q)".
+- **Known limits:** five quick taps of Shift open Windows' Sticky Keys. A mouse left off the middle keeps turning. The keys alone cannot point the nose.
+- **Alternatives:** locking the pointer (Escape would only free the pointer); hiding the car in the seat.
+
+### ADR-142: A river through the city (2027-01-01, branch `feat/living-city`)
+- **Decision:** a ring of water round the Herald's tower, and one straight canal along z = -1500 to the western edge of the streets. Water at -2.6 m, quays at 0.22 m, twelve steel bridges, lamps, moored boats, houses along both banks.
+- **How:** `city/river*.ts` builds it, `engine/{water,water-mirror,ripples}.ts` is the water. `city/corridors.ts` is the ground plan that river, metro and buildings share. The sheet of streets is cut open for it.
+- **The water is one material:** sky, house fronts, lamps and the Herald's glow are worked out in its shader. Nothing is drawn twice.
+- **Phones** get the ring and canal with water that mirrors only the sky, without the furniture and boats.
+- **Keep in mind:** the water's mesh must stay out of recorded bundles.
+- **Known limits:** bridges and boats are not mirrored. Boats lie still. Railings and the piers at the canal's mouth do not stop the car.
+- **Alternatives:** drawing the city a second time for the mirror; reflections from the finished picture; water laid over the streets.
+
+### ADR-143: A metro on one closed way (2027-01-01, branch `feat/living-city`)
+- **Decision:** the trains of the avenue become a network: the avenue, a grand station inside the foot of the Herald's tower, and branches to the Works (2 stations), the Terraces (3) and Garden Heights (3). The way is 12.7 km long and never crosses itself.
+- **Why one way:** nothing can collide, so no junction needs rules. 28 trains share 28 stops and one timetable: 9 s at a stop, 30 s to the next.
+- **How:** `city/metro*.ts` (plan, beams, stations, arches), `city/marks/{hall*,portal}.ts` (the grand station, open to fly through), `life/aloft/{monorail,carriage,timetable}.ts`. `life/aloft/station.ts` became `city/metro-station.ts`. Buildings in the way are taken out after planning (`metro-clear.ts`), so all others keep their places.
+- **Skills to Contact** now looks down on viaduct, river and portal before it finds the Herald: same 23.6 s and the same start and end.
+- **Known limits:** the avenue's two straights past the junctions carry no trains. Phones get lit doors in place of the hall.
+- **Alternatives:** several lines with timed slots at the junctions; lines on different levels.
+
+### ADR-144: The land beyond the city (2027-01-01, branch `feat/living-city`)
+- **Decision:** three ranges of hills, 12.6, 18.5 and 26 km away, and five works in front of them: Sunrise Arch, a sky mast, a terraced mount, a high viaduct, and a great dam in line with the canal.
+- **How:** `city/backdrop*.ts` makes one mesh with one material, 11,720 triangles, drawn straight after the sky and without depth. Each face is the colour of the sky behind it, darkened, so it fits every time of day. The sheet of streets now runs 13.5 km each way.
+- **Keep in mind:** without depth, order decides: add things farthest first.
+- **Alternatives:** drawing it in the sky's shader; ordinary meshes in fog; a painted panorama.
+
+### ADR-145: A city of glass and metal (2027-01-01, branch `feat/living-city`)
+- **Decision:** stone and brick go. Towers wear smoked, teal, bronze, clear and black glass; steel; aluminium in satin, champagne and rose; dark bronze and titanium; with the bronze, copper, brass and gold that were there. Each district keeps its own look: the canyon black and bronze glass, the Works brushed steel, gunmetal and violet titanium, the Terraces tinted glass and champagne, Garden Heights satin aluminium, clear glass and gold.
+- **How:** `city/surfaces-clad.ts` takes the place of `surfaces-stone.ts`. The walls mirror houses that are not there (`engine/mirror.ts`), worked out in the shader; on phones they mirror only the sky. No new material, pass or triangle.
+- **Changed names:** the looks of the designs in `city/skins.ts` are named after what they are now: gilt, chrome, graphite, copper, onyx, umber, titanium, foundry, champagne, jade, lagoon, pearl.
+- **Cost of ADR-138 to ADR-145 together** (measured by its builders; `high`, dusk, 1280 by 720, RTX 5060), a frame before and now: hero 10.6 and 12.6 ms, Experience 10.2 and 12.1, Projects 8.9 and 10.1, Skills 7.0 and 7.4, Contact 8.2 and 8.8, free flight 8.8 and 10.5. Not tried: a real phone, a weak computer, Firefox, Safari.
+- **New tool:** `npm run look` takes pictures of the city from any place (`scripts/look.ts`).
+- **Known limit:** what a wall mirrors is not what stands opposite it.
+- **Alternatives:** a reflection probe, or reflections from the finished picture; new scans.

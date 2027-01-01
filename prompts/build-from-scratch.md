@@ -72,7 +72,7 @@ After this step you work alone, to the end, with no more questions.
 | The showpiece on the turntable: something from their work, described or pictured | an original streamlined concept car (9.5) |
 | Project order, short names (20 characters), accent colours | by date, shortened, chosen by you |
 | Monogram | the initials |
-| Accent, gold or teal; default time of day | gold; night |
+| Accent, gold or teal; default time of day | gold; dusk |
 | Lab: usernames on GitHub, LeetCode, Stack Overflow (number), Codeforces, dev.to; other numbers kept by hand | a GitHub profile if linked, else none |
 | Lab: kinds of time to record; time zone | Work, Study, Exercise, Reading, Rest; the time zone of their city |
 | Fields or wording to avoid, tone of voice | plain and factual |
@@ -144,7 +144,7 @@ Write a `CLAUDE.md` for later sessions, under 80 lines: the project in one line,
 
 # Part 1. What it is
 
-A portfolio for one person: the owner. The public site is **one city**: a retro-futurist Art Deco metropolis in real-time 3D that the visitor flies through by scrolling, at night, dusk or day. Five stops tell who they are. Pages with the full detail open over the city without reloading. A private lab behind a login holds analytics, tools and unreleased projects.
+A portfolio for one person: the owner. The public site is **one city**: a retro-futurist Art Deco metropolis in real-time 3D that the visitor flies through by scrolling, at dusk, by night or by day. Five stops tell who they are. Pages with the full detail open over the city without reloading. A private lab behind a login holds analytics, tools and unreleased projects.
 
 **It must feel like** a film plate of a real place made by someone with taste, never like a WebGL demo or a template.
 
@@ -201,6 +201,7 @@ A portfolio for one person: the owner. The public site is **one city**: a retro-
 - `surfaces`: writes the generated surface textures (9.8).
 - `herald`: sculpts and writes the statue (9.5).
 - `stills`, `mist`, `nameplate`: Part 6.
+- `look`: pictures of the scene from any place, for you while you build it (19.1).
 - `resume`: builds a one-page A4 résumé from `content.yaml` as plain semantic HTML (name, title, contact line, summary, skills, experience, projects, education, achievements; IBM Plex Sans, no ligatures, so that tracking systems read it) and prints it to `public/resume.pdf` with Playwright's Chromium. Not used when the owner gave a PDF that may be published: then that file is `public/resume.pdf`.
 - `map`: writes the About map's outlines (10.1).
 - `diagrams`: finds Mermaid fences in the projects' write-ups, renders each once through `npx @mermaid-js/mermaid-cli` to an SVG in `src/content/diagrams/` named by its hash, which is committed and inlined as a labelled figure. A build with a missing one fails and says so. No write-up has one yet, so this needs a test with a made-up fence.
@@ -297,7 +298,7 @@ The site must look finished with whatever the owner has. Nothing may assume a nu
 
 | | Fits | Beyond or below |
 | --- | --- | --- |
-| Roles | 1 to 5 panes on the billboard | more: the newest five, all of them on `/experience`. None: the panes show education, the headline and menu say "Education"; without that either, projects |
+| Roles | 1 to 3 panes on the thread (9.5) | more: the newest three, all of them on `/experience`. None: the panes show education, the headline and menu say "Education"; without that either, projects |
 | Projects | 1 to 7 panels | more: the first seven by `order`, all of them on `/projects`. One: no previous, next or count, and the wall shows one screen |
 | Skills | up to 12 rows of signs (9.5) | more: smaller letters and rows down to 80%, then the last ones only on `/skills`. Not grouped: you group them |
 | Figures | 0 to 3 | the block closes up |
@@ -337,7 +338,7 @@ Load only the files used. Preload one heading face per page, and the text face w
 
 - **Gold `#eebf62`** is the accent: what is chosen, what can be pressed, accents of headings. Nothing else is gold. **Cream `#f7f4ee`** is text on plates. **Teal** is what is drawn on the pages (map, chart, helix). Teal `#8adfd6` may replace gold on the home page through `<html data-brand="teal">`; gold is the default.
 - **Plates are dark at every time of day**, like the city's signs. Text outside plates follows the time of day: cream at night and dusk, dark ink by day.
-- A project has its own `accent`; on the pages by day use a deeper mix of it. A role has a billboard hue: amber, cyan, rose, then again. A skill category has a tree hue: amber, cyan, green, violet, rose, then again.
+- A project has its own `accent`; on the pages by day use a deeper mix of it. A role has a hue on the thread: amber, cyan, rose, then again. A skill category has a tree hue: amber, cyan, green, violet, rose, then again.
 - Glows only in the dark. By day no text shadow and no glow.
 - The lab, privacy and 404 pages are always dark and use `tokens.json`: near-black ground, cyan accent, magenta second accent.
 
@@ -360,7 +361,7 @@ Load only the files used. Preload one heading face per page, and the text face w
 - Every control has hover, focus-visible, pressed, disabled and busy states where they apply.
 - Touch targets at least 44 px. Form fields at least 16 px, or iOS zooms.
 - Nothing shifts the layout, blocks input, or hides content from assistive technology.
-- `prefers-reduced-motion`: no opening, flights become a cut through dark, no drift or sway, no acting words, `transition: none`. Everything stands in its finished state.
+- `prefers-reduced-motion`: no opening, flights become a cut through dark, roles change by a cut, no drift or sway, no acting words, `transition: none`. Everything stands in its finished state.
 - Works at 360, 768, 1280 and 1920 px, in portrait and in a low window (a phone held sideways). "Narrow" everywhere means `(max-width: 760px), (max-aspect-ratio: 9/10)`.
 - No sideways scrolling anywhere.
 
@@ -371,7 +372,7 @@ Load only the files used. Preload one heading face per page, and the text face w
 `CityLayout.astro` is the document of every public city page. In order it sends:
 
 1. Head: metadata (Part 15), icons, `theme-color`, one inline boot script, font preloads.
-2. `<div id="city">` with the **mist**: a blurred image of the view in CSS, about 1 KB for each time of day and screen shape. This is the first paint.
+2. `<div id="city">` with the **mist**: a blurred image of the view in CSS, about 1 KB for each time of day and screen shape. On home also the **gates** (6.2), as SVG and CSS. This is the first paint.
 3. On pages other than home, `/experience` and `/skills`: the **first screen**, the app's own React components rendered with `renderToString` at build into `<div id="first">`.
 4. `<main id="plain">`: the same content as plain semantic HTML with links. It serves crawlers and readers without JavaScript, and shows by itself after 12 s if the app never starts.
 5. The question about return visits (13.1), hidden until needed.
@@ -380,21 +381,24 @@ Load only the files used. Preload one heading face per page, and the text face w
 
 ## 6.1 Time of day before the first paint
 
-- Three moods: `night`, `dusk`, `day`. The page wears `data-theme="night|day"` and `data-mood`. Dusk wears the night theme.
-- The order: the visitor's saved choice (`localStorage['site:theme']`), then the owner's saved default from `/api/theme`, then **night**. The HTML itself is night.
-- The inline script applies a saved choice at once and asks nothing. With no choice it sets `data-theme-wait`, which hides the body with `visibility` (not opacity: Chrome never counts text first painted at opacity 0 as shown) on night's ground, asks `/api/theme`, and shows the page when the answer comes or after 800 ms. A late answer is ignored. The default is never written into storage, where it would pass for a choice.
+- Three moods: `dusk`, `night`, `day`. The page wears `data-theme="night|day"` and `data-mood`. Dusk wears the night theme.
+- The order: the visitor's saved choice (`localStorage['site:theme']`), then the owner's saved default from `/api/theme`, then **dusk**. The HTML itself is dusk (`data-theme="night" data-mood="dusk"`), so a slow or failed answer and a page without JavaScript are dusk too.
+- The inline script always sets both attributes, applies a saved choice at once and asks nothing. With no choice it sets `data-theme-wait`, which hides the body with `visibility` (not opacity: Chrome never counts text first painted at opacity 0 as shown) on night's ground, asks `/api/theme`, and shows the page when the answer comes or after 800 ms. A late answer is ignored. The default is never written into storage, where it would pass for a choice.
 - The function is authored in `core/city/theme.ts`, uses nothing but its arguments, and is inlined with `toString()`. The app awaits its promise, so the city is built once, for the right mood.
 
 ## 6.2 The opening
 
-A first visit to `/` in a tab, without a section in the address and without reduced motion, begins in mist. The inline script marks it with `data-arrive`; `sessionStorage['site:arrived']` remembers it.
+A first visit to `/` in a tab, without a section in the address and without reduced motion, begins before the city's closed gates. The inline script marks it with `data-arrive`; `sessionStorage['site:arrived']` remembers it.
 
-- The name stands in capitals, a word to a line, each as wide as the page allows (a word over 8 letters is cut in two on phones), sharing at most 74% of the height. It is faint at first and fills from the left as the city loads.
-- When the city is there, or after 6.5 s, the letters turn to clear glass (700 ms) and the visitor flies through the upright stem of a letter (the last I in the name; without one, the last of L, T, H, E, F, N, M, R, P, K, B, D; without any, the middle of the last letter): the name grows 85 times (200 times on narrow screens) with an accelerating zoom, the mist lifts between 52% and 94% of the way, and the camera comes forward from 190 m behind its place. 2.7 s in all.
-- If the city is not there yet, it opens onto the still picture, and the city fades in later without moving the visitor.
-- Touch devices do not wait: the name fills in 0.2 s, the way through takes 0.9 s, and there is no Skip button.
-- Any key, wheel, touch, click or Skip ends it at once. That key is spent and does nothing else; a lone modifier does nothing. Opening a page ends it for good.
-- The server draws the name in the mist where the canvas will draw it, with its letters measured beforehand (`npm run nameplate`), so nothing jumps. A unit test fails if the name in the content has no measurement.
+- **The gates** are two leaves of smoked glass, through which the mist shines, with one large fan in brass lines across both: nine rays to a leaf, scalloped blades, a small stepped tower in the middle. The owner's name stands in capitals on a plate across the seam, in the headlines' lettering. They are SVG and CSS in the server's HTML, so they are the first paint; the app only moves them. Without the app they go after 12 s.
+- **The lights:** nine pairs of lights along the fan follow the real progress. The first says that the page is at work, the last waits for the city itself, and two never come on less than 170 ms apart. A small line under the name says what is being done, in the words of `copy.gates.stages`; the engine and the film send the keys. The gates are `aria-hidden`; a polite status says `copy.gates.said` once.
+- **They open** when the city is there, or after 7 s at the latest: the rest of the lights, 45 ms apart, a line of light down the seam (300 ms), and the leaves slide apart in 1.25 s, slow to start and slow to stop: `cubic-bezier(0.72, 0, 0.14, 1)`.
+- **The name becomes the headline.** As the leaves move, each word leaves the plate for its line of the hero's headline and grows to its size there, at 86% of the leaves' way. The first word comes down last, so that no word passes through another. By day the lit letters turn to dark ink on the way. The rest of the hero's words are there as the leaves go.
+- Meanwhile the camera glides forward 60 m to its place, in 2.1 s. If the city is not there yet, the gates open onto the still picture, and the city fades in later without moving the visitor.
+- **Touch devices do not wait** for the city: lights 20 ms apart, 130 ms of light in the seam, leaves in 0.72 s. No Skip button and no line: they would be gone before they were read.
+- **Any key, wheel, touch, click or Skip opens them at once,** in 0.75 s, and is spent: it does nothing else. Tab opens them and still moves the focus. A lone modifier, or a key with Ctrl, Alt or Meta, does nothing. Opening a page ends the opening for good.
+- **Move only `transform` and `opacity`, with the Web Animations API:** the city is being built meanwhile and keeps the page's own thread busy.
+- The name is fitted to the plate by CSS alone, from the width of its words measured beforehand (`npm run nameplate`). A unit test fails if the name in the content has no measurement.
 
 ## 6.3 Handing over from the first screen
 
@@ -404,7 +408,7 @@ Components that are server-rendered must load without a browser: wrap `matchMedi
 
 ## 6.4 Stills
 
-`public/stills/<section>-<mood>-<wide|tall>.webp`, 30 files, photographs of the finished scene at 1600x900 and 810x1440, under 270 KB each. They lie under the page while the city is being built and are the picture where there is no 3D. `npm run mist` makes the mist's CSS from them. Until the scene exists, use painted gradients in the mood's colours with the same names.
+`public/stills/<section>-<mood>-<wide|tall>.webp`, 30 files, photographs of the finished scene at 1600x900 and 810x1440, under 270 KB each. They lie under the page while the city is being built and are the picture where there is no 3D. `npm run mist` makes the mist's CSS from them, which also shines through the gates. Until the scene exists, use painted gradients in the mood's colours with the same names.
 
 ---
 
@@ -418,7 +422,7 @@ Components that are server-rendered must load without a browser: wrap `matchMedi
 - **ready**: the city fades in over the still in 1.2 s and takes over scrolling from where the reader has got to.
 - **flat**: no WebGL 2, no graphics card, an error, a lost context, or `?quality=off`. The five sections stand one under another over the still, as normal page scrolling, with all their content: role cards, project cards, skill lists, the open form. The engine and its files are never downloaded.
 
-A tab in the background neither builds the city nor plays the opening until it is looked at.
+A tab in the background neither builds the city nor plays the opening until it is looked at. `Stage.tsx` decides between the live city and its film (Part 18) from what the build says is there, never by asking the server first.
 
 ## 7.2 Addresses
 
@@ -437,7 +441,7 @@ On wide screens, each section after the first is **one plate in the lower left**
 | Stop | The city shows | The page adds |
 | --- | --- | --- |
 | **Hero** `#hero` | the skyline, the Herald, the waiting car | place, name (h1), role, tagline, "About me", "Fly the city", a scroll hint. Text at the left, at most 41vw or 600 px, clear of the Herald |
-| **Experience** `#about` | the billboard with the roles | headline, the headline figures, "Full history" to `/experience` |
+| **Experience** `#about` | the roles on a thread, one in front | headline, the headline figures (the one that belongs to the role in front is lit), "Full history" to `/experience` |
 | **Projects** `#projects` | the showpiece and a glass panel for each project | headline, previous and next, the front project's name, its place ("1 of n"), "Open project", "All projects" |
 | **Skills** `#skills` | a neon sign for each skill on a tree | headline, All and the categories as buttons in their colours, "All skills" to `/skills` |
 | **Contact** `#contact` | a room high above the city | headline, email, the owner's links, résumé, "Write a message" |
@@ -461,8 +465,26 @@ On wide screens, each section after the first is **one plate in the lower left**
 
 Offered on wide windows with a fine pointer only, as "Fly the city" (F) and "Photo" (P). The page's sections step aside and `inert`; Escape or a button gives back exactly the place left.
 
-- **Flight:** the visitor flies the lead car. W S A D or arrows, Space or E up, Shift or Q down, drag to steer, gamepad. Cruise 26 m/s, up to 145, reverse 46 after holding the brake 2 s. Heavy but forgiving: turning, climbing and speed are eased, the body banks, the chase camera trails, widens from 54° to 66° and pulls in at walls. It never enters a wall: collide three spheres of 1.7 m along the car in steps under 1 m against the buildings, and slide. A panel shows km/h, the controls (for 14 s) and the way back.
-- **Limits:** a rounded rectangle 4,200 by 5,600 m around (0, -1006), from just above the road to 1,500 m. From 420 m before it, a honeycomb of orange light glows ahead, three arrows point home, and the panel says "Turn left", "Turn round", "Come down" or "Good, this way is home".
+- **Loading:** what only free flight shows (the rest of the near detail, the crowds off the route, the gates, the limit, the walls to fly against) is built when it is first asked for, 8 ms at a time, behind a small panel with a bar and a button that calls it off. Scrolling on, Escape or opening a page call it off too. What is finished is kept.
+- **Flight is like driving.** The visitor flies the lead car:
+
+  | | Keys | Gamepad |
+  | --- | --- | --- |
+  | Faster; brake, then back up | W and S, or up and down | RT, LT |
+  | Turn | A and D, or left and right | stick |
+  | Nose up and down to 50°, and turn | the mouse, without a button | stick |
+  | Boost | Shift | A or RB |
+  | Sink, rise | Q, E | D-pad |
+  | Next view | Space | Y |
+  | Leave; photograph | Escape; P | menu button leaves |
+
+- **The mouse is a stick** about the middle of the window: nothing within 9% of full, full at 80% of half the shorter side, gentle near the middle. It takes hold over 0.9 s and only while it is over the city. Do not lock the pointer: Escape must leave at once and the buttons must stay in reach. A small reticle shows it. In the middle the car levels out. "Mouse up points down" turns it round and is kept in `localStorage['site:flight-flip']`.
+- **Four views:** "Behind the car", "In the seat", "From above", "Alongside". Changing sweeps the camera round the car; its name shows for 1.8 s. The lens behind the car is 55°, wider with speed and boost; the camera comes closer at walls. With reduced motion views change by a cut.
+- **Speeds:** 26 m/s left alone, 90 flat out, 170 with boost, 34 backwards after standing 0.35 s under a held brake.
+- **The same at every frame rate:** step the car by 1/120 s and move car and camera with critically damped springs. Heavy but forgiving: the body follows its nose with a little delay and banks.
+- **It never enters a wall:** three balls of 1.7 m radius along the car, moved in steps under 1 m against the buildings; on touch it slides along. Feelers, 15 times a second, steer it away before, but hardly where the way ahead is open, so that it can fly through a station. The pilot's hand always outweighs the help.
+- A panel shows km/h, the controls (for 18 s, and again by button), View, Photo and the way back.
+- **Limits:** a rounded rectangle 4,200 by 5,600 m around (0, -1006), from just above the road, or 1.4 m above the river, to 1,500 m. From 420 m before it, a honeycomb of orange light glows ahead, three arrows point home, and the panel says "Turn left", "Turn round", "Come down (Q)" or "Good, this way is home".
 - **Gates:** five rings of light, 8.5 m in radius, open in flight near each landmark. Flying through one lands at its stop.
 - **Photo mode:** a free camera outside walls. Lens 14 to 200 mm, focus (click to set), blur, tilt ±30°, rain 0 to 100%, "Hold the moment", hide everything (H), save a PNG named `city-<mood>-<time>.png`. From flight it returns to flight.
 - **Hidden sensors:** five brass buoys with a blue light. Clicking or flying past one turns it gold and says "Sensor 2 of 5". Kept in `localStorage['site:sensors']`. The fifth earns a show: 20 s of drones that climb over the canyon, draw the owner's initials, turn once and scatter.
@@ -474,17 +496,22 @@ Offered on wide windows with a fine pointer only, as "Fly the city" (F) and "Pho
 
 ## 8.1 Timeline
 
-The page's height is the timeline, in screens. Stops last 1.0, 1.3, 1.5, 1.3, 1.7; the flights between them 1.8, 2.2, 2.4, 2.6. The page is that sum plus one screen. A section's text fades out in the first 0.9 s of a flight and in during the last 1.6 s of the next. A stop rests 40% into its range, the first one at its start.
+The page's height is the timeline, in screens. Stops last 1.0, 3.3, 1.5, 1.3, 1.7; the flights between them 1.8, 2.2, 2.4, 2.6. That makes 17.8; the page is one screen longer. A section's text fades out in the first 0.9 s of a flight and in during the last 1.6 s of the next. A stop rests 40% into its range, the first one at its start.
+
+**Experience has a stand for each role on its thread:** 0.5 screens to stand, 0.9 to turn to the next. Three roles make the 3.3 above; work the number out from the content (one role: 0.5; two: 1.9), and everything after it. With three the page rests at 0; 3.0, 4.4, 5.8; 8.9; 12.72; 16.78.
+
+One pure function, `roleAt(T)`, says which role is in front and how far the thread has turned between two. The city, its film and the recorder all ask it.
 
 ## 8.2 Moving
 
-- **Wheel:** three notches, or two swipes on a touchpad, the same way and less than 1.2 s apart, fly to the next stop. One alone moves the page a little inside its stop and never out of it. Count notches, not pixels; count one touchpad swipe once, by `event.timeStamp`.
-- **Finger:** one swipe is one stop, as soon as it has gone 40 px. Take such swipes from the browser with a non-passive `touchmove`, or its coasting ends the flight. Leave it taps, sideways swipes, pinches, a zoomed page, a pull down at the very top, dialogs, sliders, and any card with more text to show that way.
-- **During a flight** further pushes the same way do nothing; the other way turns back along the same path.
-- **Keys:** 1 to 5, arrows up and down, Page Up and Down, Space.
+- **Wheel:** three notches, or two swipes on a touchpad, the same way and less than 1.2 s apart, fly to the next stop, or at Experience turn to the next role. One alone moves the page a little inside its stop and never out of it. Count notches, not pixels; count one touchpad swipe once, by `event.timeStamp`.
+- **Finger:** one swipe is one stop or one role, as soon as it has gone 40 px. Take such swipes from the browser with a non-passive `touchmove`, or its coasting ends the flight. Leave it taps, sideways swipes, pinches, a zoomed page, a pull down at the very top, dialogs, sliders, and any card with more text to show that way.
+- **During a flight** further pushes of the wheel the same way do nothing, while another press of an arrow key is remembered and follows; the other way turns back along the same path.
+- **Keys:** 1 to 5 for the stops; arrows up and down, Page Up and Down and Space for the next stop or role.
+- **Roles** turn in 1.7 s, forwards and back. Back from Projects cuts to the oldest role. The menu, the rail, number keys and links go to the newest.
 - The scroll bar works as on any page: the camera flies after it. A jump of more than 3.4 screens is a cut.
-- **The next stop is reached by its whole flight. Backwards, or several stops away, is a cut** through dark (320 ms) to the last 3.6 s of that stop's own approach. Nobody flies backwards.
-- A page left between two stops goes to the nearer after 0.7 s.
+- **The next stop is reached by its whole flight. Backwards, or several stops away, is a cut** through dark (320 ms) to the last 3.6 s of that stop's own approach (60% of it, if it is shorter than 6 s). Nobody flies backwards.
+- A page left between two stops or two roles goes to the nearer after 0.7 s.
 - Cards that scroll keep the wheel while they have more to show. Over a dialog the wheel is the dialog's.
 
 ## 8.3 Paths
@@ -492,11 +519,11 @@ The page's height is the timeline, in screens. Stops last 1.0, 1.3, 1.5, 1.3, 1.
 `src/core/city/scene/data/paths.json` (Appendix A) has the four flights as keys: time in seconds, position in metres, what to look at (a point, or the way it is going some seconds ahead; left out, attention keeps moving between its neighbours), vertical field of view, and `shift`, which slides the subject sideways by that share of the frame, through the lens (`filmOffset`), so towers stay upright.
 
 - Position is a smooth spline through the keys, eased at both ends; attention is smoothed in time; roll follows the turning a little. The same time always gives the same picture. End of one flight and start of the next are the same pose.
-- `pace` is how many times faster than drawn each flight is flown: 1, 1, 1, 2. The last one takes 11.8 s.
+- `pace` is how many times faster than drawn each flight is flown: 1, 1.75, 1, 2. So they take 6, 5.3, 11.4 and 11.8 s.
 - The rig adds what makes it feel held: a glide that carries on 0.3 to 3 m towards the subject after landing, handheld wander (0.5, 0.35, 0.03, 0.35, 0.02 m at the five stops), and damped pointer yaw and parallax.
-- Tall screens: widen the lens to 1.42 times, at least 58° and at most 75°; raise the picture by 23 to 30% of its half height so the text has the lower part; drop the shift; at Skills stand 60 m further back, eased in over the end of the flight there.
+- Tall screens: widen the lens to 1.42 times, at least 58° and at most 75°; raise the picture by 23 to 30% of its half height (4% at Experience) so the text has the lower part; drop the shift; at Experience stand 17 m nearer and at Skills 60 m further back, eased in over the end of the flight there.
 - The lead car waits beside the first view, flies ahead of the camera on every flight, and turns away before each arrival.
-- Report each frame to the page: place on the timeline, stop, text visibility, pointer lean (plates sway up to 6 px against it), and in page pixels where the front project panel and the contact window are.
+- Report each frame to the page: place on the timeline, stop, role in front, text visibility, pointer lean (plates sway up to 6 px against it), and in page pixels where the front project panel and the contact window are.
 
 ---
 
@@ -506,17 +533,20 @@ One unit is one metre, y is up, the canyon runs along z and the camera travels t
 
 ## 9.1 Look
 
-Art Deco grown to impossible size: setbacks, fins, sunbursts, copper domes, granite and limestone, brass trim, small tall windows. Warm light climbs from amber streets into cool blue air. The one cold, glowing thing is the Herald, a teal hologram that stands over the end of the canyon and can be seen from every stop. Rounded finned vehicles fly in lanes. It is lived in: steam, flags, washing, rain-stained stone, people.
+Art Deco grown to impossible size, in **glass and metal**: setbacks, fins, sunbursts and domes in smoked, black and bronze glass between ribs of steel, titanium, bronze and copper, with brass trim. No stone and no brick on its buildings. Each wall mirrors the sky and the lit towers opposite. Warm light climbs from amber streets into cool blue air. A river runs through it, trains run over it, and far behind it stand mountains and works of giants. The one cold, glowing thing is the Herald, a teal hologram that stands over the end of the canyon and can be seen from every stop. Rounded finned vehicles fly in lanes. It is lived in: steam, flags, washing, people.
 
 Original designs only. No real brands, logos or car marques, and nothing copied from a film, game or series. Signs use invented names: VESPER, HALO BAR, COMET CLUB, MOONMILK, ZEPHYR, KAIROS, ARCADE, MERIDIA, RIOT RADIO, VELVET, LANTERN, ROOMS, DRIFT, TONIC, STARLINE, ORBIT AIR; in The Works PARTS, NOODLES, NIGHT SHIFT, SCRAP, REPAIRS, HOT BATHS, DYNAMO.
 
 ## 9.2 Plan
 
 - **Canyon:** the straight avenue at x = 0. Building fronts at |x| = 90 for the first column of plots. The grid is 106 by 106 m, 17 columns to each side, rows from z = 1454 (row 13) to -3528 (row -34). Beyond |x| = 150 the grid bends into curving boulevards (up to 78 m in x and 96 m in z).
-- **Four quarters**, mixing over several blocks so no border shows: the **canyon** in the middle; **The Works** east of x = 205 (industrial, always damp, cold light); **the Terraces** west of x = -205 (warm, tiled, stepped gardens); **Garden Heights** north of z = -640 (white and gold, planted). A third to a half of the plots hold guests from another quarter.
+- **Four quarters**, mixing over several blocks so no border shows: the **canyon** in the middle; **The Works** east of x = 205 (industrial, always damp, cold light); **the Terraces** west of x = -205 (warm, stepped gardens); **Garden Heights** north of z = -640 (bright and gold, planted). A third to a half of the plots hold guests from another quarter.
 - Each plot has at most one tower and two or three low buildings (up to 122 m) that crowd the street. Tower heights follow slow waves, so the skyline has hills and valleys; none passes 550 m. Of ten random candidates take the design whose nearest twin is farthest away.
 - **Clearance is a rule, not a hope.** Sample the four paths every 5 m. No generated building may come within 13 m beside or 15 m below the camera, nor rise into the wedge between each stop's eye and the lower edge of its subject. Cap heights by this function; below half its design height a tower is left out. A unit test walks every path against every building and landmark.
-- Beyond the detailed city, silhouettes and rings of suburb lights run out into haze that closes completely before 9 km. Nothing is ever seen to end.
+- **River and metro have their ground first.** One module without three.js holds their courses; the plan, the worker and every builder ask it, and nothing generated may stand there.
+- **River:** a ring of water round the Herald's tower, 84 to 122 m from (0, -1500), and one straight canal, 34 m wide, from it westward along z = -1500 to the edge of the streets at x = -13500. Water at y = -2.6, paved quays 9 m wide at 0.22, a road of 15 m round the ring. Cut the sheet of streets open for it. Steel bridges on one broad arch with bronze edges, crown 5.7 m: eight over the canal within 2.6 km of the ring, four over the ring on the diagonals. Lamps every 22 m, railings, trees, moored barges, and a row of houses along both banks as far as x = -1900.
+- **Beyond the detailed city,** silhouettes and rings of suburb lights run out into haze; the sheet of streets runs 13.5 km each way.
+- **The backdrop** stands behind that: three ranges of mountains round the city, 26, 18.5 and 12.6 km away, and among them five works, by bearing from (0, -1006), north being -z: a sunrise of three nested arches 6 km wide (-31°, 20.5 km), a mast into the clouds (35°, 14.8 km), a stepped mountain city 2.5 km high (75°, 13.6 km), a viaduct (173°, 15.2 km), and a great dam with a fall in its middle at (-13400, -1500), in line with the canal. One mesh, one material, under 12,000 triangles, with 16-bit indices. Draw it straight after the sky without reading or writing depth, in the sky's own colour behind each face, darkened by how near it is. With no depth the order decides: add the farthest first. Nothing is ever seen to end.
 
 ## 9.3 Building designs
 
@@ -533,7 +563,7 @@ Write a small modelling kit: chamfered and stepped boxes, lathes, arches, fins, 
 
 **Low buildings:** flats, halls, cinemas, a station, hotels, warehouses, a substation, a school, a bathhouse, shouldered blocks; 34 to 104 m.
 
-Each design comes in one to three stones. Towers that frame the first view are placed by hand near (-95, 930) dome, (-91, 811) sunburst, (-91, 706) spire, (96, 819) twist, (96, 706) lattice, (-91, 599) shell, (-91, 387) pagoda, (96, 387) waisted, (200, 930) bud. The **Ivory Tower**, white stone tapering to a gold needle with a garden terrace, 484 m, stands at (-165, 860).
+Each design comes in one to three **skins**: what its walls, piers, trim, spandrels and windows are made of (9.8). Towers that frame the first view are placed by hand near (-95, 930) dome, (-91, 811) sunburst, (-91, 706) spire, (96, 819) twist, (96, 706) lattice, (-91, 599) shell, (-91, 387) pagoda, (96, 387) waisted, (200, 930) bud. The **Ivory Tower**, satin aluminium tapering to a gold needle with a garden terrace, 484 m, stands at (-165, 860).
 
 Along the camera's route, within 320 m, buildings have real piers, reveals, cornices, roof plant, awnings and lit shopfronts. Farther off the same walls are painted in the shader, and window grids melt to their average before they are smaller than a pixel. No shimmer.
 
@@ -547,12 +577,16 @@ Along the camera's route, within 320 m, buildings have real piers, reveals, corn
 
 ## 9.5 Landmarks
 
-1. **The Herald** (hero): an original armoured, winged figure, one arm raised with a small ringed planet, 350 m tall, standing on a drum tower of 128 m width at (0, 640, -1500), facing the canyon. `npm run herald` sculpts it as a signed distance field (torso, head with helmet, layered feathers, pleated armour, staff arm), meshes it, and writes `public/scene/herald.bin`: quantised positions and normals, under 1 MB. It is drawn as light: once into depth only so near surfaces hide far ones, once as a rim-lit teal skin that never burns to white, once faintly as insides; fine scan lines and a rare dip. It holds back the sky behind it, or clouds turn it milky, and throws teal light into the haze and on nearby walls. By day it is a ghost. Around its feet, at y = 636 on a ring of 204 m radius, the **owner's name** in bent glass tubes 54 m high turns so it is always read from the visitor's side, lit letter by letter.
-2. **Ledger Tower** (experience): a round tower of dark granite ribbed in bronze at (97, 600), 92 m across, 460 m high. Bent round it at y = 246, radius 47 m, hangs the **billboard**: one pane of see-through glass for each role, each 27.6 m wide round the curve and 43 m high, 1.5 m apart, framed in neon in its role's hue (amber, cyan, rose), under the word EXPERIENCE in glass tube 5.6 m high. A pane has dates, title, team, the summary sentence by sentence, and a small moving line picture that fits the role's work and claims nothing. Panes are centred on the visitor's view; with one to three the camera's view holds them all.
-3. **The deck** (projects): an open workshop hung over Foundry Avenue at (260, 96, 120), 26 m square, under steel trusses, with a tool wall, benches, tyre rack, crane, trolley jack and crates. On a bronze-rimmed turntable, one turn in 90 s, stands the **showpiece** (`city.showpiece`): something from the owner's work, built in code from their description with real materials and at least the detail of the vehicles in 9.6, within 3 m by 1.6 m and 1.2 m high, so that the panels behind stay clear. The tools round it suit it. Without one: an original streamlined concept car. Behind it on an arc of 6.4 m stand **one curved glass panel for each project**, 2.7 by 3.4 m: name, tagline, tags, two results, and below them a live line drawing by the card's `visual`: **layers** (sheets lifting apart), **scan** (a fan sweeping over a scene), **trace** (curves drawn over each other), **pipeline** (cards moving through columns), **site** (a web page assembling itself), **network** (nodes passing messages), **chart** (bars and a line settling), **document** (text read and marked), **signal** (two waves on a scope, for anything else). Draw all nine. The same drawings serve the wall, the project page and the plate without 3D. The front panel stands straight behind the car as the visitor sees it. The arc turns by whole panels, by button, arrow key, drag or by itself.
-4. **The Circuit Tree** (skills): a glass tower at (150, -760), 425 m high, whose white lattice is a circuit board grown into a tree (scenery, whatever the owner's field): gold tracks with 45° corners and beads of light climbing them, black chips as balconies, gardens, lanterns, a canopy. On its branches hangs **one neon sign for each skill, everyday tools too**, dark enamel in a bronze frame with letters in its category's hue. Signs hang four to a row, 47 and 91 m either side of the trunk, rows 11.3 m apart from y = 374 down, each category starting a new row. On the phone tier two to a row at 40 m, rows 9.4 m apart.
+1. **The Herald** (hero): an original armoured, winged figure, one arm raised with a small ringed planet, 350 m tall, standing on a drum tower of 128 m width at (0, 640, -1500), facing the canyon, with the river round it and the grand station in its foot (9.6). `npm run herald` sculpts it as a signed distance field (torso, head with helmet, layered feathers, pleated armour, staff arm), meshes it, and writes `public/scene/herald.bin`: quantised positions and normals, under 1 MB. It is drawn as light: once into depth only so near surfaces hide far ones, once as a rim-lit teal skin that never burns to white, once faintly as insides; fine scan lines and a rare dip. It holds back the sky behind it, or clouds turn it milky, and throws teal light into the haze and on nearby walls. By day it is a ghost. Around its feet, at y = 636 on a ring of 204 m radius, the **owner's name** in bent glass tubes 54 m high turns so it is always read from the visitor's side, lit letter by letter.
+2. **Ledger Tower** (experience): a round tower of black glass ribbed in bronze at (97, 600), 90 m across, 420 m high, turned towards (-17, 732). **The roles hang round it on a screw thread,** each a pane of see-through glass 40 m wide round the curve and 40 m high at radius 53 m, framed in neon in its role's hue (amber, cyan, rose). The newest hangs highest; each older one is 58° further round and 18 m lower. As the page scrolls the thread turns and climbs along itself, so one pane always stands in front with its middle at y = 250, the next waits lower on the right, and the one before rolls away up to the left. Side panes are dimmed to 40%.
+   - **A pane** has, in this order, dates, title, team, the summary sentence by sentence, and along its foot a small moving line picture that fits the role's work and claims nothing.
+   - **The rail** of the thread passes in front at y = 222: a tick for each month, the numbers of the years, and each role's stretch in its hue. A fixed ring of 3.5 m radius behind it marks the time in view. Periods that cannot be read or put in order: a plain rail.
+   - **The heading,** EXPERIENCE in glass tube 6 m high at y = 276, stands still behind the panes.
+   - Draw each pane once; turn, dimming and the picture are worked out in the shader.
+3. **The deck** (projects): an open workshop hung over Foundry Avenue at (260, 96, 120), 26 m square, under steel trusses on a hall clad in titanium, with a tool wall, benches, tyre rack, crane, trolley jack and crates. On a bronze-rimmed turntable, one turn in 90 s, stands the **showpiece** (`city.showpiece`): something from the owner's work, built in code from their description with real materials and at least the detail of the vehicles in 9.6, within 3 m by 1.6 m and 1.2 m high, so that the panels behind stay clear. The tools round it suit it. Without one: an original streamlined concept car. Behind it on an arc of 6.4 m stand **one curved glass panel for each project**, 2.7 by 3.4 m: name, tagline, tags, two results, and below them a live line drawing by the card's `visual`: **layers** (sheets lifting apart), **scan** (a fan sweeping over a scene), **trace** (curves drawn over each other), **pipeline** (cards moving through columns), **site** (a web page assembling itself), **network** (nodes passing messages), **chart** (bars and a line settling), **document** (text read and marked), **signal** (two waves on a scope, for anything else). Draw all nine. The same drawings serve the wall, the project page and the plate without 3D. The front panel stands straight behind the car as the visitor sees it. The arc turns by whole panels, by button, arrow key, drag or by itself.
+4. **The Circuit Tree** (skills): a glass tower at (150, -760), 425 m high, whose lattice of satin aluminium is a circuit board grown into a tree (scenery, whatever the owner's field): gold tracks with 45° corners and beads of light climbing them, black chips as balconies, gardens, lanterns, a canopy. On its branches hangs **one neon sign for each skill, everyday tools too**, dark enamel in a bronze frame with letters in its category's hue. Signs hang four to a row, 47 and 91 m either side of the trunk, rows 11.3 m apart from y = 374 down, each category starting a new row. On the phone tier two to a row at 40 m, rows 9.4 m apart.
 5. **The black tower and its room** (contact): glossy black glass wound round itself with threads of light up its edges, at (-323.5, -231), 583.5 m to its tip. One storey is a real room, origin (-310, 468, -245.5), 6.7 m high: glass from floor to ceiling on two sides in thin black frames, with bars towards the Herald at x = -5.45, -2.9, -0.35 and 2.15 at local z = -4.46, so the whole Herald stands in one pane and the form can hang in the pane from -2.9 to -0.35. Walnut kidney desk with three monitors (invented working screens that suit the owner's field, each labelled SIMULATION), keyboard, banker's lamp, one or two tools of their trade, a chair turned away as if someone just stood up, a rug, books, a bed with creased linen, plants, a poster for an airline that never was. The camera comes in through a glass leaf that draws aside, with one ripple through the picture. Rain beads and runs on the window at night, each drop showing the city upside down.
-6. **The Boiler Cathedral** at (612, 130): a vaulted brick power hall that closes the view down Foundry Avenue, furnace light behind its great window, four steaming stacks.
+6. **The Boiler Cathedral** at (612, 130): a vaulted power hall of dark bronze, brushed steel and copper that closes the view down Foundry Avenue, furnace light behind its great window, four steaming stacks.
 
 Hovering a landmark brightens it and shows its label; a click flies there. Buildings in between block both.
 
@@ -560,7 +594,11 @@ Hovering a landmark brightens it and shows its label; a click flies there. Build
 
 - **Traffic:** about 700 flying vehicles near the route in lanes at several heights, following each other, and thousands more as lamps on lanes in the distance, moved on the graphics card. Eleven original designs, all without wheels: Comet (ray-gun rocket), Razor (low folded wedge), Duster (open skiff with a caged fan), a chequered cab, Saucer (family disc), Monarch (finned cruiser), Mule (freight tug), a two-deck bus, Warden (patrol wedge), Hornet (one rider), and **Meteor**, the lead car: deep red and cream, long hood, bubble canopy, turbine on the back deck, twin round red tail lamps.
 - **People:** about a thousand jointed walkers with their own height, build, coat, hat, bag, umbrella and gait, placed and moved on the graphics card along closed ways on pavements, bridges and platforms, so nobody meets, vanishes or walks through a wall.
-- **Monorail** STARLINE down the canyon at about 36 m: six trains of four cars, three double platforms, 24 s running and 9 s standing.
+- **Metro** STARLINE: trains on twin beams at 22 m, 7 m to each side of the line's middle. The whole network is **one closed way of some 12.7 km that never crosses itself**, so nothing can collide: trains keep to the right, and a branch only turns off and joins again on its own side. It turns round south of z = 1250, runs up the canyon through the Herald's tower, and has three branches, each with a loop round a block at its end: the Works, leaving at z = -402 to the east; the Terraces, leaving at z = -827 to the west; Garden Heights, beyond the tower, turning east at z = -1992. Bends at the junctions have a radius of 92 m.
+  - **Stations:** island platforms at z = 985, 405, -175, -620 and -1060 on the avenue, two in the Works, three in the Terraces, three in Garden Heights. With the hall, 28 places to stop.
+  - **Trains:** 28 of four cars on one timetable, 9 s standing and 30 s to the next stop, so each leaves as the one ahead has made room.
+  - **Grand station:** a domed hall of 50 m radius in the foot of the Herald's tower. The beams part round a round platform. An arched portal to the north and one to the south, 27 m wide and 65.5 m to the crown, stand open: the visitor can fly through. Draw it within 1,000 m.
+  - Take buildings away from the beams after the plan is made (towers within 4 m, low ones within 6 m), so that all others keep their places. Where the line crosses the ring it rides on steel arches.
 - **Five sky bridges** across the canyon at (z, height): (-14, 64), (392, 212), (-298, 104), (-512, 42), (-725, 150).
 - Three airships (ORBIT AIR, MERIDIA, KAIROS) on slow rounds at 720 to 800 m, gulls that beat and glide, searchlights at dusk and night, glass lifts climbing towers, about 50 neon signs with real tubes, eight invented posters, flags, banners, washing lines, steam from vents, wisps of cloud caught on the tallest crowns.
 - Sensors at (38, 305, 990), (270.6, 97.1, 113.6), (-299.4, 464.6, -254.6), (0, 88, -298), (74, 968, -1468). Gates at (-44, 384, 1105), (22, 303, 668), (214, 106, 134), (92, 366, -700), (-262, 498, -236).
@@ -569,7 +607,7 @@ Hovering a landmark brightens it and shows its label; a click flies there. Build
 
 In this order: scene in linear HDR with motion vectors, into which height haze and street mist are already mixed; bounced light and contact shadow (half resolution), applied to the surface and not to the air in front of it; volumetric clouds and shafts of light; temporal upscaling; the sharp layer; camera motion blur; bloom (threshold 1.1, strength 0.32); exposure; vignette; ACES tone curve; a slight grade; fine grain.
 
-- **The sharp layer:** billboard text, project panels and skill signs are drawn again after upscaling at every pixel of the screen, hidden where the city stands in front of them, with the same haze over them. Without it the words are mush. Far away the ordinary picture carries them.
+- **The sharp layer:** the words on the thread of roles, project panels and skill signs are drawn again after upscaling at every pixel of the screen, hidden where the city stands in front of them, with the same haze over them. Without it the words are mush. Far away the ordinary picture carries them.
 - **Sun:** cascaded shadows near the camera plus one captured depth map of the whole static city.
 - **Street light:** a coarse 3D grid of light gathered from lamps, shops and signs, sampled by walls, cars and people, so each sign colours what is near it.
 - Haze is computed exactly along the ray for exponential height fog, tinted towards the sun.
@@ -577,7 +615,24 @@ In this order: scene in linear HDR with motion vectors, into which height haze a
 
 ## 9.8 Surfaces
 
-`npm run surfaces` writes twelve tileable materials as strips of 256, 512 and 1024 px squares to `public/scene/`: plaster, concrete, brushed metal, brick, asphalt, rust, bitumen, painted plaster, sandstone, small tiles, weathered planks, corrugated sheet. Red is tone, green roughness, blue height; make them from seeded layered noise, Voronoi cracks and masonry patterns, as lossless WebP, about 1 MB for the 512 set. Load a strip into a texture array with mipmaps. One table gives each of about 60 surfaces its two linear colours, layer, metres per tile, roughness, metalness, bump, joint size and streaks. Vary each at two scales so no tile shows.
+One table gives each of about 55 surfaces its two linear colours, scan, metres per tile, roughness, metalness, bump, panel size, streaks, how clean it is, how far its panels hang out of true (neighbours then mirror different bits of sky), how far its brushing smears what it mirrors, and whether it is a coated glass, whose windows wear the same coating.
+
+- **Glass:** smoked, teal, bronze, clear, black, matt black. Panes of about 1.5 by 2 m, roughness 0.05 to 0.09 (matt black 0.42).
+- **Metal:** brushed and polished steel, gunmetal; satin, bright, champagne and rose aluminium; dark bronze; matt, polished and heat-coloured titanium (violet, with straw); bronze, copper, brass, gold, verdigris; dark, black, green and galvanised steel. Keep metalness a little under 1, or sunlit walls lose their own colour.
+- **For streets, decks and rooms:** asphalt, kerbs, pavers, enamel, timber, cloth, roof felt and the like.
+
+| Quarter | Skins |
+| --- | --- |
+| Canyon | black glass and steel; matt black glass and gunmetal with verdigris; bronze glass with copper, or with champagne and brass; black glass and brass; satin aluminium; rose aluminium; dark bronze; matt titanium |
+| The Works | gunmetal and brushed steel with heat-coloured titanium; matt black glass and black steel; corrugated sheet |
+| Terraces | champagne or rose aluminium with bronze and teal glass; tinted glass |
+| Garden Heights | satin aluminium and clear glass with gold |
+
+**What walls mirror:** the sky from the environment, and in front of it two rows of made-up towers with lit floors, worked out in the shader from the mirrored ray (one some 46 m away, one 150 m). Without them a glass city looks like foil. Only for walls smoother than 0.34, fading out where a mirrored tower is a few pixels. No extra pass, no probe. Not on the phone tier.
+
+**Water** is one material without a second render: small repeating waves, the sky's own painting, made-up house fronts at the banks, the Herald's tower, the lamps as long streaks at their real places, and the Herald's teal. Its mesh must stay out of recorded bundles. On the phone tier it mirrors only the sky.
+
+`npm run surfaces` writes twelve tileable scans as strips of 256, 512 and 1024 px squares to `public/scene/`: plaster, concrete, brushed metal, brick, asphalt, rust, bitumen, painted plaster, sandstone, small tiles, weathered planks, corrugated sheet; most serve streets, decks and rooms. Red is tone, green roughness, blue height; make them from seeded layered noise, Voronoi cracks and masonry patterns, as lossless WebP, about 1 MB for the 512 set. Load a strip into a texture array with mipmaps. Vary each surface at two scales so no tile shows.
 
 ## 9.9 Quality tiers
 
@@ -592,9 +647,9 @@ In this order: scene in linear HDR with motion vectors, into which height haze a
 | Traffic, people, rain | 1 | 0.75 | 0.5 | 0.35 |
 | Near detail | 320 m | 320 m | 320 m | 170 m, along the route only |
 | Neon signs, vehicle models | all | all | all | 16, 4 |
-| Stones to a design | all | all | all | one |
+| Skins to a design | all | all | all | one |
 
-On the phone tier also: one paint shader for every vehicle, half the cars, all silhouettes in one band, no motion vectors for things that stand still, clear sheets drawn once, and nothing built that only free flight shows.
+On the phone tier also: one paint shader for every vehicle, half the cars, all silhouettes in one band, no motion vectors for things that stand still, clear sheets drawn once, walls and water that mirror only the sky, no furniture or boats on the river, shut lit doors in place of the grand station, and nothing built that only free flight shows.
 
 **Choosing:** no WebGL 2, or WebGL drawn in software: `off`. Touch only: `phone`. Data saver, a weak integrated card, 2 cores or 2 GB: `low`. 4 cores, 4 GB, reduced motion, or an entry-level card (such as RTX x050, GTX, Iris, Radeon integrated): `medium`. Else `high`. `?quality=high|medium|low|phone|off` overrides and is remembered in `localStorage['site:quality']`; `?quality=auto` forgets it.
 
@@ -602,10 +657,10 @@ On the phone tier also: one paint shader for every vehicle, half the cars, all s
 
 ## 9.10 Loading
 
-- The engine is its own chunk, imported after the page can be read. Progress goes to the opening.
+- The engine is its own chunk, imported after the page can be read. Progress goes to the gates (6.2), with a key for the stage: `start`, `plans`, `steel`, `towers`, `sky`, `lamps`, `film`, `ready`.
 - A Web Worker plans the skyline and shapes the designs while files and fonts load. It imports no three.js and hands over plain arrays. If it is missing, fails or is late, the page does the same work through the same functions, with the same result.
 - Build in slices that give the page a turn every 24 ms.
-- The opening view first, with its shaders built and tried in hidden frames; then the rest of the route; then the other moods. The visit's own mood is lit first.
+- The opening view first, with its shaders built and tried in hidden frames; then the rest of the route; then the other moods. What only free flight shows waits until somebody asks to fly (7.5). The visit's own mood is lit first.
 - `ready` only once the graphics card has finished the first picture (a fence on WebGL, `onSubmittedWorkDone` with a limit on WebGPU).
 - Mark the stages for Part 13: engine, files, build, sky, shaders, draw.
 - Draw nothing while a page fully covers the city, the tab is hidden, or nothing moves.
@@ -616,11 +671,11 @@ Budgets: files for the scene at most 4 MB on `high` and 1.5 MB on `phone`; under
 
 ```ts
 createEngine(canvas, { tier, auto, mood, content, base, spacer, found }, callbacks, signal): Promise<EngineHandle>
-// callbacks: progress(share, label) ready() frame({ T, opacities, active, shift, spot }) hover(h | null)
+// callbacks: progress(share, stage) ready() frame({ T, opacities, active, role, shift, spot }) hover(h | null)
 //   error(e) openProject(slug) sectionChange(id, i) play(info) found(n, which, all) timed(t) paced(fps)
-// handle: scrollToSection(id) jumpTo(T) setMood(m, instant?) setCovered(on) setBack(metres)
+// handle: scrollToSection(id) step(1 | -1) jumpTo(T) setMood(m, instant?) setCovered(on) setBack(metres)
 //   projects { step(by) show(slug) front() listen(fn) }   skills { show(i | null) chosen listen(fn) }
-//   fly() photo() leave()   lens { set(partial) save() }   stats() dispose()
+//   fly() photo() leave()   pilot { view() flip(on) }   lens { set(partial) save() }   stats() dispose()
 ```
 
 It knows nothing of React. A lost context or any failure calls `error`, and the page goes to `flat`.
@@ -759,7 +814,7 @@ Hours for each kind and day in quarter hours, at most 24 a day, from 2020 to tod
 
 ## 13.5 The default time of day
 
-`/lab/ui` saves day or night for visitors who have not chosen (owner's session only, `POST /lab/theme`). `GET /api/theme` answers `{ theme: 'day' | 'night' | null }`, cached at the edge for 60 s.
+`/lab/ui` saves day, dusk or night for visitors who have not chosen (owner's session only, `POST /lab/theme`). `GET /api/theme` answers `{ theme: 'day' | 'dusk' | 'night' | null }`, cached at the edge for 60 s.
 
 ---
 
@@ -777,7 +832,7 @@ Hours for each kind and day in quarter hours, at most 24 a day, from 2020 to tod
 - One source for each page's metadata, from `pages.search`: title `<Page> · <name>` (home: name, short role, city), description, canonical without trailing slash, Open Graph and Twitter tags.
 - **Preview images** at build, 1200x630 PNG for each page and project, with satori and sharp: dark glass, gold double line, eyebrow, title, up to four tags, domain.
 - **Structured data:** `Person` and `WebSite` on home, `ProfilePage` about that person on About, `CreativeWork` on each public project. Only what the content says: `award: true` entries as awards; a school as `alumniOf` once the degree is finished, before that as `affiliation`; no image, as there is none.
-- Icons from the monogram: SVG, ICO (16, 32, 48), Apple touch, manifest icons with a maskable one.
+- Icons from the monogram, in the city's sign colours, flat on dark glass, with edges on whole pixels at 16 and 32 px: SVG, ICO (16, 32, 48), Apple touch, manifest icons with a maskable one. Link the ICO with `sizes="32x32"` (with all its sizes named, Edge fetches it beside the SVG), the SVG, the 192 px PNG (Google shows no SVG and wants more than 48 px) and the Apple one, from one component in both layouts.
 - `robots.txt` allows all but `/lab` and `/api/` and names the sitemap. Unlisted projects, lab, 404 and privacy are kept out as Part 2.3 says; unlisted, lab and 404 send `noindex`.
 
 ---
@@ -806,7 +861,7 @@ Validate on the server whatever the browser checked. Build DOM from nodes, not s
 
 ## 17.1 Unit
 
-Every rule in `core`: schemas and content integrity, adapter, routes, theme order, quality choice, governor, scroll and flight timeline, clearance of the paths, opening timing, spots, contact, tokens and gate, password hash, Google claims, flags, events, summaries, rollup, periods, histograms, profiles, hours, behaviours with cleanup, metadata, header script, and the worker's result equal to the page's.
+Every rule in `core`: schemas and content integrity, adapter, routes, theme order, quality choice, governor, scroll timeline with its roles, clearance of the paths, the gates (lights, ways of the words that never cross), film times there and back, the time rail, flying (the same at 30 and 144 frames a second, braking before reversing, a straight flight through a portal), the floor over water and street, the metro (never crosses itself, trains apart, no building at a beam), the backdrop (the same every time, under its budget), every skin's surfaces, spots, contact, tokens and gate, password hash, Google claims, flags, events, summaries, rollup, periods, histograms, profiles, hours, behaviours with cleanup, metadata, header script, and the worker's result equal to the page's.
 
 ## 17.2 Browser
 
@@ -814,7 +869,7 @@ Against the production build on port 4322, with `CONTACT_PROVIDER=console` and t
 
 Cover at least: each route answers with one h1 and its own content; no sideways overflow at the four widths; no console error and no policy violation; pages open and close without a reload, and back works; no JavaScript; first screen handed over with focus, scroll and early press kept; mood order with a saved, slow and failing answer; menu by keyboard; form errors, success, failure and honeypot; wall by button, key, drag and wheel; map, chart and helix; gate, login, invites and flags; privacy signals; sitemap, metadata, structured data and icons; axe on every page in two moods and with menu, form errors and terminal open.
 
-With the city on: it builds; a link to a stop starts there; three notches fly and two do not; one swipe is one stop; the plates stay clear of the front panel and the Herald; the contact pane opens in the window and keeps what was typed; flight and photo mode give the page back; a lost context leaves a readable page; without a graphics card nothing of the engine is downloaded.
+With the city on: it builds; a link to a stop starts there; three notches fly and two do not; one swipe is one stop; the arrow keys stop at each role; the gates are gone after a key, and never there with reduced motion; the plates stay clear of the front panel and the Herald; the contact pane opens in the window and keeps what was typed; flight and photo mode give the page back; a lost context leaves a readable page; without a graphics card nothing of the engine is downloaded.
 
 **Contrast over the picture:** record each text run's box, colour and need; hide the text; screenshot; compare with the pixels behind; keep the 5th percentile. Every page, night and day, 1440 and 390 px, on the still version.
 
@@ -828,14 +883,18 @@ Median of three runs on `/`, `/projects`, the first project and `/contact`, phon
 
 ---
 
-# Part 18. The phone's film
+# Part 18. The film
 
-A recording can stand in for the live city on phones held upright: ready in about 2 s, no engine, no shaders. Build it last. The site must be complete without it.
+A recording can stand in for the live city where that would be slow: on phones held upright, ready in about 2 s, and on weaker computers. Build it last. The site must be complete without it.
 
 - `core/city/film/` has the engine's interface (with `film: true`) and its scroll logic, and drives a muted, inline `<video>`: at a stop the film plays that stop once and holds; a flight plays its part at its pace, a little faster or slower to stay with the scroll, and seeks when over 1.6 s behind. It cannot be tapped or turned, so category buttons are hidden and the plate alone changes projects. If the film fails, use the live city.
-- Used only where the tier is `phone`, the window is narrower than 0.8 of its height, the build has `PUBLIC_CITY_FILM=1`, and the file answers. `?film=off` shows the live city.
-- **Making it:** `npm run film:record -- <folder>` draws the scene frame by frame (stops of 4, 3.5, 4.5, 3.5 and 4.5 s and the flights between, at 60 a second) in a browser with a graphics card, encoded there with WebCodecs. Two sizes for each mood: HEVC 1080x1920 at about 3.3 Mbps with a key frame each second, and H.264 720x1280. You may add `mediabunny` as a dev dependency to write the MP4 files.
-- **Serving it:** the files are too large for git, so `public/city-video/` is ignored. `scripts/city-films.ts` runs before the build on Vercel: it reads `city-films.json` (release address and the six SHA-256 sums), downloads and checks them, and exits non-zero if the file is missing or anything is off. Then the build goes on with the live city. Do not write `city-films.json`: publishing the films is the owner's step; describe it in `DEPLOY.md`.
+- **Who gets it:** the tier `phone` in a window narrower than 0.8 of its height gets the tall film. `medium` and `low` in a window wider than high get the wide one. `?film=off` shows the live city, `?film=on` gives a strong computer the wide film. A computer that is `medium` only because of reduced motion keeps its live city. A weaker one that saves data or wants reduced motion gets the still picture.
+- **The build says what is there, the page never asks:** `PUBLIC_CITY_FILM=1` for the films as a whole, and a constant that `astro.config.mjs` sets when it finds a wide film in `public/city-video/`.
+- **Flying on a weaker computer:** the click builds the live city under the film, times it (half of all frames within 34 ms, 95% within 51) and sets off from the same stop. Too slow: say so and do not offer it for 30 days (`localStorage['site:too-slow-to-fly']`). Nothing is built before the click: the film would stutter.
+- **Its timetable,** for three roles, in seconds of film: hero 0 to 4; roles 10 to 13.5, 15.2 to 18.7, 20.4 to 23.9; Projects 33.1 to 37.6; Skills 49 to 52.5; Contact 76.1 to 80.6; then the two turns back through the roles, 80.6 to 84, because a film plays only forwards; end 84.3. That is stops of 4, 3.5 each, 4.5, 3.5 and 4.5 s, turns of 1.7 s, and the flights at the pace they were drawn: 6, 9.2, 11.4, 23.6 s. Work it out from the number of roles. One module has `filmAt(T)` and `scrollAt(second)`, which the page and the recorder share.
+- **Making it:** `npm run film:record -- <folder>` draws the scene frame by frame at 60 a second in a browser with a graphics card, encoded there with WebCodecs. It lets the scene settle for 2 s, unseen, at the start and wherever the film leaps, and stops if a path's length is not the one in the timetable. `FILM_CUT=wide` records the `medium` city at 16 by 9 instead of the phone's at 9 by 16. `npm run film:shrink -- <folder>` makes two sizes for each mood: HEVC at 1080 by 1920 (wide: 1920 by 1080) at about 3.3 Mbps with a key frame each second, and H.264 at 720 by 1280 (wide: 1280 by 720). You may add `mediabunny` as a dev dependency to write the MP4 files.
+- **Every change to the scene, its timetable or the words in it needs new films.** Say so in `DEPLOY.md`.
+- **Serving it:** the files are too large for git, so `public/city-video/` is ignored. `scripts/city-films.ts` runs before the build on Vercel: it reads `city-films.json` (release addresses and the SHA-256 sums, six files for each shape), downloads and checks them, and exits non-zero if the file is missing or anything is off with the tall ones. Then the build goes on with the live city. Wide films are all there or none. Do not write `city-films.json`: publishing the films is the owner's step; describe it in `DEPLOY.md`.
 
 If this machine cannot record, write the code, test its timing in unit tests, and say in the report that no film was made.
 
@@ -851,18 +910,18 @@ Finish each milestone, with its proof, before the next. Keep the site running th
 | 1 | Tools: install, configs, aliases, lint guard, tokens, empty routes, `verify`, CI file | `verify` passes; a planted `react` import in `core` fails lint |
 | 2 | Content: schemas, plugin, loader, adapter, integrity tests | a broken field is reported with its line; the small and large fixtures of 4.4 pass |
 | 3 | Classic shell, components, behaviours, 404, privacy | axe clean; works without JS |
-| 4 | City page without 3D: layout, mist, boot scripts, plain page, app, sections, routes, menu, sky switch, flat state, signs | every fact readable at 360 and 1440, three moods, keyboard only |
+| 4 | City page without 3D: layout, mist, gates, boot scripts, plain page, app, sections, routes, menu, sky switch, flat state, signs | every fact readable at 360 and 1440, three moods, keyboard only |
 | 5 | Pages: About (map data and chart, tower, helix), Projects, project pages, Contact and its mast; first screens | browser tests pass; LCP under 2.5 s on the phone profile |
 | 6 | Contact endpoint, metadata, preview images, icons, résumé PDF, headers, local server | header test, form tests |
 | 7 | Lab: gate, login, invites, Google, pages, flags, terminal | gate tests, including those that must be refused |
 | 8 | Analytics, profiles, hours, settings, dashboard | tests with an in-memory store and one that runs the SQL shapes; sample dashboard looked at |
-| 9 | Scene I: renderer, paths, scroll, plan, kit, designs, surfaces, sky, haze, moods | no building in the way anywhere on the route |
-| 10 | Scene II: the five landmarks and the Herald, sharp words, hover and click | each stop looked at in three moods |
-| 11 | Scene III: traffic, people, monorail, airships, signs, rain, steam | flights looked at every second |
+| 9 | Scene I: renderer, paths, scroll, plan with river and metro, kit, designs, surfaces, sky, backdrop, haze, moods | no building in the way anywhere on the route, on the quays or at the beams |
+| 10 | Scene II: the five landmarks and the Herald, the thread of roles, water, bridges, grand station, sharp words, hover and click | each stop and each role looked at in three moods |
+| 11 | Scene III: traffic, people, trains, airships, signs, rain, steam | flights looked at every second |
 | 12 | Picture: bounced light, upscaling, bloom, grade; tiers, governor, worker, loading stages | measured times for each tier |
 | 13 | Opening, stills, mist, nameplate; plates placed by the scene | first visit filmed on both shapes |
-| 14 | Flight, photo mode, gates, limits, sensors, drones | a route flown into walls does not pass through |
-| 15 | Phone film | Part 18 |
+| 14 | Flight, photo mode, gates of light, limits, sensors, drones | a route flown into walls does not pass through; one through the grand station touches nothing |
+| 15 | The films | Part 18 |
 | 16 | Hardening: whole test matrix, axe, contrast, Lighthouse, disposal, slow network, no network | Part 20 |
 | 17 | Documents and final report | Part 21 |
 
@@ -870,7 +929,7 @@ Finish each milestone, with its proof, before the next. Keep the site running th
 
 ## 19.1 Look at your work
 
-From milestone 4 on, take screenshots and look at them: 1440x900 and 390x844, night, dusk and day. For the scene also every second of each flight. A debug address helps: `?at=<timeline>&mood=<mood>&quality=<tier>&ui=0`, in dev only.
+From milestone 4 on, take screenshots and look at them: 1440x900 and 390x844, night, dusk and day. For the scene also every second of each flight. A debug address helps: `?at=<timeline>&mood=<mood>&quality=<tier>&ui=0`, in dev only. Write `npm run look -- <folder> <name=T | name=x,y,z>x,y,z> …` early: with the dev server running it takes pictures of the scene from a place on the timeline, or from one point towards another, and prints the milliseconds a frame took; settings choose mood, tier and lens. Use it to see river, stations, backdrop and walls from where nobody stands on the route.
 
 Ask each time: would it pass as a photograph at thumbnail size? Does anything float, repeat, intersect, shimmer or look like bare plastic? Can I tell how big things are? Do the words read at once? Is the page's plate clear of the subject? Fix the worst three things, then go on. Spend most of the scene's time on the five stops: that is where people stand.
 
@@ -918,6 +977,8 @@ Each cost days. Do not repeat them.
 15. Safari: no video without `Range` support; `Secure` cookies are dropped on `http://localhost`, so lab browser tests skip WebKit; use `transition: none` for reduced motion, never 0.001 ms.
 16. Opening a page must not take the focus from a field somebody is already typing in.
 17. Dev servers read `.env.local`, which may hold the live database. Hence the rule in 13.1.
+18. Asking the server whether a film is there cost up to 2.7 s before anything began. The build knows.
+19. What moves while the city is built must run on the compositor, or it stands still for a third of a second at a time.
 
 ---
 
@@ -979,6 +1040,7 @@ None of these holds data about the owner.
     "stills": "node scripts/capture-stills.ts",
     "mist": "node scripts/build-mist.ts",
     "nameplate": "node scripts/build-nameplate.ts",
+    "look": "node scripts/look.ts",
     "resume": "node scripts/build-resume.ts",
     "map": "node scripts/build-map.ts",
     "diagrams": "node scripts/diagrams.ts",
@@ -1291,7 +1353,7 @@ CONTACT_PROVIDER=
 
 # Feature flags, bundled into the browser. aiChat becomes PUBLIC_FLAG_AI_CHAT.
 PUBLIC_FLAG_AI_CHAT=false
-# 1 when building with the phone's films in public/city-video/.
+# 1 when building with the films of the city in public/city-video/ (phones and weaker computers).
 PUBLIC_CITY_FILM=
 ~~~~~
 
@@ -1501,6 +1563,20 @@ city:
   filters:
     - { id: REPLACE, label: REPLACE }
   copy:
+    # A first visit begins before the city's gates: what is being done behind them.
+    gates:
+      said: Building the city
+      skip: Skip
+      skipName: Skip the opening
+      stages:
+        start: Waking the city
+        plans: Reading the plans
+        steel: Cutting the steel
+        towers: Raising the towers
+        sky: Painting the sky
+        lamps: Lighting the lamps
+        film: Bringing in the city
+        ready: Opening the gates
     panels:
       contact: Get in touch.
       contactLede: Write to me about a role or a project. I reply by email.
@@ -1564,7 +1640,7 @@ experience:
     role: REPLACE
     anchor: REPLACE
     period: { start: REPLACE, end: REPLACE } # YYYY-MM
-    summary: REPLACE # one to three short sentences: what the billboard shows
+    summary: REPLACE # one to three short sentences: what the role's pane in the city shows
     bullets: [REPLACE] # full sentences: the whole story, on /experience
     highlights: [REPLACE]
     metrics:
@@ -2002,7 +2078,7 @@ flags:
 
 #### FILE: src/ui/city/theme.css
 ~~~~~css
-/* The city's page and the pages over it. Night is the default; dusk wears night. Lab, privacy and 404 use tokens.json. */
+/* The city's page and the pages over it. Dusk is the default and wears night. Lab, privacy and 404 use tokens.json. */
 :root {
   --ink: #05040a; /* the page's ground */
   --paper: #f7f4ee; /* text straight on the scene */
@@ -2035,7 +2111,6 @@ flags:
   --type-body: 'Instrument Sans Variable', system-ui, sans-serif;
   --brand: #eebf62;
   --brand-deep: #6d4600; /* as text on day's pale mist */
-  --brand-fill: #91610f; /* the opening's letters by day */
   --brand-line: #b9822c; /* the plates' unlit metal by day */
 
   /* the pages' lettering */
@@ -2064,7 +2139,6 @@ flags:
 html[data-brand='teal'] {
   --brand: #8adfd6;
   --brand-deep: #00565c;
-  --brand-fill: #006a70;
   --brand-line: #3f918c;
 }
 html[data-mood='dusk'] {
@@ -2380,25 +2454,25 @@ export const SCHEMA_SQL = [
 #### FILE: src/core/city/scene/data/paths.json
 ~~~~~json
 {
-  "pace": [1, 1, 1, 2],
+  "pace": [1, 1.75, 1, 2],
   "flights": [
     { "name": "hero-experience", "keys": [
       {"t":0,"pos":[-10,352,1180],"look":{"point":[0,470,-1500]},"fov":42,"shift":0.12},
       {"t":2.1,"pos":[8,312,1040],"fov":49,"shift":0},
       {"t":3.2,"pos":[3,276,900],"look":{"point":[66,251,636]},"fov":48,"shift":0.06},
-      {"t":4,"pos":[-3,258,800],"fov":45,"shift":0.13},
-      {"t":6,"pos":[2,251.5,711],"look":{"point":[66,251,636]},"fov":46,"shift":0.19}
+      {"t":4.0,"pos":[-3,258,800],"fov":45,"shift":0.13},
+      {"t":6.0,"pos":[2,251.5,711],"look":{"point":[66,251,636]},"fov":46,"shift":0.19}
     ] },
     { "name": "experience-projects", "keys": [
       {"t":0,"pos":[2,251.5,711],"look":{"point":[66,251,636]},"fov":46,"shift":0.19},
-      {"t":2.1,"pos":[-20,238,612],"look":{"ahead":1},"fov":52,"shift":0},
-      {"t":3.4,"pos":[-6,186,438],"look":{"ahead":0.9},"fov":56,"shift":0},
-      {"t":4.6,"pos":[6,150,240],"fov":56,"shift":0},
-      {"t":5.5,"pos":[34,137,142],"fov":56,"shift":0},
-      {"t":6.5,"pos":[98,126,125],"look":{"point":[260,97.1,120]},"fov":52,"shift":0.04},
-      {"t":7.5,"pos":[176,114,137],"fov":48,"shift":0.1},
-      {"t":8.4,"pos":[226,103.5,139.2],"look":{"point":[260,97.1,120]},"fov":44,"shift":0.14},
-      {"t":10.4,"pos":[253.4,97.7,124.6],"look":{"point":[260,97.1,120]},"fov":40,"shift":0.18}
+      {"t":1.9,"pos":[-20,238,612],"look":{"ahead":1},"fov":52,"shift":0},
+      {"t":3,"pos":[-6,186,438],"look":{"ahead":0.9},"fov":56,"shift":0},
+      {"t":4.15,"pos":[6,150,240],"fov":56,"shift":0},
+      {"t":5.15,"pos":[34,137,142],"fov":56,"shift":0},
+      {"t":6.1,"pos":[98,126,125],"look":{"point":[260,97.1,120]},"fov":52,"shift":0.04},
+      {"t":6.95,"pos":[176,114,137],"fov":48,"shift":0.1},
+      {"t":7.7,"pos":[226,103.5,139.2],"look":{"point":[260,97.1,120]},"fov":44,"shift":0.14},
+      {"t":9.2,"pos":[253.4,97.7,124.6],"look":{"point":[260,97.1,120]},"fov":40,"shift":0.18}
     ] },
     { "name": "projects-skills", "keys": [
       {"t":0,"pos":[253.4,97.7,124.6],"look":{"point":[260,97.1,120]},"fov":40,"shift":0.18},
@@ -2406,26 +2480,29 @@ export const SCHEMA_SQL = [
       {"t":3.4,"pos":[205,168,128],"look":{"point":[236,118,60]},"fov":54,"shift":0},
       {"t":5.1,"pos":[186,238,40],"fov":56,"shift":0},
       {"t":6.6,"pos":[160,292,-150],"look":{"ahead":1.3},"fov":55,"shift":0},
-      {"t":8,"pos":[104,326,-370],"look":{"point":[150,325,-760]},"fov":50,"shift":-0.05},
+      {"t":8.0,"pos":[104,326,-370],"look":{"point":[150,325,-760]},"fov":50,"shift":-0.05},
       {"t":9.3,"pos":[60,331,-560],"fov":48,"shift":-0.03},
       {"t":11.4,"pos":[40,330,-640],"look":{"point":[150,322,-760]},"fov":56,"shift":-0.03}
     ] },
     { "name": "skills-contact", "keys": [
       {"t":0,"pos":[40,330,-640],"look":{"point":[150,322,-760]},"fov":56,"shift":-0.03},
-      {"t":2.4,"pos":[-10,410,-800],"fov":52,"shift":0},
-      {"t":4.2,"pos":[-150,600,-1110],"look":{"point":[6,815,-1500]},"fov":55,"shift":0},
-      {"t":5.7,"pos":[-250,750,-1390],"look":{"point":[6,815,-1500]},"fov":56,"shift":0},
-      {"t":7.2,"pos":[-205,800,-1630],"look":{"point":[6,815,-1500]},"fov":56,"shift":0},
-      {"t":8.7,"pos":[-20,830,-1745],"look":{"point":[6,815,-1500]},"fov":56,"shift":0},
-      {"t":10.2,"pos":[170,885,-1700],"look":{"point":[6,815,-1500]},"fov":56,"shift":0},
-      {"t":11.6,"pos":[295,915,-1560],"fov":56,"shift":0},
-      {"t":12.9,"pos":[310,880,-1390],"fov":56,"shift":0},
-      {"t":14.2,"pos":[215,780,-1210],"look":{"ahead":1.6},"fov":56,"shift":0},
-      {"t":16,"pos":[10,655,-880],"look":{"ahead":1.6},"fov":56,"shift":0},
-      {"t":17.8,"pos":[-168,548,-560],"look":{"ahead":1.4},"fov":54,"shift":0},
-      {"t":19.4,"pos":[-262,489,-318],"fov":53,"shift":0},
+      {"t":1.9,"pos":[-6,352,-770],"fov":53,"shift":0},
+      {"t":3.4,"pos":[-14,346,-910],"look":{"point":[0,44,-1430]},"fov":52,"shift":0},
+      {"t":5.1,"pos":[-30,350,-1065],"look":{"point":[0,48,-1435]},"fov":54,"shift":0},
+      {"t":6.3,"pos":[-120,445,-1180],"look":{"point":[-2,330,-1490]},"fov":56,"shift":0},
+      {"t":7.5,"pos":[-252,610,-1285],"look":{"point":[6,815,-1500]},"fov":56,"shift":0},
+      {"t":8.4,"pos":[-284,735,-1430],"look":{"point":[6,815,-1500]},"fov":56,"shift":0},
+      {"t":9.5,"pos":[-212,796,-1625],"look":{"point":[6,815,-1500]},"fov":56,"shift":0},
+      {"t":10.5,"pos":[-40,830,-1727],"look":{"point":[6,815,-1500]},"fov":56,"shift":0},
+      {"t":11.5,"pos":[135,878,-1690],"look":{"point":[6,815,-1500]},"fov":56,"shift":0},
+      {"t":12.4,"pos":[250,900,-1560],"fov":56,"shift":0},
+      {"t":13.25,"pos":[258,858,-1405],"fov":56,"shift":0},
+      {"t":14.35,"pos":[170,768,-1205],"look":{"ahead":1.6},"fov":56,"shift":0},
+      {"t":16,"pos":[2,652,-880],"look":{"ahead":1.6},"fov":56,"shift":0},
+      {"t":17.75,"pos":[-168,548,-560],"look":{"ahead":1.4},"fov":54,"shift":0},
+      {"t":19.35,"pos":[-262,489,-318],"fov":53,"shift":0},
       {"t":20.3,"pos":[-290,472.6,-249.6],"look":{"point":[-420,469,-248]},"fov":55,"shift":0},
-      {"t":21.3,"pos":[-302.4,470,-245.2],"fov":57,"shift":0.04},
+      {"t":21.3,"pos":[-302.4,470.0,-245.2],"fov":57,"shift":0.04},
       {"t":23.6,"pos":[-308.4,469.65,-242.6],"look":{"point":[-165.6,497,-825.2]},"fov":54,"shift":0.12}
     ] }
   ]
