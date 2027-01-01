@@ -18,7 +18,8 @@ export interface FrameInfo {
 }
 
 export interface EngineCallbacks {
-  progress?(share: number, label: string): void;
+  /** `stage`: what is being done, a key of `gates.stages` in content.yaml. */
+  progress?(share: number, stage: string): void;
   ready?(): void;
   frame?(f: FrameInfo): void;
   hover?(h: Hover | null): void;

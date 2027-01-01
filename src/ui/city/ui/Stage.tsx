@@ -1,13 +1,24 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import type { EngineCallbacks, EngineHandle, EngineOptions } from '@core/city/engine/Engine';
-import { filmFor, filmIsThere } from '@core/city/film/choose';
+import type {
+  createEngine,
+  EngineCallbacks,
+  EngineHandle,
+  EngineOptions,
+} from '@core/city/engine/Engine';
+import { filmFor } from '@core/city/film/choose';
 import { cityLoad, showsCity } from '@ui/lib/cityLoad';
 
 // Thin React adapter: owns the canvas, builds the engine once, disposes it on unmount.
 // Callbacks are read through a ref so re-renders never rebuild the world.
 
-/** Only a build made for it looks for the films (ADR-123): anywhere else each device would ask for files that are not there. */
-const FILM = import.meta.env.PUBLIC_CITY_FILM === '1';
+/**
+ * The films are not in git (ADR-123), so the build says which are there: a page that had to ask the server first would
+ * keep its visitor waiting for the answer, up to 2.7 s where the film was not yet at hand (ADR-138).
+ */
+const THERE = {
+  tall: import.meta.env.PUBLIC_CITY_FILM === '1',
+  wide: import.meta.env.PUBLIC_CITY_FILM === '1' && import.meta.env.PUBLIC_CITY_FILM_WIDE === '1',
+};
 
 export function Stage(props: {
   options: EngineOptions;
@@ -67,25 +78,28 @@ export function Stage(props: {
       .then(async () => {
         const { tier, auto } = options.current;
         const calm = auto && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const cut = FILM && filmFor(tier, location.search, innerWidth, innerHeight, calm);
+        const cut = filmFor(tier, location.search, innerWidth, innerHeight, calm);
+        const begin = (create: typeof createEngine) => {
+          ctrl.signal.throwIfAborted();
+          const length = spacer.current.current;
+          const all = { ...options.current, ...(length ? { spacer: length } : {}) };
+          return create(el, all, proxy, ctrl.signal);
+        };
         // a film is no loading time of the 3D city: it is not reported as one
-        if (cut && (await filmIsThere(cut))) {
-          return cut === 'tall'
-            ? import('@core/city/film/engine')
-            : import('@core/city/film/joined');
+        if (cut && THERE[cut]) {
+          try {
+            const film =
+              cut === 'tall'
+                ? await import('@core/city/film/engine')
+                : await import('@core/city/film/joined');
+            return await begin(film.createEngine);
+          } catch (e) {
+            ctrl.signal.throwIfAborted();
+            console.warn('The film of the city did not load; building the city instead.', e);
+          }
         }
         if (showsCity(location.pathname)) cityLoad.begin(performance.now());
-        return import('@core/city/engine/Engine');
-      })
-      .then(({ createEngine }) => {
-        ctrl.signal.throwIfAborted();
-        const length = spacer.current.current;
-        return createEngine(
-          el,
-          { ...options.current, ...(length ? { spacer: length } : {}) },
-          proxy,
-          ctrl.signal,
-        );
+        return begin((await import('@core/city/engine/Engine')).createEngine);
       })
       .then((e) => {
         if (ctrl.signal.aborted) {

@@ -3,7 +3,7 @@
  * CityLayout: the document of every public page. The city (React, `@ui/city`) runs in `#city` and
  * takes over the whole page; what the server sends is
  * - the head: SEO, icons, theme colour, fonts;
- * - the city as mist, the first thing to paint, out of which the opening or the page comes (ADR-105);
+ * - the city as mist, the first thing to paint (ADR-105), and on a first visit the gates before it (ADR-138);
  * - a page's first screen, made from the app's own components (ADR-106), to read until the app is there;
  * - for crawlers, for readers without JavaScript, and for when the app fails to start: links to every page beside that
  *   first screen, or, on a page without one, its content as plain HTML (PlainPage). Never both: a page has one h1
@@ -57,7 +57,7 @@ import type { Project } from '@core/content/types';
 import { jsonLdScript, type JsonLd } from '@core/seo/jsonLd';
 import { loadContent } from '@ui/lib/content';
 import ConsentBar from './ConsentBar.astro';
-import Nameplate from './Nameplate.astro';
+import Gates from './Gates.astro';
 import PlainLinks from './PlainLinks.astro';
 import PlainPage from './PlainPage.astro';
 import SEO from './SEO.astro';
@@ -116,10 +116,10 @@ const boot = `(${bootTheme.toString()})(window, ${JSON.stringify(bootConfig)});(
   </head>
   <body>
     <div id="city">
-      <div class="mist mist--first" aria-hidden="true">
-        {route.page === 'home' && <Nameplate name={content.identity.name} />}
-      </div>
+      <div class="mist mist--first" aria-hidden="true"></div>
     </div>
+    {/* beside the app and not in it: it moves these, and never draws them again (ADR-138) */}
+    {route.page === 'home' && <Gates name={content.identity.name} />}
     {first && <main id="first" set:html={first} />}
     {/* what is pressed before the app is there is done once it is (main.tsx, handOver) */}
     {first && <script is:inline>

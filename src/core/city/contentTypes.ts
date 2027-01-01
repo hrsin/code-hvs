@@ -94,6 +94,16 @@ type TitledText = { title: string; text: string };
 
 /** The site's own wording (`city.copy` in `src/content/content.yaml`). */
 export interface CityCopy {
+  /** The gates a first visit begins with (ADR-138): what is being done, by the loader's own stages. */
+  gates: {
+    said: string;
+    skip: string;
+    skipName: string;
+    stages: Record<
+      'start' | 'plans' | 'stone' | 'towers' | 'sky' | 'lamps' | 'film' | 'ready',
+      string
+    >;
+  };
   panels: {
     contact: string;
     contactLede: string;

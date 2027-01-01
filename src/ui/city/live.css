@@ -87,9 +87,10 @@ html[data-mood='dusk'] .rail__item.is-active {
 }
 
 /* This city is lit from below by night: on a phone, where the name lies over its brightest streets, they go behind a
-   veil as they do by day (styles.css). */
+   veil as they do by day (styles.css). From the first moment, and not only once the city runs: a veil that changes as the
+   film takes over from the picture looks like a flicker. */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  html[data-theme='night'][data-city='ready'] .ui__scrim {
+  html[data-theme='night'] .ui__scrim {
     background: linear-gradient(
       to top,
       rgba(var(--scrim-rgb), 0.86) 34%,

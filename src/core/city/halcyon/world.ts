@@ -46,7 +46,7 @@ export interface WorldOptions {
   quality: Quality;
   /** Lets the page answer between two pieces of work. */
   pause(): Promise<void>;
-  progress(share: number, label: string): void;
+  progress(share: number, stage: string): void;
 }
 
 export type Scans = Awaited<ReturnType<typeof loadScans>>;

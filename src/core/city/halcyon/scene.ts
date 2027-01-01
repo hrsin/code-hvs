@@ -64,7 +64,7 @@ export async function build(
   };
   if (o.base) files.base = o.base;
   const began = Math.round(performance.now());
-  cb.progress?.(0.02, 'Reading the plans');
+  cb.progress?.(0.02, 'plans');
   // the paths come first: the city is planned around them
   const [line, arrival] = await Promise.all([Timeline.load(), loadPath('arrival')]);
   signal?.throwIfAborted();
@@ -201,7 +201,7 @@ export async function build(
     world.scene,
     world.parts(() => frame(0)),
     () => turn.rest(),
-    (s) => cb.progress?.(0.52 + s * 0.44, 'Lighting the lamps'),
+    (s) => cb.progress?.(0.52 + s * 0.44, 'lamps'),
   );
   world.marks[`compiled ${n}`] = Math.round(performance.now() - t0);
   if (signal?.aborted) {
@@ -320,7 +320,7 @@ export async function build(
       cb.error?.(new Error(`The graphics device was lost: ${i.message ?? 'no reason given'}`));
     }
   };
-  cb.progress?.(1, 'Ready');
+  cb.progress?.(1, 'ready');
   cb.ready?.();
   const timings = timingsOf(world.marks);
   if (timings) cb.timed?.(timings);

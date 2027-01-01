@@ -36,6 +36,9 @@ export async function mountCity(root: HTMLElement, plain: HTMLElement | null): P
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
   const { tier, auto } = resolveTier('auto', readBrowserOverride(), readSignals);
+  const { dataset } = document.documentElement;
+  const arrive = 'arrive' in dataset;
+  if (arrive) dataset.came = ''; // before the words ask (type/effects.ts)
   const first = document.getElementById('first');
   served.now = !!first;
   const read = first?.querySelector('.about')?.scrollTop;
@@ -54,7 +57,7 @@ export async function mountCity(root: HTMLElement, plain: HTMLElement | null): P
               found: readSensors(localStore()),
             }
       }
-      arrive={'arrive' in document.documentElement.dataset}
+      arrive={arrive}
     />
   );
   const at = first ? place(first) : -1; // before the app's own page takes the focus

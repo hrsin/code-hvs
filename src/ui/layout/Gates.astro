@@ -1,0 +1,84 @@
+---
+/**
+ * The gates a first visit begins with (ADR-138): two leaves of smoked glass and brass, and the owner's name on the plate
+ * across them. Here from the server's first paint, as SVG and CSS alone, and moved by `@core/city/opening/gates`, so the
+ * app has nothing to draw again when it takes over. Only a first visit shows them (`data-arrive`, arrival.ts).
+ * The name's size comes from its letters, measured beforehand (`npm run nameplate`).
+ */
+import { BLADES, BRASS, FINE, PAIRS, TOWER, WINDOWS } from '@core/city/opening/fan';
+import measured from '@ui/city/nameplate.json';
+import '@ui/city/ui/gates.css';
+import '@ui/city/ui/gates-light.css';
+
+const { name } = Astro.props as { name: string };
+/** the headline's spacing (headline.css), in hundredths of its size: the name ends up on it */
+const TRACKING = -3.5;
+const words = name
+  .toUpperCase()
+  .split(' ')
+  .map((word) => {
+    const width = measured.find((m) => m.word === word)?.width ?? word.length * 92; // a new name: measured soon
+    return { word, width: width + word.length * TRACKING };
+  });
+const total = words.reduce((sum, w) => sum + w.width, 0);
+---
+
+<div class="gates" id="gates" aria-hidden="true">
+  {(['left', 'right'] as const).map((side) => (
+    <div class={`gates__leaf gates__leaf--${side}`}>
+      <div class="gates__face">
+        <div class="gates__plinth" />
+        <i class="gates__halo" />
+        {Array.from({ length: PAIRS }, (_, i) => (
+          <i class="gates__light" style={`--i:${i}`} />
+        ))}
+        <svg class="gates__lines" viewBox="-100 -100 100 100">
+          {side === 'left' ? (
+            <Fragment>
+              <defs>
+                <linearGradient
+                  id="brass"
+                  gradientUnits="userSpaceOnUse"
+                  x1="-760"
+                  y1="-760"
+                  x2="0"
+                  y2="0"
+                >
+                  <stop offset="0" class="brass-3" />
+                  <stop offset=".34" class="brass-2" />
+                  <stop offset=".46" class="brass-1" />
+                  <stop offset=".58" class="brass-2" />
+                  <stop offset=".8" class="brass-1" />
+                  <stop offset="1" class="brass-2" />
+                </linearGradient>
+              </defs>
+              <g id="fan">
+                <path class="fan-blade" d={BLADES} />
+                <path class="fan-fine" d={FINE} />
+                <path class="fan-shade" d={BRASS} />
+                <path class="fan-brass" d={BRASS} />
+                <path class="fan-tower" d={TOWER} />
+                <path class="fan-fine" d={WINDOWS} />
+              </g>
+            </Fragment>
+          ) : (
+            <use href="#fan" />
+          )}
+        </svg>
+        <div class="gates__frame" />
+        <div class="gates__stile" />
+      </div>
+      <div class="gates__band" />
+      <i class="gates__sheen" />
+    </div>
+  ))}
+  <i class="gates__seam" />
+  <div class="gates__name" style={`--total:${total}`}>
+    {words.map(({ word, width }) => (
+      <b class="gates__word" style={`--w:${width}`}>
+        <span class="gates__lit">{word}</span>
+        <span class="gates__ink">{word}</span>
+      </b>
+    ))}
+  </div>
+</div>
