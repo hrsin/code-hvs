@@ -39,6 +39,12 @@ export class Take {
   get time(): number {
     return this.v.currentTime;
   }
+  /** It is still coming in over the line. */
+  get loading(): boolean {
+    return (
+      !this.src.startsWith('blob:') && this.v.networkState === HTMLMediaElement.NETWORK_LOADING
+    );
+  }
   /** It moves, and has the pictures to go on. */
   get running(): boolean {
     const { paused, seeking, readyState, currentTime } = this.v;

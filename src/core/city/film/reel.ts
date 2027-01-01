@@ -61,7 +61,8 @@ export class Reel {
     this.box.setAttribute('aria-hidden', 'true');
     beside.after(this.box);
     this.larder = new Larder(
-      (mbps) => this.size.heard(mbps),
+      // the clip that shows may still be coming in beside it: then this is half the line, and says nothing
+      (mbps) => !this.takes.some((t) => t.loading) && this.size.heard(mbps),
       (src) => this.takes.some((t) => t.src === src),
     );
     this.size = new Choice(o.cut, o.can, o.link, o.view, () => void (this.stocked = ''));
