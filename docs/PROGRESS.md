@@ -36,7 +36,7 @@ How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in i
 - [x] LC11 — The opening becomes the Gates of Halcyon: art-deco gates of dark glass and brass slide open onto the city, the flight through the name goes (owner's choice, 2027-01-01) — DONE 8751ed8 (branch `lc/opening`, not joined yet)
 - [x] LC4 — Flying: WASD, Shift, Space for the view, the mouse to point — DONE 2167ab5 (branch `lc/flight`, not joined yet)
 - [x] LC5 — A river round the Herald's tower, and a canal to the edge — DONE d61c52c (branch `lc/river`, not joined yet)
-- [ ] LC6 — Metro branches, and a grand station in the Herald's tower; the flight to Contact looks down on river and station — IN PROGRESS (on top of LC5)
+- [x] LC6 — Metro branches, and a grand station in the Herald's tower; the flight to Contact looks down on river and station — DONE 346e51e (branch `lc/metro`, on top of LC5, not joined yet)
 - [x] LC7 — Megastructures and mountains in the backdrop — DONE ad5b112 (branch `lc/backdrop`, not joined yet)
 - [ ] LC8 — Glass and metal in place of stone — IN PROGRESS
 - [ ] LC9 — Joined (branch `lc/join`: LC1, 2, 4 and 11 are in, 68bfaff; then LC6, 7, 8, and room for the return-visits question under the Projects plate on phones); tests updated and run once — IN PROGRESS
