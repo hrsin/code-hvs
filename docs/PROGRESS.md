@@ -39,8 +39,8 @@ How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in i
 - [x] LC6 — Metro branches, and a grand station in the Herald's tower; the flight to Contact looks down on river and station — DONE 346e51e (branch `lc/metro`, on top of LC5, not joined yet)
 - [x] LC7 — Megastructures and mountains in the backdrop — DONE ad5b112 (branch `lc/backdrop`, not joined yet)
 - [x] LC8 — Glass and metal in place of stone — DONE d9a4ed4 (branch `lc/materials`, not joined yet)
-- [ ] LC9 — Joined (c1d5c21) — tests updated and run once: IN PROGRESS in a cloud session (branch `lc/tests`)
-- [ ] LC10 — Docs and build prompt: IN PROGRESS in a cloud session (branch `lc/docs`, facts in `docs/living-city-notes.md`). Films and stills: on this computer, IN PROGRESS
+- [ ] LC9 — Joined (c1d5c21) — tests updated and run once: NEXT, in a cloud session (branch `lc/tests`), once the owner says go
+- [ ] LC10 — Docs and build prompt: NEXT, in a cloud session, once the owner says go (branch `lc/docs`, facts in `docs/living-city-notes.md`). Films and stills: on this computer, IN PROGRESS
 
 ### The site's icon is an H (branch `feat/site-icon`, on top of `feat/dusk-default`, ADR-135)
 - [ ] IC1 — The favicon, touch icon and manifest icons show a cream H with a gold square — DONE 402876a. Owner: review and merge after `feat/dusk-default`.
