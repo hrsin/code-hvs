@@ -10,6 +10,7 @@ import { Lead } from './camera/lead';
 import { Rig } from './camera/rig';
 import { wayOf } from './camera/way';
 import { SECTIONS } from './sections';
+import { roleAt, settled } from './camera/holds';
 import { Scroller } from './camera/scroll';
 import { Hands } from './hands';
 import { Play } from './play';
@@ -166,7 +167,8 @@ export async function build(
       world.ahead.course = { at: line.along(T), ...course, resting };
     }
     const spot = pose.reading > 0 ? spotOf(pose.section, cam, innerWidth, innerHeight) : null;
-    cb.frame?.({ T, section: pose.section, reading: pose.reading, shift: rig.lean, spot });
+    const { section, reading } = pose;
+    cb.frame?.({ T, section, reading, shift: rig.lean, spot, role: Math.round(roleAt(T)) });
     world.word = 0;
   };
   const frame = (dt: number): void => {
@@ -175,7 +177,13 @@ export async function build(
     hands?.update(world.time, dt);
     play?.waits(covered);
     if (world.ahead) world.ahead.loose = !!(play?.active || bench.place);
-    world.frame(dt, bench.place ?? (play?.active ? play.place.bind(play) : route));
+    const place = bench.place ?? (play?.active ? play.place.bind(play) : route);
+    world.frame(dt, (time, d) => {
+      place(time, d);
+      // the thread of roles turns with the page alone, so that the film of this, and its recorder, turn it alike
+      const T = bench.at ?? scroll?.T ?? 0;
+      world.marksOf.ledger.board.turn(roleAt(still ? settled(T) : T));
+    });
     if (play?.active) world.word = 0;
     world.finds.update(
       cam,
@@ -335,6 +343,7 @@ export async function build(
       if (play!.active) play!.leave(SECTIONS.indexOf(id));
       else scroll!.fly(SECTIONS.indexOf(id), instant);
     },
+    step: (by) => scroll!.step(by),
     jumpTo: (T) => {
       land();
       scroll!.jump(T);

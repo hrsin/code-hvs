@@ -201,7 +201,7 @@ export async function createEngine(
       if (stop.signal.aborted) return park();
       c.handle.setMood(mood, true);
       c.handle.setCovered(false);
-      c.handle.jumpTo(holdRest(film.section));
+      c.handle.jumpTo(film.rest);
       if (!c.timed) {
         const fast = await fastEnough(clock(stop.signal), o.auto ? undefined : 1);
         if (city !== c) return;
@@ -244,6 +244,7 @@ export async function createEngine(
       return slow;
     },
     scrollToSection: (id) => (front && city ? city.handle : film).scrollToSection(id),
+    step: (by) => (front && city ? city.handle : film).step(by),
     setMood: change,
     setDay: (d, instant) => change(d >= 0.5 ? 'day' : 'night', instant),
     setCovered: (v) => {

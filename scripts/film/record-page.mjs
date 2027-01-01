@@ -1,24 +1,14 @@
 // In the page, served by the dev server: builds the city of a tier, moves it through the film and encodes each picture.
 import { newTick } from '../../src/core/city/halcyon/engine/compile.ts';
 import { TIERS } from '../../src/core/city/halcyon/engine/quality.ts';
-import { holdRange, holdRest } from '../../src/core/city/halcyon/camera/holds.ts';
+import { STANDS } from '../../src/core/city/halcyon/camera/holds.ts';
 import { sceneContent } from '../../src/core/city/halcyon/port/content.ts';
 import { spotOf } from '../../src/core/city/halcyon/engine/spots.ts';
 import { build } from '../../src/core/city/halcyon/scene.ts';
 import { CONTENT } from '../../src/core/city/readContent.ts';
-import { FLIGHTS, LENGTH, RESTS, restRange } from '../../src/core/city/film/timing.ts';
+import { FLIGHTS, LENGTH, RESTS, restRange, scrollAt } from '../../src/core/city/film/timing.ts';
 import { encoder } from './encoding.mjs';
 import { reader } from './nv12.mjs';
-
-/** Where the scroll stands at a second of the film: what film/timing.ts plays, the other way round. */
-function scrollAt(sec) {
-  for (let i = 0; i < RESTS.length; i++) {
-    const end = restRange(i)[1];
-    if (sec < end || i === RESTS.length - 1) return holdRest(i);
-    const u = (sec - end) / FLIGHTS[i];
-    if (u < 1) return holdRange(i)[1] + (holdRange(i + 1)[0] - holdRange(i)[1]) * u;
-  }
-}
 
 async function city(mood, tier, width, height) {
   for (const e of document.body.children) e.style.display = 'none';
@@ -59,12 +49,18 @@ async function city(mood, tier, width, height) {
     spot: (i) => spotOf(i, cam, 1, 1),
     device: renderer.backend.device,
     draw(sec, dt) {
-      s.scroll.T = scrollAt(Math.max(0, sec));
+      const T = scrollAt(Math.max(0, sec));
+      // from Contact back to the roles the film leaps: what the camera was doing there ends with it
+      if (Math.abs(T - s.scroll.T) > LEAP) s.rig.cut(s.line.locate(T).section);
+      s.scroll.T = T; // s.frame turns the thread of roles by it, with the same roleAt as the page
       newTick(renderer);
       s.frame(dt);
     },
   };
 }
+
+/** Screens of the scroll between two pictures that only a cut can cross. */
+const LEAP = 1;
 
 /** Seconds `from` to `to` of the film (all of it, without them). */
 export async function record({ mood, tier, width, height, fps, bitrate, from = 0, to = LENGTH }) {
@@ -74,19 +70,25 @@ export async function record({ mood, tier, width, height, fps, bitrate, from = 0
   });
   const picture = reader(c.device, c.canvas);
   // two seconds nobody sees: blur, drift and traffic settle first
-  for (let i = fps * 2; i > 0; i--) {
-    c.draw(from - i / fps, 1 / fps);
-    if (i % 4 === 0) await c.device.queue.onSubmittedWorkDone();
-  }
+  const settle = async (sec, still) => {
+    for (let i = fps * 2; i > 0; i--) {
+      c.draw(still ? sec : sec - i / fps, 1 / fps);
+      if (i % 4 === 0) await c.device.queue.onSubmittedWorkDone();
+    }
+  };
+  await settle(from, false);
   let stop = -1;
   const first = Math.round(from * fps);
   const end = Math.round(Math.min(to, LENGTH) * fps);
   for (let n = first; n < end; n++) {
+    if (n > first && Math.abs(scrollAt(n / fps) - scrollAt((n - 1) / fps)) > LEAP)
+      await settle(n / fps, true);
     c.draw(n / fps, 1 / fps);
     const rest = RESTS.findIndex(
       (s, i) => n / fps >= restRange(i)[0] + s / 2 && n / fps < restRange(i)[1],
     );
-    if (rest > stop) await window.say(`stop ${rest}: ${JSON.stringify(c.spot((stop = rest)))}`);
+    if (rest > stop)
+      await window.say(`stop ${rest}: ${JSON.stringify(c.spot(STANDS[(stop = rest)].section))}`);
     await picture((nv12) => enc.add(nv12, n - first));
     if ((n - first) % 600 === 0) await window.say(`frame ${n - first} of ${end - first}`);
   }

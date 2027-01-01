@@ -216,7 +216,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
     engine?.setBack(0);
   }, [over, opening, engine]);
 
-  // Keyboard: ↑/↓ or PageUp/PageDown step between sections.
+  // Keyboard: ↑/↓ or PageUp/PageDown step between sections, and between the roles at Experience.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
@@ -235,11 +235,7 @@ export function App({ quality, arrive }: { quality: EngineOptions | null; arrive
       const up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
       if (!down && !up) return;
       e.preventDefault();
-      const next = Math.max(
-        0,
-        Math.min(SECTION_IDS.length - 1, activeRef.current + (down ? 1 : -1)),
-      );
-      engine.scrollToSection(SECTION_IDS[next]);
+      engine.step(down ? 1 : -1); // a role at a time at Experience
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

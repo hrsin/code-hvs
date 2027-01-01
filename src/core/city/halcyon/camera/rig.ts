@@ -4,13 +4,13 @@ import type { Spot } from './timeline';
 /** How far the hand may wander at each stop, in metres, and how far the camera glides on towards its subject. */
 const WANDER = [0.5, 0.35, 0.03, 0.35, 0.02];
 const GLIDE = [3, 3, 0.3, 2, 0.4];
-/** Share of a tall screen's half height that the picture is raised by, to clear the text below. Less at Projects, whose panels would slide under the buttons at the top. */
-const RAISE = [0.3, 0.3, 0.23, 0.3, 0.3];
-/** Metres a tall screen stands further back at Skills, so that the whole tree is in its narrow picture. */
-const PULL = 60;
-/** How much of that applies: it comes in over the end of the flight to the tree, and goes in the first seconds of the one after. */
+/** Share of a tall screen's half height that the picture is raised by, to clear the text below. Less at Projects, whose panels would slide under the buttons at the top, and hardly any at Experience, where the word over the roles has to stay below them and the text is only a strip. */
+const RAISE = [0.3, 0.04, 0.23, 0.3, 0.3];
+/** Metres a tall screen stands further back: at Skills, so that the whole tree is in its narrow picture. At Experience it stands nearer, so that the one role in the middle can be read. */
+const PULL: Readonly<Record<number, number>> = { 1: -17, 3: 60 };
+/** How much of that applies: it comes in over the end of the flight there, and goes in the first part of the one after. */
 export function pulled(p: Pick<Spot, 'section' | 'flight'>): number {
-  if (p.section !== 3) return 0;
+  if (!PULL[p.section]) return 0;
   if (!p.flight) return 1;
   const t = Math.min(1, p.flight > 0.5 ? (p.flight - 0.5) / 0.5 : Math.max(0, 1 - p.flight / 0.2));
   return t * t * (3 - 2 * t);
@@ -96,7 +96,7 @@ export class Rig {
         this.q.setFromAxisAngle(this.e.set(1, 0, 0), -Math.atan(half * this.raise) * tall),
       );
     }
-    const back = this.back + PULL * pulled(p) * tall;
+    const back = this.back + (PULL[p.section] ?? 0) * pulled(p) * tall;
     if (back) cam.translateZ(back);
     // `shift` slides the picture sideways without turning the camera, so towers stay upright
     const film = -p.shift * (1 - tall) * cam.aspect * 2 * half * cam.getFilmWidth();
