@@ -85,3 +85,12 @@
     inset-inline: 11px;
   }
 }
+/* a page at 400% (WCAG 1.4.10): the words take all there is */
+@media (max-width: 359px) {
+  .ways__go {
+    padding: 0 4px;
+  }
+  .ways__go::after {
+    inset-inline: 4px;
+  }
+}
