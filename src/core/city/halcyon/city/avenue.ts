@@ -20,6 +20,7 @@ import { repeat } from './repeat';
 import type { Job, Shown } from './later';
 import { bush, tree } from './parts';
 import { R, HERALD_Z, shelter, kiosk, plaza } from './avenue-parts';
+import { RIVER } from './corridors';
 
 /** The hand-built part of the canyon floor runs between these two z. Everything north and south of it comes from here, in pieces one lamp long. */
 export const FLOOR: [number, number] = [LAMP_0 - LAMP_GAP / 2, LAMP_0 + LAMP_GAP * 37.5];
@@ -32,6 +33,9 @@ const NORTH = -2760;
 
 /** Metres at which a stretch changes between full street furniture and plain shapes, at most. */
 const NEAR = 240;
+
+/** Metres from the Herald's tower to the last lamp of the avenue on either side: the river's ring and its quay lie between. */
+const SHORE = RIVER.outer + RIVER.quay + 11;
 
 const HOLD = 40;
 
@@ -115,8 +119,8 @@ export class Avenue {
       }
     };
     fill(38, 1, SOUTH);
-    fill(-1, -1, HERALD_Z + 116);
-    fill(Math.floor((HERALD_Z - 116 - LAMP_0) / LAMP_GAP), -1, NORTH);
+    fill(-1, -1, HERALD_Z + SHORE);
+    fill(Math.floor((HERALD_Z - SHORE - LAMP_0) / LAMP_GAP), -1, NORTH);
     const runs = new Map<number, typeof all>();
     for (const p of all) {
       const k = Math.floor(p.z / 330);
@@ -168,7 +172,7 @@ export class Avenue {
       this.stretches.push(s);
     }
     const p = new Kit();
-    plaza(this.rng, p, halos);
+    plaza(p, halos);
     const b = new BundleGroup();
     this.triangles += p.triangles;
     for (const [k, g] of geometries(p)) {

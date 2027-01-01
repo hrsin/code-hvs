@@ -17,6 +17,8 @@ import { PLATFORMS } from './aloft/monorail';
 import { TREE } from '../city/marks/tree';
 import { BLOCK_HALF } from '../city/outskirts';
 import { DECK } from '../city/marks/deck/plan';
+import { RIVER } from '../city/corridors';
+import { atMouth, QUAY_Y } from '../city/river-plan';
 import { clearOf, PAVED, pavement, ring } from './pavements';
 
 /** Sky bridges with pavements: height, where along the canyon, width (city/block.ts builds them). */
@@ -170,7 +172,16 @@ export function crowds(
   add(
     [
       ...ring(hx, hz, 1.65, 65.5, 16, [[1, 5]], undefined, Math.PI / 16, 0.38),
-      ...ring(hx, hz, 0.18, 121, 16, [[1.3, 8]], (a) => Math.abs(Math.sin(a)) * 121 < 66)
+      // along the river's quay, between the lamps and the trees, and not where a bridge or the canal cuts it
+      ...ring(
+        hx,
+        hz,
+        QUAY_Y,
+        RIVER.outer + 4.4,
+        16,
+        [[1, 8]],
+        (a) => Math.abs(Math.sin(2 * a)) > 0.9 || atMouth(a, 24),
+      )
         .flatMap(clear)
         .filter(alone),
     ],

@@ -149,6 +149,16 @@ export class Sky {
     };
     this.dome.name = 'sky';
   }
+  /** The sky as still water shows it: the painting alone, without stars or haze. */
+  readonly mirror = Fn(([d]: N[]) => {
+    const q = skyUv(d).toVar();
+    const at = vec2(q.x.add(this.drift), q.y);
+    return mix(
+      texture(this.panos[0].texture, at).level(0).rgb,
+      texture(this.panos[1].texture, at).level(0).rgb,
+      this.fade,
+    );
+  });
   private density = Fn(([p]: N[]) => {
     const h = p.y
       .sub(BASE)

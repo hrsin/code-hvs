@@ -2,6 +2,7 @@ import type { Rng } from '../engine/rng';
 import type { Emitter } from '../engine/glow';
 import type { Post } from '../life/walks';
 import type { Kit, P3 } from './kit';
+import { RIVER } from './corridors';
 import { tree } from './parts';
 import { furnish, shopRow } from './shops';
 export const CANYON = 47.5;
@@ -126,9 +127,36 @@ export function street(
   }
   return E;
 }
-/** The bare road under the whole map. Drawn after everything that stands on it, so none of it is shaded twice. */
+/**
+ * The bare road under the whole map, open where the river runs. Drawn after everything that stands on it, so none of it is
+ * shaded twice. The opening is cut in steps whose edges all lie under the quays, so that every piece keeps the map's own grain.
+ */
 export function ground(k: Kit): void {
-  k.flat('solid', -9200, -9200, 9200, 9200, -0.2, { surf: 'asphalt' });
+  const ALL = 9200;
+  const { x, z, outer, quay, half } = RIVER;
+  const lay = (x0: number, z0: number, x1: number, z1: number): void =>
+    k.flat('solid', x0, z0, x1, z1, -0.2, { surf: 'asphalt' });
+  const under = outer + 1;
+  const last = outer + quay - 1;
+  // west of the tower the canal takes the middle, so the steps on that side end above it
+  const bank = half + quay / 2;
+  lay(-ALL, z + bank, x - last, ALL);
+  lay(-ALL, -ALL, x - last, z - bank);
+  lay(x + last, -ALL, ALL, ALL);
+  let from = 0;
+  while (from < under) {
+    const w = Math.sqrt(under * under - from * from);
+    const to = Math.sqrt(last * last - w * w);
+    for (const s of [-1, 1]) {
+      const [a, b] = s > 0 ? [z + from, z + to] : [z - to, z - from];
+      lay(x + w, a, x + last, b);
+      const low = Math.max(from, bank);
+      if (low < to) lay(x - last, s > 0 ? z + low : a, x - w, s > 0 ? b : z - low);
+    }
+    from = to;
+  }
+  lay(x - last, z + from, x + last, ALL);
+  lay(x - last, -ALL, x + last, z - from);
 }
 /** Twin-globe lamp standard. `across` turns its arms across the canyon. */
 export function standard(k: Kit, x: number, z: number, across: boolean): void {

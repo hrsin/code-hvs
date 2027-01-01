@@ -9,7 +9,7 @@ import type { Copy } from './repeat';
 import { blockOf, inStrip } from './limit';
 import { Box3 } from 'three/webgpu';
 import { H } from './plots';
-import { inCorridor } from './corridors';
+import { inCorridor, toRiver } from './corridors';
 
 /** Half the side of a paved block. Lamps stand 1.4 m in from its kerb and trees 3 m. */
 export const BLOCK_HALF = H;
@@ -92,6 +92,7 @@ export class Outskirts extends Wide {
           d > REACH ||
           Math.abs(x) < 80 ||
           inCorridor(x, z, 44) ||
+          toRiver(x, z) < 58 ||
           near.has(key(x, z)) ||
           rng.chance(0.18 + 0.5 * (d / REACH) ** 2)
         ) {

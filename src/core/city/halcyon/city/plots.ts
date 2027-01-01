@@ -1,14 +1,14 @@
 import { Wide } from './wide';
 import type { Mats } from './block';
 import type { Rng } from '../engine/rng';
-import type { Spot } from './plan';
+import { PLOT, type Spot } from './plan';
 import type { Gaps } from './clearance';
 import type { Shown } from './later';
 import { Kit } from './kit';
 import { bush } from './parts';
 
 /** Half the width of a city block. */
-export const H = 43;
+export const H = PLOT;
 
 /** Metres at which a phone's trees, kerbs and paint begin. */
 const CLOSE = 260;
