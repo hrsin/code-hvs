@@ -20,6 +20,7 @@ import { repeat } from './repeat';
 import type { Job, Shown } from './later';
 import { bush, tree } from './parts';
 import { R, HERALD_Z, shelter, kiosk, plaza } from './avenue-parts';
+import { RIVER } from './corridors';
 
 /** The hand-built part of the canyon floor runs between these two z. Everything north and south of it comes from here, in pieces one lamp long. */
 export const FLOOR: [number, number] = [LAMP_0 - LAMP_GAP / 2, LAMP_0 + LAMP_GAP * 37.5];
@@ -32,6 +33,9 @@ const NORTH = -2760;
 
 /** Metres at which a stretch changes between full street furniture and plain shapes, at most. */
 const NEAR = 240;
+
+/** Metres from the Herald's tower to the last lamp of the avenue on either side: the river's ring and its quay lie between. */
+const SHORE = RIVER.outer + RIVER.quay + 11;
 
 const HOLD = 40;
 
@@ -115,8 +119,8 @@ export class Avenue {
       }
     };
     fill(38, 1, SOUTH);
-    fill(-1, -1, HERALD_Z + 116);
-    fill(Math.floor((HERALD_Z - 116 - LAMP_0) / LAMP_GAP), -1, NORTH);
+    fill(-1, -1, HERALD_Z + SHORE);
+    fill(Math.floor((HERALD_Z - SHORE - LAMP_0) / LAMP_GAP), -1, NORTH);
     const runs = new Map<number, typeof all>();
     for (const p of all) {
       const k = Math.floor(p.z / 330);
@@ -168,7 +172,7 @@ export class Avenue {
       this.stretches.push(s);
     }
     const p = new Kit();
-    plaza(this.rng, p, halos);
+    plaza(p, halos);
     const b = new BundleGroup();
     this.triangles += p.triangles;
     for (const [k, g] of geometries(p)) {
@@ -238,8 +242,8 @@ export class Avenue {
     k.box('pavers', 0, -0.2, 0, 6.4, 0.42, LAMP_GAP, {}, 'bns');
     for (const s of [-1, 1]) k.box('kerb', s * 3.1, -0.2, 0, 0.34, 0.45, LAMP_GAP, {}, 'bns');
     if (kind === 'crossing') return posts;
-    // clipped hedges in long stone troughs, with a tree at each end
-    k.box('limestoneTrim', 0, 0.22, 0, 3, 0.6, 15, {});
+    // clipped hedges in long steel troughs, with a tree at each end
+    k.box('gunmetal', 0, 0.22, 0, 3, 0.6, 15, {});
     for (let i = 0; i < (full ? 9 : 4); i++) {
       bush(k, 0, 1.15, -6.4 + (i * 12.8) / (full ? 8 : 3), full ? 1.15 : 1.9, rng, full ? 6 : 4);
     }

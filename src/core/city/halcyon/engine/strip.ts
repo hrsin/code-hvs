@@ -3,6 +3,7 @@ import { T, type N } from './tsl';
 import { skyOpen, streetLight, U } from './air';
 import { hash1, slots, tangentOf, WARM, type Shared } from './solid';
 import { isLit, lampTone } from './glass';
+import { neighbours, sheen, skyward } from './mirror';
 import { SURF_NAMES, SURFACES } from '../city/surfaces';
 const {
   Fn,
@@ -33,16 +34,20 @@ const {
   select,
 } = T;
 /** A column of windows between two piers, seen from more than about 150 m: one flat face, painted, melting to its average before it can shimmer. aCell.zw is metres; aux: spandrel surface, window height %, lit bias %, floor height in decimetres. */
-export function stripMaterial({ scans, glow }: Shared, tint?: N): MeshStandardNodeMaterial {
+export function stripMaterial({ scans, glow, alone }: Shared, tint?: N): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial();
   const P = slots();
   const aux = varying(attribute('aAux', 'vec4'));
   const info = varying(attribute('aInfo', 'vec4'));
   const cell = varying(attribute('aCell', 'vec4'));
   const A = uniformArray(
+    SURF_NAMES.map((n) => new Vector4(...SURFACES[n].a, SURFACES[n].metal)),
+    'vec4',
+  );
+  const B = uniformArray(
     SURF_NAMES.map((n) => {
       const s = SURFACES[n];
-      return new Vector4(...s.a, s.metal);
+      return new Vector4(s.rough, s.glass ? 1 : 0, s.clean, 0);
     }),
     'vec4',
   );
@@ -80,6 +85,7 @@ export function stripMaterial({ scans, glow }: Shared, tint?: N): MeshStandardNo
     const winM = mix(win, frac, far).toVar();
     const id = int(aux.x.add(0.5));
     const sp = A.element(id).toVar();
+    const how = B.element(id).toVar();
     const n = normalize(normalWorldGeometry).toVar();
     const bay = floor(q.x.sub(x).mul(2).add(0.5)).add(
       select(w.greaterThan(9), floor(x.div(3.6)), float(0)),
@@ -129,12 +135,15 @@ export function stripMaterial({ scans, glow }: Shared, tint?: N): MeshStandardNo
     const v = normalize(cameraPosition.sub(positionWorld));
     const t = tangentOf(n);
     const tilt = hash1(room.add(9)).sub(0.5).mul(0.05).mul(far.oneMinus());
-    let wall = sp.xyz.mul(d.sub(0.5).mul(1.1).add(0.92)).mul(
+    const weather = how.z.mul(-1.15).add(1).max(0.08).toVar();
+    let wall = sp.xyz.mul(d.sub(0.5).mul(1.1).mul(weather).add(0.92)).mul(
       float(1)
-        .sub(smoothstep(0.44, 0.72, run).mul(0.4))
+        .sub(smoothstep(0.44, 0.72, run).mul(0.4).mul(weather))
         .mul(info.z),
     );
     if (tint) wall = wall.mul(tint);
+    // behind the glass between two storeys lies the floor, so those panes look darker than the windows
+    wall = wall.mul(how.y.mul(-0.5).add(1));
     // big panes are never flat: what they mirror runs and ripples
     const rip = grain.ba.sub(0.5).mul(winM).mul(frac.mul(0.34)).toVar();
     const nn = normalize(n.add(t.mul(tilt.add(rip.x))).add(vec3(0, 1, 0).mul(rip.y)));
@@ -150,18 +159,38 @@ export function stripMaterial({ scans, glow }: Shared, tint?: N): MeshStandardNo
       )
       .add(streetLight(positionWorld, nn));
     const under = exp(cell.x.min(cell.x.oneMinus()).mul(w).div(-0.45)).mul(0.45).oneMinus(); // piers either side keep the strip in their shade
-    P.nn.assign(nn); // big sheets of coated glass mirror far more of the sky than an old sash window does
-    const coat = winM.mul(smoothstep(0.42, 0.75, frac)).toVar();
-    P.metal.assign(sp.w.mul(winM.oneMinus()).add(coat.mul(0.62)));
-    P.rough.assign(mix(float(0.72), mix(0.08, 0.3, far), winM));
-    P.ao.assign(info.z.mul(skyOpen(positionWorld, nn)).mul(under));
+    P.nn.assign(normalize(nn.add(skyward(n).mul(max(how.z, winM))))); // big sheets of coated glass mirror far more of the sky than an old sash window does
+    // in a wall of coated glass the windows wear the same coat
+    const big = max(smoothstep(0.42, 0.75, frac), how.z.mul(0.85)).toVar();
+    const coat = winM.mul(max(big, how.y)).toVar();
+    P.metal.assign(sp.w.mul(winM.oneMinus()).add(coat.mul(mix(0.62, sp.w, how.y))));
+    const rough = mix(
+      how.x.add(smoothstep(0.25, 1.4, pxm).mul(how.z).mul(0.16)),
+      mix(0.08, 0.3, far),
+      winM,
+    ).toVar();
+    P.rough.assign(rough);
+    const near = neighbours(
+      alone,
+      positionWorld,
+      nn,
+      v.negate(),
+      rough,
+      max(pxm, py.mul(fh)),
+    ).toVar();
+    const shown = near.a.mul(smoothstep(0.35, 0.8, P.metal)).toVar();
+    P.ao.assign(info.z.mul(skyOpen(positionWorld, nn)).mul(under).mul(shown.mul(0.9).oneMinus()));
     const alb = clamp(
       mix(
         wall,
         mix(
-          vec3(0.018, 0.024, 0.028),
-          vec3(0.3, 0.4, 0.42).mul(hash1(room.add(11)).mul(0.35).add(0.75)),
-          smoothstep(0.42, 0.75, frac),
+          mix(
+            vec3(0.018, 0.024, 0.028),
+            vec3(0.3, 0.4, 0.42).mul(hash1(room.add(11)).mul(0.35).add(0.75)),
+            big,
+          ),
+          sp.xyz,
+          how.y,
         ),
         winM,
       ),
@@ -173,6 +202,12 @@ export function stripMaterial({ scans, glow }: Shared, tint?: N): MeshStandardNo
         .mul(shade)
         .mul(fres.oneMinus())
         .mul(1.15)
+        .add(
+          near.rgb
+            .mul(shown.div(max(near.a, 0.01)))
+            .mul(sheen(alb, nn, v.negate()))
+            .mul(under),
+        )
         .add(alb.mul(here).mul(under).mul(coat.mul(0.8).oneMinus())),
     );
     return alb;

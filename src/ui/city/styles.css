@@ -56,14 +56,12 @@
   --type-body: 'Instrument Sans Variable', system-ui, sans-serif;
   --brand: #eebf62;
   --brand-deep: #6d4600; /* as text on the pale mist of day */
-  --brand-fill: #91610f; /* the opening's letters, by day */
   --brand-line: #b9822c; /* the plates' unlit metal, by day */
   color-scheme: dark;
 }
 html[data-brand='teal'] {
   --brand: #8adfd6;
   --brand-deep: #00565c;
-  --brand-fill: #006a70;
   --brand-line: #3f918c;
 }
 
@@ -251,11 +249,6 @@ a {
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.2s var(--ease) 0.2s;
-}
-.ui.is-ready {
-  opacity: 1;
 }
 .ui [data-ui] {
   pointer-events: auto;

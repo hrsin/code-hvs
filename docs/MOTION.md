@@ -53,10 +53,11 @@ The shell and behavior tables above now apply to the lab and the 404 page only.
 
 | Animation | Where | Trigger |
 |---|---|---|
-| Camera flight | `core/city/engine/Engine.ts`, `rig.ts`, `timeline.ts` | Scroll, the rail, the menu |
+| Camera flight | `core/city/halcyon/camera/` (`scroll.ts`, `timeline.ts`, `rig.ts`) | Scroll, the rail, the menu |
 | Night, dusk, day | `ui/city/ui/SkySwitch.tsx` (`engine.setMood`) | The switch in the bar |
-| The opening: mist that clears through the name | `ui/city/ui/Opening.tsx`, `core/city/opening/` (timing, place of the letters), `engine.setBack` | The first visit in a tab, at `/` without a section. It opens when the city is there, or after 6.5 s; any key, wheel, touch or Skip ends it. Never with reduced motion |
-| Free flight, photo mode | `ui/city/ui/play/` | The buttons, F and P; Esc goes back |
+| The opening: gates whose lights follow the loading, and a name that becomes the headline | `ui/layout/Gates.astro`, `ui/city/ui/Opening.tsx`, `core/city/opening/` (times, lights, ways of the words), `engine.setBack` | The first visit in a tab, at `/` without a section. They part when the city is there, or after 7 s; on touch devices at once. Any key, wheel, click, touch or Skip opens them. Never with reduced motion |
+| The thread of roles turns | `core/city/halcyon/city/marks/billboard.ts`, `camera/holds.ts` (`roleAt`) | Scroll, swipe or arrow key at Experience. A cut with reduced motion |
+| Free flight, photo mode | `ui/city/ui/play/`, `core/city/halcyon/camera/{flight,spring,views}.ts` | The buttons, F and P; Space changes the view; Esc goes back |
 | Controls step back | `ui/city/ui/useIdle.ts`, `live.css` | 5 s without input |
 | Large headlines open from narrow to wide | `ui/city/type/Headline.tsx`, `core/city/type/fit.ts` | A section of the home page arrives |
 | Words that act: letters that stack, a wave, 20x, 190+, 40% | `core/city/type/acts.ts` | The same; at once in their finished state with reduced motion |

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /** The words and numbers of flying, photographing and arriving; the flight itself is the city's. */
 import { afterEach, describe, expect, it } from 'vitest';
 import { ARRIVED_KEY, bootArrival } from '../../../../src/core/city/arrival';
@@ -29,7 +30,7 @@ describe('the flight panel', () => {
     expect(edgeAdvice(limit(1, 0.99), false)?.say).toBe('You have reached the edge');
   });
   it('names the key for coming down only where there are keys', () => {
-    expect(edgeAdvice(limit(0, 0.5, true), false)?.way).toBe('Come down (Shift)');
+    expect(edgeAdvice(limit(0, 0.5, true), false)?.way).toBe('Come down (Q)');
     expect(edgeAdvice(limit(0, 0.5, true), true)?.way).toBe('Come down');
   });
 });

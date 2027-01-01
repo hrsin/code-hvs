@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /** ADR-080: dragging cards into each other's places, by pointer or keys, saved in a cookie. */
 import { afterEach, describe, expect, it } from 'vitest';
 import * as reorder from '@core/behaviors/reorder';

@@ -92,7 +92,7 @@ export function limbs(
   const w = (x: number, y: number, z: number): P3 => [c * x + s * z, y, -s * x + c * z];
   const line = (p: readonly P3[], r0: number, r1: number): void => {
     for (let i = 0; i + 1 < p.length; i++) {
-      tube(k, p[i]!, p[i + 1]!, r0 + ((r1 - r0) * i) / p.length, 'ceramic', 8);
+      tube(k, p[i]!, p[i + 1]!, r0 + ((r1 - r0) * i) / p.length, 'satinAluminium', 8);
       const lift = (q: P3, f: number): P3 => [
         q[0],
         q[1] + (r0 + ((r1 - r0) * f) / p.length) * 0.98,
@@ -103,7 +103,7 @@ export function limbs(
   };
   const cup = (p: P3, r: number): void => {
     k.lathe(
-      'ceramic',
+      'satinAluminium',
       p[0],
       p[2],
       [

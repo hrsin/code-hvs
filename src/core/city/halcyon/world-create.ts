@@ -31,7 +31,7 @@ import { loadHerald } from './life/herald/model';
 import { clearance, gaps } from './city/clearance';
 import { behind, sample } from './city/route';
 import { shownFrom } from './city/later';
-import { BACK } from '../opening/sheet';
+import { BACK } from '../opening/tempo';
 import { skylineAhead } from './city/skyline-ahead';
 import { HERALD, Landmarks } from './city/landmarks';
 import { Hologram } from './life/herald/hologram';
@@ -40,6 +40,7 @@ import { Vehicle } from './life/vehicle';
 import { SunMap } from './engine/sunmap';
 import { Sun } from './engine/light';
 import { Sky } from './engine/sky';
+import { Backdrop } from './city/backdrop';
 import { Post } from './engine/post';
 import { together } from './engine/front';
 import { MoodBlend } from './engine/blend';
@@ -68,7 +69,7 @@ function materials(picture: Scans, screens: Texture, coarse: boolean) {
   const lens = T.texture!(picture);
   const scans = lens as unknown as Scans;
   const glow = coarse ? new GlowGrid(32, 24, 32) : new GlowGrid();
-  const shared = { scans, reliefs: reliefTexture(), glow };
+  const shared = { scans, reliefs: reliefTexture(), glow, alone: coarse };
   const tint = T.attribute!('aTint', 'vec3');
   const lamp = lampMaterial(screens);
   const leaf = leafMaterial(glow);
@@ -146,7 +147,7 @@ export async function createWorld(
     document.fonts.load('16px "IBM Plex Mono"'),
   ]);
   mark('files');
-  o.progress(0.2, 'Cutting the stone');
+  o.progress(0.2, 'steel');
   await o.pause();
   screens.colorSpace = SRGBColorSpace;
   screens.anisotropy = 4;
@@ -168,7 +169,7 @@ export async function createWorld(
   {
     let n = 0;
     for (const chapter of block.build()) {
-      if (chapter) o.progress(0.2 + Math.min(0.55, ++n * 0.045), 'Raising the towers');
+      if (chapter) o.progress(0.2 + Math.min(0.55, ++n * 0.045), 'towers');
       await pace.rest();
     }
   }
@@ -176,7 +177,7 @@ export async function createWorld(
   for (const _ of land.build(content, shared, o.quality.route)) await pace.rest();
   scene.add(block.group, land.group);
   mark('city');
-  o.progress(0.8, 'Raising the towers');
+  o.progress(0.8, 'towers');
   await o.pause();
   const herald = new Hologram(model);
   const k = HERALD.h / 3.03;
@@ -197,13 +198,17 @@ export async function createWorld(
   const sky = new Sky(r, scene);
   await pace.rest();
   sun.set(M);
-  scene.add(sky.dome);
+  const backdrop = new Backdrop(sky);
+  scene.add(sky.dome, backdrop.mesh);
+  await pace.rest();
   sky.begin(M, true);
+  block.river.fill(sky);
   await pace.rest();
   block.update(0, cam);
   block.skyline.showAll();
   const hide: Object3D[] = [
     sky.dome,
+    backdrop.mesh,
     herald.group,
     words.group,
     block.swarm.mesh,
@@ -223,7 +228,7 @@ export async function createWorld(
     caughtUp(r),
   );
   mark('sky');
-  o.progress(1, 'Painting the sky');
+  o.progress(1, 'sky');
   await o.pause();
   const front = together([land.tree.skills, land.ledger.board, land.deck.panels.sharp]);
   const post = new Post(r, scene, cam, sunMap, sky.noise, {
@@ -245,6 +250,7 @@ export async function createWorld(
     cars,
     sun,
     sky,
+    backdrop,
     sunMap,
     post,
     glow,

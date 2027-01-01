@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMenu } from '@core/nav/menu';
 import { matchActive, normalizePath } from '@core/nav/activeLink';

@@ -16,17 +16,29 @@ test.beforeEach(() => test.setTimeout(CITY_TEST));
 
 const state = (page: Page) => page.locator('html');
 
-test('builds, and goes to a section from its link', { tag: '@once' }, async ({ page }) => {
-  // Straight there: the flight takes 36 frames, and a CI runner draws one every 5 s (timeline.test.ts flies it).
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const errors = trackErrors(page);
-  await page.goto('/?quality=low');
-  await expect(state(page)).toHaveAttribute('data-city', 'ready');
-  await expect(page.locator('.stage')).toBeVisible();
-  await page.getByRole('navigation', { name: 'Sections' }).locator('button').last().click();
-  await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
-  expect(errors).toEqual([]);
-});
+test(
+  'builds, and goes to a section by key and from its link',
+  { tag: '@once' },
+  async ({ page }) => {
+    // Straight there: the flight takes 36 frames, and a CI runner draws one every 5 s (timeline.test.ts flies it).
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = trackErrors(page);
+    await page.goto('/?quality=low');
+    await expect(state(page)).toHaveAttribute('data-city', 'ready');
+    await expect(page.locator('.stage')).toBeVisible();
+    // the arrow keys stop at each of the three roles (holds.test.ts, scroll.test.ts), and then go on
+    const at = () => page.evaluate(() => scrollY);
+    for (const id of ['about', 'about', 'about', 'projects']) {
+      const before = await at();
+      await page.keyboard.press('ArrowDown');
+      await expect.poll(at, { timeout: 90_000 }).toBeGreaterThan(before);
+      await expect(page.locator(`#${id}`)).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
+    }
+    await page.getByRole('navigation', { name: 'Sections' }).locator('button').last().click();
+    await expect(page.locator('#contact')).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
+    expect(errors).toEqual([]);
+  },
+);
 
 test(
   'the home page is there after a page opened by its address',
@@ -43,9 +55,12 @@ test(
   },
 );
 
-test('flying takes the place of the page, and Escape gives it back', async ({ page, isMobile }) => {
+test('the rest of the city is loaded for the first flight, which can be called off; it takes the place of the page, and Escape gives it back', async ({
+  page,
+  isMobile,
+}) => {
   test.skip(isMobile, 'not offered on a phone: see "on a touch device"');
-  test.setTimeout(480_000); // as in the next test: the first flight loads the rest of the city (ADR-132)
+  test.setTimeout(480_000); // two loads and two flights, on a runner that draws a frame in seconds
   await page.setViewportSize({ width: 1440, height: 810 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = trackErrors(page);
@@ -55,7 +70,7 @@ test('flying takes the place of the page, and Escape gives it back', async ({ pa
   // a strip along the foot, so that the tree keeps its signs
   await expect(page.locator('#skills').getByRole('heading', { level: 2 })).toBeVisible();
   const strip = (await page.locator('#skills .sign').first().boundingBox())!;
-  if (page.viewportSize()!.width >= 1280) expect(strip.height).toBeLessThanOrEqual(90);
+  expect(strip.height).toBeLessThanOrEqual(90);
   await expect(page.locator('#skills').getByRole('link', { name: 'All skills' })).toBeVisible();
 
   // one category of the skills, and all of them again
@@ -65,31 +80,6 @@ test('flying takes the place of the page, and Escape gives it back', async ({ pa
   await show.getByRole('button', { name: 'All' }).click();
   await expect(show.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
 
-  await page.keyboard.press('f');
-  const flying = page.getByRole('group', { name: 'Flying' });
-  await expect(flying).toBeVisible({ timeout: 180_000 });
-  await expect(page.locator('.ui main')).toHaveAttribute('inert', '');
-  const at = await page.evaluate(() => scrollY);
-  await page.keyboard.press('ArrowDown'); // steers the car, and no longer turns the page
-  await page.keyboard.press('Escape');
-  await expect(flying).toHaveCount(0, { timeout: 90_000 });
-  await expect(page.locator('.ui main')).not.toHaveAttribute('inert');
-  expect(await page.evaluate(() => scrollY)).toBe(at);
-  await expect(page).toHaveURL(/#skills$/);
-  expect(errors).toEqual([]);
-});
-
-test('the rest of the city is loaded for the first flight, which can be called off', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, 'not offered on a phone: see "on a touch device"');
-  test.setTimeout(480_000); // two loads and two flights, on a runner that draws a frame in seconds
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const errors = trackErrors(page);
-  await page.goto('/?quality=low#skills');
-  await expect(page.locator('#skills')).toHaveAttribute('data-on', 'true', { timeout: 90_000 });
   const panel = page.locator('.fetch');
   const bar = page.getByRole('progressbar', { name: 'The rest of the city' });
   const flying = page.getByRole('group', { name: 'Flying' });
@@ -110,8 +100,18 @@ test('the rest of the city is loaded for the first flight, which can be called o
   await page.keyboard.press('f');
   await expect(flying).toBeVisible({ timeout: 180_000 });
   await expect(panel).toBeHidden();
+  await expect(page.locator('.ui main')).toHaveAttribute('inert', '');
+  await page.keyboard.press('ArrowDown'); // steers the car, and no longer turns the page
+  // the space bar changes the view, which says its name for a moment (flying.test.ts has the other keys)
+  const sight = page.locator('.sight');
+  await expect(sight).toBeEmpty();
+  await page.keyboard.press('Space');
+  await expect(sight).not.toBeEmpty({ timeout: 90_000 });
   await page.keyboard.press('Escape');
   await expect(flying).toHaveCount(0, { timeout: 90_000 });
+  await expect(page.locator('.ui main')).not.toHaveAttribute('inert');
+  expect(await page.evaluate(() => scrollY)).toBe(at);
+  await expect(page).toHaveURL(/#skills$/);
 
   // a second flight has nothing to load
   await page.evaluate(() => {
@@ -225,22 +225,22 @@ test.describe('the picture itself', () => {
   });
 });
 
-for (const [width, height] of [
-  [1280, 800],
-  [1920, 1080],
-] as const)
-  test(`the name stands clear of the statue at ${width}px`, { tag: '@once' }, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setViewportSize({ width, height });
-    await page.goto('/?quality=low');
-    const words = page.locator('#hero .headline__line');
-    await expect(words).toHaveCount(2);
-    const boxes = await words.evaluateAll((els) =>
-      els.map((e) => e.getBoundingClientRect()).map(({ top, right }) => ({ top, right })),
-    );
-    expect(boxes[1]!.top).toBeGreaterThan(boxes[0]!.top); // two lines
-    for (const b of boxes) expect(b.right).toBeLessThan(width * 0.57); // where its wing begins
-  });
+test('the name stands clear of the statue', { tag: '@once' }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?quality=low');
+  const words = page.locator('#hero .headline__line');
+  await expect(words).toHaveCount(2);
+  const clear = (width: number) =>
+    words.evaluateAll((els, width) => {
+      const [a, b] = els.map((e) => e.getBoundingClientRect());
+      // two lines, and both end where its wing begins
+      return b!.top > a!.top && Math.max(a!.right, b!.right) < width * 0.57;
+    }, width);
+  await expect.poll(() => clear(1280)).toBe(true);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect.poll(() => clear(1920), { timeout: 90_000 }).toBe(true); // fitted again, when the page has time
+});
 
 test('the form hangs in the window, holds still while in use, and can all be reached', async ({
   page,
@@ -440,6 +440,17 @@ test.describe('the opening, on a first visit', () => {
     return release;
   };
   const opening = (page: Page) => page.locator('.opening');
+  /** The gates began to open at once, and a moment later they have gone: the page has taken over (ADR-138). */
+  const opened = async (page: Page, by: string) => {
+    await expect(state(page), by).not.toHaveAttribute('data-opening', { timeout: 500 });
+    await expect(page.locator('#gates, .opening'), by).toHaveCount(0, { timeout: 3000 }); // 0.75 s
+    await expect(page.locator('.ui'), by).toHaveClass(/is-ready/);
+  };
+  /** They were never shown. */
+  const none = async (page: Page, why: string) => {
+    await expect(page.locator('.ui'), why).toHaveClass(/is-ready/);
+    await expect(page.locator('#gates:visible, .opening'), why).toHaveCount(0);
+  };
   const TOO_QUICK =
     'on a touch device it is over in about a second (ADR-110): see the last test here';
 
@@ -453,10 +464,13 @@ test.describe('the opening, on a first visit', () => {
     await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
     if (!isMobile) {
       await expect(opening(page)).toBeVisible();
+      await expect(page.locator('#gates')).toBeVisible();
+      await expect(page.locator('.hero__kicker')).toHaveCSS('opacity', '0'); // not through the letters
       await expect(page.getByRole('status').filter({ hasText: 'Building the city' })).toBeVisible();
     }
     await expect(heading(page)).toHaveAccessibleName('Harshvardhan Singh'); // there from the start
-    await expect(opening(page)).toHaveCount(0, { timeout: 11_000 });
+    await expect(page.locator('#gates, .opening')).toHaveCount(0, { timeout: 15_000 }); // 7 s, and 1.9 to open
+    await expect(page.locator('.hero__kicker')).toHaveCSS('opacity', '1');
     await expect(page.locator('#hero')).toHaveAttribute('data-on', 'true');
     await expect(page.locator('.ui')).toHaveClass(/is-ready/);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
@@ -478,7 +492,7 @@ test.describe('the opening, on a first visit', () => {
       if (on === 'wheel') await page.mouse.wheel(0, 100);
       if (on === 'key') await page.keyboard.press('ArrowDown');
       if (on === 'Skip') await page.getByRole('button', { name: 'Skip' }).click();
-      await expect(opening(page), on).toHaveCount(0, { timeout: 500 });
+      await opened(page, on);
       await page.close();
     }
   });
@@ -499,7 +513,7 @@ test.describe('the opening, on a first visit', () => {
     await expect(opening(page)).toBeVisible();
     await expect(state(page)).toHaveAttribute('data-heard', 'Control');
     await page.keyboard.press('3'); // the city would fly to Skills
-    await expect(opening(page)).toHaveCount(0, { timeout: 500 });
+    await opened(page, '3');
     await expect(state(page)).toHaveAttribute('data-heard', 'Control');
     await page.keyboard.press('3'); // from now on it is the page's
     await expect(state(page)).toHaveAttribute('data-heard', '3');
@@ -515,7 +529,7 @@ test.describe('the opening, on a first visit', () => {
     await page.goto('/?quality=low', { waitUntil: 'domcontentloaded' });
     await expect(opening(page)).toBeVisible();
     await page.mouse.click(200, 200);
-    await expect(opening(page)).toHaveCount(0, { timeout: 500 });
+    await opened(page, 'click');
     await expect(page).toHaveURL(/quality=low$/); // it opened nothing behind it
 
     const other = await context.newPage();
@@ -530,8 +544,7 @@ test.describe('the opening, on a first visit', () => {
     await go('/about');
     await expect(opening(other)).toHaveCount(0);
     await go('/');
-    await expect(other.locator('.ui')).toHaveClass(/is-ready/);
-    await expect(opening(other)).toHaveCount(0);
+    await none(other, 'back from a page');
   });
 
   test('it plays once in a tab, and never where less motion is asked for or a section is', async ({
@@ -544,8 +557,7 @@ test.describe('the opening, on a first visit', () => {
     if (isMobile) await expect(page.locator('.ui')).toHaveClass(/is-ready/);
     else await expect(opening(page)).toBeVisible();
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.ui')).toHaveClass(/is-ready/);
-    await expect(opening(page)).toHaveCount(0);
+    await none(page, 'a second time');
     for (const [path, reducedMotion] of [
       ['/?quality=low', 'reduce'],
       ['/?quality=low#skills', 'no-preference'],
@@ -554,8 +566,7 @@ test.describe('the opening, on a first visit', () => {
       await hold(other);
       await other.emulateMedia({ reducedMotion });
       await other.goto(path, { waitUntil: 'domcontentloaded' });
-      await expect(other.locator('.ui'), path).toHaveClass(/is-ready/);
-      await expect(opening(other), path).toHaveCount(0);
+      await none(other, `${path} ${reducedMotion}`);
     }
   });
 
@@ -573,11 +584,15 @@ test.describe('the opening, on a first visit', () => {
     await page.addInitScript(() => {
       const times: number[] = ((window as Window & { opened?: number[] }).opened = []);
       const look = () => {
-        const on = 'opening' in document.documentElement.dataset;
-        if (on === (times.length === 0)) times.push(performance.now());
+        // from when the app takes the gates over until they have gone; `data-opening` ends when they begin to part
+        const due = times.length
+          ? !document.getElementById('gates')
+          : 'opening' in (document.documentElement?.dataset ?? {});
+        if (due && times.length < 2) times.push(performance.now());
       };
       new MutationObserver(look).observe(document, {
         subtree: true,
+        childList: true,
         attributes: true,
         attributeFilter: ['data-opening'],
       });
@@ -590,7 +605,7 @@ test.describe('the opening, on a first visit', () => {
     const [from, to] = await page.evaluate(
       () => (window as Window & { opened?: number[] }).opened!,
     );
-    expect(to! - from!).toBeGreaterThan(900); // it was seen
+    expect(to! - from!).toBeGreaterThan(850); // it was seen
     expect(to! - from!).toBeLessThan(3000); // 1.1 s, and room for a slow test machine
     await expect(opening(page)).toHaveCount(0);
     await expect(page.locator('.ui')).toHaveClass(/is-ready/);

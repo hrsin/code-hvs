@@ -46,7 +46,7 @@ export function podium(k: Kit, p: Params, h: number): number {
     recess: 0.7,
     bands: false,
   };
-  cornice(k, W, D, 0, [[1.4, 0.35]], 'darkGranite');
+  cornice(k, W, D, 0, [[1.4, 0.35]], 'gunmetal');
   for (const R of sides(W, D, 1.4, h)) facade(k, R, big, lod, rng);
   const y = cornice(
     k,

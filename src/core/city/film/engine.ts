@@ -4,11 +4,12 @@
  * No three.js here: that is the point.
  */
 import { Scroller } from '../halcyon/camera/scroll';
+import { roleAt, settled } from '../halcyon/camera/holds';
 import { locate } from '../halcyon/camera/locate';
 import type { EngineCallbacks, EngineHandle, EngineOptions } from '../halcyon/port/live';
 import { readSections, SECTION_IDS, TOTAL } from '../halcyon/port/timeline';
 import { Reel } from './reel';
-import { filmAt, paceAt, spotIn, TRAVEL } from './timing';
+import { filmAt, isTurning, paceAt, spotIn, TRAVEL } from './timing';
 
 const VEIL =
   'position:fixed;inset:0;background:#07090f;opacity:0;pointer-events:none;transition:opacity .3s ease';
@@ -18,6 +19,8 @@ export interface FilmHandle extends EngineHandle {
   /** The stop the page is in, or nearest to; and whether it stands there. */
   readonly section: number;
   readonly resting: boolean;
+  /** The place on the scroll where that stop rests: at Experience, the role in the middle. */
+  readonly rest: number;
   /** The 3D city shows in its place: page and film stand still. */
   hold(on: boolean): void;
   /** Shows the film again, as soon as it has the picture of this place. */
@@ -34,7 +37,7 @@ export async function createEngine(
   const mood = (typeof o.mood === 'function' ? o.mood() : o.mood) ?? 'night';
   const shape = o.tier === 'phone' ? 'tall' : 'wide';
   const reel = new Reel(canvas, mood, shape);
-  cb.progress?.(0.3, 'Loading the film');
+  cb.progress?.(0.3, 'film');
   try {
     await reel.ready();
     signal?.throwIfAborted();
@@ -65,9 +68,12 @@ export async function createEngine(
   let covered = false;
   let held = false;
   let due = false;
+  /** The page goes up: between two roles the film has a part of its own for that. */
+  let back = false;
   const here = (): [number, number] => {
-    const part = filmAt(scroll.T);
-    return still ? [part[0], part[0]] : part;
+    if (!still) return filmAt(scroll.T, back);
+    const [from] = filmAt(settled(scroll.T));
+    return [from, from];
   };
   let fps = 60;
   let last = performance.now();
@@ -85,21 +91,22 @@ export async function createEngine(
     }
     if (covered || held) return;
     // while the film waits for its next pictures the flight waits too, or it would arrive without it
-    if (cut && reel.at(filmAt(scroll.T))) cut = false;
+    if (cut && reel.at(here())) cut = false;
     scroll.update(cut || reel.waiting ? 0 : Math.min(0.1, ms / 1000));
     const { T } = scroll;
-    const part = filmAt(T);
-    reel.follow(still ? [part[0], part[0]] : part, T > was, paceAt(T));
+    if (T !== was) back = T < was;
+    // on the way back between two roles the film runs on as well
+    reel.follow(here(), T > was || (T < was && isTurning(T)), paceAt(T));
     was = T;
     const p = locate(T, TRAVEL);
     opacities.fill(0);
     opacities[p.section] = p.reading;
     const spot = p.reading > 0 ? spotIn(p.section, innerWidth, canvas.clientHeight, shape) : null;
-    cb.frame?.({ T, opacities, active: p.section, shift: 0, spot });
+    cb.frame?.({ T, opacities, active: p.section, shift: 0, spot, role: Math.round(roleAt(T)) });
   };
   asked = requestAnimationFrame(frame);
   reel.show();
-  cb.progress?.(1, 'Ready');
+  cb.progress?.(1, 'ready');
   cb.ready?.();
 
   const ids = o.content.projects.map((p) => p.id);
@@ -121,6 +128,9 @@ export async function createEngine(
     get resting() {
       return scroll.resting;
     },
+    get rest() {
+      return scroll.rest;
+    },
     hold: (on) => {
       held = scroll.paused = on;
       if (!on) return;
@@ -133,6 +143,7 @@ export async function createEngine(
       reel.follow(here(), false);
     },
     scrollToSection: (id) => scroll.fly(SECTION_IDS.indexOf(id)),
+    step: (by) => scroll.step(by),
     jumpTo: (T) => scroll.jump(T),
     setMood: (m, instant) => reel.setMood(m, instant),
     setDay: (d, instant) => reel.setMood(d >= 0.5 ? 'day' : 'night', instant),
@@ -168,6 +179,7 @@ export async function createEngine(
     fly: nothing,
     photo: nothing,
     leave: nothing,
+    pilot: { view: nothing, flip: nothing },
     lens: { set: nothing, save: () => Promise.reject(new Error('A film cannot be photographed')) },
     dispose: () => {
       cancelAnimationFrame(asked);

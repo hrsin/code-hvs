@@ -79,7 +79,7 @@ describe('chat controller', () => {
   });
 
   it('ignores blank questions and questions while streaming; cuts long ones', async () => {
-    const chat = createChatController(createMockChatClient({ ...instant, delayMs: 5 }));
+    const chat = createChatController(createMockChatClient({ ...instant, delayMs: 1 }));
     await chat.ask('   ');
     expect(chat.state.messages).toHaveLength(0);
     const first = chat.ask('ecu');

@@ -34,13 +34,14 @@ const during = (i: number, u: number): number => starts[i * 2 + 1]! + FLIGHT[i]!
 
 describe('the way', () => {
   const way = wayOf(null, line, false);
-  it('counts the flight to Contact at the pace it is flown', () => {
-    expect(line.stop(4)).toBe(10 + 12 + 14 + 10);
-    expect(way.to).toBe(46);
-    expect(line.along(during(3, 0.5))).toBeCloseTo(36 + 5);
+  it('counts each flight at the pace it is flown', () => {
+    const before = 10 + 12 / 1.75 + 14;
+    expect(line.stop(4)).toBeCloseTo(before + 10);
+    expect(way.to).toBe(line.stop(4));
+    expect(line.along(during(3, 0.5))).toBeCloseTo(before + 5);
   });
   it('begins an approach after a cut where the page does', () => {
-    expect(way.landings[4]).toBeCloseTo(46 - LANDING);
+    expect(way.landings[4]).toBeCloseTo(way.to - LANDING);
   });
   it('has the camera where the page has it', () => {
     const cam = new PerspectiveCamera(50, 1.6);

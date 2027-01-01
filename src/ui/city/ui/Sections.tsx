@@ -25,7 +25,7 @@ function FlyKey() {
   return <SignAction label="Fly the city" onClick={() => engine.fly()} />;
 }
 
-/** a word to a line, as in the opening */
+/** a word to a line: the name on the gates comes here, word by word (opening/gates.ts) */
 const NAME = identity.name.split(' ');
 
 function HeroWords() {
@@ -56,12 +56,9 @@ function HeroWords() {
   );
 }
 
-export const HeroPanel = forwardRef<HTMLElement, { ready: boolean }>(function HeroPanel(
-  { ready },
-  ref,
-) {
+export const HeroPanel = forwardRef<HTMLElement>(function HeroPanel(_, ref) {
   return (
-    <Panel ref={ref} at={0} id="hero" side="hero" label="Introduction" ready={ready}>
+    <Panel ref={ref} at={0} id="hero" side="hero" label="Introduction">
       <HeroWords />
     </Panel>
   );

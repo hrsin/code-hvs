@@ -1,6 +1,6 @@
 /**
  * Dev-only: src/ui/city/mist.css, the city's first view blurred to a mist, about 1 KB for each time of day and shape of
- * screen (ADR-105). In the page's own CSS it is the first thing painted, and the opening (Opening.tsx) draws with it.
+ * screen (ADR-105). In the page's own CSS it is the first thing painted, and it shines through the glass of the gates (gates.css).
  * Run it again when the pictures change: `npm run mist`. sharp is installed with Astro.
  */
 import { writeFileSync } from 'node:fs';

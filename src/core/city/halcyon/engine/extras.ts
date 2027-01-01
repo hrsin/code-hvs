@@ -38,7 +38,7 @@ const {
   dot,
   cameraPosition,
 } = T;
-/** Bare light sources. aux.y: 1 ledge lamp, 2 mast light, 3 street lamp, 4 shop window, 5 cold work light, 6 to 9 the big moving screens, 10 and 11 broad panels of cold and warm light, 12 a furnace. */
+/** Bare light sources. aux.y: 1 ledge lamp, 2 mast light, 3 street lamp, 4 shop window, 5 cold work light, 6 to 9 the big moving screens, 10 and 11 broad panels of cold and warm light, 12 a furnace, 13 and 14 a warm panel and a lamp under a roof, which burn by day as well. */
 export function lampMaterial(pictures?: Texture): MeshBasicNodeMaterial {
   // the glow of banked fires behind tall panes: it breathes, and is brightest low down
   const furnace = mix(
@@ -53,6 +53,7 @@ export function lampMaterial(pictures?: Texture): MeshBasicNodeMaterial {
   const aux = varying(attribute('aAux', 'vec4'));
   const k = floor(aux.y.add(0.5));
   const blink = step(0.55, sin(U.time.mul(2.1).add(aux.z)));
+  const indoors = k.greaterThan(12.5);
   m.colorNode = select(
     k.equal(2),
     vec3(4.5, 0.22, 0.08).mul(blink.mul(0.9).add(0.1)),
@@ -69,7 +70,7 @@ export function lampMaterial(pictures?: Texture): MeshBasicNodeMaterial {
             k.equal(10),
             vec3(0.26, 0.5, 0.64),
             select(
-              k.equal(11),
+              k.equal(11).or(k.equal(13)),
               vec3(0.62, 0.35, 0.15),
               select(k.equal(12), furnace, vec3(5, 2.7, 1.05)),
             ),
@@ -77,7 +78,7 @@ export function lampMaterial(pictures?: Texture): MeshBasicNodeMaterial {
         ),
       ),
     ),
-  ).mul(U.lamps.mul(0.97).add(0.03));
+  ).mul(select(indoors, float(1), U.lamps.mul(0.97).add(0.03)));
   if (pictures) {
     const plain = m.colorNode as N;
     const cell = varying(attribute('aCell', 'vec4'));

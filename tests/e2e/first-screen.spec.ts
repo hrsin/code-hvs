@@ -1,7 +1,5 @@
 // The page can be read before the app is there (ADR-106).
 import { test, expect, type Page } from '@playwright/test';
-import { lockup } from '../../src/core/city/opening/lockup';
-import { face } from '../../src/core/city/opening/lettering';
 
 /** The app never comes. */
 const noApp = (page: Page) => page.route(/CityLayout[^/]*\.js/, (r) => r.abort());
@@ -95,43 +93,29 @@ test('a project’s page neither fades nor prints in again', async ({ page }) =>
   expect(await page.evaluate(() => (window as unknown as { low: string[] }).low)).toEqual([]);
 });
 
-test('the name stands in the mist where the opening draws it', async ({ page }) => {
+test('the name stands on the gates before the app is there, and nothing of the page through them', async ({
+  page,
+}) => {
   await noApp(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.nameplate:visible')).toHaveCount(1);
-  await page.evaluate(() => document.fonts.ready);
-  const got = await page.evaluate(
-    async ({ font }) => {
-      await document.fonts.load(font, 'A');
-      const pen = document.createElement('canvas').getContext('2d')!;
-      pen.font = font;
-      const rows = [...document.querySelectorAll<HTMLElement>('.nameplate span')].filter(
-        (e) => e.offsetWidth,
-      );
-      return {
-        w: innerWidth,
-        h: innerHeight,
-        rows: rows.map((e) => {
-          const box = e.getBoundingClientRect();
-          const m = pen.measureText(e.textContent.trim());
-          return {
-            word: e.textContent.trim(),
-            x: box.x,
-            foot: box.bottom,
-            size: parseFloat(getComputedStyle(e).fontSize),
-            letters: { width: m.width, cap: m.actualBoundingBoxAscent },
-          };
-        }),
-      };
-    },
-    { font: face(100) },
-  );
-  const letters = Object.fromEntries(got.rows.map((r) => [r.word, r.letters]));
-  const drawn = lockup('Harshvardhan Singh', got.w, got.h, (word) => letters[word]!);
-  expect(got.rows.map((r) => r.word)).toEqual(drawn.map((r) => r.word));
-  drawn.forEach((r, i) => {
-    expect(Math.abs(got.rows[i]!.size - r.size), r.word).toBeLessThan(r.size * 0.01 + 1);
-    expect(Math.abs(got.rows[i]!.x - r.x), r.word).toBeLessThan(3);
-    expect(Math.abs(got.rows[i]!.foot - r.y), r.word).toBeLessThan(4);
+  await expect(page.locator('#gates')).toBeVisible();
+  await expect(page.locator('#gates .gates__lit')).toHaveText(['HARSHVARDHAN', 'SINGH']);
+  await expect(page.locator('.hero__kicker')).toHaveCount(0); // the app brings the hero's words, and hides them itself
+  const words = await page.evaluate(async () => {
+    await document.fonts.load("900 expanded 100px 'Archivo Name'", 'A');
+    return [...document.querySelectorAll<HTMLElement>('.gates__word')].map((e) => {
+      const { left, right, top, bottom, width } = e.getBoundingClientRect();
+      const style = getComputedStyle(e);
+      const planned = (Number(style.getPropertyValue('--w')) / 100) * parseFloat(style.fontSize);
+      return { left, right, top, bottom, width, planned, wide: innerWidth };
+    });
   });
+  for (const w of words) {
+    // the size comes from widths measured beforehand: with a stale nameplate.json or another font they part
+    expect(Math.abs(w.width / w.planned - 1), JSON.stringify(w)).toBeLessThan(0.02);
+    expect(w.left).toBeGreaterThanOrEqual(0);
+    expect(w.right).toBeLessThanOrEqual(w.wide);
+  }
+  const [a, b] = words as [(typeof words)[0], (typeof words)[0]];
+  expect(b.left >= a.right || b.top >= a.bottom - 1).toBe(true); // beside it, or under it on a phone
 });

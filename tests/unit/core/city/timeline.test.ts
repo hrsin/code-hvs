@@ -6,6 +6,7 @@ import {
   TOTAL,
 } from '@core/city/engine/timeline';
 import { describe, expect, it } from 'vitest';
+import { midFlight } from '../../helpers/way';
 
 const pairs = SECTION_IDS.slice(1).map((id, i) => ({ id, from: i, to: i + 1 }));
 
@@ -39,7 +40,7 @@ describe('the timeline', () => {
 
   it('shows no card in the middle of a flight', () => {
     for (const { id, from, to } of pairs) {
-      const T = (sectionAnchor(from) + 0.7 + sectionAnchor(to)) / 2;
+      const T = midFlight(from);
       expect(sectionOpacity(from, T) + sectionOpacity(to, T), id).toBeLessThan(0.2);
     }
   });

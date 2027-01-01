@@ -2,4 +2,4 @@
 export { createEngine } from '../halcyon/port/live';
 export type * from '../halcyon/port/live';
 export type { EngineTimings } from '../halcyon/engine/timings';
-export type { Lens, PlayInfo } from '../halcyon/play-types';
+export type { Lens, PlayInfo, ViewId } from '../halcyon/play-types';

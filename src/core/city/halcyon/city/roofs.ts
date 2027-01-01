@@ -25,7 +25,7 @@ export function dressRoof(k: Kit, w: number, d: number, y: number, rng: Rng, wal
     [w / 2 - 0.2, 0, 0.65, d],
     [-w / 2 + 0.2, 0, 0.65, d],
   ] as const) {
-    k.box('limestoneTrim', x, y + 1.2, z, a, 0.2, b, {}, '');
+    k.box('brushedSteel', x, y + 1.2, z, a, 0.2, b, {}, '');
   }
   // garden terrace: timber deck, pergola, planting
   const gx = -w * 0.27;
@@ -152,5 +152,5 @@ export function dressRoof(k: Kit, w: number, d: number, y: number, rng: Rng, wal
 }
 
 function cornicePatch(k: Kit, x: number, z: number, y: number, w: number, d: number): void {
-  cornice(k, w, d, y, [[0.25, 0.25]], 'limestoneTrim', 0, x, z);
+  cornice(k, w, d, y, [[0.25, 0.25]], 'brushedSteel', 0, x, z);
 }

@@ -1,5 +1,5 @@
 // @ts-check
-import { globSync, statSync } from 'node:fs';
+import { existsSync, globSync, statSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import { defineConfig, envField } from 'astro/config';
@@ -20,6 +20,8 @@ const MODE = process.argv.includes('dev') ? 'dev' : 'prod';
 // Static lab sub-project builds ship inside the function, served by the gated
 // /lab/builds/<name>/ route; never from public/, which the CDN serves ungated (ADR-035/037).
 const LAB_BUILD_FILES = globSync('lab-builds/*/**/*').filter((f) => statSync(f).isFile());
+
+const IN_WORKTREE = /[\\/]\.claude[\\/]worktrees[\\/][^\\/]+$/.test(process.cwd());
 
 // https://astro.build/config
 export default defineConfig({
@@ -53,6 +55,14 @@ export default defineConfig({
   },
   vite: {
     plugins: [contentPlugin()],
+    // the wide films (ADR-137) can be missing where the tall ones are there (scripts/city-films.ts)
+    define: {
+      'import.meta.env.PUBLIC_CITY_FILM_WIDE': JSON.stringify(
+        existsSync('public/city-video/night-wide-avc.mp4') ? '1' : '',
+      ),
+    },
+    // A copy of the repo under .claude/worktrees runs on the packages of the main one, three folders up.
+    server: { fs: { allow: ['.', ...(IN_WORKTREE ? ['../../../node_modules'] : [])] } },
     build: {
       // Never inline a processed <script> into the HTML: the CSP allows inline scripts by hash
       // only (ADR-054), and an on-demand lab page can't be hashed at build time. Nor a font: the CSP

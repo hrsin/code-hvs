@@ -98,6 +98,21 @@ city:
   # The home page's roles: cards (one each) or timeline (one card for all).
   experienceCard: cards
   copy:
+    # THE GATES a first visit begins with: what is being done while the city loads, in this order.
+    # `film` is for devices that are shown a film of the city. `said` is for screen readers.
+    gates:
+      said: Building the city
+      skip: Skip
+      skipName: Skip the opening
+      stages:
+        start: Waking the city
+        plans: Reading the plans
+        steel: Cutting the steel
+        towers: Raising the towers
+        sky: Painting the sky
+        lamps: Lighting the lamps
+        film: Bringing in the city
+        ready: Opening the gates
     # HOME PAGE: what the contact form says at its top
     panels:
       contact: Get in touch.

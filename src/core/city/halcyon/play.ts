@@ -1,4 +1,6 @@
-import { BOOST, Flight, type Stick } from './camera/flight';
+import { Flight, still, TOP } from './camera/flight';
+import { Views } from './camera/views';
+import { Helm } from './helm';
 import { Loose } from './camera/loose';
 import type { Walls } from './city/walls';
 import { Beyond } from './beyond';
@@ -7,7 +9,7 @@ import { Quaternion, Vector3 } from 'three/webgpu';
 import type { World } from './world';
 import type { Scroller } from './camera/scroll';
 import type { Timeline } from './camera/timeline';
-import { type Mode, type PlayInfo, KEYS, type Lens } from './play-types';
+import { type Lens, type Mode, type PlayInfo } from './play-types';
 
 /** How the car joins at each stop: seconds flown back along the way in, so that there is room, then which way it points and how far ahead it rises. */
 const LAUNCH: readonly { back: number; yaw?: number; ahead: number; down: number }[] = [
@@ -37,9 +39,9 @@ export class Play {
   private loading: AbortController | null = null;
   /** The visitor stood at a stop when the loading began. */
   private rested = false;
-  private held = new Set<string>();
+  private helm: Helm;
+  private views: Views | null = null;
   private stop = new AbortController();
-  private fingers = new Map<number, { x: number; y: number; x0: number; y0: number }>();
   private t = 0;
   private back = 0;
   private leg = 0;
@@ -54,13 +56,14 @@ export class Play {
   private rise = 0;
   /** On the way back to the page. */
   private busy = false;
-  private stick: Stick = { go: 0, turn: 0, climb: 0 };
   constructor(
     private w: World,
     private canvas: HTMLCanvasElement,
     private scroll: Scroller,
     private line: Timeline,
     private tell: (i: PlayInfo) => void,
+    /** The visitor asked for less motion. */
+    private calm = false,
   ) {
     this.loose = new Loose(canvas);
     this.beyond = new Beyond(w);
@@ -69,7 +72,13 @@ export class Play {
       this.show();
     });
     this.loose.onTap((x, y) => this.sharpAt(x, y));
-    const o = { signal: this.stop.signal };
+    this.helm = new Helm(canvas, {
+      flying: () => this.mode === 'flight',
+      tap: (x, y) =>
+        w.finds.press(w.cam, (x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, w.time),
+      view: () => this.view(),
+      leave: () => this.leave(),
+    });
     addEventListener(
       'keydown',
       (e) => {
@@ -78,77 +87,18 @@ export class Play {
           e.metaKey ||
           e.altKey ||
           (e.target as Element).closest(
-            'input:not([type=range]):not([type=radio]),textarea,select,dialog',
+            'input:not([type=range]):not([type=radio]):not([type=checkbox]),textarea,select,dialog',
           )
         ) {
           return;
         }
         if (this.loading && e.code === 'Escape') this.cancel();
         if (this.mode === 'scroll') return;
-        if (e.code === 'Escape') {
-          this.leave();
-          return;
-        }
-        if (
-          (KEYS[e.code] || this.mode === 'photo') &&
-          !(e.target as Element).closest('input') &&
-          (KEYS[e.code] ?? null)
-        ) {
-          if (!(e.code === 'Space' && (e.target as Element).closest('button,a'))) {
-            this.held.add(e.code);
-            e.preventDefault();
-          }
-        }
+        if (e.code === 'Escape') this.leave();
+        else if (this.helm.key(e)) e.preventDefault();
       },
-      o,
+      { signal: this.stop.signal },
     );
-    addEventListener('keyup', (e) => this.held.delete(e.code), o);
-    addEventListener(
-      'blur',
-      () => {
-        this.held.clear();
-        this.fingers.clear();
-      },
-      o,
-    );
-    canvas.addEventListener(
-      'pointerdown',
-      (e) => {
-        if (this.mode !== 'flight') return;
-        canvas.setPointerCapture(e.pointerId);
-        this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
-      },
-      o,
-    );
-    addEventListener(
-      'pointermove',
-      (e) => {
-        const f = this.fingers.get(e.pointerId);
-        if (f) {
-          f.x = e.clientX;
-          f.y = e.clientY;
-        }
-      },
-      o,
-    );
-    for (const k of ['pointerup', 'pointercancel'] as const) {
-      addEventListener(
-        k,
-        (e) => {
-          const f = this.fingers.get(e.pointerId);
-          this.fingers.delete(e.pointerId);
-          if (f && k === 'pointerup' && Math.hypot(f.x - f.x0, f.y - f.y0) < 5) {
-            this.w.finds.press(
-              this.w.cam,
-              (f.x / innerWidth) * 2 - 1,
-              1 - (f.y / innerHeight) * 2,
-              this.w.time,
-            );
-          }
-        },
-        o,
-      );
-    }
   }
   get active(): boolean {
     return this.mode !== 'scroll';
@@ -203,6 +153,7 @@ export class Play {
     const walls = this.walls ?? (await this.ready());
     if (!walls || this.gone) return;
     this.flight ??= new Flight(walls);
+    this.views ??= new Views(walls, this.calm);
     const L = LAUNCH[section]!;
     const { cam, cars } = this.w;
     this.hold();
@@ -229,6 +180,7 @@ export class Play {
       this.p.y -= L.down;
       this.flight.start(this.p, yaw);
     }
+    this.views.start(yaw);
     this.w.gates.open(true, this.flight.pos);
     this.set('flight');
   }
@@ -302,8 +254,7 @@ export class Play {
       return;
     }
     this.busy = true;
-    this.fingers.clear();
-    this.held.clear();
+    this.helm.drop();
     this.scroll.resume(section, () => {
       this.busy = false;
       if (this.mode === 'photo') this.develop();
@@ -314,7 +265,7 @@ export class Play {
   private set(m: Mode, stop = -1): void {
     this.mode = m;
     if (m !== 'flight') this.w.edge.hide();
-    this.held.clear();
+    this.helm.drop();
     this.canvas.style.touchAction = m === 'scroll' ? 'pan-y' : 'none';
     this.canvas.style.cursor = '';
     this.tell({
@@ -325,55 +276,37 @@ export class Play {
     });
   }
 
-  /** Keys, a dragged pointer, held fingers and a gamepad, all as one stick. */
-  private read(): Stick {
-    const s = this.stick;
-    s.go = s.turn = s.climb = 0;
-    for (const k of this.held) {
-      const m = KEYS[k];
-      if (m) s[m[0]] += m[1];
-    }
-    const reach = Math.min(innerWidth, innerHeight) * 0.24;
-    const F = [...this.fingers.values()];
-    const f = F[0];
-    if (f) {
-      s.turn += (f.x - f.x0) / reach;
-      s.climb -= (f.y - f.y0) / reach;
-      if (matchMedia('(pointer: coarse)').matches) s.go += F.length > 1 ? 1 : 0.3;
-    }
-    for (const g of navigator.getGamepads?.() ?? []) {
-      if (!g?.connected) continue;
-      const dead = (v = 0): number => (Math.abs(v) < 0.14 ? 0 : v);
-      s.turn += dead(g.axes[0]);
-      s.climb -= dead(g.axes[1]);
-      s.go += (g.buttons[7]?.value ?? 0) - (g.buttons[6]?.value ?? 0);
-      s.climb += (g.buttons[0]?.value ?? 0) - (g.buttons[1]?.value ?? 0);
-      if (g.buttons[9]?.pressed) this.leave();
-    }
-    s.go = Math.max(-1, Math.min(1, s.go));
-    s.turn = Math.max(-1, Math.min(1, s.turn));
-    s.climb = Math.max(-1, Math.min(1, s.climb));
-    return s;
+  /** The next view of the car. */
+  view(): void {
+    if (this.mode === 'flight' && !this.busy) this.views?.next();
+  }
+  /** The visitor's own taste: is pushing up down? */
+  flip(on: boolean): void {
+    this.helm.flip = on;
   }
   /** Moves the camera, in place of the route. */
   place(time: number, dt: number): void {
     const { cam, cars } = this.w;
     if (this.mode === 'photo') {
-      this.loose.move(cam, dt, this.held);
+      this.loose.move(cam, dt, this.helm.held);
+      // a picture begun in the seat: the car shows once the camera is out of it
+      const car = cars[0]!.group;
+      if (this.under === 'flight') car.visible = car.position.distanceTo(cam.position) > 4.5;
       return;
     }
     const f = this.flight!;
     this.t += dt;
-    f.step(dt, this.t < 0.35 ? { go: 0, turn: 0, climb: 0 } : this.read());
+    const whole = this.back * 0.55 + JOIN;
+    const asked = this.helm.read(dt, this.t > whole);
+    f.step(dt, this.t < 0.35 ? still() : asked);
     f.dress(cars[0]!.group, time);
-    cars[0]!.thrust.value = Math.max(0, f.speed) / BOOST;
-    f.follow(cam, dt);
+    cars[0]!.thrust.value = Math.max(0, f.speed) / TOP + f.kick * 2.6;
+    this.views!.follow(cam, f, dt);
     if (this.rise > 0.01) {
       if (this.t > this.back * 0.55) this.rise *= Math.exp(-dt * 3.4);
       cars[0]!.group.position.y -= this.rise;
     }
     // from the page's view to the car's: first back along the way in, then across
-    const whole = this.back * 0.55 + JOIN;
     if (this.t < whole) {
       const u = swell(Math.min(1, (this.t - this.back * 0.42) / JOIN));
       const k = this.back ? swell(this.t / (this.back * 0.9)) : 0;
@@ -404,6 +337,9 @@ export class Play {
       mode: 'flight',
       speed: f.speed,
       backing: f.backing,
+      boost: f.kick > 0.5,
+      view: this.views!.id,
+      aim: this.helm.aim,
       limit: this.w.edge.watch(f.pos, f.yaw),
     });
   }
@@ -412,6 +348,7 @@ export class Play {
     this.gone = true;
     this.cancel();
     this.stop.abort();
+    this.helm.dispose();
     this.loose.dispose();
   }
 }

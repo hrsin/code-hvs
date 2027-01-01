@@ -1,6 +1,8 @@
-import { MeshStandardNodeMaterial } from 'three/webgpu';
+import { MeshStandardNodeMaterial, Vector4 } from 'three/webgpu';
 import { T, type N } from './tsl';
 import { skyOpen, U } from './air';
+import { neighbours, sheen, skyward } from './mirror';
+import { GLAZES } from '../city/glaze';
 import { hash1, hash2, slots, tangentOf, WARM, type Shared } from './solid';
 const {
   Fn,
@@ -31,6 +33,7 @@ const {
   cameraViewMatrix,
   clamp,
   length,
+  uniformArray,
 } = T;
 /** Lamp colours from 2,700 to 5,000 K, with a rare coloured one. */
 export const lampTone = Fn(([r]: N[]) =>
@@ -52,12 +55,16 @@ export const isLit = Fn(([floorSeed, roomSeed, bias]: N[]) => {
   );
 });
 /** A real opening: frame, tilted panes that mirror the city, and a furnished room worked out by tracing the view ray into a box. */
-export function glassMaterial({ scans, glow }: Shared): MeshStandardNodeMaterial {
+export function glassMaterial({ scans, glow, alone }: Shared): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial();
   const P = slots();
   const aux = varying(attribute('aAux', 'vec4'));
   const info = varying(attribute('aInfo', 'vec4'));
   const cell = varying(attribute('aCell', 'vec4'));
+  const coats = uniformArray(
+    GLAZES.map((g) => new Vector4(...g)),
+    'vec4',
+  ) as N;
   m.colorNode = Fn(() => {
     const w = cell.z;
     const h = cell.w;
@@ -71,7 +78,10 @@ export function glassMaterial({ scans, glow }: Shared): MeshStandardNodeMaterial
       .toVar();
     const fl = floor(info.w.add(0.5)).toVar();
     const rnd = (k: number): N => hash1(seed.mul(0.0137).add(k * 3.17));
-    const style = floor(aux.y.add(0.5));
+    // the byte holds the glazing bars and, above them, which coating the pane wears
+    const code = floor(aux.y.add(0.5));
+    const style = code.mod(2);
+    const coat = coats.element(int(code.div(2))).toVar();
     // glazing bars: tall lights with a transom, or a steel grid
     const nx = max(1, floor(w.div(select(style.equal(1), 0.62, 1.15)).add(0.5)));
     const ny = max(1, floor(h.div(select(style.equal(1), 0.8, 1.9)).add(0.5)));
@@ -203,14 +213,27 @@ export function glassMaterial({ scans, glow }: Shared): MeshStandardNodeMaterial
     const steel = select(style.equal(1), vec3(0.05, 0.075, 0.065), vec3(0.2, 0.125, 0.06));
     const up = exp(info.y.div(-5.5)).mul(0.8).mul(U.lamps);
     const lightHere = glow.at(positionWorld.add(n.mul(0.6)), nn).add(WARM.mul(up));
-    P.nn.assign(mix(nn, n, frame));
+    P.nn.assign(normalize(mix(nn, n, frame).add(skyward(n).mul(coat.w))));
     P.rough.assign(mix(grime.mul(0.4).add(0.045), 0.5, frame));
-    P.metal.assign(0);
-    P.ao.assign(mix(skyOpen(positionWorld, nn).mul(1.05), 0.6, frame).min(1).mul(info.z));
-    P.extra.assign(
-      mix(inside.mul(fres.oneMinus()).mul(grime.oneMinus()).mul(1.25), steel.mul(lightHere), frame),
+    P.metal.assign(mix(coat.w, 0, frame));
+    const base = mix(vec3(0.02, 0.026, 0.028).add(grime.mul(0.09)), coat.xyz, coat.w).toVar();
+    const near2 = neighbours(alone, positionWorld, nn, v, float(0.06), px).toVar();
+    const shown = near2.a.mul(frame.oneMinus()).mul(info.z).toVar();
+    const around = near2.rgb.mul(sheen(mix(vec3(0.04), coat.xyz, coat.w), nn, v)).mul(info.z);
+    P.ao.assign(
+      mix(skyOpen(positionWorld, nn).mul(1.05), 0.6, frame)
+        .min(1)
+        .mul(info.z)
+        .mul(shown.mul(0.9).oneMinus()),
     );
-    return clamp(mix(vec3(0.02, 0.026, 0.028).add(grime.mul(0.09)), steel, frame), 0.004, 0.6);
+    P.extra.assign(
+      mix(
+        inside.mul(fres.oneMinus()).mul(grime.oneMinus()).mul(1.25).add(around),
+        steel.mul(lightHere),
+        frame,
+      ),
+    );
+    return clamp(mix(base, steel, frame), 0.004, 0.6);
   })();
   m.roughnessNode = P.rough;
   m.metalnessNode = P.metal;

@@ -1,24 +1,15 @@
 import { SECTIONS } from '../sections';
-import { HOLD, holdRange, holdRest, LANDING, TOTAL } from './holds';
+import { isRoll, landing, ROLL_TIME, standAt, standOf, STANDS, TOTAL } from './holds';
 import { swipes } from './swipe';
-/** The stop that a place on the timeline is in, or nearest to. */
-function nearest(T: number): number {
-  let best = 0;
-  let d = 1e9;
-  HOLD.forEach((_, i) => {
-    const [a, b] = holdRange(i);
-    const e = T < a ? a - T : T > b ? T - b : 0;
-    if (e < d) {
-      d = e;
-      best = i;
-    }
-  });
-  return best;
-}
+const ROLLED = STANDS[standOf(1) + 1]!.from - STANDS[standOf(1)]!.to;
+/** Seconds the thread takes over this much of the scroll; past several roles it hurries. */
+const rollTime = (way: number): number =>
+  Math.min(1.7 * ROLL_TIME, Math.max(0.5, (ROLL_TIME * way) / ROLLED));
+
 /**
  * Page scroll is the only state: the scroll bar, keys and pinch zoom work as on any page.
- * Three wheel notches, or two swipes on a touchpad, the same way within 1.2 s of each other fly to the next stop. One alone moves the page only inside its stop.
- * One swipe of a finger is a stop (swipe.ts).
+ * Three wheel notches, or two swipes on a touchpad, the same way within 1.2 s of each other go on to the next stand: the next role at Experience, where the thread turns, and otherwise a flight to the next stop. One alone moves the page only inside its stand.
+ * One swipe of a finger does the same (swipe.ts).
  */
 export class Scroller {
   /** Current place on the timeline, in screens. */
@@ -31,9 +22,12 @@ export class Scroller {
     to: number;
     t: number;
     time: number;
+    /** The stand it ends at. */
     goal: number;
     nudge?: boolean;
   } | null = null;
+  /** Another step asked for by key on the way: taken on arrival. */
+  private more = 0;
   private count = 0;
   private last = 0;
   private dir = 0;
@@ -42,7 +36,7 @@ export class Scroller {
   private idle = 0;
   private stop = new AbortController();
   private busy = false;
-  /** While the way in through the clouds plays, the page stands still. Whatever the visitor does hurries it along, and `next` remembers where they wanted to go. */
+  /** While the way in through the clouds plays, the page stands still. Whatever the visitor does hurries it along, and `next` remembers the stand they wanted to go to. */
   held = false;
   hurry: () => void = () => {};
   private next = -1;
@@ -52,7 +46,7 @@ export class Scroller {
     this.held = false;
     const n = this.next;
     this.next = -1;
-    if (n > 0) this.fly(n);
+    if (n > 0) this.go(n);
   }
   /** `seconds` is how long each flight takes (`travelTimes`); `dark` is a sheet that covers the picture during a cut. */
   constructor(
@@ -85,9 +79,16 @@ export class Scroller {
   private get unit(): number {
     return innerHeight;
   }
-  /** Which stop the page is in, or nearest to. */
+  private get stand(): number {
+    return standAt(this.T);
+  }
+  /** Which section the page is in, or nearest to. */
   get section(): number {
-    return nearest(this.T);
+    return STANDS[this.stand]!.section;
+  }
+  /** Where the page rests in the stand it is in, or nearest to. */
+  get rest(): number {
+    return STANDS[this.stand]!.rest;
   }
   /** Which way the page moves, and the stop it is being cut to, or -1. */
   get course(): { dir: 1 | -1; cut: number } {
@@ -100,8 +101,8 @@ export class Scroller {
     return !this.flight && !this.busy && this.inside();
   }
   private inside(): boolean {
-    const [a, b] = holdRange(this.section);
-    return this.T >= a - 0.002 && this.T <= b + 0.002;
+    const { from, to } = STANDS[this.stand]!;
+    return this.T >= from - 0.002 && this.T <= to + 0.002;
   }
   private write(T: number): void {
     this.chase = null;
@@ -131,7 +132,7 @@ export class Scroller {
     if (this.still) this.T = T;
     else if (Math.abs(T - this.T) > 3.4) {
       this.busy = true;
-      this.cutting = nearest(T);
+      this.cutting = STANDS[standAt(T)]!.section;
       void this.veil(() => {
         this.busy = false;
         this.write(T);
@@ -199,100 +200,125 @@ export class Scroller {
     }
     if (this.busy) return;
     if (this.flight && !this.flight.nudge) {
-      if (Math.sign(this.flight.to - this.flight.from) !== dir) this.fly(this.flight.goal + dir);
+      if (Math.sign(this.flight.to - this.flight.from) !== dir) this.go(this.flight.goal + dir);
       return;
     }
     this.count = dir === this.dir && now - this.last < 1200 ? this.count + many : many;
     this.dir = dir;
     this.last = now;
-    const i = this.section;
+    const k = this.stand;
     if (this.count >= need) {
       this.count = 0;
-      this.fly(i + dir);
+      this.go(k + dir);
       return;
     }
-    const [a, b] = holdRange(i);
-    this.nudge(Math.min(b, Math.max(a, this.T + dir * 0.16)));
+    const { from, to } = STANDS[k]!;
+    this.nudge(Math.min(to, Math.max(from, this.T + dir * 0.16)));
   }
   private nudge(to: number): void {
-    this.flight = { from: this.T, to, t: 0, time: 0.35, goal: this.section, nudge: true };
+    this.flight = { from: this.T, to, t: 0, time: 0.35, goal: this.stand, nudge: true };
+  }
+  /** Goes to a section: at Experience to its newest role. */
+  fly(section: number, instant = false): void {
+    this.go(standOf(Math.min(SECTIONS.length - 1, Math.max(0, section))), instant);
+  }
+  /** One stand on or back, by key. Asked for on the way there, it follows on arrival. */
+  step(by: 1 | -1): void {
+    if (this.paused || this.busy) return;
+    const f = this.flight;
+    if (!f || f.nudge) this.go(this.stand + by);
+    else if (Math.sign(f.to - f.from) === by) this.more = by;
+    else this.go(f.goal + by);
   }
   /**
-   * Goes to a stop. The next one is reached by its whole flight, in the seconds given for it.
-   * Anything else, backwards or several stops away, is a cut through dark to the last seconds of that stop's own approach: nobody should fly backwards.
+   * Goes to a stand. The next section is reached by its whole flight, in the seconds given for it, and another role by turning the thread, either way.
+   * Anything else, a section backwards or several away, is a cut through dark to the last seconds of its own approach: nobody should fly backwards.
    */
-  fly(i: number, instant = false): void {
-    i = Math.min(SECTIONS.length - 1, Math.max(0, i));
+  private go(k: number, instant = false): void {
+    k = Math.min(STANDS.length - 1, Math.max(0, k));
+    this.more = 0;
     if (this.held && !instant && !this.still) {
-      if (i < 2) {
-        this.next = i;
+      if (k < 2) {
+        this.next = k;
         this.hurry();
         return;
       }
       this.held = false;
     }
-    const here = this.section;
+    const goal = STANDS[k]!;
     if (instant) {
       this.flight = null;
-      this.write(holdRest(i));
-      this.onChange(i);
+      this.write(goal.rest);
+      this.onChange(goal.section);
       return;
     }
+    const k0 = this.stand;
+    const here = STANDS[k0]!;
+    const inside = this.inside();
+    if (k === k0 && inside) return;
     if (this.still) {
       this.flight = null;
-      this.cutting = i;
-      void this.veil(() => this.write(holdRest(i)));
-      this.onChange(i);
+      this.cutting = goal.section;
+      void this.veil(() => this.write(goal.rest));
+      this.onChange(goal.section);
       return;
     }
-    const inside = this.inside();
-    const [a, b] = holdRange(i);
-    if (i === here && inside) return;
+    // among the roles nothing is ever cut: the thread turns past those in between
+    const between = this.T > here.to ? k0 : k0 - 1;
+    if (goal.section === here.section && (inside || isRoll(between))) {
+      const on = goal.from > this.T;
+      const from = !inside ? this.T : on ? here.to : here.from;
+      const to = on ? goal.from : goal.to;
+      this.write(from);
+      this.flight = { from, to, t: 0, time: rollTime(Math.abs(to - from)), goal: k };
+      return;
+    }
     // on the way already, or turning back: carry on along the same flight
-    const leg = this.T > holdRange(here)[1] ? here : here - 1;
-    if (!inside && (i === leg || i === leg + 1)) {
+    if (!inside && (k === between || k === between + 1)) {
+      const a = STANDS[between]!.to;
+      const b = STANDS[between + 1]!.from;
       const from = this.T;
-      const to = i === leg ? b : a;
-      const whole = holdRange(leg + 1)[0] - holdRange(leg)[1];
+      const to = k === between ? a : b;
+      const whole = this.seconds[STANDS[between]!.section]!;
       this.flight = {
         from,
         to,
         t: 0,
-        time:
-          Math.max(0.5, (this.seconds[leg]! * Math.abs(to - from)) / whole) * (i === leg ? 0.6 : 1),
-        goal: i,
+        time: Math.max(0.5, (whole * Math.abs(to - from)) / (b - a)) * (k === between ? 0.6 : 1),
+        goal: k,
       };
       return;
     }
-    // the view does not change inside a stop, so the page may step to its edge unseen and lose no time
-    if (i === here + 1 && inside) {
-      const from = holdRange(here)[1];
-      this.write(from);
-      this.flight = { from, to: a, t: 0, time: this.seconds[here]!, goal: i };
+    // the view does not change inside a stand, so the page may step to its edge unseen and lose no time
+    if (k === k0 + 1 && inside) {
+      this.write(here.to);
+      const time = this.seconds[here.section]!;
+      this.flight = { from: here.to, to: goal.from, t: 0, time, goal: k };
       return;
     }
     this.flight = null;
     this.busy = true;
-    this.cutting = i;
+    this.cutting = goal.section;
     void this.veil(() => {
       this.busy = false;
-      this.land(i);
+      this.land(k);
     });
   }
-  /** Begins the last seconds of a stop's own approach. */
-  private land(i: number): void {
-    const [a] = holdRange(i);
-    if (i === 0 || this.still) {
-      this.write(i ? holdRest(i) : 0);
-      this.onCut(i);
-      this.onChange(i);
+  /** Begins the last seconds of a section's own approach. One of its later roles has none: whoever comes back from Projects finds the oldest one standing there. */
+  private land(k: number): void {
+    const { section, role, from: to, rest } = STANDS[k]!;
+    if (!section || role || this.still) {
+      this.write(rest);
+      this.onCut(section);
+      this.onChange(section);
       return;
     }
-    const whole = a - holdRange(i - 1)[1];
-    const from = a - (whole * LANDING) / this.seconds[i - 1]!;
+    const whole = this.seconds[section - 1]!;
+    const time = landing(whole);
+    const from = to - ((to - STANDS[k - 1]!.to) * time) / whole;
     this.write(from);
-    this.onCut(i);
-    this.flight = { from, to: a, t: 0, time: LANDING, goal: i };
+    this.onCut(section);
+    this.flight = { from, to, t: 0, time, goal: k };
   }
   /** Gives the page back after a flight, behind a dark moment: at exactly the place it was left, or landing at another stop. */
   resume(section: number, swap: () => void): void {
@@ -301,7 +327,7 @@ export class Scroller {
     void this.veil(() => {
       this.busy = this.paused = false;
       swap();
-      if (section >= 0) this.land(section);
+      if (section >= 0) this.land(standOf(section));
       else this.onCut(this.section);
     });
   }
@@ -345,8 +371,11 @@ export class Scroller {
       if (f.t >= f.time) {
         this.flight = null;
         if (!f.nudge) {
-          this.write(holdRest(f.goal));
-          this.onChange(f.goal);
+          const { rest, section } = STANDS[f.goal]!;
+          const { more } = this;
+          this.write(rest);
+          this.onChange(section);
+          if (more) this.go(f.goal + more);
         }
       }
       return;
@@ -364,9 +393,9 @@ export class Scroller {
       }
       return;
     }
-    // left between two stops, the page goes on to the nearer one
+    // left between two stands, the page goes on to the nearer one
     this.idle += dt;
-    if (this.idle > 0.7 && !this.busy && !this.inside()) this.fly(this.section);
+    if (this.idle > 0.7 && !this.busy && !this.inside()) this.go(this.stand);
   }
   dispose(): void {
     this.stop.abort();

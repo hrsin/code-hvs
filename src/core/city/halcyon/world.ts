@@ -12,6 +12,7 @@ import {
   WebGPURenderer,
 } from 'three/webgpu';
 import { DECK, Landmarks, ROOM } from './city/landmarks';
+import { HALL } from './city/metro-plan';
 import { Gates } from './life/gates';
 import { Edge } from './life/edge';
 import { Finds } from './life/finds';
@@ -21,6 +22,7 @@ import { Lettering } from './life/herald/lettering';
 import { Vehicle } from './life/vehicle';
 import { Sun } from './engine/light';
 import { Sky } from './engine/sky';
+import type { Backdrop } from './city/backdrop';
 import { SunMap } from './engine/sunmap';
 import { Post } from './engine/post';
 import { GlowGrid } from './engine/glow';
@@ -46,16 +48,20 @@ export interface WorldOptions {
   quality: Quality;
   /** Lets the page answer between two pieces of work. */
   pause(): Promise<void>;
-  progress(share: number, label: string): void;
+  progress(share: number, stage: string): void;
 }
 
 export type Scans = Awaited<ReturnType<typeof loadScans>>;
 
-const LAMPS = [
+const LAMPS: readonly { at: Vector3; reach: number; power: number; from?: number }[] = [
   { at: new Vector3(DECK.at[0], DECK.at[1] + 6.4, DECK.at[2]), reach: 25, power: 1.6 },
   { at: new Vector3(-308.9, ROOM.floor + 3.3, -246.2), reach: 10.5, power: 2.7 },
   { at: new Vector3(48, 236, 652), reach: 62, power: 0.9 },
+  // the great lamp of the grand station, which shines out through its portals and is seen from far down the avenue
+  { at: new Vector3(0, 64, HALL.z), reach: 84, power: 1.9, from: 900 },
 ];
+/** Metres from which a lamp is lit, unless it says so itself. */
+const LIT = 200;
 
 /** Sharp on a dense screen, but never more pixels than the tier can carry. */
 export const pixelRatio = (q: Quality): number =>
@@ -95,6 +101,7 @@ export class World {
     readonly cars: Vehicle[],
     readonly sun: Sun,
     readonly sky: Sky,
+    readonly backdrop: Backdrop,
     readonly sunMap: SunMap,
     readonly post: Post,
     readonly glow: GlowGrid,
@@ -261,14 +268,16 @@ export class World {
   /** Only one stop's lamp is ever in reach, so the shaders carry one and it moves to wherever the camera is. */
   private nearLamp(): void {
     const c = this.cam.position;
-    const lamp = LAMPS.find((l) => c.distanceToSquared(l.at) < 200 ** 2);
+    const lamp = LAMPS.find((l) => c.distanceTo(l.at) < (l.from ?? LIT));
     if (!lamp) {
       U.lampGlow.value.setRGB(0, 0, 0);
       return;
     }
     U.lampAt.value.copy(lamp.at);
     U.lampReach.value = lamp.reach;
-    U.lampGlow.value.setRGB(1, 0.6, 0.3).multiplyScalar(lamp.power * this.mood.now.indoor);
+    // one seen from afar comes up slowly, so that nobody sees it lit
+    const near = lamp.from ? Math.min(1, (lamp.from - c.distanceTo(lamp.at)) / 200) : 1;
+    U.lampGlow.value.setRGB(1, 0.6, 0.3).multiplyScalar(lamp.power * near * this.mood.now.indoor);
   }
   /** Draws only a share of the traffic, the crowds and the rain. */
   thin(traffic: number, people: number, rain: number): void {
@@ -368,6 +377,7 @@ export class World {
     this.marksOf.dispose();
     this.block.dispose();
     this.sky.dispose();
+    this.backdrop.dispose();
     this.sunMap.dispose();
     this.sun.dispose();
     this.post.dispose();

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { onReducedMotionChange, prefersReducedMotion } from '@core/motion/reducedMotion';
 import { stubMatchMedia } from '../../helpers/dom';

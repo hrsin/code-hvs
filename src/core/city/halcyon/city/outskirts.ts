@@ -9,6 +9,7 @@ import type { Copy } from './repeat';
 import { blockOf, inStrip } from './limit';
 import { Box3 } from 'three/webgpu';
 import { H } from './plots';
+import { inCorridor, toRiver } from './corridors';
 
 /** Half the side of a paved block. Lamps stand 1.4 m in from its kerb and trees 3 m. */
 export const BLOCK_HALF = H;
@@ -19,7 +20,7 @@ export class Outskirts extends Wide {
   readonly taken = new Set<string>();
   constructor(m: Mats, rng: Rng, inner: readonly Spot[], cap: Cap) {
     super();
-    const skins = [SKINS.lime, SKINS.stream, SKINS.brick, SKINS.granite, SKINS.dark, SKINS.pink];
+    const skins = [SKINS.chrome, SKINS.sky, SKINS.umber, SKINS.lagoon, SKINS.onyx, SKINS.copper];
     const shapes = skins.map((S, i) => {
       const k = new Kit();
       const r = rng.fork(i);
@@ -31,7 +32,7 @@ export class Outskirts extends Wide {
         const f = 1 - s * (0.17 + (i % 2) * 0.05);
         const y1 = s === steps - 1 ? TALL : TALL * (0.42 + (0.58 * (s + 1)) / (steps + 0.6));
         block(k, w * f, w * f * 0.94, y, y1, S, 2, r);
-        k.box('limestoneTrim', 0, y1, 0, w * f + 1.4, 2.4, w * f * 0.94 + 1.4);
+        k.box('brushedSteel', 0, y1, 0, w * f + 1.4, 2.4, w * f * 0.94 + 1.4);
         y = y1;
       }
       const top = w * (1 - (steps - 1) * 0.2);
@@ -90,6 +91,8 @@ export class Outskirts extends Wide {
         if (
           d > REACH ||
           Math.abs(x) < 80 ||
+          inCorridor(x, z, 44) ||
+          toRiver(x, z) < 58 ||
           near.has(key(x, z)) ||
           rng.chance(0.18 + 0.5 * (d / REACH) ** 2)
         ) {

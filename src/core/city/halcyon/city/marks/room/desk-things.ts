@@ -14,7 +14,7 @@ export function keyboard(k: Kit, H: number): void {
       if (row === 4 && i > 3 && i < 9) continue;
       piece(
         k,
-        row === 0 && i === 0 ? 'hazard' : i === 13 || i === 0 ? 'greyGranite' : 'canvasCream',
+        row === 0 && i === 0 ? 'hazard' : i === 13 || i === 0 ? 'ironwork' : 'canvasCream',
         -0.166 + i * 0.0255,
         0.018,
         -0.05 + row * 0.025,
@@ -131,7 +131,7 @@ export function deskThings(k: Kit, H: number): void {
   for (let i = 0; i < 9; i++) {
     piece(
       k,
-      'greyGranite',
+      'ironwork',
       0.22 + (i % 3) * 0.008,
       0.0062,
       -0.05 + i * 0.022,
@@ -147,7 +147,7 @@ export function deskThings(k: Kit, H: number): void {
     const u = k.at(1.22, H + i * 0.034, -2.72, 0.3 + i * 0.13);
     piece(
       k,
-      (['plasterBlue', 'plasterOchre', 'redEnamel', 'greenSteel'] as const)[i]!,
+      (['paintBlue', 'paintOchre', 'redEnamel', 'greenSteel'] as const)[i]!,
       0,
       0,
       0,
@@ -221,7 +221,7 @@ export function benchEnd(k: Kit, r: Rng, H: number): void {
     };
     tube(k, p(i), p(i + 1), 0.0014, 'galvanised', 3);
   }
-  tube(k, [4.0, H + 0.03, -2.36], [3.93, H + 0.22, -2.36], 0.009, 'plasterBlue', 8);
+  tube(k, [4.0, H + 0.03, -2.36], [3.93, H + 0.22, -2.36], 0.009, 'paintBlue', 8);
   k.lathe(
     'galvanised',
     3.52,

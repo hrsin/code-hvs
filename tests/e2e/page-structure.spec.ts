@@ -1,28 +1,8 @@
 /**
- * What a crawler or a screen reader finds at each address once the app has started: that page, and
- * nothing of the home page it stands over (ADR-107).
+ * The pages that stand over the home page (ADR-107): their parts, and the way from them to it. That each has one h1 in
+ * the one main landmark is in smoke.spec.ts, which opens them all.
  */
 import { expect, heading, test } from './fixtures';
-
-const PAGES = [
-  ['/about', /^I’m Harshvardhan Singh, a software engineer/],
-  ['/experience', 'Three years, three roles, one team'],
-  ['/skills', 'What I’m good at'],
-  ['/projects', 'Things I’ve built'],
-  ['/projects/six-layer-ecu', 'Custom 6-Layer Mixed-Signal ECU'],
-  ['/contact', 'Say hello'],
-] as const;
-
-for (const [path, title] of PAGES)
-  test(`${path}: one h1, its own, inside the one main landmark`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page.locator('#first, #plain')).toHaveCount(0); // the app's own page is there
-    await expect(page.locator('h1')).toHaveCount(1); // inert ones count: a crawler reads them
-    await expect(page.locator('h1')).toHaveAccessibleName(title);
-    await expect(page.locator('.ui .panel')).toHaveCount(0);
-    await expect(page.locator('main, [role="main"]')).toHaveCount(1);
-    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveCount(1);
-  });
 
 test('experience and skills show their own part of About, which has it all', async ({ page }) => {
   const parts = page.locator('.about :is(.about__intro, .about__roles, .about__helix)');

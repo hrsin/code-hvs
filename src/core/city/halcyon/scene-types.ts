@@ -13,12 +13,15 @@ export interface FrameInfo {
   reading: number;
   /** How far the camera leans after the pointer, from -1 to 1. */
   shift: number;
+  /** Which role of Experience stands in the middle, or is nearest to it. */
+  role?: number;
   /** Where on the page the thing stands that this stop's plate goes by (engine/spots.ts); null where there is none. */
   spot?: Spot | null;
 }
 
 export interface EngineCallbacks {
-  progress?(share: number, label: string): void;
+  /** `stage`: what is being done, a key of `gates.stages` in content.yaml. */
+  progress?(share: number, stage: string): void;
   ready?(): void;
   frame?(f: FrameInfo): void;
   hover?(h: Hover | null): void;
@@ -81,6 +84,8 @@ export interface EngineOptions {
 
 export interface EngineHandle {
   scrollToSection(id: SectionId, instant?: boolean): void;
+  /** To the next place where the page rests, or the one before: a role at Experience, a stop elsewhere. */
+  step(by: 1 | -1): void;
   jumpTo(T: number): void;
   setMood(m: MoodName, instant?: boolean): void;
   /** The live site's older switch: 1 is day, 0 is night. */
@@ -103,6 +108,8 @@ export interface EngineHandle {
   fly(): void;
   photo(): void;
   leave(): void;
+  /** In flight: the next view of the car, and whether pushing the nose up means down. */
+  pilot: { view(): void; flip(on: boolean): void };
   /** The camera of photo mode. */
   lens: { set(s: Partial<Lens>): void; save(): Promise<Blob> };
   stats(): { fps: number; calls: number; triangles: number; tier: Tier; share: number };

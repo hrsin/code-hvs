@@ -128,9 +128,9 @@ export function metal(k: Kit, rng: Rng): void {
         { y: y0, pts: p },
         { y: y1, pts: p },
       ],
-      { surf: y1 > 5 ? 'smoked' : 'darkGranite' },
+      { surf: y1 > 5 ? 'smoked' : 'mattBlackGlass' },
     );
-    lid(k, p, y1, 'darkGranite');
+    lid(k, p, y1, 'mattBlackGlass');
   }
   for (let i = 0; i < 8; i++) {
     const a = i * 0.785 + 0.4;

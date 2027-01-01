@@ -1,5 +1,6 @@
 import type { Kit, P3 } from './kit';
 import type { Rng } from '../engine/rng';
+import { glazeOf } from './glaze';
 import type { Surf } from './surfaces';
 
 /** The character of a tower's walls. Real depth everywhere: piers stand proud, windows sit back. */
@@ -151,7 +152,7 @@ export function opening(
     {
       seedA: seed.int(0, 255),
       seedB: seed.int(0, 255),
-      relief: S.style,
+      relief: S.style + glazeOf(S) * 2,
       lamps: floorSeed,
       base,
       ao: [0.95, 0.6],

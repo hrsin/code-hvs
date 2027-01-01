@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /** ADR-079: the analytics stage's pointer light and its side swap. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as glassLight from '@core/behaviors/glassLight';

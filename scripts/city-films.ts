@@ -15,25 +15,25 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const RELEASES = 'https://github.com/hrsin/code-hvs/releases/download';
-const RELEASE = `${RELEASES}/city-film-1`;
-const WIDE_RELEASE = `${RELEASES}/city-film-wide-1`;
+const RELEASE = `${RELEASES}/city-film-2`;
+const WIDE_RELEASE = `${RELEASES}/city-film-wide-2`;
 const DIR = 'public/city-video';
 export const FILMS: Readonly<Record<string, string>> = {
-  'day-avc.mp4': '4e94c3de8f7074004318e6d9499a8f32cde7dc23f782cd48c9464f8c589ca249',
-  'day-hevc.mp4': '4a3075b0cc0faaa97c97fa9aef499e745b02a573f7bb90523d8a8e8524ceda90',
-  'dusk-avc.mp4': '0f29184bd1193702c4102542b160522fb1e6241ffc31844cd5d78657456db8e1',
-  'dusk-hevc.mp4': '00756e87aad043370ef5367986c2bb92157dd950ab86e47eec91446dc71b736d',
-  'night-avc.mp4': '2dfeeb160f353f1dc73fb693fa6e072d403eee4ab4292e4c2311e949558729ed',
-  'night-hevc.mp4': '6170584b9ed816ebaf4fc33fd1c482b45370ea4131ea92f30c14ce8d33d21e32',
+  'day-avc.mp4': '73e7ba6ab15ca0f31dd342537ccf3b2579349ad4109a486968e6cc9a48c1984f',
+  'day-hevc.mp4': '422cde5f0e355a49e0d4b8ce97aad4657b3242f3ae327451adf406bbf62ece6c',
+  'dusk-avc.mp4': 'ffc9c69a3bd7fffdb1fbdadd84b4f686b6d79c300b980666660f3ff3b65af94d',
+  'dusk-hevc.mp4': 'c77189f600ad7edcd65a7c290973bff9afddfd622455f6d1aadf420f54de0569',
+  'night-avc.mp4': '53a6857fc5042e63a81331edf8a8984d81fbfb3510235faa66f71146599ea32f',
+  'night-hevc.mp4': 'afae53e6426e0fcad11079cc86cb5d3218339c1c09189277d557f1094425d5b7',
 };
 
 export const WIDE_FILMS: Readonly<Record<string, string>> = {
-  'day-wide-avc.mp4': '0e87e549517f8a4e14e36bb2fa44714535a2091ec0cacdb1e63c592940738b0a',
-  'day-wide-hevc.mp4': '24840b5daa8cbec53148564aaf946ae63aa26f632a20a7ea3714fbf7eeb246e8',
-  'dusk-wide-avc.mp4': '05d431ddae16bae3f83c5ab34036eff3aeaf1b5e023295f0604c3ac9b888f289',
-  'dusk-wide-hevc.mp4': 'b4e1549cb7497a5a75c2262d3f67ba103f0a31e4dbb037bc760c39cbbf0e11c3',
-  'night-wide-avc.mp4': '664feacaf72961851dc8b52dd13a15e755760d7aabf860a09b1ccc7c2844770d',
-  'night-wide-hevc.mp4': 'f8ea3938e07106eb0df8fa3dbf875c7429b70a617d89be4e451887fdfbb42cfc',
+  'day-wide-avc.mp4': 'fe90d02025c42b5ee463f552b128649656e7f703eb1d9489b47aff70bb30a3ed',
+  'day-wide-hevc.mp4': '0d9326b30f2d5ed0bdc686ddc422c9bd287ee351c7a473ecebb57bc97e681da9',
+  'dusk-wide-avc.mp4': '262d58a91b32f42226279bb2e3c9a2bb44eb820c774725e0b7eb653230f803fd',
+  'dusk-wide-hevc.mp4': '5c560de220a7b21a01d1ffeb24192a24c99ed85903b7872e2a8c8293fd08b223',
+  'night-wide-avc.mp4': 'aae3efd28f92df31eb0aadaa69fafccc605207b3529db60e53ee80ea9ec98001',
+  'night-wide-hevc.mp4': 'c9a219910d9162b6b28f1267c973fc2c43127013013601dbccffbb24def3c269',
 };
 
 const sum = (b: Uint8Array): string => createHash('sha256').update(b).digest('hex');

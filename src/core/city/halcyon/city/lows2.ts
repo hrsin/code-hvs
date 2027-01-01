@@ -43,7 +43,7 @@ export const station: Design = (k, p) => {
       0,
       t * 0.36,
       lod === 2 ? 10 : 20,
-      'limestone',
+      'brushedSteel',
       'lamp',
       4,
     );
@@ -82,7 +82,7 @@ export const station: Design = (k, p) => {
   return h * 1.12;
 };
 
-/** Bathhouse: a cluster of tiled domes over warm glass. */
+/** Bathhouse: a cluster of domes over warm glass. */
 export const bathhouse: Design = (k, p) => {
   const { w, d, h, skin: S, lod, rng } = p;
   const y = h * 0.4;
@@ -146,14 +146,14 @@ export const bathhouse: Design = (k, p) => {
   return h;
 };
 
-/** Power substation: a blind concrete hall with coils and insulators on its roof. */
+/** Power substation: a blind steel hall with coils and insulators on its roof. */
 export const substation: Design = (k, p) => {
   const { w, d, h, lod, rng } = p;
   const y = h * 0.52;
-  k.box('wetConcrete', 0, 0, 0, w, y, d, { drip: 0.5, base: 0 });
+  k.box('gunmetal', 0, 0, 0, w, y, d, { drip: 0.5, base: 0 });
   for (let i = 0; i < 7; i++) {
     for (const s of [-1, 1]) {
-      k.box('concrete', (i / 6 - 0.5) * w * 0.94, 0, s * (d / 2 + 0.6), 2, y * 0.94, 1.6, {
+      k.box('brushedSteel', (i / 6 - 0.5) * w * 0.94, 0, s * (d / 2 + 0.6), 2, y * 0.94, 1.6, {
         drip: 0.5,
         base: 0,
       });
@@ -170,7 +170,7 @@ export const substation: Design = (k, p) => {
       { surf: 'blackSteel', relief: 88, seedA: 240, seedB: 60, lamps: 3, base: 50 },
     );
   }
-  const e = cornice(k, w, d, y, [[1.4, 1]], 'concrete');
+  const e = cornice(k, w, d, y, [[1.4, 1]], 'brushedSteel');
   for (let i = 0; i < 6; i++) {
     const x = ((i % 3) - 1) * w * 0.29;
     const z = (i < 3 ? -1 : 1) * d * 0.22;
@@ -188,7 +188,7 @@ export const substation: Design = (k, p) => {
       lod === 2 ? 8 : 14,
     );
     k.lathe(
-      'ivory',
+      'satinAluminium',
       x,
       z,
       [

@@ -75,6 +75,69 @@
   display: inline-block;
   transform-origin: 0 100%;
 }
+/* the thread of roles turns (billboard.ts): the figure of the role in front is lit */
+.figure__ink,
+.figure dt {
+  transition: color 0.5s var(--ease);
+}
+.figures[data-role='0'] > [data-of='0'] .figure__ink,
+.figures[data-role='1'] > [data-of='1'] .figure__ink,
+.figures[data-role='2'] > [data-of='2'] .figure__ink {
+  color: var(--brand);
+}
+/* Narrow: one role fills the picture, and the line of time under it. The plate is a strip at the foot: what the sign
+   in the city says in large letters is small here, and of the figures there is the one of the role in view. */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  html:not([data-city='flat']) #about .panel__sign {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    padding: 12px 16px;
+  }
+  html:not([data-city='flat']) #about .panel__glass {
+    display: contents; /* nothing here is long enough to scroll */
+  }
+  html:not([data-city='flat']) #about .panel__action {
+    margin-top: 0;
+  }
+  html:not([data-city='flat']) #about .headline__line {
+    --wide: 100;
+    display: inline-block;
+    margin-right: 0.3em;
+    padding: 0;
+    font-size: 15px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    clip-path: none;
+    animation: none;
+  }
+  html:not([data-city='flat']) #about .headline {
+    flex: 1 0 100%;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  html:not([data-city='flat']) #about .figures {
+    display: block;
+    flex: 1 1 0;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  html:not([data-city='flat']) #about .figure {
+    display: none;
+    flex-flow: row-reverse;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 8px;
+    max-width: none;
+  }
+  html:not([data-city='flat']) #about .figures[data-role='0'] > [data-of='0'],
+  html:not([data-city='flat']) #about .figures[data-role='1'] > [data-of='1'],
+  html:not([data-city='flat']) #about .figures[data-role='2'] > [data-of='2'] {
+    display: flex;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .headline .headline__line {
     clip-path: none;

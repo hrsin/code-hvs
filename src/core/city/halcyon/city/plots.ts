@@ -1,14 +1,14 @@
 import { Wide } from './wide';
 import type { Mats } from './block';
 import type { Rng } from '../engine/rng';
-import type { Spot } from './plan';
+import { PLOT, type Spot } from './plan';
 import type { Gaps } from './clearance';
 import type { Shown } from './later';
 import { Kit } from './kit';
 import { bush } from './parts';
 
 /** Half the width of a city block. */
-export const H = 43;
+export const H = PLOT;
 
 /** Metres at which a phone's trees, kerbs and paint begin. */
 const CLOSE = 260;
@@ -101,11 +101,11 @@ export class Plots extends Wide {
         [11, 0.7],
         [9, 1.3],
       ] as const) {
-        k.box('limestone', 0, y, 0, w, 0.6, w, {});
+        k.box('kerb', 0, y, 0, w, 0.6, w, {});
       }
-      k.box('limestoneTrim', 0, 1.9, 0, 4, 3, 4, { lamps: 2 });
+      k.box('champagneAluminium', 0, 1.9, 0, 4, 3, 4, { lamps: 2 });
       k.lathe(
-        'limestoneTrim',
+        'champagneAluminium',
         0,
         0,
         [
@@ -144,7 +144,7 @@ export class Plots extends Wide {
       }
     }
     k.lathe(
-      'limestone',
+      'kerb',
       0,
       0,
       [

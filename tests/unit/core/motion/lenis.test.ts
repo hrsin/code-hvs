@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { gsapStub } from '../../helpers/gsapMock';
 import { stubMatchMedia } from '../../helpers/dom';
