@@ -176,7 +176,7 @@ html[data-play='flight'] canvas {
   height: 0;
   pointer-events: none;
   color: var(--sign-cream);
-  filter: drop-shadow(0 0 2px var(--sign-glass));
+  filter: drop-shadow(0 0 1px var(--sign-glass)) drop-shadow(0 0 3px var(--sign-glass));
 }
 .reticle span {
   position: absolute;
@@ -187,7 +187,7 @@ html[data-play='flight'] canvas {
   aspect-ratio: 1;
   border: 1.5px solid currentColor;
   border-radius: 50%;
-  opacity: 0.55;
+  opacity: 0.85;
   transform: translate(-50%, -50%);
 }
 .reticle__line {
