@@ -31,7 +31,7 @@ import { loadHerald } from './life/herald/model';
 import { clearance, gaps } from './city/clearance';
 import { behind, sample } from './city/route';
 import { shownFrom } from './city/later';
-import { BACK } from '../opening/sheet';
+import { BACK } from '../opening/tempo';
 import { skylineAhead } from './city/skyline-ahead';
 import { HERALD, Landmarks } from './city/landmarks';
 import { Hologram } from './life/herald/hologram';
@@ -146,7 +146,7 @@ export async function createWorld(
     document.fonts.load('16px "IBM Plex Mono"'),
   ]);
   mark('files');
-  o.progress(0.2, 'Cutting the stone');
+  o.progress(0.2, 'stone');
   await o.pause();
   screens.colorSpace = SRGBColorSpace;
   screens.anisotropy = 4;
@@ -168,7 +168,7 @@ export async function createWorld(
   {
     let n = 0;
     for (const chapter of block.build()) {
-      if (chapter) o.progress(0.2 + Math.min(0.55, ++n * 0.045), 'Raising the towers');
+      if (chapter) o.progress(0.2 + Math.min(0.55, ++n * 0.045), 'towers');
       await pace.rest();
     }
   }
@@ -176,7 +176,7 @@ export async function createWorld(
   for (const _ of land.build(content, shared, o.quality.route)) await pace.rest();
   scene.add(block.group, land.group);
   mark('city');
-  o.progress(0.8, 'Raising the towers');
+  o.progress(0.8, 'towers');
   await o.pause();
   const herald = new Hologram(model);
   const k = HERALD.h / 3.03;
@@ -223,7 +223,7 @@ export async function createWorld(
     caughtUp(r),
   );
   mark('sky');
-  o.progress(1, 'Painting the sky');
+  o.progress(1, 'sky');
   await o.pause();
   const front = together([land.tree.skills, land.ledger.board, land.deck.panels.sharp]);
   const post = new Post(r, scene, cam, sunMap, sky.noise, {

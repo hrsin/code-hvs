@@ -34,7 +34,7 @@ export async function createEngine(
   const mood = (typeof o.mood === 'function' ? o.mood() : o.mood) ?? 'night';
   const shape = o.tier === 'phone' ? 'tall' : 'wide';
   const reel = new Reel(canvas, mood, shape);
-  cb.progress?.(0.3, 'Loading the film');
+  cb.progress?.(0.3, 'film');
   try {
     await reel.ready();
     signal?.throwIfAborted();
@@ -99,7 +99,7 @@ export async function createEngine(
   };
   asked = requestAnimationFrame(frame);
   reel.show();
-  cb.progress?.(1, 'Ready');
+  cb.progress?.(1, 'ready');
   cb.ready?.();
 
   const ids = o.content.projects.map((p) => p.id);

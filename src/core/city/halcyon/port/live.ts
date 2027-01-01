@@ -38,7 +38,7 @@ export interface HoverInfo {
   y: number;
 }
 export interface EngineCallbacks {
-  progress?(p: number, label: string): void;
+  progress?(p: number, stage: string): void;
   ready?(): void;
   frame?(f: FrameInfo): void;
   hover?(h: HoverInfo | null): void;

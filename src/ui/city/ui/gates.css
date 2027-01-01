@@ -1,0 +1,207 @@
+/* The gates a first visit begins with (ADR-138, Gates.astro). One unit, --u, is a pixel on a screen of 1440 by 810. What
+   moves is moved by transform and opacity alone: the city is being built meanwhile. */
+.gates {
+  --u: min(0.0694vw, 0.1235vh);
+  --sill: calc(132 * var(--u)); /* how high the fan stands */
+  --band-at: calc(64 * var(--u));
+  --band: calc(122 * var(--u));
+  --brass-1: #ffeec0;
+  --brass-2: #e0aa4e;
+  --brass-3: #7d5518;
+  --glass: 8 24 30;
+  --veil: 0.86; /* how dark the glass is over the light of the city behind it */
+  --glow: #ffd27a;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  overflow: hidden;
+  touch-action: none;
+  color: var(--sign-cream);
+}
+html[data-theme='day'] .gates {
+  --glass: 12 38 46;
+  --veil: 0.8;
+}
+html[data-mood='night'] .gates {
+  --veil: 0.8;
+  --brass-2: #d39c42;
+}
+html[data-arrive] .gates {
+  display: block;
+}
+/* an app that never starts must not leave them shut (as flat.css does for the mist) */
+.gates:not([data-state]) {
+  animation: first-out 0s 12s forwards;
+}
+@media (max-aspect-ratio: 799/1000) {
+  .gates {
+    --u: min(0.0962vw, 0.085vh);
+    --sill: 25vh;
+    --band-at: 13vh;
+    --band: calc(330 * var(--u));
+  }
+}
+
+/* ---------- a leaf ---------- */
+.gates__leaf {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      120% 90% at var(--seam) 70%,
+      rgb(var(--glass) / calc(var(--veil) - 0.16)),
+      rgb(var(--glass) / var(--veil)) 70%
+    ),
+    var(--mist-view) var(--side) center / 200% 100% no-repeat,
+    rgb(var(--glass));
+  will-change: transform;
+}
+/* on the city, and not on each other */
+.gates[data-state='parting'] .gates__leaf {
+  box-shadow: 0 0 calc(70 * var(--u)) rgb(0 0 0 / 0.75);
+}
+.gates__leaf--left {
+  --side: left;
+  --seam: 100%;
+  left: 0;
+}
+.gates__leaf--right {
+  --side: right;
+  --seam: 0%;
+  right: 0;
+}
+/* the right leaf is the left one in a mirror */
+.gates__face {
+  position: absolute;
+  inset: 0;
+}
+.gates__leaf--right .gates__face {
+  transform: scaleX(-1);
+}
+.gates__lines {
+  position: absolute;
+  right: 0;
+  bottom: var(--sill);
+  width: calc(100 * var(--u));
+  height: calc(100 * var(--u));
+  overflow: visible;
+  fill: none;
+}
+.gates__lines path {
+  vector-effect: non-scaling-stroke;
+}
+.brass-1 {
+  stop-color: var(--brass-1);
+}
+.brass-2 {
+  stop-color: var(--brass-2);
+}
+.brass-3 {
+  stop-color: var(--brass-3);
+}
+.fan-brass {
+  stroke: url(#brass);
+  stroke-width: max(1.2px, calc(2.2 * var(--u)));
+}
+/* the lines stand proud of the glass */
+.fan-shade {
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: max(1.6px, calc(3 * var(--u)));
+  transform: translate(1.6px, 2.4px);
+}
+.fan-fine {
+  stroke: var(--brass-2);
+  stroke-width: max(0.6px, calc(0.9 * var(--u)));
+  opacity: 0.42;
+}
+.fan-blade {
+  fill: var(--brass-2);
+  opacity: 0.1;
+}
+.fan-tower {
+  fill: rgb(var(--glass) / 0.8);
+  stroke: url(#brass);
+  stroke-width: max(1px, calc(1.8 * var(--u)));
+}
+/* fluted, like the foot of a column */
+.gates__plinth {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--sill);
+  border-top: max(2px, calc(3 * var(--u))) solid var(--brass-2);
+  background:
+    linear-gradient(var(--brass-2), var(--brass-2)) 0 calc(9 * var(--u)) / 100% 1px no-repeat,
+    linear-gradient(rgb(var(--glass) / 0.2), rgb(0 0 0 / 0.5)),
+    repeating-linear-gradient(
+      to left,
+      rgb(255 226 160 / 0.1) 0 1px,
+      rgb(0 0 0 / 0.26) 1px calc(7 * var(--u)),
+      transparent calc(7 * var(--u)) calc(26 * var(--u))
+    ),
+    rgb(var(--glass));
+}
+.gates__frame {
+  position: absolute;
+  inset: calc(22 * var(--u));
+  border: 1px solid color-mix(in srgb, var(--brass-2) 52%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--brass-2) 24%, transparent);
+  outline-offset: calc(-9 * var(--u));
+}
+/* the brass edge where the leaves meet */
+.gates__stile {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: max(4px, calc(8 * var(--u)));
+  background: linear-gradient(
+    to right,
+    var(--brass-3),
+    var(--brass-1) 42%,
+    var(--brass-2) 62%,
+    var(--brass-3)
+  );
+}
+/* what the name stands on: half of it goes with each leaf */
+.gates__band {
+  position: absolute;
+  inset: var(--band-at) 0 auto;
+  height: var(--band);
+  border-block: max(2px, calc(3 * var(--u))) solid var(--brass-2);
+  background:
+    linear-gradient(var(--brass-2), var(--brass-2)) 0 calc(8 * var(--u)) / 100% 1px no-repeat,
+    linear-gradient(var(--brass-2), var(--brass-2)) 0 calc(100% - 8 * var(--u)) / 100% 1px no-repeat,
+    radial-gradient(
+      90% 130% at var(--seam) 50%,
+      color-mix(in srgb, var(--brass-2) 26%, rgb(var(--glass))),
+      rgb(var(--glass)) 78%
+    );
+  box-shadow: 0 calc(10 * var(--u)) calc(34 * var(--u)) rgb(0 0 0 / 0.6);
+}
+/* light that passes over the glass */
+.gates__sheen {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 46%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgb(255 240 205 / 0.1) 46%,
+    rgb(255 240 205 / 0.17) 50%,
+    rgb(255 240 205 / 0.1) 54%,
+    transparent
+  );
+  transform: translateX(-110%);
+  animation: gates-sheen 5.2s ease-in-out infinite;
+}
+.gates__leaf--right .gates__sheen {
+  animation-delay: 1.05s; /* it goes on over the other leaf */
+}
+
+@keyframes gates-sheen {
+  55%,
+  100% {
+    transform: translateX(330%);
+  }
+}

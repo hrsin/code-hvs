@@ -1,0 +1,180 @@
+/* What moves on the gates and behind them (ADR-138): the fan's lights, the seam, the name, and the page that waits. */
+
+/* ---------- the fan's lights ---------- */
+.gates__light {
+  --h: calc(172.5 * var(--u));
+  position: absolute;
+  right: calc(-26.2 * var(--u));
+  bottom: calc(var(--sill) + 127.5 * var(--u));
+  width: calc(52.4 * var(--u));
+  height: var(--h);
+  transform: rotate(calc(var(--i) * -10deg - 5deg));
+  transform-origin: 50% calc(100% + 127.5 * var(--u));
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+  will-change: opacity;
+}
+.gates__light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 71% 100%, 29% 100%);
+  background: linear-gradient(to top, #fff3cf, #ffd684 26%, #eea844 68%, #c9792a);
+  animation: gates-breathe 2.6s calc(var(--i) * -0.34s) ease-in-out infinite alternate;
+}
+.gates__light[data-lit='on'] {
+  opacity: 1;
+}
+/* the one being worked at */
+.gates__light[data-lit='next'] {
+  opacity: 0.34;
+}
+.gates__light[data-lit='next']::before {
+  animation: gates-work 0.8s ease-in-out infinite alternate;
+}
+.gates__halo {
+  position: absolute;
+  right: calc(-620 * var(--u));
+  bottom: calc(var(--sill) - 620 * var(--u));
+  width: calc(1240 * var(--u));
+  height: calc(1240 * var(--u));
+  background: radial-gradient(
+    closest-side,
+    rgb(255 196 96 / 0.44),
+    rgb(255 178 76 / 0.2) 42%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+  will-change: opacity;
+}
+
+/* ---------- the seam ---------- */
+.gates__seam {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: calc(90 * var(--u));
+  margin-left: calc(-45 * var(--u));
+  background:
+    linear-gradient(to right, transparent 47%, #fffaf0 49%, #fffaf0 51%, transparent 53%),
+    linear-gradient(to right, transparent, rgb(255 206 120 / 0.55) 50%, transparent);
+  transform: scaleY(0);
+  transform-origin: 50% 78%;
+  opacity: 0;
+}
+.gates[data-state='struck'] .gates__seam {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.28s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.gates[data-state='parting'] .gates__seam {
+  transform: scaleX(5);
+  transition:
+    transform 0.5s ease-out,
+    opacity 0.5s ease-out;
+}
+
+/* ---------- the name ---------- */
+.gates__name {
+  position: absolute;
+  inset: var(--band-at) 0 auto;
+  height: var(--band);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(0.3 * var(--size));
+  --size: min(78 * var(--u), 84vw / var(--total) * 100);
+}
+/* as the headline is set (headline.css): the name becomes it */
+.gates__word {
+  font: 900 expanded var(--size) / 0.84 'Archivo Name';
+  letter-spacing: -0.035em;
+  padding: 0.05em 0 0.1em;
+  margin-top: 0.05em;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  display: grid;
+}
+.gates__lit,
+.gates__ink {
+  grid-area: 1 / 1;
+}
+.gates__lit {
+  text-shadow:
+    0 0 0.05em rgb(255 232 180 / 0.9),
+    0 0 0.34em rgb(255 180 76 / 0.55);
+}
+/* as the headline is by day: the letters turn into it on their way */
+.gates__ink {
+  display: none;
+  color: var(--paper);
+  opacity: 0;
+}
+html[data-theme='day'] .gates__ink {
+  display: inline;
+}
+@media (max-aspect-ratio: 799/1000) {
+  .gates__name {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    left: 7.5vw;
+    --fit: 85vw;
+  }
+  .gates__word {
+    --size: calc(var(--fit) / var(--w) * 100);
+    margin-top: 0;
+  }
+}
+/* the headlines' face again, but unseen until it is here: another one first would make the name jump */
+@font-face {
+  font-family: 'Archivo Name';
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
+    format('woff2-variations');
+}
+
+/* ---------- what lies behind them ---------- */
+/* the page's own headline waits for the name to come to it, and no word comes in by itself (ui/type) */
+html[data-arrive] #hero .headline {
+  opacity: 0;
+}
+html[data-came] #hero .headline__line {
+  clip-path: none;
+  animation: none;
+  transition: none;
+}
+/* no fading in where nobody sees it */
+html[data-opening] :is(.stage, .film) {
+  transition: none !important; /* flat.css */
+}
+/* a picture or a film comes nearer as the 3D camera does */
+html[data-came]:not([data-opening]) :is(.still--under:not(.still--next), .film) {
+  animation: gates-nearer 2.1s var(--ease);
+}
+/* the question about return visits waits until the words have been read */
+html:is([data-arrive], [data-opening]) .consent {
+  visibility: hidden;
+  animation: none;
+}
+html[data-came] .consent {
+  animation-delay: 1.4s;
+}
+
+@keyframes gates-breathe {
+  from {
+    opacity: 0.74;
+  }
+}
+@keyframes gates-work {
+  from {
+    opacity: 0.15;
+  }
+}
+@keyframes gates-nearer {
+  from {
+    transform: scale(1.06);
+  }
+}

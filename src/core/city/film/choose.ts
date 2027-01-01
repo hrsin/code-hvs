@@ -49,13 +49,3 @@ export function staysStill(s: DeviceSignals): boolean {
   const tier = detectTier({ ...s, reducedMotion: false });
   return tier === 'medium' || tier === 'low';
 }
-
-/** The films are not in git (ADR-123): where they were not put, the live city is shown. */
-export async function filmIsThere(cut: FilmCut): Promise<boolean> {
-  try {
-    const r = await fetch(filmSources('night', cut)[1]!.src, { method: 'HEAD' });
-    return r.ok && (r.headers.get('content-type') ?? '').startsWith('video/');
-  } catch {
-    return false;
-  }
-}

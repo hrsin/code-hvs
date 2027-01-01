@@ -1,5 +1,5 @@
 // @ts-check
-import { globSync, statSync } from 'node:fs';
+import { existsSync, globSync, statSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import { defineConfig, envField } from 'astro/config';
@@ -55,6 +55,12 @@ export default defineConfig({
   },
   vite: {
     plugins: [contentPlugin()],
+    // the wide films (ADR-137) can be missing where the tall ones are there (scripts/city-films.ts)
+    define: {
+      'import.meta.env.PUBLIC_CITY_FILM_WIDE': JSON.stringify(
+        existsSync('public/city-video/night-wide-avc.mp4') ? '1' : '',
+      ),
+    },
     // A copy of the repo under .claude/worktrees runs on the packages of the main one, three folders up.
     server: { fs: { allow: ['.', ...(IN_WORKTREE ? ['../../../node_modules'] : [])] } },
     build: {
