@@ -28,6 +28,9 @@ export interface FilmHandle extends EngineHandle {
   /** Shows the film again, as soon as it has the picture of this place. */
   bringBack(): void;
 }
+/** Seconds a flight may wait for its pictures, all in all, before it lands without them. */
+const PATIENCE = 4;
+
 export interface FilmOptions extends EngineOptions {
   /** The sizes there are, and how well this browser plays them (device.ts). */
   sizes?: readonly Playable[];
@@ -88,13 +91,24 @@ export async function createEngine(
   const opacities = SECTION_IDS.map(() => 0);
   const cue = (): ReturnType<typeof cueAt> =>
     scroll.flying ? cueAt(scroll.T, scroll.course.dir < 0) : cueAt(scroll.rest);
+  /** Seconds this flight has waited for its pictures. The words do not wait with it. */
+  let waited = 0;
   const frame = (now: number): void => {
     asked = requestAnimationFrame(frame);
     const ms = now - last;
     last = now;
     fps += (1000 / Math.max(1, ms) - fps) * 0.05;
     if (covered || held) return;
-    scroll.update(Math.min(0.5, ms / 1000)); // the clips go by the clock, however busy the page is
+    const dt = Math.min(0.5, ms / 1000); // the clips go by the clock, however busy the page is
+    const now0 = cue();
+    const waits = scroll.flying && reel.waits(now0, nextOf(now0.clip));
+    waited = scroll.flying ? waited + (waits ? dt : 0) : 0;
+    if (waited > PATIENCE) {
+      waited = 0;
+      reel.tooSlow();
+      scroll.cutShort();
+    }
+    scroll.update(waits ? 0 : dt);
     const shows = cue();
     reel.follow(shows, nextOf(shows.clip));
     if (due && reel.at(shows.clip)) {
@@ -103,7 +117,7 @@ export async function createEngine(
     }
     const { T } = scroll;
     const p = locate(T, TRAVEL);
-    const words = p.moving && scroll.flying ? wordsAt(p.u, TRAVEL[p.index]!) : null;
+    const words = p.moving && scroll.flying ? wordsAt(p.u, TRAVEL[p.index]!, waited) : null;
     const active = words ? p.index + (words.next ? 1 : 0) : scroll.section;
     const reading = words ? words.reading : 1;
     opacities.fill(0);

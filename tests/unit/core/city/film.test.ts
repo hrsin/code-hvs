@@ -103,6 +103,11 @@ describe('keeping to the scroll', () => {
     ['too far on: it goes back', 2, 1, { to: 1 }],
   ])('%s', (_, now, at, want) => expect(steer(now, at)).toEqual(want));
 
+  it('the words do not wait for the pictures of a flight either', () => {
+    expect(wordsAt(0, 12, 0.3).next).toBe(false);
+    expect(wordsAt(0, 12, 1.1)).toEqual({ next: true, reading: 1 });
+  });
+
   it.each(TRAVEL)('the words do not wait for the end of a flight of %d s', (seconds) => {
     const at = (s: number) => wordsAt(s / seconds, seconds);
     expect(at(0)).toEqual({ next: false, reading: 1 });

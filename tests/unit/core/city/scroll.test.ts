@@ -139,8 +139,12 @@ describe('a finger', () => {
   it('in a film another swipe on the way lands at once, but not a turn between two roles', () => {
     scroll.flies = () => true;
     swipe(0, -200);
-    fly(2);
+    fly(1);
+    swipe(0, -200); // going on with it is not asking for the end
     vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 2000);
+    swipe(0, -200); // nor is a push before anything of the way was seen
+    expect(at()).toBe('on the way');
+    fly(1.5);
     swipe(0, -200);
     expect(at()).toBe('1.0');
     scroll.step(1);

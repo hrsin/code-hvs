@@ -6,9 +6,13 @@ const ROLLED = STANDS[standOf(1) + 1]!.from - STANDS[standOf(1)]!.to;
 const rollTime = (way: number): number =>
   Math.min(1.7 * ROLL_TIME, Math.max(0.5, (ROLL_TIME * way) / ROLLED));
 
-/** ms without a push after which the next one is a new one, and seconds of a flight that are always shown. */
-const PAUSE = 350;
-const SEEN = 0.5;
+/**
+ * ms without a push after which the next one is a new one, and seconds of a flight that are always shown, to whoever pushes
+ * and to whoever presses a key. People go on turning a wheel for a while without wanting anything by it.
+ */
+const PAUSE = 1000;
+const SEEN = 2;
+const SEEN_BY_KEY = 0.5;
 
 /**
  * Page scroll is the only state: the scroll bar, keys and pinch zoom work as on any page.
@@ -243,12 +247,12 @@ export class Scroller {
       this.count = 0;
     }
     this.last = now;
-    if (this.again && (this.count += many) >= need) this.cutShort();
+    if (this.again && (this.count += many) >= need) this.cutShort(SEEN);
   }
   /** Ends a film's flight at its goal. Between two roles there is hardly anything to cut short. */
-  private cutShort(): boolean {
+  cutShort(seen = 0): boolean {
     const f = this.flight;
-    if (!this.flies || !f || f.t < SEEN || f.to < f.from || isRoll(f.goal - 1)) return false;
+    if (!this.flies || !f || f.t < seen || f.to < f.from || isRoll(f.goal - 1)) return false;
     this.count = 0;
     this.go(f.goal, false, true);
     return true;
@@ -266,7 +270,7 @@ export class Scroller {
     const f = this.flight;
     if (!f || f.nudge) this.go(this.stand + by);
     else if (Math.sign(f.to - f.from) === by) {
-      if (!this.cutShort()) this.more = by;
+      if (!this.cutShort(SEEN_BY_KEY)) this.more = by;
     } else this.go(f.goal + by);
   }
   /**

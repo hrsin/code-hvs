@@ -23,9 +23,16 @@ export function steer(now: number, at: number): Order {
 /** Seconds of a way in which the words of the section left behind go out, and after which the next ones are there. */
 const OUT = 0.4;
 const IN = [0.6, 1.1] as const;
-/** The words do not wait for the flight: `u` of it, 0 to 1, in `seconds`. `next`: they are those of the place ahead. */
-export function wordsAt(u: number, seconds: number): { next: boolean; reading: number } {
-  const t = u * seconds;
+/**
+ * The words do not wait for the flight: `u` of it, 0 to 1, in `seconds`, nor for its pictures, if it has `waited` seconds for
+ * them. `next`: they are those of the place ahead.
+ */
+export function wordsAt(
+  u: number,
+  seconds: number,
+  waited = 0,
+): { next: boolean; reading: number } {
+  const t = u * seconds + waited;
   if (t < IN[0]) return { next: false, reading: Math.max(0, 1 - t / OUT) };
   return { next: true, reading: Math.min(1, (t - IN[0]) / (IN[1] - IN[0])) };
 }

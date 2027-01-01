@@ -46,6 +46,7 @@ export class Reel {
   private barred = false;
   /** Even the lightest size stutters, or nothing can be played: the still pictures show for good. */
   private off = false;
+  private poor = false;
   private hidden = false;
   private instant = false;
   private missing = 0;
@@ -87,9 +88,22 @@ export class Reel {
   get fetching(): boolean {
     return !this.off && (this.larder.busy || (!!this.front && this.front.v.readyState < 4));
   }
-  /** Is this way at hand, so that it can be flown without a wait? */
+  /** Can this way be flown? One that is not at hand is played from the line, unless that took too long before. */
   can(clip: Clip): boolean {
-    return !this.off && !this.barred && !!this.front && !!this.sizeAtHand(clip);
+    return !this.off && !this.barred && !!this.front && (!this.poor || !!this.sizeAtHand(clip));
+  }
+  /**
+   * Is the way not moving yet, or not any more, because its pictures are still coming? The page waits with it, and what
+   * showed before goes on moving. `next`: the loop that takes over at its end.
+   */
+  waits({ clip, at }: Cue, next: Clip | null): boolean {
+    const f = this.front;
+    if (at === null || this.off || this.barred || !f) return false;
+    return f.clip === clip ? !f.running : f.clip !== next;
+  }
+  /** The line is too slow to fly by: from now on only what is at hand is flown. */
+  tooSlow(): void {
+    this.poor = true;
   }
 
   private make(clip: Clip, rung = this.sizeAtHand(clip) ?? this.size.light!): Take {
@@ -163,15 +177,22 @@ export class Reel {
   private bring(clip: Clip, at: number | null): void {
     const f = this.front;
     const t = this.waiting(clip) ?? this.make(clip);
-    if (at !== null) this.lead(t, at);
-    else {
+    if (at !== null) {
+      this.lead(t, at);
+      // it has the line to itself until it shows
+      if (t.loading && this.stocked) {
+        this.stocked = '';
+        this.larder.want([]);
+      }
+    } else {
       // always from its beginning: a loop has one key frame only, and a place in it is slow to find
       t.play();
     }
     if (t.running) return this.swap(t);
     this.missing ||= performance.now();
     // at the end of a way the picture is that of the loop already, and another time of day comes when it comes
-    const near = f && (!f.loops || f.clip === clip);
+    // and before a way begins that of the loop it leaves from
+    const near = f && (at !== null || !f.loops || f.clip === clip);
     if (!near && performance.now() - this.missing > GAP) this.cover(false, JUMP_MS);
   }
 
