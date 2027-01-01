@@ -26,6 +26,8 @@ test('every page links the icons and the manifest, and colours the browser bar l
       return {
         theme: attr('meta[name="theme-color"]', 'content')?.toLowerCase(),
         manifest: attr('link[rel="manifest"]', 'href'),
+        png: attr('link[rel="icon"][type="image/png"]', 'href'), // Google takes no SVG
+        pngSize: attr('link[rel="icon"][type="image/png"]', 'sizes'),
         svg: attr('link[rel="icon"][type="image/svg+xml"]', 'href'),
         ico: attr('link[rel="icon"][sizes="32x32"]', 'href'),
         touch: attr('link[rel="apple-touch-icon"]', 'href'),
@@ -34,6 +36,8 @@ test('every page links the icons and the manifest, and colours the browser bar l
     expect(head, path).toEqual({
       theme,
       manifest: '/manifest.webmanifest',
+      png: '/icons/icon-192.png', // the manifest lists it too, where its real size is checked
+      pngSize: '192x192',
       svg: '/favicon.svg',
       ico: '/favicon.ico',
       touch: '/apple-touch-icon.png',
@@ -62,6 +66,7 @@ test('the manifest parses and every icon it lists is a PNG of the stated size', 
     background_color: '#05040A',
   });
   expect(m.name).toMatch(/Harshvardhan Singh/);
+  expect(m.icons.map((i) => i.src)).toContain('/icons/icon-192.png');
   expect(m.icons.map((i) => i.purpose).sort()).toEqual(['any', 'any', 'maskable']);
   for (const icon of [...m.icons, { src: '/apple-touch-icon.png', sizes: '180x180' }]) {
     const img = await request.get(icon.src);
@@ -102,6 +107,7 @@ test('robots.txt: the lab and the API are disallowed; the sitemap is announced',
 });
 
 test('404: themed "signal lost" page, noindex, no canonical', async ({ page }) => {
+  expect((await page.request.get('/no-such-page')).status()).toBe(404);
   const res = await page.goto('/projects/no-such-project');
   expect(res?.status()).toBe(404);
   await expect(page).toHaveTitle('Signal lost · Harshvardhan Singh');
