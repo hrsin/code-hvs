@@ -132,7 +132,8 @@ export function street(
  * shaded twice. The opening is cut in steps whose edges all lie under the quays, so that every piece keeps the map's own grain.
  */
 export function ground(k: Kit): void {
-  const ALL = 9200;
+  // it ends where the haze has closed, seen from the rim of the flying area too (limit.ts), or its edge is a line before the hills
+  const ALL = -RIVER.end;
   const { x, z, outer, quay, half } = RIVER;
   const lay = (x0: number, z0: number, x1: number, z1: number): void =>
     k.flat('solid', x0, z0, x1, z1, -0.2, { surf: 'asphalt' });

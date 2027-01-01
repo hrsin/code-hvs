@@ -22,6 +22,7 @@ import { Lettering } from './life/herald/lettering';
 import { Vehicle } from './life/vehicle';
 import { Sun } from './engine/light';
 import { Sky } from './engine/sky';
+import type { Backdrop } from './city/backdrop';
 import { SunMap } from './engine/sunmap';
 import { Post } from './engine/post';
 import { GlowGrid } from './engine/glow';
@@ -100,6 +101,7 @@ export class World {
     readonly cars: Vehicle[],
     readonly sun: Sun,
     readonly sky: Sky,
+    readonly backdrop: Backdrop,
     readonly sunMap: SunMap,
     readonly post: Post,
     readonly glow: GlowGrid,
@@ -375,6 +377,7 @@ export class World {
     this.marksOf.dispose();
     this.block.dispose();
     this.sky.dispose();
+    this.backdrop.dispose();
     this.sunMap.dispose();
     this.sun.dispose();
     this.post.dispose();
