@@ -206,7 +206,9 @@ html[data-idle] .ui :is(.rail, .sky, .hud, .offer):not(:hover, :focus-within, :f
 
 /* narrow: the first visit's question lies along the foot of the page, and what stands there makes room for it */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  html:not([data-city='flat']) body:has(.consent:not([hidden])) :is(#about, #skills, #contact) {
+  html:not([data-city='flat'])
+    body:has(.consent:not([hidden]))
+    :is(#about, #projects, #skills, #contact) {
     bottom: 128px;
   }
   html:not([data-city='flat']) body:has(.consent:not([hidden])) #contact {

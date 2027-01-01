@@ -9,7 +9,7 @@ export const PLATFORM = 0.95;
 const L = 62;
 const TOP = 5.6;
 
-/** An island platform under a copper vault, with a stepped tower of black glass at each end that holds the stairs. */
+/** An island platform under a copper vault, with a stepped tower of matt black glass at each end that holds the stairs. */
 export function island(k: Kit): void {
   const back = k.at(0, Y, 0);
   k.box('gunmetal', 0, -0.9, 0, 10.4, PLATFORM + 0.9, L, { drip: 0.3 }, '');
@@ -82,11 +82,11 @@ function vault(k: Kit): void {
   }
 }
 
-/** The stairs: a shaft of black glass between bronze fins, in three steps. */
+/** The stairs: a shaft of matt black glass between bronze fins, in three steps. */
 function tower(k: Kit, z: number): void {
   const back = k.at(0, 0, z);
   k.box('gunmetal', 0, -Y, 0, 6.8, 1.6, 4.4, { base: 0 });
-  k.box('blackGlass', 0, -Y + 1.6, 0, 6, Y + 5.4, 3.6, { base: 0 });
+  k.box('mattBlackGlass', 0, -Y + 1.6, 0, 6, Y + 5.4, 3.6, { base: 0 });
   for (const x of [-3, -1, 1, 3]) k.box('bronze', x, -Y + 1.6, 0, 0.26, Y + 5.9, 4, {});
   for (const x of [-2, 0, 2]) {
     for (const s of [-1, 1]) {
@@ -94,7 +94,7 @@ function tower(k: Kit, z: number): void {
     }
   }
   k.box('polishedTitanium', 0, 7, 0, 6.5, 0.5, 4.1, {}, '');
-  k.box('blackGlass', 0, 7.5, 0, 4.4, 4.9, 2.9, {});
+  k.box('mattBlackGlass', 0, 7.5, 0, 4.4, 4.9, 2.9, {});
   for (const x of [-2.2, 2.2]) k.box('bronze', x, 7.5, 0, 0.26, 5.3, 3.2, {});
   k.box('polishedTitanium', 0, 12.4, 0, 4.9, 0.5, 3.3, {}, '');
   k.box('bronze', 0, 12.9, 0, 3, 2.1, 2.2, {});

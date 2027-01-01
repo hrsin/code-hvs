@@ -82,7 +82,7 @@ const LIT = new Set([6, 10]);
 /** Its top, and the walkway on either side of it. */
 const PALE = new Set([1, 5, 11]);
 
-/** Steel beam along a way, mitred in the bends. */
+/** Steel beam along a way, mitred in the bends. Its sides are of smooth black sheet: brushed metal turns to stone in the grazing light of its own lines. */
 export function beam(k: Kit, way: readonly Flat[]): void {
   const marks = cuts(way);
   const place = (i: number): { p: Flat; n: Flat } => {
@@ -109,7 +109,7 @@ export function beam(k: Kit, way: readonly Flat[]): void {
         q(B, f),
         out(B),
         {
-          surf: PALE.has(i) ? 'satinAluminium' : 'gunmetal',
+          surf: PALE.has(i) ? 'satinAluminium' : 'mattBlackGlass',
           relief: lit ? 5 : 0,
           u0: marks[m - 1]! * STEP,
           v0: 0,
@@ -150,6 +150,8 @@ export function pair(k: Kit): void {
     k.box('bronze', e * 7.72, Y - 2.7, 0, 0.18, 1.1, 1.5, {}, '');
     k.box('bronze', e * SIDE, Y - 1.75, 0, 1.5, 0.2, 1.8, {}, '');
   }
+  // the head between the arms, or the sky shows through it
+  k.box('gunmetal', 0, Y - 5.9, 0, 1.24, 4.18, 1.2, {}, '');
   k.box('bronze', 0, Y - 6.4, 0, 2.3, 0.5, 2.1, {}, '');
 }
 /** A slim pylon under one beam, for the bends. */

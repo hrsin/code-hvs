@@ -1,5 +1,6 @@
 import { Quaternion, Vector3, type Group } from 'three/webgpu';
 import { WORLD, withinWorld } from '../city/limit';
+import { floorAt } from '../city/river-plan';
 import type { Walls } from '../city/walls';
 import { clamp, ease, mix, Spring, wrap } from './spring';
 /** What the pilot asks for, each from -1 to 1: faster or slower, turn right or left, nose up or down, rise or sink straight. */
@@ -59,6 +60,9 @@ export class Flight {
   private along = 0;
   private feel = 0;
   private side = 1;
+  /** Seconds it has been pressed into a corner, and those left in which it tries the other way out of it. */
+  private pinned = 0;
+  private other = 0;
   /** Seconds for which a floor or a ceiling it has just touched keeps the nose off it. */
   private floor = 0;
   private roof = 0;
@@ -76,6 +80,7 @@ export class Flight {
     this.speed = this.pitch = this.bank = this.nose = this.kick = 0;
     for (const s of [this.rate, this.tilt, this.lean, this.rise, this.burn]) s.set(0);
     this.thrust = this.shy = this.along = this.floor = this.roof = this.stood = 0;
+    this.pinned = this.other = 0;
     this.vel.set(0, 0, 0);
     this.rolling = this.backing = false;
     for (let k = 0; k < 24 && !this.settle(); k++) this.pos.y += 3;
@@ -107,9 +112,10 @@ export class Flight {
     this.rate.to(-s.turn * mix(1.5, this.kick > 0.5 ? 0.72 : 0.95, fast) + help, h);
     this.yaw = wrap(this.yaw + ((was + this.rate.x) / 2) * h);
 
-    // it levels out over the road and under the top of the world, and off whatever it has just touched
+    // it levels out over the road or the water, and under the top of the world, and off whatever it has just touched
     const reach = Math.max(8, Math.abs(this.speed) * 0.9);
-    const low = this.floor > 0 ? 0.05 : -Math.atan2(Math.max(0, this.pos.y - WORLD.low), reach);
+    const ground = floorAt(this.pos.x, this.pos.z, WORLD.low);
+    const low = this.floor > 0 ? 0.05 : -Math.atan2(Math.max(0, this.pos.y - ground), reach);
     const high = this.roof > 0 ? -0.05 : Math.atan2(Math.max(0, WORLD.high - this.pos.y), reach);
     this.floor -= h;
     this.roof -= h;
@@ -166,8 +172,10 @@ export class Flight {
         );
       const left = free(0.28);
       const right = free(-0.28);
-      want = (left - right) * 0.3; // more than this and it weaves down a street
-      if (Math.abs(left - right) > 0.05) this.side = Math.sign(left - right);
+      // where the way ahead is open it hardly helps: through a gate it would lean from one wall into the next
+      const open = free(0) * 0.8;
+      want = (left - right) * 0.3 * (1 - open); // more than this and it weaves down a street
+      if (Math.abs(left - right) > 0.05 && this.other <= 0) this.side = Math.sign(left - right);
     }
     this.shy += (want - this.shy) * ease(16, FEEL);
   }
@@ -177,7 +185,8 @@ export class Flight {
     for (let i = 0; i < n; i++) {
       // the edge of the world comes first: it must never press the car into a wall afterwards
       this.pos.addScaledVector(this.vel, h / n);
-      if (withinWorld(this.pos) && this.pos.y <= WORLD.low + 0.1) {
+      const ground = floorAt(this.pos.x, this.pos.z, WORLD.low);
+      if (withinWorld(this.pos) && this.pos.y <= ground + 0.1) {
         this.vel.y = Math.max(0, this.vel.y);
         this.rise.set(Math.max(0, this.rise.x));
       }
@@ -197,13 +206,20 @@ export class Flight {
   private slide(h: number): void {
     const n = this.hit;
     this.along *= Math.exp(-6 * h);
+    this.other -= h;
     if (n.y > 0.7) this.floor = 0.3;
     else if (n.y < -0.7) this.roof = 0.3;
     else if (n.lengthSq() > 0) {
       const ahead = this.heading(this.d);
       if (ahead.x * n.x + ahead.z * n.z > -0.03 || this.speed < 0) return;
       const across = ahead.z * n.x - ahead.x * n.z;
-      if (Math.abs(across) > 0.12) this.side = Math.sign(across);
+      if (Math.abs(across) > 0.12 && this.other <= 0) this.side = Math.sign(across);
+      this.pinned = this.speed < 8 ? this.pinned + h : 0;
+      if (this.pinned > 0.6) {
+        this.side = -this.side;
+        this.pinned = 0;
+        this.other = 1.8;
+      }
       const along = Math.atan2(n.z, -n.x) + (this.side > 0 ? 0 : Math.PI);
       this.along = clamp(wrap(along - this.yaw) * 4, -1.4, 1.4);
     }

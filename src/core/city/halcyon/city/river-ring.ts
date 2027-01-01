@@ -176,11 +176,11 @@ function dress(
   }
 }
 
-/** Piers of black glass and bronze with a lantern, one on each side of the canal's mouth. */
+/** Piers of matt black glass and bronze with a lantern, one on each side of the canal's mouth. */
 function pier(k: Kit, x: number, z: number): void {
-  k.box('blackGlass', x, BED, z, 5, 4.9 - BED, 5, { drip: 0.4 });
+  k.box('mattBlackGlass', x, BED, z, 5, 4.9 - BED, 5, { drip: 0.4 });
   k.box('champagneAluminium', x, 4.9, z, 5.6, 0.6, 5.6, {}, '');
-  k.box('blackGlass', x, 5.5, z, 3.4, 5.5, 3.4, { drip: 0.3, lamps: 1.7 });
+  k.box('mattBlackGlass', x, 5.5, z, 3.4, 5.5, 3.4, { drip: 0.3, lamps: 1.7 });
   k.box('champagneAluminium', x, 11, z, 4, 0.5, 4, {}, '');
   for (const d of [-1, 0, 1]) {
     k.box('bronze', x + d, 5.5, z, 0.2, 5.3, 3.8, {}, 'b');

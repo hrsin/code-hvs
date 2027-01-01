@@ -23,7 +23,7 @@ function road(s: number, l: Lie): number {
 }
 
 /**
- * A steel road bridge on one broad arch edged with bronze, its road rising over the water between parapets of teal glass, with stepped pylons at the banks that carry bronze fins
+ * A steel road bridge on one broad arch edged with bronze, its road rising over the water between parapets of matt black glass, with stepped pylons at the banks that carry bronze fins
  * and a glass globe. It crosses along z, with the water's middle at 0.
  */
 export function roadBridge(k: Kit, l: Lie): void {
@@ -158,7 +158,7 @@ function parapet(k: Kit, e: number, p: number, q: number, yp: number, yq: number
   const x0 = e * (H + 0.1);
   const x1 = e * (H - 0.35);
   const h = 1.05;
-  const f = { surf: 'tealGlass' as const, drip: 0.3 };
+  const f = { surf: 'mattBlackGlass' as const, drip: 0.3 };
   k.quad('solid', [x0, yp, p], [x0, yq, q], [x0, yq + h, q], [x0, yp + h, p], [e, 0, 0], f);
   k.quad('solid', [x1, yq, q], [x1, yp, p], [x1, yp + h, p], [x1, yq + h, q], [-e, 0, 0], f);
   k.quad('solid', [x0, yp + h, p], [x0, yq + h, q], [x1, yq + h, q], [x1, yp + h, p], [0, 1, 0], {
@@ -168,9 +168,9 @@ function parapet(k: Kit, e: number, p: number, q: number, yp: number, yq: number
 
 /** A stepped pier that rises from the water's edge, with fins and a globe. */
 function pylon(k: Kit, x: number, z: number): void {
-  k.box('blackGlass', x, WATER_Y - 2, z, 3.2, 9.6, 4.2, { drip: 0.4 });
+  k.box('mattBlackGlass', x, WATER_Y - 2, z, 3.2, 9.6, 4.2, { drip: 0.4 });
   k.box('champagneAluminium', x, 5, z, 3.6, 0.5, 4.6, { drip: 0.1 }, '');
-  k.box('blackGlass', x, 5.5, z, 2.2, 3.6, 3, { drip: 0.3 });
+  k.box('mattBlackGlass', x, 5.5, z, 2.2, 3.6, 3, { drip: 0.3 });
   k.box('champagneAluminium', x, 9.1, z, 2.6, 0.4, 3.4, {}, '');
   k.box('bronze', x, 9.5, z, 1.5, 0.9, 1.9, {});
   globe(k, x, 11.1, z, 0.78);
