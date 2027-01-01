@@ -103,6 +103,8 @@ export interface EngineHandle {
   fly(): void;
   photo(): void;
   leave(): void;
+  /** In flight: the next view of the car, and whether pushing the nose up means down. */
+  pilot: { view(): void; flip(on: boolean): void };
   /** The camera of photo mode. */
   lens: { set(s: Partial<Lens>): void; save(): Promise<Blob> };
   stats(): { fps: number; calls: number; triangles: number; tier: Tier; share: number };

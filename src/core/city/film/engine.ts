@@ -168,6 +168,7 @@ export async function createEngine(
     fly: nothing,
     photo: nothing,
     leave: nothing,
+    pilot: { view: nothing, flip: nothing },
     lens: { set: nothing, save: () => Promise.reject(new Error('A film cannot be photographed')) },
     dispose: () => {
       cancelAnimationFrame(asked);

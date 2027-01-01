@@ -74,6 +74,75 @@ body:has(.consent:not([hidden])) .play {
   border: 1px solid var(--paper-30);
   border-radius: 5px;
 }
+.play__speed {
+  transition: color var(--sign-ease);
+}
+.play__speed[data-boost] {
+  color: var(--sign-cream);
+}
+.play--flight {
+  max-width: min(560px, calc(100vw - 2 * var(--pad)));
+}
+.play--flight .chip {
+  padding: 0 13px;
+}
+/* the keys, as they look */
+.play__keys {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 8px 28px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 400;
+}
+.play__keys li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.play__caps {
+  display: flex;
+  gap: 4px;
+  min-width: 64px;
+}
+.cap {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--sign-cream);
+  background: var(--sign-enamel);
+  border: 1px solid var(--sign-gold);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+}
+.cap--mouse {
+  box-sizing: content-box;
+  width: 42px;
+  padding: 0;
+  fill: none;
+  stroke: var(--sign-gold);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: none;
+  border: 0;
+}
+.play__key {
+  margin-left: 8px;
+  padding: 2px 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.85;
+}
 .play__note {
   margin: 10px 0 0;
   font-size: 13px;
@@ -93,6 +162,66 @@ body:has(.consent:not([hidden])) .play {
 .play .chip.is-main:is(:hover, :focus-visible) {
   --sign-enamel: var(--sign-cream);
   color: var(--on-accent);
+}
+
+/* ---------- where the mouse points ---------- */
+html[data-play='flight'] canvas {
+  cursor: none; /* the dot stands in for it; over a button it is itself again */
+}
+.reticle {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: var(--sign-cream);
+  filter: drop-shadow(0 0 2px var(--sign-glass));
+}
+.reticle span {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.reticle__ring {
+  aspect-ratio: 1;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
+  transform: translate(-50%, -50%);
+}
+.reticle__line {
+  width: 1px;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  transform-origin: 0 50%;
+}
+.reticle__dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--sign-gold);
+  border-radius: 50%;
+}
+/* the name of a new view */
+.sight {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  margin: 0;
+  translate: -50% 0;
+  padding: 8px 22px;
+  font-family: var(--display);
+  font-size: 20px;
+  color: var(--sign-cream);
+  background: var(--sign-pane);
+  border-block: 1px solid var(--sign-gold);
+  pointer-events: none;
+  transition: opacity var(--sign-ease);
+}
+.sight[data-on='false'] {
+  opacity: 0;
 }
 
 /* ---------- the rest of the city is being loaded ---------- */
@@ -139,7 +268,9 @@ body:has(.consent:not([hidden])) .play {
 }
 @media (prefers-reduced-motion: reduce) {
   .fetch,
-  .fetch__bar span {
+  .fetch__bar span,
+  .sight,
+  .play__speed {
     transition: none;
   }
 }
@@ -192,6 +323,7 @@ body:has(.consent:not([hidden])) .play {
   display: grid;
   grid-template-columns: auto auto;
   align-items: center;
+  pointer-events: none; /* the mouse steers through it */
   column-gap: 16px;
   padding: 12px 24px 12px 16px;
   translate: -50% 0;

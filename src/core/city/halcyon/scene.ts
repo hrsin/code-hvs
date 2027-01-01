@@ -250,7 +250,7 @@ export async function build(
   intro = o.arrive && !from ? 0 : -1;
   scroll.held = intro >= 0;
   world.lookAhead(wayOf(intro >= 0 ? arrival : null, line, still));
-  play = new Play(world, canvas, scroll, line, (i) => cb.play?.(i));
+  play = new Play(world, canvas, scroll, line, (i) => cb.play?.(i), still);
   hands = new Hands(canvas, world, rig, {
     here: () =>
       play!.active || bench.place || bench.at !== null || !scroll?.resting || intro >= 0
@@ -355,6 +355,7 @@ export async function build(
         then = () => void play!.fly(0);
       } else if (scroll!.resting) void play!.fly(pose.section);
     },
+    pilot: { view: () => play!.view(), flip: (on) => play!.flip(on) },
     photo: () => {
       if (intro >= 0) {
         hurry();

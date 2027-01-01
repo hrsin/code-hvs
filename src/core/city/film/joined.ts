@@ -256,6 +256,10 @@ export async function createEngine(
     fly: () => void start('fly'),
     photo: () => void start('photo'),
     leave: () => (front ? city?.handle.leave() : callOff()),
+    pilot: {
+      view: () => city?.handle.pilot.view(),
+      flip: (on) => city?.handle.pilot.flip(on),
+    },
     lens: {
       set: (s) => city?.handle.lens.set(s),
       save: () => (city?.handle ?? film).lens.save(),
