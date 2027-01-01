@@ -8,8 +8,10 @@ export const FLIGHTS = [6, 10.4, 11.4, 23.6] as const;
 export const RESTS = [4, 3.5, 4.5, 3.5, 4.5] as const;
 /** Seconds each flight takes the visitor: a faster one is the same film, played faster. */
 export const TRAVEL = travelTimes(FLIGHTS);
+/** `tall`: for phones held upright. `wide`: for computers (a trial, ADR-136). The seconds are the same in both. */
+export type FilmCut = 'tall' | 'wide';
 /** Width over height of the picture. */
-export const SHAPE = 9 / 16;
+const SHAPE: Readonly<Record<FilmCut, number>> = { tall: 9 / 16, wide: 16 / 9 };
 
 /** The first and last second of the film's stop `i`. */
 export function restRange(i: number): [number, number] {
@@ -60,17 +62,23 @@ export function steer(now: number, [from, to]: [number, number], moving: boolean
 }
 
 /** Where the things stand in the picture that the page's plates go by (halcyon/engine/spots.ts), as shares of it. */
-const SPOTS: Readonly<Record<number, Spot>> = {
-  2: { x: 0.3474, y: 0.3609, w: 0.3056, h: 0.2925 },
-  4: { x: -0.7208, y: -0.207, w: 0.5625, h: 0.7654 },
+const SPOTS: Readonly<Record<FilmCut, Readonly<Record<number, Spot>>>> = {
+  tall: {
+    2: { x: 0.3474, y: 0.3609, w: 0.3056, h: 0.2925 },
+    4: { x: -0.7208, y: -0.207, w: 0.5625, h: 0.7654 },
+  },
+  wide: {
+    2: { x: 0.6087, y: 0.467, w: 0.1454, h: 0.4558 },
+    4: { x: 0.0505, y: -0.1765, w: 0.262, h: 0.9863 },
+  },
 };
 
 /** The same in pixels of a page of `w` by `h`, which the picture covers. */
-export function spotIn(section: number, w: number, h: number): Spot | null {
-  const s = SPOTS[section];
+export function spotIn(section: number, w: number, h: number, cut: FilmCut = 'tall'): Spot | null {
+  const s = SPOTS[cut][section];
   if (!s) return null;
-  const wide = Math.max(w, h * SHAPE);
-  const high = wide / SHAPE;
+  const wide = Math.max(w, h * SHAPE[cut]);
+  const high = wide / SHAPE[cut];
   return {
     x: s.x * wide + (w - wide) / 2,
     y: s.y * high + (h - high) / 2,

@@ -1,0 +1,191 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdRest } from '@core/city/halcyon/camera/holds';
+import type { EngineCallbacks, EngineOptions, PlayInfo } from '@core/city/engine/Engine';
+
+// The film and the 3D city are stand-ins here: what is tested is who shows when (film/joined.ts, ADR-137).
+
+const film = {
+  film: true as const,
+  section: 1,
+  resting: true,
+  hold: vi.fn(),
+  bringBack: vi.fn(),
+  jumpTo: vi.fn(),
+  setMood: vi.fn(),
+  setCovered: vi.fn(),
+  scrollToSection: vi.fn(),
+  stats: vi.fn(),
+  skills: {},
+  lens: { set: vi.fn(), save: vi.fn() },
+  dispose: vi.fn(),
+};
+const city = {
+  jumpTo: vi.fn(),
+  setMood: vi.fn(),
+  setCovered: vi.fn(),
+  scrollToSection: vi.fn(),
+  stats: vi.fn(),
+  fly: vi.fn(),
+  photo: vi.fn(),
+  leave: vi.fn(),
+  lens: { set: vi.fn(), save: vi.fn() },
+  dispose: vi.fn(),
+};
+let filmCb: EngineCallbacks;
+let cityCb: EngineCallbacks;
+let build: (o: EngineOptions, s: AbortSignal) => Promise<unknown>;
+let fast: boolean;
+let builds: number;
+
+vi.mock('@core/city/film/engine', () => ({
+  createEngine: (_c: unknown, _o: unknown, cb: EngineCallbacks) => {
+    filmCb = cb;
+    return Promise.resolve(film);
+  },
+}));
+vi.mock('@core/city/halcyon/port/live', () => ({
+  createEngine: (_c: unknown, o: EngineOptions, cb: EngineCallbacks, s: AbortSignal) => {
+    cityCb = cb;
+    builds++;
+    return build(o, s);
+  },
+}));
+vi.mock('@core/city/film/speed', () => ({
+  fastEnough: () => Promise.resolve(fast),
+  keepSlow: vi.fn(),
+  wasSlow: () => false,
+}));
+
+const { createEngine } = await import('@core/city/film/joined');
+const said: PlayInfo[] = [];
+const make = async () => {
+  const canvas = document.body.appendChild(document.createElement('canvas'));
+  const o = {
+    tier: 'medium',
+    auto: true,
+    mood: 'dusk',
+    content: { projects: [], skills: [] },
+  } as unknown as EngineOptions;
+  return createEngine(canvas, o, { play: (i) => said.push(i) });
+};
+/** The 3D city draws a frame whenever it is waited for. */
+const settle = async () => {
+  for (let i = 0; i < 20; i++) {
+    await new Promise((f) => setTimeout(f));
+    cityCb?.frame?.({ T: 0, opacities: [], active: 0, shift: 0 });
+  }
+};
+const canvases = () => document.querySelectorAll('canvas').length;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  said.length = 0;
+  document.body.replaceChildren();
+  film.resting = true;
+  film.section = 1;
+  fast = true;
+  builds = 0;
+  build = () => Promise.resolve(city);
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe('the film, and the 3D city for flying (ADR-137)', () => {
+  it('builds nothing before it is asked to fly', async () => {
+    await make();
+    await settle();
+    expect(builds).toBe(0);
+    expect(canvases()).toBe(1);
+  });
+
+  it('builds the city, sets off at the same stop, and only then takes the film away', async () => {
+    const e = await make();
+    e.fly();
+    await settle();
+    expect(city.jumpTo).toHaveBeenLastCalledWith(holdRest(1));
+    expect(city.fly).toHaveBeenCalledOnce();
+    expect(film.hold).not.toHaveBeenCalled();
+    cityCb.play!({ mode: 'scroll', speed: 0, loading: 0.5 });
+    expect(said.at(-1)!.loading).toBeCloseTo(0.85);
+    cityCb.play!({ mode: 'flight', speed: 3 });
+    expect(film.hold).toHaveBeenLastCalledWith(true);
+    expect(said.at(-1)).toMatchObject({ mode: 'flight', speed: 3 });
+  });
+
+  it('gives the page back at the stop flown to, and keeps the city for next time', async () => {
+    const e = await make();
+    e.fly();
+    await settle();
+    cityCb.play!({ mode: 'flight', speed: 3 });
+    e.leave();
+    expect(city.leave).toHaveBeenCalled();
+    cityCb.play!({ mode: 'scroll', speed: 0, stop: 3 });
+    expect(film.hold).toHaveBeenLastCalledWith(false);
+    expect(film.jumpTo).toHaveBeenCalledWith(holdRest(3));
+    expect(film.bringBack).toHaveBeenCalled();
+    e.fly();
+    await settle();
+    expect(builds).toBe(1);
+    expect(city.fly).toHaveBeenCalledTimes(2);
+  });
+
+  it('is called off by Escape and by scrolling on, and can be asked again at once', async () => {
+    build = (_o, s) =>
+      new Promise((_ok, no) =>
+        s.addEventListener('abort', () => setTimeout(() => no(s.reason as Error), 5)),
+      );
+    const e = await make();
+    e.fly();
+    await settle();
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+    expect(said.at(-1)).toEqual({ mode: 'scroll', speed: 0 });
+    e.fly();
+    expect(said.at(-1)!.loading).toBe(0);
+    await new Promise((f) => setTimeout(f, 20));
+    expect(builds).toBe(2);
+    film.resting = false;
+    filmCb.frame!({ T: 1, opacities: [], active: 1, shift: 0 });
+    expect(said.at(-1)).toEqual({ mode: 'scroll', speed: 0 });
+    await new Promise((f) => setTimeout(f, 20));
+    expect(canvases()).toBe(1);
+    expect(city.fly).not.toHaveBeenCalled();
+  });
+
+  it('gives a city that is too slow away, says so, and offers no more flights', async () => {
+    fast = false;
+    const e = await make();
+    e.fly();
+    await settle();
+    expect(said.at(-1)!.slow).toBe(true);
+    expect(e.grounded).toBe(true);
+    expect(city.dispose).toHaveBeenCalledOnce();
+    expect(canvases()).toBe(1);
+    e.fly();
+    await settle();
+    expect(builds).toBe(1);
+  });
+
+  it('goes back to the film when the graphics card is lost in flight', async () => {
+    const e = await make();
+    e.fly();
+    await settle();
+    cityCb.play!({ mode: 'flight', speed: 3 });
+    cityCb.error!(new Error('lost'));
+    expect(film.bringBack).toHaveBeenCalled();
+    expect(city.dispose).toHaveBeenCalledOnce();
+    expect(said.at(-1)).toMatchObject({ mode: 'scroll', failed: true });
+  });
+
+  it('says when the city could not be built, and can try again', async () => {
+    build = () => Promise.reject(new Error('no'));
+    const e = await make();
+    e.fly();
+    await settle();
+    expect(said.at(-1)!.failed).toBe(true);
+    build = () => Promise.resolve(city);
+    e.fly();
+    await settle();
+    expect(city.fly).toHaveBeenCalledOnce();
+  });
+});

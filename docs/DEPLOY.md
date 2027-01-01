@@ -13,7 +13,8 @@ it against a real preview deploy.
 - On Vercel, `buildCommand` in `vercel.json` comes first (it overrides the dashboard's build command).
   `scripts/city-films.ts` copies the phones' films of the city from the GitHub release
   `city-film-1` into `public/city-video/`. If that fails, the log says so (`[city-films]`) and
-  phones get the live city (ADR-126).
+  phones get the live city (ADR-126). It also brings the wide films for weaker computers
+  (ADR-137) from `city-film-wide-1`, all or none; without them those computers get the live city.
 - Node version: `.nvmrc` for CI, and `engines` in `package.json` for Vercel.
 
 ## 1. Connect the repo
@@ -213,6 +214,8 @@ only with new films. You need Windows with Edge and a good graphics card, and ab
 4. Publish the six files in a **new** GitHub release (`city-film-2`, and so on). In
    `scripts/city-films.ts` change `RELEASE` and paste the sums over those in `FILMS`. Merge.
    Keep the old release: older builds, and a rollback that builds again, download from it.
+5. The films for weaker computers are made the same way with `FILM_CUT=wide` set, and belong to
+   `WIDE_RELEASE` and `WIDE_FILMS`. `?film=on` shows them on a strong computer.
 
 If a flight takes longer or shorter than before, recording stops and says so: change `FLIGHTS` in
 `src/core/city/film/timing.ts` first. `PACE` (`camera/holds.ts`) only changes how fast a flight is

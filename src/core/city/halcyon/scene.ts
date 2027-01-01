@@ -51,6 +51,7 @@ export async function build(
 ) {
   const x = o.trial ?? {};
   const q = TIERS[o.tier];
+  const breath = o.behind ?? breathe;
   const still = o.still ?? false;
   const own: HTMLElement[] = [];
   const sheet = (id: string, css: string): HTMLElement => {
@@ -77,7 +78,7 @@ export async function build(
     debug: x.debug ?? null,
     bundles: x.bundles ?? true,
     quality: q,
-    pause: breathe,
+    pause: breath,
     progress: (p, l) => cb.progress?.(0.02 + p * 0.5, l),
   });
   if (signal?.aborted) {
@@ -193,7 +194,7 @@ export async function build(
   // every shader the visit will need is built now, side by side, behind the still picture
   world.marks.lit = Math.round(performance.now());
   world.warm(true);
-  const turn = new Pace();
+  const turn = new Pace(breath);
   const t0 = performance.now();
   const n = await compileFrames(
     world.r,
@@ -239,6 +240,7 @@ export async function build(
       land();
       rig.cut(i);
     },
+    !o.behind,
   );
   scroll.still = still;
   scroll.hurry = () => {

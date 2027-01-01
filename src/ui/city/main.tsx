@@ -2,6 +2,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { readBrowserOverride, readSignals } from '@core/city/deviceSignals';
 import { resolveTier } from '@core/city/quality';
+import { staysStill } from '@core/city/film/choose';
 import { sceneContent } from '@core/city/halcyon/port/content';
 import { CONTENT } from '@core/city/readContent';
 import { localStore, readSensors } from '@core/city/sensors';
@@ -11,6 +12,9 @@ import { served } from './type/effects';
 import { loadPage } from './ui/lazyPages';
 import { kept } from './ui/pages';
 import { currentMood, readDefault } from './ui/theme';
+
+/** A build that has the films (ADR-123). */
+const FILM = import.meta.env.PUBLIC_CITY_FILM === '1';
 
 /**
  * Starts the city in `root`, in place of the mist the server sent. `plain` is what the server adds for a reader the app
@@ -39,7 +43,7 @@ export async function mountCity(root: HTMLElement, plain: HTMLElement | null): P
   const app = (
     <App
       quality={
-        tier === 'off'
+        tier === 'off' || (FILM && auto && staysStill(readSignals()))
           ? null
           : {
               tier,
