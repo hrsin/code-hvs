@@ -26,13 +26,13 @@ import { caughtUp, Pace } from './engine/pace';
 import { MOODS } from './engine/moods';
 import { applyMood, fogNode } from './engine/air';
 import { loadScans } from './engine/textures';
-import { files } from './engine/files';
+import { FACES, files, HERALD_FILE, SCREENS_FILE } from './engine/files';
 import { loadHerald } from './life/herald/model';
 import { clearance, gaps } from './city/clearance';
 import { behind, sample } from './city/route';
 import { shownFrom } from './city/later';
 import { BACK } from '../opening/tempo';
-import { skylineAhead } from './city/skyline-ahead';
+import { type Order, type Planned, skylineAhead } from './city/skyline-ahead';
 import { HERALD, Landmarks } from './city/landmarks';
 import { Hologram } from './life/herald/hologram';
 import { Lettering } from './life/herald/lettering';
@@ -108,7 +108,7 @@ export async function createWorld(
   canvas: HTMLCanvasElement,
   content: Content,
   paths: readonly Path[],
-  o: WorldOptions,
+  o: WorldOptions & { skyline?: Planned | undefined },
 ): Promise<World> {
   const pace = new Pace(o.pause);
   const marks: Record<string, number> = {};
@@ -117,10 +117,11 @@ export async function createWorld(
   };
   const route = sample(paths);
   const { near: detail, route: along, plain } = o.quality;
-  const ahead = skylineAhead({
+  const order: Order = {
     route: route.map(({ x, y, z }) => ({ x, y, z })),
     q: { near: detail, route: along, plain },
-  });
+  };
+  const ahead = o.skyline?.(order) ?? skylineAhead(order);
   const r = await renderer(canvas, o);
   mark('renderer');
   const ratio = pixelRatio(o.quality);
@@ -139,12 +140,9 @@ export async function createWorld(
   scene.environmentIntensity = M.sky;
   const [picture, model, screens] = await Promise.all([
     loadScans(r, o.quality.scans, `${files.base}tex/`),
-    loadHerald(`${files.base}models/herald.bin`),
-    new TextureLoader().loadAsync(`${files.base}tex/screens.jpg`),
-    document.fonts.load('40px Federo'),
-    document.fonts.load('16px "IBM Plex Sans"'),
-    document.fonts.load('600 16px "IBM Plex Sans"'),
-    document.fonts.load('16px "IBM Plex Mono"'),
+    loadHerald(files.base + HERALD_FILE),
+    new TextureLoader().loadAsync(files.base + SCREENS_FILE),
+    ...FACES.map((f) => document.fonts.load(f)),
   ]);
   mark('files');
   o.progress(0.2, 'steel');

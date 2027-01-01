@@ -6,6 +6,8 @@ export type Mode = 'scroll' | 'flight' | 'photo';
 /** Where the camera stands in flight: behind the car, in its seat, above and aside, or low beside it. */
 export type ViewId = 'chase' | 'seat' | 'above' | 'side';
 
+export type Doubt = 'modest' | 'slow';
+
 export interface PlayInfo {
   mode: Mode;
   /** Metres per second. */
@@ -24,8 +26,13 @@ export interface PlayInfo {
   loading?: number;
   /** It could not be loaded. The page goes on as before, and asking again tries again. */
   failed?: boolean;
-  /** The city was loaded, but this computer draws it too slowly to fly. */
-  slow?: boolean;
+  /** What is being done meanwhile: a key of `gates.stages` or `flying.stages` in content.yaml. */
+  stage?: string;
+  /**
+   * The page asks before it goes on: this computer's graphics are modest, or the city was tried and runs slowly even at
+   * its lightest. `EngineHandle.anyway` goes on, `leave` stays.
+   */
+  ask?: Doubt;
   /** On coming back to the page: the stop it lands at, where that is another one. */
   stop?: number;
 }

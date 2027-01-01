@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
 import type { EngineHandle } from '@core/city/engine/Engine';
 import { hasFinePointer } from '@core/utils/media';
+import { AskPanel } from './AskPanel';
 import { FlightPanel } from './FlightPanel';
 import { LoadingPanel } from './LoadingPanel';
 import { PhotoPanel } from './PhotoPanel';
@@ -69,6 +70,7 @@ export function PlayLayer({ engine, over }: { engine: EngineHandle | null; over:
           </button>
         </div>
       )}
+      <AskPanel engine={engine} />
       <LoadingPanel engine={engine} touch={touch} />
       <div ref={panel}>
         {mode === 'flight' && <FlightPanel engine={engine} touch={touch} />}

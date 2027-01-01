@@ -80,6 +80,7 @@ export async function build(
     bundles: x.bundles ?? true,
     quality: q,
     pause: breath,
+    skyline: o.skyline,
     progress: (p, l) => cb.progress?.(0.02 + p * 0.5, l),
   });
   if (signal?.aborted) {
@@ -374,6 +375,7 @@ export async function build(
       } else void play!.photo();
     },
     leave: () => play!.leave(),
+    easiest: () => governor.lowest(),
     lens: { set: (s) => play!.adjust(s), save: () => world.picture() },
     skills: {
       show: (w) => {

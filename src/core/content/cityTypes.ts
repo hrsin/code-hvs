@@ -31,6 +31,15 @@ export const citySchema = z.object({
         ready: text,
       }),
     }),
+    flying: z.object({
+      loading: text,
+      failed: text,
+      stages: z.object({ trial: text, rest: text }),
+      modest: titled,
+      slow: titled,
+      anyway: text,
+      stay: text,
+    }),
     panels: z.object({
       contact: text,
       contactLede: text,

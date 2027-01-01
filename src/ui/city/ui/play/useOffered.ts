@@ -1,7 +1,6 @@
 import { hasFinePointer } from '@core/utils/media';
 import { useEngine } from '../scene';
 import { useWide } from '../useWide';
-import { useTooSlow } from './store';
 
 /**
  * Are flying and photographing offered? For now only on a computer: not with a finger, and not where the page has a
@@ -10,8 +9,7 @@ import { useTooSlow } from './store';
  */
 export function useOffered(): boolean {
   const wide = useWide();
-  const slow = useTooSlow();
-  // nor where the 3D city was tried and is too slow (ADR-137)
+  // nor where there are no graphics to fly with: nobody misses a button they never saw (ADR-147)
   const grounded = useEngine()?.grounded;
-  return wide && hasFinePointer() && !slow && !grounded;
+  return wide && hasFinePointer() && !grounded;
 }

@@ -104,6 +104,16 @@ export interface CityCopy {
       string
     >;
   };
+  /** Flying: what is said while the 3D city is made ready, and where it may run badly (ADR-147). */
+  flying: {
+    loading: string;
+    failed: string;
+    stages: Record<'trial' | 'rest', string>;
+    modest: TitledText;
+    slow: TitledText;
+    anyway: string;
+    stay: string;
+  };
   panels: {
     contact: string;
     contactLede: string;

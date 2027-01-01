@@ -21,6 +21,14 @@ export class Governor {
   get share(): number {
     return STEPS[this.at]!;
   }
+  /** Gives up everything there is to give up, and tries nothing better for a minute. */
+  lowest(): void {
+    while (this.slow.lighter());
+    this.at = this.floor;
+    this.slow.scale(this.share);
+    this.list.length = this.good = 0;
+    this.wait = 60000;
+  }
   /** `ms` is the time since the last frame. */
   frame(ms: number): void {
     if (ms > 250) {

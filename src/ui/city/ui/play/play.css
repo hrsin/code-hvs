@@ -147,11 +147,11 @@ body:has(.consent:not([hidden])) .play {
   gap: 8px;
   margin-top: 16px;
 }
-.play .chip.is-main {
+:is(.play, .ask) .chip.is-main {
   --sign-enamel: var(--sign-gold);
   color: var(--on-accent);
 }
-.play .chip.is-main:is(:hover, :focus-visible) {
+:is(.play, .ask) .chip.is-main:is(:hover, :focus-visible) {
   --sign-enamel: var(--sign-cream);
   color: var(--on-accent);
 }
@@ -255,10 +255,54 @@ html[data-play='flight'] canvas {
   transform-origin: 0 50%;
   transition: scale var(--dur-fast) linear;
 }
-.fetch .chip {
+.fetch__stage {
+  margin: -4px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--paper-70);
+}
+.fetch .chip,
+.ask .chip {
   padding: 0 16px;
 }
+
+/* ---------- a question before flying, where the city may run badly ---------- */
+.ask {
+  /* the place of the loading panel that follows it. The browser's own rules put a dialog in the middle */
+  position: fixed;
+  inset: 84px 0 auto;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 2 * var(--pad)));
+  margin: 0 auto;
+  padding: 20px 24px 22px;
+  color: var(--paper);
+  background: none;
+  border: 0;
+  outline: none;
+  transition: opacity var(--sign-ease);
+}
+@starting-style {
+  .ask[open] {
+    opacity: 0;
+  }
+}
+.ask::backdrop {
+  background: color-mix(in srgb, var(--sign-glass) 45%, transparent);
+}
+.ask__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+}
+.ask__text {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
 @media (prefers-reduced-motion: reduce) {
+  .ask,
   .fetch,
   .fetch__bar span,
   .sight,
