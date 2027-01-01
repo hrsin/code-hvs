@@ -1,28 +1,42 @@
 import type { Kit } from '../kit';
-import { drums } from '../designs4';
+import { drumsOver } from '../designs4';
 import { SKINS } from '../skins';
 import { Rng } from '../../engine/rng';
 import { globe } from '../street';
 import { garden, port, tube } from '../form-parts';
+import { portal } from './portal';
 
 export const HERALD = { at: [0, 640, -1500], h: 350 } as const;
 
 export const IVORY = { x: -165, z: 860 } as const;
 
-/** The tower the Herald stands on. */
-export function heraldTower(k: Kit): void {
+/** Storeys of the tower's wall that its portals take out: its windows then go on in step with those beside them. */
+const STOREYS = 28;
+const STOREY = (556 * 0.46) / 66;
+
+/** The tower the Herald stands on, with a portal to the south and one to the north where the metro runs in (marks/hall.ts). */
+export function heraldTower(k: Kit, shut = false): void {
   const back = k.at(0, 0, HERALD.at[2]);
-  drums(k, {
-    w: 128,
-    d: 128,
-    h: 556,
-    skin: SKINS.stream,
-    crown: 'galvanised',
-    steps: 4,
-    mast: false,
-    rng: new Rng(3),
-    lod: 1,
-  });
+  drumsOver(
+    k,
+    {
+      w: 128,
+      d: 128,
+      h: 556,
+      skin: SKINS.stream,
+      crown: 'galvanised',
+      steps: 4,
+      mast: false,
+      rng: new Rng(3),
+      lod: 1,
+    },
+    (sine) => (Math.abs(sine) > 0.95 ? STOREYS * STOREY : 0),
+  );
+  for (const turn of [0, Math.PI]) {
+    const undo = k.at(0, 0, 0, turn);
+    portal(k, shut);
+    undo();
+  }
   back();
 }
 

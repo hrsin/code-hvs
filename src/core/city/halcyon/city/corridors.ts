@@ -4,6 +4,8 @@
  * skyline reads it too (skyline.worker.ts).
  */
 
+import { METRO_LANE } from './metro-plan';
+
 /** The river: a ring round the Herald's tower (city/marks/skyline.ts), and one straight canal from it to the city's edge. */
 export const RIVER = {
   x: 0,
@@ -24,8 +26,8 @@ export interface Lane {
   half: number;
 }
 
-/** The metro's lines away from the avenue (life/aloft/station.ts). */
-export const LANES: readonly Lane[] = [];
+/** The metro (city/metro-plan.ts has its course). */
+export const LANES: readonly Lane[] = [METRO_LANE];
 
 function toSegment(
   x: number,

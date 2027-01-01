@@ -61,7 +61,7 @@ export class Landmarks {
     yield;
     this.room = new Room(tower, room, shared.scans);
     yield;
-    heraldTower(far);
+    heraldTower(far, slim);
     this.hoarding(screens, 322, 58, 153, 25, 38, 6, -Math.PI / 2 - 0.18);
     this.hoarding(screens, 392, 66, 106, 17, 44, 9, -Math.PI / 2 + 0.12);
     // each place is recorded on its own: what is behind the camera, or too small to see from here, is not drawn

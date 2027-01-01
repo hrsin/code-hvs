@@ -21,7 +21,7 @@ import { market, tenement } from './terraces3';
 import { buttress, plates, pyramid } from './works';
 import { turbine, wedge } from './works3';
 import { cage, heap, silos } from './works2';
-import { inCorridor } from './corridors';
+import { toRiver } from './corridors';
 import { quayside } from './river-houses';
 import { onShore } from './river-plan';
 
@@ -243,12 +243,12 @@ const chosen = (x: number, z: number): number => {
   const c = CHOSEN.find((q) => Math.hypot(q.x - x, q.z - z) < 34);
   return c ? TOWERS.findIndex((K) => K.f === c.f && K.skin === c.skin) : -1;
 };
-/** Room kept clear for the hand-built corner, Foundry Avenue, the river and the metro. */
+/** Room kept clear for the hand-built corner, Foundry Avenue and the river. The metro takes its own afterwards (city/metro-clear.ts). */
 const reserved = (x: number, z: number, r: number): boolean =>
   (x > -112 - r && x < 118 + r && z > -2 - r * 0.4 && z < 226 + r) ||
   (x > 0 && x < 520 && Math.abs(z - 130) < 22 + r) ||
   PLOTS.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + r * 0.8) ||
-  inCorridor(x, z, r * 0.8);
+  toRiver(x, z) < r * 0.8;
 
 /** Chooses which building stands where: a tower to each block, lower buildings crowding the gaps, transit halls in the canyon. */
 export function layout(

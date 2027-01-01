@@ -1,5 +1,4 @@
 import { Group, type MeshStandardNodeMaterial, type Object3D, type Texture } from 'three/webgpu';
-import type { Mats } from '../../city/block';
 import type { Gaps } from '../../city/clearance';
 import { TOWERS, type Spot } from '../../city/plan';
 import type { GlowGrid } from '../../engine/glow';
@@ -16,7 +15,6 @@ export class Aloft {
   private beams: Beams;
   private birds: Birds;
   constructor(
-    near: Mats,
     towers: readonly Spot[],
     gap: Gaps,
     glow: GlowGrid,
@@ -24,7 +22,7 @@ export class Aloft {
     rng: Rng,
     coat: MeshStandardNodeMaterial | null = null,
   ) {
-    this.rail = new Monorail(near, glow, scans, coat);
+    this.rail = new Monorail(glow, scans, coat);
     this.ships = new Airships(glow, scans, coat);
     this.birds = new Birds(rng);
     const tops = towers

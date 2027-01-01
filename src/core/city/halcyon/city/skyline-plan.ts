@@ -1,6 +1,7 @@
 import type { Quality } from '../engine/quality';
 import { Rng, SEED } from '../engine/rng';
 import { type Bucket, Kit, type Packed } from './kit';
+import { clearBeams } from './metro-clear';
 import { type Cap, type Kind, layout, LOWS, plainer, type Spot, TOWERS } from './plan';
 import { SKINS } from './skins';
 
@@ -52,7 +53,7 @@ export function planCity(cap: Cap, plain: boolean): CityPlan {
     const w = rng.range(-0.08, 0.08);
     return [v * (1 + w), v, v * (1 - w)];
   });
-  return { ...plan, tints, state: rng.state };
+  return clearBeams({ ...plan, tints, state: rng.state });
 }
 
 /** Whether the camera, on its route, ever comes near enough to these buildings to see their detail. */
