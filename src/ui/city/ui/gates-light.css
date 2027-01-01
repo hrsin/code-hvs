@@ -141,6 +141,13 @@ html[data-theme='day'] .gates__ink {
 html[data-arrive] #hero .headline {
   opacity: 0;
 }
+/* nor the line above it, which would show through the letters as they pass: it comes once the name stands there */
+html[data-arrive] .hero__kicker {
+  opacity: 0;
+}
+html[data-came] .hero__kicker {
+  transition: opacity 0.5s var(--ease);
+}
 html[data-came] #hero .headline__line {
   clip-path: none;
   animation: none;

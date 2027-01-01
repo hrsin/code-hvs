@@ -56,6 +56,7 @@ body:has(.consent:not([hidden])) .play {
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--cyan);
+  transition: color var(--sign-ease);
 }
 .play__help {
   display: flex;
@@ -67,21 +68,12 @@ body:has(.consent:not([hidden])) .play {
   font-size: 14px;
   font-weight: 400;
 }
-.play__help kbd {
-  padding: 1px 6px;
-  font-family: var(--mono);
-  font-size: 12px;
-  border: 1px solid var(--paper-30);
-  border-radius: 5px;
-}
-.play__speed {
-  transition: color var(--sign-ease);
-}
 .play__speed[data-boost] {
   color: var(--sign-cream);
 }
+/* wide enough for its buttons in one row */
 .play--flight {
-  max-width: min(560px, calc(100vw - 2 * var(--pad)));
+  max-width: min(680px, calc(100vw - 2 * var(--pad)));
 }
 .play--flight .chip {
   padding: 0 13px;
@@ -204,11 +196,11 @@ html[data-play='flight'] canvas {
   background: var(--sign-gold);
   border-radius: 50%;
 }
-/* the name of a new view */
+/* the name of a new view: above the car, under the word of the city's limit, and clear of the panel at the left */
 .sight {
   position: absolute;
   left: 50%;
-  bottom: 12%;
+  top: max(172px, 20%);
   margin: 0;
   translate: -50% 0;
   padding: 8px 22px;

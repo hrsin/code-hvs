@@ -173,7 +173,9 @@ export async function build(
   };
   const frame = (dt: number): void => {
     const deck = world.marksOf.deck;
-    deck.watched = !!(scroll?.resting || bench.at !== null) && pose.section === 2;
+    // not in flight: the page is given back as it was left, with the same project in front
+    const there = !!scroll?.resting && !play?.active;
+    deck.watched = (there || bench.at !== null) && pose.section === 2;
     hands?.update(world.time, dt);
     play?.waits(covered);
     if (world.ahead) world.ahead.loose = !!(play?.active || bench.place);
