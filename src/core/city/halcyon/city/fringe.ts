@@ -8,6 +8,7 @@ import { block } from './parts';
 import type { Spot } from './plan';
 import type { Copy } from './repeat';
 import { SKINS } from './skins';
+import { inCorridor } from './corridors';
 
 /**
  * The first streets beyond the limit of the flying area: paving, lamps and plain low houses round the feet of the backdrop's towers.
@@ -28,7 +29,7 @@ export class Fringe extends Wide {
     const n = (h: number): number => Math.ceil((h + STRIP.outside) / STRIP.block) * STRIP.block;
     for (let x = blockOf(WORLD.x - n(WORLD.hx)); x <= WORLD.x + n(WORLD.hx); x += STRIP.block) {
       for (let z = blockOf(WORLD.z - n(WORLD.hz)); z <= WORLD.z + n(WORLD.hz); z += STRIP.block) {
-        if (!inStrip(x, z) || near.has(key(x, z))) continue;
+        if (!inStrip(x, z) || near.has(key(x, z)) || inCorridor(x, z, 50)) continue;
         const tower = towers.has(`${x} ${z}`);
         at.push({
           x,

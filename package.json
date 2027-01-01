@@ -32,6 +32,7 @@
     "nameplate": "node scripts/build-nameplate.ts",
     "capture:stills": "node scripts/capture-stills.ts",
     "film:record": "node scripts/film-record.ts",
+    "look": "node scripts/look.ts",
     "film:shrink": "node scripts/film-shrink.ts",
     "diagrams": "node scripts/diagrams.ts",
     "github": "node scripts/fetch-github.mjs",
