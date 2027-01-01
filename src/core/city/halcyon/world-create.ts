@@ -40,6 +40,7 @@ import { Vehicle } from './life/vehicle';
 import { SunMap } from './engine/sunmap';
 import { Sun } from './engine/light';
 import { Sky } from './engine/sky';
+import { Backdrop } from './city/backdrop';
 import { Post } from './engine/post';
 import { together } from './engine/front';
 import { MoodBlend } from './engine/blend';
@@ -197,13 +198,16 @@ export async function createWorld(
   const sky = new Sky(r, scene);
   await pace.rest();
   sun.set(M);
-  scene.add(sky.dome);
+  const backdrop = new Backdrop(sky);
+  scene.add(sky.dome, backdrop.mesh);
+  await pace.rest();
   sky.begin(M, true);
   await pace.rest();
   block.update(0, cam);
   block.skyline.showAll();
   const hide: Object3D[] = [
     sky.dome,
+    backdrop.mesh,
     herald.group,
     words.group,
     block.swarm.mesh,
@@ -245,6 +249,7 @@ export async function createWorld(
     cars,
     sun,
     sky,
+    backdrop,
     sunMap,
     post,
     glow,

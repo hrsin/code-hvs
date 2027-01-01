@@ -128,7 +128,8 @@ export function street(
 }
 /** The bare road under the whole map. Drawn after everything that stands on it, so none of it is shaded twice. */
 export function ground(k: Kit): void {
-  k.flat('solid', -9200, -9200, 9200, 9200, -0.2, { surf: 'asphalt' });
+  // it ends where the haze has closed, seen from the rim of the flying area too (limit.ts), or its edge is a line before the hills
+  k.flat('solid', -13500, -13500, 13500, 13500, -0.2, { surf: 'asphalt' });
 }
 /** Twin-globe lamp standard. `across` turns its arms across the canyon. */
 export function standard(k: Kit, x: number, z: number, across: boolean): void {
