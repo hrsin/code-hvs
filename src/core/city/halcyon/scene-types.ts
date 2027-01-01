@@ -2,6 +2,7 @@ import type { SceneContent, SectionId } from './sections';
 import type { Spot } from '../place';
 import type { MoodName } from './engine/moods';
 import type { Lens, PlayInfo } from './play-types';
+import type { Planned } from './city/skyline-ahead';
 import type { Tier } from './engine/quality';
 import type { Hover } from './engine/picker';
 import type { EngineTimings } from './engine/timings';
@@ -79,6 +80,8 @@ export interface EngineOptions {
    * two steps of the work it waits for this.
    */
   behind?: () => Promise<void>;
+  /** The skyline, if it was worked out before (../film/ahead.ts). */
+  skyline?: Planned | undefined;
   trial?: Trial;
 }
 
@@ -110,6 +113,8 @@ export interface EngineHandle {
   leave(): void;
   /** In flight: the next view of the car, and whether pushing the nose up means down. */
   pilot: { view(): void; flip(on: boolean): void };
+  /** The lowest resolution and the lightest life in the streets this city can go down to, at once. */
+  easiest(): void;
   /** The camera of photo mode. */
   lens: { set(s: Partial<Lens>): void; save(): Promise<Blob> };
   stats(): { fps: number; calls: number; triangles: number; tier: Tier; share: number };

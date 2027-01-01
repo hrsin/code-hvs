@@ -19,6 +19,10 @@ export class Larder {
     private used: (src: string) => boolean,
   ) {}
 
+  /** Is something on its way? */
+  get busy(): boolean {
+    return !!this.job;
+  }
   /** The address in memory. */
   at(url: string): string | undefined {
     return this.have.get(url)?.src;

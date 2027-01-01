@@ -109,6 +109,33 @@ city:
         - { label: Experience, href: /#about }
         - { label: Résumé, name: Résumé (PDF), href: /resume.pdf }
         - { label: Contact, href: /#contact }
+    # FLYING on a computer: what is said while the 3D city is made ready, and before it may run badly
+    flying:
+      loading: Getting the city ready to fly
+      failed: The city did not load. Please try again.
+      # in the order in which they come
+      stages:
+        start: Waking the city
+        plans: Reading the plans
+        steel: Cutting the steel
+        towers: Raising the towers
+        sky: Painting the sky
+        lamps: Lighting the lamps
+        trial: Trying it out
+        rest: Filling in the far streets
+      # known before anything is loaded
+      modest:
+        title: Flying may stutter here
+        text: >-
+          This computer’s graphics are modest. The city you fly through may stutter and look less
+          sharp than the film.
+      # measured, at the lowest picture quality
+      slow:
+        title: The city runs slowly here
+        text: >-
+          Even at its lowest picture quality, flying will stutter on this computer.
+      anyway: Fly anyway
+      stay: Stay
     # HOME PAGE: what the contact form says at its top
     panels:
       contact: Get in touch.

@@ -1,41 +1,24 @@
 /**
- * The film on weaker computers, and the 3D city only for whoever asks to fly or to take a photograph (ADR-137).
- * Building the city makes a weak computer stutter, so nothing of it is loaded before that. Once built it is timed: where
- * it is too slow, the film stays and flying is no longer offered. It is kept, and draws nothing, while the film shows.
+ * The film, and the 3D city only for whoever asks to fly or to take a photograph (ADR-137, ADR-147). Until then nothing
+ * of it runs, as building it would make the film stutter; its files are fetched ahead (ahead.ts). Where flying may run
+ * badly the page asks first. The city is kept, and draws nothing, while the film shows.
  */
+import { readSignals } from '../deviceSignals';
 import { holdRest } from '../halcyon/camera/holds';
+import type { Doubt } from '../halcyon/play-types';
 import type { EngineCallbacks, EngineHandle, EngineOptions } from '../halcyon/port/live';
 import { localStore } from '../sensors';
+import { fetching, prepare } from './ahead';
+import { buildCity, type City, clock, codeUrl, giveBack } from './beneath';
+import { cannotFly, Consent, forgetOldBan, isModest, visitStore } from './doubt';
 import { createEngine as createFilm, type FilmHandle } from './engine';
-import { fastEnough, keepSlow, wasSlow } from './speed';
+import { fastEnough } from './speed';
 
-/** Share of the waiting that is building the city; the rest is what only flying shows (halcyon/beyond.ts). */
+/** Shares of the waiting: building the city, then until it has been timed; the rest is what only flying shows (halcyon/beyond.ts). */
 const BUILT = 0.7;
+const TIMED = 0.78;
 /** ms after which the film covers the city for certain (its fade is .9 s). */
 const FADED = 1200;
-const breathe = (): Promise<void> => new Promise((f) => setTimeout(f));
-
-interface City {
-  handle: EngineHandle;
-  canvas: HTMLCanvasElement;
-  timed: boolean;
-}
-
-/** Milliseconds from one frame of the page to the next. */
-function clock(signal: AbortSignal): () => Promise<number | null> {
-  let last = 0;
-  return () =>
-    new Promise((ok, no) => {
-      requestAnimationFrame(() => {
-        if (signal.aborted) return no(signal.reason as Error);
-        const now = performance.now();
-        const ms = now - last;
-        const says = last > 0 && !document.hidden && ms < 1000;
-        last = now;
-        ok(says ? ms : null);
-      });
-    });
-}
 
 export async function createEngine(
   canvas: HTMLCanvasElement,
@@ -46,14 +29,19 @@ export async function createEngine(
   let mood = (typeof o.mood === 'function' ? o.mood() : o.mood) ?? 'night';
   const spacer = o.spacer ?? document.body.appendChild(document.createElement('div'));
   const found = new Set(o.found);
+  const signals = readSignals(); // before the film runs: it may take a moment
+  const grounded = cannotFly(signals, !o.auto);
+  const consent = new Consent(visitStore());
+  forgetOldBan(localStore());
+  /** What speaks against flying here, if anything does. */
+  let doubt: Doubt | null = consent.has('slow') ? 'slow' : isModest(signals) ? 'modest' : null;
   let city: City | null = null;
-  /** The visitor waits to fly. */
+  /** The visitor waits to fly, or is being asked. */
   let asked: AbortController | null = null;
   /** The 3D city shows, not the film. */
   let front = false;
   let covered = false;
   let gone = false;
-  let slow = wasSlow(localStore());
   let last: Promise<unknown> = Promise.resolve();
   let parking = 0;
   /** Resolves with the next frame the 3D city draws. */
@@ -72,7 +60,17 @@ export async function createEngine(
     },
     signal,
   );
+  const ahead = grounded
+    ? null
+    : prepare({
+        tier: o.tier,
+        base: o.base ?? '/',
+        code: codeUrl(),
+        free: () => !asked && film.resting && !fetching(film),
+      });
 
+  const wait = (loading: number, stage: string): void =>
+    cb.play?.({ mode: 'scroll', speed: 0, loading, stage });
   /** Lets the city draw nothing more, once the film covers it. */
   const park = (): void => {
     clearTimeout(parking);
@@ -80,10 +78,14 @@ export async function createEngine(
       if (!front && !asked) city?.handle.setCovered(true);
     }, FADED);
   };
+  /** Ends the waiting, whatever is being waited for. */
+  const end = (why: string): void => {
+    asked?.abort(new DOMException(why, 'AbortError'));
+    asked = null;
+  };
   function callOff(): void {
     if (!asked) return;
-    asked.abort(new DOMException('The visitor left', 'AbortError'));
-    asked = null;
+    end('The visitor left');
     city?.handle.leave();
     park();
     cb.play?.({ mode: 'scroll', speed: 0 });
@@ -91,9 +93,10 @@ export async function createEngine(
   const drop = (): void => {
     const c = city;
     city = null;
-    c?.handle.dispose();
-    c?.canvas.remove();
+    giveBack(c);
   };
+  const ask = (d: Doubt, stop: AbortSignal): Promise<void> =>
+    consent.ask(d, stop, () => cb.play?.({ mode: 'scroll', speed: 0, ask: d }));
   /** The film takes over again, at the stop the visitor comes back to. */
   const back = (stop = -1): void => {
     front = false;
@@ -104,7 +107,7 @@ export async function createEngine(
     park();
   };
   const heard = (c: { lost: Error | null }): EngineCallbacks => ({
-    progress: (p) => asked && cb.play?.({ mode: 'scroll', speed: 0, loading: p * BUILT }),
+    progress: (p, stage) => asked && wait(p * BUILT, stage === 'ready' ? 'trial' : stage),
     frame: () => {
       drawn?.();
       drawn = null;
@@ -127,7 +130,7 @@ export async function createEngine(
         cb.play?.({ mode: 'scroll', speed: 0 });
       } else if (asked) {
         if (i.loading !== undefined) {
-          cb.play?.({ ...i, loading: BUILT + i.loading * (1 - BUILT) });
+          cb.play?.({ ...i, loading: TIMED + i.loading * (1 - TIMED), stage: 'rest' });
           return;
         }
         asked = null;
@@ -140,7 +143,7 @@ export async function createEngine(
       c.lost = e;
       if (!city) return; // still being built: whoever builds it sees to it
       const waited = front || asked;
-      asked = null;
+      end('The graphics card was lost');
       if (front) back();
       drop();
       if (waited) cb.play?.({ mode: 'scroll', speed: 0, failed: true });
@@ -148,79 +151,68 @@ export async function createEngine(
   });
 
   const build = async (stop: AbortSignal): Promise<City> => {
-    const { createEngine: createCity } = await import('../halcyon/port/live');
-    stop.throwIfAborted();
     const state: { lost: Error | null } = { lost: null };
-    // a canvas of its own each time: one that was given up cannot be drawn on again
-    const own = canvas.cloneNode() as HTMLCanvasElement;
-    own.style.pointerEvents = 'none';
-    canvas.after(own);
-    try {
-      const { tier, auto, content, base } = o;
-      const handle = await createCity(
-        own,
-        {
-          ...{ tier, auto, content, mood, spacer, found: [...found], behind: breathe },
-          ...(base ? { base } : {}),
-        },
-        heard(state),
-        stop,
-      );
-      if (state.lost) {
-        handle.dispose();
-        throw state.lost;
+    const { tier, auto, content, base } = o;
+    const options: EngineOptions = {
+      ...{ tier, auto, content, mood, spacer, found: [...found] },
+      ...(base ? { base } : {}),
+      ...(ahead ? { skyline: ahead.skyline } : {}),
+    };
+    return buildCity(canvas, options, heard(state), () => state.lost, stop);
+  };
+  /** Finds out whether it is fast enough, and asks if it is not even at its lightest. */
+  const time = async (c: City, stop: AbortSignal): Promise<void> => {
+    // whoever chose a quality keeps it
+    const easiest = o.auto ? () => c.handle.easiest?.() : undefined;
+    if (doubt === 'slow')
+      easiest?.(); // seen before, and wanted all the same
+    else {
+      const tell = (s: number): void => wait(BUILT + s * (TIMED - BUILT), 'trial');
+      if (!(await fastEnough(clock(stop), easiest, tell))) {
+        doubt = 'slow';
+        c.handle.setCovered(true); // the film has the card to itself while the visitor reads
+        await ask('slow', stop);
+        c.handle.setCovered(false);
+        wait(TIMED, 'trial');
       }
-      return { handle, canvas: own, timed: false };
-    } catch (e) {
-      own.remove();
-      throw e;
     }
+    c.timed = true;
   };
   const start = async (what: 'fly' | 'photo'): Promise<void> => {
     if (front) return city?.handle[what]();
-    if (asked || covered || slow || !film.resting) return;
-    const stop = (asked = new AbortController());
+    if (grounded || asked || covered || !film.resting) return;
+    const { signal: stop } = (asked = new AbortController());
     clearTimeout(parking);
-    cb.play?.({ mode: 'scroll', speed: 0, loading: 0 });
     try {
+      if (doubt && !city?.timed) await ask(doubt, stop);
+      wait(0, 'start');
       if (!city) {
         // one that was called off may still be stopping, and two at once are too much
         await last.catch(() => {});
-        stop.signal.throwIfAborted();
-        const made = build(stop.signal);
+        stop.throwIfAborted();
+        const made = build(stop);
         last = made;
         const c = await made;
-        if (gone) {
-          c.handle.dispose();
-          c.canvas.remove();
-          return;
-        }
+        if (gone) return giveBack(c);
         city = c;
+        ahead?.stop();
       }
       const c: City = city;
-      if (stop.signal.aborted) return park();
+      if (stop.aborted) return park();
       c.handle.setMood(mood, true);
       c.handle.setCovered(false);
       c.handle.jumpTo(film.rest);
-      if (!c.timed) {
-        const fast = await fastEnough(clock(stop.signal), o.auto ? undefined : 1);
-        if (city !== c) return;
-        if (!fast) {
-          slow = true;
-          keepSlow(localStore());
-          asked = null;
-          drop();
-          cb.play?.({ mode: 'scroll', speed: 0, slow: true });
-          return;
-        }
-        c.timed = true;
-      }
+      if (!c.timed) await time(c, stop);
       // it sets off from the picture it has drawn last
       await new Promise<void>((f) => (drawn = f));
-      if (stop.signal.aborted || city !== c) return;
+      if (stop.aborted || city !== c) return;
       c.handle[what]();
     } catch (e) {
-      if (stop.signal.aborted) return;
+      if (stop.aborted) {
+        // too slow, and the visitor stays: the film gets the memory back
+        if (doubt === 'slow' && !city?.timed && !asked) drop();
+        return;
+      }
       console.error(e);
       asked = null;
       cb.play?.({ mode: 'scroll', speed: 0, failed: true });
@@ -240,9 +232,8 @@ export async function createEngine(
   return {
     ...film,
     skills: film.skills,
-    get grounded() {
-      return slow;
-    },
+    grounded,
+    anyway: () => consent.yes(),
     scrollToSection: (id) => (front && city ? city.handle : film).scrollToSection(id),
     step: (by) => (front && city ? city.handle : film).step(by),
     setMood: change,
@@ -267,8 +258,8 @@ export async function createEngine(
     },
     dispose: () => {
       gone = true;
-      asked?.abort(new DOMException('The page is gone', 'AbortError'));
-      asked = null;
+      end('The page is gone');
+      ahead?.dispose();
       clearTimeout(parking);
       removeEventListener('keydown', key);
       drop();

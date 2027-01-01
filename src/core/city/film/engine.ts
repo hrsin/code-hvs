@@ -21,6 +21,8 @@ export interface FilmHandle extends EngineHandle {
   readonly resting: boolean;
   /** The place on the scroll where that stop rests: at Experience, the role in the middle. */
   readonly rest: number;
+  /** It is still getting its clips: nothing else should take the line. */
+  readonly fetching: boolean;
   /** The 3D city shows in its place: page and film stand still. */
   hold(on: boolean): void;
   /** Shows the film again, as soon as it has the picture of this place. */
@@ -131,6 +133,9 @@ export async function createEngine(
     },
     get rest() {
       return scroll.rest;
+    },
+    get fetching() {
+      return reel.fetching;
     },
     hold: (on) => {
       held = scroll.paused = on;

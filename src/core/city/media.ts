@@ -7,3 +7,6 @@ export const media = (query: string): MediaQueryList =>
         removeEventListener() {},
       } as unknown as MediaQueryList)
     : matchMedia(query);
+
+/** The breakpoint at which the panels move to the foot of the page (styles.css): there flying is not offered (ADR-102). */
+export const NARROW = '(max-width: 760px), (max-aspect-ratio: 9/10)';

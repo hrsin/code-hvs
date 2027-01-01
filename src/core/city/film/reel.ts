@@ -80,6 +80,10 @@ export class Reel {
     const { right, light } = this.size;
     return [right, light].find((r) => r && this.larder.at(this.url(clip, r))) ?? null;
   }
+  /** Clips are on their way: others should wait. */
+  get fetching(): boolean {
+    return !this.off && (this.larder.busy || (!!this.front && this.front.v.readyState < 4));
+  }
   /** Is this way at hand, so that it can be flown without a wait? */
   can(clip: Clip): boolean {
     return !this.off && !this.barred && !!this.front && !!this.sizeAtHand(clip);
@@ -158,9 +162,7 @@ export class Reel {
     const t = this.waiting(clip) ?? this.make(clip);
     if (at !== null) this.lead(t, at);
     else {
-      // another time of day goes on from the same moment
-      if (f?.clip === clip && t.v.readyState >= 1 && !t.v.seeking && Math.abs(t.time - f.time) > 1)
-        t.seek(f.time);
+      // always from its beginning: a loop has one key frame only, and a place in it is slow to find
       t.play();
     }
     if (t.running) return this.swap(t);

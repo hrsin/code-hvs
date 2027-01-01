@@ -24,6 +24,18 @@ export const citySchema = z.object({
         .array(z.object({ label: text, name: text.optional(), href: z.string().startsWith('/') }))
         .min(1),
     }),
+    flying: z.object({
+      loading: text,
+      failed: text,
+      stages: z.object({
+        ...{ start: text, plans: text, steel: text, towers: text },
+        ...{ sky: text, lamps: text, trial: text, rest: text },
+      }),
+      modest: titled,
+      slow: titled,
+      anyway: text,
+      stay: text,
+    }),
     panels: z.object({
       contact: text,
       contactLede: text,

@@ -9,6 +9,7 @@ import {
   type WebGPURenderer,
 } from 'three/webgpu';
 import { read } from 'ktx-parse';
+import { scanKind, scansFile } from './files';
 import { ZSTDDecoder } from 'three/addons/libs/zstddec.module.js';
 /**
  * Loads the layered surface scans in a format the graphics card reads as it is. three.js's own KTX2 path is no use here:
@@ -20,15 +21,10 @@ export async function loadScans(
   base = '/tex/',
   signal?: AbortSignal,
 ): Promise<CompressedArrayTexture> {
-  const has = (f: string) => r.hasFeature(f);
-  const kind = has('texture-compression-bc')
-    ? 'bc7'
-    : has('texture-compression-astc')
-      ? 'astc'
-      : null;
+  const kind = scanKind((f) => r.hasFeature(f));
   if (!kind) throw new Error('No supported texture format');
   const [res, z] = await Promise.all([
-    fetch(`${base}scans-${size}-${kind}.ktx2`, signal ? { signal } : {}),
+    fetch(`${base}${scansFile(size, kind)}`, signal ? { signal } : {}),
     (async () => {
       const d = new ZSTDDecoder();
       await d.init();

@@ -36,12 +36,12 @@ export const SHAPE: Readonly<Record<FilmCut, number>> = { tall: 9 / 16, wide: 16
 /** Where the things stand in the picture that the page's plates go by (halcyon/engine/spots.ts), as shares of it. */
 const SPOTS: Readonly<Record<FilmCut, Readonly<Record<number, Spot>>>> = {
   tall: {
-    2: { x: 0.3528, y: 0.3637, w: 0.3057, h: 0.2931 },
-    4: { x: -0.7118, y: -0.2069, w: 0.5577, h: 0.7615 },
+    2: { x: 0.3498, y: 0.3661, w: 0.3072, h: 0.2983 },
+    4: { x: -0.7298, y: -0.2144, w: 0.5671, h: 0.7734 },
   },
   wide: {
-    2: { x: 0.6082, y: 0.4646, w: 0.1454, h: 0.4538 },
-    4: { x: 0.0485, y: -0.1779, w: 0.2625, h: 0.9869 },
+    2: { x: 0.6068, y: 0.4681, w: 0.1461, h: 0.4624 },
+    4: { x: 0.0397, y: -0.1857, w: 0.2672, h: 1.0019 },
   },
 };
 

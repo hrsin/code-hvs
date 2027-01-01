@@ -11,6 +11,17 @@ export interface Made {
   shapes: Map<string, Shape>;
 }
 
+/** The answer to an order that was placed before the city was asked for (film/ahead.ts); null if it was for another city. */
+export type Planned = (order: Order) => (() => Promise<Made | null>) | null;
+
+/** The same city: only then is an answer worked out earlier of any use. */
+export const sameOrder = (a: Order, b: Order): boolean =>
+  a.q.near === b.q.near &&
+  a.q.route === b.q.route &&
+  a.q.plain === b.q.plain &&
+  a.route.length === b.route.length &&
+  a.route.every((p, i) => p.x === b.route[i]!.x && p.y === b.route[i]!.y && p.z === b.route[i]!.z);
+
 /** Longest the page waits for the worker once it has nothing else to do. After that it builds the skyline itself. */
 const PATIENCE = 1500;
 
