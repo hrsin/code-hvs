@@ -16,6 +16,10 @@ export interface PlayInfo {
   loading?: number;
   /** It could not be loaded. The page goes on as before, and asking again tries again. */
   failed?: boolean;
+  /** The city was loaded, but this computer draws it too slowly to fly. */
+  slow?: boolean;
+  /** On coming back to the page: the stop it lands at, where that is another one. */
+  stop?: number;
 }
 
 /** Photo mode's dials: focal length in millimetres, metres to what is sharp, blur 0 to 1, tilt in degrees, rain 0 to 1 or null for the weather there is, and whether the city stands still. */

@@ -5,9 +5,23 @@ import type { Mp4 } from './mp4.ts';
 
 export const MOODS = ['day', 'dusk', 'night'] as const;
 export type Mood = (typeof MOODS)[number];
-/** The 4K recordings. The films for phones are made from them. */
-export const RECORDING = { width: 2160, height: 3840, fps: 60 } as const;
-export const recordingName = (mood: Mood): string => `code-hvs-city-phone-4k60-${mood}.mp4`;
+export type Cut = 'tall' | 'wide';
+/**
+ * The 4K recordings, from which the films are made. `fine`: how many times finer than the page the picture is drawn;
+ * `tall` is a phone of 432 by 768, `wide` a computer's window of 1920 by 1080. `tier`: whose city it is.
+ */
+export const RECORDINGS = {
+  tall: { width: 2160, height: 3840, fps: 60, fine: 5, tier: 'phone' },
+  wide: { width: 3840, height: 2160, fps: 60, fine: 2, tier: 'medium' },
+} as const;
+export const recordingName = (mood: Mood, cut: Cut): string =>
+  `code-hvs-city-${cut === 'tall' ? 'phone' : 'wide'}-4k60-${mood}.mp4`;
+/** FILM_CUT=wide: the films for computers (ADR-136). */
+export function cutAsked(): Cut {
+  const cut = process.env.FILM_CUT ?? 'tall';
+  if (cut !== 'tall' && cut !== 'wide') throw new Error(`FILM_CUT is tall or wide, not "${cut}"`);
+  return cut;
+}
 
 /** `day,night`, or nothing for all three. */
 export function moodsIn(arg: string | undefined): Mood[] {

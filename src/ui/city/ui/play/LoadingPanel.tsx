@@ -11,26 +11,28 @@ const SORRY = 8;
  */
 export function LoadingPanel({ engine, touch }: { engine: EngineHandle; touch: boolean }) {
   const [share, setShare] = useState<number | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'load' | 'slow' | null>(null);
 
   usePlayFrame((i) => {
     setShare(i.loading === undefined ? null : Math.round(i.loading * 100));
-    if (i.failed) setFailed(true);
-    else if (i.loading !== undefined || i.mode !== 'scroll') setFailed(false);
+    if (i.failed) setFailed('load');
+    else if (i.slow) setFailed('slow');
+    else if (i.loading !== undefined || i.mode !== 'scroll') setFailed(null);
   });
   useEffect(() => {
     if (!failed) return;
-    const id = window.setTimeout(() => setFailed(false), SORRY * 1000);
+    const id = window.setTimeout(() => setFailed(null), SORRY * 1000);
     return () => clearTimeout(id);
   }, [failed]);
 
   const on = share !== null;
   return (
-    <div className="fetch sign" data-on={on || failed} data-ui>
+    <div className="fetch sign" data-on={on || failed !== null} data-ui>
       {/* always there, so that a screen reader hears it change; the figure is left to the bar */}
       <p className="fetch__say" role="status">
         {on && 'Getting the rest of the city ready'}
-        {failed && 'The rest of the city did not load. Please try again.'}
+        {failed === 'load' && 'The rest of the city did not load. Please try again.'}
+        {failed === 'slow' && 'This computer is too slow to fly the city smoothly.'}
       </p>
       {on && (
         <>

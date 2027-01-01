@@ -61,7 +61,10 @@ export class Scroller {
     private seconds: readonly number[],
     private onChange: (section: number) => void,
     private onCut: (section: number) => void,
+    /** False behind a film, which moves the page itself. */
+    private leads = true,
   ) {
+    if (!leads) return;
     const o = { signal: this.stop.signal };
     spacer.style.height = `${(TOTAL + 1) * 100}vh`;
     addEventListener('wheel', (e) => this.wheel(e), { ...o, passive: false });
@@ -105,7 +108,7 @@ export class Scroller {
     this.T = Math.min(TOTAL, Math.max(0, T));
     const y = Math.round(this.T * this.unit);
     this.own = y;
-    scrollTo(0, y);
+    if (this.leads) scrollTo(0, y);
   }
   private scrolled(): void {
     if (this.paused || this.covered) {

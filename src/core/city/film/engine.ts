@@ -13,15 +13,27 @@ import { filmAt, paceAt, spotIn, TRAVEL } from './timing';
 const VEIL =
   'position:fixed;inset:0;background:#07090f;opacity:0;pointer-events:none;transition:opacity .3s ease';
 
+/** What the 3D city behind a film (joined.ts) needs to know of it. */
+export interface FilmHandle extends EngineHandle {
+  /** The stop the page is in, or nearest to; and whether it stands there. */
+  readonly section: number;
+  readonly resting: boolean;
+  /** The 3D city shows in its place: page and film stand still. */
+  hold(on: boolean): void;
+  /** Shows the film again, as soon as it has the picture of this place. */
+  bringBack(): void;
+}
+
 export async function createEngine(
   canvas: HTMLCanvasElement,
   o: EngineOptions,
   cb: EngineCallbacks = {},
   signal?: AbortSignal,
-): Promise<EngineHandle> {
+): Promise<FilmHandle> {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mood = (typeof o.mood === 'function' ? o.mood() : o.mood) ?? 'night';
-  const reel = new Reel(canvas, mood);
+  const shape = o.tier === 'phone' ? 'tall' : 'wide';
+  const reel = new Reel(canvas, mood, shape);
   cb.progress?.(0.3, 'Loading the film');
   try {
     await reel.ready();
@@ -51,6 +63,12 @@ export async function createEngine(
   scroll.fly(from, true);
 
   let covered = false;
+  let held = false;
+  let due = false;
+  const here = (): [number, number] => {
+    const part = filmAt(scroll.T);
+    return still ? [part[0], part[0]] : part;
+  };
   let fps = 60;
   let last = performance.now();
   let was = scroll.T;
@@ -61,7 +79,11 @@ export async function createEngine(
     const ms = now - last;
     last = now;
     fps += (1000 / Math.max(1, ms) - fps) * 0.05;
-    if (covered) return;
+    if (due && !held && reel.at(here())) {
+      due = false;
+      reel.show();
+    }
+    if (covered || held) return;
     // while the film waits for its next pictures the flight waits too, or it would arrive without it
     if (cut && reel.at(filmAt(scroll.T))) cut = false;
     scroll.update(cut || reel.waiting ? 0 : Math.min(0.1, ms / 1000));
@@ -72,7 +94,7 @@ export async function createEngine(
     const p = locate(T, TRAVEL);
     opacities.fill(0);
     opacities[p.section] = p.reading;
-    const spot = p.reading > 0 ? spotIn(p.section, innerWidth, canvas.clientHeight) : null;
+    const spot = p.reading > 0 ? spotIn(p.section, innerWidth, canvas.clientHeight, shape) : null;
     cb.frame?.({ T, opacities, active: p.section, shift: 0, spot });
   };
   asked = requestAnimationFrame(frame);
@@ -93,6 +115,23 @@ export async function createEngine(
   const nothing = (): void => {};
   return {
     film: true,
+    get section() {
+      return scroll.section;
+    },
+    get resting() {
+      return scroll.resting;
+    },
+    hold: (on) => {
+      held = scroll.paused = on;
+      if (!on) return;
+      due = false;
+      reel.pause();
+      reel.hide();
+    },
+    bringBack: () => {
+      due = true;
+      reel.follow(here(), false);
+    },
     scrollToSection: (id) => scroll.fly(SECTION_IDS.indexOf(id)),
     jumpTo: (T) => scroll.jump(T),
     setMood: (m, instant) => reel.setMood(m, instant),

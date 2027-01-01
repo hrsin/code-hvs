@@ -12,9 +12,11 @@ const later = (ms = 0): Promise<void> => new Promise((f) => setTimeout(f, ms));
  */
 export class Pace {
   private since = performance.now();
+  /** `turn` resolves when the builder may go on; without it, that is after the page's own turn. */
+  constructor(private turn: () => Promise<void> = later) {}
   async rest(): Promise<void> {
     if (performance.now() - this.since < TURN) return;
-    await later();
+    await this.turn();
     this.since = performance.now();
   }
 }

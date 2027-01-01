@@ -70,6 +70,8 @@ export interface EngineOptions {
   spacer?: HTMLElement;
   /** New: where models/, paths/ and tex/ are served from. */
   base?: string;
+  /** New: built behind a film (../../film/joined.ts), which moves the page; between two steps of the work it waits for this. */
+  behind?: () => Promise<void>;
   /** New: play the way in through the clouds. */
   arrive?: boolean;
   /** New: hidden sensors found on earlier visits. */
@@ -91,6 +93,8 @@ export interface EngineHandle extends Pick<
 > {
   /** True where the city is a film (../../film): nothing in it can be touched or changed. */
   readonly film?: true;
+  /** True where flying was tried and is too slow: it is not offered. */
+  readonly grounded?: boolean;
   scrollToSection(id: SectionId): void;
   /** The arc of projects: turn it, ask which one is in front, and hear when that changes. */
   projects: Handle['projects'] & {
@@ -128,6 +132,7 @@ export async function createEngine(
       content: o.content,
       start: reached,
       still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      ...(o.behind ? { behind: o.behind } : {}),
       ...(o.arrive ? { arrive: true } : {}),
       ...(o.found ? { found: o.found } : {}),
       ...(o.spacer ? { spacer: o.spacer } : {}),

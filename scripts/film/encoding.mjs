@@ -15,8 +15,13 @@ export async function encoder({ codec, width, height, fps, bitrate, gop }) {
     ...{ latencyMode: 'quality', bitrateMode: 'variable', hardwareAcceleration: 'prefer-hardware' },
     ...(codec.startsWith('avc') ? { avc: { format: 'avc' } } : { hevc: { format: 'hevc' } }),
   };
-  const can = await VideoEncoder.isConfigSupported(config).catch(() => null);
-  if (!can?.supported)
+  const can = () => VideoEncoder.isConfigSupported(config).catch(() => null);
+  if (!(await can())?.supported) {
+    // Edge refuses 4K at 60 a second on some computers. Nothing here runs live: half of both leaves each picture its bits.
+    config.framerate = fps / 2;
+    config.bitrate = bitrate / 2;
+  }
+  if (!(await can())?.supported)
     throw new Error(`this computer cannot encode ${codec} at ${width} by ${height}`);
   let out = [];
   let bad = null;

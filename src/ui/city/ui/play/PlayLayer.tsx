@@ -34,7 +34,7 @@ export function PlayLayer({ engine, over }: { engine: EngineHandle | null; over:
   }, [mode]);
 
   useEffect(() => {
-    if (over && mode !== 'scroll') engine?.leave();
+    if (over) engine?.leave(); // from a flight, or from waiting for one
   }, [over, mode, engine]);
 
   useEffect(() => {
