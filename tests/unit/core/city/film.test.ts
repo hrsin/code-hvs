@@ -8,12 +8,14 @@ import {
   LENGTH,
   paceAt,
   restRange,
+  scrollAt,
   spotIn,
   steer,
   TRAVEL,
 } from '@core/city/film/timing';
-import { holdRange, holdRest } from '@core/city/halcyon/camera/holds';
+import { holdRest, isRoll, ROLES, STANDS, standOf, TOTAL } from '@core/city/halcyon/camera/holds';
 import { rangeOf } from '../../../../scripts/serve-build';
+import { midFlight } from '../../helpers/way';
 
 const PATHS = ['hero-experience', 'experience-projects', 'projects-skills', 'skills-contact'];
 
@@ -24,14 +26,13 @@ describe('the film of the city (ADR-123)', () => {
       return (JSON.parse(file) as { keys: { t: number }[] }).keys.at(-1)!.t;
     });
     expect([...FLIGHTS]).toEqual(real);
-    expect(LENGTH).toBeCloseTo(71.4);
+    expect(LENGTH).toBeCloseTo(84.3);
   });
 
   it('gives a stop its whole part and a flight one moment', () => {
-    expect(filmAt(holdRest(1))).toEqual(restRange(1));
-    const from = holdRange(0)[1];
-    const to = holdRange(1)[0];
-    const [a, b] = filmAt((from + to) / 2);
+    STANDS.forEach((s, k) => expect(filmAt(s.rest), `stand ${k}`).toEqual(restRange(k)));
+    expect(restRange(standOf(4))).toEqual([expect.closeTo(76.1), expect.closeTo(80.6)]);
+    const [a, b] = filmAt(midFlight(0));
     expect(a).toBe(b);
     expect(a).toBeCloseTo(4 + 3);
   });
@@ -50,22 +51,57 @@ describe('the film of the city (ADR-123)', () => {
     expect(steer(20, [20, 20], false)).toEqual({ do: 'pause' });
   });
 
-  it('flies from Skills to Contact in half the time of its film, by playing it twice as fast', () => {
-    expect([...TRAVEL]).toEqual([6, 10.4, 11.4, 11.8]);
-    const middle = (i: number) => (holdRange(i)[1] + holdRange(i + 1)[0]) / 2;
-    expect([0, 1, 2, 3].map((i) => paceAt(middle(i)))).toEqual([1, 1, 1, 2]);
+  it('has every second of the visit at the place on the scroll it was recorded at', () => {
+    const end = restRange(STANDS.length - 1)[1];
+    for (let sec = 0; sec <= end; sec += 0.25) {
+      const [from, to] = filmAt(scrollAt(sec));
+      expect(from, `${sec} s`).toBeLessThanOrEqual(sec + 1e-6);
+      expect(to, `${sec} s`).toBeGreaterThanOrEqual(sec - 1e-6);
+    }
+    // the turns of the thread once more, backwards, for a page on its way up
+    for (let sec = end + 0.1; sec < LENGTH - 0.3; sec += 0.25) {
+      const T = scrollAt(sec);
+      expect(filmAt(T, true)[0], `${sec} s`).toBeCloseTo(sec);
+      expect(filmAt(T)[0], `${sec} s`).toBeLessThan(end);
+    }
+  });
+
+  it('goes forward with the scroll, and never outside itself', () => {
+    let last = 0;
+    for (let T = 0; T <= TOTAL; T += 0.05) {
+      const [from, to] = filmAt(T);
+      expect(from, `at ${T}`).toBeGreaterThanOrEqual(last - 1e-6);
+      expect(to, `at ${T}`).toBeLessThan(LENGTH);
+      last = from;
+    }
+  });
+
+  it('turns back between two roles only, and flies the same way up as down', () => {
+    STANDS.slice(0, -1).forEach((s, k) => {
+      const T = (s.to + STANDS[k + 1]!.from) / 2;
+      expect(filmAt(T, true)[0] !== filmAt(T)[0], `after stand ${k}`).toBe(isRoll(k));
+    });
+    expect(STANDS.filter((_, k) => isRoll(k))).toHaveLength(ROLES - 1);
+  });
+
+  it('flies to Projects and to Contact sooner than their films last, by playing them faster', () => {
+    expect([...TRAVEL]).toEqual([6, expect.closeTo(9.2 / 1.75), 11.4, 11.8]);
+    expect([0, 1, 2, 3].map((i) => paceAt(midFlight(i)))).toEqual([1, 1.75, 1, 2]);
     expect(paceAt(holdRest(3))).toBe(1);
     expect(paceAt(holdRest(4))).toBe(1);
-    expect(filmAt(middle(3))[0]).toBeCloseTo(restRange(3)[1] + 11.8);
+    expect(filmAt(midFlight(3))[0]).toBeCloseTo(restRange(standOf(3))[1] + 11.8);
     expect(steer(50, [50.05, 50.05], true, 2)).toEqual({ do: 'play', rate: 2 });
     expect(steer(50, [50.5, 50.5], true, 2)).toEqual({ do: 'play', rate: 3 });
   });
 
-  it('finds the panel where the live scene has it on a taller phone', () => {
-    // measured in the 3D scene at 412 by 915
+  it('finds the panel in a picture that is cut off at the sides of a taller phone', () => {
+    const whole = spotIn(2, 900, 1600)!; // as it was recorded
     const s = spotIn(2, 412, 915)!;
-    expect(s.x / 412).toBeCloseTo(0.305, 1);
-    expect(s.y / 915).toBeCloseTo(0.358, 1);
+    const k = 915 / 1600;
+    expect(s.y).toBeCloseTo(whole.y * k);
+    expect(s.h).toBeCloseTo(whole.h * k);
+    expect(s.w).toBeCloseTo(whole.w * k);
+    expect(s.x).toBeCloseTo(whole.x * k - (900 * k - 412) / 2); // as much is lost on either side
     expect(spotIn(1, 412, 915)).toBeNull();
   });
 

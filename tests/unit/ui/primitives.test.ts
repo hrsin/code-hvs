@@ -1,4 +1,3 @@
-// @vitest-environment node
 // Astro's container renders .astro components only outside jsdom.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

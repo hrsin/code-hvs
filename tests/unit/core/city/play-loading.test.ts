@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /** Asking to fly while the rest of the city is not there yet, and changing one's mind (ADR-132). */
 import { Group, PerspectiveCamera } from 'three/webgpu';
 import { afterEach, describe, expect, it, vi } from 'vitest';

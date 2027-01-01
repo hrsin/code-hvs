@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as counter from '@core/behaviors/counter';
 import { el, setupBehaviorTest } from '../../helpers/behavior';

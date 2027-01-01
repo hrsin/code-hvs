@@ -1,4 +1,3 @@
-// @vitest-environment node
 // Web Crypto as the server runs it (Node / Vercel), not jsdom's.
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';

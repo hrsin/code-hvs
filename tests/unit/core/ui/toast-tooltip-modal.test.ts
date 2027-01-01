@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as modal from '@core/behaviors/modal';
 import * as tooltip from '@core/behaviors/tooltip';

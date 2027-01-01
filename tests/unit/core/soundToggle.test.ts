@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { attach } from '@core/behaviors/soundToggle';
 import { isSoundEnabled, resetSoundForTests, setSoundEnabled } from '@core/behaviors/sound';

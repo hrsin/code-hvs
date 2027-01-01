@@ -1,4 +1,3 @@
-// @vitest-environment node
 /** ADR-120: the states of "What takes time to load". */
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';

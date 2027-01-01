@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CURSOR_TARGET_EVENT, createCursor, cursorStateFor } from '@core/cursor/cursor';
 import { CURSOR_LABEL_EVENT } from '@core/behaviors/cursorLabel';

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { clamp, lerp } from '@core/utils/math';
 import { describe, expect, it } from 'vitest';
 

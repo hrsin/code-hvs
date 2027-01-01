@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { complete, gsapStub, registry, type FakeTimeline } from '../../helpers/gsapMock';
 import { stubMatchMedia } from '../../helpers/dom';
