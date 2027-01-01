@@ -6,12 +6,13 @@ import type { Kit } from '../kit';
 import type { Mats } from '../block';
 import { SKINS } from '../skins';
 import { Billboard } from './billboard';
+import { standMetal } from './billboard-frame';
 
 const TOWER = { x: 97, z: 600, w: 90, h: 420 } as const;
 /** The billboard looks towards where the visitor stops. */
 const TURN = Math.atan2(-114, 132);
 
-/** Experience: a round tower of dark granite ribbed in bronze, with a glass billboard bent round its second drum. */
+/** Experience: a round tower of dark granite ribbed in bronze, with the roles on a screw thread of glass panes round its second drum. */
 export class Ledger {
   readonly group = new Group();
   readonly board: Billboard;
@@ -94,6 +95,9 @@ export class Ledger {
       u();
     }
     back();
+    const turned = k.at(x, 0, z, TURN);
+    standMetal(k);
+    turned();
     this.board = new Billboard(c, m);
     this.board.group.position.set(x, 0, z);
     this.board.group.rotation.y = TURN;

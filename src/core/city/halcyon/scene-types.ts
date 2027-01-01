@@ -13,6 +13,8 @@ export interface FrameInfo {
   reading: number;
   /** How far the camera leans after the pointer, from -1 to 1. */
   shift: number;
+  /** Which role of Experience stands in the middle, or is nearest to it. */
+  role?: number;
   /** Where on the page the thing stands that this stop's plate goes by (engine/spots.ts); null where there is none. */
   spot?: Spot | null;
 }
@@ -82,6 +84,8 @@ export interface EngineOptions {
 
 export interface EngineHandle {
   scrollToSection(id: SectionId, instant?: boolean): void;
+  /** To the next place where the page rests, or the one before: a role at Experience, a stop elsewhere. */
+  step(by: 1 | -1): void;
   jumpTo(T: number): void;
   setMood(m: MoodName, instant?: boolean): void;
   /** The live site's older switch: 1 is day, 0 is night. */

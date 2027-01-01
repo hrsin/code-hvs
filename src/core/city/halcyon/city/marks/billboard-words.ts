@@ -1,15 +1,15 @@
 import type { BufferGeometry } from 'three/webgpu';
-import { RIBBON } from './billboard-plan';
+import { PANE } from './billboard-plan';
 
 /** Rolls a flat shape round the tower: what was across becomes an angle, what stood proud stays proud. */
-export function roll(g: BufferGeometry): BufferGeometry {
+export function roll(g: BufferGeometry, r0: number = PANE.r): BufferGeometry {
   const p = g.attributes.position!;
   const n = g.attributes.normal!;
   for (let i = 0; i < p.count; i++) {
-    const a = p.getX(i) / RIBBON.r;
+    const a = p.getX(i) / r0;
     const s = Math.sin(a);
     const c = Math.cos(a);
-    const r = RIBBON.r + p.getZ(i);
+    const r = r0 + p.getZ(i);
     const nx = n.getX(i);
     const nz = n.getZ(i);
     p.setXYZ(i, s * r, p.getY(i), c * r);

@@ -27,6 +27,8 @@ export interface FrameInfo {
   opacities: number[];
   active: number;
   shift: number;
+  /** New: which role of Experience stands in the middle, or is nearest to it; 0 is the newest. */
+  role?: number;
   /** New: where on the page the thing stands that this section's plate goes by, if the scene knows one. */
   spot?: Spot | null;
 }
@@ -80,6 +82,7 @@ export interface EngineOptions {
 export interface EngineHandle extends Pick<
   Handle,
   | 'jumpTo'
+  | 'step'
   | 'stats'
   | 'setCovered'
   | 'setBack'
@@ -161,7 +164,10 @@ export async function createEngine(
       frame: (f) => {
         opacities.fill(0);
         opacities[f.section] = f.reading;
-        cb.frame?.({ T: f.T, opacities, active: f.section, shift: f.shift, spot: f.spot ?? null });
+        cb.frame?.({
+          ...{ T: f.T, opacities, active: f.section, shift: f.shift, spot: f.spot ?? null },
+          role: f.role ?? 0,
+        });
       },
       hover: (h) =>
         cb.hover?.(
@@ -172,6 +178,7 @@ export async function createEngine(
   );
   return {
     scrollToSection: (id) => city.scrollToSection(own(id)),
+    step: (by) => city.step(by),
     jumpTo: (T) => city.jumpTo(T),
     stats: () => city.stats(),
     setCovered: (v) => city.setCovered(v),
