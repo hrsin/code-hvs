@@ -39,8 +39,8 @@ How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in i
 - [x] LC6 — Metro branches, and a grand station in the Herald's tower; the flight to Contact looks down on river and station — DONE 346e51e (branch `lc/metro`, on top of LC5, not joined yet)
 - [x] LC7 — Megastructures and mountains in the backdrop — DONE ad5b112 (branch `lc/backdrop`, not joined yet)
 - [x] LC8 — Glass and metal in place of stone — DONE d9a4ed4 (branch `lc/materials`, not joined yet)
-- [ ] LC9 — Joined (c1d5c21) — tests updated and run once: NEXT, in a cloud session (branch `lc/tests`), once the owner says go
-- [ ] LC10 — Docs and build prompt: NEXT, in a cloud session, once the owner says go (branch `lc/docs`, facts in `docs/living-city-notes.md`). Films and stills: on this computer, IN PROGRESS
+- [ ] LC9 — Joined (c1d5c21), checked in pictures. Tests: cloud session "Living city: update the tests, run once" is on it, to push `lc/tests` — IN PROGRESS
+- [ ] LC10 — Docs and build prompt: cloud session `session_01REWpsYRib598h5K9fPtZHs` ended its first turn, but no `lc/docs` was on GitHub at 2027-01-01 16:30: read what it says first. Films: all six recorded in 4K (folder `C:/Users/codeh/AppData/Local/Temp/claude/s/011649478661/scratchpad/films`, a temporary place), SPOTS set from them. **Next step:** (1) `film:shrink -- <folder>`, and again with `FILM_CUT=wide`; look at them with `PUBLIC_CITY_FILM=1`; (2) new releases `city-film-2` and `city-film-wide-2`, names and sums in `scripts/city-films.ts`; (3) stills (`capture:stills`, and the section stills: Experience still shows the old billboard), then `npm run mist`; (4) check and merge `lc/tests` and `lc/docs`; (5) e2e city-scene, city-load, city-nav, first-screen, city-no-card here; (6) the pull request, with Auto-fix; (7) remove the `lc-*` worktrees — IN PROGRESS
 
 ### The site's icon is an H (branch `feat/site-icon`, on top of `feat/dusk-default`, ADR-135)
 - [ ] IC1 — The favicon, touch icon and manifest icons show a cream H with a gold square — DONE 402876a. Owner: review and merge after `feat/dusk-default`.

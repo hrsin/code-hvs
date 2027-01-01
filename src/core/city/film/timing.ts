@@ -120,12 +120,12 @@ export function steer(now: number, [from, to]: [number, number], moving: boolean
 /** Where the things stand in the picture that the page's plates go by (halcyon/engine/spots.ts), as shares of it. */
 const SPOTS: Readonly<Record<FilmCut, Readonly<Record<number, Spot>>>> = {
   tall: {
-    2: { x: 0.3474, y: 0.3609, w: 0.3056, h: 0.2925 },
-    4: { x: -0.7208, y: -0.207, w: 0.5625, h: 0.7654 },
+    2: { x: 0.3528, y: 0.3637, w: 0.3057, h: 0.2931 },
+    4: { x: -0.7118, y: -0.2069, w: 0.5577, h: 0.7615 },
   },
   wide: {
-    2: { x: 0.6087, y: 0.467, w: 0.1454, h: 0.4558 },
-    4: { x: 0.0505, y: -0.1765, w: 0.262, h: 0.9863 },
+    2: { x: 0.6082, y: 0.4646, w: 0.1454, h: 0.4538 },
+    4: { x: 0.0485, y: -0.1779, w: 0.2625, h: 0.9869 },
   },
 };
 
