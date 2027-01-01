@@ -1,0 +1,33 @@
+{
+  "release": "city-film-3",
+  "take": "take-3",
+  "sums": {
+    "day-tall-1080-avc": "7f1700f3b94ab821e6fead76e761410b3be0dc88c679ad2285f5c1ae3c2a65d0",
+    "day-tall-1080-hevc": "1e3963ddd01ac4ef42abe497a21536d4a082168d8892e293cb5fd7b19c6bb753",
+    "day-tall-1440-hevc": "f325c1f2d5bbeae986cc9f6a459f814c1b67824120e8907290e849b9ba0ba61c",
+    "day-tall-720-avc": "ef049bb9a29178b309b7d6eb8c9544135464f334bb2400a87a01fbbae706fd4f",
+    "day-wide-1080-avc": "c694591f1935264a75b5cda0b273b0f6c183b8f36d6d1a4a7ac0f0cc16dfe27c",
+    "day-wide-1080-hevc": "555a8f321b757a013a42cef9a59d4000c3f630023fd2f5ae674e30000958bd82",
+    "day-wide-1440-hevc": "d8ec54f9671fc975035059d4f562db7cba38780d92cc59c36393711c20ed26d1",
+    "day-wide-2160-hevc": "14e9f8a3400bf0cb0b9dc1d0cee2deb209f5e7017a55c1eedd1fa35796a00984",
+    "day-wide-720-avc": "97b088b28755b23c45f311cb7389c7acd8b8dab3ac952758c5e1a14f4cd7da8e",
+    "dusk-tall-1080-avc": "139998f1acb2d2ae5a606d5ad4b33a38efd8900cc1167c3254e878932973256b",
+    "dusk-tall-1080-hevc": "ed3d41366b88ffa99d6e5b29fd1f7e175506b1a64584015d0d813f48c6a803d7",
+    "dusk-tall-1440-hevc": "723286b72712f57d8d00de17df07e7c2f5cbcc6d4ad30c687e883693981a56b0",
+    "dusk-tall-720-avc": "7185e8f6bd51166731e2799dd8ee54a154837f8c1df1307d13657afed5e8b322",
+    "dusk-wide-1080-avc": "397c8b534240c21897ad4795897cb6c36efac19f99659bcf4c50eccdaac4a8ca",
+    "dusk-wide-1080-hevc": "4bc1cb9ca37f654200caf674e4327d917645b626f86696bfba27b04be56a20fc",
+    "dusk-wide-1440-hevc": "849f21a3553960ec33e97efd2a9324d549e267f0ff75e12e3ddbe796e7f1b615",
+    "dusk-wide-2160-hevc": "151716ae5030bd4739997ac9540ee2b900d8c394299df73b3a75f04737297f9e",
+    "dusk-wide-720-avc": "ef298d27223c7e9bfc004e39cdfe969189fa5db0a86041bdd347dfcf20e25390",
+    "night-tall-1080-avc": "a0e9c5c6beb1b6eaa6c47dd97e834c4e5f10b2b397d18dfea50a80e45f75c8a1",
+    "night-tall-1080-hevc": "7ae650c635b9f1342e45f616485105ef8dcc7ae4175ba4393557cf75c8dba3a2",
+    "night-tall-1440-hevc": "664389ff0618a39f65d38819a963afe728447e25b3d2e9d30f3eb2f7aa47d226",
+    "night-tall-720-avc": "b896c09c91c53fe411cdedc4078bf285e801a2e0c5b5eaa369287a79f25f2ffd",
+    "night-wide-1080-avc": "bda291940b20c2deafa0342483a1c98ccbf3509c7d7f7c6b65996b9ff7ba17c5",
+    "night-wide-1080-hevc": "eb3ecabf83570325366849211a836d31e16a211095575fe00cce9294311f2326",
+    "night-wide-1440-hevc": "fa09fa58aa2e0570c1250cd0f401472ed7d7003e96e5ce5fa71818a8db751b57",
+    "night-wide-2160-hevc": "6e65df027366b07ec1b485b8faf3473e63b109ee19d0c390a1770f9a1802582c",
+    "night-wide-720-avc": "92a2717003daed3a1537222cb5b0d6c94adb2cb1aa0c17ba4f4994813c766ef3"
+  }
+}
