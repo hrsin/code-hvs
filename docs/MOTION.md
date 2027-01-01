@@ -53,9 +53,10 @@ The shell and behavior tables above now apply to the lab and the 404 page only.
 
 | Animation | Where | Trigger |
 |---|---|---|
-| Camera flight | `core/city/halcyon/camera/` (`scroll.ts`, `timeline.ts`, `rig.ts`) | Scroll, the rail, the menu |
+| Camera flight in the live city | `core/city/halcyon/camera/` (`scroll.ts`, `timeline.ts`, `rig.ts`) | Scroll, the rail, the menu |
 | Night, dusk, day | `ui/city/ui/SkySwitch.tsx` (`engine.setMood`) | The switch in the bar |
-| The opening: gates whose lights follow the loading, and a name that becomes the headline | `ui/layout/Gates.astro`, `ui/city/ui/Opening.tsx`, `core/city/opening/` (times, lights, ways of the words), `engine.setBack` | The first visit in a tab, at `/` without a section. They part when the city is there, or after 7 s; on touch devices at once. Any key, wheel, click, touch or Skip opens them. Never with reduced motion |
+| The opening: gates with a fan of lights, and a name that becomes the headline | `ui/layout/Gates.astro`, `ui/city/ui/Opening.tsx`, `core/city/opening/` (times, lights, ways of the words), `gates-light.css` | A first visit, and again after 30 days, at `/` without a section. They part at the first picture, after 1.2 s at the latest, in 0.9 s (touch: 0.6). Any key, wheel, click or touch opens them. Never with reduced motion |
+| The film: loops, short flights, melts | `core/city/film/` (`clips.ts`, `reel.ts`, `timing.ts`) | Always moving while the page rests; a flight takes 2.4 to 3 s, a turn 1.7 s. A way and a loop melt in 0.2 s, a jump in 0.3 s. With reduced motion still pictures take its place |
 | The thread of roles turns | `core/city/halcyon/city/marks/billboard.ts`, `camera/holds.ts` (`roleAt`) | Scroll, swipe or arrow key at Experience. A cut with reduced motion |
 | Free flight, photo mode | `ui/city/ui/play/`, `core/city/halcyon/camera/{flight,spring,views}.ts` | The buttons, F and P; Space changes the view; Esc goes back |
 | Controls step back | `ui/city/ui/useIdle.ts`, `live.css` | 5 s without input |

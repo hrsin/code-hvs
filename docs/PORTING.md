@@ -43,7 +43,9 @@ file for three targets, and a working proof sits in [`examples/vanilla-port/`](.
    `src/ui/city/main.tsx`. It needs a real document for every address in `core/city/routes.ts`. For
    another UI framework, rewrite `src/ui/city` around `createEngine` (API in docs/SCENE.md).
    The gates of a first visit (`Gates.astro`) must be in the server's HTML too: the app only moves them
-   (ADR-138). The bundler must set `PUBLIC_CITY_FILM_WIDE`, as `astro.config.mjs` does.
+   (ADR-138). The bundler must set `PUBLIC_CITY_FILMS`, the sizes of the film it
+   found, as `astro.config.mjs` does (ADR-146). `film/beneath.ts` reads the address of the city's code from the
+   bundler's own `import()`: check that it still finds it.
 4. **Page transitions:** `core/motion/transitions.ts` (`createTransitionController`) runs the
    overlay wipe. Call `leave()` before navigation and `enter()` after the new page renders, then
    move focus to the `h1` and announce the title in a live region.

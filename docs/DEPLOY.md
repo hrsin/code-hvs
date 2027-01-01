@@ -11,11 +11,11 @@ it against a real preview deploy.
   `.vercel/output/config.json`. It also fails the build if an inline script isn't allowed by the
   CSP (see "Security headers" below).
 - On Vercel, `buildCommand` in `vercel.json` comes first (it overrides the dashboard's build command).
-  `scripts/city-films.ts` copies the phones' films of the city from the GitHub release
-  named there as `RELEASE` into `public/city-video/`. If that fails, the log says so (`[city-films]`) and
-  phones get the live city (ADR-126). It also brings the wide films for weaker computers
-  (ADR-137) from `WIDE_RELEASE`, all or none; without them those computers get the live city. The
-  build sees for itself whether the wide films are there (`astro.config.mjs`, ADR-138).
+  `scripts/city-films.ts` downloads the film of the city (2.2 GB) from the GitHub release named in
+  `scripts/city-films.json`, checks it and unpacks it into `public/city-video/` (ADR-146, ADR-148). A
+  size that cannot be had is left out. If a time of day or a shape has none, the log says so
+  (`[city-films]`) and everybody gets the live city. `astro.config.mjs` tells the page which sizes
+  there are.
 - Node version: `.nvmrc` for CI, and `engines` in `package.json` for Vercel.
 
 ## 1. Connect the repo
@@ -205,28 +205,43 @@ switch keeps their own choice.
 
 
 ## 10. New films of the city
-Phones held upright and weaker computers show a recording, so a change to the city, or to the words in
-it, reaches them only with new films. **A film and the page must have the same timetable:** the films
-made before ADR-139 last 71.4 s and the page now expects 84.3 s, so the new city must not go live with
-`city-film-1` and `city-film-wide-1`. Its films are `city-film-2` and `city-film-wide-2`.
+Every visitor sees a recording first (ADR-146), so a change to the city, or to the words in it,
+reaches them only with new films. You need Windows with Edge and a good graphics card, and about
+5 GB free. Recording everything takes about 30 minutes on an RTX 5060; use nothing else meanwhile.
 
-You need Windows with Edge and a good graphics card, and about 1.6 GB free.
-1. `npm run dev` in one terminal. In another: `npm run film:record -- <folder outside the project>`.
-   For one time of day add `night`; to try a few seconds of it, `night 0-3`.
-2. `npm run film:shrink -- <the same folder>` writes the six films into `public/city-video/` and
-   prints their sums.
-3. Look at them: build with `PUBLIC_CITY_FILM=1`, `npm run preview`, and open it at a phone's size.
-4. Publish the six files in a **new** GitHub release (`city-film-3`, and so on). In
-   `scripts/city-films.ts` change `RELEASE` and paste the sums over those in `FILMS`. Merge.
-   Keep the old release: older builds, and a rollback that builds again, download from it.
-5. The films for weaker computers are made the same way with `FILM_CUT=wide` set, and belong to
-   `WIDE_RELEASE` (`city-film-wide-3`, and so on) and `WIDE_FILMS`. `?film=on` shows them on a strong
-   computer. Build again after they are in place: the build decides whether the page offers them.
+1. In `src/core/city/film/clips.ts` give `TAKE` the next number (`take-4`): browsers keep the old
+   files for good.
+2. `npm run dev` in one terminal. In another: `npm run film:clips`. It writes 405 clips into
+   `public/city-video/<take>/`. For some of them only: `npm run film:clips -- dusk wide stand-0,way-0`.
+   After each loop of Projects and Contact it prints where the page's plates belong in the picture. If
+   those numbers changed, put them into `SPOTS` in `film/timing.ts`.
+3. Look at them: build with `PUBLIC_CITY_FILM=1`, then `npm run preview`.
+4. `npm run film:pack -- <folder outside the project> city-film-4` packs them into 27 archives there
+   and writes the release's name and the sums into `scripts/city-films.json`.
+5. Publish the 27 archives in a **new** GitHub release of that name, **before** the change is pushed:
+   the build downloads them. Keep the old release: older builds, and a rollback that builds again,
+   download from it.
 
-If a flight takes longer or shorter than before, recording stops and says so: change `FLIGHTS` in
-`src/core/city/film/timing.ts` first. `PACE` (`camera/holds.ts`) only changes how fast a flight is
-played: it needs no new films. A change to the number of roles (`ROLES`, `camera/holds.ts`) or to how
-long the film rests (`RESTS`, `film/timing.ts`) does.
+If a path in `public/halcyon/paths/` takes longer or shorter than before, look at `SHOTS` in `clips.ts`
+first. `PACE` (`camera/holds.ts`) concerns only the live city. A change to the number of roles
+(`ROLES`) needs new films.
+
+**To switch the film off:** take `buildCommand` out of `vercel.json`. Everybody then gets the live city.
+
+### Traffic
+Vercel's Hobby plan includes 100 GB a month, for the whole site. What the clips weigh, by the archives of
+`city-film-3` (one time of day; the page fetches ahead only what comes next, so few visits load them all):
+
+| Size | One loop, about | All 15 clips | Visits that see everything in 100 GB |
+|---|---|---|---|
+| 720p H.264 | 5 MB | 40 MB | 2,500 |
+| 1080p HEVC | 6 MB | 52 MB (57 tall) | 1,900 |
+| 1080p H.264 | 9 MB | 73 MB | 1,350 |
+| 1440p HEVC | 13 MB | 109 MB | 900 |
+| 4K HEVC | 23 MB | 194 MB | 500 |
+
+Each visit also begins with a clip in the lightest size, and computers that stay fetch about 17 MB for
+flying (ADR-147).
 
 ## Security headers
 `vercel.json` is the single source. Every route gets:

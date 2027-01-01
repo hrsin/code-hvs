@@ -1189,6 +1189,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** fewer buildings (the gaps show, and they are cheap once drawn together); no 3D on phones (the owner wants it); one merged mesh for each sector (fewer draws yet, but more memory and longer building).
 
 ### ADR-110: On touch devices the opening does not wait for the city (2026-12-26)
+- **Changed by ADR-146:** nobody waits for the city any more. The gates open at the first picture, on every device.
 - **Changed by ADR-138:** the rule stays: a phone does not wait for the city. What opens are the gates, in 0.72 s; the times are in `opening/tempo.ts` (`sheet.ts` is gone).
 - **Decision (owner):** shorten the opening of ADR-105 on phones. There the name stood for 6.5 s and opened for 2.7 s, always the longest it may, because a phone needs far longer than that for the city. The page behind it was ready all along.
 - **Now, on touch devices:** the name fills in 0.2 s, whatever the city is doing, and the same way through it takes 0.9 s (`TEMPO_TOUCH`, `opening/sheet.ts`). It opens onto the still picture, and the city fades in when it is built. The server's first paint has shown the name before that. No Skip button: it would be gone before a finger reached it. A swipe still ends it.
@@ -1227,6 +1228,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** the window's width (says how the window is sized, not the screen); touch or battery signals (unreliable, and closer to fingerprinting).
 
 ### ADR-120: Where the loading time goes, for real visitors (2026-12-26, branch `claude/loving-hopper-26fnac`)
+- **Since ADR-146** nearly everybody gets the film, whose start is not reported. So these times now come only from visits with the live city: `?film=off`, or a build without films.
 - **Why:** the owner wants the loading stages that ADR-109 to ADR-111 were measured by as a graph in the lab, from real visits only, phones beside computers. The emulated results are not in it.
 - **What is measured:** eight stages, the time until the city is on screen, and the frame rate. Their exact starts and ends are the table in `core/analytics/cityEvent.ts`. In the engine as it is, each stage begins where the one before ends: downloads are awaited before building starts. So the stages of one load do not overlap and do add up. Medians over many loads do not, and the card says so. If downloads ever run beside building, that table and the card's note must change.
 - **Cost to the visitor:** clock readings between steps that were there already, and a counter in the loop. No new wait for the graphics card and no draw. The end of the last stage is the `world.settled()` the scene always had.
@@ -1268,6 +1270,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** shapes stored as a file (nothing to work out, but megabytes to download and a build step to keep in step); drawing the whole scene from a worker with OffscreenCanvas (would move the shaders too, but the scene reads the page throughout); Rust or WebAssembly (the same idle time does the job without a second language).
 
 ### ADR-123: A film of the city on phones, to try (2026-12-28, branch `feat/phone-city-video`, prototype)
+- **Replaced by ADR-146:** the one film is now a set of clips, for every device. Kept from here: the interface of the engine, the engine's own scroll logic, `?film=off`, and `Range` in `serve-build.ts`.
 - **Changed by ADR-139:** the film is 84.3 s long. It rests at each of three roles and has the two turns back through them at its end.
 - **Why:** the owner wants to see on a real phone whether a recording can stand in for the 3D city there. It needs no 3D engine, shaders or textures: the emulated phone is ready in about 2 s on this computer.
 - **What it is:** the camera's whole path (five stops, four flights, 71.4 s), recorded from the scene itself at the `phone` tier, once for each time of day. 1080 by 1920, 60 frames a second, H.264 at 9 Mbps, a key frame each quarter second so that the page can seek in it.
@@ -1293,12 +1296,14 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** `touch-action: none` on the page (also stops the cards and the pinch); keeping the browser's scroll and ignoring its coasting (iOS does not say when it ends).
 
 ### ADR-126: Smaller films, and where they live (2026-12-28, branch `feat/phone-city-video`)
+- **Changed by ADR-146 and ADR-148:** the film is 405 clips in nine sizes, in the release `city-film-3`, as one archive for each time of day and size. The sums are in `scripts/city-films.json`, no longer in the script. A size that is missing is left out; only if a time of day or a shape has none at all is the live city shown.
 - **Size:** 81 MB for each time of day becomes 29 MB as HEVC (1080 by 1920, 60 frames a second, about 3.3 Mbps, a key frame each second). Phones without HEVC, or where it fails, take H.264 at 720 by 1280 (36 MB). The page offers both as `<source>` and the browser picks. Names: `public/city-video/{day,dusk,night}-{hevc,avc}.mp4`, still not in git.
 - **Why HEVC:** measured against the 4K recording and looked at. H.264 at 1080p shows coloured blocks in the day and dusk sky, even at 7 Mbps; HEVC does not at 3. AV1 was no better on this encoder, and fewer phones play it. 30 frames a second would save about a third, for less smooth flights (measured, not compared by eye).
 - **Hosting (owner's choice):** the six files (194 MB) are in the GitHub release `city-film-1`. The Vercel build (`buildCommand` in `vercel.json`) runs `scripts/city-films.ts`, which copies them into `public/city-video/` and checks each against its sha256. They are then served by the site itself: no new account, no other address in the security headers, no video in git's history. Only if all six are right is the build made with `PUBLIC_CITY_FILM=1`, so merging this turns the film on for phones. The free plan includes 100 GB of transfer a month, about 3,400 full viewings, shared with the rest of the site. If the copy fails the live city is shown. To turn the film off: take `buildCommand` out of `vercel.json`. New recordings go in a new release, with new sums in the script.
 - **Alternatives:** Vercel Blob (10 GB a month on the free plan, about 340 full viewings, then switched off for 30 days); Cloudflare R2 (no charge for transfer, but in production it needs a domain of our own, and code-hvs.com is not registered); in git (194 MB more in each clone, for good, and as much again with each new recording).
 
 ### ADR-127: The tools that make the films are in the project (2026-12-28, branch `chore/city-film-tools`)
+- **Replaced by ADR-148:** `film:record` and `film:shrink` are gone. `film:clips` and `film:pack` do their work.
 - **Why:** each change to the city, or to the words in it, needs new films (ADR-123). The scripts that made the first ones were in a temporary folder.
 - **What:** `npm run film:record` draws the scene frame by frame at 4K in Edge, on the dev server, and encodes it there (WebCodecs); `npm run film:shrink` makes the two sizes of ADR-126. Their parts are in `scripts/film/`. The recorder takes its timing from `film/timing.ts`, which the page plays by, and stops if a flight's length differs. The steps are in DEPLOY.md, section 10.
 - **No new dependency:** Playwright was here already, the encoders are the computer's own, and the little MP4 and HEVC packing needed is ours. The code that runs in the page is `.mjs`: browsers load it as it is.
@@ -1437,6 +1442,7 @@ Values the brief does not pin, chosen here:
 - **Next:** the owner tries it on a computer with integrated graphics. If the film stays smooth: joining the two, and films of day and night. If not: build the 3D city only when someone asks to fly.
 
 ### ADR-137: Weaker computers get the film, and the 3D city only to fly (2026-12-31, branch `feat/film-first-trial`)
+- **Changed by ADR-146 and ADR-147:** every computer gets the film, strong ones too (`?film=on` is gone). Files for flying are fetched ahead. A slow computer is warned and may fly anyway; the 30 days without the offer are gone. Anyone who saves data or wants less motion gets the still pictures, whatever the computer, unless they chose a `?quality=`.
 - **Changed by ADR-138:** the page no longer asks the server whether the film is there (`filmIsThere` is gone). The build says so: `PUBLIC_CITY_FILM` and, for the wide films, `PUBLIC_CITY_FILM_WIDE`, which `astro.config.mjs` sets when it finds `night-wide-avc.mp4`. A film that fails to load still gives way to the live city.
 - **Why:** the owner tried ADR-136's trial on a computer with integrated graphics: the film stutters while the 3D city is built behind it. So the film stays and nothing is built behind it. This replaces the trial (`?film=trial`, `trial.ts` and `hidden.ts` are gone).
 - **Who:** the tiers `medium` and `low` in a window wider than high, in a build with the wide films. `high` keeps its 3D city and phones their film. `?film=off` shows the live city, `?film=on` gives a strong computer the film.
@@ -1450,6 +1456,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** building in the background (tried: stutters); no flying at all on weaker computers (some are fast enough).
 
 ### ADR-138: A first visit begins before the city's gates (2027-01-01, branch `feat/living-city`)
+- **Changed by ADR-146:** the gates open at the first picture, after 1.2 s at the latest, and the leaves take 0.9 s (touch: 0.6). They no longer follow the loading: the lights come on one by one, and the line under the name and the Skip button are gone. The camera no longer glides; the picture itself comes nearer. They come back after 30 days, not in every new tab.
 - **Why:** the opening of ADR-105 stood for 5 to 11 s, stalled, showed the name twice and froze for 0.3 s at its end.
 - **Decision (owner, from mock-ups):** two leaves of smoked glass and brass, with the name on a plate across them. Nine pairs of lights follow the real progress, and a line under the name says what the loader is doing. When the city is there the leaves part, the name leaves its plate word by word and becomes the headline, and the camera glides forward 60 m (it was 190).
 - **How:** the gates are SVG and CSS in the server's HTML (`ui/layout/Gates.astro`), so they are the first paint. `core/city/opening/` has the times, the lights and the ways of the words; `Opening.tsx` only starts and stops it. The engine sends a key for each stage; the words are `copy.gates` in `content.yaml`. The moves run on the compositor.
@@ -1461,6 +1468,7 @@ Values the brief does not pin, chosen here:
 - **Alternatives:** letters that light up one by one; keeping the flight through the name.
 
 ### ADR-139: The roles hang on a screw thread, one in front at a time (2027-01-01, branch `feat/living-city`)
+- **Changed by ADR-146:** the film has a clip for each role and each turn, forwards and back, so `filmAt` and `scrollAt` are gone. In the film Experience to Projects takes 2.4 s.
 - **Why:** three panes side by side hid the order of the roles.
 - **Decision:** the panes hang on a thread that turns and climbs with the scroll. One stands in front, the next older one waits lower on the right, and a step rolls the front one away up to the left (1.7 s). Each pane begins with its dates. The rail in front carries months, years and each role's stretch in its own colour; a fixed ring marks the time in view.
 - **Moving:** one push of the wheel, touchpad or finger, or one arrow key, is one role. Coming back from Projects cuts to the oldest role; the menu, the number keys and links go to the newest. With less motion the roles change by a cut. `step(by)` is new on the engine, live and film.
@@ -1516,3 +1524,39 @@ Values the brief does not pin, chosen here:
 - **New tool:** `npm run look` takes pictures of the city from any place (`scripts/look.ts`).
 - **Known limit:** what a wall mirrors is not what stands opposite it.
 - **Alternatives:** a reflection probe, or reflections from the finished picture; new scans.
+
+### ADR-146: The film in clips, for everybody (2027-01-01, branch `feat/film-first`)
+- **Why (owner):** a portfolio gives its information fast and keeps it within reach; exploring the 3D city comes second. The site felt frozen after landing: the film stood still 2 s after the gates opened, strong computers waited 7 s for the 3D city, and flights took 5 to 12 s.
+- **Decision:** everybody gets a film made of short clips. The live city is only for flying, for `?film=off`, and where the build has no films or the film fails to load.
+- **The clips** (`film/clips.ts`, which page, recorder and build go by): a loop of 12 s for each of the seven stands, a way from each to the next, and ways back only between two roles. A flight shows how it sets off, melts, and shows how it lands: 2.6, 2.4, 2.5 and 3 s. Every other jump, and a way whose clip is not there yet, melts straight to the goal.
+- **A size for each device** (`RUNGS`, `film/size.ts`): 720p and 1080p in H.264; 1080p, 1440p and, wide only, 4K in HEVC. The browser says what it plays smoothly. The film begins with the lightest size, and the right one takes over as soon as it is fetched. If pictures are dropped or the line stalls, a smaller one follows.
+- **Still pictures** for devices that save data, want less motion, are on 2G or cannot play even the lightest size. Every stop's picture is also fetched under the film, for a jump to a clip that is not there yet.
+- **Playing** (`film/reel.ts`): up to three videos at once. What comes next is fetched whole and played from memory (`larder.ts`, up to 120 MB).
+- **The gates** open at the first picture, still or moving, after 1.2 s at the latest (`opening/tempo.ts`). They come back after 30 days (`hvs:arrived`, now in `localStorage`). No Skip button: any key, wheel, click or touch opens them.
+- **Information first:** a bar leads from everywhere on the home page to Projects, Experience, Résumé and Contact (`ui/Ways.tsx`, `copy.ways`). The words of the next section are there 1.1 s into a flight. The page says in words what the picture cannot: the role in front, the front project, the skills of a category.
+- **Measured with the real clips** (local server, by the session that joined the work): RTX 5060 at 1920 x 1080: name in place and words there after 0.7 to 0.9 s, page free after 2.4 s, longest time without a new picture 73 ms in half a minute. A 4K screen shows 4K after 2.1 s and drops 5 of 183 pictures. Radeon 610M at 1080p: 19 of 566 dropped while the city was being prepared.
+- **Traffic:** all clips of one time of day in one size weigh 40 MB at 720p, 52 at 1080p (HEVC), 109 at 1440p and 194 at 4K; a loop alone is about 6 MB at 1080p and 23 at 4K. Vercel's Hobby plan includes 100 GB a month: some 1,900 visits that see everything at 1080p, or 500 at 4K. DEPLOY.md, section 10, has the table.
+- **Changed interface:** `Scroller.flies` is new. `filmFor` takes only the address, the window and `calm`. `PUBLIC_CITY_FILMS` lists the sizes a build found; `PUBLIC_CITY_FILM_WIDE` is gone.
+- **Known limits:** panels and skills in the picture cannot be clicked; the plates do it. A loop has one key frame, so nothing seeks in it: it always starts at its beginning. 2.2 GB of clips are in each deployment.
+- **Alternatives:** one long film with seeks (it stood still); adaptive streaming (a library, and less control at the joins); always 4K; the live city on strong computers (the long wait).
+
+### ADR-147: The 3D city is prepared in the background, and a warning takes the place of the refusal (2027-01-01, branch `feat/film-first`)
+- **Why:** with the film for everybody, whoever wants to fly waits for the whole city. And a computer that was too slow was refused for 30 days, though its owner may not mind.
+- **Prepared** (`film/ahead.ts` and its worker): on computers the city's code, scans, models and lettering go into the browser's cache, about 17 MB at `high`, and a worker plans and shapes the skyline. It waits while clips are fetched or the page moves, and does nothing in a narrow or hidden window, with data saving, or on 2G and 3G. Nothing of it touches the graphics card: ADR-136 showed that this makes the film stutter.
+- **Built on the click** (`film/joined.ts`, `beneath.ts`), on a canvas under the film, behind a small panel with a bar, a word for what is being done and a way out. The city is kept afterwards and draws nothing while the film shows.
+- **A warning** (`film/doubt.ts`, `ui/play/AskPanel.tsx`): modest graphics, little memory or few cores are told before anything is loaded. A city that stays too slow even at its lowest settings is told after measuring (`film/speed.ts`, the limits of ADR-137). "Fly anyway" holds for the visit (`hvs:fly-anyway`, in `sessionStorage`). The old ban is removed from the browser.
+- **Not offered** only without WebGL 2, or where the processor draws it.
+- **Changed interface:** `PlayInfo.ask` and `stage`, `EngineHandle.anyway()` and `easiest()` are new; `PlayInfo.slow` is gone.
+- **Measured** (by the same session): RTX 5060, click to flying 6.3 s the first time, 0.1 s the second. Radeon 610M: the second warning comes after 18 s.
+- **Known limits:** the address of the city's code is read from the import the bundler wrote; if that ever looks different, the code is fetched at the click. Every computer that stays downloads the 17 MB, whether it flies or not.
+- **Alternatives:** building in the background (stutters); fetching only at the click (a longer wait); keeping the refusal.
+
+### ADR-148: The film is recorded in pieces, in every size at once (2027-01-01, branch `feat/film-first`)
+- **Decision:** `npm run film:clips` draws each clip once in 4K and encodes it in all its sizes in the same pass (`scripts/film/clips-page.mjs`; `nv12.mjs` makes the sizes on the graphics card). `npm run film:pack` packs one archive for each time of day and size and writes `scripts/city-films.json`. They replace `film:record` and `film:shrink`.
+- **Loops without a seam:** the last 0.6 s melt into the first, and the camera breathes once round in the 12 s, so that the loop has no beginning.
+- **One key frame in a loop,** because a key frame looks a little different from its neighbours. Ways have four a second, for seeking.
+- **The build** (`scripts/city-films.ts`) downloads the archives three at a time, checks each sum and unpacks only names like `stand-0.mp4`. `astro.config.mjs` then lists the whole sizes it finds.
+- **A new recording gets a new folder** (`TAKE`, now `take-3`).
+- **Numbers:** 15 clips in 9 sizes at 3 times of day are 405 clips, in 27 archives, 2.2 GB, in the release `city-film-3`. About 30 minutes on an RTX 5060.
+- **Known limits:** Windows with Edge and a good graphics card. Whether a Vercel build takes 2.2 GB was not yet tried when this was written.
+- **Alternatives:** 405 single files in the release (many downloads); one archive for all (a size missing would be all missing); drawing each size on its own (several times as long).

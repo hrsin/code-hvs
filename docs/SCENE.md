@@ -12,12 +12,13 @@ src/ui/layout/Gates.astro        the gates a first visit begins with, in the ser
 src/ui/city/main.tsx             picks the quality tier, starts <App>
 src/ui/city/App.tsx              the panels, rail, menu, pages; html[data-city] = loading | ready | flat
 src/ui/city/ui/Opening.tsx       runs the gates and hands the name over to the headline
-src/ui/city/ui/Stage.tsx         owns the canvas; import()s the city or its film, each its own chunk
-src/ui/city/ui/play/             the panels of free flight and photo mode
+src/ui/city/ui/Ways.tsx          the bar: Projects, Experience, Résumé, Contact from anywhere (ADR-146)
+src/ui/city/ui/Stage.tsx         owns the canvas; import()s the film or the city, each its own chunk
+src/ui/city/ui/play/             the panels of free flight and photo mode, and the warning before it (AskPanel)
         ▼
 src/core/city/engine/            four names the page imports, passed on from halcyon/
 src/core/city/opening/           the gates: fan (drawing), tempo (times), gates (the run), way (of the words)
-src/core/city/film/              the city as a film: choose, timing, reel, engine, joined (film + 3D to fly), speed
+src/core/city/film/              the city as a film, which everybody sees first: see "The film"
 src/core/city/quality.ts         which tier a device gets; ?quality= override
 src/core/city/{arrival,flight,lens,sensors,theme,place}.ts   small rules the page and the city share
 src/core/city/halcyon/
@@ -44,7 +45,7 @@ public/stills/         pictures of the stops, for where there is no 3D or not ye
 
 ```ts
 const city = await createEngine(canvas, { tier: 'high', auto: true, content, mood: 'dusk' }, {
-  progress(share, stage) {}, // stage: a key of city.copy.gates.stages in content.yaml
+  progress(share, stage) {}, // stage: a key of city.copy.flying.stages in content.yaml
   ready() {}, frame(f) {}, hover(h) {}, sectionChange(id, i) {}, play(i) {}, openProject(slug) {},
   error(e) {},                // also a lost graphics card: show the page without 3D
   timed(t) {}, paced(fps) {}, // once each (ADR-120)
@@ -52,7 +53,7 @@ const city = await createEngine(canvas, { tier: 'high', auto: true, content, moo
 city.scrollToSection('projects'); city.step(1); city.jumpTo(T);
 city.setMood('night'); city.setMood('day', true /* cut */);
 city.setCovered(true);        // a page is over it: hold the last frame
-city.setBack(60);             // metres behind its place; 0 gives it back (the gates)
+city.setBack(60);             // metres behind its place; 0 gives it back (the page no longer uses it)
 city.fly(); city.photo(); city.leave();
 city.pilot.view(); city.pilot.flip(true);
 city.stats(); city.dispose();
@@ -66,7 +67,7 @@ The film has the same interface (`film: true`). All callbacks and options are in
 
 `camera/holds.ts` has the numbers. The page is 17.8 screens long (`TOTAL`).
 
-| Stop | From | To | Rests at | Flight to the next |
+| Stop | From | To | Rests at | Flight to the next (live city) |
 |---|---|---|---|---|
 | Arrival | 0 | 1 | 0 | 6 s |
 | Experience: three roles, newest first | 2.8 | 6.1 | 3.0, 4.4, 5.8 | 5.26 s; 1.7 s from role to role |
@@ -77,20 +78,40 @@ The film has the same interface (`film: true`). All callbacks and options are in
 - **One step** is three notches of the wheel, two swipes on a touchpad, one swipe of a finger or one arrow key
   (`camera/scroll.ts`, `swipe.ts`). It leads to the next stop, or at Experience to the next role.
 - **From Projects back** the page cuts to the oldest role. The menu, number keys and links go to the newest.
-- **`PACE`** says how many times faster than its path was drawn a flight is flown: 1, 1.75, 1, 2.
+- **`PACE`** says how many times faster than its path was drawn a flight is flown in the live city: 1, 1.75, 1, 2. The
+  film has shorter flights of its own (below).
 - **With less motion** there are no flights and the roles change by a cut.
 
 ## The film
 
-Phones held upright play a tall film, `medium` and `low` computers a wide one (ADR-137); `?film=off` and `?film=on`
-change that. `film/timing.ts` has its timetable, in seconds; city, film and recorder share it.
+Everybody sees the city as a film first (ADR-146). The live city is built only to fly, with `?film=off`, or where the
+build has no films. `film/clips.ts` is the table that page, recorder and build go by.
 
-| Arrival | Roles | Projects | Skills | Contact | Turns back | End |
-|---|---|---|---|---|---|---|
-| 0 to 4 | 10 to 13.5, 15.2 to 18.7, 20.4 to 23.9 | 33.1 to 37.6 | 49 to 52.5 | 76.1 to 80.6 | 80.6 to 84 | 84.3 |
+| Clip | What | Lasts |
+|---|---|---|
+| `stand-0` to `stand-6` | a loop for each place where the page rests: arrival, three roles, Projects, Skills, Contact | 12 s |
+| `way-0` to `way-5` | from each to the next: departure, a melt, landing; between roles the whole turn | 2.6, 1.7, 1.7, 2.4, 2.5, 3 s |
+| `back-1`, `back-2` | from a role back to the newer one | 1.7 s |
 
-The flights in it last 6, 9.2, 11.4 and 23.6 s, the seconds of their paths. A change to the city, or to the words in it,
-reaches these visitors only with new films: DEPLOY.md, section 10.
+Every other jump melts straight to the goal's loop. The files of `film/`:
+
+- `engine` has the interface of the live city; `joined` adds the live city for flying (`beneath` builds it, `speed` times
+  it, `doubt` decides on a warning, `ahead` and its worker prepare it in the background; ADR-147).
+- `reel` shows the clips, each a `take`; `larder` fetches the next ones; `timing` has the melts and how a way keeps to
+  the scroll.
+- `device` asks the browser what it plays, `size` decides, `choice` holds the light size and the right one, `watch` sees
+  whether the device keeps up. `choose` says who gets a film at all.
+
+| Size | Shapes | Codec | Megabits a second |
+|---|---|---|---|
+| 720 | tall, wide | H.264 | 3 |
+| 1080 | tall, wide | H.264, HEVC | 5.5, 3.5 |
+| 1440 | tall, wide | HEVC | 6.5 |
+| 2160 | wide | HEVC | 12 |
+
+Tall is for windows narrower than 0.8 of their height. Data saving, less motion, 2G, or a device that cannot play the
+lightest size: still pictures. A change to the city, or to the words in it, reaches visitors only with new films:
+DEPLOY.md, section 10.
 
 ## Quality tiers
 
@@ -102,11 +123,11 @@ reaches these visitors only with new films: DEPLOY.md, section 10.
 | medium | 2.4, 0.62 | contact shadows (GTAO) | 3 of 1536, 420 m | 512, then 1024 | 320 m | 0.75 / 0.7 |
 | low | 1.6, 0.58 | none | 2 of 1024, 260 m | 512 | 320 m | 0.5 / 0.5 |
 | phone | 1.1, 0.67 | none | 1 of 1024, 120 m | 256 | 170 m, along the route | 0.35 / 0.35 |
-| off | no canvas, no engine download: the sections over a still picture | | | | | |
+| off | no live city: the film where there is one, or the sections over a still picture | | | | | |
 
 Detection (`core/city/quality.ts`): no WebGL 2, or drawn in software → off; touch only → phone; data saver, a weak
 graphics chip, ≤ 2 cores or ≤ 2 GB → low; ≤ 4 cores, ≤ 4 GB, reduced motion or an entry-level card (`MID_GPU`) → medium;
-else high. A weaker computer that saves data or wants less motion gets the still picture. While frames are slow
+else high. The tier is that of the live city; the film goes by the window and the line. While frames are slow
 `halcyon/engine/governor.ts` lowers the resolution, then the tier (never to off).
 `?quality=high|medium|low|phone|off` overrides it and is remembered (`localStorage['hvs:quality']`);
 `?quality=auto` forgets it.
@@ -136,7 +157,8 @@ the grand station. What is new in the scene should ask whether a phone needs it:
 
 ## Flying and photographs
 
-Only on computers (ADR-102, `ui/play/useOffered.ts`), by button or with F and P. What only this needs is loaded then.
+Only on computers (ADR-102, `ui/play/useOffered.ts`), by button or with F and P. Under the film the city's files are
+fetched ahead, and the city is built on the click. Modest or slow computers are warned first and may fly anyway (ADR-147).
 
 | | Keys | Gamepad |
 |---|---|---|
@@ -153,8 +175,8 @@ stops. "Mouse up points down" is kept in the browser (`hvs:flight-flip`).
 
 ## Without 3D
 
-`html[data-city="flat"]` (no WebGL 2, no graphics card, a lost context, an engine error, or `?quality=off`): the same
-sections stand one under another over a still picture (`src/ui/city/flat.css`).
+The film needs none. `html[data-city="flat"]` is for `?quality=off`, for data saving and less motion, and for devices that
+get neither film nor live city (no films in the build and no graphics card, a lost context, an error): the same sections stand one under another over a still picture (`src/ui/city/flat.css`).
 Without JavaScript, or if the app never starts, `PlainPage.astro` is the page.
 
 ## Changing things
@@ -163,11 +185,12 @@ Without JavaScript, or if the app never starts, `PlainPage.astro` is the page.
   Edge and a graphics card: `npm run look -- <folder> hero=0 dam=-60,40,-1500>-4000,60,-1500`. A view is a place on the
   scroll or a place and a target. `LOOK_MOOD`, `LOOK_TIER` and `LOOK_FOV` change the rest (`scripts/look.ts`).
 - **Where the camera goes:** `public/halcyon/paths/*.json`. **How long a stop or flight is:** `camera/holds.ts`; if a path
-  takes longer or shorter, `FLIGHTS` in `film/timing.ts` too.
+  takes longer or shorter, the seconds in `SHOTS` (`film/clips.ts`) too, which say what of it the film shows.
 - **More or fewer roles on the thread:** `ROLES` in `camera/holds.ts`; the content needs at least as many.
 - **A building:** its shape in `city/designs*.ts` (or `works*`, `terraces*`, `heights*`, `lows*`), its look in `skins.ts`,
   its place in the mix in `plan.ts`. **Something long on the ground:** `corridors.ts`.
 - **Light and sky:** `engine/moods.ts`.
 - **Then:** if a stop's view changed, `npm run capture:stills` and `npm run mist`; if the owner's name did,
-  `npm run nameplate`; for phones and weaker computers, new films (DEPLOY.md, section 10).
+  `npm run nameplate`; and new films, which is what visitors see (DEPLOY.md, section 10). To see the live city meanwhile:
+  `?film=off`.
 - **Check** at 1440 and 390 px wide, at dusk, by night and by day, then `npm run verify` and `npx playwright test city`.
