@@ -27,6 +27,9 @@
 | 11 | Deploy & porting docs | 🟡 | |
 
 ## Task board (current phase)
+### Film first is not taken up (branch `docs/film-first-closed`, ADR-149; owner, 2027-01-02)
+- [x] FI8 — The owner prefers the site in production: PR 55 closed without merging, `main` (3ef774f) is the code again. The branch `feat/film-first` stays as a backup. Verify PASS on `main` (1,201 unit tests); e2e not run — DONE (the commit that adds this line)
+
 ### The living city: the owner's list of 2027-01-01 (branch `feat/living-city`)
 How it is worked (owner): one agent to a task, each on a branch `lc/<name>` in its own worktree, and one that joins them. The tests are updated and run once, when every task is in; until then a branch is only type-checked and linted. Then the films, the stills, the build prompt and the docs. The river, the metro and every builder share `city/corridors.ts`. What needs no graphics card runs in Claude's cloud sessions (owner, 2027-01-01): the unit tests, docs and build prompt of LC9 and LC10, from the pushed `feat/living-city` once it is joined. Pictures, browser tests of the 3D city, films and stills stay on this computer.
 - [x] LC0 — Shared corridors, `npm run look` for pictures of the city from any place, worktrees run on the main packages — DONE (the commit that adds this line)
@@ -659,6 +662,7 @@ Format: YYYY-MM-DD HH:MM | phase-NN | T# | DONE/IN PROGRESS/INTERRUPTED/RESUMED 
 2026-12-31 | phase-11 | FF3 | DONE | Owner's test: the film stutters while 3D is built behind it. Weaker computers now get the film alone, and the city is built when they ask to fly (ADR-137). Verify passes; e2e city-scene, first-screen, city-load, city-nav, city-no-card on chromium: 67 passed, 1 failed (`the rest of the city is loaded for the first flight`: fixed by 70cdefb on `fix/second-flight-request`, not merged here). Next: add the four day and night wide films to `city-film-wide-1`, then push | c591735
 2026-12-31 | phase-11 | SL5 | DONE | The request to fly was dropped while the load called off just before was still stopping; the e2e test failed on a computer with a graphics card. Now it counts at once (ADR-132). Verify PASS; e2e: that test 5 times in a row, city-scene and city-load on chromium 36 passed; other projects and Lighthouse not run. Not pushed | (the commit that adds this line)
 2027-01-01 | phase-11 | LC0–LC11 | DONE | The owner's list: eight changes, one agent each, one that joined them (ADR-138 to 145). By the owner's word the tests were run once, at the end, and not before each commit. PR 52 and 53 merged. Not tried: a real phone, a weak computer, Firefox, Safari. Next: the owner reviews the pull request | (the commit that adds this line)
+2027-01-02 | phase-11 | FI8 | DONE | The owner prefers production: PR 55 (film first) closed without merging, its branch kept as a backup (ADR-149). Next: "Next step" at the top | (the commit that adds this line)
 
 ## Phase exit reports
 <!-- Claude appends one report per finished phase: each acceptance criterion with ✅/❌ and evidence. -->
