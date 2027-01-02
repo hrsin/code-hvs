@@ -1516,3 +1516,9 @@ Values the brief does not pin, chosen here:
 - **New tool:** `npm run look` takes pictures of the city from any place (`scripts/look.ts`).
 - **Known limit:** what a wall mirrors is not what stands opposite it.
 - **Alternatives:** a reflection probe, or reflections from the finished picture; new scans.
+
+### ADR-149: The film in clips is not taken up (2027-01-02, PR 55 closed)
+- **Decision (owner):** the site stays as it is in production (`main`, 3ef774f). PR 55 was closed without merging, so nothing had to be reverted.
+- **Not taken up:** the film in clips for everybody, the gates that open at the first picture, the bar of quick links, the 3D city prepared in the background, and the warning in place of the refusal.
+- **Kept as a backup:** the branch `feat/film-first` (eb79c1b) and the releases `city-film-3` and `city-film-4`. ADR-146 to ADR-148 are written on that branch only, so their numbers are not used here.
+- **Alternatives:** merging it and reverting; taking over single parts, which is still possible from the branch.
